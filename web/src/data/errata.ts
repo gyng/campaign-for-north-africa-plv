@@ -36,5 +36,9 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     name,
     "This rating is our estimate, set beside those of the board game.",
   ]),
+  [
+    "Period signs",
+    "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
+  ],
   ["Gazala", "The strengths at the start are our estimates."],
 ]);

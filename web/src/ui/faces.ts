@@ -25,6 +25,7 @@ export function faceOf(desk: Desk, u: Unit): Face {
   const bad = known ? worry(u, catalog.states, catalog.brokenAt) : null;
   return {
     nation: kind.nation as Face["nation"],
+    signs: desk.settings.signs,
     symbol: symbolOf(u),
     size: echelon(kind.name, u.group),
     name: shortName(session, u),

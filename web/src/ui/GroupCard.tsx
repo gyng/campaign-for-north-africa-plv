@@ -30,7 +30,7 @@ function Row({ u }: { u: Unit }) {
         <button className="one" onClick={(e) => (e.shiftKey ? drop() : desk.pick(u.id))}>
           <span className="unit-name">
             {/* Our own drawing, with nothing in it that anybody typed. */}
-            <span dangerouslySetInnerHTML={{ __html: sign(session, u.id) }} />
+            <span dangerouslySetInnerHTML={{ __html: sign(session, u.id, desk.settings.signs) }} />
             {shortName(session, u)}
           </span>
           <small className={bad?.alarm ? "bad" : "dim"}>{bad?.text ?? STATES[catalog.states[u.state]]}</small>

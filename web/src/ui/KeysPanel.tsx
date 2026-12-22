@@ -1,3 +1,5 @@
+import { SignKey } from "./SignKey.tsx";
+
 const KEYS = {
   Pick: [
     ["Click, drag", "Pick one or several"],
@@ -53,6 +55,7 @@ export function Keys() {
           </dl>
         </section>
       ))}
+      <SignKey />
       <p className="dim">Classic RTS keys, in the settings, put attack, halt and hold on A, S and D.</p>
     </>
   );
