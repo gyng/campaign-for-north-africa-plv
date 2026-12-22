@@ -1,0 +1,215 @@
+# The campaigns. The first is what a war is when nobody says otherwise.
+# kind: campaign, skirmish or lesson.
+# from, to: the first and the last day. A stage is seven thirds of a day.
+# axis: the towns it holds at the start. The Commonwealth holds the rest.
+# results: what the Axis must hold for each result, its best victory first, then three defeats. The first line
+#   that fits counts, and none is the worst defeat. `2 of a b` is any two of them.
+# rommel: the unit he starts with. Nobody can lead without him.
+# trucks: points at the start, and trucks_new: more of them each stage. [6x.3x]
+# wings: aircraft on each side. new
+# fixed, roll: tons to Africa each week, a fixed part, and more on a roll of one to six. [56.4, 56.5]
+# turns: the week in which each of those starts.
+# weather: chance of normal, hot, sandstorm and rain in each stage, by the season. Spring has the hot winds and
+#   sandstorms, summer the heat, and rain comes from late autumn to early spring. new, from [29.6]
+# dug: stages each side has already sat where it starts, for the digging. new
+# sit: stages each side holds what it has before it goes for towns, when the computer runs it. new
+# towns: the only ones the computer wants or goes back to. None listed is all of them. new
+# rout: below this share of its strength a side has lost at once. 0 is when nobody is left, and below 0 never. new
+# computer: false when it gives no orders for anybody. new
+# [stock]: dumps at the start. [level]: ports that do not work in full. [worth]: how much the computer wants
+#   a town, where the map says something else.
+[scenario]
+kind = "campaign"
+trucks_new = [4, 5]
+weather = [0.62, 0.2, 0.15, 0.03]
+dug = [0, 0]
+sit = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+
+[scenario.race]
+name = "Race for Tobruk"
+about = "Rommel has just landed, and the British have sent their best troops to Greece. Tobruk is the port both sides need."
+# From the third stage of turn 26 to the end of turn 38. [61.2]
+from = "1941-03-24"
+to = "1941-06-18"
+stages = 37
+goal = ["Take Tobruk and hold it at the end", "Still hold Tobruk at the end"]
+axis = ["nofilia", "agheila"]
+results = [["tobruk", "bardia", "benghazi", "2 of sollum barrani matruh fuka alamein alexandria cairo siwa"],
+  ["tobruk", "bardia"], ["tobruk"], ["bardia"], ["benghazi"]]
+rommel = "light5"
+# [61.35, 61.43]
+trucks = [360, 260]
+wings = [8, 6]
+fixed = [15000, 11000, 11000, 32000]
+roll = [2000, 2500, 2000, 3000]
+turns = [0, 1, 5, 9]
+
+[scenario.compass]
+name = "Operation Compass"
+about = "The Italian Tenth Army sits in its camps inside Egypt. A small, fast British force slips in between them."
+from = "1940-12-09"
+to = "1941-02-10"
+stages = 27
+goal = ["Still hold Tobruk at the end", "Take Tobruk and hold it at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
+  "mechili", "timimi", "gazala", "hacheim", "adem", "tobruk", "gubi", "gambut", "bardia", "capuzzo", "sollum",
+  "maddalena", "jarabub", "jalo", "barrani"]
+weather = [0.68, 0, 0.12, 0.2]
+results = [["tobruk", "bardia", "barrani"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
+rommel = ""
+trucks = [300, 220]
+trucks_new = [3, 5]
+wings = [6, 6]
+fixed = [9000]
+roll = [1500]
+dug = [3, 0]
+sit = [27, 0]
+
+[scenario.crusader]
+name = "Operation Crusader"
+about = "Tobruk has been cut off since April. The new Eighth Army crosses the wire from Egypt to reach it."
+from = "1941-11-18"
+to = "1942-01-17"
+stages = 26
+goal = ["Keep Tobruk cut off: hold it, El Adem or Bardia", "Hold Tobruk, and take El Adem and Bardia"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
+  "mechili", "timimi", "gazala", "hacheim", "adem", "gubi", "gambut", "bardia", "capuzzo", "sollum", "jalo"]
+weather = [0.66, 0, 0.12, 0.22]
+results = [["tobruk", "bardia"], ["tobruk"], ["1 of adem bardia"], ["benghazi", "mechili"], ["benghazi"]]
+rommel = "panzer21"
+trucks = [330, 460]
+trucks_new = [4, 8]
+wings = [8, 9]
+fixed = [9000, 13000]
+roll = [1500, 2000]
+turns = [0, 5]
+dug = [3, 0]
+sit = [3, 0]
+
+[scenario.gazala]
+name = "Gazala"
+about = "Two armies face each other across a line of boxes and mines. Rommel means to drive round the end of it."
+from = "1942-05-26"
+to = "1942-07-14"
+stages = 21
+goal = ["Take Tobruk and hold it at the end", "Still hold Tobruk at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
+  "mechili", "timimi", "jalo"]
+weather = [0.5, 0.36, 0.14, 0]
+results = [["tobruk", "bardia", "matruh"], ["tobruk", "bardia"], ["tobruk"], ["gazala"], ["benghazi"]]
+rommel = "panzer21"
+trucks = [600, 360]
+trucks_new = [5, 8]
+wings = [10, 7]
+fixed = [15000]
+roll = [2500]
+dug = [1, 3]
+sit = [0, 16]
+
+[scenario.alamein]
+name = "El Alamein"
+about = "The Axis has run out of road between the sea and the Qattara Depression. Eighth Army is ready to break it."
+from = "1942-10-23"
+to = "1942-12-18"
+stages = 24
+goal = ["Still hold Tobruk at the end", "Take Tobruk and hold it at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
+  "mechili", "timimi", "gazala", "hacheim", "adem", "tobruk", "gubi", "gambut", "bardia", "capuzzo", "sollum",
+  "maddalena", "jarabub", "jalo", "barrani", "matruh", "fuka", "siwa"]
+weather = [0.66, 0.08, 0.1, 0.16]
+results = [["tobruk", "bardia", "matruh"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
+rommel = "light90"
+trucks = [540, 500]
+trucks_new = [3, 12]
+wings = [8, 10]
+fixed = [8000]
+roll = [1500]
+dug = [3, 0]
+sit = [24, 0]
+
+[scenario.mechili]
+kind = "skirmish"
+name = "Mechili"
+about = "Two columns meet in the open desert. The crossroads at Mechili lies half way between them."
+from = "1941-04-07"
+to = "1941-04-30"
+stages = 10
+goal = ["Hold Mechili at the end", "Hold Mechili at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "jalo"]
+towns = ["msus", "mechili", "gazala"]
+results = [["mechili", "gazala"], ["mechili", "timimi"], ["mechili"], ["msus"]]
+rommel = "light5"
+trucks = [120, 120]
+trucks_new = [0, 0]
+wings = [2, 2]
+fixed = [0]
+roll = [0]
+sit = [0, 0]
+rout = 0.25
+
+[scenario.passes]
+kind = "skirmish"
+name = "The frontier passes"
+about = "Fort Capuzzo stands above the passes at Sollum and Halfaya. The road into Libya runs past its walls."
+from = "1941-06-15"
+to = "1941-07-08"
+stages = 10
+goal = ["Still hold Fort Capuzzo at the end", "Take Fort Capuzzo and hold it at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "jalo", "cyrene", "derna", "mechili", "timimi", "gazala", "hacheim", "adem", "gubi", "gambut", "bardia", "capuzzo", "sollum"]
+towns = ["bardia", "capuzzo", "sollum", "barrani"]
+weather = [0.5, 0.42, 0.08, 0]
+results = [["capuzzo", "barrani"], ["capuzzo", "sollum"], ["capuzzo"], ["bardia"]]
+rommel = "panzer15"
+trucks = [120, 120]
+trucks_new = [0, 0]
+wings = [2, 2]
+fixed = [0]
+roll = [0]
+sit = [2, 0]
+rout = 0.25
+
+[scenario.derna]
+kind = "skirmish"
+name = "Dash for Derna"
+about = "Derna lies empty on its narrow shelf below the cliffs. Both sides are one march away from its harbour."
+from = "1941-04-05"
+to = "1941-04-26"
+stages = 9
+goal = ["Hold Derna at the end", "Hold Derna at the end"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "jalo", "cyrene"]
+towns = ["cyrene", "derna", "timimi"]
+results = [["derna", "timimi"], ["derna", "mechili"], ["derna"], ["cyrene"]]
+rommel = "rifle15"
+trucks = [100, 100]
+trucks_new = [0, 0]
+wings = [2, 2]
+fixed = [0]
+roll = [0]
+sit = [0, 0]
+rout = 0.25
+
+[scenario.lesson]
+kind = "lesson"
+name = "First orders"
+about = "A quiet corner near El Agheila, with three rested units and one tired enemy."
+from = "1941-03-24"
+to = "1941-10-20"
+stages = 90
+goal = ["Take Mersa Brega", "Hold Mersa Brega"]
+axis = ["nofilia", "agheila"]
+towns = ["agheila", "brega"]
+results = [["brega"], ["brega"], ["brega"]]
+rommel = "light5"
+trucks = [80, 0]
+trucks_new = [0, 0]
+wings = [4, 0]
+fixed = [0]
+roll = [0]
+sit = [0, 0]
+rout = -1
+computer = false
+weather = [1, 0, 0, 0]

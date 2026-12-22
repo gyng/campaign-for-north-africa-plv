@@ -1,0 +1,60 @@
+# Working on the game
+
+What the game is: [README.md](README.md).
+
+## Run it
+
+You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for the browser test.
+
+    npm install
+    npm run dev      # http://127.0.0.1:4280
+    npm test         # rules, types, lint, and a war played in a real browser
+    npm run build    # to dist/
+    npm run sweep -- 24   # 24 wars, computer against computer
+
+## Quick changes
+
+- Edit `data/*.toml` while the game runs. The new numbers are in the war you are playing in under a second.
+- Edit `crates/sim`. It rebuilds and swaps in the same way, by playing your orders again from the start.
+- `node tools/shots.mjs [name…]` takes pictures of the whole game into `.shots/`. `node tools/frozen.mjs` serves a built copy that no edit reloads, and `node tools/frames.mjs` measures frame times on one.
+- `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
+
+## Two players
+
+- `worker/index.ts` is the room server, a Cloudflare Durable Object for each room. `web/src/net` is the page's half.
+- Each page runs the whole war. The room owns the clock: ten times a second it puts the orders it has into a turn and sends that to both. The same orders in the same turns give the same war.
+- `net/lockstep.ts` keeps a few turns in hand. How many follows from how unevenly they come, and the war runs a little faster or slower to get there.
+- Own orders show at once and take effect when their turn comes, usually after 100 to 300 ms.
+- Pages send a digest of the war once a second. If two differ, both play the orders again from the start.
+- Somebody who drops out gets every order since, and catches up. The clock waits for them.
+- A page knows the whole war, so somebody who changes their page can see through the fog. Play with people you trust.
+- Limits: 5 new rooms a minute for each address, 300 a day in all, two players in a room, a day at most, 4 KB a message, and only the pages in `ORIGINS`.
+- `VITE_ROOMS=http://127.0.0.1:8787 node tools/frozen.mjs 4297 tools/duel.mjs` plays two real browsers against each other through a local room, and breaks things on purpose. In development, run `npx wrangler dev --port 8787 --var ORIGINS:http://127.0.0.1:4280` beside the dev server.
+
+## AI players
+
+- `web/src/agent/tools.ts` has the tools, over a `Session`. They answer in short text. A mistake says what to do instead.
+- `web/src/agent/webmcp.ts` offers them to the browser. `tools/mcp.mjs` serves them over stdio, and adds `save`. Node runs the TypeScript as it is.
+- `node tools/agent.mjs` plays a few days through the server and checks the answers.
+- Time moves only with `advance` in the server. In the page the clock runs as well, unless it is paused.
+
+## Release
+
+`npm run release` builds `dist/` with its changelog page, `meta.json` and preview. Pushing to `main` publishes it to GitHub Pages. `npm run deploy` publishes the copy on games.awoo.party and the rooms with it. Do both, because two players need the same rules.
+
+## Where things are
+
+- `data/` holds every number: units, map, rules.
+- `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
+- `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
+- `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.
+- `web/src/data` has the words, the colours, the sound cues and the changelog.
+- `web/src/data/wiki.ts` has the Wikipedia articles. `node tools/wiki.mjs` asks Wikipedia whether they are all still there.
+- `art/sfx/cues.json` says how each sound was made. `node tools/sfx.mjs` lists missing ones. Rendering needs `ELEVENLABS_API_KEY`.
+
+## Rules for the code
+
+- No clock, no `Math.random` and no hash-map order in `crates/sim`.
+- The page never changes the war except by a command.
+- Colours on the map live in `web/src/data/look.ts`, those of the panels in `web/src/ui/tokens.css`.
+- Words the player reads live in `web/src/data`.

@@ -1,0 +1,82 @@
+// What an order would do, beside the pointer.
+import { days, mention } from "../data/words.ts";
+import { useDesk } from "./desk.ts";
+import { Rich } from "./Rich.tsx";
+import { FACTORS, chance, expect } from "./odds.ts";
+
+export function Forecast() {
+  const desk = useDesk();
+  const { hover, session } = desk;
+  const u = desk.units[0];
+  if (!hover || !u || hover.hex === u.hex) return null;
+  const { plan, odds } = hover;
+  const style = {
+    left: Math.min(hover.px + 20, innerWidth - 250),
+    top: Math.min(hover.py + 20, innerHeight - 130),
+  };
+  if (!plan)
+    return (
+      <div className="forecast bad" style={style}>
+        No way through
+      </div>
+    );
+  const pace = u.allowance * (u.pace ? session.catalog.push : 1);
+  const [text, tone] = odds ? chance(odds.total) : ["", ""];
+  // Only what tips it: the two or three biggest reasons.
+  const why = (sign: number) =>
+    FACTORS.filter(([k]) => odds && odds[k] * sign >= 1)
+      .sort((a, b) => (odds ? (odds[b[0]] - odds[a[0]]) * sign : 0))
+      .slice(0, 2)
+      .map(([, name]) => name)
+      .join(" and ");
+
+  const round = odds && expect(session.catalog, odds.total, false);
+  const fresh = !desk.seen.has("move");
+  const costly = plan.effort > u.allowance - u.effort;
+  return (
+    <div className="forecast" style={style}>
+      {odds && <b className={tone}>{text}</b>}
+      {odds && why(1) && <span>For you: {why(1)}</span>}
+      {odds && why(-1) && <span>Against you: {why(-1)}</span>}
+      {round && (
+        <span>
+          A round costs you {Math.round(round.attacker)}%, them {Math.round(round.defender)}%
+        </span>
+      )}
+      {fresh && (
+        <span className="dim">
+          <kbd>Right-click</kbd> to {odds ? "attack with" : "send"}{" "}
+          {desk.units.length > 1 ? `${desk.units.length} units` : <Rich text={mention(u.id)} />}
+          {odds ? "" : " here"}
+        </span>
+      )}
+      <span className={costly && u.pace ? "bad" : ""}>
+        {days(plan.effort / pace)}
+        {costly && u.pace ? ", and it will arrive worn out" : ""}
+      </span>
+    </div>
+  );
+}
+
+export function Toast() {
+  const { toast } = useDesk();
+  return (
+    toast && (
+      <div key={toast.id} className="toast" role="status">
+        {toast.text}
+      </div>
+    )
+  );
+}
+/** The box being dragged round units. */
+export function Box() {
+  const { box } = useDesk();
+  if (!box) return null;
+  const [x, y] = [Math.min(box.x0, box.x1), Math.min(box.y0, box.y1)];
+  return (
+    <div
+      className="box"
+      style={{ left: x, top: y, width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }}
+    />
+  );
+}

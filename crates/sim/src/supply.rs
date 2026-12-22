@@ -1,0 +1,585 @@
+//! Dumps, truck columns, and what units eat, drink and burn. [49.0 to 54.0]
+use crate::command::Refusal;
+use crate::data::*;
+use crate::events::What;
+use crate::game::Game;
+use crate::march::step_cost;
+use crate::path;
+use crate::unit::*;
+use crate::weather::Sky;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Base {
+    /// Filled by trucks from another dump.
+    Field,
+    /// Filled by ships.
+    Port,
+    /// Filled from Tripoli, by road.
+    Edge,
+    /// Never runs out. [57.0]
+    Depot,
+    /// Filled by the railway.
+    Railhead,
+}
+
+#[derive(Clone, Debug)]
+pub struct Dump {
+    pub hex: usize,
+    pub side: usize,
+    pub base: Base,
+    pub town: Option<usize>,
+    pub goods: Goods,
+    /// The dump its trucks load at, and the way from there.
+    pub source: Option<usize>,
+    pub way: Vec<usize>,
+    /// Truck effort for one trip.
+    pub far: f32,
+    /// Truck effort from here to each hex, as far as it can deliver.
+    pub reach: Vec<f32>,
+    /// Tons a stage wanted by the units on it, and by the dumps that load here as well.
+    pub need: Goods,
+    pub through: Goods,
+    pub units: usize,
+    /// 0 off, 1 normal, 2 first.
+    pub priority: usize,
+    /// Columns it should have.
+    pub want: usize,
+    /// Seconds nobody has used it.
+    pub idle: f32,
+    pub gone: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Leg {
+    Loading(f32),
+    Out,
+    Unloading(f32),
+    Back,
+}
+
+#[derive(Clone, Debug)]
+pub struct Column {
+    pub id: u32,
+    pub side: usize,
+    pub from: usize,
+    pub to: usize,
+    pub way: Vec<usize>,
+    /// Which hex of the way it is on.
+    pub at: usize,
+    pub step: f32,
+    pub hex: usize,
+    pub trucks: f32,
+    pub cargo: Goods,
+    pub leg: Leg,
+}
+impl Column {
+    pub fn resting(&self) -> bool {
+        matches!(self.leg, Leg::Loading(_) | Leg::Unloading(_))
+    }
+}
+
+impl Dump {
+    pub fn room(&self, g: &Game) -> f32 {
+        let s = &rules().supply;
+        if self.town.is_some_and(|t| g.map.towns[t].size > 1) || self.base != Base::Field {
+            s.dump_town * 2.0
+        } else if self.town.is_some() {
+            s.dump_town
+        } else {
+            s.dump_open
+        }
+    }
+    fn new(hex: usize, side: usize, base: Base, town: Option<usize>) -> Dump {
+        Dump {
+            hex,
+            side,
+            base,
+            town,
+            goods: [0.0; 4],
+            source: None,
+            way: vec![],
+            far: 0.0,
+            reach: vec![],
+            need: [0.0; 4],
+            through: [0.0; 4],
+            units: 0,
+            priority: 1,
+            want: 0,
+            idle: 0.0,
+            gone: false,
+        }
+    }
+}
+
+impl Game {
+    pub(crate) fn set_up_supply(&mut self) {
+        for row in &rules().scenarios[self.scenario].stock {
+            let hex = self.map.place(&row.at);
+            let base = match row.base.as_str() {
+                "port" => Base::Port,
+                "edge" => Base::Edge,
+                "depot" => Base::Depot,
+                "railhead" => Base::Railhead,
+                _ => Base::Field,
+            };
+            let mut dump = Dump::new(hex, row.side, base, self.map.town(hex));
+            dump.goods = row.goods;
+            self.dumps.push(dump);
+        }
+    }
+
+    /// A captured port starts working for its new owner.
+    pub(crate) fn take_port(&mut self, town: usize, side: usize) {
+        let t = &self.map.towns[town];
+        if t.port <= 0.0 {
+            return;
+        }
+        self.level[town] = (self.level[town] - 1.0).max(0.0);
+        let hex = t.hex;
+        if !self.dumps.iter().any(|d| !d.gone && d.hex == hex) {
+            let base = self.base_at(hex, side, true);
+            self.dumps.push(Dump::new(hex, side, base, Some(town)));
+        }
+    }
+
+    /// What fills a dump its new owner has just taken. Only the Commonwealth has trains. [54.4]
+    fn base_at(&self, hex: usize, side: usize, port: bool) -> Base {
+        if side == 1 && port && self.map.rail[hex] != 0 {
+            Base::Railhead
+        } else if port {
+            Base::Port
+        } else {
+            Base::Field
+        }
+    }
+
+    pub(crate) fn overrun(&mut self, hex: usize, side: usize) {
+        let s = &rules().supply;
+        for d in 0..self.dumps.len() {
+            if self.dumps[d].gone || self.dumps[d].hex != hex || self.dumps[d].side == side {
+                continue;
+            }
+            let port = self.dumps[d]
+                .town
+                .is_some_and(|t| self.map.towns[t].port > 0.0);
+            let base = match self.dumps[d].base {
+                Base::Field => Base::Field,
+                _ => self.base_at(hex, side, port),
+            };
+            let dump = &mut self.dumps[d];
+            for (g, keep) in dump.goods.iter_mut().zip(s.capture) {
+                *g *= keep;
+            }
+            dump.side = side;
+            dump.source = None;
+            dump.priority = 1;
+            dump.idle = 0.0;
+            dump.base = base;
+            let town = dump.town.map_or(0.0, |t| t as f32 + 1.0);
+            self.tell(What::DumpTaken, 2, hex, town, 1.0 - side as f32);
+        }
+    }
+
+    // --- Truck columns ---
+
+    pub(crate) fn drive(&mut self) {
+        let s = &rules().supply;
+        let pace = s.convoy_effort * DT / rules().time.stage_secs;
+        for c in 0..self.columns.len() {
+            let (side, hex) = (self.columns[c].side, self.columns[c].hex);
+            if self.enemy_near(hex, side) && self.shut(hex, side) {
+                // Caught by the enemy. Some get away, without their loads.
+                let lost = (self.columns[c].trucks * s.caught).ceil();
+                self.columns[c].trucks = 0.0;
+                self.trucks[side] = (self.trucks[side] - lost).max(0.0);
+                self.tell(What::ColumnLost, 2, hex, lost, side as f32);
+                continue;
+            }
+            match self.columns[c].leg {
+                Leg::Loading(t) if t > 0.0 => self.columns[c].leg = Leg::Loading(t - DT),
+                Leg::Loading(_) => self.load(c),
+                Leg::Unloading(t) if t > 0.0 => self.columns[c].leg = Leg::Unloading(t - DT),
+                Leg::Unloading(_) => {
+                    let col = &mut self.columns[c];
+                    let cargo = std::mem::take(&mut col.cargo);
+                    col.leg = Leg::Back;
+                    let d = &mut self.dumps[col.to];
+                    if !d.gone && d.side == side {
+                        for (g, more) in d.goods.iter_mut().zip(cargo) {
+                            *g += more;
+                        }
+                    }
+                }
+                Leg::Out | Leg::Back => self.roll_on(c, pace),
+            }
+        }
+        self.columns.retain(|c| c.trucks > 0.0);
+    }
+
+    fn roll_on(&mut self, c: usize, pace: f32) {
+        let col = &self.columns[c];
+        let out = col.leg == Leg::Out;
+        let end = if out { col.way.len() - 1 } else { 0 };
+        if col.at == end {
+            let good = !self.dumps[col.to].gone && self.dumps[col.to].side == col.side;
+            let more =
+                self.columns.iter().filter(|o| o.to == col.to).count() <= self.dumps[col.to].want;
+            let col = &mut self.columns[c];
+            if out {
+                col.leg = Leg::Unloading(rules().supply.load_secs);
+            } else if good && more {
+                col.leg = Leg::Loading(rules().supply.load_secs);
+            } else {
+                col.trucks = 0.0;
+            }
+            return;
+        }
+        let next = col.way[if out { col.at + 1 } else { col.at - 1 }];
+        // Trucks wait rather than drive into the enemy.
+        if self.shut(next, col.side) {
+            return;
+        }
+        let Some((cost, _)) = step_cost(self, true, col.hex, next) else {
+            return;
+        };
+        let col = &mut self.columns[c];
+        col.step += pace / cost;
+        if col.step >= 1.0 {
+            col.step = 0.0;
+            col.at = if out { col.at + 1 } else { col.at - 1 };
+            col.hex = next;
+        }
+    }
+
+    /// Fills a column with what the far end is shortest of.
+    fn load(&mut self, c: usize) {
+        let s = &rules().supply;
+        let (from, to, side) = (
+            self.columns[c].from,
+            self.columns[c].to,
+            self.columns[c].side,
+        );
+        let (a, b) = (&self.dumps[from], &self.dumps[to]);
+        if a.gone
+            || b.gone
+            || a.side != side
+            || b.side != side
+            || b.source != Some(from)
+            || b.way.len() < 2
+        {
+            self.columns[c].trucks = 0.0;
+            return;
+        }
+        let mut coming = b.goods;
+        for other in self.columns.iter().filter(|o| o.to == to) {
+            for (sum, cargo) in coming.iter_mut().zip(other.cargo) {
+                *sum += cargo;
+            }
+        }
+        let lift = self.columns[c].trucks * s.lift;
+        let mut gap = [0.0; 4];
+        for i in 0..4 {
+            // Even a quiet dump keeps a little of everything.
+            let target = (b.through[i] * s.stock).max([200.0, 400.0, 200.0, 60.0][i]);
+            gap[i] = (target - coming[i]).max(0.0).min(a.goods[i] * 0.9);
+        }
+        let total: f32 = gap.iter().sum();
+        if total < lift * 0.2 {
+            self.columns[c].leg = Leg::Loading(3.0);
+            return;
+        }
+        let share = (lift / total).min(1.0);
+        // The trucks burn fuel there and back. [49.12]
+        let burnt = (self.columns[c].trucks * s.fuel * b.far * 2.0).min(a.goods[FUEL]);
+        let way = b.way.clone();
+        self.dumps[from].goods[FUEL] -= burnt;
+        let col = &mut self.columns[c];
+        for i in 0..4 {
+            col.cargo[i] = (gap[i] * share).min(self.dumps[from].goods[i]);
+            self.dumps[from].goods[i] -= col.cargo[i];
+        }
+        (col.way, col.at, col.step, col.leg) = (way, 0, 0.0, Leg::Out);
+        col.hex = col.way[0];
+    }
+
+    // --- Units ---
+
+    /// Units draw from the nearest dump, use what they need, and feel it when there is none.
+    pub(crate) fn eat(&mut self, secs: f32) {
+        let r = rules();
+        let s = &r.supply;
+        let part = secs / r.time.stage_secs;
+        for d in &mut self.dumps {
+            (d.need, d.units) = ([0.0; 4], 0);
+        }
+        for u in 0..self.units.len() {
+            if self.units[u].gone {
+                continue;
+            }
+            let (hex, side) = (self.units[u].hex, self.units[u].side);
+            let carries = self.units[u].carries();
+            let near = |d: &Dump| d.reach.get(hex).copied().unwrap_or(f32::MAX);
+            let dump = (0..self.dumps.len())
+                .filter(|&d| {
+                    let dump = &self.dumps[d];
+                    !dump.gone && dump.side == side && near(dump) <= s.reach
+                })
+                .min_by(|&a, &b| near(&self.dumps[a]).total_cmp(&near(&self.dumps[b])));
+            self.units[u].dump = dump;
+            let mut use_up = self.units[u].daily();
+            if self.sky == Sky::Hot {
+                use_up[WATER] *= r.weather.hot_water;
+            }
+            let unit = &mut self.units[u];
+            for (have, less) in unit.stock.iter_mut().zip(use_up) {
+                *have = (*have - less * part).max(0.0);
+            }
+            if let Some(d) = dump {
+                let dump = &mut self.dumps[d];
+                let share = part * s.draw * (1.0 - 0.6 * dump.reach[hex] / s.reach);
+                for i in 0..4 {
+                    let want = (carries[i] - unit.stock[i])
+                        .max(0.0)
+                        .min(carries[i] * share);
+                    let got = want.min(dump.goods[i]);
+                    unit.stock[i] += got;
+                    dump.goods[i] -= got;
+                }
+                dump.units += 1;
+                let marching = unit.thirst() * unit.allowance() * 0.5;
+                let shots = unit.salvo() * if unit.hot > 0.0 { 3.0 } else { 1.0 };
+                for (need, more) in
+                    dump.need
+                        .iter_mut()
+                        .zip([marching, shots, use_up[STORES], use_up[WATER]])
+                {
+                    *need += more;
+                }
+            }
+            // A town has a well. [52.1]
+            if let Some(t) = self.map.town(hex) {
+                unit.stock[WATER] =
+                    (unit.stock[WATER] + carries[WATER] * part * 3.0).min(carries[WATER]);
+                if self.map.towns[t].oasis {
+                    unit.stock[STORES] =
+                        (unit.stock[STORES] + carries[STORES] * part * 3.0).min(carries[STORES]);
+                }
+            }
+            for i in 0..4 {
+                unit.stock[i] = unit.stock[i].min(carries[i]);
+            }
+            self.feel(u, part);
+        }
+        for d in 0..self.dumps.len() {
+            let dump = &mut self.dumps[d];
+            if dump.town.is_some() && !dump.gone {
+                dump.goods[WATER] = (dump.goods[WATER] + 600.0 * part).min(1500.0);
+            }
+            if dump.base == Base::Depot {
+                dump.goods = [9000.0; 4];
+            }
+            dump.idle = if dump.units > 0 {
+                0.0
+            } else {
+                dump.idle + secs
+            };
+        }
+    }
+
+    /// Hunger, thirst, pasta, and the workshops.
+    fn feel(&mut self, u: usize, part: f32) {
+        let r = rules();
+        let hex = self.units[u].hex;
+        let near = self.units[u].dump.is_some();
+        let unit = &mut self.units[u];
+        let (dry, hungry) = (unit.stock[WATER] <= 0.0, unit.stock[STORES] <= 0.0);
+        // Pasta needs water. Without it they will not push on, and a shaken unit falls apart. [52.6]
+        unit.fed = !hungry && !(unit.italian && unit.has(WATER) < 0.15);
+        if hungry {
+            unit.cohesion -= 1.5 * part;
+        }
+        if dry {
+            unit.cohesion -= 3.0 * part;
+            unit.force[MEN] *= 1.0 - 0.06 * part;
+        }
+        if unit.italian
+            && !unit.fed
+            && unit.cohesion <= r.supply.pasta_cohesion
+            && unit.state != State::Broken
+        {
+            unit.cohesion = r.effort.broken;
+        }
+        let shop = if near {
+            r.supply.workshop
+        } else {
+            r.supply.workshop_field
+        };
+        let mended = if unit.still > 5.0 {
+            (unit.broken * shop * part * 1.5).min(unit.broken)
+        } else {
+            0.0
+        };
+        unit.broken -= mended;
+        unit.force[TANKS] += mended;
+        if near && unit.still > 10.0 && unit.fed {
+            for i in 0..5 {
+                let room =
+                    (unit.full[i] - unit.force[i] - if i == TANKS { unit.broken } else { 0.0 })
+                        .max(0.0);
+                unit.force[i] += (unit.full[i] * r.supply.refit * part).min(room);
+            }
+        }
+        let low = [
+            (What::NoFuel, unit.wheels() && unit.has(FUEL) < 0.1),
+            (What::NoAmmo, unit.has(AMMO) < 0.13),
+            (What::NoWater, dry),
+            (What::NoPasta, unit.italian && !unit.fed),
+            (What::Wavering, unit.cohesion < r.effort.broken * 0.65),
+        ];
+        for (what, bad) in low {
+            if bad {
+                self.warn(u, what, hex);
+            }
+        }
+        let unit = &mut self.units[u];
+        if unit.has(FUEL) > 0.4 && unit.has(AMMO) > 0.4 && unit.fed && !dry && unit.cohesion > -10.0
+        {
+            unit.warned = 0;
+        }
+    }
+
+    /// What leaks and dries up each week. [49.3]
+    pub(crate) fn spoil(&mut self) {
+        let s = &rules().supply;
+        let hot = if self.sky == Sky::Hot {
+            s.leak_hot
+        } else {
+            0.0
+        };
+        for d in self.dumps.iter_mut().filter(|d| !d.gone) {
+            let keep = 1.0 - s.leak[d.side] - hot;
+            d.goods[FUEL] *= keep;
+            d.goods[WATER] *= keep;
+        }
+    }
+
+    // --- Dumps ---
+
+    pub fn can_found(&self, side: usize, hex: usize) -> Result<(), Refusal> {
+        let s = &rules().supply;
+        let mine = || self.dumps.iter().filter(|d| !d.gone && d.side == side);
+        if self.enemy_near(hex, side) {
+            return Err(Refusal::TooClose);
+        }
+        if mine().any(|d| self.map.grid.distance(d.hex, hex) < s.dump_gap) {
+            return Err(Refusal::NearDump);
+        }
+        if mine().filter(|d| d.base == Base::Field).count() >= s.dumps {
+            return Err(Refusal::AllDumps);
+        }
+        Ok(())
+    }
+    pub(crate) fn found(&mut self, side: usize, hex: usize) -> Result<(), Refusal> {
+        self.can_found(side, hex)?;
+        self.dumps
+            .push(Dump::new(hex, side, Base::Field, self.map.town(hex)));
+        self.tell(What::DumpFounded, side, hex, 0.0, 0.0);
+        self.link(side);
+        Ok(())
+    }
+
+    /// Truck effort for a step, for a side that will not drive past the enemy.
+    fn haul(&self, side: usize, a: usize, b: usize, way: usize) -> Option<f32> {
+        if self.shut(b, side) {
+            return None;
+        }
+        self.price(true, a, way)
+    }
+
+    /// Changes when a dump, the weather or the ground trucks can use does.
+    fn supply_mark(&self, side: usize) -> u64 {
+        let mut mark = 0xcbf2_9ce4_8422_2325_u64;
+        let mut add = |v: usize| mark = (mark ^ v as u64).wrapping_mul(0x100_0000_01b3);
+        add(self.sky as usize * 4 + self.sky_region);
+        for h in (0..self.map.grid.len()).filter(|&h| self.shut(h, side)) {
+            add(h);
+        }
+        for (i, d) in self
+            .dumps
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !d.gone && d.side == side)
+        {
+            add(i * 8 + d.base as usize + 1_000_000);
+        }
+        mark
+    }
+
+    /// Works out how far each dump delivers, and which dump each one loads at.
+    pub(crate) fn link(&mut self, side: usize) {
+        // Most of the time nothing that matters has moved.
+        let mark = self.supply_mark(side);
+        if self.linked[side] == mark {
+            return;
+        }
+        self.linked[side] = mark;
+        let mine: Vec<usize> = (0..self.dumps.len())
+            .filter(|&d| !self.dumps[d].gone && self.dumps[d].side == side)
+            .collect();
+        let s = &rules().supply;
+        let mut legs = vec![];
+        for &d in &mine {
+            let far = path::field(&self.map.grid, self.dumps[d].hex, 90.0, |a, b, w| {
+                self.haul(side, a, b, w)
+            });
+            legs.push(
+                mine.iter()
+                    .map(|&o| far[self.dumps[o].hex])
+                    .collect::<Vec<f32>>(),
+            );
+            self.dumps[d].reach = far;
+        }
+        // Many short hops beat one long one, so a leg counts as its square.
+        let fed = |d: usize| self.dumps[d].base != Base::Field;
+        let mut total: Vec<f32> = mine
+            .iter()
+            .map(|&d| if fed(d) { 0.0 } else { f32::MAX })
+            .collect();
+        let mut source = vec![None; mine.len()];
+        for _ in 0..mine.len() {
+            for b in 0..mine.len() {
+                for a in 0..mine.len() {
+                    if a == b || total[a] == f32::MAX || legs[a][b] == f32::MAX {
+                        continue;
+                    }
+                    let t = total[a] + legs[a][b] * legs[a][b] + 1.0;
+                    if t < total[b] {
+                        (total[b], source[b]) = (t, Some(a));
+                    }
+                }
+            }
+        }
+        for (i, &d) in mine.iter().enumerate() {
+            let from = source[i].map(|a| mine[a]);
+            let way = from.and_then(|a| {
+                path::find(
+                    &self.map.grid,
+                    self.dumps[a].hex,
+                    self.dumps[d].hex,
+                    0.5,
+                    |x, y, w| self.haul(side, x, y, w),
+                )
+            });
+            let dump = &mut self.dumps[d];
+            dump.source = from.filter(|_| way.is_some());
+            dump.far = source[i].map_or(0.0, |a| legs[a][i]);
+            dump.way = way.unwrap_or_default();
+            for v in &mut dump.reach {
+                if *v > s.reach {
+                    *v = f32::MAX;
+                }
+            }
+        }
+    }
+}

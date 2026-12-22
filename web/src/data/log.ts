@@ -1,0 +1,104 @@
+// Everything that happened in a war, for the log. A fight is one line, however many rounds it has.
+import type { GameEvent, Session } from "../sim/session.ts";
+import { type News, mention, nearest, news } from "./words.ts";
+
+export type Kind = "fights" | "supply" | "other";
+export type Entry = {
+  id: number;
+  stage: number;
+  part: number;
+  kind: Kind;
+  text: string;
+  tone: News["tone"];
+  x: number;
+  z: number;
+  /** It has a place to go to. */
+  at: boolean;
+  fight?: { hex: number; tick: number; rounds: number; hurt: [number, number]; from: number[]; to: number[] };
+};
+type Name = [id: number, row: number, group: number, arm: number];
+export type Kept = { entries: Entry[]; names: Name[] };
+
+const MOST = 600;
+/** Ticks without a round after which a fight is over. */
+const OVER = 150;
+const KINDS: Record<string, Kind> = {
+  retreat: "fights",
+  destroyed: "fights",
+  surrendered: "fights",
+  town: "fights",
+  dumpTaken: "supply",
+  dumpFounded: "supply",
+  dumpBlown: "supply",
+  columnLost: "supply",
+  ships: "supply",
+  noFuel: "supply",
+  noAmmo: "supply",
+  noWater: "supply",
+  noPasta: "supply",
+  portHit: "supply",
+};
+const list = (ids: number[]) =>
+  ids.length ? ids.map(mention).join(ids.length > 2 ? ", " : " and ") : "An enemy unit";
+
+/** An entry as one unit saw it: a fight says whom it met and how that went. */
+export function seenBy(e: Entry, id: number): Entry {
+  if (!e.fight) return e;
+  const { from, to, hurt } = e.fight;
+  const attacked = from.includes(id);
+  const [foes, own, theirs] = attacked ? [to, hurt[0], hurt[1]] : [from, hurt[1], hurt[0]];
+  const more = foes.length > 1 ? ` and ${foes.length - 1} more` : "";
+  const who = foes.length ? mention(foes[0]) + more : "an enemy unit";
+  const text = `Lost ${Math.round(own)}% ${attacked ? "attacking" : "to"} ${who}. They lost ${Math.round(theirs)}%.`;
+  return { ...e, text };
+}
+
+export class Log {
+  entries: Entry[] = [];
+
+  hear(s: Session, e: GameEvent) {
+    if (e.type === "round") return this.round(s, e);
+    const n = news(s, e);
+    if (n) this.add(s, { ...n, kind: KINDS[e.type] ?? "other" });
+  }
+  private add(s: Session, e: Omit<Entry, "id" | "stage" | "part">) {
+    const id = (this.entries.at(-1)?.id ?? 0) + 1;
+    this.entries.push({ ...e, id, stage: s.hud.stage, part: s.hud.part });
+    if (this.entries.length > MOST) this.entries.shift();
+  }
+  private round(s: Session, e: GameEvent) {
+    const { tick } = s.hud;
+    const attackers = s.attackers(e);
+    const from = attackers.map((u) => u.id);
+    const attacker = s.battles.find((b) => b.hex === e.hex)?.side ?? attackers[0]?.side;
+    const to = [...s.units.values()].filter((u) => u.hex === e.hex && u.side !== attacker).map((u) => u.id);
+    let entry = this.entries.findLast((n) => n.fight?.hex === e.hex && tick - n.fight.tick < OVER);
+    if (!entry?.fight) {
+      const fight = { hex: e.hex, tick, rounds: 0, hurt: [0, 0] as [number, number], from, to };
+      this.add(s, { kind: "fights", text: "", tone: "plain", x: e.x, z: e.z, at: true, fight });
+      entry = this.entries[this.entries.length - 1];
+    }
+    const fight = entry.fight as NonNullable<Entry["fight"]>;
+    fight.tick = tick;
+    fight.rounds++;
+    fight.hurt[0] += e.a;
+    fight.hurt[1] += e.b;
+    fight.from = [...new Set([...fight.from, ...from])];
+    fight.to = [...new Set([...fight.to, ...to])];
+    const [a, d] = fight.hurt.map((v) => Math.round(v));
+    const much = fight.rounds > 1 ? `${fight.rounds} rounds` : "1 round";
+    entry.text = `${list(fight.from)} against ${list(fight.to)} near ${nearest(s, e).name}. ${much}: attackers lose ${a}%, defenders ${d}%.`;
+  }
+
+  keep(s: Session): Kept {
+    return {
+      entries: this.entries,
+      names: [...s.names].map(([id, n]): Name => [id, n.row, n.group, n.arm]),
+    };
+  }
+  restore(s: Session, kept: Kept | null) {
+    this.entries = kept?.entries ?? [];
+    for (const [id, row, group, arm] of kept?.names ?? [])
+      if (!s.names.has(id)) s.names.set(id, { row, group, arm });
+  }
+}

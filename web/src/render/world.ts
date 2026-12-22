@@ -1,0 +1,330 @@
+// The scene: puts the map, the armies and the light together, and draws them.
+import type { Layer } from "../data/layers.ts";
+import { Paint } from "../sim/paint.ts";
+import * as THREE from "three";
+import { SKY } from "../data/look.ts";
+import { Grid } from "../sim/hex.ts";
+import type { Desk } from "../ui/desk.ts";
+import { Army } from "./army.ts";
+import { Camera } from "./camera.ts";
+import { Counters } from "./counters.ts";
+import { Fx } from "./fx.ts";
+import { Ground } from "./ground.ts";
+import { Labels } from "./labels.ts";
+import { Overlay } from "./overlay.ts";
+import { Pip } from "./pip.ts";
+import { Places } from "./places.ts";
+import { Plants } from "./plants.ts";
+import { Roads } from "./roads.ts";
+import { Table } from "./table.ts";
+import { Clouds, puffs } from "./clouds.ts";
+import { Convoys } from "./convoys.ts";
+import { Flights } from "./flights.ts";
+import { Daylight } from "./daylight.ts";
+import { Flags } from "./flags.ts";
+import { Front } from "./front.ts";
+import { type Air, Weather } from "./weather.ts";
+
+/** Days in a stage. */
+const DAYS = 7 / 3;
+const [HOT, STORM, RAIN] = [1, 2, 3];
+
+/** Seconds between looks at who holds what. */
+const REPAINT = 0.5;
+
+export class World {
+  private paint: Paint;
+  private painted: Layer | null = null;
+  private stale = 0;
+  readonly camera: Camera;
+  readonly grid: Grid;
+  readonly ground: Ground;
+  readonly army: Army;
+  readonly counters: Counters;
+  readonly pip = new Pip();
+  readonly renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private sun = new THREE.DirectionalLight();
+  private fill = new THREE.HemisphereLight("#bcd3dc", "#8c6f45", 1.3);
+  private fx = new Fx();
+  private weather: Weather;
+  private clouds: Clouds;
+  private front: Front;
+  private flags: Flags;
+  /** Clouds and storms, which the small views leave out. */
+  private high = new THREE.Group();
+  private day = new Daylight();
+  private share = 0;
+  private flash = 0;
+  private next = 4;
+  private calm = matchMedia("(prefers-reduced-motion: reduce)");
+  private places: Places;
+  private convoys: Convoys;
+  private flights: Flights;
+  private plants: Plants;
+  private overlay: Overlay;
+  private labels: Labels;
+  private desk: Desk;
+  private time = 0;
+  private air: Air = { sand: 0.06, rain: 0, heat: 0 };
+  private look = { sun: new THREE.Color(), haze: new THREE.Color(), fill: new THREE.Color() };
+
+  private even = false;
+
+  constructor(canvas: HTMLCanvasElement, tags: HTMLElement, desk: Desk) {
+    this.desk = desk;
+    const { session } = desk;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.02;
+
+    this.grid = new Grid(session.catalog);
+    this.ground = new Ground(session.core, this.grid, this.renderer);
+    this.paint = new Paint(session, this.grid);
+    this.camera = new Camera(this.ground.width, this.ground.depth);
+    this.weather = new Weather(this.fx, this.ground);
+    const soft = puffs();
+    this.clouds = new Clouds(this.ground, soft);
+    this.front = new Front(this.ground, soft);
+    this.high.add(this.clouds.mesh, this.front.mesh);
+    const roads = new Roads(this.ground);
+    this.army = new Army(session, this.ground, roads, this.fx);
+    this.places = new Places(session, this.ground);
+    this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx);
+    this.flights = new Flights(session, this.ground, this.fx, this.convoys);
+    this.plants = new Plants(this.ground);
+    this.flags = new Flags(session, this.ground);
+    this.counters = new Counters(desk, this.ground);
+    this.overlay = new Overlay(
+      desk,
+      this.grid,
+      this.ground,
+      roads,
+      this.army,
+      this.counters,
+      this.flights,
+      this.convoys,
+    );
+    this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
+    this.scene.add(
+      this.ground.mesh,
+      roads.group,
+      this.places.group,
+      this.convoys.group,
+      this.flights.group,
+      this.plants.group,
+      this.flags.group,
+      this.army.crowd.group,
+      this.overlay.strokes.mesh,
+      this.fx.points,
+      this.fx.trails.mesh,
+      this.counters.group,
+      new Table(this.ground.width, this.ground.depth).group,
+      this.weather.group,
+      this.high,
+      this.sun,
+      this.sun.target,
+      this.fill,
+    );
+    this.scene.background = new THREE.Color("#1a120b");
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    addEventListener("resize", this.resize);
+    this.resize();
+  }
+  private resize = () => {
+    this.renderer.setSize(innerWidth, innerHeight, false);
+    this.camera.resize(innerWidth, innerHeight);
+  };
+
+  /** How much of what is under the camera is sea, 0 to 1. */
+  sea() {
+    const { target, distance } = this.camera;
+    const reach = Math.min(distance * 0.35, 9);
+    let wet = 0;
+    for (let i = 0; i < 12; i++) {
+      const [x, z] = [target.x + Math.cos(i) * reach, target.z + Math.sin(i) * reach];
+      if (this.ground.height(x, z) <= 0.001) wet++;
+    }
+    return Math.min(wet / 5, 1);
+  }
+
+  private light(dt: number) {
+    const { hud } = this.desk.session;
+    // A storm or rain covers a third of the map, so the light follows what is under the camera.
+    const third = this.ground.width / 3;
+    const { target, distance } = this.camera;
+    const local = hud.sky === STORM || hud.sky === RAIN;
+    const [from, to] = [hud.region * third, (hud.region + 1) * third];
+    const step = THREE.MathUtils.smoothstep;
+    const under = step(target.x, from - 4, from + 4) * (1 - step(target.x, to - 4, to + 4));
+    const near = target.x > from - distance && target.x < to + distance;
+    const sky = SKY[(hud.sky ?? 0) as keyof typeof SKY];
+    const share = hud.sky ? (local ? under : 1) : 0;
+    const k = 1 - Math.exp(-dt * 1.5);
+    this.share += (share - this.share) * k;
+    const { day, sun, fill, look } = this;
+    const running = !this.desk.session.paused;
+    day.update(
+      running ? dt * Math.min(this.desk.session.speed, 2) : 0,
+      this.desk.settings.day && !this.ground.uniforms.flatmap.value,
+      this.today,
+      target.x / this.ground.width,
+    );
+    this.ground.uniforms.dawn.value.copy(day.edges);
+    // The weather colours whatever light the hour gives.
+    const tint = (c: THREE.Color, by: string) =>
+      c.lerp(look.haze.set(by).multiplyScalar(1 - day.night * 0.55), this.share * 0.6);
+    tint(sun.color.copy(day.sun), sky.sun);
+    tint(fill.color.copy(day.fill), sky.fill);
+    sun.intensity =
+      day.power *
+      (1 + (sky.power / 3.1 - 1) * this.share) *
+      (1 + this.lightning(dt, hud.sky === RAIN && near) * 1.6);
+    // What the ground throws back is sunlight too, so it goes with the sun.
+    fill.groundColor.set("#8c6f45").multiplyScalar(0.55 + 0.17 * day.power);
+    fill.intensity = day.low;
+    for (const { mesh } of [this.clouds, this.front]) {
+      const { light, glow, low } = mesh.material.uniforms;
+      light.value.copy(day.from);
+      glow.value.copy(sun.color).multiplyScalar(Math.min(sun.intensity / 3.1, 1.6));
+      low.value.copy(fill.color).multiplyScalar(day.low / 1.3);
+    }
+    const { storm, shower } = this.ground.uniforms;
+    for (const [zone, kind] of [
+      [storm.value, STORM],
+      [shower.value, RAIN],
+    ] as const) {
+      zone.x += ((hud.sky === kind ? 1 : 0) - zone.x) * k;
+      // It moves to another third only once the old one has cleared.
+      if (hud.sky === kind && (zone.x < 0.1 || zone.z === 0)) [zone.y, zone.z] = [from, to];
+      if (hud.sky === kind && zone.y !== from) zone.x = Math.max(0, zone.x - k * 2);
+    }
+
+    this.air = {
+      sand: hud.sky === STORM && near ? 1 : 0.06,
+      rain: hud.sky === RAIN && near ? 0.8 : 0,
+      heat: hud.sky === HOT ? 1 : 0,
+    };
+    this.shine(target.x, target.z, 5 + distance * 0.62);
+  }
+  /** The date in the war. */
+  private get today() {
+    const { hud, scene } = this.desk.session;
+    return new Date(Date.parse(scene.from) + (hud.stage + hud.part) * DAYS * 86400000);
+  }
+  /** Now and then a flash behind the rain, 0 to 1. Not for those who asked for less motion. */
+  private lightning(dt: number, wet: boolean) {
+    this.flash = Math.max(0, this.flash - dt * 5);
+    if (wet && !this.calm.matches && (this.next -= dt) < 0) {
+      this.flash = 1;
+      // Often a second one follows at once.
+      this.next = Math.random() < 0.4 ? 0.18 : 7 + Math.random() * 14;
+    }
+    return this.flash;
+  }
+  /** Points the sun and its shadows at a part of the map. */
+  private shine = (x: number, z: number, reach: number) => {
+    const { shadow } = this.sun;
+    const cam = shadow.camera;
+    [cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far] = [-reach, reach, reach, -reach, 1, 160];
+    cam.updateProjectionMatrix();
+    // Steps of a shadow texel, so shadows do not shimmer when the camera moves.
+    const step = (reach * 2) / 2048;
+    // No more than a texel or two of slack. With more, shadows come loose and vehicles seem to float.
+    shadow.normalBias = step * 0.8;
+    shadow.bias = (-step * 0.6) / (cam.far - cam.near);
+    const snap = (v: number) => Math.round(v / step) * step;
+    this.sun.target.position.set(snap(x), 0, snap(z));
+    this.sun.position.copy(this.day.from).multiplyScalar(68).add(this.sun.target.position);
+  };
+
+  /** Follows the settings. */
+  private suit() {
+    const { settings } = this.desk;
+    // Behind the menu it is always the land itself.
+    const paper = settings.paper && !this.desk.menu;
+    this.army.pieces = paper ? "counters" : settings.pieces;
+    this.counters.group.visible = paper || settings.pieces !== "models";
+    this.weather.group.visible = this.high.visible = settings.weather && !paper;
+    this.places.group.visible = this.plants.group.visible = !paper;
+    const { flatmap } = this.ground.uniforms;
+    if (flatmap.value !== +paper) {
+      flatmap.value = +paper;
+      // Cliffs throw no shadows on paper.
+      this.ground.mesh.traverse((o) => (o.castShadow = !paper));
+    }
+    this.sun.castShadow = settings.shadows;
+    const ratio = settings.sharp ? Math.min(devicePixelRatio, 2) : 0.75;
+    if (this.renderer.getPixelRatio() === ratio) return;
+    this.renderer.setPixelRatio(ratio);
+    this.resize();
+  }
+
+  /** The layer in view, worked out again a few times a second, for the ground and for the small map. */
+  private repaint(dt: number) {
+    const { desk } = this;
+    const layer = desk.menu ? null : desk.layer;
+    this.stale += dt;
+    const due = !!layer && (layer !== this.painted || this.stale > REPAINT);
+    if (due) {
+      desk.paint = this.paint.draw(layer);
+      this.stale = 0;
+      desk.touch();
+    }
+    this.painted = layer;
+    this.ground.colour(due ? desk.paint : null, !!layer, dt);
+  }
+
+  frame(dt: number) {
+    this.suit();
+    const { session } = this.desk;
+    const running = !session.paused && !session.over;
+    this.time += dt;
+    this.camera.update(dt);
+    this.ground.uniforms.time.value = this.time;
+    this.ground.uniforms.clear.value = this.desk.menu ? 1 : 0;
+    this.ground.see(session.sight, dt);
+    this.repaint(dt);
+    this.light(dt);
+    const far = this.camera.distance;
+    this.army.focus = this.pip.followed;
+    this.army.update(dt, far, running, this.camera.target);
+    this.ground.rainfall.update(dt, session.hud.sky === RAIN, this.army.units.values());
+    this.plants.update(this.camera.lens.position);
+    this.places.update(far);
+    this.convoys.update(running ? dt : 0, this.time, far);
+    this.flights.update(running ? dt : 0, far);
+    this.counters.update(dt, far, this.army.units);
+    this.overlay.update(this.time, far, this.camera.target);
+    this.weather.update(running ? dt : dt * 0.15, this.camera, this.air);
+    this.clouds.update(dt, this.camera, this.renderer);
+    this.front.update(this.camera, this.renderer);
+    this.flags.update(dt, far, this.sun.color, this.sun.intensity, this.fill.color);
+    const wind = 0.12 + this.air.sand * 0.9;
+    this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
+    this.labels.update();
+    const { renderer, scene, camera, fx, army, counters } = this;
+    this.pip.render(
+      renderer,
+      scene,
+      camera,
+      fx,
+      army,
+      [counters.group, this.overlay.strokes.mesh],
+      this.high,
+      this.shine,
+      dt,
+    );
+    // A small view may have moved the sun.
+    this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62);
+    // Shadows are half the triangles. Every other frame is enough for them.
+    this.even = !this.even;
+    if (this.even) renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera.lens);
+  }
+}

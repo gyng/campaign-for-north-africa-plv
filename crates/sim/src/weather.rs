@@ -1,0 +1,53 @@
+//! One sky for each stage. Heat is everywhere. A storm or rain covers a third of the map, and rain
+//! only the part of it near the sea. [29.0]
+use crate::data::rules;
+use crate::events::What;
+use crate::game::Game;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Sky {
+    Normal,
+    Hot,
+    Storm,
+    Rain,
+}
+
+impl Game {
+    pub fn sky_at(&self, hex: usize) -> Sky {
+        match self.sky {
+            Sky::Storm | Sky::Rain if self.region(hex) != self.sky_region => Sky::Normal,
+            Sky::Rain if self.map.from_sea[hex] > rules().weather.rain_reach => Sky::Normal,
+            sky => sky,
+        }
+    }
+    fn region(&self, hex: usize) -> usize {
+        (hex % self.map.grid.cols) * 3 / self.map.grid.cols
+    }
+    pub(crate) fn roll_weather(&mut self) {
+        let chance = self.scene().weather;
+        let mut x = self.rng.unit();
+        let mut sky = Sky::Normal;
+        for (c, s) in chance
+            .into_iter()
+            .zip([Sky::Normal, Sky::Hot, Sky::Storm, Sky::Rain])
+        {
+            if x < c {
+                sky = s;
+                break;
+            }
+            x -= c;
+        }
+        self.sky = sky;
+        self.sky_region = self.rng.below(3);
+        if sky != Sky::Normal {
+            self.tell(
+                What::Weather,
+                2,
+                0,
+                sky as u8 as f32,
+                self.sky_region as f32,
+            );
+        }
+    }
+}

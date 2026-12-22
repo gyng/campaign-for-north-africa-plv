@@ -1,0 +1,138 @@
+{
+  "model": "eleven_v3",
+  "voices": {
+    "de1": {
+      "lang": "de",
+      "design": "A German army captain, 38, native German speaker with clear northern High German. Dry, tired, calm low baritone, slightly hoarse from dust. Short sentences, used to speaking over a field radio. Close microphone, clean recording.",
+      "id": "LRIEIlFyesSsDzzLEu7t"
+    },
+    "de2": {
+      "lang": "de",
+      "design": "A German soldier, 23, native German speaker from Berlin with a working-class Berlin accent. Cheeky, quick, bright tenor, humorous and a little nasal. Close microphone, clean recording.",
+      "id": "zF7YUKGfmARpDbtUJvtB"
+    },
+    "it1": {
+      "lang": "it",
+      "design": "An Italian infantry captain, 48, native Italian speaker from Piedmont. Deep, warm, weathered bass-baritone, dignified and ironic, unhurried. Close microphone, clean recording.",
+      "id": "fvPh24LXDSTKIEovH1Fs"
+    },
+    "it2": {
+      "lang": "it",
+      "design": "A young Italian soldier, 22, native Italian speaker with a light Neapolitan accent. Lively, expressive, warm tenor, good-humoured. Close microphone, clean recording.",
+      "id": "RMJv89m9RGSI0WIazylz"
+    },
+    "gb1": {
+      "lang": "en",
+      "stock": "onwK4e9ZLuTAKqWW03F9"
+    },
+    "gb2": {
+      "lang": "en",
+      "design": "A London army sergeant, 45, working-class Cockney accent. Low, gravelly smoker's baritone, wry and unhurried, speaking quietly in conversation. Close microphone, clean recording.",
+      "id": "vJucZOx6ipvZhOnHqKfQ"
+    },
+    "au1": {
+      "lang": "en",
+      "stock": "IKne3meq5aSn9XLyUdCD"
+    },
+    "in1": {
+      "lang": "en",
+      "design": "A senior Indian army officer, 50, from Punjab, speaking fluent careful English with a natural northern Indian accent. Proud, calm, precise, resonant baritone with quiet humour. Close microphone, clean recording.",
+      "id": "KOj8OBucDmsMne3KytkH"
+    },
+    "pl1": {
+      "lang": "pl",
+      "design": "A Polish infantry sergeant, 34, native Polish speaker. Firm, rough, steady baritone, stubborn and wry. Close microphone, clean recording.",
+      "id": "jNEUFXHQlt5s0aW27h9J"
+    },
+    "za1": {
+      "lang": "en",
+      "design": "A South African farmer turned soldier, 36, speaking English with a strong Afrikaans accent. Slow, sturdy, sun-dried baritone, dry humour. Close microphone, clean recording.",
+      "id": "gcpwQWn0DAYpj3gTrtct"
+    }
+  },
+  "how": {
+    "attack": "[shouting]",
+    "contact": "[shouting] [urgent]",
+    "fight": "[shouting]",
+    "winning": "[shouting] [excited]",
+    "losses": "[urgent]",
+    "retreat": "[shouting]",
+    "broken": "[exhausted]",
+    "noFuel": "[tired]",
+    "noWater": "[tired]",
+    "noAmmo": "[urgent]",
+    "again": "[deadpan]"
+  },
+  "retake": {
+    "de2-again-1": 2,
+    "pl1-picked-2": 2,
+    "au1-picked-4": 2,
+    "in1-picked-4": 2,
+    "de1-picked-3": 2,
+    "de2-noAmmo-1": 2,
+    "gb2-broken-1": 2,
+    "pl1-noFuel-1": 5,
+    "it2-contact-1": 2,
+    "za1-losses-2": 2,
+    "au1-again-2": 2,
+    "de1-attack-2": 2,
+    "de1-broken-1": 2,
+    "de1-contact-1": 2,
+    "de1-delegate-1": 2,
+    "de1-noAmmo-1": 4,
+    "de1-noWater-1": 2,
+    "de1-retreat-1": 2,
+    "de2-again-3": 2,
+    "de2-again-4": 2,
+    "de2-attack-1": 2,
+    "de2-attack-2": 2,
+    "de2-contact-1": 2,
+    "de2-losses-1": 2,
+    "de2-noFuel-1": 2,
+    "de2-noWater-1": 2,
+    "de2-retreat-1": 2,
+    "de2-winning-1": 2,
+    "gb1-again-4": 2,
+    "gb1-attack-1": 3,
+    "gb1-attack-2": 2,
+    "gb1-broken-1": 2,
+    "gb1-contact-1": 2,
+    "gb1-fight-2": 2,
+    "gb1-move-2": 2,
+    "gb1-noAmmo-1": 2,
+    "gb1-retreat-1": 2,
+    "gb2-arrive-1": 2,
+    "gb2-attack-1": 2,
+    "gb2-delegate-1": 2,
+    "gb2-losses-1": 2,
+    "gb2-noAmmo-1": 2,
+    "gb2-town-1": 2,
+    "gb2-winning-1": 3,
+    "in1-contact-2": 2,
+    "in1-losses-2": 2,
+    "it1-contact-1": 2,
+    "it1-fight-2": 2,
+    "it1-winning-1": 2,
+    "it2-attack-2": 2,
+    "it2-fight-1": 2,
+    "it2-noWater-1": 2,
+    "it2-winning-1": 2,
+    "pl1-again-3": 2,
+    "pl1-attack-1": 2,
+    "pl1-attack-2": 2,
+    "pl1-attack-3": 3,
+    "pl1-fight-1": 2,
+    "pl1-fight-2": 3,
+    "pl1-losses-1": 2,
+    "pl1-move-2": 2,
+    "pl1-picked-3": 2,
+    "pl1-rest-1": 3,
+    "pl1-retreat-1": 2,
+    "pl1-town-1": 2,
+    "pl1-winning-2": 2,
+    "za1-contact-1": 2,
+    "za1-fight-1": 2,
+    "za1-winning-1": 2,
+    "de1-picked-2": 2
+  }
+}

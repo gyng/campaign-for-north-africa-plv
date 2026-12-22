@@ -1,0 +1,305 @@
+//! A division, a brigade, or a battlegroup out of one.
+use crate::data::*;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Pace {
+    March,
+    Push,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Stance {
+    /// Stay whatever it costs.
+    Hold,
+    /// Fight, and give ground when beaten.
+    Delay,
+    /// Leave before the enemy closes.
+    FallBack,
+}
+/// What a unit is doing, for the client.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum State {
+    Resting,
+    Waiting,
+    Moving,
+    Attacking,
+    Defending,
+    NoFuel,
+    NoWater,
+    Broken,
+}
+pub const STATES: [&str; 8] = [
+    "resting",
+    "waiting",
+    "moving",
+    "attacking",
+    "defending",
+    "noFuel",
+    "noWater",
+    "broken",
+];
+
+/// Which part of a division a battlegroup takes: men, tanks, guns, anti-tank guns, armoured cars.
+pub const GROUPS: [(&str, [f32; 5]); 4] = [
+    ("Armour", [0.25, 0.6, 0.25, 0.25, 0.0]),
+    ("Infantry", [0.4, 0.0, 0.25, 0.35, 0.0]),
+    ("Guns", [0.0, 0.0, 0.5, 0.5, 0.0]),
+    ("Recon", [0.1, 0.0, 0.0, 0.1, 1.0]),
+];
+pub const MEN: usize = 0;
+pub const TANKS: usize = 1;
+pub const GUNS: usize = 2;
+pub const AT: usize = 3;
+pub const CARS: usize = 4;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Order {
+    pub to: usize,
+    /// Seconds until the unit acts on it.
+    pub wait: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct Unit {
+    /// Row in the order of battle that its name comes from.
+    pub row: usize,
+    /// Which part of a division this is: a row of `GROUPS` plus one, or 0 for the division itself.
+    pub group: usize,
+    pub parent: Option<usize>,
+    pub side: usize,
+    pub arm: Arm,
+    pub tank: usize,
+    pub italian: bool,
+    pub force: [f32; 5],
+    pub full: [f32; 5],
+    /// Tanks in the workshops.
+    pub broken: f32,
+    pub morale: f32,
+    pub size: f32,
+    pub hex: usize,
+    /// Where it was before, for as long as `slide` runs. Only for show.
+    pub from: usize,
+    pub slide: f32,
+    pub order: Option<Order>,
+    /// Hexes still to enter, the next one last.
+    pub way: Vec<usize>,
+    pub goal: Option<usize>,
+    /// Places to go after `goal`, in order.
+    pub then: Vec<usize>,
+    /// Its commander gives it orders, not the player.
+    pub delegated: bool,
+    /// On its way back to its division.
+    pub joining: bool,
+    /// How much of the step to the next hex is done, 0 to 1.
+    pub step: f32,
+    pub pace: Pace,
+    pub stance: Stance,
+    pub effort: f32,
+    pub cohesion: f32,
+    pub stock: Goods,
+    pub state: State,
+    /// Seconds since it last moved or fought.
+    pub still: f32,
+    /// Seconds until it stops counting as in a fight.
+    pub hot: f32,
+    pub fed: bool,
+    pub dump: Option<usize>,
+    /// Where the other side last saw it, and when.
+    pub seen: Option<(usize, u32)>,
+    pub gone: bool,
+    /// Warnings already given, one bit each, so they are said once.
+    pub warned: u8,
+}
+
+impl Unit {
+    pub fn new(row: usize, hex: usize) -> Unit {
+        let r = &rules().units[row];
+        let mut u = Unit {
+            row,
+            group: 0,
+            parent: None,
+            side: r.side,
+            arm: r.arm,
+            tank: r.tank,
+            italian: r.nation == "italian",
+            force: r.force,
+            full: r.force,
+            broken: 0.0,
+            morale: r.morale,
+            size: r.size,
+            hex,
+            from: hex,
+            slide: 0.0,
+            order: None,
+            way: vec![],
+            goal: None,
+            then: vec![],
+            delegated: false,
+            joining: false,
+            step: 0.0,
+            pace: Pace::March,
+            stance: Stance::Delay,
+            effort: 0.0,
+            cohesion: 0.0,
+            stock: [0.0; 4],
+            state: State::Resting,
+            still: 0.0,
+            hot: 0.0,
+            fed: true,
+            dump: None,
+            seen: None,
+            gone: false,
+            warned: 0,
+        };
+        u.stock = u.carries();
+        u
+    }
+
+    /// Effort it can spend in a stage without harm. [6.1]
+    pub fn allowance(&self) -> f32 {
+        let e = &rules().effort;
+        match self.arm {
+            Arm::Foot => e.foot,
+            Arm::Motor => e.motor,
+            Arm::Armour => e.armour,
+            Arm::Recon => e.recon,
+        }
+    }
+    pub fn wheels(&self) -> bool {
+        self.arm != Arm::Foot
+    }
+    pub fn points(&self) -> f32 {
+        self.force.iter().sum()
+    }
+    pub fn full_points(&self) -> f32 {
+        self.full.iter().sum::<f32>().max(0.01)
+    }
+    pub fn can_act(&self) -> bool {
+        !self.gone && self.cohesion > rules().effort.broken && self.state != State::Broken
+    }
+    /// Spends effort. What goes over the allowance comes off cohesion, point for point. [6.21]
+    pub fn spend(&mut self, effort: f32) {
+        self.effort += effort;
+        let over = self.effort - self.allowance();
+        if over > 0.0 {
+            self.effort = self.allowance();
+            self.cohesion -= over;
+        }
+        self.still = 0.0;
+    }
+
+    /// Tons of fuel for each point of effort spent moving. [49.13]
+    pub fn thirst(&self) -> f32 {
+        let s = &rules().supply;
+        let trucks = if self.wheels() {
+            (self.force[MEN] + self.force[GUNS] + self.force[AT]) * s.trucks_per
+        } else {
+            0.0
+        };
+        (self.force[TANKS] * rules().tanks[self.tank].fuel + self.force[CARS] + trucks) * s.fuel
+    }
+    /// Tons it can carry of each.
+    pub fn carries(&self) -> Goods {
+        let s = &rules().supply;
+        let day = self.daily();
+        [
+            self.thirst() * self.allowance() * s.carry[0],
+            self.salvo() * s.carry[1],
+            day[STORES] * s.carry[2],
+            day[WATER] * s.carry[3],
+        ]
+    }
+    /// Tons it fires in a round.
+    pub fn salvo(&self) -> f32 {
+        self.points() * rules().supply.ammo
+    }
+    /// Tons it uses in a stage just by being there.
+    pub fn daily(&self) -> Goods {
+        let s = &rules().supply;
+        let pasta = if self.italian {
+            self.force[MEN] * s.pasta
+        } else {
+            0.0
+        };
+        [
+            0.0,
+            0.0,
+            self.points() * s.stores,
+            self.points() * s.water + pasta,
+        ]
+    }
+    /// How full it is of one thing, 0 to 1.
+    pub fn has(&self, good: usize) -> f32 {
+        let room = self.carries()[good];
+        if room > 0.01 {
+            (self.stock[good] / room).clamp(0.0, 1.0)
+        } else {
+            1.0
+        }
+    }
+
+    /// Raw strength in an assault. Tanks without as many men beside them count half. [15.4]
+    pub fn attack(&self) -> f32 {
+        let f = &rules().fight;
+        let backed = self.force[TANKS].min(self.force[MEN]);
+        let alone = self.force[TANKS] - backed;
+        self.force[MEN] * f.men_attack
+            + (backed + alone * 0.5) * rules().tanks[self.tank].attack
+            + self.force[CARS] * f.car_attack
+    }
+    pub fn defence(&self) -> f32 {
+        let f = &rules().fight;
+        let raw = self.force[MEN] * f.men_defence
+            + self.force[TANKS] * rules().tanks[self.tank].defence
+            + self.force[GUNS] * f.gun_defence
+            + self.force[AT] * f.at_defence
+            + self.force[CARS] * f.car_defence;
+        raw * if self.stock[WATER] <= 0.0 {
+            f.thirsty
+        } else {
+            1.0
+        }
+    }
+    pub fn anti_tank(&self) -> f32 {
+        (self.force[AT] * rules().fight.at_gun + self.force[TANKS] * rules().tanks[self.tank].gun)
+            / rules().fight.scale
+    }
+    /// Morale with cohesion and Rommel in it, -4 to 4. [17.2]
+    pub fn spirit(&self, led: bool) -> f32 {
+        let lost = if self.cohesion < 0.0 {
+            self.cohesion / 5.0
+        } else {
+            self.cohesion / 6.0
+        };
+        let led = if led {
+            rules().command.rommel_morale
+        } else {
+            0.0
+        };
+        (self.morale + lost + led).clamp(-4.0, 4.0)
+    }
+    /// How well it has dug in, in steps. It takes one stage of staying put, then three.
+    pub fn dug(&self) -> f32 {
+        let stages = self.still / rules().time.stage_secs;
+        if self.hot > 0.0 && self.still < 1.0 {
+            return 0.0;
+        }
+        if stages >= 3.0 {
+            2.0
+        } else if stages >= 1.0 {
+            1.0
+        } else {
+            0.0
+        }
+    }
+    pub fn halt(&mut self) {
+        self.way.clear();
+        self.goal = None;
+        self.order = None;
+        self.then.clear();
+        self.joining = false;
+        self.step = 0.0;
+    }
+}

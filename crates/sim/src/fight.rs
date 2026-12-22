@@ -1,0 +1,364 @@
+//! Fights. Everyone sent at the same hex attacks it together, in rounds. [11.0 to 15.0]
+use crate::air::Mission;
+use crate::data::*;
+use crate::events::What;
+use crate::game::Game;
+use crate::unit::*;
+
+#[derive(Clone, Debug)]
+pub struct Battle {
+    pub hex: usize,
+    /// The attacker.
+    pub side: usize,
+    /// Seconds to the next round.
+    pub wait: f32,
+    pub rounds: u32,
+    /// The last difference, in steps. Above zero favours the attacker.
+    pub edge: f32,
+    /// What tipped the last round, and what each side has lost so far, in percent: attacker, defender.
+    pub odds: Odds,
+    pub hurt: [f32; 2],
+    live: bool,
+}
+
+/// What goes into a round, and what tips it. The client shows this before an attack too.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Odds {
+    pub attack: f32,
+    pub defence: f32,
+    pub ground: f32,
+    pub dug: f32,
+    pub spirit: f32,
+    pub size: f32,
+    pub air: f32,
+    pub total: f32,
+    /// Strength before the other side's guns kept some of it out.
+    pub raw: [f32; 2],
+}
+
+impl Game {
+    pub(crate) fn fight(&mut self) {
+        for b in &mut self.battles {
+            b.live = false;
+        }
+        for u in 0..self.units.len() {
+            let unit = &self.units[u];
+            if unit.gone || unit.state != State::Attacking {
+                continue;
+            }
+            if unit.stock[AMMO] < unit.salvo() {
+                let hex = unit.hex;
+                self.units[u].halt();
+                self.warn(u, What::NoAmmo, hex);
+                continue;
+            }
+            let (hex, side) = (unit.goal.unwrap_or(unit.hex), unit.side);
+            match self
+                .battles
+                .iter_mut()
+                .find(|b| b.hex == hex && b.side == side)
+            {
+                Some(b) => b.live = true,
+                None => self.battles.push(Battle {
+                    hex,
+                    side,
+                    wait: 2.0,
+                    rounds: 0,
+                    edge: 0.0,
+                    odds: Odds::default(),
+                    hurt: [0.0; 2],
+                    live: true,
+                }),
+            }
+        }
+        self.battles.retain(|b| b.live);
+        for b in 0..self.battles.len() {
+            self.battles[b].wait -= DT;
+            if self.battles[b].wait <= 0.0 {
+                self.battles[b].wait = rules().fight.round_secs;
+                self.battles[b].rounds += 1;
+                self.round(b);
+            }
+        }
+    }
+
+    fn attackers(&self, hex: usize, side: usize) -> Vec<usize> {
+        let on = |u: &Unit| {
+            !u.gone && u.side == side && u.state == State::Attacking && u.goal == Some(hex)
+        };
+        (0..self.units.len())
+            .filter(|&u| on(&self.units[u]))
+            .collect()
+    }
+
+    /// Guns next door join in.
+    fn barrage(&self, own: &[usize], side: usize, target: usize) -> f32 {
+        let guns: f32 = (0..self.units.len())
+            .filter(|&i| {
+                let u = &self.units[i];
+                let near = own.contains(&i) || self.map.grid.distance(u.hex, target) <= 1;
+                near && u.can_act() && u.side == side && u.stock[AMMO] > 0.0
+            })
+            .map(|i| self.units[i].force[GUNS])
+            .sum();
+        guns * rules().fight.gun_barrage
+    }
+
+    pub fn odds(&self, from: &[usize], hex: usize, side: usize) -> Odds {
+        let f = &rules().fight;
+        let foe = self.units_on(hex, 1 - side);
+        let sum = |list: &[usize], raw: fn(&Unit) -> f32| {
+            list.iter().map(|&u| raw(&self.units[u])).sum::<f32>()
+        };
+        let (mut attack, mut defence) =
+            (sum(from, Unit::attack), sum(&foe, Unit::defence).max(1.0));
+        let raw = [attack / f.scale, defence / f.scale];
+        let held =
+            |fire: f32, raw: f32| 1.0 - (fire / (fire + raw * 1.5 + 1.0)).min(f.barrage_most);
+        let (ours, theirs) = (
+            self.barrage(from, side, hex),
+            self.barrage(&foe, 1 - side, hex),
+        );
+        let (a, d) = (attack * held(theirs, attack), defence * held(ours, defence));
+        (attack, defence) = (a, d);
+        let big = |list: &[usize]| list.iter().map(|&u| self.units[u].size).fold(0.0, f32::max);
+        let spirit = |list: &[usize]| {
+            let all: f32 = list.iter().map(|&u| self.units[u].size).sum();
+            let led = |u: usize| self.rommel == Some(u);
+            list.iter()
+                .map(|&u| self.units[u].spirit(led(u)) * self.units[u].size)
+                .sum::<f32>()
+                / all.max(0.1)
+        };
+        let town = self.map.town(hex).map_or(0.0, |t| self.map.towns[t].fort);
+        let fort = if town > 0.0 { town + 1.0 } else { 0.0 };
+        let dug = foe.iter().map(|&u| self.units[u].dug()).fold(0.0, f32::max);
+        // Both sides' wings go where the fights are.
+        let fights = self.battles.len().max(1) as f32;
+        let mut o = Odds {
+            attack: attack / f.scale,
+            defence: defence / f.scale,
+            ground: -rules().terrain[self.map.terrain[hex] as usize].shift,
+            dug: -dug.max(fort),
+            spirit: spirit(from) - spirit(&foe),
+            size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
+            air: (self.wings(side, Mission::Strike) - self.wings(1 - side, Mission::Strike))
+                * rules().air.strike
+                / fights,
+            total: 0.0,
+            raw,
+        };
+        let double = if attack >= defence * 2.0 {
+            f.double
+        } else if defence >= attack * 2.0 {
+            -f.double
+        } else {
+            0.0
+        };
+        o.size += double;
+        o.total = o.attack - o.defence + o.ground + o.dug + o.spirit + o.size + o.air;
+        o
+    }
+
+    fn round(&mut self, b: usize) {
+        let f = &rules().fight;
+        let (hex, side) = (self.battles[b].hex, self.battles[b].side);
+        let from = self.attackers(hex, side);
+        let foe = self.units_on(hex, 1 - side);
+        if from.is_empty() || foe.is_empty() {
+            return;
+        }
+        for &u in &foe {
+            self.units[u].hot = f.round_secs + 2.0;
+        }
+        // Those told to fall back are gone before the assault lands, if they can move. [13.0]
+        if self.battles[b].rounds == 1 {
+            let quick =
+                |u: &Unit| u.stance == Stance::FallBack && (!u.wheels() || u.stock[FUEL] > 0.0);
+            let leave: Vec<usize> = foe
+                .iter()
+                .copied()
+                .filter(|&u| quick(&self.units[u]))
+                .collect();
+            for &u in &leave {
+                self.fall_back(u, 2);
+            }
+            if leave.len() == foe.len() {
+                return;
+            }
+        }
+        let foe = self.units_on(hex, 1 - side);
+        // Without a shot left they give up. [50.12]
+        for &u in &foe {
+            if self.units[u].stock[AMMO] <= 0.0 {
+                self.lose(u, What::Surrendered);
+            }
+        }
+        let foe = self.units_on(hex, 1 - side);
+        if foe.is_empty() {
+            return;
+        }
+        let odds = self.odds(&from, hex, side);
+        self.battles[b].edge = odds.total;
+        self.battles[b].odds = odds;
+
+        // Anti-tank fire, both ways at once. [14.0]
+        let fire =
+            |g: &Game, list: &[usize]| list.iter().map(|&u| g.units[u].anti_tank()).sum::<f32>();
+        let (ours, theirs) = (fire(self, &from), fire(self, &foe));
+        self.shoot_tanks(&from, theirs);
+        self.shoot_tanks(&foe, ours);
+
+        let luck = |g: &mut Game| g.rng.range(0.5, 1.5) * f.pace;
+        let hold = foe.iter().any(|&u| self.units[u].stance == Stance::Hold);
+        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck(self);
+        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck(self);
+        let beaten = self.rng.unit()
+            < curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 };
+        for &u in &from {
+            self.hurt(u, hurt_a, rules().effort.attack);
+        }
+        for &u in &foe {
+            self.hurt(
+                u,
+                hurt_d
+                    * if hold && odds.total > 0.0 {
+                        f.hold_loss
+                    } else {
+                        1.0
+                    },
+                rules().effort.defend,
+            );
+        }
+        self.battles[b].hurt[0] += hurt_a;
+        self.battles[b].hurt[1] += hurt_d;
+        self.tell(What::Round, 2, hex, hurt_a, hurt_d);
+        for &u in from.iter().chain(&foe) {
+            let (full, now) = (self.units[u].full_points(), self.units[u].points());
+            if !self.units[u].gone && now < full * f.shell {
+                self.lose(u, What::Destroyed);
+            }
+        }
+        if beaten {
+            for u in self.units_on(hex, 1 - side) {
+                self.units[u].cohesion -= f.retreat_cost;
+                self.fall_back(u, if odds.total > 8.0 { 3 } else { 2 });
+            }
+        }
+        if !self.enemy_on(hex, side) {
+            for u in from {
+                let unit = &mut self.units[u];
+                unit.cohesion = (unit.cohesion + rules().effort.win).min(rules().effort.best);
+            }
+        }
+    }
+
+    fn shoot_tanks(&mut self, list: &[usize], fire: f32) {
+        let all: f32 = list.iter().map(|&u| self.units[u].force[TANKS]).sum();
+        if all <= 0.0 {
+            return;
+        }
+        for &u in list {
+            let unit = &mut self.units[u];
+            let armour = rules().tanks[unit.tank].armour;
+            let share = unit.force[TANKS] / all;
+            let lost = (fire * share * rules().fight.tank_kill * 5.0 / (armour + 3.0))
+                .min(unit.force[TANKS] * 0.4);
+            unit.force[TANKS] -= lost;
+            // Some can be towed away and mended.
+            unit.broken += lost * 0.4;
+        }
+    }
+
+    /// Losses in percent, and the effort and shells of a round.
+    fn hurt(&mut self, u: usize, percent: f32, effort: f32) {
+        let unit = &mut self.units[u];
+        let salvo = unit.salvo();
+        let part = percent / 100.0;
+        for (i, weight) in [1.0, 0.4, 0.5, 0.8, 0.8].into_iter().enumerate() {
+            unit.force[i] *= 1.0 - (part * weight).min(0.9);
+        }
+        unit.spend(effort);
+        unit.stock[AMMO] = (unit.stock[AMMO] - salvo).max(0.0);
+        unit.hot = rules().fight.round_secs + 2.0;
+        // Heavy losses in one round shake a unit. [6.21]
+        if percent > 12.0 {
+            unit.cohesion -= 3.0;
+        }
+    }
+
+    /// Away from the enemy and towards supply, a hex at a time. With nowhere to go it is badly hurt.
+    pub(crate) fn fall_back(&mut self, u: usize, hexes: usize) {
+        let start = self.units[u].hex;
+        let side = self.units[u].side;
+        let mut at = start;
+        for _ in 0..hexes {
+            let wheels = self.units[u].wheels();
+            let next = self
+                .map
+                .grid
+                .around(at)
+                .into_iter()
+                .flatten()
+                .filter(|&n| {
+                    n != start
+                        && crate::march::step_cost(self, wheels, at, n).is_some()
+                        && !self.enemy_on(n, side)
+                })
+                .map(|n| {
+                    let foes = self
+                        .map
+                        .grid
+                        .around(n)
+                        .iter()
+                        .flatten()
+                        .filter(|&&m| self.enemy_on(m, side))
+                        .count();
+                    let crowd = if self.room(n, side, self.units[u].size, u) {
+                        0.0
+                    } else {
+                        4.0
+                    };
+                    let way = crate::march::step_cost(self, wheels, at, n).map_or(9.0, |c| c.0);
+                    (
+                        n,
+                        foes as f32 * 5.0 + crowd + way * 0.4 + self.home[side][n] * 0.8,
+                    )
+                })
+                .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)));
+            match next {
+                Some((n, _)) => at = n,
+                None => break,
+            }
+        }
+        if at == start {
+            let unit = &mut self.units[u];
+            unit.cohesion -= 8.0;
+            for v in &mut unit.force {
+                *v *= 0.75;
+            }
+            return;
+        }
+        let unit = &mut self.units[u];
+        unit.halt();
+        unit.hex = at;
+        unit.from = start;
+        unit.slide = 2.0;
+        unit.still = 0.0;
+        // The broken-down tanks stay behind.
+        unit.broken *= 0.3;
+        self.tell(What::Retreat, 2, start, u as f32, side as f32);
+        self.enter(u);
+    }
+
+    pub(crate) fn lose(&mut self, u: usize, how: What) {
+        let (hex, side) = (self.units[u].hex, self.units[u].side);
+        self.units[u].gone = true;
+        self.units[u].halt();
+        if self.rommel == Some(u) {
+            self.rommel = None;
+        }
+        self.fallen[side] += self.units[u].full_points();
+        self.tell(how, 2, hex, u as f32, side as f32);
+    }
+}

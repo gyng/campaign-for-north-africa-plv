@@ -1,0 +1,353 @@
+// The player's own commander ("axis", "commonwealth") and who led each unit between 24 March and 18 June 1941,
+// or on the day it arrives. Ranks are those held then. Units whose commander is not established are left out,
+// and people without a free photograph have only a name.
+// Photographs lie in public/people. Each was only cropped, scaled and toned; that is a change the CC BY-SA licence
+// asks us to state, so show it with the credit.
+import { PHOTOS } from "./photos.ts";
+
+export type Person = {
+  name: string;
+  rank: string;
+  photo?: Photo;
+};
+export type Photo = { file: string; credit: string; licence: string; source: string };
+
+const PD = "Public domain";
+const COMMONS = "https://commons.wikimedia.org/wiki/File:";
+const AWM = "https://www.awm.gov.au/collection/";
+
+export const PEOPLE: Record<string, Person> = {
+  axis: {
+    name: "Erwin Rommel",
+    rank: "Lieutenant General",
+    photo: {
+      file: "axis.webp",
+      credit: "Valtingojer / Narodowe Archiwum Cyfrowe",
+      licence: PD,
+      source: COMMONS + "Rommel_Erwin_(2-2013).jpg",
+    },
+  },
+  commonwealth: {
+    name: "Archibald Wavell",
+    rank: "General",
+    photo: {
+      file: "commonwealth.webp",
+      credit: "James Jarche, No 1 Army Film & Photographic Unit / Imperial War Museums, E 5448",
+      licence: PD,
+      source: COMMONS + "British_Generals_1939-1945_E5448.jpg",
+    },
+  },
+
+  // Relieved on 16 May by Heinrich Kirchheim.
+  light5: {
+    name: "Johannes Streich",
+    rank: "Major General",
+    photo: {
+      file: "light5.webp",
+      credit: "Bundesarchiv, Bild 146-1993-095-33A / CC-BY-SA 3.0",
+      licence: "CC BY-SA 3.0 DE",
+      source: COMMONS + "Bundesarchiv_Bild_146-1993-095-33A,_Johannes_Streich.jpg",
+    },
+  },
+  recon3: {
+    name: "Irnfried von Wechmar",
+    rank: "Lieutenant Colonel",
+    photo: {
+      file: "recon3.webp",
+      credit: "Gessl / Narodowe Archiwum Cyfrowe",
+      licence: PD,
+      source:
+        COMMONS +
+        "Dow%C3%B3dca_batalionu_rozpoznawczego_Freiherr_von_Wechmar_podczas_rozmowy_z_oficerami_(2-2037).jpg",
+    },
+  },
+  // Wounded on 13 May; Maximilian von Herff stood in, then Walter Neumann-Silkow from 26 May.
+  panzer15: {
+    name: "Hans-Karl von Esebeck",
+    rank: "Major General",
+    photo: {
+      file: "panzer15.webp",
+      credit: "Unknown author / Narodowe Archiwum Cyfrowe",
+      licence: PD,
+      source: COMMONS + "Hans-Karl_Freiherr_von_Esebeck.jpg",
+    },
+  },
+
+  ariete: {
+    name: "Ettore Baldassarre",
+    rank: "Major General",
+    photo: {
+      file: "ariete.webp",
+      credit: "Unknown author",
+      licence: PD,
+      source: "https://en.wikipedia.org/wiki/File:Ettore_Baldassarre.jpg",
+    },
+  },
+  brescia: { name: "Bortolo Zambon", rank: "Major General" },
+  trento: {
+    name: "Luigi Nuvoloni",
+    rank: "Major General",
+    photo: {
+      file: "trento.webp",
+      credit: "Unknown author",
+      licence: PD,
+      source: "https://it.wikipedia.org/wiki/File:Luigi_Nuvoloni_generale.jpg",
+    },
+  },
+  bologna: { name: "Mario Marghinotti", rank: "Major General" },
+  // Until 20 April; Umberto Marchesi stood in, then Antonio Franceschini from 18 May.
+  pavia: { name: "Pietro Zaglio", rank: "Brigadier General" },
+  savona: { name: "Pietro Maggiani", rank: "Major General" },
+
+  // Captured in early April, died of wounds on 10 April.
+  armd3: { name: "Reginald Rimington", rank: "Brigadier" },
+  support2: { name: "Henry Latham", rank: "Brigadier" },
+  indian3: { name: "Edward Vaughan", rank: "Brigadier" },
+  aus18: {
+    name: "George Wootten",
+    rank: "Brigadier",
+    photo: {
+      file: "aus18.webp",
+      credit: "Australian War Memorial, 085558",
+      licence: PD,
+      source: AWM + "085558",
+    },
+  },
+  aus20: {
+    name: "John Murray",
+    rank: "Brigadier",
+    photo: {
+      file: "aus20.webp",
+      credit: "Thomas Fisher / Australian War Memorial, 020805",
+      licence: PD,
+      source: AWM + "C5169",
+    },
+  },
+  aus24: {
+    name: "Arthur Godfrey",
+    rank: "Brigadier",
+    photo: {
+      file: "aus24.webp",
+      credit: "Thomas Fisher / Australian War Memorial, 020726",
+      licence: PD,
+      source: AWM + "C5091",
+    },
+  },
+  aus26: {
+    name: "Raymond Tovell",
+    rank: "Brigadier",
+    photo: {
+      file: "aus26.webp",
+      credit: "Thomas Fisher / Australian War Memorial, 020802",
+      licence: PD,
+      source: AWM + "020802",
+    },
+  },
+  guards22: { name: "Ian Erskine", rank: "Brigadier" },
+  support7: {
+    name: "William Gott",
+    rank: "Brigadier",
+    photo: {
+      file: "support7.webp",
+      credit: "William George Vanderson / Imperial War Museums, E 2623",
+      licence: PD,
+      source: COMMONS + "Lieutenant_General_Gott.jpg",
+    },
+  },
+  indian11: { name: "Reginald Savory", rank: "Brigadier" },
+  armd7: { name: "Hugh Russell", rank: "Brigadier" },
+  polish: {
+    name: "Stanisław Kopański",
+    rank: "Brigadier General",
+    photo: {
+      file: "polish.webp",
+      credit: "Unknown author",
+      licence: PD,
+      source: COMMONS + "Kopanski_Stanislaw.jpg",
+    },
+  },
+  armd4: { name: "Alexander Gatehouse", rank: "Brigadier" },
+  south1: {
+    name: "Dan Pienaar",
+    rank: "Brigadier",
+    photo: {
+      file: "south1.webp",
+      credit: "Official photographer / Springbok Record",
+      licence: PD,
+      source: COMMONS + "MajGenDanPienaar1942.JPG",
+    },
+  },
+};
+
+const as = (known: string, rank: string): Person => ({ ...PEOPLE[known], rank });
+const all = (rank: string, names: Record<string, string>): Record<string, Person> =>
+  Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { name, rank }]));
+
+/** The other campaigns, by key. A unit left out there has nobody, even if it is known in the first campaign. */
+const LATER: Record<string, Record<string, Person>> = {
+  compass: {
+    ...all("Major General", {
+      libyan2: "Armando Pescatori",
+      libyan1: "Luigi Sibille",
+      blackshirt4: "Fabio Merzari",
+      cirene: "Alessandro de Guidi",
+      marmarica: "Ruggero Tracchia",
+      blackshirt1: "Antonio Antonelli",
+      blackshirt2: "Francesco Argentino",
+      sirte: "Vincenzo della Mura",
+      sabratha: "Guido della Bona",
+    }),
+    ...all("Brigadier General", {
+      maletti: "Pietro Maletti",
+      babini: "Valentino Babini",
+    }),
+    ...all("Brigadier", {
+      armd4: "John Caunter",
+      armd7: "Hugh Russell",
+      indian5: "Wilfrid Lloyd",
+      indian11: "Reginald Savory",
+      british16: "Cyril Lomax",
+      selby: "Arthur Selby",
+      aus16: "Arthur Allen",
+      aus17: "Stanley Savige",
+      aus19: "Horace Robertson",
+    }),
+    ...all("Lieutenant Colonel", { hussars11: "John Combe", rtr7: "Roy Jerram" }),
+    axis: { name: "Rodolfo Graziani", rank: "Marshal" },
+    commonwealth: PEOPLE.commonwealth,
+    support7: PEOPLE.support7,
+  },
+  crusader: {
+    ...all("Major General", {
+      panzer15: "Walter Neumann-Silkow",
+      panzer21: "Johann von Ravenstein",
+      light90: "Max Sümmermann",
+      bardia: "Artur Schmitt",
+      savona: "Fedele de Giorgis",
+      bologna: "Alessandro Gloria",
+      brescia: "Bortolo Zambon",
+      inf70: "Ronald Scobie",
+      south1: "George Brink",
+      south2: "Isaac de Villiers",
+      nz2: "Bernard Freyberg",
+      indian4: "Frank Messervy",
+      trieste: "Alessandro Piazzoni",
+    }),
+    ...all("Brigadier General", {
+      ariete: "Mario Balotta",
+      pavia: "Antonio Franceschini",
+    }),
+    ...all("Brigadier", {
+      tank32: "Arthur Willison",
+      armd7: "George Davy",
+      armd22: "John Scott-Cockburn",
+      armd4: "Alexander Gatehouse",
+      support7: "Jock Campbell",
+      guards22: "John Marriott",
+      tank1: "Harry Watkins",
+      indian29: "Denys Reid",
+      armd2: "Raymond Briggs",
+    }),
+    axis: as("axis", "General"),
+    commonwealth: { name: "Claude Auchinleck", rank: "General" },
+    recon3: PEOPLE.recon3,
+    polish: PEOPLE.polish,
+  },
+  gazala: {
+    ...all("Major General", {
+      panzer15: "Gustav von Vaerst",
+      panzer21: "Georg von Bismarck",
+      light90: "Ulrich Kleemann",
+      inf50: "William Ramsden",
+      south2: "Hendrik Klopper",
+      indian5: "Harold Briggs",
+      indian10: "Thomas Rees",
+      ariete: "Giuseppe de Stefanis",
+      sabratha: "Mario Soldarelli",
+      littorio: "Gervasio Bitossi",
+    }),
+    ...all("Brigadier General", {
+      trieste: "Arnaldo Azzi",
+      brescia: "Giacomo Lombardi",
+      french1: "Pierre Kœnig",
+    }),
+    ...all("Lieutenant General", { aus9: "Leslie Morshead", nz2: "Bernard Freyberg" }),
+    ...all("Brigadier", {
+      british150: "Cecil Haydon",
+      indian3: "Anthony Filose",
+      motor7: "Callum Renton",
+      armd4: "George Richards",
+      armd2: "Raymond Briggs",
+      armd22: "William Carr",
+      guards201: "John Marriott",
+      tank1: "William O'Carroll",
+      tank32: "Arthur Willison",
+      indian29: "Denys Reid",
+      indian11: "Andrew Anderson",
+    }),
+    axis: as("axis", "Colonel General"),
+    commonwealth: { name: "Claude Auchinleck", rank: "General" },
+    south1: as("south1", "Major General"),
+  },
+  alamein: {
+    ...all("Major General", {
+      panzer21: "Heinz von Randow",
+      light90: "Theodor von Sponeck",
+      light164: "Carl-Hans Lungershausen",
+      ramcke: "Bernhard Ramcke",
+      inf51: "Douglas Wimberley",
+      indian4: "Francis Tuker",
+      inf50: "John Nichols",
+      inf44: "Ivor Hughes",
+      panzer15: "Gustav von Vaerst",
+      ariete: "Francesco Arena",
+      littorio: "Gervasio Bitossi",
+      brescia: "Brunetto Brunetti",
+      folgore: "Enrico Frattini",
+    }),
+    ...all("Brigadier General", {
+      trieste: "Francesco La Ferla",
+      pavia: "Nazzareno Scattaglia",
+      french1: "Pierre Kœnig",
+    }),
+    trento: { name: "Giorgio Masina", rank: "General" },
+    ...all("Lieutenant General", {
+      commonwealth: "Bernard Montgomery",
+      aus9: "Leslie Morshead",
+      nz2: "Bernard Freyberg",
+    }),
+    ...all("Brigadier", {
+      armd9: "John Currie",
+      armd22: "Philip Roberts",
+      armd4: "Mark Roddick",
+      armd2: "Arthur Fisher",
+      motor7: "Thomas Bosvile",
+      armd8: "Edward Custance",
+      armd24: "Arthur Kenchington",
+    }),
+    axis: as("axis", "Field Marshal"),
+    south1: as("south1", "Major General"),
+  },
+};
+/** Small fights use the people of spring 1941, but for these. */
+const SMALL: Record<string, Record<string, Person | undefined>> = {
+  passes: {
+    panzer15: { name: "Walter Neumann-Silkow", rank: "Major General" },
+    light5: { name: "Johann von Ravenstein", rank: "Major General" },
+    halfaya: { name: "Wilhelm Bach", rank: "Captain" },
+    trento: undefined,
+  },
+  derna: { ponath: { name: "Gustav Ponath", rank: "Lieutenant Colonel" } },
+};
+/** The photographs of everybody, by name: who has one in one campaign has it in all. */
+export const KNOWN: Record<string, Photo> = {
+  ...PHOTOS,
+  ...Object.fromEntries(Object.values(PEOPLE).flatMap((p) => (p.photo ? [[p.name, p.photo]] : []))),
+};
+
+/** Who a key stands for in one scenario, by the scenario's key. */
+export function personIn(scenario: string, key: string): Person | undefined {
+  const small = SMALL[scenario];
+  const who = LATER[scenario] ? LATER[scenario][key] : small && key in small ? small[key] : PEOPLE[key];
+  return who && { photo: KNOWN[who.name], ...who };
+}

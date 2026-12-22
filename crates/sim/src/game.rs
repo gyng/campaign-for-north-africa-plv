@@ -1,0 +1,479 @@
+//! One war: its state, and what happens each tick.
+use crate::data::*;
+use crate::events::{Event, What};
+use crate::fight::Battle;
+use crate::map::Map;
+use crate::rng::Rng;
+use crate::supply::{Column, Dump};
+use crate::unit::*;
+use crate::weather::Sky;
+
+/// How it ended. Above zero the Axis won, below zero the Commonwealth, and 1 to 3 say by how much. [61.8]
+pub type Outcome = i32;
+
+/// One side at one moment, for the graphs.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Mark {
+    /// Points of force in the field.
+    pub force: f32,
+    /// Tons in dumps.
+    pub stock: f32,
+    pub trucks: f32,
+    pub towns: f32,
+}
+
+/// The far end of each side's supply, where beaten units go and late ones arrive.
+const ENDS: [&str; 2] = ["nofilia", "alexandria"];
+
+pub struct Game {
+    /// A row of `rules().scenarios`.
+    pub scenario: usize,
+    pub map: Map,
+    pub tick: u32,
+    pub units: Vec<Unit>,
+    pub dumps: Vec<Dump>,
+    pub columns: Vec<Column>,
+    pub battles: Vec<Battle>,
+    pub events: Vec<Event>,
+    /// Which side holds each town.
+    pub owner: Vec<usize>,
+    /// How well each port works, out of its `levels`.
+    pub level: Vec<f32>,
+    pub sky: Sky,
+    pub sky_region: usize,
+    pub air: [[usize; 6]; 2],
+    /// Truck points each side has, on the road or not.
+    pub trucks: [f32; 2],
+    /// Goods waiting on the quay of each town, and at the end of the Tripoli road.
+    pub quay: Vec<Goods>,
+    /// Fuel, ammunition and stores in the next ships, in shares.
+    pub mix: [f32; 3],
+    pub auto_mix: bool,
+    /// Share of the ships sent to each town's port. What is left goes to Tripoli.
+    pub ship_to: Vec<f32>,
+    pub auto_ships: bool,
+    /// Tons that sail for the end of this week.
+    pub at_sea: f32,
+    pub landed: [f32; 2],
+    pub rommel: Option<usize>,
+    pub auto_dumps: [bool; 2],
+    pub auto_air: [bool; 2],
+    /// How each side stood, ten times a stage. See `Mark`.
+    pub history: Vec<[Mark; 2]>,
+    /// Sides the computer runs.
+    pub computer: [bool; 2],
+    pub over: Option<Outcome>,
+    /// Points of strength each side has been given so far.
+    arrived: [f32; 2],
+    /// Points of strength each side has lost with whole units.
+    pub fallen: [f32; 2],
+    /// Hexes each side can see now.
+    pub sight: [Vec<bool>; 2],
+    /// Hexes where each side sees an enemy, and the hexes round them.
+    pub known: [Vec<bool>; 2],
+    pub near_known: [Vec<bool>; 2],
+    /// Which side has a unit on each hex, one bit a side, and the same for the hexes round it.
+    held: Vec<u8>,
+    beside: Vec<u8>,
+    /// Distance from each side's safe end, for retreats.
+    pub(crate) home: [Vec<f32>; 2],
+    /// Effort for each step in this weather, six to a hex: on foot, then on wheels.
+    pub(crate) steps: [Vec<f32>; 2],
+    /// What each side's supply lines were last worked out from.
+    pub(crate) linked: [u64; 2],
+    pub(crate) rng: Rng,
+    pub(crate) plans: crate::brain::Plans,
+}
+
+impl Game {
+    /// The first scenario.
+    pub fn new(seed: u32) -> Game {
+        Game::of(seed, 0)
+    }
+    pub fn of(seed: u32, scenario: usize) -> Game {
+        let r = rules();
+        let scenario = scenario.min(r.scenarios.len() - 1);
+        let (all, scene) = (&r.scenarios[scenario], &r.scenarios[scenario].row);
+        let mut map = Map::new();
+        for ((key, _), t) in r.towns.iter().zip(&mut map.towns) {
+            if !scene.towns.is_empty() && !scene.towns.contains(key) {
+                t.worth = 0.0;
+            }
+        }
+        for &(t, worth) in &all.worth {
+            map.towns[t].worth = worth;
+        }
+        let n = map.grid.len();
+        let far = |h: usize| {
+            crate::path::field(&map.grid, h, 1e9, |_, b, _| map.is_land(b).then_some(1.0))
+        };
+        let home = ENDS.map(|end| far(map.place(end)));
+        let towns = map.towns.len();
+        let mut level: Vec<f32> = map.towns.iter().map(|t| t.levels).collect();
+        for &(t, works) in &all.level {
+            level[t] = works;
+        }
+        let axis = |key: &String| scene.axis.contains(key);
+        let mut g = Game {
+            scenario,
+            tick: 0,
+            units: vec![],
+            dumps: vec![],
+            columns: vec![],
+            battles: vec![],
+            events: vec![],
+            owner: r.towns.iter().map(|(k, _)| !axis(k) as usize).collect(),
+            level,
+            sky: Sky::Normal,
+            sky_region: 0,
+            air: [[2, 3, 0, 0, 2, 1], [2, 1, 1, 0, 1, 1]],
+            trucks: scene.trucks,
+            quay: vec![[0.0; 4]; towns + 1],
+            mix: [0.4, 0.35, 0.25],
+            auto_mix: true,
+            ship_to: vec![0.0; towns],
+            auto_ships: true,
+            at_sea: 0.0,
+            landed: [0.0; 2],
+            rommel: None,
+            auto_dumps: [true; 2],
+            auto_air: [true; 2],
+            history: vec![],
+            computer: [false, true],
+            over: None,
+            arrived: [0.0; 2],
+            fallen: [0.0; 2],
+            sight: [vec![false; n], vec![false; n]],
+            known: [vec![false; n], vec![false; n]],
+            near_known: [vec![false; n], vec![false; n]],
+            held: vec![0; n],
+            beside: vec![0; n],
+            home,
+            steps: Default::default(),
+            linked: [0; 2],
+            rng: Rng::new(seed),
+            plans: Default::default(),
+            map,
+        };
+        g.price_steps();
+        g.reinforce(0);
+        g.rommel = g
+            .units
+            .iter()
+            .position(|u| r.units[u.row].key == scene.rommel);
+        for u in &mut g.units {
+            u.still = scene.dug[u.side] * r.time.stage_secs;
+        }
+        g.set_up_supply();
+        g.sail();
+        g.look();
+        g.staff(0);
+        g.staff(1);
+        g.eat(0.0);
+        g
+    }
+
+    pub fn scene(&self) -> &'static SceneRow {
+        &rules().scenarios[self.scenario].row
+    }
+    pub fn stage(&self) -> u32 {
+        (self.tick as f32 * DT / rules().time.stage_secs) as u32
+    }
+    /// How far through the stage it is, 0 to 1.
+    pub fn stage_part(&self) -> f32 {
+        let s = self.tick as f32 * DT / rules().time.stage_secs;
+        s - s.floor()
+    }
+
+    pub fn step(&mut self) {
+        self.events.clear();
+        if self.over.is_some() {
+            return;
+        }
+        let stage = self.stage();
+        self.tick += 1;
+        self.look_who();
+        for u in 0..self.units.len() {
+            if !self.units[u].gone {
+                self.march(u);
+            }
+        }
+        self.look_who();
+        self.fight();
+        self.drive();
+        if self.tick.is_multiple_of(5) {
+            self.look();
+            self.give_up();
+        }
+        if self.tick.is_multiple_of(10) {
+            self.eat(1.0);
+            self.unload(1.0);
+            self.raid();
+        }
+        // One side at a time, so no tick is much longer than the others.
+        if self.tick % 30 == 3 {
+            self.staff(self.tick as usize / 30 % 2);
+        }
+        for side in 0..2 {
+            let every = (rules().command.think_secs * TICK_HZ) as u32;
+            if self.tick % every == side as u32 * every / 2 + 1 {
+                self.think(side);
+            }
+        }
+        if self.tick % (rules().time.stage_secs * TICK_HZ / 10.0) as u32 == 1 {
+            self.history.push([self.mark(0), self.mark(1)]);
+        }
+        if self.stage() != stage {
+            self.new_stage();
+        }
+    }
+
+    fn mark(&self, side: usize) -> Mark {
+        let dumps = self
+            .dumps
+            .iter()
+            .filter(|d| !d.gone && d.side == side && d.base != crate::supply::Base::Depot);
+        Mark {
+            force: self
+                .units
+                .iter()
+                .filter(|u| !u.gone && u.side == side)
+                .map(Unit::points)
+                .sum(),
+            stock: dumps.map(|d| d.goods[..3].iter().sum::<f32>()).sum(),
+            trucks: self.trucks[side],
+            towns: self.owner.iter().filter(|&&o| o == side).count() as f32,
+        }
+    }
+
+    fn new_stage(&mut self) {
+        let stage = self.stage();
+        if stage >= self.scene().stages {
+            return self.finish(self.standing());
+        }
+        self.roll_weather();
+        self.price_steps();
+        self.reinforce(stage);
+        for side in 0..2 {
+            self.trucks[side] += self.scene().trucks_new[side];
+        }
+        if stage.is_multiple_of(rules().time.week) {
+            self.spoil();
+            if self.at_sea > 0.0 {
+                self.ships_in();
+            }
+            self.sail();
+        }
+    }
+
+    fn reinforce(&mut self, stage: u32) {
+        for (row, r) in rules().units.iter().enumerate() {
+            if r.stage != stage || r.scenario != self.scenario {
+                continue;
+            }
+            let mut hex = self.map.place(&r.at);
+            // A port that has fallen sends them to the safe end instead.
+            if self.enemy_on(hex, r.side)
+                || self
+                    .map
+                    .town(hex)
+                    .is_some_and(|t| self.owner[t] != r.side && stage > 0)
+            {
+                hex = self.map.place(ENDS[r.side]);
+            }
+            if self.enemy_on(hex, r.side) {
+                continue;
+            }
+            self.units.push(Unit::new(row, hex));
+            self.arrived[r.side] += r.force.iter().sum::<f32>();
+            if stage > 0 {
+                self.tell(
+                    What::Arrived,
+                    r.side,
+                    hex,
+                    (self.units.len() - 1) as f32,
+                    0.0,
+                );
+            }
+        }
+    }
+
+    /// A unit past breaking gives up to any enemy beside it. [6.26]
+    fn give_up(&mut self) {
+        for u in 0..self.units.len() {
+            let unit = &self.units[u];
+            if !unit.gone && unit.state == State::Broken && self.enemy_near(unit.hex, unit.side) {
+                self.lose(u, What::Surrendered);
+            }
+        }
+        let rout = self.scene().rout;
+        if rout != 0.0 {
+            // A small fight is over when one side has hardly anybody left.
+            for side in (0..2).filter(|_| rout > 0.0) {
+                if self.mark(side).force < self.arrived[side] * rout {
+                    return self.finish(if side == 0 { -3 } else { 3 });
+                }
+            }
+            return;
+        }
+        let alive = |side: usize| {
+            self.units
+                .iter()
+                .any(|u| !u.gone && u.side == side && u.size > 1.0)
+        };
+        if !alive(0) || !alive(1) {
+            self.finish(self.standing());
+        }
+    }
+
+    pub fn holds(&self, town: &str) -> usize {
+        let at = rules().towns.iter().position(|(k, _)| k == town);
+        at.map_or(1, |t| self.owner[t])
+    }
+    /// How it would end now: the first line of the scenario's `results` that the Axis lives up to. [61.8]
+    pub fn standing(&self) -> Outcome {
+        let ours = |t: &str| self.holds(t) == 0;
+        let met = |need: &String| match need.split_once(" of ") {
+            Some((many, list)) => {
+                let held = list.split(' ').filter(|t| ours(t)).count();
+                many.parse().is_ok_and(|n: usize| held >= n)
+            }
+            None => ours(need),
+        };
+        let line = self
+            .scene()
+            .results
+            .iter()
+            .position(|need| need.iter().all(met));
+        line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied())
+            .unwrap_or(-3)
+    }
+    fn finish(&mut self, end: Outcome) {
+        self.over = Some(end);
+        self.tell(What::Over, 2, 0, end as f32, 0.0);
+    }
+
+    pub(crate) fn tell(&mut self, what: What, side: usize, hex: usize, a: f32, b: f32) {
+        self.events.push(Event {
+            what,
+            side,
+            hex,
+            a,
+            b,
+        });
+    }
+    /// Says it once. It is said again only after things got better.
+    pub(crate) fn warn(&mut self, u: usize, what: What, hex: usize) {
+        let bit = match what {
+            What::NoFuel => 1,
+            What::NoAmmo => 2,
+            What::NoWater => 4,
+            What::NoPasta => 8,
+            _ => 16,
+        };
+        if self.units[u].warned & bit == 0 {
+            self.units[u].warned |= bit;
+            self.tell(what, self.units[u].side, hex, u as f32, 0.0);
+        }
+    }
+
+    pub fn units_on(&self, hex: usize, side: usize) -> Vec<usize> {
+        let on = |u: &Unit| !u.gone && u.side == side && u.hex == hex;
+        (0..self.units.len())
+            .filter(|&u| on(&self.units[u]))
+            .collect()
+    }
+    pub fn enemy_on(&self, hex: usize, side: usize) -> bool {
+        self.units
+            .iter()
+            .any(|u| !u.gone && u.side != side && u.hex == hex)
+    }
+    pub fn enemy_near(&self, hex: usize, side: usize) -> bool {
+        self.beside[hex] & (1 << (1 - side)) != 0
+    }
+    /// Closed to trucks: an enemy is there or next to it, and none of ours is.
+    pub(crate) fn shut(&self, hex: usize, side: usize) -> bool {
+        (self.held[hex] | self.beside[hex]) & (1 << (1 - side)) != 0
+            && self.held[hex] & (1 << side) == 0
+    }
+
+    fn look_who(&mut self) {
+        self.held.fill(0);
+        self.beside.fill(0);
+        for u in self.units.iter().filter(|u| !u.gone) {
+            let bit = 1 << u.side;
+            self.held[u.hex] |= bit;
+            for n in self.map.grid.around(u.hex).into_iter().flatten() {
+                self.beside[n] |= bit;
+            }
+        }
+    }
+
+    /// Works out what each side can see.
+    pub(crate) fn look(&mut self) {
+        self.look_who();
+        let f = &rules().fight;
+        for side in 0..2 {
+            let more = self.lookout(side);
+            let mut sight = std::mem::take(&mut self.sight[side]);
+            sight.fill(false);
+            let eyes = self
+                .units
+                .iter()
+                .filter(|u| !u.gone && u.side == side)
+                .map(|u| {
+                    let far = if u.force[CARS] >= 1.0 {
+                        f.sight_recon
+                    } else {
+                        f.sight
+                    };
+                    (u.hex, far + more)
+                });
+            let watch = self
+                .map
+                .towns
+                .iter()
+                .zip(&self.owner)
+                .filter(|(_, &o)| o == side)
+                .map(|(t, _)| (t.hex, 1));
+            for (hex, far) in eyes.chain(watch) {
+                let (c, r) = (
+                    (hex % self.map.grid.cols) as i32,
+                    (hex / self.map.grid.cols) as i32,
+                );
+                for dr in -far..=far {
+                    for dc in -far - 1..=far + 1 {
+                        let (c, r) = (c + dc, r + dr);
+                        if c < 0
+                            || r < 0
+                            || c >= self.map.grid.cols as i32
+                            || r >= self.map.grid.rows as i32
+                        {
+                            continue;
+                        }
+                        let h = r as usize * self.map.grid.cols + c as usize;
+                        if self.map.grid.distance(hex, h) <= far {
+                            sight[h] = true;
+                        }
+                    }
+                }
+            }
+            let (known, near) = (&mut self.known[side], &mut self.near_known[side]);
+            known.fill(false);
+            near.fill(false);
+            for u in self.units.iter_mut().filter(|u| !u.gone && u.side != side) {
+                if sight[u.hex] {
+                    u.seen = Some((u.hex, self.tick));
+                    known[u.hex] = true;
+                    for n in self.map.grid.around(u.hex).into_iter().flatten() {
+                        near[n] = true;
+                    }
+                } else if u.seen.is_some_and(|(h, _)| sight[h]) {
+                    // It has left the place where it was last seen.
+                    u.seen = None;
+                }
+            }
+            self.sight[side] = sight;
+        }
+    }
+}

@@ -1,0 +1,242 @@
+# Rules. Numbers in [brackets] name the case in the 1979 board game that they come from.
+# `new` marks a number that is ours.
+
+[time]
+# Seconds in one Operations Stage at normal speed. new
+stage_secs = 60
+# Stages in a week, for ships and stores. [5.1]
+week = 3
+
+# Cost to enter a hex on foot and by vehicle, and the wear on the vehicle. [8.37]
+# shift: how many columns the ground takes off an attack.
+[terrain.sea]
+name = "Sea"
+foot = 0
+motor = 0
+wear = 0
+shift = 0
+[terrain.clear]
+name = "Hard desert"
+foot = 2
+motor = 2
+wear = 4
+shift = 0
+[terrain.gravel]
+name = "Gravel"
+foot = 2
+motor = 2
+wear = 6
+shift = 0
+[terrain.rough]
+name = "Rough ground"
+foot = 3
+motor = 4
+wear = 8
+shift = 2
+[terrain.mountain]
+name = "Mountain"
+foot = 4
+motor = 6
+wear = 12
+shift = 3
+[terrain.sand]
+name = "Soft sand"
+foot = 3
+motor = 4
+wear = 24
+shift = 0
+[terrain.marsh]
+name = "Salt marsh"
+foot = 3
+motor = 0
+wear = 6
+shift = -1
+[terrain.delta]
+name = "Nile delta"
+foot = 2
+motor = 4
+wear = 2
+shift = 0
+[terrain.cliff]
+name = "Escarpment"
+foot = 6
+motor = 0
+wear = 6
+shift = 3
+[terrain.wadi]
+name = "Wadi"
+foot = 3
+motor = 6
+wear = 8
+shift = 1
+
+[way]
+# [8.37] notes 6 and 8
+road_foot = 1
+road_motor = 0.5
+road_wear = 0.5
+track_foot = 1
+track_motor = 1
+track_wear = 0.5
+# Going up or down a cliff on a road or a track. [8.42]
+cliff_extra = 2
+
+[effort]
+# What a unit can spend in one stage without harm. [6.1]
+foot = 10
+motor = 20
+armour = 25
+recon = 35
+# How fast each pace spends it. new
+march = 1
+push = 1.8
+push_foot = 1.5
+# A tired unit on the march slows to this. new
+tired = 0.6
+attack = 5
+defend = 3
+break_off = 3
+detach = 1
+dump = 3
+# Cohesion a rested unit gets back in a stage, up to none lost. [6.24]
+rest = 5
+win = 3
+best = 10
+# A unit this far gone cannot act, and gives up to any enemy that reaches it. [6.26]
+broken = -26
+
+[command]
+# Seconds before a unit acts on a new order. Rommel's own unit acts at once. new, from [7.2]
+delay = [2.5, 4]
+# Rommel adds this to morale where he is. [17.28]
+rommel_morale = 1
+rommel_secs = 10
+# Battlegroups one division can have out. new
+groups = 3
+# Seconds between a side's decisions, when the computer runs it. new
+think_secs = 3
+# Defence points it always keeps in a town that decides the war. new
+garrison = 60
+
+[fight]
+# Seconds between rounds. Five effort is a fifth of a tank unit's stage. new
+round_secs = 12
+# Ratings for each point of men, guns, anti-tank guns and armoured cars. [4.47, 4.49]
+men_attack = 3
+men_defence = 4
+gun_barrage = 8
+gun_defence = 1
+at_gun = 6
+at_defence = 2
+car_attack = 2
+car_defence = 2
+# Points of raw strength in one step of difference. [11.32]
+scale = 10
+# Average losses in percent at each difference, read off the assault table. [15.79]
+steps = [-11, -4, 0, 5, 10, 17]
+attacker = [22, 13, 7.8, 4, 2.5, 1.5]
+defender = [1.5, 4, 7, 13, 19, 28]
+retreat = [0, 0.03, 0.25, 0.5, 0.75, 0.95]
+# Real rounds come faster than the board game's, so each one costs less. new
+pace = 0.55
+# Twice the strength is worth this many steps. [15.51]
+double = 2
+# Share of an enemy's strength that shellfire can keep out of a round. new
+barrage_most = 0.35
+# Tanks lost for each point of anti-tank fire over their armour. new
+tank_kill = 0.045
+# Cohesion lost in a retreat, and what a unit told to hold pays to stay. new
+retreat_cost = 3
+hold_loss = 1.6
+# A unit weaker than this share of its full strength breaks up. new
+shell = 0.1
+# Raw strength a unit without water keeps in defence. [52.52]
+thirsty = 0.5
+# How far each unit sees, in hexes. new
+sight = 2
+sight_recon = 4
+
+[supply]
+# Everything is in tons, in the order fuel, ammunition, stores, water.
+goods = ["Fuel", "Ammunition", "Stores", "Water"]
+# Tons of fuel one vehicle point burns for each effort of movement, before its own rate. [49.13]
+fuel = 0.025
+# Trucks a unit owns for each point of men and guns, for fuel. new
+trucks_per = 0.5
+# Tons fired by each point in one round. new, about a quarter of [50.2]
+ammo = 0.9
+# Tons of stores each point uses in a stage. A third less than [51.11], so armies can move.
+stores = 0.9
+# Tons of water each point uses in a stage. [52.4]
+water = 0.3
+# One more point of water for each Italian battalion, for the pasta. [52.6]
+pasta = 0.15
+pasta_cohesion = -10
+# What a unit carries: stages of marching, rounds, stages of stores, stages of water. new
+carry = [1.6, 8, 4, 3]
+# How far a unit can be from a dump and still draw on it, in truck effort. new
+reach = 9
+# Share of its full load that a unit right beside a dump takes on in a stage. new
+draw = 2.5
+# Lost to the air each week, and more in the heat. [49.3]
+leak = [0.06, 0.09]
+leak_hot = 0.05
+# Tons a dump can hold in a village, and in the open. [54.12]
+dump_town = 9000
+dump_open = 4500
+dumps = 9
+dump_gap = 5
+dump_stores = 10
+# What the other side gets out of a captured dump. [50.16, 51.16]
+capture = [1, 0.33, 0.5, 1]
+# Tons one truck point lifts once the air force and the coast guns have theirs, its effort in a stage, and the points in one column. [54.2]
+lift = 10
+convoy_effort = 30
+column = 20
+load_secs = 5
+# Share of a column lost when the enemy catches it. new
+caught = 0.4
+# What a dump tries to keep: stages of need for the units on it. new
+stock = 3
+# Tons the railway moves in a stage. [54.32]
+rail = 1500
+# Share of men and tanks a resting unit near a dump gets back in a stage. new
+refit = 0.025
+workshop = 0.3
+workshop_field = 0.1
+
+[ships]
+# Share left for the ground army once the air force and the garrisons have theirs. new, from [58.3]
+landed = 0.42
+# Share the road from Tripoli can bring forward in a week, in tons. new
+tripoli = 6500
+# Share sunk on the way to each kind of port, with nobody helping. new
+risk = [0.08, 0.16, 0.24]
+# Tons a stage by sea to a besieged Commonwealth port. new
+relief = 0.55
+
+[air]
+# Steps added to a battle for each wing on it. new
+strike = 0.7
+# Chance each wing has of catching a truck column in a stage, and the share it wrecks. new
+interdict = 0.05
+wreck = 0.3
+# Share of sinkings one wing adds or takes away. new
+ships = 0.18
+# Port levels one wing knocks out in a stage. new
+port = 0.14
+# Wings for one more hex of sight. new
+recon = 2
+# Share of an enemy wing's work that one wing on cover undoes. new
+cover = 0.12
+
+[weather]
+# Rain comes from the sea and falls within this many hexes of it, about 100 km. new
+rain_reach = 12
+storm_cost = 2
+hot_water = 2
+hot_wear = 1.4
+
+[wear]
+# Share of its tanks a unit loses for each point of wear. Fitted to the breakdown table. [21.38]
+rate = 0.0021

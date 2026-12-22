@@ -1,0 +1,47 @@
+{
+  "name": "campaign-for-africa",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "core": "node tools/core.mjs release",
+    "build": "npm run core && vite build",
+    "test": "cargo test -q && node tools/core.mjs watch && npm run check && node tools/agent.mjs && node tools/smoke.mjs && node tools/frames.mjs",
+    "check": "tsc -p . && tsc -p worker && oxlint web worker tools -D warnings && oxfmt --check web/src worker tools && cargo fmt --check && cargo clippy -q -- -D warnings",
+    "fmt": "oxfmt web/src worker tools && cargo fmt",
+    "sweep": "cargo run -q --release --bin cna -- sweep",
+    "release": "npm run build && node tools/release.mjs",
+    "deploy": "npm run release && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/afacad-flux": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/geist-serif": "^5.2.2",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "playwright": "1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  },
+  "description": "A real-time strategy game about supply in the North African desert, after The Campaign for North Africa",
+  "homepage": "https://gyng.github.io/campaign-for-north-africa-plv/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gyng/campaign-for-north-africa-plv.git"
+  }
+}

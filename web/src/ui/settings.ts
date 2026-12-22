@@ -1,0 +1,56 @@
+// What the player chose, kept in the browser.
+export const PIECES = ["models", "counters", "both"] as const;
+export type Pieces = (typeof PIECES)[number];
+export type Settings = {
+  /** What stands for a unit on the map. */
+  pieces: Pieces;
+  /** 0 to 1. */
+  volume: number;
+  /** Units answer, and shout in a fight, with subtitles. */
+  voices: boolean;
+  /** Stops the clock on bad news. */
+  wary: boolean;
+  /** Your staff speak up, above the to-do list. */
+  advice: boolean;
+  /** Cohesion and supply above each unit. */
+  info: boolean;
+  /** A attacks, S halts and D holds, as in other real-time games. The arrows and the screen's edge move the map. */
+  classic: boolean;
+  /** The map moves when the mouse is at the edge of the screen. */
+  edge: boolean;
+  weather: boolean;
+  /** The land as a printed map. */
+  paper: boolean;
+  /** Whether the light changes through the day. */
+  day: boolean;
+  /** Draws at the screen's full resolution. */
+  sharp: boolean;
+  shadows: boolean;
+};
+const KEY = "africa.settings";
+const FIRST: Settings = {
+  pieces: "both",
+  volume: 0.8,
+  voices: true,
+  wary: false,
+  advice: true,
+  info: true,
+  classic: false,
+  edge: false,
+  weather: true,
+  paper: false,
+  day: true,
+  sharp: true,
+  shadows: true,
+};
+
+export function readSettings(): Settings {
+  try {
+    return { ...FIRST, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+  } catch {
+    return FIRST;
+  }
+}
+export function writeSettings(s: Settings) {
+  localStorage.setItem(KEY, JSON.stringify(s));
+}

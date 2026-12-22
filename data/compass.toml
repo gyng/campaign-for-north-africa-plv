@@ -1,0 +1,308 @@
+# Operation Compass. From the Italian campaign in the book, moved on to December 1940. [60.31, 60.41]
+[stock.compass.nofilia]
+side = 0
+base = "edge"
+at = "nofilia"
+goods = [1500, 2000, 1500, 400]
+[stock.compass.benghazi]
+side = 0
+base = "port"
+at = "benghazi"
+goods = [1200, 2000, 1500, 600]
+[stock.compass.derna]
+side = 0
+base = "port"
+at = "derna"
+goods = [300, 600, 400, 300]
+[stock.compass.tobruk]
+side = 0
+base = "port"
+at = "tobruk"
+goods = [1500, 4500, 3000, 600]
+[stock.compass.bardia]
+side = 0
+base = "port"
+at = "bardia"
+goods = [400, 2000, 1500, 400]
+[stock.compass.capuzzo]
+side = 0
+base = "field"
+at = "capuzzo"
+goods = [300, 1000, 600, 300]
+[stock.compass.barrani]
+side = 0
+base = "field"
+at = "barrani"
+goods = [300, 1000, 600, 300]
+[stock.compass.matruh]
+side = 1
+base = "railhead"
+at = "matruh"
+goods = [2000, 3000, 2500, 800]
+[stock.compass.forward]
+side = 1
+base = "field"
+at = "@26.35,31.2"
+goods = [900, 1800, 800, 500]
+[stock.compass.cairo]
+side = 1
+base = "depot"
+at = "cairo"
+goods = [9000, 9000, 9000, 9000]
+[stock.compass.alexandria]
+side = 1
+base = "depot"
+at = "alexandria"
+goods = [9000, 9000, 9000, 9000]
+
+[unit.compass.libyan1]
+name = "1st Libyan Division"
+short = "1 Lib"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = -2
+at = "@26.15,31.55"
+[unit.compass.libyan2]
+name = "2nd Libyan Division"
+short = "2 Lib"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = -2
+at = "@25.84,31.46"
+[unit.compass.maletti]
+name = "Maletti Group"
+short = "Mal"
+side = 0
+nation = "italian"
+kind = "motor"
+tank = "m13"
+force = [9, 7, 3, 1, 0]
+morale = -1
+size = 3
+at = "@25.95,31.36"
+[unit.compass.blackshirt4]
+name = "4th Blackshirt Division"
+short = "4 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "barrani"
+[unit.compass.cirene]
+name = "Cirene Division"
+short = "Cir"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 6, 3, 0]
+morale = -1
+at = "@25.6,31.2"
+[unit.compass.catanzaro]
+name = "Catanzaro Division"
+short = "Cat"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "@25.55,31.5"
+[unit.compass.marmarica]
+name = "Marmarica Division"
+short = "Mar"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 6, 3, 0]
+morale = -1
+at = "capuzzo"
+[unit.compass.blackshirt1]
+name = "1st Blackshirt Division"
+short = "1 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 6, 3, 0]
+morale = -2
+at = "bardia"
+[unit.compass.blackshirt2]
+name = "2nd Blackshirt Division"
+short = "2 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "gambut"
+[unit.compass.sirte]
+name = "Sirte Division"
+short = "Sir"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 9, 3, 0]
+morale = -1
+at = "tobruk"
+[unit.compass.sabratha]
+name = "Sabratha Division"
+short = "Sab"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -1
+at = "derna"
+[unit.compass.babini]
+name = "Babini Armoured Brigade"
+short = "Bab"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [6, 12, 3, 2, 1]
+morale = -1
+size = 3
+stage = 9
+at = "benghazi"
+[unit.compass.bersaglieri10]
+name = "10th Bersaglieri Regiment"
+short = "10 Ber"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [9, 0, 2, 3, 1]
+morale = 0
+size = 3
+stage = 12
+at = "benghazi"
+
+[unit.compass.armd4]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 15, 2, 2, 1]
+morale = 2
+size = 3
+at = "@26.1,31.1"
+[unit.compass.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 15, 2, 2, 1]
+morale = 2
+size = 3
+at = "@26.2,31.05"
+[unit.compass.support7]
+name = "7th Support Group"
+short = "7 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 5, 4, 1]
+morale = 2
+size = 2
+at = "@26.3,31.1"
+[unit.compass.hussars11]
+name = "11th Hussars"
+short = "11 Hus"
+side = 1
+nation = "british"
+kind = "recon"
+force = [2, 0, 0, 1, 7]
+morale = 3
+size = 1
+at = "@25.95,31.05"
+[unit.compass.rtr7]
+name = "7th Royal Tank Regiment"
+short = "7 RTR"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [3, 10, 0, 0, 0]
+morale = 3
+size = 1
+at = "@26.2,31.2"
+[unit.compass.indian5]
+name = "5th Indian Brigade"
+short = "5 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [16, 0, 5, 3, 1]
+morale = 2
+size = 3
+at = "@26.25,31.25"
+[unit.compass.indian11]
+name = "11th Indian Brigade"
+short = "11 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [16, 0, 5, 3, 0]
+morale = 2
+size = 3
+at = "@26.2,31.3"
+[unit.compass.british16]
+name = "16th Infantry Brigade"
+short = "16 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [15, 0, 4, 3, 0]
+morale = 1
+size = 3
+at = "@26.35,31.25"
+[unit.compass.selby]
+name = "Selby Force"
+short = "Selby"
+side = 1
+nation = "british"
+kind = "motor"
+force = [7, 0, 1, 2, 1]
+morale = 1
+size = 2
+at = "@26.6,31.4"
+[unit.compass.aus16]
+name = "16th Australian Brigade"
+short = "16 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 1]
+morale = 2
+size = 3
+stage = 5
+at = "matruh"
+[unit.compass.aus17]
+name = "17th Australian Brigade"
+short = "17 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 7
+at = "matruh"
+[unit.compass.aus19]
+name = "19th Australian Brigade"
+short = "19 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 10
+at = "matruh"

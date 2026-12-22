@@ -1,0 +1,222 @@
+//! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
+//! and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign.
+use cna_sim::data::{load, rules};
+use cna_sim::{Event, Game, What};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (changes, words): (Vec<String>, Vec<String>) =
+        args.into_iter().partition(|a| a.contains('='));
+    let (scenes, changes): (Vec<String>, Vec<String>) = changes
+        .into_iter()
+        .partition(|c| c.starts_with("scenario="));
+    if let Err(e) = load(None, &changes) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
+    let named = scenes.last().and_then(|s| s.strip_prefix("scenario="));
+    let all = &rules().scenarios;
+    let Some(scene) = named.map_or(Some(0), |n| all.iter().position(|s| s.key == n)) else {
+        let keys: Vec<&str> = all.iter().map(|s| s.key.as_str()).collect();
+        eprintln!("the scenarios are {}", keys.join(", "));
+        std::process::exit(1);
+    };
+    let number = |i: usize, or: u32| words.get(i).and_then(|w| w.parse().ok()).unwrap_or(or);
+    match words.first().map_or("sweep", String::as_str) {
+        "map" => draw(),
+        "play" => tell(number(1, 1), scene),
+        "sweep" => sweep(number(1, 16), scene),
+        _ => sweep(number(0, 16), scene),
+    }
+}
+
+fn both(seed: u32, scene: usize) -> Game {
+    let mut g = Game::of(seed, scene);
+    g.computer = [true, true];
+    g
+}
+
+fn draw() {
+    let g = Game::new(1);
+    let marks = ['~', '.', ':', '^', 'M', 's', 'm', 'd', '#', 'w'];
+    for r in 0..g.map.grid.rows {
+        let row = (0..g.map.grid.cols).map(|c| {
+            let h = r * g.map.grid.cols + c;
+            match (g.map.town(h), g.map.road[h] > 0, g.map.track[h] > 0) {
+                (Some(_), ..) => 'O',
+                (_, true, _) => '=',
+                (_, _, true) => '-',
+                _ => marks[g.map.terrain[h] as usize],
+            }
+        });
+        println!(
+            "{}{}",
+            if r % 2 == 1 { " " } else { "" },
+            row.map(|c| format!("{c} ")).collect::<String>()
+        );
+    }
+}
+
+fn say(g: &Game, e: &Event) -> Option<String> {
+    let unit = |i: f32| {
+        let u = &g.units[i as usize];
+        rules().units[u.row].short.clone()
+    };
+    let at = {
+        let near =
+            (0..g.map.towns.len()).min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, e.hex));
+        near.map_or(String::new(), |t| rules().towns[t].1.name.clone())
+    };
+    let town = |i: f32| rules().towns[i as usize].1.name.clone();
+    Some(match e.what {
+        What::TownTaken => format!(
+            "{} falls to {}",
+            town(e.a),
+            ["the Axis", "the Commonwealth"][e.b as usize]
+        ),
+        What::Arrived => format!("{} arrives at {at}", unit(e.a)),
+        What::Destroyed => format!("{} is destroyed near {at}", unit(e.a)),
+        What::Surrendered => format!("{} surrenders near {at}", unit(e.a)),
+        What::NoFuel => format!("{} is out of fuel near {at}", unit(e.a)),
+        What::NoAmmo => format!("{} is out of ammunition near {at}", unit(e.a)),
+        What::NoWater => format!("{} has no water near {at}", unit(e.a)),
+        What::NoPasta => format!("{} has no pasta near {at}", unit(e.a)),
+        What::Wavering => format!("{} is wavering near {at}", unit(e.a)),
+        What::DumpTaken => format!("a dump is taken near {at}"),
+        What::DumpFounded => format!("side {} opens a dump near {at}", e.side),
+        What::ShipsIn => format!("ships land {:.0} t, {:.0} t sunk", e.a, e.b),
+        _ => return None,
+    })
+}
+
+fn tell(seed: u32, scene: usize) {
+    let mut g = both(seed, scene);
+    let mut stage = u32::MAX;
+    while g.over.is_none() {
+        if g.stage() != stage {
+            stage = g.stage();
+            println!(
+                "--- stage {stage}  trucks {:.0}/{:.0}",
+                g.trucks[0], g.trucks[1]
+            );
+            for (i, u) in g.units.iter().enumerate().filter(|(_, u)| !u.gone) {
+                let near = (0..g.map.towns.len())
+                    .min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, u.hex));
+                println!(
+                    "  {i:2} {:8} {:16} {:>3.0}% coh {:>5.1} f{:.1} a{:.1} s{:.1} w{:.1} {:?} dump {:?}",
+                    rules().units[u.row].short,
+                    near.map_or("", |t| &rules().towns[t].1.name),
+                    u.points() / u.full_points() * 100.0,
+                    u.cohesion,
+                    u.has(0),
+                    u.has(1),
+                    u.has(2),
+                    u.has(3),
+                    u.state,
+                    u.dump
+                );
+            }
+            for (i, d) in g
+                .dumps
+                .iter()
+                .enumerate()
+                .filter(|(_, d)| !d.gone && d.units > 0)
+            {
+                println!("     dump {i} {:?} side {} goods {:.0?} through {:.0?} want {} far {:.0} from {:?}", d.base, d.side, d.goods, d.through, d.want, d.far, d.source);
+            }
+        }
+        g.step();
+        for e in &g.events {
+            if let Some(line) = say(&g, e) {
+                println!("{:5.1} {line}", g.stage() as f32 + g.stage_part());
+            }
+        }
+    }
+    println!("over: {:?}", g.over);
+}
+
+/// What one war came to.
+struct Run {
+    over: i32,
+    stage: u32,
+    rounds: u32,
+    lost: u32,
+    gave: u32,
+    dry: u32,
+    /// When a town last changed hands, and how many times one did.
+    last: f32,
+    taken: u32,
+    held: Vec<&'static str>,
+}
+
+fn war(seed: u32, scene: usize) -> Run {
+    let mut g = both(seed, scene);
+    let (mut rounds, mut lost, mut gave, mut dry, mut taken, mut last) = (0, 0, 0, 0, 0, 0.0);
+    while g.over.is_none() {
+        g.step();
+        for e in &g.events {
+            match e.what {
+                What::Round => rounds += 1,
+                What::Destroyed => lost += 1,
+                What::Surrendered => gave += 1,
+                What::NoFuel | What::NoAmmo | What::NoWater | What::NoPasta => dry += 1,
+                What::TownTaken => {
+                    taken += 1;
+                    last = g.stage() as f32 + g.stage_part();
+                }
+                _ => {}
+            }
+        }
+    }
+    let towns = rules().towns.iter().zip(&g.map.towns);
+    Run {
+        over: g.over.unwrap_or(0),
+        stage: g.stage(),
+        rounds,
+        lost,
+        gave,
+        dry,
+        last,
+        taken,
+        held: towns
+            .filter(|((k, _), t)| t.worth >= 2.0 && g.holds(k) == 0)
+            .map(|((k, _), _)| k.as_str())
+            .collect(),
+    }
+}
+
+/// On half the cores, so the computer stays usable.
+fn sweep(n: u32, scene: usize) {
+    let start = std::time::Instant::now();
+    let next = AtomicU32::new(1);
+    let hands = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
+    let mut runs: Vec<(u32, Run)> = std::thread::scope(|s| {
+        let work = || {
+            let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed));
+            seeds
+                .take_while(|&seed| seed <= n)
+                .map(|seed| (seed, war(seed, scene)))
+                .collect::<Vec<_>>()
+        };
+        let all: Vec<_> = (0..hands).map(|_| s.spawn(work)).collect();
+        all.into_iter()
+            .flat_map(|h| h.join().expect("a war crashed"))
+            .collect()
+    });
+    runs.sort_by_key(|r| r.0);
+    for (seed, r) in &runs {
+        println!(
+            "seed {seed:3} result {:+} at {:2}  rounds {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}",
+            r.over, r.stage, r.rounds, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" ")
+        );
+    }
+    let count = |v: i32| runs.iter().filter(|(_, r)| r.over == v).count();
+    println!(
+        "{}: the Axis won {} of {n} in {:.1} s. Results from +3 to -3: {:?}",
+        rules().scenarios[scene].key,
+        runs.iter().filter(|(_, r)| r.over > 0).count(),
+        start.elapsed().as_secs_f32(),
+        [3, 2, 1, -1, -2, -3].map(count)
+    );
+}

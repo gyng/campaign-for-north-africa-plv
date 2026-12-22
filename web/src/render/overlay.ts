@@ -1,0 +1,259 @@
+// What is drawn over the map: who is picked, where they are going, fights and supply lines.
+import { PENCIL, SIDE } from "../data/look.ts";
+import type { Grid } from "../sim/hex.ts";
+import type { Unit } from "../sim/session.ts";
+import type { Desk } from "../ui/desk.ts";
+import type { Army } from "./army.ts";
+import type { Convoys } from "./convoys.ts";
+import type { Flights } from "./flights.ts";
+import type { Counters } from "./counters.ts";
+import type { Ground } from "./ground.ts";
+import type { Roads } from "./roads.ts";
+import { BattlePlan } from "./plan.ts";
+import { type Spot, Strokes, soften } from "./strokes.ts";
+
+const PICK = "#fff4dc";
+const ATTACK = "#ff5a36";
+const FLOW = "#ffbe3d";
+const SKY = "#9fd0e6";
+/** How far a beat runs in a second for each hex a second the unit does, and at most, in line widths. */
+const [BEAT, FASTEST] = [12, 4];
+const IDLE = 0.005;
+/** How far from the middle lines are drawn, for each unit of height. */
+const REACH = 2.6;
+
+type Place = { x: number; z: number };
+/** A bowed way from one place to another, as a hand draws it, that stops `short` of both. */
+function bow(a: Place, b: Place, short: number): Spot[] {
+  const [dx, dz] = [b.x - a.x, b.z - a.z];
+  const long = Math.hypot(dx, dz) || 1;
+  const cut = Math.min(short / long, 0.3);
+  return Array.from({ length: 21 }, (_, i) => {
+    const t = cut + (i / 20) * (1 - 2 * cut);
+    const out = Math.sin(t * Math.PI) * 0.13;
+    return [a.x + dx * t + dz * out, a.z + dz * t - dx * out];
+  });
+}
+
+export class Overlay {
+  readonly strokes: Strokes;
+  private desk: Desk;
+  private grid: Grid;
+  private roads: Roads;
+  private army: Army;
+  private counters: Counters;
+  private flights: Flights;
+  private convoys: Convoys;
+  /** Ways of the units picked, worked out now and then. */
+  private ways = new Map<number, { goal: number; hex: number; way: Spot[]; move: number; pace: number }>();
+  private last = 0;
+  private staff: BattlePlan;
+
+  constructor(
+    desk: Desk,
+    grid: Grid,
+    ground: Ground,
+    roads: Roads,
+    army: Army,
+    counters: Counters,
+    flights: Flights,
+    convoys: Convoys,
+  ) {
+    [this.flights, this.convoys] = [flights, convoys];
+    this.strokes = new Strokes(ground);
+    this.staff = new BattlePlan(desk, ground);
+    [this.desk, this.grid, this.roads, this.army, this.counters] = [desk, grid, roads, army, counters];
+  }
+  private spots(way: number[]): Spot[] {
+    return way.map((h) => this.roads.bend(...this.grid.centre(h)));
+  }
+
+  update(time: number, far: number, focus: { x: number; z: number }) {
+    const { desk, strokes, army } = this;
+    const { session } = desk;
+    const w = Math.max(far / 40, 0.6);
+    const dt = session.paused ? 0 : time - this.last;
+    this.last = time;
+    strokes.clear(focus.x, focus.z, far * REACH);
+    if (!desk.menu) {
+      if (desk.supply) this.supply(time, w);
+      else for (const u of desk.units) this.lifeline(u, time, w);
+      if (desk.layer === "plan")
+        this.staff.update(dt, strokes, w, army.units, this.counters, (u) => this.path(u));
+      else for (const u of session.mine) this.intent(u, w, dt);
+      this.routs(time, w);
+      if (!this.counters.group.visible)
+        for (const u of desk.units) {
+          const at = army.units.get(u.id);
+          if (at) strokes.ring(at.x, at.z, 0.55 * w, 0.06 * w, FLOW, 0.95);
+        }
+      if (desk.panel === "air") this.sorties(time, w);
+      if (desk.panel === "ships") this.lanes(time, w);
+      this.counters.leaders(strokes, army.units);
+      // Where the to-do list says to go.
+      const spot = desk.step?.where;
+      if (spot) {
+        const beat = (time * 0.7) % 1;
+        strokes.ring(spot.x, spot.z, (0.5 + beat * 0.9) * w, 0.07 * w, FLOW, 1 - beat);
+        strokes.ring(spot.x, spot.z, 0.5 * w, 0.05 * w, FLOW, 0.9);
+      }
+      const { hover } = desk;
+      if (hover && desk.units.length) {
+        const [x, z] = this.grid.centre(hover.hex);
+        const colour = hover.odds ? PENCIL.attack : PENCIL.plan;
+        const from = army.units.get(desk.units[0].id);
+        if (hover.plan && from) {
+          const way = soften([[from.x, from.z], ...this.spots(hover.plan.way.slice(1, -1)), [x, z]]);
+          strokes.sweep(way, 0.42 * w, colour, 0.5);
+          strokes.target(x, z, 0.4 * w, colour, 0.9);
+        }
+      }
+    }
+    for (const b of session.battles) {
+      if (!desk.menu && !session.sight[b.hex]) continue;
+      const part = 1 - b.wait / session.catalog.roundSecs;
+      strokes.ring(b.x, b.z, 0.62 * Math.max(w, 0.8), 0.07 * w, "#2a1a12", 0.45);
+      strokes.ring(b.x, b.z, 0.62 * Math.max(w, 0.8), 0.07 * w, ATTACK, 0.95, Math.min(Math.max(part, 0), 1));
+    }
+    strokes.done();
+  }
+
+  /** The way a unit takes from where it is now, or nothing if it is not going anywhere. */
+  private path(u: Unit): Spot[] {
+    const { ways } = this;
+    const at = this.army.units.get(u.id);
+    if (!at || u.goal < 0) {
+      ways.delete(u.id);
+      return [];
+    }
+    let known = ways.get(u.id);
+    if (!known || known.goal !== u.goal || known.hex !== u.hex) {
+      const way = this.spots(this.desk.session.core.plan(u.id, u.goal)?.way ?? []);
+      known = { goal: u.goal, hex: u.hex, way, move: known?.move ?? 0, pace: known?.pace ?? 0 };
+      ways.set(u.id, known);
+    }
+    if (known.way.length < 2) return [];
+    return soften([[at.x, at.z], ...known.way.slice(1, -1), this.grid.centre(u.goal)]);
+  }
+
+  /** Where a unit is going: a solid line, with beats that run as fast as it does and stop when it stops. */
+  private intent(u: Unit, w: number, dt: number) {
+    const { session, picked } = this.desk;
+    const { strokes } = this;
+    const at = this.army.units.get(u.id);
+    const way = this.path(u);
+    const known = this.ways.get(u.id);
+    if (!at || !known || way.length < 2) return;
+    const strong = picked.includes(u.id);
+    const foe = [...session.units.values()].some((e) => e.side !== u.side && e.hex === u.goal);
+    const colour = foe ? PENCIL.attack : PENCIL.move[u.side];
+    const [gx, gz] = this.grid.centre(u.goal);
+    known.pace += (at.pace - known.pace) * Math.min(1, dt * 3);
+    known.move += Math.min(known.pace * BEAT, FASTEST) * w * dt;
+    const wide = (strong ? 0.13 : 0.075) * w;
+    const alpha = strong ? 0.95 : picked.length ? 0.45 : 0.7;
+    const pulse = known.pace > IDLE ? { gap: 1.6 * w, move: known.move } : undefined;
+    strokes.line(way, wide, colour, pulse ? alpha : alpha * 0.55, pulse);
+    strokes.arrow(way[Math.max(0, way.length - 3)], way[way.length - 1], wide * 3.4, colour, alpha);
+    if (!strong) return;
+    strokes.target(gx, gz, 0.42 * w, colour, 0.95);
+    if (u.last < 0) return;
+    // The stops after this one.
+    const stops = [u.goal, u.next, ...(u.last === u.next ? [] : [u.last])];
+    const spots = stops.map((h) => this.grid.centre(h) as Spot);
+    strokes.line(spots, 0.07 * w, colour, 0.5);
+    strokes.target(...this.grid.centre(u.last), 0.3 * w, colour, 0.8);
+  }
+
+  /** A broad arrow with small ones running along it. `move` is null when nothing flows. */
+  private flow(
+    a: Place,
+    b: Place,
+    wide: number,
+    w: number,
+    colour: string,
+    alpha: number,
+    move: number | null,
+  ) {
+    const way = bow(a, b, 0.42 * w);
+    this.strokes.sweep(way, wide * 1.5, "#2a1a12", alpha * 0.3);
+    this.strokes.sweep(way, wide, colour, alpha * (move === null ? 0.35 : 0.62));
+    if (move !== null) this.strokes.chevrons(way, wide * 0.5, 1.15 * w, move, PICK, alpha);
+  }
+  /** Units that were just thrown out: from where, and which way they went. */
+  private routs(time: number, w: number) {
+    const { session } = this.desk;
+    for (const u of session.units.values()) {
+      const from = session.fleeing(u);
+      const at = this.army.units.get(u.id);
+      if (!from || !at || (!u.seen && u.fuel < 0) || Math.hypot(at.x - from.x, at.z - from.z) < 0.4) continue;
+      this.strokes.sweep(bow(from, at, 0), 0.42 * w, PENCIL.move[u.side], 0.75);
+      this.strokes.chevrons(bow(from, at, 0), 0.13 * w, 0.6 * w, time * w * 1.6, PICK, 0.8);
+      this.strokes.ring(from.x, from.z, 0.34 * w, 0.06 * w, PENCIL.move[u.side], 0.6);
+    }
+  }
+  /** Where the wings go, while their panel is open. */
+  private sorties(time: number, w: number) {
+    for (const f of this.flights.aloft) {
+      if (!f.own) continue;
+      const colour = f.job === "cover" || f.job === "recon" ? SKY : ATTACK;
+      this.flow(f.home, f.goal, 0.2 * w, w, colour, 0.8, time * w * 2);
+      this.strokes.ring(f.goal.x, f.goal.z, 0.5 * w, 0.05 * w, colour, 0.8);
+    }
+  }
+  /** Where the ships go, while their panel is open: the more tons, the broader. */
+  private lanes(time: number, w: number) {
+    const { towns } = this.desk.session;
+    for (const [town, l] of this.convoys.lanes) {
+      const { side, ships } = towns[town];
+      if (side !== 0 || ships < 0.02) continue;
+      const from = { x: l.x + l.dx * l.long, z: l.z + l.dz * l.long };
+      this.flow(from, l, (0.16 + ships * 0.4) * w, w, SKY, 0.9, time * w * 0.8);
+    }
+  }
+  /** What keeps a picked unit going: a flow from the port, dump by dump, to where it stands. */
+  private lifeline(u: Unit, time: number, w: number) {
+    const at = this.army.units.get(u.id);
+    if (!at || u.fuel < 0) return;
+    const route = this.desk.session.route(u);
+    if (!route.length)
+      return this.strokes.ring(at.x, at.z, 0.7 * w, 0.05 * w, ATTACK, 0.6 + Math.sin(time * 5) * 0.35);
+    route.forEach((d, i) => {
+      const to = i ? route[i - 1] : at;
+      const runs = !i || route[i - 1].have > 0;
+      this.flow(d, to, 0.24 * w, w, FLOW, 0.95, runs ? time * w : null);
+      this.strokes.ring(d.x, d.z, 0.3 * w, 0.05 * w, FLOW, 0.85);
+    });
+  }
+
+  /** Arcs from each dump to the ones that load there. They are as wide as the trucks on them. */
+  private supply(time: number, w: number) {
+    const { session } = this.desk;
+    for (const d of session.dumps.values()) {
+      if (d.side !== session.side && !session.watching) continue;
+      this.strokes.ring(d.x, d.z, 0.34 * w, 0.06 * w, d.priority ? FLOW : "#8b8578", 0.9);
+      const from = session.dumps.get(d.source);
+      if (!from || d.priority === 0) continue;
+      this.flow(from, d, (0.14 + Math.min(d.have, 10) * 0.03) * w, w, FLOW, 0.9, d.have ? time * w : null);
+    }
+    for (const u of session.mine) {
+      const d = session.dumps.get(u.dump);
+      const at = this.army.units.get(u.id);
+      if (!at) continue;
+      if (d)
+        this.strokes.line(
+          [
+            [at.x, at.z],
+            [d.x, d.z],
+          ],
+          0.03 * w,
+          PICK,
+          0.7,
+        );
+      else this.strokes.ring(at.x, at.z, 0.66 * w, 0.05 * w, ATTACK, 0.6 + Math.sin(time * 5) * 0.35);
+    }
+    for (const c of session.columns)
+      if (c.side !== session.side && !session.watching)
+        this.strokes.ring(c.x, c.z, 0.25 * w, 0.04 * w, SIDE[c.side], 0.9);
+  }
+}

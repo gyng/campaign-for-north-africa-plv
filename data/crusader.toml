@@ -1,0 +1,359 @@
+# Operation Crusader, from the book's set-up. [62.31 to 62.45]
+[stock.crusader.nofilia]
+side = 0
+base = "edge"
+at = "nofilia"
+goods = [1200, 1500, 1500, 400]
+[stock.crusader.benghazi]
+side = 0
+base = "port"
+at = "benghazi"
+goods = [1700, 2000, 2000, 600]
+[stock.crusader.derna]
+side = 0
+base = "port"
+at = "derna"
+goods = [1200, 900, 300, 300]
+[stock.crusader.mechili]
+side = 0
+base = "field"
+at = "mechili"
+goods = [900, 1500, 450, 400]
+[stock.crusader.gazala]
+side = 0
+base = "field"
+at = "gazala"
+goods = [700, 1200, 500, 300]
+[stock.crusader.adem]
+side = 0
+base = "field"
+at = "adem"
+goods = [900, 1500, 600, 400]
+[stock.crusader.gambut]
+side = 0
+base = "field"
+at = "gambut"
+goods = [900, 1500, 600, 400]
+[stock.crusader.bardia]
+side = 0
+base = "port"
+at = "bardia"
+goods = [500, 1800, 1200, 400]
+[stock.crusader.tobruk]
+side = 1
+base = "port"
+at = "tobruk"
+goods = [1500, 4500, 2500, 600]
+[stock.crusader.matruh]
+side = 1
+base = "railhead"
+at = "matruh"
+goods = [2000, 3000, 1800, 800]
+[stock.crusader.misheifa]
+side = 1
+base = "railhead"
+at = "@25.9,31.13"
+goods = [2000, 3000, 1500, 900]
+[stock.crusader.barrani]
+side = 1
+base = "field"
+at = "barrani"
+goods = [900, 1500, 900, 700]
+[stock.crusader.maddalena]
+side = 1
+base = "field"
+at = "maddalena"
+goods = [1500, 2200, 900, 700]
+[stock.crusader.jarabub]
+side = 1
+base = "field"
+at = "jarabub"
+goods = [400, 600, 500, 300]
+[stock.crusader.cairo]
+side = 1
+base = "depot"
+at = "cairo"
+goods = [9000, 9000, 9000, 9000]
+[stock.crusader.alexandria]
+side = 1
+base = "depot"
+at = "alexandria"
+goods = [9000, 9000, 9000, 9000]
+
+[unit.crusader.panzer15]
+name = "15th Panzer Division"
+short = "15 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [14, 28, 8, 6, 3]
+morale = 3
+at = "gambut"
+[unit.crusader.panzer21]
+name = "21st Panzer Division"
+short = "21 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [14, 24, 8, 6, 2]
+morale = 3
+at = "@24.6,31.73"
+[unit.crusader.light90]
+name = "90th Light Division"
+short = "90 Le"
+side = 0
+nation = "german"
+kind = "motor"
+force = [20, 0, 3, 5, 0]
+morale = 2
+at = "@24.3,31.8"
+[unit.crusader.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "@24.8,31.45"
+[unit.crusader.recon33]
+name = "33rd Reconnaissance"
+short = "33 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "@24.55,31.45"
+[unit.crusader.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [15, 28, 6, 5, 1]
+morale = 1
+at = "gubi"
+[unit.crusader.trieste]
+name = "Trieste Division"
+short = "Tri"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [22, 0, 7, 5, 1]
+morale = 0
+at = "hacheim"
+[unit.crusader.trento]
+name = "Trento Division"
+short = "Tre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 7, 4, 1]
+morale = 0
+at = "@23.8,31.93"
+[unit.crusader.bologna]
+name = "Bologna Division"
+short = "Bol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 8, 3, 0]
+morale = -1
+at = "@24.2,31.98"
+[unit.crusader.pavia]
+name = "Pavia Division"
+short = "Pav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = -1
+at = "adem"
+[unit.crusader.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 8, 4, 0]
+morale = -1
+at = "@23.75,32.03"
+[unit.crusader.savona]
+name = "Savona Division"
+short = "Sav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 7, 5, 0]
+morale = 0
+at = "capuzzo"
+[unit.crusader.bardia]
+name = "Bardia Garrison"
+short = "Bar"
+side = 0
+nation = "german"
+kind = "foot"
+force = [12, 0, 4, 3, 0]
+morale = 0
+size = 3
+at = "bardia"
+
+[unit.crusader.inf70]
+name = "70th Division"
+short = "70 Div"
+side = 1
+nation = "british"
+kind = "foot"
+force = [42, 0, 14, 8, 1]
+morale = 2
+at = "tobruk"
+[unit.crusader.polish]
+name = "Carpathian Brigade"
+short = "Pol"
+side = 1
+nation = "polish"
+kind = "motor"
+force = [15, 0, 4, 2, 0]
+morale = 2
+size = 3
+at = "tobruk"
+[unit.crusader.tank32]
+name = "32nd Army Tank Brigade"
+short = "32 Tk"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [3, 18, 0, 0, 1]
+morale = 1
+size = 3
+at = "tobruk"
+[unit.crusader.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+force = [4, 24, 2, 2, 2]
+morale = 2
+size = 3
+at = "@24.85,31.1"
+[unit.crusader.armd22]
+name = "22nd Armoured Brigade"
+short = "22 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+force = [4, 30, 2, 2, 2]
+morale = 0
+size = 3
+at = "@24.8,31.0"
+[unit.crusader.armd4]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "stuart"
+force = [5, 30, 4, 2, 2]
+morale = 2
+size = 3
+at = "@25.0,31.2"
+[unit.crusader.support7]
+name = "7th Support Group"
+short = "7 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 6, 5, 3]
+morale = 2
+size = 2
+at = "@24.95,31.1"
+[unit.crusader.south1]
+name = "1st South African Division"
+short = "1 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [34, 0, 10, 6, 3]
+morale = 1
+at = "@24.8,30.85"
+[unit.crusader.guards22]
+name = "22nd Guards Brigade"
+short = "22 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+force = [16, 0, 5, 3, 0]
+morale = 2
+size = 3
+at = "@25.05,30.95"
+[unit.crusader.nz2]
+name = "2nd New Zealand Division"
+short = "2 NZ"
+side = 1
+nation = "new zealand"
+kind = "motor"
+force = [46, 0, 12, 8, 2]
+morale = 2
+at = "@25.1,31.2"
+[unit.crusader.indian4]
+name = "4th Indian Division"
+short = "4 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [44, 0, 12, 8, 2]
+morale = 2
+at = "@25.25,31.25"
+[unit.crusader.tank1]
+name = "1st Army Tank Brigade"
+short = "1 Tk"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "valentine"
+force = [3, 24, 0, 0, 1]
+morale = 1
+size = 3
+at = "@25.2,31.15"
+[unit.crusader.indian29]
+name = "29th Indian Brigade"
+short = "29 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [14, 0, 3, 3, 4]
+morale = 1
+size = 3
+at = "jarabub"
+[unit.crusader.south2]
+name = "2nd South African Division"
+short = "2 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [40, 0, 10, 6, 2]
+morale = 0
+stage = 2
+at = "barrani"
+[unit.crusader.armd2]
+name = "2nd Armoured Brigade"
+short = "2 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+force = [5, 30, 4, 4, 3]
+morale = 0
+size = 3
+stage = 17
+at = "matruh"

@@ -1,0 +1,353 @@
+# El Alamein and what came after, from the book's set-up. [63.31 to 63.45]
+[worth.alamein]
+bardia = 5
+tobruk = 9
+matruh = 5
+alexandria = 4
+cairo = 4
+[stock.alamein.nofilia]
+side = 0
+base = "edge"
+at = "nofilia"
+goods = [1200, 1500, 1500, 400]
+[stock.alamein.benghazi]
+side = 0
+base = "port"
+at = "benghazi"
+goods = [2500, 3000, 2000, 600]
+[stock.alamein.derna]
+side = 0
+base = "port"
+at = "derna"
+goods = [600, 1000, 500, 400]
+[stock.alamein.tobruk]
+side = 0
+base = "port"
+at = "tobruk"
+goods = [3000, 5000, 2500, 700]
+[stock.alamein.bardia]
+side = 0
+base = "port"
+at = "bardia"
+goods = [600, 1200, 700, 400]
+[stock.alamein.barrani]
+side = 0
+base = "field"
+at = "barrani"
+goods = [600, 900, 500, 400]
+[stock.alamein.matruh]
+side = 0
+base = "port"
+at = "matruh"
+goods = [900, 2000, 900, 700]
+[stock.alamein.daba]
+side = 0
+base = "field"
+at = "@28.45,31.02"
+goods = [1200, 4000, 1800, 900]
+[stock.alamein.alamein]
+side = 1
+base = "railhead"
+at = "alamein"
+goods = [4000, 7500, 4000, 1500]
+[stock.alamein.south]
+side = 1
+base = "field"
+at = "@29.05,30.6"
+goods = [2000, 3500, 1800, 900]
+[stock.alamein.cairo]
+side = 1
+base = "depot"
+at = "cairo"
+goods = [9000, 9000, 9000, 9000]
+[stock.alamein.alexandria]
+side = 1
+base = "depot"
+at = "alexandria"
+goods = [9000, 9000, 9000, 9000]
+
+[unit.alamein.panzer15]
+name = "15th Panzer Division"
+short = "15 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer3"
+force = [10, 24, 8, 8, 2]
+morale = 3
+at = "@28.65,30.92"
+[unit.alamein.panzer21]
+name = "21st Panzer Division"
+short = "21 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer3"
+force = [10, 26, 8, 8, 2]
+morale = 3
+at = "@28.6,30.65"
+[unit.alamein.light90]
+name = "90th Light Division"
+short = "90 Le"
+side = 0
+nation = "german"
+kind = "motor"
+force = [14, 0, 5, 10, 1]
+morale = 2
+at = "@28.5,31.0"
+[unit.alamein.light164]
+name = "164th Light Division"
+short = "164 Le"
+side = 0
+nation = "german"
+kind = "foot"
+force = [24, 0, 7, 10, 0]
+morale = 2
+at = "@28.78,30.92"
+[unit.alamein.ramcke]
+name = "Ramcke Parachute Brigade"
+short = "Ram"
+side = 0
+nation = "german"
+kind = "foot"
+force = [12, 0, 3, 6, 0]
+morale = 3
+size = 3
+at = "@28.75,30.72"
+[unit.alamein.recon33]
+name = "33rd Reconnaissance"
+short = "33 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 2, 7]
+morale = 2
+size = 1
+at = "@28.55,30.72"
+[unit.alamein.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [10, 24, 8, 6, 1]
+morale = 1
+at = "@28.65,30.7"
+[unit.alamein.littorio]
+name = "Littorio Division"
+short = "Lit"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [9, 22, 6, 5, 1]
+morale = 0
+at = "@28.7,30.85"
+[unit.alamein.trieste]
+name = "Trieste Division"
+short = "Tri"
+side = 0
+nation = "italian"
+kind = "motor"
+tank = "m13"
+force = [14, 6, 7, 5, 1]
+morale = 0
+at = "@28.45,30.98"
+[unit.alamein.trento]
+name = "Trento Division"
+short = "Tre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 8, 5, 0]
+morale = 0
+at = "@28.78,30.86"
+[unit.alamein.bologna]
+name = "Bologna Division"
+short = "Bol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 8, 5, 0]
+morale = -1
+at = "@28.75,30.79"
+[unit.alamein.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [16, 0, 8, 4, 0]
+morale = -1
+at = "@28.78,30.68"
+[unit.alamein.folgore]
+name = "Folgore Division"
+short = "Fol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [14, 0, 4, 8, 0]
+morale = 3
+at = "@28.8,30.62"
+[unit.alamein.pavia]
+name = "Pavia Division"
+short = "Pav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [16, 0, 8, 4, 0]
+morale = -1
+at = "@28.7,30.6"
+
+[unit.alamein.aus9]
+name = "9th Australian Division"
+short = "9 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+tank = "valentine"
+force = [46, 8, 12, 14, 2]
+morale = 3
+at = "@28.92,30.93"
+[unit.alamein.inf51]
+name = "51st Highland Division"
+short = "51 Div"
+side = 1
+nation = "british"
+kind = "motor"
+tank = "valentine"
+force = [46, 8, 12, 14, 1]
+morale = 2
+at = "@28.9,30.88"
+[unit.alamein.nz2]
+name = "2nd New Zealand Division"
+short = "2 NZ"
+side = 1
+nation = "new zealand"
+kind = "motor"
+force = [34, 0, 12, 12, 3]
+morale = 3
+at = "@28.95,30.82"
+[unit.alamein.armd9]
+name = "9th Armoured Brigade"
+short = "9 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [4, 24, 2, 2, 2]
+morale = 2
+size = 3
+at = "@29.05,30.85"
+[unit.alamein.south1]
+name = "1st South African Division"
+short = "1 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [44, 0, 12, 12, 3]
+morale = 1
+at = "@28.93,30.76"
+[unit.alamein.indian4]
+name = "4th Indian Division"
+short = "4 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [42, 0, 12, 12, 0]
+morale = 2
+at = "@28.93,30.7"
+[unit.alamein.inf50]
+name = "50th Division"
+short = "50 Div"
+side = 1
+nation = "british"
+kind = "motor"
+force = [38, 0, 12, 12, 1]
+morale = 1
+at = "@28.95,30.64"
+[unit.alamein.inf44]
+name = "44th Division"
+short = "44 Div"
+side = 1
+nation = "british"
+kind = "motor"
+force = [30, 0, 10, 12, 1]
+morale = 0
+at = "@29.0,30.58"
+[unit.alamein.french1]
+name = "1st Free French Brigade"
+short = "1 FF"
+side = 1
+nation = "french"
+kind = "motor"
+force = [15, 0, 4, 6, 1]
+morale = 2
+size = 3
+at = "@28.95,30.68"
+[unit.alamein.armd22]
+name = "22nd Armoured Brigade"
+short = "22 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "grant"
+force = [6, 30, 6, 6, 4]
+morale = 2
+size = 3
+at = "@29.05,30.55"
+[unit.alamein.armd4]
+name = "4th Light Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "stuart"
+force = [5, 18, 3, 3, 5]
+morale = 2
+size = 3
+at = "@29.05,30.5"
+[unit.alamein.armd2]
+name = "2nd Armoured Brigade"
+short = "2 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [6, 30, 6, 6, 3]
+morale = 2
+size = 3
+at = "@29.05,30.9"
+[unit.alamein.motor7]
+name = "7th Motor Brigade"
+short = "7 Mot"
+side = 1
+nation = "british"
+kind = "motor"
+force = [14, 0, 3, 8, 3]
+morale = 2
+size = 3
+at = "@29.15,30.88"
+[unit.alamein.armd8]
+name = "8th Armoured Brigade"
+short = "8 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [6, 30, 6, 6, 2]
+morale = 1
+size = 3
+at = "@29.15,30.8"
+[unit.alamein.armd24]
+name = "24th Armoured Brigade"
+short = "24 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [5, 28, 6, 6, 1]
+morale = 1
+size = 3
+at = "@29.2,30.75"

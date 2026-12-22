@@ -1,0 +1,368 @@
+// Mouse, touch and keys. Orders go through the desk.
+import { ORDER } from "../data/layers.ts";
+import type { World } from "../render/world.ts";
+import { SPEEDS, type Unit } from "../sim/session.ts";
+import type { Desk } from "../ui/desk.ts";
+import { worry } from "../ui/worry.ts";
+
+const PAN: Record<string, [number, number]> = {
+  KeyW: [0, -1],
+  ArrowUp: [0, -1],
+  KeyS: [0, 1],
+  ArrowDown: [0, 1],
+  KeyA: [-1, 0],
+  ArrowLeft: [-1, 0],
+  KeyD: [1, 0],
+  ArrowRight: [1, 0],
+};
+/** Pixels from the side of the screen where the map moves. */
+const EDGE = 4;
+const LEFT = 0;
+const RIGHT = 2;
+/** Pixels before a press counts as a drag. */
+const SLIP = 5;
+type Drag = { x: number; y: number; x0: number; y0: number; moved: boolean; button: number; pans: boolean };
+
+export class Controls {
+  private desk: Desk;
+  private world: World;
+  private keys = new Set<string>();
+  private drag: Drag | null = null;
+  /** `seen` is false until the mouse has moved, and when it has left the page. */
+  private mouse = { x: 0, y: 0, on: false, seen: false };
+  private fingers = new Map<number, { x: number; y: number }>();
+  private hovered = "";
+  private map: HTMLElement;
+
+  constructor(map: HTMLElement, tags: HTMLElement, desk: Desk, world: World) {
+    [this.map, this.desk, this.world] = [map, desk, world];
+    for (const el of [map, tags]) {
+      el.addEventListener("pointerdown", this.down);
+      el.addEventListener("dblclick", (e) => this.alike(e.clientX, e.clientY));
+      el.addEventListener("wheel", this.wheel, { passive: false });
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    addEventListener("pointermove", this.move);
+    addEventListener("pointerup", this.up);
+    addEventListener("pointercancel", (e) => {
+      this.fingers.delete(e.pointerId);
+      this.drag = null;
+      desk.set({ box: null });
+    });
+    addEventListener("keydown", this.key);
+    addEventListener("keyup", (e) => this.keys.delete(e.code));
+    document.documentElement.addEventListener("pointerleave", () => (this.mouse.seen = false));
+    addEventListener("blur", () => this.keys.clear());
+  }
+
+  private hex(x: number, y: number) {
+    const p = this.world.camera.ground(x, y);
+    return p ? this.world.grid.at(p.x, p.z) : -1;
+  }
+  private dump(e: Event) {
+    const el = (e.target as HTMLElement).closest?.<HTMLElement>("[data-dump]");
+    return el ? Number(el.dataset.dump) : -1;
+  }
+
+  private down = (e: PointerEvent) => {
+    if (this.desk.menu) return;
+    this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // A finger moves the map. A mouse draws a box with the left button and moves the map with the others.
+    const pans = e.pointerType === "touch" || e.button !== LEFT;
+    const [x, y] = [e.clientX, e.clientY];
+    this.drag = { x, y, x0: x, y0: y, moved: false, button: e.button, pans };
+  };
+  private move = (e: PointerEvent) => {
+    const over = e.target as HTMLElement;
+    this.mouse = {
+      x: e.clientX,
+      y: e.clientY,
+      on: over === this.map || !!over.closest?.("#labels"),
+      seen: e.pointerType === "mouse",
+    };
+    const finger = this.fingers.get(e.pointerId);
+    const other = [...this.fingers].find(([id]) => id !== e.pointerId)?.[1];
+    if (finger && other) {
+      const was = Math.hypot(finger.x - other.x, finger.y - other.y);
+      const now = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+      if (now > 8) this.world.camera.zoom(was / now, null);
+      if (this.drag) this.drag.moved = true;
+    }
+    if (finger) Object.assign(finger, { x: e.clientX, y: e.clientY });
+    const { drag } = this;
+    if (!drag || other) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < SLIP) return;
+    drag.moved = true;
+    if (drag.pans) {
+      const { camera } = this.world;
+      const [a, b] = [camera.ground(drag.x, drag.y), camera.ground(e.clientX, e.clientY)];
+      if (a && b) camera.pan(a.x - b.x, a.z - b.z);
+    } else this.desk.set({ box: { x0: drag.x0, y0: drag.y0, x1: e.clientX, y1: e.clientY } });
+    Object.assign(drag, { x: e.clientX, y: e.clientY });
+  };
+  private up = (e: PointerEvent) => {
+    this.fingers.delete(e.pointerId);
+    const { drag, desk } = this;
+    this.drag = null;
+    if (!drag) return;
+    if (desk.box) {
+      const ids = this.inside(desk.box);
+      desk.set({ box: null });
+      const more = e.shiftKey || e.ctrlKey || e.metaKey;
+      return desk.pickAll(more ? [...new Set([...desk.picked, ...ids])] : ids);
+    }
+    if (drag.moved) return;
+    const id = this.under(e.clientX, e.clientY);
+    const there = desk.session.units.get(id);
+    if (desk.aiming) {
+      const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
+      return drag.button === LEFT && hex >= 0 ? desk.attack(hex, e.shiftKey) : desk.aim(false);
+    }
+    if (drag.button === RIGHT) {
+      const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
+      return hex >= 0 ? desk.move(hex, e.shiftKey) : undefined;
+    }
+    if (drag.button !== LEFT) return;
+    const dump = this.dump(e);
+    if (dump >= 0) return desk.pickDump(dump);
+    const town = (e.target as HTMLElement).closest?.<HTMLElement>("[data-town]");
+    if (town) return desk.inspect("town", Number(town.dataset.town));
+    const flight = (e.target as HTMLElement).closest?.(".flight:not(.foe)");
+    if (flight) return desk.open("air");
+    const fight = (e.target as HTMLElement).closest?.<HTMLElement>("[data-fight]");
+    if (fight) return desk.inspect("fight", Number(fight.dataset.fight));
+    if (there && (e.ctrlKey || e.metaKey)) return this.alike(e.clientX, e.clientY);
+    if (there) return desk.pick(id, e.shiftKey);
+    // With a finger there is no right button, so a tap on open ground is the order.
+    if (e.pointerType === "touch" && desk.units.length) return desk.move(this.hex(e.clientX, e.clientY));
+    if (this.look(e.clientX, e.clientY)) return;
+    if (!e.shiftKey) desk.drop();
+  };
+  /** Opens the card of a fight or a truck column at a point on the screen. */
+  private look(px: number, py: number) {
+    const { desk } = this;
+    const { camera } = this.world;
+    const p = camera.ground(px, py);
+    if (!p) return false;
+    const near = (s: { x: number; z: number }) => Math.hypot(s.x - p.x, s.z - p.z);
+    const fight = desk.session.battles.find((b) => near(b) < Math.max(0.8, camera.distance * 0.02));
+    if (fight) desk.inspect("fight", fight.hex);
+    const trucks = desk.session.columns.find((c) => near(c) < Math.max(0.35, camera.distance * 0.012));
+    if (!fight && trucks) desk.inspect("column", trucks.id);
+    return !!(fight || trucks);
+  }
+  /** The counter at a point on the screen, or else the nearest group of vehicles. */
+  private under(px: number, py: number) {
+    const { camera, army, counters } = this.world;
+    const p = camera.ground(px, py);
+    let best = p ? counters.at(p.x, p.z) : -1;
+    if (best >= 0) return best;
+    let least = Math.max(0.55, camera.distance * 0.016);
+    if (p)
+      for (const [id, s] of army.units) {
+        const d = Math.hypot(s.x - p.x, s.z - p.z);
+        if (d < least) [least, best] = [d, id];
+      }
+    return best;
+  }
+  /** Picks every unit in view of the same kind as the one at a point on the screen. */
+  private alike(px: number, py: number) {
+    const { desk } = this;
+    const u = desk.session.units.get(this.under(px, py));
+    if (!u || desk.menu || (u.side !== desk.session.side && !desk.session.watching)) return;
+    const all = this.inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight });
+    const same = all.filter((id) => desk.session.units.get(id)?.arm === u.arm);
+    desk.pickAll([u.id, ...same.filter((id) => id !== u.id)]);
+  }
+  private inside(b: { x0: number; y0: number; x1: number; y1: number }) {
+    const { camera, counters } = this.world;
+    const [left, right] = [Math.min(b.x0, b.x1), Math.max(b.x0, b.x1)];
+    const [top, low] = [Math.min(b.y0, b.y1), Math.max(b.y0, b.y1)];
+    return this.desk.session.mine
+      .filter((u) => {
+        const s = counters.placed.get(u.id) ?? u;
+        const [x, y] = camera.screen(s.x, 0, s.z);
+        return x > left && x < right && y > top && y < low;
+      })
+      .map((u) => u.id);
+  }
+  private wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    if (this.desk.menu) return;
+    const { camera } = this.world;
+    const by = Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0016);
+    camera.zoom(by, camera.ground(e.clientX, e.clientY));
+  };
+
+  private digit(n: number, keep: boolean, more: boolean) {
+    const { desk } = this;
+    desk.apm.act();
+    if (more) {
+      desk.groups[n] = [...new Set([...(desk.groups[n] ?? []), ...desk.picked])];
+      return desk.touch();
+    }
+    if (keep) {
+      desk.groups[n] = [...desk.picked];
+      return desk.touch();
+    }
+    const group = desk.groups[n]?.filter((id) => desk.session.units.has(id));
+    const ids = group?.length
+      ? group
+      : desk
+          .order()
+          .slice(n, n + 1)
+          .map((u) => u.id);
+    const same = ids.length && ids.join() === desk.picked.join();
+    const first = desk.session.units.get(ids[0] ?? -1);
+    // Pressed twice, it goes there.
+    if (same && first) return desk.goTo(first.x, first.z);
+    desk.pickAll(ids);
+  }
+  /** The next unit that stands idle or is in trouble, and after them everyone else. */
+  private next(back: boolean) {
+    const { desk } = this;
+    const { catalog } = desk.session;
+    const all = desk.order().filter((u) => !u.delegated);
+    const idle = all.filter((u) => u.goal < 0 || worry(u, catalog.states, catalog.brokenAt));
+    const list = idle.length ? idle : all;
+    const at = list.findIndex((u) => u.id === desk.picked[0]);
+    const u = list[(at + (back ? list.length - 1 : 1)) % list.length];
+    if (!u) return;
+    desk.pick(u.id);
+    desk.goTo(u.x, u.z);
+  }
+
+  /** Goes to the next fight. */
+  private fight() {
+    const { desk } = this;
+    const all = desk.session.battles.filter((b) => desk.session.sight[b.hex] || b.side === desk.session.side);
+    const b = all[this.fights++ % Math.max(all.length, 1)];
+    if (b) desk.goTo(b.x, b.z);
+  }
+  private fights = 0;
+  /** Sends off the first battlegroup that a division can spare. */
+  private split(u: Unit) {
+    const group = [u.canArmour, u.canInfantry, u.canGuns, u.canRecon].findIndex((can) => can > 0);
+    if (group >= 0) this.desk.send("detach", u.id, group);
+  }
+
+  private key = (e: KeyboardEvent) => {
+    const { desk } = this;
+    const { session } = desk;
+    const u = desk.units[0];
+    if ((e.target as HTMLElement).matches?.("input, textarea")) return;
+    if (desk.hood) {
+      if (e.code === "Escape" || e.code === "KeyI") desk.set({ hood: false });
+      return;
+    }
+    if (desk.menu) return;
+    if (e.code === "KeyA" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      return desk.pickAll(session.mine.map((v) => v.id));
+    }
+    const digit = /^Digit([1-9])$/.exec(e.code);
+    if (digit) {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+      return this.digit(Number(digit[1]) - 1, e.ctrlKey || e.metaKey, e.shiftKey);
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // With the classic keys the letters give orders, and only the arrows move the map.
+    const { classic } = desk.settings;
+    if (PAN[e.code] && !(classic && e.code.startsWith("Key"))) this.keys.add(e.code);
+    if (e.repeat) return;
+    const faster = (by: number) => {
+      const at = SPEEDS.indexOf(session.speed) + by;
+      if (SPEEDS[at]) session.setSpeed(SPEEDS[at]);
+    };
+    const act: Record<string, () => void> = {
+      Space: () => session.setPaused(!session.paused),
+      Equal: () => faster(1),
+      NumpadAdd: () => faster(1),
+      Minus: () => faster(-1),
+      NumpadSubtract: () => faster(-1),
+      KeyF: () => desk.set({ supply: !desk.supply }),
+      KeyP: () => desk.choose({ paper: !desk.settings.paper }),
+      KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
+      KeyV: () => session.side === 0 && desk.open("ships"),
+      KeyB: () => !session.watching && desk.open("air"),
+      KeyG: () => desk.headline && desk.goTo(desk.headline.x, desk.headline.z, 24),
+      KeyN: () => desk.open("stats"),
+      KeyE: () => desk.open("log"),
+      KeyI: () => desk.set({ hood: true }),
+      Slash: () => desk.open("keys"),
+      KeyM: () => desk.mute(),
+      KeyH: () => desk.each("halt"),
+      KeyR: () => desk.each("pace", u?.pace ? 0 : 1),
+      KeyT: () => desk.helper?.set(!desk.helper.on),
+      KeyX: () => desk.aim(!desk.aiming && desk.units.length > 0),
+      KeyQ: () => desk.each("stance", 0),
+      KeyY: () => desk.each("stance", 1),
+      KeyU: () => desk.each("stance", 2),
+      KeyK: () => u && this.split(u),
+      Backquote: () => desk.pickAll(this.inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight })),
+      F1: () => this.next(e.shiftKey),
+      F2: () => desk.pickAll(session.mine.map((v) => v.id)),
+      F3: () => this.fight(),
+      Enter: () => desk.talk(),
+      KeyO: () => u && desk.send("found", u.id),
+      KeyL: () => u && session.side === 0 && desk.send("lead", u.id),
+      KeyJ: () => desk.rejoin(),
+      KeyC: () => {
+        const at = session.units.get(desk.picked[0] ?? -1);
+        if (at) desk.goTo(at.x, at.z);
+      },
+      Tab: () => this.next(e.shiftKey),
+      Escape: () => {
+        if (desk.aiming) desk.aim(false);
+        else if (desk.panel) desk.set({ panel: null });
+        else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();
+        else desk.openMenu();
+      },
+    };
+    const orders: Record<string, () => void> = {
+      KeyA: () => desk.aim(),
+      KeyS: () => desk.each("halt"),
+      KeyD: () => desk.each("stance", 0),
+    };
+    const run = (classic && orders[e.code]) || act[e.code];
+    if (!run) return;
+    // Space on a button would press it as well.
+    e.preventDefault();
+    run();
+  };
+
+  /** Moves the camera and works out what the pointer is over. */
+  update(dt: number) {
+    const { desk, world, mouse } = this;
+    let [dx, dz] = [0, 0];
+    for (const k of this.keys) {
+      dx += PAN[k][0];
+      dz += PAN[k][1];
+    }
+    if (desk.settings.edge && this.mouse.seen && !desk.menu && !this.drag) {
+      dx += mouse.x < EDGE ? -1 : mouse.x > innerWidth - EDGE ? 1 : 0;
+      dz += mouse.y < EDGE ? -1 : mouse.y > innerHeight - EDGE ? 1 : 0;
+    }
+    if (dx || dz) {
+      const pace = world.camera.distance * 0.85 * dt;
+      world.camera.pan(dx * pace, dz * pace);
+    }
+    const unit = desk.units[0];
+    const looking = mouse.on && unit && !this.drag?.moved && !desk.menu;
+    const over = looking ? desk.session.units.get(this.under(mouse.x, mouse.y)) : undefined;
+    const foe = over && over.side !== desk.session.side ? over : undefined;
+    const hex = !looking ? -1 : foe ? foe.hex : this.hex(mouse.x, mouse.y);
+    this.map.style.cursor = foe || desk.aiming ? "crosshair" : over ? "pointer" : "";
+    const key = hex < 0 ? "" : `${hex}:${unit.id}:${unit.hex}:${Math.floor(desk.session.hud.tick / 10)}`;
+    if (key === this.hovered) {
+      if (desk.hover) Object.assign(desk.hover, { px: mouse.x, py: mouse.y });
+      return;
+    }
+    this.hovered = key;
+    if (hex < 0) return desk.set({ hover: null });
+    const { core } = desk.session;
+    const [x, z] = world.grid.centre(hex);
+    const [plan, odds] = [core.plan(unit.id, hex), core.odds(unit.id, hex)];
+    desk.set({ hover: { hex, x, z, px: mouse.x, py: mouse.y, plan, odds } });
+  }
+}

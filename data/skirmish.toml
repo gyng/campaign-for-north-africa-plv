@@ -1,0 +1,424 @@
+# Small fights for one place, and the lesson. What if, with units that were near there at the time. new
+# Each side has one dump that never runs out, and nobody has ships.
+# A meeting in the open desert.
+[worth.mechili]
+mechili = 10
+gazala = 1
+[stock.mechili.axis]
+side = 0
+base = "depot"
+at = "msus"
+goods = [9000, 9000, 9000, 9000]
+[stock.mechili.commonwealth]
+side = 1
+base = "depot"
+at = "gazala"
+goods = [9000, 9000, 9000, 9000]
+
+[unit.mechili.light5]
+name = "5th Light Division"
+short = "5 Le"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [10, 14, 4, 6, 0]
+morale = 2
+at = "@21.6,31.85"
+[unit.mechili.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "@21.75,31.95"
+[unit.mechili.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [12, 18, 6, 4, 1]
+morale = -1
+at = "@21.5,31.75"
+[unit.mechili.bersaglieri8]
+name = "8th Bersaglieri Regiment"
+short = "8 Ber"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [12, 0, 3, 4, 1]
+morale = 1
+size = 3
+at = "@21.65,31.75"
+[unit.mechili.trento]
+name = "Trento Division"
+short = "Tre"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [22, 0, 6, 4, 1]
+morale = -1
+at = "@21.35,31.72"
+[unit.mechili.armd3]
+name = "3rd Armoured Brigade"
+short = "3 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [5, 18, 3, 3, 2]
+morale = 2
+size = 3
+at = "@22.9,32.0"
+[unit.mechili.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [5, 18, 3, 3, 2]
+morale = 2
+size = 3
+at = "@23.0,31.95"
+[unit.mechili.support2]
+name = "2nd Support Group"
+short = "2 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [9, 0, 5, 5, 1]
+morale = 1
+size = 2
+at = "@22.9,31.9"
+[unit.mechili.indian3]
+name = "3rd Indian Motor Brigade"
+short = "3 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [12, 0, 2, 4, 2]
+morale = 1
+size = 2
+at = "@22.8,32.05"
+[unit.mechili.aus26]
+name = "26th Australian Brigade"
+short = "26 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 6, 5, 0]
+morale = 2
+size = 3
+at = "@23.05,32.05"
+[unit.mechili.guards22]
+name = "22nd Guards Brigade"
+short = "22 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+force = [16, 0, 5, 4, 0]
+morale = 2
+size = 3
+at = "@23.1,31.95"
+# The frontier in June 1941.
+[worth.passes]
+capuzzo = 7
+sollum = 3
+bardia = 1
+barrani = 1
+[stock.passes.axis]
+side = 0
+base = "depot"
+at = "bardia"
+goods = [9000, 9000, 9000, 9000]
+[stock.passes.commonwealth]
+side = 1
+base = "depot"
+at = "barrani"
+goods = [9000, 9000, 9000, 9000]
+[stock.passes.capuzzo]
+side = 0
+base = "field"
+at = "capuzzo"
+goods = [200, 800, 300, 200]
+[stock.passes.forward]
+side = 1
+base = "field"
+at = "@25.5,31.17"
+goods = [500, 1500, 600, 400]
+
+[unit.passes.panzer15]
+name = "15th Panzer Division"
+short = "15 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [10, 18, 6, 7, 2]
+morale = 3
+at = "@24.9,31.7"
+[unit.passes.light5]
+name = "5th Light Division"
+short = "5 Le"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [10, 18, 5, 7, 0]
+morale = 2
+at = "gambut"
+[unit.passes.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "@24.85,31.45"
+[unit.passes.halfaya]
+name = "Halfaya Garrison"
+short = "Hal"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 4, 5, 0]
+morale = 3
+size = 2
+at = "sollum"
+[unit.passes.trento]
+name = "62nd Trento Regiment"
+short = "62 Tre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [7, 0, 2, 2, 0]
+morale = -1
+size = 3
+at = "capuzzo"
+[unit.passes.armd4]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [5, 20, 3, 2, 1]
+morale = 2
+size = 3
+at = "@25.3,31.17"
+[unit.passes.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+force = [5, 20, 3, 2, 2]
+morale = 2
+size = 3
+at = "@25.1,31.1"
+[unit.passes.support7]
+name = "7th Support Group"
+short = "7 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [9, 0, 6, 5, 3]
+morale = 2
+size = 2
+at = "@24.95,31.05"
+[unit.passes.guards22]
+name = "22nd Guards Brigade"
+short = "22 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+force = [16, 0, 5, 4, 0]
+morale = 2
+size = 3
+at = "@25.45,31.15"
+[unit.passes.indian11]
+name = "11th Indian Brigade"
+short = "11 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [17, 0, 5, 3, 0]
+morale = 2
+size = 3
+at = "@25.6,31.5"
+# A race along the coast road for an empty port.
+[worth.derna]
+derna = 10
+cyrene = 1
+timimi = 1
+[stock.derna.axis]
+side = 0
+base = "depot"
+at = "cyrene"
+goods = [9000, 9000, 9000, 9000]
+[stock.derna.commonwealth]
+side = 1
+base = "depot"
+at = "timimi"
+goods = [9000, 9000, 9000, 9000]
+
+[unit.derna.ponath]
+name = "8th Machine Gun Battalion"
+short = "8 MG"
+side = 0
+nation = "german"
+kind = "motor"
+force = [7, 0, 1, 3, 1]
+morale = 3
+size = 1
+at = "@21.95,32.75"
+[unit.derna.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "cyrene"
+[unit.derna.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [26, 0, 8, 4, 0]
+morale = 0
+at = "@22.1,32.75"
+[unit.derna.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [10, 14, 5, 4, 1]
+morale = 0
+at = "@21.8,32.7"
+[unit.derna.rifle15]
+name = "115th Rifle Regiment"
+short = "115"
+side = 0
+nation = "german"
+kind = "motor"
+force = [13, 0, 3, 4, 1]
+morale = 3
+size = 3
+at = "@21.95,32.72"
+[unit.derna.hussars11]
+name = "11th Hussars"
+short = "11 Hus"
+side = 1
+nation = "british"
+kind = "recon"
+force = [3, 0, 0, 1, 6]
+morale = 2
+size = 1
+at = "timimi"
+[unit.derna.aus20]
+name = "20th Australian Brigade"
+short = "20 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = 2
+size = 3
+at = "@22.98,32.38"
+[unit.derna.aus24]
+name = "24th Australian Brigade"
+short = "24 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [14, 0, 4, 3, 0]
+morale = 2
+size = 3
+at = "timimi"
+[unit.derna.armd3]
+name = "3rd Armoured Brigade"
+short = "3 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 14, 2, 3, 2]
+morale = 1
+size = 3
+at = "@23.1,32.25"
+[unit.derna.support2]
+name = "2nd Support Group"
+short = "2 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 5, 4, 1]
+morale = 1
+size = 2
+at = "@23.15,32.25"
+# Three full units and one tired enemy.
+[stock.lesson.axis]
+side = 0
+base = "depot"
+at = "agheila"
+goods = [9000, 9000, 9000, 9000]
+[stock.lesson.brega]
+side = 1
+base = "field"
+at = "brega"
+goods = [60, 300, 300, 200]
+
+[unit.lesson.light5]
+name = "5th Light Division"
+short = "5 Le"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [15, 30, 6, 9, 0]
+morale = 2
+at = "@19.25,30.25"
+[unit.lesson.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "agheila"
+[unit.lesson.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [30, 0, 8, 4, 0]
+morale = 0
+at = "@19.12,30.22"
+[unit.lesson.rearguard]
+name = "Rear Guard"
+short = "Rear"
+side = 1
+nation = "british"
+kind = "foot"
+force = [4, 0, 0, 1, 0]
+morale = -1
+size = 2
+at = "brega"

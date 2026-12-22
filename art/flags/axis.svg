@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="180" viewBox="0 0 300 180">
+  <!-- The army's war flag in outline, with the Iron Cross in the middle. Drawn for this game. -->
+  <defs>
+    <path id="cross" d="M-26-50H26Q10-30 9-9Q30-10 50-26V26Q30 10 9 9Q10 30 26 50H-26Q-10 30-9 9Q-30 10-50 26V-26Q-30-10-9-9Q-10-30-26-50Z"/>
+  </defs>
+  <path fill="#c8141c" d="M0 0h300v180H0z"/>
+  <path stroke="#fff" stroke-width="42" d="M0 90h300M150 0v180"/>
+  <path stroke="#111" stroke-width="32" d="M0 90h300M150 0v180"/>
+  <path stroke="#fff" stroke-width="20" d="M0 90h300M150 0v180"/>
+  <path stroke="#111" stroke-width="12" d="M0 90h300M150 0v180"/>
+  <circle cx="150" cy="90" r="50" fill="#111"/>
+  <circle cx="150" cy="90" r="46" fill="#fff"/>
+  <use xlink:href="#cross" transform="translate(150 90) scale(.74)" fill="#111"/>
+  <use xlink:href="#cross" transform="translate(60 33) scale(.5)" fill="#111" stroke="#fff" stroke-width="8" paint-order="stroke"/>
+</svg>

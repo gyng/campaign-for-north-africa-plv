@@ -1,0 +1,293 @@
+# The ground, from real latitudes and longitudes. Points are [longitude, latitude].
+# The sim turns these into 8 km hexes when a war starts.
+
+[map]
+west = 17.7
+north = 33.08
+cols = 164
+rows = 64
+# Kilometres in one degree of each, near 31 north.
+km_lon = 95.4
+km_lat = 111
+hex_km = 8
+
+[shape.land]
+points = [[17, 30.95], [17.7, 30.72], [18.1, 30.56], [18.6, 30.44], [19.05, 30.28], [19.3, 30.3], [19.62, 30.44], [19.9, 30.72], [20.08, 30.95], [20.02, 31.3], [19.94, 31.7], [19.98, 32.0], [20.1, 32.2], [20.5, 32.52], [20.95, 32.73], [21.4, 32.82], [21.75, 32.93], [22.15, 32.94], [22.5, 32.82], [22.75, 32.75], [23.08, 32.65], [23.12, 32.42], [23.12, 32.28], [23.35, 32.2], [23.7, 32.12], [23.98, 32.1], [24.4, 32.03], [24.9, 32.03], [25.05, 31.88], [25.13, 31.7], [25.18, 31.54], [25.45, 31.52], [25.9, 31.64], [26.4, 31.55], [26.9, 31.47], [27.3, 31.39], [27.65, 31.24], [27.88, 31.24], [28.0, 31.1], [28.45, 31.08], [28.9, 30.88], [29.4, 30.94], [29.85, 31.18], [30.1, 31.34], [30.35, 31.5], [30.95, 31.6], [31.5, 31.5], [31.9, 31.55], [32.5, 31.3], [32.5, 28], [17, 28]]
+
+# Later shapes paint over earlier ones.
+[ground.sirte_gravel]
+kind = "gravel"
+points = [[17.6, 30.35], [19.0, 30.05], [19.6, 29.7], [18.9, 28.8], [17.6, 28.8]]
+[ground.south_gravel]
+kind = "gravel"
+points = [[21.0, 31.3], [23.0, 31.5], [23.6, 30.8], [23.0, 30.3], [21.3, 30.6]]
+[ground.marmarica_gravel]
+kind = "gravel"
+points = [[25.6, 30.9], [27.2, 30.9], [27.4, 30.5], [25.8, 30.3]]
+[ground.sand_calanscio]
+kind = "sand"
+points = [[21.6, 30.35], [22.4, 30.35], [23.3, 29.95], [24.0, 29.6], [24.6, 29.35], [25.5, 28.95], [27.0, 28.6], [27.0, 28], [21.9, 28], [21.9, 29.4]]
+[ground.sand_west]
+kind = "sand"
+points = [[17.6, 29.15], [18.6, 29.1], [19.0, 28.6], [18.7, 28], [17.6, 28]]
+[ground.qattara]
+kind = "marsh"
+points = [[26.5, 29.7], [27.0, 30.12], [27.7, 30.3], [28.4, 30.45], [28.95, 30.52], [28.85, 30.2], [28.2, 29.85], [27.7, 29.4], [27.1, 29.3], [26.6, 29.4]]
+[ground.brega_marsh]
+kind = "marsh"
+points = [[19.15, 30.2], [19.5, 30.27], [19.55, 30.16], [19.2, 30.08]]
+[ground.jebel]
+kind = "rough"
+points = [[20.35, 32.05], [20.65, 32.5], [21.2, 32.72], [21.9, 32.86], [22.5, 32.75], [22.6, 32.55], [21.9, 32.3], [21.2, 32.05], [20.75, 31.85]]
+[ground.jebel_high]
+kind = "mountain"
+points = [[21.35, 32.5], [21.75, 32.72], [22.1, 32.7], [22.05, 32.5], [21.6, 32.38]]
+[ground.trigh_rough]
+kind = "rough"
+points = [[23.5, 31.8], [24.3, 31.9], [24.35, 31.8], [23.55, 31.7]]
+[ground.maradah]
+kind = "rough"
+points = [[18.7, 29.4], [19.3, 29.6], [19.5, 29.2], [18.9, 29.0]]
+[ground.siwa_hills]
+kind = "rough"
+points = [[24.9, 29.65], [26.4, 29.45], [26.4, 29.32], [24.9, 29.5]]
+[ground.delta]
+kind = "delta"
+points = [[29.95, 31.15], [30.3, 31.4], [30.95, 31.55], [31.5, 31.45], [32.1, 31.3], [31.9, 30.75], [31.3, 30.05], [31.15, 30.05], [30.6, 30.6]]
+
+# Cliffs. Vehicles only cross them on a road or a track.
+[cliff.sollum]
+points = [[25.02, 31.62], [25.12, 31.47], [25.35, 31.36], [25.7, 31.3], [26.1, 31.28]]
+[cliff.gazala]
+points = [[23.35, 32.08], [23.65, 32.0], [23.9, 31.96]]
+[cliff.tobruk]
+points = [[24.15, 31.93], [24.5, 31.87], [24.8, 31.8]]
+[cliff.benghazi]
+points = [[20.32, 31.95], [20.35, 32.2], [20.6, 32.42]]
+[cliff.derna]
+points = [[22.2, 32.8], [22.55, 32.7]]
+[cliff.ruweisat]
+points = [[27.95, 30.95], [28.15, 30.88]]
+[cliff.qattara]
+points = [[27.2, 30.25], [27.8, 30.42], [28.4, 30.55], [28.95, 30.6]]
+
+# Dry river beds. They flood in the rain.
+[wadi.faregh]
+points = [[19.5, 29.95], [20.0, 30.2], [20.6, 30.3]]
+[wadi.cuff]
+points = [[21.2, 32.3], [21.7, 32.25], [22.3, 32.35]]
+[wadi.hamam]
+points = [[21.0, 31.75], [21.4, 31.6], [21.9, 31.65]]
+
+# What a town is when its own table does not say.
+# worth: how much the computer wants it.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+[town.nofilia]
+name = "Nofilia"
+at = [17.83, 30.52]
+[town.agheila]
+worth = 1
+name = "El Agheila"
+at = [19.2, 30.22]
+[town.brega]
+worth = 1
+name = "Mersa Brega"
+at = [19.58, 30.39]
+[town.agedabia]
+worth = 2
+name = "Agedabia"
+at = [20.22, 30.76]
+[town.antelat]
+name = "Antelat"
+at = [20.6, 31.1]
+[town.magrun]
+name = "El Magrun"
+at = [20.12, 31.58]
+[town.msus]
+worth = 1
+name = "Msus"
+at = [21.03, 31.58]
+[town.benghazi]
+worth = 4
+name = "Benghazi"
+at = [20.1, 32.1]
+port = 2500
+levels = 3
+size = 3
+[town.barce]
+worth = 1
+name = "Barce"
+at = [20.9, 32.5]
+size = 2
+[town.cyrene]
+name = "Cyrene"
+at = [21.86, 32.8]
+[town.derna]
+worth = 2
+name = "Derna"
+at = [22.63, 32.75]
+port = 300
+levels = 1
+size = 2
+[town.mechili]
+worth = 3
+name = "Mechili"
+at = [22.28, 32.16]
+[town.timimi]
+name = "Timimi"
+at = [23.05, 32.32]
+[town.gazala]
+worth = 2
+name = "Gazala"
+at = [23.36, 32.14]
+[town.hacheim]
+name = "Bir Hacheim"
+at = [23.48, 31.59]
+[town.adem]
+worth = 2
+name = "El Adem"
+at = [23.92, 31.84]
+[town.tobruk]
+worth = 10
+name = "Tobruk"
+at = [23.97, 32.06]
+port = 1700
+levels = 5
+size = 3
+fort = 3
+[town.gubi]
+name = "Bir el Gubi"
+at = [24.0, 31.5]
+[town.gambut]
+name = "Gambut"
+at = [24.5, 31.95]
+[town.bardia]
+worth = 5
+name = "Bardia"
+at = [25.06, 31.77]
+port = 400
+levels = 1
+size = 2
+fort = 1
+[town.capuzzo]
+worth = 3
+name = "Fort Capuzzo"
+at = [24.98, 31.58]
+fort = 1
+[town.sollum]
+worth = 2
+name = "Sollum"
+at = [25.17, 31.52]
+port = 250
+levels = 1
+[town.maddalena]
+name = "Fort Maddalena"
+at = [24.95, 30.85]
+[town.jarabub]
+name = "Jarabub"
+at = [24.5, 29.75]
+oasis = true
+[town.siwa]
+name = "Siwa"
+at = [25.52, 29.2]
+oasis = true
+size = 2
+[town.jalo]
+name = "Jalo"
+at = [21.5, 29.05]
+oasis = true
+[town.barrani]
+worth = 2
+name = "Sidi Barrani"
+at = [25.93, 31.58]
+[town.matruh]
+worth = 4
+name = "Mersa Matruh"
+at = [27.24, 31.34]
+port = 250
+levels = 1
+size = 2
+fort = 1
+[town.fuka]
+name = "Fuka"
+at = [27.93, 31.04]
+[town.alamein]
+worth = 2
+name = "El Alamein"
+at = [28.95, 30.8]
+[town.alexandria]
+worth = 8
+name = "Alexandria"
+at = [29.92, 31.13]
+port = 15000
+levels = 10
+size = 4
+fort = 3
+[town.cairo]
+worth = 8
+name = "Cairo"
+at = [31.24, 30.05]
+size = 4
+fort = 3
+
+# Each line runs through these towns and points in order. A word is a town.
+[road.balbia]
+kind = "road"
+stops = ["@17.72,30.56", "nofilia", "@18.6,30.36", "agheila", "brega", "@19.9,30.62", "agedabia", "@20.1,31.2", "magrun", "benghazi", "@20.5,32.45", "barce", "@21.4,32.65", "cyrene", "@22.2,32.76", "derna", "@22.8,32.55", "timimi", "gazala", "tobruk", "gambut", "@24.85,31.75", "capuzzo", "sollum", "@25.5,31.48", "barrani", "@26.6,31.45", "matruh", "fuka", "@28.45,31.02", "alamein", "@29.4,30.86", "alexandria"]
+[road.bardia]
+kind = "road"
+stops = ["capuzzo", "bardia"]
+[road.desert]
+kind = "road"
+stops = ["alexandria", "@30.4,30.6", "cairo"]
+[road.adem]
+kind = "road"
+stops = ["tobruk", "adem"]
+[road.trigh_abd]
+kind = "track"
+stops = ["agedabia", "antelat", "msus", "mechili", "@22.75,32.3", "timimi"]
+[road.enver]
+kind = "track"
+stops = ["msus", "@22.2,31.6", "hacheim", "gubi", "@24.6,31.42", "maddalena", "jarabub", "siwa", "@26.4,30.2", "matruh"]
+[road.trigh_capuzzo]
+kind = "track"
+stops = ["mechili", "@23.0,31.95", "@23.5,31.88", "adem", "@24.5,31.72", "capuzzo"]
+[road.hacheim]
+kind = "track"
+stops = ["gazala", "hacheim"]
+[road.derna_track]
+kind = "track"
+stops = ["mechili", "derna"]
+[road.charruba]
+kind = "track"
+stops = ["msus", "@21.0,32.0", "barce"]
+[road.gubi]
+kind = "track"
+stops = ["adem", "gubi"]
+[road.jalo]
+kind = "track"
+stops = ["agedabia", "@20.8,30.0", "jalo"]
+[road.marada]
+kind = "track"
+stops = ["agheila", "@19.2,29.3"]
+[road.omar]
+kind = "track"
+stops = ["maddalena", "@24.95,31.3", "capuzzo"]
+[road.habata]
+kind = "track"
+stops = ["sollum", "@25.6,31.15", "@26.3,31.1", "@26.9,31.15", "matruh"]
+[road.barrani_south]
+kind = "track"
+stops = ["barrani", "@26.0,31.15", "@25.7,30.2", "siwa"]
+[road.qattara_track]
+kind = "track"
+stops = ["alamein", "@28.75,30.62"]
+[road.railway]
+kind = "rail"
+stops = ["alexandria", "@29.4,30.8", "alamein", "@28.4,30.95", "fuka", "matruh"]

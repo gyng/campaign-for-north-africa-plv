@@ -1,0 +1,287 @@
+//! Moving: effort, fuel, wear, and who gets in the way.
+use crate::data::*;
+use crate::events::What;
+use crate::game::Game;
+use crate::map::Terrain;
+use crate::path;
+use crate::unit::*;
+use crate::weather::Sky;
+
+/// Effort to go from one hex to the next, and the wear on a vehicle. `None` is no way. [8.37]
+pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32)> {
+    let map = &g.map;
+    let t = map.terrain[b];
+    if t == Terrain::Sea {
+        return None;
+    }
+    let (r, way) = (rules(), &rules().way);
+    let row = &r.terrain[t as usize];
+    let bit = 1u8 << map.grid.side(a, b)?;
+    let sky = g.sky_at(b);
+    let road = map.road[a] & bit != 0;
+    let track = map.track[a] & bit != 0 || (road && sky == Sky::Rain);
+    let cliff = t == Terrain::Cliff && map.terrain[a] != Terrain::Cliff;
+    let storm = if sky == Sky::Storm {
+        r.weather.storm_cost
+    } else {
+        1.0
+    };
+    let extra = if cliff { way.cliff_extra } else { 0.0 };
+    let (cost, wear) = if road && !track {
+        (
+            if wheels {
+                way.road_motor
+            } else {
+                way.road_foot
+            },
+            way.road_wear,
+        )
+    } else if track {
+        (
+            if wheels {
+                way.track_motor
+            } else {
+                way.track_foot
+            },
+            row.wear * way.track_wear,
+        )
+    } else {
+        // A wadi in flood lets nobody over without a road. [29.55]
+        let cost = if wheels { row.motor } else { row.foot };
+        if cost <= 0.0 || (t == Terrain::Wadi && sky == Sky::Rain) {
+            return None;
+        }
+        (cost, row.wear)
+    };
+    Some(((cost + extra) * storm, wear))
+}
+
+impl Game {
+    /// Looks at every step once, so finding a way does not have to.
+    pub(crate) fn price_steps(&mut self) {
+        let grid = self.map.grid;
+        self.steps = [false, true].map(|wheels| {
+            let one = |h: usize, n: Option<usize>| n.and_then(|n| step_cost(self, wheels, h, n));
+            (0..grid.len())
+                .flat_map(|h| grid.around(h).map(|n| one(h, n).map_or(f32::MAX, |c| c.0)))
+                .collect()
+        });
+    }
+    pub(crate) fn price(&self, wheels: bool, a: usize, side: usize) -> Option<f32> {
+        Some(self.steps[wheels as usize][a * 6 + side]).filter(|&c| c < f32::MAX)
+    }
+
+    /// The way a unit would take. It goes round enemies it knows of, unless it is sent at one.
+    pub fn route(&self, u: usize, from: usize, to: usize) -> Option<Vec<usize>> {
+        let unit = &self.units[u];
+        let (wheels, side) = (unit.wheels(), unit.side);
+        path::find(&self.map.grid, from, to, 0.5, |a, b, way| {
+            let cost = self.price(wheels, a, way)?;
+            if b != to && self.known[side][b] {
+                return None;
+            }
+            // Slipping past an enemy costs more than going round.
+            Some(
+                cost + if b != to && self.near_known[side][b] {
+                    3.0
+                } else {
+                    0.0
+                },
+            )
+        })
+    }
+
+    pub(crate) fn march(&mut self, u: usize) {
+        let r = rules();
+        let stage = r.time.stage_secs;
+        let unit = &mut self.units[u];
+        unit.effort = (unit.effort - unit.allowance() * DT / stage).max(0.0);
+        unit.still += DT;
+        unit.hot = (unit.hot - DT).max(0.0);
+        unit.slide = (unit.slide - DT).max(0.0);
+        if unit.cohesion <= r.effort.broken {
+            unit.halt();
+            unit.state = State::Broken;
+            // It comes back from this only by resting.
+        }
+        if unit.still > 4.0 && unit.cohesion < 0.0 && unit.fed {
+            unit.cohesion = (unit.cohesion + r.effort.rest * DT / stage).min(0.0);
+        }
+        if unit.state == State::Broken {
+            if unit.cohesion > r.effort.broken + 4.0 {
+                unit.state = State::Resting;
+            }
+            return;
+        }
+        if let Some(order) = &mut unit.order {
+            order.wait -= DT;
+            unit.state = State::Waiting;
+            if order.wait > 0.0 && unit.way.is_empty() {
+                return;
+            }
+            if order.wait <= 0.0 {
+                let to = order.to;
+                unit.order = None;
+                // Finish the step already begun, so nothing jumps back.
+                let (from, next) = (
+                    unit.hex,
+                    unit.way.last().copied().filter(|_| unit.step > 0.0),
+                );
+                let begun = next
+                    .filter(|&n| n != to || self.units_on(n, 1 - self.units[u].side).is_empty());
+                let way = self.route(u, begun.unwrap_or(from), to);
+                let unit = &mut self.units[u];
+                unit.goal = way.as_ref().map(|_| to);
+                unit.way = way.unwrap_or_default();
+                unit.way.reverse();
+                if begun.is_none() {
+                    unit.way.pop();
+                    unit.step = 0.0;
+                }
+            }
+        }
+        self.walk(u);
+    }
+
+    fn walk(&mut self, u: usize) {
+        let r = rules();
+        let unit = &self.units[u];
+        let (side, hex) = (unit.side, unit.hex);
+        let Some(&next) = unit.way.last() else {
+            let state = if unit.hot > 0.0 {
+                State::Defending
+            } else {
+                State::Resting
+            };
+            let unit = &mut self.units[u];
+            unit.state = state;
+            unit.goal = None;
+            // On to the next place it was told of.
+            if !unit.then.is_empty() {
+                let to = unit.then.remove(0);
+                unit.order = Some(Order { to, wait: 0.5 });
+            }
+            return;
+        };
+        if self.enemy_on(next, side) {
+            if unit.goal == Some(next) {
+                self.units[u].state = State::Attacking;
+                self.units[u].step = 0.0;
+                return;
+            }
+            // Somebody new is in the way. Look for another road.
+            if let Some(to) = unit.goal {
+                self.units[u].step = 0.0;
+                self.units[u].way.clear();
+                self.units[u].order = Some(Order { to, wait: 1.0 });
+            }
+            return;
+        }
+        let last = unit.way.len() == 1;
+        if last && !self.room(next, side, unit.size, u) {
+            self.units[u].halt();
+            return;
+        }
+        let Some((cost, wear)) = step_cost(self, unit.wheels(), hex, next) else {
+            // The weather shut the way.
+            let to = unit.goal.unwrap_or(hex);
+            let unit = &mut self.units[u];
+            unit.way.clear();
+            unit.step = 0.0;
+            unit.order = Some(Order { to, wait: 3.0 });
+            return;
+        };
+        let leaving = unit.step == 0.0 && self.enemy_near(hex, side);
+        let unit = &mut self.units[u];
+        if unit.wheels() && unit.stock[FUEL] <= 0.0 {
+            unit.state = State::NoFuel;
+            return;
+        }
+        if unit.wheels() && unit.stock[WATER] <= 0.0 {
+            unit.state = State::NoWater;
+            return;
+        }
+        if leaving {
+            unit.spend(r.effort.break_off);
+        }
+        unit.state = State::Moving;
+        let pushed = unit.pace == Pace::Push && (!unit.italian || unit.fed);
+        let mut pace = match (pushed, unit.wheels()) {
+            (true, true) => r.effort.push,
+            (true, false) => r.effort.push_foot,
+            _ => r.effort.march,
+        };
+        // On the march it never spends what it has not got.
+        if !pushed && unit.effort >= unit.allowance() * 0.98 {
+            pace *= r.effort.tired;
+        }
+        let effort =
+            (unit.allowance() * pace * DT / r.time.stage_secs).min((1.0 - unit.step) * cost);
+        unit.spend(effort);
+        unit.stock[FUEL] = (unit.stock[FUEL] - effort * unit.thirst()).max(0.0);
+        unit.step += effort / cost;
+        if unit.step < 0.9999 {
+            return;
+        }
+        unit.step = 0.0;
+        unit.way.pop();
+        unit.hex = next;
+        unit.from = next;
+        // Wear [21.0]
+        let hot = if self.sky == Sky::Hot || self.sky_at(next) == Sky::Storm {
+            r.weather.hot_wear
+        } else {
+            1.0
+        };
+        let unit = &mut self.units[u];
+        let lost =
+            unit.force[TANKS] * (wear * r.wear.rate * r.tanks[unit.tank].wear * hot).min(0.2);
+        unit.force[TANKS] -= lost;
+        unit.broken += lost;
+        self.enter(u);
+    }
+
+    /// What happens when a unit comes into a hex: it takes the town, the dump and any trucks.
+    pub(crate) fn enter(&mut self, u: usize) {
+        let (hex, side) = (self.units[u].hex, self.units[u].side);
+        self.overrun(hex, side);
+        if self.units[u].joining && self.merge(u) {
+            return;
+        }
+        if let Some(t) = self.map.town(hex) {
+            if self.owner[t] != side {
+                self.owner[t] = side;
+                self.tell(What::TownTaken, 2, hex, t as f32, side as f32);
+                self.take_port(t, side);
+            }
+        }
+    }
+
+    /// Room for one more on this hex. Units pass through each other, but cannot all stop there. [9.0]
+    pub fn room(&self, hex: usize, side: usize, size: f32, but: usize) -> bool {
+        let limit = if self
+            .map
+            .town(hex)
+            .is_some_and(|t| self.map.towns[t].size > 2)
+        {
+            12.0
+        } else {
+            6.0
+        };
+        let there: f32 = self
+            .units
+            .iter()
+            .enumerate()
+            .filter(|(i, v)| *i != but && !v.gone && v.side == side && v.hex == hex)
+            .map(|(_, v)| v.size)
+            .sum();
+        there + size <= limit
+    }
+}
+
+impl Game {
+    /// Effort for one step, for a forecast.
+    pub fn step_effort(&self, wheels: bool, a: usize, b: usize) -> f32 {
+        step_cost(self, wheels, a, b).map_or(0.0, |c| c.0)
+    }
+}

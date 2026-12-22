@@ -1,0 +1,12 @@
+[package]
+name = "cna-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cna"
+path = "src/main.rs"
+
+[dependencies]
+cna-sim = { path = "../sim" }

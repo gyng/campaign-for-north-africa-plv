@@ -1,0 +1,267 @@
+//! The ground: what each hex is, and the roads, tracks and rails that join them.
+use crate::data::{rules, Rules, TERRAINS};
+use crate::hex::{Grid, ROW};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Terrain {
+    Sea,
+    Clear,
+    Gravel,
+    Rough,
+    Mountain,
+    Sand,
+    Marsh,
+    Delta,
+    Cliff,
+    Wadi,
+}
+use Terrain::*;
+const ALL: [Terrain; 10] = [
+    Sea, Clear, Gravel, Rough, Mountain, Sand, Marsh, Delta, Cliff, Wadi,
+];
+
+#[derive(Clone)]
+pub struct Town {
+    pub hex: usize,
+    pub port: f32,
+    pub levels: f32,
+    pub fort: f32,
+    pub size: usize,
+    pub oasis: bool,
+    pub worth: f32,
+}
+
+#[derive(Clone)]
+pub struct Map {
+    pub grid: Grid,
+    pub terrain: Vec<Terrain>,
+    /// Six bits a hex, one for each side the way leaves by.
+    pub road: Vec<u8>,
+    pub track: Vec<u8>,
+    pub rail: Vec<u8>,
+    pub towns: Vec<Town>,
+    /// Hexes to the nearest sea, up to 255.
+    pub from_sea: Vec<u8>,
+    /// The town on each hex, plus one.
+    town_at: Vec<u8>,
+}
+
+fn inside(points: &[[f32; 2]], lon: f32, lat: f32) -> bool {
+    let mut odd = false;
+    let mut b = points[points.len() - 1];
+    for &a in points {
+        if (a[1] > lat) != (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]
+        {
+            odd = !odd;
+        }
+        b = a;
+    }
+    odd
+}
+
+impl Map {
+    fn measure_sea(&mut self) {
+        let mut edge: Vec<usize> = (0..self.grid.len())
+            .filter(|&h| self.terrain[h] == Sea)
+            .collect();
+        for &h in &edge {
+            self.from_sea[h] = 0;
+        }
+        for far in 1..255 {
+            let next: Vec<usize> = edge
+                .iter()
+                .flat_map(|&h| self.grid.around(h))
+                .flatten()
+                .collect();
+            edge.clear();
+            for h in next {
+                if self.from_sea[h] == 255 {
+                    self.from_sea[h] = far;
+                    edge.push(h);
+                }
+            }
+        }
+    }
+    pub fn new() -> Map {
+        let r = rules();
+        let grid = Grid {
+            cols: r.map.cols,
+            rows: r.map.rows,
+        };
+        let mut map = Map {
+            grid,
+            terrain: vec![Sea; grid.len()],
+            road: vec![0; grid.len()],
+            track: vec![0; grid.len()],
+            rail: vec![0; grid.len()],
+            towns: vec![],
+            from_sea: vec![255; grid.len()],
+            town_at: vec![0; grid.len()],
+        };
+        for h in 0..grid.len() {
+            let (x, z) = grid.centre(h);
+            let (lon, lat) = (
+                r.map.west + x * r.map.hex_km / r.map.km_lon,
+                r.map.north - z * r.map.hex_km / r.map.km_lat,
+            );
+            if inside(&r.land.points, lon, lat) {
+                map.terrain[h] = Clear;
+                for g in &r.ground {
+                    if inside(&g.points, lon, lat) {
+                        map.terrain[h] = kind(&g.kind);
+                    }
+                }
+            }
+        }
+        map.measure_sea();
+        for (lines, terrain) in [(&r.wadis, Wadi), (&r.cliffs, Cliff)] {
+            for line in lines {
+                for pair in line.points.windows(2) {
+                    let ends = (point(r, pair[0]), point(r, pair[1]));
+                    for h in map.line(ends.0, ends.1) {
+                        if map.terrain[h] != Sea {
+                            map.terrain[h] = terrain;
+                        }
+                    }
+                }
+            }
+        }
+        for (i, (_, t)) in r.towns.iter().enumerate() {
+            let hex = map.ashore(point(r, t.at));
+            // A port has its feet in the water: the nearest land hex with sea beside it.
+            let hex = if t.port > 0.0 { map.coast(hex) } else { hex };
+            map.terrain[hex] = if map.terrain[hex] == Delta {
+                Delta
+            } else {
+                Clear
+            };
+            map.town_at[hex] = i as u8 + 1;
+            map.towns.push(Town {
+                hex,
+                port: t.port,
+                levels: t.levels,
+                fort: t.fort,
+                size: t.size,
+                oasis: t.oasis,
+                worth: t.worth,
+            });
+        }
+        for w in &r.ways {
+            let stops: Vec<usize> = w.stops.iter().map(|s| map.place(s)).collect();
+            for pair in stops.windows(2) {
+                let path = map.trace(pair[0], pair[1]);
+                for step in path.windows(2) {
+                    map.join(&w.kind, step[0], step[1]);
+                }
+            }
+        }
+        map
+    }
+
+    /// A town by its key, or `@longitude,latitude`.
+    pub fn place(&self, name: &str) -> usize {
+        let r = rules();
+        if let Some(at) = name.strip_prefix('@') {
+            let mut n = at.split(',').map(|v| {
+                v.trim()
+                    .parse::<f32>()
+                    .expect("a place is @longitude,latitude")
+            });
+            return self.ashore(point(r, [n.next().unwrap_or(0.0), n.next().unwrap_or(0.0)]));
+        }
+        self.towns[r
+            .towns
+            .iter()
+            .position(|(k, _)| k == name)
+            .unwrap_or_else(|| panic!("no town {name}"))]
+        .hex
+    }
+    pub fn town(&self, h: usize) -> Option<usize> {
+        (self.town_at[h] as usize).checked_sub(1)
+    }
+    pub fn is_land(&self, h: usize) -> bool {
+        self.terrain[h] != Sea
+    }
+    pub fn seaside(&self, h: usize) -> bool {
+        self.grid
+            .around(h)
+            .iter()
+            .flatten()
+            .any(|&n| self.terrain[n] == Sea)
+    }
+
+    fn join(&mut self, kind: &str, a: usize, b: usize) {
+        let (Some(i), Some(j)) = (self.grid.side(a, b), self.grid.side(b, a)) else {
+            return;
+        };
+        let layer = match kind {
+            "road" => &mut self.road,
+            "track" => &mut self.track,
+            _ => &mut self.rail,
+        };
+        layer[a] |= 1 << i;
+        layer[b] |= 1 << j;
+    }
+    /// The nearest hex that is land.
+    fn ashore(&self, (x, z): (f32, f32)) -> usize {
+        self.nearest(x, z, |h| self.terrain[h] != Sea)
+    }
+    fn coast(&self, from: usize) -> usize {
+        let (x, z) = self.grid.centre(from);
+        self.nearest(x, z, |h| {
+            self.terrain[h] != Sea && self.seaside(h) && self.town_at[h] == 0
+        })
+    }
+    fn nearest(&self, x: f32, z: f32, good: impl Fn(usize) -> bool) -> usize {
+        let far = |h: usize| {
+            let (a, b) = self.grid.centre(h);
+            (a - x) * (a - x) + (b - z) * (b - z)
+        };
+        (0..self.grid.len())
+            .filter(|&h| good(h))
+            .min_by(|&a, &b| far(a).total_cmp(&far(b)))
+            .unwrap_or(0)
+    }
+    fn line(&self, a: (f32, f32), b: (f32, f32)) -> Vec<usize> {
+        let far = (b.0 - a.0).abs().max((b.1 - a.1).abs() / ROW);
+        let n = (far * 3.0) as usize + 1;
+        let mut out: Vec<usize> = (0..=n)
+            .filter_map(|i| {
+                let t = i as f32 / n as f32;
+                self.grid.at(a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+            })
+            .collect();
+        out.dedup();
+        out
+    }
+    /// A way over land that keeps close to the straight line between two hexes.
+    fn trace(&self, a: usize, b: usize) -> Vec<usize> {
+        let cost = |_: usize, h: usize, _: usize| match self.terrain[h] {
+            Sea => None,
+            Cliff | Mountain | Marsh => Some(1.6),
+            _ => Some(1.0),
+        };
+        crate::path::find(&self.grid, a, b, 1.0, cost).unwrap_or_default()
+    }
+}
+
+impl Default for Map {
+    fn default() -> Self {
+        Map::new()
+    }
+}
+
+fn point(r: &Rules, [lon, lat]: [f32; 2]) -> (f32, f32) {
+    let m = &r.map;
+    (
+        (lon - m.west) * m.km_lon / m.hex_km,
+        (m.north - lat) * m.km_lat / m.hex_km,
+    )
+}
+fn kind(name: &str) -> Terrain {
+    ALL[TERRAINS
+        .iter()
+        .position(|t| *t == name)
+        .unwrap_or_else(|| panic!("no terrain {name}"))]
+}

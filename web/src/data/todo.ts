@@ -1,0 +1,204 @@
+// The words of the to-do list, and what each side of each campaign is asked to do. `ui/steps.ts` decides when.
+type Say = readonly [title: string, how: string];
+export const CHAINS = {
+  first: { title: "First orders", why: "" },
+  advance: { title: "Advance", why: "" },
+  hold: { title: "Hold", why: "" },
+  relief: { title: "Fight back", why: "Fresh units are on their way" },
+  supply: { title: "Feed the army", why: "Units far from a dump stop" },
+  lead: { title: "Command less", why: "Let others do the small moves" },
+  split: { title: "Split a division", why: "A battlegroup can go around" },
+  air: { title: "Use the aircraft", why: "Six jobs, and never enough wings" },
+} as const;
+
+export const TODO = {
+  pick: ["Pick a division", "Click its counter on the map or below."],
+  move: ["Send it somewhere", "Right-click the map. The arrow shows the way it takes."],
+  several: ["Pick two or more", "Drag a box around them, or double-click one for all of its kind."],
+  back: ["Pull back to {}", "Your forward units are too weak to stand. Right-click {}."],
+
+  take: ["Take {}", "Send several units at once. Together they hit harder."],
+  gather: ["Bring three units to {}", "Keep them close and let them fill up before you attack."],
+
+  fort: ["Put two units in {}", "In a town they are hard to drive out."],
+  stance: ["Tell the garrison to hold", "Pick it and press Hold. It will not fall back."],
+  watchful: ["Keep a unit at {}", "It sees who comes."],
+  gatherFront: ["Bring two units to {}", "New units come from the rear, so this takes some days."],
+  retake: ["Take a town back", "Pick a weak one, with two units against one."],
+
+  supply: ["Look at your supply", "Press F. Arcs are truck routes. A red ring is a unit no dump can reach."],
+  dump: ["Look into a dump", "Click one of the boxes on the map."],
+  priority: [
+    "Put a dump first",
+    "Press First on the one nearest the fighting. Trucks go there before others.",
+  ],
+  ships: ["See what is on the ships", "Press V. The staff choose the cargo until you do."],
+
+  delegate: ["Delegate a unit", "Pick one and press T. Its commander gives the orders until you do."],
+  queue: ["Give a second stop", "Shift and right-click adds a place to go after the first."],
+  group: ["Keep a group", "Pick several and press Ctrl and a number. That number picks them again."],
+
+  detach: ["Send off part of a division", "Pick a division and open the fork button."],
+  around: ["Move the battlegroup", "Send it round behind the enemy, to cut the road."],
+  join: ["Bring it home", "Pick it and press J. It rejoins its division."],
+
+  air: ["Look at your aircraft", "Press B. Hover over a job to see what it does."],
+  wing: ["Move a wing to Roads", "Take one from another job. It hunts enemy trucks."],
+
+  goal: ["", ""],
+} as const satisfies Record<string, Say>;
+
+export const TROUBLE = {
+  rest: "Halt it away from the enemy. Below -26 cohesion it breaks.",
+  wait: "A dump is in reach. Keep it still while it fills up.",
+  dry: "No dump reaches it. Take it back towards",
+  retake: ["Take {} back", "You need it on the last day, {}."],
+} as const;
+/** Said of a town, for `take`. */
+export const TOWNS: Partial<Record<string, string>> = {
+  brega: "Right-click the town with several units. Together they hit harder.",
+  agedabia: "Follow the coast road, where trucks can keep up.",
+  benghazi: "Its port brings supplies nearer the front.",
+  mechili: "The desert track there is the short way across the bulge.",
+  tobruk: "Use everyone at once. Its forts wear small attacks down.",
+  bardia: "It is a port, and it guards the road between Egypt and Tobruk.",
+  barrani: "The enemy sits in camps around it. Go in between them.",
+  capuzzo: "It guards the road up from Sollum.",
+  hacheim: "It is the south end of the line. Past it the desert is open.",
+  gazala: "Whoever holds it holds the coast road.",
+  adem: "The tracks to Tobruk meet here.",
+  gambut: "It lies on the enemy's supply road.",
+  fuka: "Take it, and the enemy must leave the road.",
+  matruh: "The railway ends here. It brings far more than trucks can.",
+};
+
+/** What one side is asked to do. Towns are keys of the map. */
+export type Plan = {
+  /** The town that decides the campaign. */
+  key: string;
+  /** The last of the first orders: a town to take, or one to pull back to. */
+  first?: readonly ["take" | "back", town: string];
+  /** Towns to take, in order. */
+  advance?: { title: string; why: string; towns: readonly string[] };
+  hold?: { title: string; why: string; watch?: string };
+  /** Said while units stand idle early on. */
+  hurry?: string;
+  calm: string;
+};
+const PAIRS = "Keep units in pairs. Two that attack together do far more than one after the other.";
+const TOBRUK = { title: "Hold Tobruk", why: "Its forts are worth a division" };
+/** Both sides want the same place. */
+const both = (key: string, name: string): readonly [Plan, Plan] => {
+  const plan: Plan = {
+    key,
+    first: ["take", key],
+    advance: { title: `Take ${name}`, why: "Whoever holds it at the end wins", towns: [key] },
+    hold: { title: `Hold ${name}`, why: "Whoever holds it at the end wins" },
+    hurry: "The place is worth more than anything round it. Be there first.",
+    calm: PAIRS,
+  };
+  return [plan, plan];
+};
+/** By scenario, the Axis first. One that is not here gets no plan. */
+export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
+  race: [
+    {
+      key: "tobruk",
+      first: ["take", "brega"],
+      advance: {
+        title: "Advance on Tobruk",
+        why: "Port by port along the coast",
+        towns: ["agedabia", "benghazi", "mechili", "tobruk", "bardia"],
+      },
+      hurry: "The enemy is weakest now, before fresh brigades arrive.",
+      calm: PAIRS,
+    },
+    {
+      key: "tobruk",
+      first: ["back", "tobruk"],
+      hold: { ...TOBRUK, watch: "sollum" },
+      calm: "Trade ground for time. Each week the ships bring you more than they bring the enemy.",
+    },
+  ],
+  compass: [
+    {
+      key: "tobruk",
+      first: ["back", "bardia"],
+      hold: { ...TOBRUK, watch: "sollum" },
+      calm: "Most of your divisions walk. Pull them back early, before tanks get behind them.",
+    },
+    {
+      key: "tobruk",
+      first: ["take", "barrani"],
+      advance: {
+        title: "Drive on Tobruk",
+        why: "Camp by camp, then port by port",
+        towns: ["barrani", "capuzzo", "bardia", "tobruk", "derna", "benghazi"],
+      },
+      hurry: "The camps are too far apart to help each other. Take them one at a time.",
+      calm: "You are few. Put everyone on one camp or town, then rest and refill before the next.",
+    },
+  ],
+  crusader: [
+    {
+      key: "tobruk",
+      advance: { title: "Take Tobruk", why: "Before the enemy tanks reach it", towns: ["tobruk"] },
+      calm: "The enemy comes in separate brigades. Meet each one with both panzer divisions.",
+    },
+    {
+      key: "tobruk",
+      first: ["take", "gubi"],
+      advance: {
+        title: "Relieve Tobruk",
+        why: "Meet the garrison at El Adem",
+        towns: ["gubi", "gambut", "adem", "capuzzo", "bardia"],
+      },
+      hold: { ...TOBRUK, watch: "sollum" },
+      hurry: "Tobruk cannot wait. Move while the enemy tanks are still spread out.",
+      calm: "Keep your armoured brigades together. One at a time, they lose.",
+    },
+  ],
+  gazala: [
+    {
+      key: "tobruk",
+      first: ["take", "hacheim"],
+      advance: {
+        title: "Round the line to Tobruk",
+        why: "South past Bir Hacheim, then north",
+        towns: ["hacheim", "adem", "gazala", "tobruk", "bardia"],
+      },
+      hurry: "The enemy's reserves are still on the road. Strike before they come.",
+      calm: PAIRS,
+    },
+    {
+      key: "tobruk",
+      first: ["back", "adem"],
+      hold: { ...TOBRUK, watch: "hacheim" },
+      calm: "The enemy's trucks have a long way round. Go for them, and the tanks stop.",
+    },
+  ],
+  alamein: [
+    {
+      key: "tobruk",
+      first: ["back", "fuka"],
+      hold: { ...TOBRUK, watch: "sollum" },
+      calm: "You are outnumbered, but you can be slow to lose. Fall back a town at a time.",
+    },
+    {
+      key: "tobruk",
+      first: ["take", "fuka"],
+      advance: {
+        title: "Chase them out of Egypt",
+        why: "Break the line, then do not stop",
+        towns: ["fuka", "matruh", "barrani", "bardia", "tobruk", "benghazi"],
+      },
+      hurry: "Mass your guns and tanks on one part of the line. Once it breaks, all of it goes.",
+      calm: "Every day you wait lets more of the enemy get away.",
+    },
+  ],
+  mechili: both("mechili", "Mechili"),
+  passes: both("capuzzo", "Fort Capuzzo"),
+  derna: both("derna", "Derna"),
+};
+export const NEXT = "What next?";
+export const OTHER = "Other";

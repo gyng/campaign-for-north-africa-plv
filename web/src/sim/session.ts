@@ -1,0 +1,545 @@
+// One war. Everything the player does goes through `send`, which logs it, so the seed and the log
+// rebuild the war after a hot swap or from a save.
+import { Territory } from "./territory.ts";
+import type { Lockstep } from "../net/lockstep.ts";
+import { type Order, PAUSE, SPEED, TURN } from "../net/protocol.ts";
+import { EACH, Tracks } from "./tracks.ts";
+import { Core, type Catalog, type ViewName } from "./core.ts";
+
+const OPS = {
+  move: 0,
+  halt: 1,
+  pace: 2,
+  stance: 3,
+  detach: 4,
+  join: 5,
+  found: 6,
+  priority: 7,
+  blow: 8,
+  air: 9,
+  mix: 10,
+  ship: 11,
+  lead: 12,
+  autoDumps: 13,
+  queue: 14,
+  delegate: 15,
+  autoAir: 16,
+} as const;
+export type Op = keyof typeof OPS;
+type Entry = [tick: number, op: number, a: number, b: number];
+export type Save = {
+  /** A row of `catalog.scenarios`. */
+  scenario?: number;
+  seed: number;
+  side: number;
+  tick: number;
+  strict: boolean;
+  log: Entry[];
+};
+
+type Row<K extends string> = Record<K, number>;
+export type Unit = Row<
+  | "id"
+  | "row"
+  | "group"
+  | "parent"
+  | "side"
+  | "arm"
+  | "tank"
+  | "x"
+  | "z"
+  | "hex"
+  | "seen"
+  | "state"
+  | "men"
+  | "tanks"
+  | "guns"
+  | "at"
+  | "cars"
+  | "strength"
+  | "broken"
+  | "effort"
+  | "allowance"
+  | "cohesion"
+  | "spirit"
+  | "morale"
+  | "fuel"
+  | "ammo"
+  | "stores"
+  | "water"
+  | "pace"
+  | "stance"
+  | "goal"
+  | "wait"
+  | "dump"
+  | "led"
+  | "dug"
+  | "fed"
+  | "size"
+  | "heading"
+  | "canArmour"
+  | "canInfantry"
+  | "canGuns"
+  | "canRecon"
+  | "hot"
+  | "delegated"
+  | "next"
+  | "last"
+  | "attack"
+  | "defence"
+  | "antiTank"
+  | "burns"
+  | "eats"
+  | "drinks"
+>;
+export type Dump = Row<
+  | "id"
+  | "hex"
+  | "x"
+  | "z"
+  | "side"
+  | "base"
+  | "town"
+  | "fuel"
+  | "ammo"
+  | "stores"
+  | "water"
+  | "needFuel"
+  | "needAmmo"
+  | "needStores"
+  | "needWater"
+  | "source"
+  | "priority"
+  | "want"
+  | "have"
+  | "units"
+  | "far"
+>;
+export type Column = Row<"id" | "side" | "x" | "z" | "to" | "loaded" | "trucks" | "heading">;
+export type Battle = Row<
+  | "hex"
+  | "x"
+  | "z"
+  | "side"
+  | "edge"
+  | "wait"
+  | "rounds"
+  | "hurtAttacker"
+  | "hurtDefender"
+  | "attack"
+  | "defence"
+  | "ground"
+  | "dug"
+  | "spirit"
+  | "size"
+  | "air"
+  | "rawAttack"
+  | "rawDefence"
+>;
+export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships">;
+export type Hud = Row<
+  | "tick"
+  | "stage"
+  | "part"
+  | "sky"
+  | "region"
+  | "trucks"
+  | "idle"
+  | "atSea"
+  | "toShips"
+  | "landed"
+  | "sunk"
+  | "fuelMix"
+  | "ammoMix"
+  | "storesMix"
+  | "autoMix"
+  | "autoShips"
+  | "autoDumps"
+  | "standing"
+  | "over"
+  | "cover"
+  | "strike"
+  | "roads"
+  | "ports"
+  | "sea"
+  | "recon"
+  | "wings"
+  | "quay"
+  | "riskTripoli"
+  | "riskNear"
+  | "riskFar"
+  | "lost"
+  | "killed"
+  | "rommel"
+  | "autoAir"
+>;
+export type GameEvent = { type: string; x: number; z: number; a: number; b: number; hex: number };
+
+/** The side of somebody who watches both. */
+export const WATCHER = 2;
+/** Two hexes that touch are closer than this. */
+const BESIDE = 1.3;
+const DEMO_TICKS = 2400;
+export const SPEEDS = [1, 2, 4];
+/** Milliseconds in a frame for catching up. */
+const HASTE = 30;
+
+export class Session {
+  core: Core;
+  seed = 1;
+  side = 0;
+  /** Which campaign, as a row of `catalog.scenarios`. */
+  scenario = 0;
+  /** Another person plays the other side, over the network. */
+  link: Lockstep | null = null;
+  /** An order was turned down only when its turn came. */
+  onRefused: (refusal: number) => void = () => {};
+  /** Seconds that the next turn has been late. */
+  late = 0;
+  private spent = 0;
+  /** Ticks played of this turn, and whether the other player knows that it is done. */
+  private stepped = 0;
+  private told = true;
+  /** Full real time: no pause and no speeds. */
+  strict = false;
+  paused = true;
+  speed = 1;
+  /** The menu's backdrop: the computer plays both sides. */
+  demo = true;
+  hud = {} as Hud;
+  units = new Map<number, Unit>();
+  dumps = new Map<number, Dump>();
+  columns: Column[] = [];
+  battles: Battle[] = [];
+  towns: Town[] = [];
+  sight: Uint8Array = new Uint8Array(0);
+  /** Who each unit is, also after it is gone. */
+  readonly names = new Map<number, { row: number; group: number; arm: number }>();
+  onEvent: (e: GameEvent) => void = () => {};
+  private log: Entry[] = [];
+  private debt = 0;
+  private watchers = new Set<() => void>();
+  /** Goes up at every change that panels should show. */
+  rev = 0;
+
+  constructor(core: Core) {
+    this.core = core;
+    this.territory = new Territory(this);
+  }
+
+  get catalog(): Catalog {
+    return this.core.catalog;
+  }
+  get over() {
+    return this.hud.over !== 0;
+  }
+  /** The campaign or skirmish that is being fought. */
+  get scene() {
+    return this.catalog.scenarios[this.scenario];
+  }
+  /** The tutorial, which is not kept. */
+  get lesson() {
+    return !this.demo && this.scene.kind === "lesson";
+  }
+  /** Nobody here gives orders. */
+  get watching() {
+    return this.side === WATCHER;
+  }
+  get mine() {
+    return [...this.units.values()].filter((u) => this.watching || u.side === this.side);
+  }
+
+  /** Who attacks a hex. Where the enemy is going is hidden, so those of theirs who fight next to it count. */
+  attackers(b: { hex: number; x: number; z: number }) {
+    const attacking = this.catalog.states.indexOf("attacking");
+    const near = (u: Unit) => Math.hypot(u.x - b.x, u.z - b.z) < BESIDE;
+    return [...this.units.values()].filter(
+      (u) => u.state === attacking && u.hex !== b.hex && (u.goal === b.hex || (u.goal < 0 && near(u))),
+    );
+  }
+
+  /** The dumps a unit lives on: the one it draws from, the one that fills that, and so on back to a port. */
+  route(u: Unit): Dump[] {
+    const way: Dump[] = [];
+    for (let d = this.dumps.get(u.dump); d && !way.includes(d); d = this.dumps.get(d.source)) way.push(d);
+    return way;
+  }
+  /** The fight a unit is in: the one it leads to the enemy, or else the one that came to it. */
+  fightOf(u: Unit) {
+    return (
+      this.battles.find((b) => b.side === u.side && this.attackers(b).some((a) => a.id === u.id)) ??
+      this.battles.find((b) => b.side !== u.side && b.hex === u.hex)
+    );
+  }
+
+  /** Where units were thrown out of, and when. The sim moves them at once, so this is for the eye. */
+  private fled = new Map<number, { x: number; z: number; tick: number }>();
+  flee(id: number, { x, z }: { x: number; z: number }) {
+    this.fled.set(id, { x, z, tick: this.hud.tick });
+  }
+  /** Units that were lost, and where. They stay marked for a while. */
+  private lost: { id: number; x: number; z: number; how: string; tick: number }[] = [];
+  lose(id: number, how: string, { x, z }: { x: number; z: number }) {
+    this.lost = [...this.graves, { id, x, z, how, tick: this.hud.tick }];
+  }
+  get graves() {
+    const { roundSecs, tickHz } = this.catalog;
+    return this.lost.filter((l) => this.hud.tick - l.tick < roundSecs * tickHz * 4);
+  }
+  /** Where a unit has just been thrown out of, for about as long as a round lasts. */
+  fleeing(u: Unit) {
+    const from = this.fled.get(u.id);
+    const { roundSecs, tickHz } = this.catalog;
+    return from && this.hud.tick - from.tick < roundSecs * tickHz * 1.25 ? from : undefined;
+  }
+
+  /** How units, dumps and fights have gone lately. */
+  readonly tracks = new Tracks();
+  readonly territory: Territory;
+
+  watch = (f: () => void) => {
+    this.watchers.add(f);
+    return () => void this.watchers.delete(f);
+  };
+  touch() {
+    this.rev++;
+    for (const f of this.watchers) f();
+  }
+
+  begin(seed: number, side: number, { strict = false, demo = false, scenario = 0 } = {}) {
+    Object.assign(this, { seed: seed >>> 0, side, scenario, strict, demo, log: [], paused: false, speed: 1 });
+    Object.assign(this, { link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
+    this.names.clear();
+    this.tracks.clear();
+    this.territory.clear();
+    this.fled.clear();
+    this.lost = [];
+    this.core.start(this.seed, side, scenario);
+    if (demo) {
+      // The menu opens on a war that is under way.
+      this.core.computer(side, true);
+      for (let i = 0; i < DEMO_TICKS; i++) this.core.step();
+    }
+    this.read(false);
+    this.territory.keep();
+    this.touch();
+  }
+
+  /** Zero when it worked, or a row of `catalog.refusals`. */
+  send(op: Op, a = 0, b = 0): number {
+    if (this.link) {
+      this.link.order([OPS[op], a, b]);
+      this.hope();
+      this.touch();
+      return 0;
+    }
+    const refusal = this.core.command(this.side, OPS[op], a, b);
+    if (refusal === 0) {
+      this.log.push([this.hud.tick, OPS[op], a, b]);
+      this.read(false);
+    }
+    this.touch();
+    return refusal;
+  }
+
+  setPaused(on: boolean) {
+    if (this.strict && on) return;
+    if (this.link) return this.link.order([PAUSE, on ? 1 : 0, 0]);
+    this.paused = on;
+    this.touch();
+  }
+  setSpeed(speed: number) {
+    if (this.strict) return;
+    if (this.link) return this.link.order([SPEED, speed, 0]);
+    this.speed = speed;
+    this.paused = false;
+    this.touch();
+  }
+
+  /** Shows own orders at once, while they are still on their way to their turn. */
+  private hope() {
+    for (const [op, a, b] of this.link?.pending ?? []) {
+      const u = this.units.get(a);
+      if (!u || u.side !== this.side) continue;
+      if (op === OPS.move) u.goal = u.last = b;
+      else if (op === OPS.halt) u.goal = u.last = -1;
+      else if (op === OPS.pace) u.pace = b;
+      else if (op === OPS.stance) u.stance = b;
+      else if (op === OPS.delegate) u.delegated = b;
+    }
+  }
+  /** The computer takes over a side whose player has left. */
+  solo(side: number) {
+    this.link = null;
+    this.core.computer(side, true);
+  }
+  /** Runs one tick, with everything that hangs on it. */
+  private tick() {
+    this.core.step();
+    this.read(true);
+    this.track();
+  }
+  /** Both pages play the turns that the room sends. Pause and speed are orders as well. */
+  private together(link: Lockstep, seconds: number) {
+    const length = TURN / 1000;
+    const until = performance.now() + HASTE;
+    let moved = false;
+    this.spent += seconds * link.rate;
+    for (;;) {
+      // After a break there are many turns to catch up with.
+      const hurry = link.behind;
+      const ticks = this.paused ? 0 : Math.round(length * this.catalog.tickHz * this.speed);
+      const due = hurry ? ticks : Math.min(ticks, Math.floor((ticks * this.spent) / length + 1e-6));
+      for (; this.stepped < due && !this.over; this.stepped++, moved = true) this.tick();
+      if (this.over || (!hurry && this.spent < length)) break;
+      if (!this.told) link.played();
+      this.told = true;
+      const orders = link.take();
+      if (!orders) {
+        this.spent = length;
+        this.late += seconds;
+        break;
+      }
+      this.told = false;
+      this.late = this.stepped = 0;
+      this.spent = hurry ? 0 : this.spent - length;
+      for (const [side, ...order] of orders) this.obey(side, order);
+      if (performance.now() > until) break;
+    }
+    if (moved) this.touch();
+  }
+  private obey(side: number, [op, a, b]: Order) {
+    if (op === PAUSE) this.paused = a > 0 && !this.strict;
+    else if (op === SPEED) {
+      if (!this.strict && SPEEDS.includes(a)) Object.assign(this, { speed: a, paused: false });
+    } else {
+      const refusal = this.core.command(side, op, a, b);
+      if (refusal && side === this.side) this.onRefused(refusal);
+    }
+    if (side === this.side) this.link?.settle();
+    this.read(false);
+    this.touch();
+  }
+
+  /** Runs some ticks at once, whatever the clock says. Not with another player. */
+  run(ticks: number) {
+    if (this.link) return;
+    for (let i = 0; i < ticks && !this.over; i++) this.tick();
+    this.touch();
+  }
+  advance(seconds: number) {
+    if (this.link && !this.over) return this.together(this.link, seconds);
+    if (this.paused || this.over) return;
+    this.debt += Math.min(seconds, 0.1) * this.speed * this.catalog.tickHz;
+    const before = this.debt;
+    while (this.debt >= 1 && !this.over) {
+      this.debt -= 1;
+      this.tick();
+    }
+    if (before >= 1 && this.hud.tick % 3 === 0) this.touch();
+  }
+
+  /** Ticks between two moments of the small graphs. */
+  private get beat() {
+    return Math.round((this.catalog.stageSecs * this.catalog.tickHz) / EACH);
+  }
+  private track() {
+    if (this.hud.tick % this.beat === 0) this.tracks.note(this);
+    this.territory.note(this.hud.tick);
+  }
+
+  get save(): Save {
+    const { seed, side, strict, log, scenario } = this;
+    return { scenario, seed, side, strict, log, tick: this.hud.tick };
+  }
+  /** Rebuilds a war from its save. */
+  load({ scenario = 0, seed, side, strict, log, tick }: Save) {
+    this.begin(seed, side, { strict, scenario });
+    this.log = log;
+    let now = 0;
+    const run = (to: number) => {
+      for (; now < to; now++) {
+        this.core.step();
+        if ((now + 1) % this.beat) continue;
+        this.read(false);
+        this.track();
+      }
+    };
+    for (const [at, op, a, b] of log) {
+      run(at);
+      this.core.command(side, op, a, b);
+    }
+    run(tick);
+    this.read(false);
+    this.touch();
+  }
+  /** Puts a new sim under the war in progress and replays it to the same tick. */
+  swap(core: Core) {
+    const { save, paused, speed, demo } = this;
+    this.core = core;
+    if (demo) this.begin(save.seed, save.side, { demo });
+    else this.load(save);
+    this.paused = paused;
+    this.speed = speed;
+    this.touch();
+  }
+
+  /** Every moment kept so far: for each side, its force, tons in dumps, trucks and towns. */
+  history(): Float32Array {
+    return this.core.view("history").slice();
+  }
+
+  private rows(view: ViewName, names: string[], take: (row: number, v: Float32Array) => object) {
+    const v = this.core.view(view);
+    const count = v.length / names.length;
+    for (let i = 0; i < count; i++) {
+      const at = i * names.length;
+      const into = take(at, v) as Record<string, number>;
+      for (let k = 0; k < names.length; k++) into[names[k]] = v[at + k];
+    }
+    return count;
+  }
+  private keyed(view: ViewName, names: string[], into: Map<number, object>) {
+    const here = new Set<number>();
+    this.rows(view, names, (at, v) => {
+      const id = v[at];
+      here.add(id);
+      let row = into.get(id);
+      if (!row) into.set(id, (row = {}));
+      return row;
+    });
+    for (const id of into.keys()) if (!here.has(id)) into.delete(id);
+  }
+  private listed(view: ViewName, names: string[], into: object[]) {
+    let i = 0;
+    into.length = this.rows(view, names, () => (into[i++] ??= {}));
+  }
+
+  private read(emit: boolean) {
+    const { core, catalog } = this;
+    core.refresh();
+    this.rows("hud", catalog.hud, () => this.hud);
+    this.keyed("units", catalog.unit, this.units);
+    this.keyed("dumps", catalog.dump, this.dumps);
+    this.listed("columns", catalog.column, this.columns);
+    this.listed("battles", catalog.battle, this.battles);
+    this.listed("towns", catalog.town, this.towns);
+    for (const u of this.units.values())
+      if (!this.names.has(u.id)) this.names.set(u.id, { row: u.row, group: u.group, arm: u.arm });
+    this.hope();
+    if (this.hud.tick % 5 === 0 || !emit) {
+      this.sight = core.layer("sight");
+    }
+    if (!emit) return;
+    const e = core.view("events").slice();
+    for (let i = 0; i < e.length; i += 6)
+      this.onEvent({
+        type: catalog.events[e[i]],
+        x: e[i + 1],
+        z: e[i + 2],
+        a: e[i + 3],
+        b: e[i + 4],
+        hex: e[i + 5],
+      });
+  }
+}

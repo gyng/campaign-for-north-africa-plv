@@ -1,0 +1,49 @@
+/* Faces and colours of the panels. The map's are in data/look.ts. */
+@font-face {
+  font-family: "Geist";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+}
+/* Digits stay fixed-width inside ordinary sentences. */
+@font-face {
+  font-family: "Geist Digits";
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+/* Only for the title, after the lettering on the box of 1979. */
+@font-face {
+  font-family: "Afacad Flux";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/afacad-flux/files/afacad-flux-latin-wght-normal.woff2") format("woff2");
+}
+/* Only for how a campaign ends. */
+@font-face {
+  font-family: "Geist Serif";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/geist-serif/files/geist-serif-latin-400-normal.woff2") format("woff2");
+}
+:root {
+  --ink: #1b1a15;
+  --ivory: #fff4dc;
+  --dim: #cfc4a8;
+  --amber: #ffcf5c;
+  --good: #a3cf77;
+  --bad: #ff8a68;
+  --button: #2c2a22e0;
+  --button-hot: #46402fe8;
+  --german: #5d7b91;
+  --italian: #4c9468;
+  --commonwealth: #c4533a;
+  --axis-line: #4393cf;
+  --cw-line: #d85c3a;
+  --sans: "Geist Digits", "Geist", system-ui, sans-serif;
+  --poster: "Afacad Flux", "Geist", sans-serif;
+  --serif: "Geist Serif", Georgia, serif;
+  --lift: 0 1px 2px #14110ae0, 0 0 4px #14110ac0, 0 0 14px #14110a99;
+  --edge: 22px;
+}

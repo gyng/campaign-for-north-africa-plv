@@ -1,0 +1,415 @@
+//! The only way into a war. Each command carries its side, so two people could send them.
+use crate::data::*;
+use crate::events::What;
+use crate::game::Game;
+use crate::supply::Base;
+use crate::unit::*;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(i32)]
+pub enum Refusal {
+    Done,
+    NoUnit,
+    NotYours,
+    NoWay,
+    Broken,
+    NearDump,
+    AllDumps,
+    NoStores,
+    NothingLeft,
+    TooMany,
+    NoParent,
+    FixedDump,
+    NoWings,
+    NotYourPort,
+    TooClose,
+    Over,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Command {
+    Move {
+        unit: usize,
+        to: usize,
+    },
+    Halt {
+        unit: usize,
+    },
+    Pace {
+        unit: usize,
+        pace: Pace,
+    },
+    Stance {
+        unit: usize,
+        stance: Stance,
+    },
+    /// Splits a battlegroup off: a row of `GROUPS`.
+    Detach {
+        unit: usize,
+        group: usize,
+    },
+    /// Sends a battlegroup back to its division.
+    Join {
+        unit: usize,
+    },
+    Found {
+        unit: usize,
+    },
+    Priority {
+        dump: usize,
+        level: usize,
+    },
+    /// Blows up a dump. [54.17]
+    Blow {
+        dump: usize,
+    },
+    /// Gives a job this many wings.
+    Air {
+        job: usize,
+        wings: usize,
+    },
+    /// Shares of the ships, in percent. Stores take what is left. Below zero, the staff decide.
+    Mix {
+        fuel: i32,
+        ammo: i32,
+    },
+    /// Share of the ships for a port, in percent. Below zero, the staff decide.
+    Ship {
+        town: usize,
+        share: i32,
+    },
+    /// Rommel goes to this unit.
+    Lead {
+        unit: usize,
+    },
+    AutoDumps {
+        on: bool,
+    },
+    /// Somewhere to go after the orders it has.
+    Then {
+        unit: usize,
+        to: usize,
+    },
+    /// Leaves a unit to its commander, or takes it back.
+    Delegate {
+        unit: usize,
+        on: bool,
+    },
+    /// Leaves the wings to the air staff.
+    AutoAir {
+        on: bool,
+    },
+}
+
+impl Command {
+    /// From the numbers the client sends.
+    pub fn decode(op: i32, a: i32, b: i32) -> Option<Command> {
+        let (x, y) = (
+            usize::try_from(a).unwrap_or(usize::MAX),
+            usize::try_from(b).unwrap_or(usize::MAX),
+        );
+        Some(match op {
+            0 => Command::Move { unit: x, to: y },
+            1 => Command::Halt { unit: x },
+            2 => Command::Pace {
+                unit: x,
+                pace: if b > 0 { Pace::Push } else { Pace::March },
+            },
+            3 => Command::Stance {
+                unit: x,
+                stance: [Stance::Hold, Stance::Delay, Stance::FallBack][y.min(2)],
+            },
+            4 => Command::Detach { unit: x, group: y },
+            5 => Command::Join { unit: x },
+            6 => Command::Found { unit: x },
+            7 => Command::Priority {
+                dump: x,
+                level: y.min(2),
+            },
+            8 => Command::Blow { dump: x },
+            9 => Command::Air { job: x, wings: y },
+            10 => Command::Mix { fuel: a, ammo: b },
+            11 => Command::Ship { town: x, share: b },
+            12 => Command::Lead { unit: x },
+            13 => Command::AutoDumps { on: a > 0 },
+            14 => Command::Then { unit: x, to: y },
+            15 => Command::Delegate { unit: x, on: b > 0 },
+            16 => Command::AutoAir { on: a > 0 },
+            _ => return None,
+        })
+    }
+}
+
+impl Game {
+    pub fn command(&mut self, side: usize, c: Command) -> Result<(), Refusal> {
+        use Command::*;
+        if self.over.is_some() {
+            return Err(Refusal::Over);
+        }
+        match c {
+            Move { unit, to } => {
+                self.mine(side, unit)?;
+                if to >= self.map.grid.len() || !self.map.is_land(to) {
+                    return Err(Refusal::NoWay);
+                }
+                if !self.units[unit].can_act() {
+                    return Err(Refusal::Broken);
+                }
+                if to == self.units[unit].hex {
+                    self.units[unit].halt();
+                    return Ok(());
+                }
+                self.route(unit, self.units[unit].hex, to)
+                    .ok_or(Refusal::NoWay)?;
+                let led = self.rommel == Some(unit);
+                let wait = if led {
+                    0.0
+                } else {
+                    rules().command.delay[side]
+                };
+                self.units[unit].joining = false;
+                self.units[unit].then.clear();
+                self.units[unit].order = Some(Order { to, wait });
+            }
+            Halt { unit } => {
+                self.mine(side, unit)?;
+                self.units[unit].halt();
+            }
+            Pace { unit, pace } => {
+                self.mine(side, unit)?;
+                self.units[unit].pace = pace;
+            }
+            Stance { unit, stance } => {
+                self.mine(side, unit)?;
+                self.units[unit].stance = stance;
+            }
+            Detach { unit, group } => self.detach(side, unit, group)?,
+            Join { unit } => {
+                self.mine(side, unit)?;
+                let parent = self.units[unit]
+                    .parent
+                    .filter(|&p| !self.units[p].gone)
+                    .ok_or(Refusal::NoParent)?;
+                if !self.merge(unit) {
+                    self.command(
+                        side,
+                        Move {
+                            unit,
+                            to: self.units[parent].hex,
+                        },
+                    )?;
+                    self.units[unit].joining = true;
+                }
+            }
+            Found { unit } => {
+                self.mine(side, unit)?;
+                let need = rules().supply.dump_stores;
+                if self.units[unit].stock[STORES] < need {
+                    return Err(Refusal::NoStores);
+                }
+                self.found(side, self.units[unit].hex)?;
+                self.units[unit].stock[STORES] -= need;
+                self.units[unit].spend(rules().effort.dump);
+            }
+            Priority { dump, level } => {
+                self.my_dump(side, dump)?;
+                self.dumps[dump].priority = level;
+            }
+            Blow { dump } => {
+                self.my_dump(side, dump)?;
+                if matches!(self.dumps[dump].base, Base::Edge | Base::Depot) {
+                    return Err(Refusal::FixedDump);
+                }
+                let hex = self.dumps[dump].hex;
+                self.dumps[dump].goods = [0.0; 4];
+                if let Some(t) = self.dumps[dump].town {
+                    self.level[t] = 0.0;
+                }
+                self.dumps[dump].gone = self.dumps[dump].base == Base::Field;
+                self.tell(What::DumpBlown, 2, hex, side as f32, 0.0);
+            }
+            Air { job, wings } => {
+                if job >= 6 {
+                    return Err(Refusal::NoWings);
+                }
+                let others: usize = (0..6)
+                    .filter(|&j| j != job)
+                    .map(|j| self.air[side][j])
+                    .sum();
+                if others + wings > self.scene().wings[side] {
+                    return Err(Refusal::NoWings);
+                }
+                self.air[side][job] = wings;
+                self.auto_air[side] = false;
+            }
+            Mix { fuel, ammo } => {
+                self.auto_mix = fuel < 0;
+                if fuel >= 0 {
+                    let f = fuel.min(100) as f32 / 100.0;
+                    let a = (ammo.max(0) as f32 / 100.0).min(1.0 - f);
+                    self.mix = [f, a, 1.0 - f - a];
+                }
+            }
+            Ship { town, share } => {
+                self.auto_ships = share < 0;
+                if share >= 0 {
+                    let good = side == 0 && town < self.ship_to.len() && self.owner[town] == 0;
+                    if !good || self.map.towns[town].port <= 0.0 {
+                        return Err(Refusal::NotYourPort);
+                    }
+                    let others: f32 = self.ship_to.iter().sum::<f32>() - self.ship_to[town];
+                    self.ship_to[town] = (share as f32 / 100.0).min(1.0 - others).max(0.0);
+                } else {
+                    self.plan_ships();
+                }
+            }
+            Lead { unit } => {
+                self.mine(side, unit)?;
+                if side != 0 || self.scene().rommel.is_empty() {
+                    return Err(Refusal::NotYours);
+                }
+                self.rommel = Some(unit);
+            }
+            AutoDumps { on } => self.auto_dumps[side] = on,
+            Then { unit, to } => {
+                self.mine(side, unit)?;
+                if self.units[unit].goal.is_none() && self.units[unit].order.is_none() {
+                    return self.command(side, Move { unit, to });
+                }
+                if to >= self.map.grid.len() || !self.map.is_land(to) {
+                    return Err(Refusal::NoWay);
+                }
+                self.units[unit].then.push(to);
+            }
+            Delegate { unit, on } => {
+                self.mine(side, unit)?;
+                self.units[unit].delegated = on;
+            }
+            AutoAir { on } => {
+                self.auto_air[side] = on;
+                self.plan_air(side);
+            }
+        }
+        Ok(())
+    }
+
+    fn mine(&self, side: usize, unit: usize) -> Result<(), Refusal> {
+        let u = self
+            .units
+            .get(unit)
+            .filter(|u| !u.gone)
+            .ok_or(Refusal::NoUnit)?;
+        if u.side == side {
+            Ok(())
+        } else {
+            Err(Refusal::NotYours)
+        }
+    }
+    fn my_dump(&self, side: usize, dump: usize) -> Result<(), Refusal> {
+        let d = self
+            .dumps
+            .get(dump)
+            .filter(|d| !d.gone)
+            .ok_or(Refusal::NoUnit)?;
+        if d.side == side {
+            Ok(())
+        } else {
+            Err(Refusal::NotYours)
+        }
+    }
+
+    /// What a battlegroup would take, or why there cannot be one.
+    pub fn split(&self, unit: usize, group: usize) -> Result<[f32; 5], Refusal> {
+        let u = &self.units[unit];
+        if u.group > 0 || group >= GROUPS.len() || u.size < 3.0 {
+            return Err(Refusal::NothingLeft);
+        }
+        let out = self
+            .units
+            .iter()
+            .filter(|g| !g.gone && g.parent == Some(unit));
+        if out.clone().any(|g| g.group == group + 1) || out.count() >= rules().command.groups {
+            return Err(Refusal::TooMany);
+        }
+        let mut part = [0.0; 5];
+        for (i, p) in part.iter_mut().enumerate() {
+            *p = u.force[i] * GROUPS[group].1[i];
+        }
+        // It has to be worth sending.
+        let core = [
+            part[MEN] + part[TANKS],
+            part[MEN],
+            part[GUNS] + part[AT],
+            part[CARS],
+        ][group];
+        let needs = [
+            part[TANKS] >= 3.0,
+            part[MEN] >= 3.0,
+            core >= 3.0,
+            core >= 1.0,
+        ][group];
+        if needs {
+            Ok(part)
+        } else {
+            Err(Refusal::NothingLeft)
+        }
+    }
+
+    fn detach(&mut self, side: usize, unit: usize, group: usize) -> Result<(), Refusal> {
+        self.mine(side, unit)?;
+        let part = self.split(unit, group)?;
+        let mut g = self.units[unit].clone();
+        g.halt();
+        (g.group, g.parent, g.size) = (group + 1, Some(unit), 1.0);
+        (g.force, g.broken) = (part, 0.0);
+        for (i, share) in GROUPS[group].1.into_iter().enumerate() {
+            g.full[i] = self.units[unit].full[i] * share;
+        }
+        let whole = &mut self.units[unit];
+        let share = part.iter().sum::<f32>() / whole.points().max(0.1);
+        for i in 0..5 {
+            whole.force[i] -= part[i];
+            whole.full[i] -= g.full[i];
+        }
+        for i in 0..4 {
+            g.stock[i] = whole.stock[i] * share;
+            whole.stock[i] -= g.stock[i];
+        }
+        if group == 3 {
+            g.arm = Arm::Recon;
+        } else if group != 0 && whole.arm == Arm::Armour {
+            g.arm = Arm::Motor;
+        }
+        whole.spend(rules().effort.detach);
+        g.spend(rules().effort.detach);
+        self.units.push(g);
+        Ok(())
+    }
+
+    /// Puts a battlegroup back into its division, if they are on the same hex.
+    pub(crate) fn merge(&mut self, unit: usize) -> bool {
+        let Some(p) = self.units[unit].parent.filter(|&p| !self.units[p].gone) else {
+            return false;
+        };
+        if self.units[p].hex != self.units[unit].hex || self.units[unit].gone {
+            return false;
+        }
+        let g = self.units[unit].clone();
+        let whole = &mut self.units[p];
+        let share = g.points() / (whole.points() + g.points()).max(0.1);
+        whole.cohesion += (g.cohesion - whole.cohesion) * share;
+        whole.broken += g.broken;
+        for i in 0..5 {
+            whole.force[i] += g.force[i];
+            whole.full[i] += g.full[i];
+        }
+        for i in 0..4 {
+            whole.stock[i] += g.stock[i];
+        }
+        self.units[unit].gone = true;
+        if self.rommel == Some(unit) {
+            self.rommel = Some(p);
+        }
+        true
+    }
+}

@@ -1,0 +1,315 @@
+# The Race for Tobruk, from the book's set-up. [61.31 to 61.45]
+# Wrecked when the Axis left it. [61.6]
+[level.race]
+benghazi = 0
+# [61.44], in tons, less what the air force took.
+[stock.race.nofilia]
+side = 0
+base = "edge"
+at = "nofilia"
+goods = [1500, 3000, 1500, 400]
+[stock.race.agheila]
+side = 0
+base = "field"
+at = "agheila"
+goods = [900, 2200, 700, 400]
+# [61.36]
+[stock.race.cairo]
+side = 1
+base = "depot"
+at = "cairo"
+goods = [9000, 9000, 9000, 9000]
+[stock.race.alexandria]
+side = 1
+base = "depot"
+at = "alexandria"
+goods = [9000, 9000, 9000, 9000]
+[stock.race.matruh]
+side = 1
+base = "railhead"
+at = "matruh"
+goods = [900, 1500, 900, 400]
+[stock.race.tobruk]
+side = 1
+base = "port"
+at = "tobruk"
+goods = [500, 4500, 2500, 600]
+[stock.race.benghazi]
+side = 1
+base = "port"
+at = "benghazi"
+goods = [100, 300, 200, 300]
+[stock.race.msus]
+side = 1
+base = "field"
+at = "msus"
+goods = [260, 500, 200, 200]
+[stock.race.mechili]
+side = 1
+base = "field"
+at = "mechili"
+goods = [160, 500, 200, 200]
+[stock.race.derna]
+side = 1
+base = "port"
+at = "derna"
+goods = [100, 300, 200, 200]
+[stock.race.sollum]
+side = 1
+base = "port"
+at = "sollum"
+goods = [200, 600, 300, 200]
+
+[unit.race.light5]
+name = "5th Light Division"
+short = "5 Le"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [15, 30, 6, 9, 0]
+morale = 2
+at = "agheila"
+[unit.race.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+at = "@19.35,30.3"
+[unit.race.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [14, 20, 6, 4, 1]
+morale = 0
+at = "@19.05,30.2"
+[unit.race.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [30, 0, 8, 4, 0]
+morale = -1
+at = "@18.85,30.28"
+[unit.race.trento]
+name = "Trento Division"
+short = "Tre"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [24, 0, 7, 4, 1]
+morale = 0
+stage = 3
+at = "nofilia"
+[unit.race.bologna]
+name = "Bologna Division"
+short = "Bol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [30, 0, 8, 3, 0]
+morale = -1
+stage = 2
+at = "nofilia"
+[unit.race.pavia]
+name = "Pavia Division"
+short = "Pav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [28, 0, 8, 3, 0]
+morale = -1
+stage = 6
+at = "nofilia"
+[unit.race.rifle15]
+name = "115th Rifle Regiment"
+short = "115"
+side = 0
+nation = "german"
+kind = "motor"
+force = [14, 0, 3, 4, 1]
+morale = 3
+size = 3
+stage = 9
+at = "nofilia"
+[unit.race.panzer15]
+name = "15th Panzer Division"
+short = "15 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [12, 30, 7, 6, 4]
+morale = 3
+stage = 14
+at = "nofilia"
+[unit.race.savona]
+name = "Savona Division"
+short = "Sav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [26, 0, 7, 3, 0]
+morale = -1
+stage = 18
+at = "nofilia"
+
+[unit.race.armd3]
+name = "3rd Armoured Brigade"
+short = "3 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 12, 2, 2, 2]
+morale = 0
+size = 3
+at = "@19.95,30.66"
+[unit.race.support2]
+name = "2nd Support Group"
+short = "2 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [7, 0, 4, 4, 1]
+morale = 0
+size = 2
+at = "brega"
+[unit.race.indian3]
+name = "3rd Indian Motor Brigade"
+short = "3 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [10, 0, 0, 3, 1]
+morale = 1
+size = 2
+at = "mechili"
+[unit.race.aus20]
+name = "20th Australian Brigade"
+short = "20 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = 2
+size = 3
+at = "benghazi"
+[unit.race.aus24]
+name = "24th Australian Brigade"
+short = "24 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [12, 0, 3, 2, 0]
+morale = 2
+size = 3
+at = "derna"
+[unit.race.aus26]
+name = "26th Australian Brigade"
+short = "26 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 7, 5, 0]
+morale = 2
+size = 3
+at = "tobruk"
+[unit.race.aus18]
+name = "18th Australian Brigade"
+short = "18 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = 2
+size = 3
+stage = 4
+at = "tobruk"
+[unit.race.guards22]
+name = "22nd Guards Brigade"
+short = "22 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+force = [16, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 3
+at = "matruh"
+[unit.race.support7]
+name = "7th Support Group"
+short = "7 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 6, 5, 3]
+morale = 2
+size = 2
+stage = 6
+at = "matruh"
+[unit.race.indian11]
+name = "11th Indian Brigade"
+short = "11 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [17, 0, 5, 2, 0]
+morale = 2
+size = 3
+stage = 11
+at = "alexandria"
+[unit.race.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [5, 18, 3, 2, 3]
+morale = 2
+size = 3
+stage = 17
+at = "alexandria"
+[unit.race.polish]
+name = "Carpathian Brigade"
+short = "Pol"
+side = 1
+nation = "polish"
+kind = "motor"
+force = [15, 0, 4, 2, 0]
+morale = 2
+size = 3
+stage = 20
+at = "alexandria"
+[unit.race.armd4]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [6, 24, 3, 2, 1]
+morale = 2
+size = 3
+stage = 23
+at = "alexandria"
+[unit.race.south1]
+name = "1st South African Brigade"
+short = "1 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [17, 0, 5, 3, 2]
+morale = 1
+size = 3
+stage = 28
+at = "alexandria"

@@ -1,0 +1,91 @@
+// The mark of a rank as its own army wore it, small enough to stand before a name.
+import type { ReactNode } from "react";
+import { Tip } from "./kit.tsx";
+
+type Mark = "star" | "pip" | "crown" | "sword" | "batons";
+type Army = "german" | "italian" | "polish" | "french" | "commonwealth";
+/** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
+const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
+  german: "braid",
+  italian: "zigzag",
+  polish: "zigzag",
+};
+
+const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
+const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
+const MARKS: Record<Army, Record<string, Mark[]>> = {
+  commonwealth: {
+    "Lieutenant Colonel": ["crown", ...pips(1)],
+    Brigadier: ["crown", ...pips(3)],
+    "Major General": ["sword", ...pips(1)],
+    "Lieutenant General": ["sword", "crown"],
+    General: ["sword", "crown", ...pips(1)],
+  },
+  // Officers below a general have silver braid and gold pips. Generals have it the other way round, and a major general
+  // wears the bare braid.
+  german: {
+    Captain: pips(2),
+    "Lieutenant Colonel": pips(1),
+    "Major General": [],
+    "Lieutenant General": pips(1),
+    General: pips(2),
+    "Colonel General": pips(3),
+    "Field Marshal": ["batons"],
+  },
+  // "General" is all that we know of some, so they get no stars.
+  italian: {
+    "Brigadier General": stars(1),
+    "Major General": stars(2),
+    General: [],
+    Marshal: stars(4),
+  },
+  polish: { "Brigadier General": stars(1) },
+  french: { "Brigadier General": stars(2) },
+};
+
+const SHAPES: Record<Mark, ReactNode> = {
+  star: <path d="M5 1.6l1.1 2.4 2.6.3-1.9 1.8.5 2.6L5 7.4 2.7 8.7l.5-2.6L1.3 4.3 3.9 4z" />,
+  pip: <path d="M5 1l1.2 2.8L9 5 6.2 6.2 5 9 3.8 6.2 1 5l2.8-1.2z" />,
+  crown: <path d="M1.4 8.8 1 4l2 1.4L5 2l2 3.4L9 4l-.4 4.8zM4.3 1.2h1.4v1H4.3z" />,
+  sword: <path d="M1.2 1.9 2 1.2l6.8 6.9-.7.7zM7.6.9l1.6 1.5-6.7 6.8L.9 7.6z" />,
+  batons: <path d="M.8 2.4 2.4.8l6.8 6.8-1.6 1.6zM7.6.8l1.6 1.6-6.8 6.8L.8 7.6z" />,
+};
+
+/** `flag` is the unit's own flag, where it is not that of its side. */
+export function Rank({ rank, nation, flag }: { rank: string; nation: Army; flag?: string }) {
+  const army = flag === "polish" || flag === "french" ? flag : nation;
+  const marks = MARKS[army][rank];
+  if (!marks) return null;
+  const ground = GROUND[army];
+  const wide = Math.max(marks.length * 10, 14) + (ground ? 6 : 0);
+  const from = (wide - marks.length * 10) / 2;
+  const steps = Array.from({ length: Math.ceil(wide / 4) }, (_, i) => `l2 ${i % 2 ? 7 : -7}h2`);
+  return (
+    <Tip text={rank}>
+      <svg
+        className={`rank ${army} ${/General|Marshal/.test(rank) ? "" : "field"}`}
+        viewBox={`0 0 ${wide} 12`}
+        width={wide * 1.15}
+        height={13.8}
+        role="img"
+        aria-label={rank}
+      >
+        {ground === "braid" && (
+          <>
+            <rect className="board" width={wide} height="12" rx="2" />
+            <path
+              className="cord"
+              d={`M0 6${Array.from({ length: Math.ceil(wide / 6) }, () => "q1.5-7 3 0t3 0").join("")}`}
+            />
+          </>
+        )}
+        {ground === "zigzag" && <path className="cord" d={`M-1 9.5${steps.join("")}`} />}
+        {marks.map((mark, i) => (
+          <g key={i} transform={`translate(${from + i * 10} 1)`}>
+            {SHAPES[mark]}
+          </g>
+        ))}
+      </svg>
+    </Tip>
+  );
+}

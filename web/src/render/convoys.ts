@@ -1,0 +1,142 @@
+// Freighters that sail between the edge of the map and each port that works, with foam behind them.
+// The sim only counts tons, so these are for the eye: more tons mean more ships.
+import * as THREE from "three";
+import type { Session } from "../sim/session.ts";
+import { Crowd } from "./crowd.ts";
+import type { Fx } from "./fx.ts";
+import type { Ground } from "./ground.ts";
+
+/** Hexes a second. */
+const SPEED = 0.32;
+/** Between the way in and the way out, in hexes. */
+const APART = 0.34;
+const MOST = 40;
+/** A line of open sea from the bay out to the edge. */
+type Lane = { x: number; z: number; dx: number; dz: number; long: number };
+
+const VERTEX = `varying vec2 at; varying float seed;
+void main() { at = uv; seed = instanceMatrix[3].x; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }`;
+const FRAGMENT = `uniform float time; varying vec2 at; varying float seed;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+void main() {
+  // One at the bow, zero at the far end.
+  float side = abs(at.y - 0.5) * 2.0, back = 1.0 - at.x;
+  float arms = smoothstep(0.16, 0.0, abs(side - 0.16 - back * 0.8));
+  float churn = smoothstep(0.22 + back * 0.12, 0.0, side) * smoothstep(0.2, 0.42, back);
+  float torn = soft(vec2(at.x * 24.0 + time * 1.5 + seed, at.y * 14.0));
+  float a = (arms * 0.55 + churn * 0.8) * (1.0 - back) * smoothstep(0.0, 0.06, back) * (0.35 + 0.9 * torn);
+  gl_FragColor = vec4(vec3(0.93, 0.97, 0.97), min(a, 0.75));
+  #include <colorspace_fragment>
+}`;
+
+export class Convoys {
+  readonly group = new THREE.Group();
+  readonly lanes = new Map<number, Lane>();
+  private session: Session;
+  private crowd = new Crowd(MOST, ["ship"]);
+  private wakes: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private at = new THREE.Object3D();
+  private fx: Fx;
+  private clock = 0;
+
+  constructor(session: Session, ground: Ground, bays: Map<number, [number, number]>, fx: Fx) {
+    [this.session, this.fx] = [session, fx];
+    for (const [town, [x, z]] of bays) {
+      const lane = open(ground, x, z);
+      if (lane) this.lanes.set(town, lane);
+    }
+    // Ahead of the middle, because the foam starts at the bow.
+    const flat = new THREE.PlaneGeometry(5.4, 2.4).rotateX(-Math.PI / 2).translate(-1.4, 0, 0);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      uniforms: { time: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+    });
+    this.wakes = new THREE.InstancedMesh(flat, material, MOST);
+    this.wakes.frustumCulled = false;
+    this.group.add(this.crowd.group, this.wakes);
+  }
+
+  /** `dt` is zero while the war stands still. The ships bob on. */
+  update(dt: number, time: number, far: number) {
+    const { crowd, wakes, at } = this;
+    this.clock += dt;
+    wakes.material.uniforms.time.value += dt;
+    const scale = 0.24 * THREE.MathUtils.clamp(far / 30, 1, 2.2);
+    let used = 0;
+    crowd.clear();
+    for (const [town, lane] of this.lanes) {
+      const t = this.session.towns[town];
+      if (!(t.side === 0 ? t.ships > 0.02 : t.level > 1)) continue;
+      const n = t.side === 0 ? 1 + Math.min(Math.round(t.ships * 4), 3) : 2;
+      const around = 2 * lane.long + 2 * Math.PI * APART;
+      for (let i = 0; i < n && used < MOST; i++) {
+        const way = (this.clock * SPEED + (town * 0.37 + i / n) * around) % around;
+        const [x, z, turn, edge] = spot(lane, way);
+        const size = scale * THREE.MathUtils.smoothstep(edge, 0, 1.2);
+        if (size < 0.01) continue;
+        at.position.set(x, Math.sin(time * 1.3 + i + town) * 0.006, z);
+        at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.03, turn, 0);
+        at.scale.setScalar(size);
+        at.updateMatrix();
+        crowd.put("ship", at.matrix, "#ffffff");
+        at.position.y = 0.012;
+        at.rotation.x = 0;
+        at.updateMatrix();
+        wakes.setMatrixAt(used++, at.matrix);
+        if (dt > 0 && Math.random() < dt * 1.6)
+          this.fx.add(
+            "smoke",
+            x - Math.cos(turn) * 0.2 * size,
+            size * 0.8,
+            z + Math.sin(turn) * 0.2 * size,
+            size,
+          );
+      }
+    }
+    crowd.done();
+    wakes.count = used;
+    wakes.visible = used > 0;
+    wakes.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** The shortest straight way from a bay to the north or west edge that stays on the sea. */
+function open(ground: Ground, x: number, z: number): Lane | null {
+  const ends: [number, number][] = [];
+  for (let e = 0; e < ground.width; e += 1) ends.push([e, 0]);
+  for (let e = 0; e < ground.depth; e += 1) ends.push([0, e]);
+  let best: Lane | null = null;
+  for (const [ex, ez] of ends) {
+    const long = Math.hypot(ex - x, ez - z);
+    if (long < 1 || (best && long > best.long)) continue;
+    const [dx, dz] = [(ex - x) / long, (ez - z) / long];
+    let wet = true;
+    for (let s = 0.6; s < long && wet; s += 0.3)
+      for (const w of [-0.6, 0, 0.6])
+        wet &&= ground.height(x + dx * s - dz * w, z + dz * s + dx * w) <= 0.001;
+    // The turn round at the bay needs a little room.
+    if (wet) best = { x: x + dx * 0.6, z: z + dz * 0.6, dx, dz, long: long - 0.6 };
+  }
+  return best;
+}
+/** Where a ship is after sailing `way`: in along one side, round, and out along the other. */
+function spot({ x, z, dx, dz, long }: Lane, way: number): [x: number, z: number, turn: number, edge: number] {
+  const bend = Math.PI * APART;
+  // Along the lane from the bay, across it, and the heading as seen from "outwards".
+  let [along, across, heading] = [0, 0, 0];
+  if (way < long) [along, across, heading] = [long - way, APART, Math.PI];
+  else if (way < long + bend) {
+    const a = (way - long) / APART;
+    [along, across, heading] = [-Math.sin(a) * APART, Math.cos(a) * APART, Math.PI + a];
+  } else [along, across] = [way - long - bend, -APART];
+  const out = Math.atan2(-dz, dx);
+  return [x + dx * along - dz * across, z + dz * along + dx * across, out - heading, long - along];
+}

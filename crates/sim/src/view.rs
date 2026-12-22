@@ -1,0 +1,623 @@
+//! Flat `f32` rows for one side, holding only what that side knows, and the catalog as JSON.
+use crate::air::MISSIONS;
+use crate::data::*;
+use crate::events::EVENTS;
+use crate::game::Game;
+use crate::hex::ROW;
+use crate::supply::Leg;
+use crate::unit::*;
+use std::fmt::Write;
+
+pub const UNIT: [&str; 52] = [
+    "id",
+    "row",
+    "group",
+    "parent",
+    "side",
+    "arm",
+    "tank",
+    "x",
+    "z",
+    "hex",
+    "seen",
+    "state",
+    "men",
+    "tanks",
+    "guns",
+    "at",
+    "cars",
+    "strength",
+    "broken",
+    "effort",
+    "allowance",
+    "cohesion",
+    "spirit",
+    "morale",
+    "fuel",
+    "ammo",
+    "stores",
+    "water",
+    "pace",
+    "stance",
+    "goal",
+    "wait",
+    "dump",
+    "led",
+    "dug",
+    "fed",
+    "size",
+    "heading",
+    "canArmour",
+    "canInfantry",
+    "canGuns",
+    "canRecon",
+    "hot",
+    "delegated",
+    "next",
+    "last",
+    "attack",
+    "defence",
+    "antiTank",
+    "burns",
+    "eats",
+    "drinks",
+];
+pub const DUMP: [&str; 21] = [
+    "id",
+    "hex",
+    "x",
+    "z",
+    "side",
+    "base",
+    "town",
+    "fuel",
+    "ammo",
+    "stores",
+    "water",
+    "needFuel",
+    "needAmmo",
+    "needStores",
+    "needWater",
+    "source",
+    "priority",
+    "want",
+    "have",
+    "units",
+    "far",
+];
+pub const COLUMN: [&str; 8] = ["id", "side", "x", "z", "to", "loaded", "trucks", "heading"];
+pub const BATTLE: [&str; 18] = [
+    "hex",
+    "x",
+    "z",
+    "side",
+    "edge",
+    "wait",
+    "rounds",
+    "hurtAttacker",
+    "hurtDefender",
+    "attack",
+    "defence",
+    "ground",
+    "dug",
+    "spirit",
+    "size",
+    "air",
+    "rawAttack",
+    "rawDefence",
+];
+pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
+pub const HUD: [&str; 34] = [
+    "tick",
+    "stage",
+    "part",
+    "sky",
+    "region",
+    "trucks",
+    "idle",
+    "atSea",
+    "toShips",
+    "landed",
+    "sunk",
+    "fuelMix",
+    "ammoMix",
+    "storesMix",
+    "autoMix",
+    "autoShips",
+    "autoDumps",
+    "standing",
+    "over",
+    "cover",
+    "strike",
+    "roads",
+    "ports",
+    "sea",
+    "recon",
+    "wings",
+    "quay",
+    "riskTripoli",
+    "riskNear",
+    "riskFar",
+    "lost",
+    "killed",
+    "rommel",
+    "autoAir",
+];
+
+/// Two sides of these at each moment.
+pub const MARK: [&str; 4] = ["force", "stock", "trucks", "towns"];
+/// Somebody who watches both sides and leads neither.
+pub const WATCHER: usize = 2;
+
+#[derive(Default)]
+pub struct Views {
+    /// Rows of `MARK`, ours and theirs. Theirs are below zero until the war is over.
+    pub history: Vec<f32>,
+    pub units: Vec<f32>,
+    pub dumps: Vec<f32>,
+    pub columns: Vec<f32>,
+    pub battles: Vec<f32>,
+    pub towns: Vec<f32>,
+    pub hud: Vec<f32>,
+    /// What happened: kind, x, z, a, b, hex.
+    pub events: Vec<f32>,
+    /// One for each hex this side can see.
+    pub sight: Vec<u8>,
+    /// How well our dumps reach each hex: 0 not at all, 255 on top of one.
+    pub fed: Vec<u8>,
+}
+
+/// Which way from one place to the next, as a direction on the map.
+fn heading(g: &Game, a: usize, b: usize) -> f32 {
+    g.map.grid.side(a, b).map_or(-1.0, |s| s as f32)
+}
+
+impl Views {
+    fn feed(&mut self, g: &Game, side: usize, all: bool) {
+        self.fed.clear();
+        self.fed.resize(g.map.terrain.len(), 0);
+        let most = rules().supply.reach;
+        for dump in g
+            .dumps
+            .iter()
+            .filter(|d| !d.gone && (all || d.side == side))
+        {
+            for (best, far) in self.fed.iter_mut().zip(&dump.reach) {
+                if *far <= most {
+                    *best = (*best).max((255.0 - 200.0 * far / most) as u8);
+                }
+            }
+        }
+    }
+
+    pub fn write(&mut self, g: &Game, side: usize) {
+        let all = side == WATCHER;
+        let sees = |hex: usize| all || g.sight[side][hex];
+        self.history.clear();
+        for m in &g.history {
+            for (s, m) in m.iter().enumerate() {
+                let show = all || s == side || g.over.is_some();
+                self.history
+                    .extend(
+                        [m.force, m.stock, m.trucks, m.towns].map(|v| if show { v } else { -1.0 }),
+                    );
+            }
+        }
+        self.units.clear();
+        for (id, u) in g.units.iter().enumerate() {
+            if !u.gone {
+                self.unit(g, side, id, u);
+            }
+        }
+        self.dumps.clear();
+        for (id, d) in g.dumps.iter().enumerate() {
+            let mine = all || d.side == side;
+            if d.gone || !(mine || sees(d.hex)) {
+                continue;
+            }
+            let (x, z) = g.map.grid.centre(d.hex);
+            let have = g.columns.iter().filter(|c| c.to == id).count();
+            let one = |o: Option<usize>| o.map_or(-1.0, |v| v as f32);
+            self.dumps.extend([
+                id as f32,
+                d.hex as f32,
+                x,
+                z,
+                d.side as f32,
+                d.base as u8 as f32,
+                one(d.town),
+            ]);
+            let hide = if mine { 1.0 } else { 0.0 };
+            self.dumps.extend(d.goods.map(|v| v * hide));
+            self.dumps.extend(d.through.map(|v| v * hide));
+            self.dumps.extend([
+                one(d.source.filter(|_| mine)),
+                d.priority as f32,
+                d.want as f32,
+                have as f32,
+                d.units as f32,
+                d.far,
+            ]);
+        }
+        self.columns.clear();
+        for c in &g.columns {
+            if c.side != side && !sees(c.hex) {
+                continue;
+            }
+            let next = match c.leg {
+                Leg::Out => c.way.get(c.at + 1),
+                Leg::Back => c.at.checked_sub(1).and_then(|i| c.way.get(i)),
+                _ => None,
+            };
+            let (x, z) = between(g, c.hex, next.copied(), c.step);
+            let loaded = c.cargo.iter().sum::<f32>();
+            let to = next.map_or(-1.0, |&n| heading(g, c.hex, n));
+            self.columns.extend([
+                c.id as f32,
+                c.side as f32,
+                x,
+                z,
+                c.to as f32,
+                loaded,
+                c.trucks,
+                to,
+            ]);
+        }
+        self.battles.clear();
+        for b in &g.battles {
+            if !sees(b.hex) {
+                continue;
+            }
+            let (x, z) = g.map.grid.centre(b.hex);
+            let o = &b.odds;
+            self.battles.extend([
+                b.hex as f32,
+                x,
+                z,
+                b.side as f32,
+                b.edge,
+                b.wait,
+                b.rounds as f32,
+                b.hurt[0],
+                b.hurt[1],
+                o.attack,
+                o.defence,
+                o.ground,
+                o.dug,
+                o.spirit,
+                o.size,
+                o.air,
+                o.raw[0],
+                o.raw[1],
+            ]);
+        }
+        self.towns.clear();
+        for (i, t) in g.map.towns.iter().enumerate() {
+            let (x, z) = g.map.grid.centre(t.hex);
+            self.towns.extend([
+                t.hex as f32,
+                x,
+                z,
+                g.owner[i] as f32,
+                g.level[i],
+                g.ship_to[i],
+            ]);
+        }
+        self.feed(g, side, all);
+        self.sight.clear();
+        self.sight
+            .extend((0..g.map.grid.len()).map(|h| sees(h) as u8));
+        self.hud(g, if all { 0 } else { side });
+        self.events.clear();
+        for e in &g.events {
+            if all || e.side == side || (e.side == 2 && self.heard(g, side, e)) {
+                let (x, z) = g.map.grid.centre(e.hex);
+                self.events
+                    .extend([e.what as u8 as f32, x, z, e.a, e.b, e.hex as f32]);
+            }
+        }
+    }
+
+    /// News for both sides still needs somebody of ours to see it, unless everybody would hear.
+    fn heard(&self, g: &Game, side: usize, e: &crate::events::Event) -> bool {
+        use crate::events::What::*;
+        match e.what {
+            Weather | Over | TownTaken | PortHit => true,
+            ColumnLost | DumpTaken | Destroyed | Surrendered if e.b as usize == side => true,
+            _ => g.sight[side][e.hex],
+        }
+    }
+
+    fn unit(&mut self, g: &Game, side: usize, id: usize, u: &Unit) {
+        let mine = u.side == side || side == WATCHER;
+        let now = mine || g.sight[side][u.hex];
+        let Some(hex) = (if now {
+            Some(u.hex)
+        } else {
+            u.seen.map(|s| s.0)
+        }) else {
+            return;
+        };
+        let (x, z) = if !now {
+            g.map.grid.centre(hex)
+        } else if u.slide > 0.0 {
+            let ((ax, az), (bx, bz), t) = (
+                g.map.grid.centre(u.from),
+                g.map.grid.centre(u.hex),
+                u.slide / 2.0,
+            );
+            (bx + (ax - bx) * t, bz + (az - bz) * t)
+        } else {
+            between(g, u.hex, u.way.last().copied(), u.step)
+        };
+        // An enemy's strength is only a guess, in fifths.
+        let guess = |v: f32| if mine { v } else { (v / 5.0).ceil() * 5.0 };
+        let hide = |v: f32| if mine { v } else { -1.0 };
+        let one = |o: Option<usize>| o.map_or(-1.0, |v| v as f32);
+        self.units.extend([
+            id as f32,
+            u.row as f32,
+            u.group as f32,
+            if mine { one(u.parent) } else { -1.0 },
+            u.side as f32,
+            u.arm as u8 as f32,
+            u.tank as f32,
+            x,
+            z,
+            hex as f32,
+            now as u8 as f32,
+            u.state as u8 as f32,
+            guess(u.force[MEN]),
+            guess(u.force[TANKS]),
+            guess(u.force[GUNS]),
+            guess(u.force[AT]),
+            guess(u.force[CARS]),
+            u.points() / u.full_points(),
+            hide(u.broken),
+            hide(u.effort),
+            u.allowance(),
+            hide(u.cohesion),
+            u.spirit(g.rommel == Some(id)),
+            u.morale,
+            hide(u.has(FUEL)),
+            hide(u.has(AMMO)),
+            hide(u.has(STORES)),
+            hide(u.has(WATER)),
+            u.pace as u8 as f32,
+            u.stance as u8 as f32,
+            if mine {
+                one(u.goal.or(u.order.map(|o| o.to)))
+            } else {
+                -1.0
+            },
+            u.order.filter(|_| mine).map_or(0.0, |o| o.wait),
+            one(u.dump.filter(|_| mine)),
+            (g.rommel == Some(id)) as u8 as f32,
+            u.dug(),
+            u.fed as u8 as f32,
+            u.size,
+            u.way.last().map_or(-1.0, |&n| heading(g, u.hex, n)),
+        ]);
+        for k in 0..GROUPS.len() {
+            self.units
+                .push((mine && g.split(id, k).is_ok()) as u8 as f32);
+        }
+        let queue = |o: Option<&usize>| o.filter(|_| mine).map_or(-1.0, |&v| v as f32);
+        self.units.extend([
+            u.hot,
+            u.delegated as u8 as f32,
+            queue(u.then.first()),
+            queue(u.then.last()),
+        ]);
+        // Strength in steps, tons of fuel for each point of effort, and tons of stores and water in a stage.
+        let day = u.daily();
+        self.units.extend(
+            [
+                u.attack() / rules().fight.scale,
+                u.defence() / rules().fight.scale,
+                u.anti_tank(),
+                u.thirst(),
+                day[STORES],
+                day[WATER],
+            ]
+            .map(hide),
+        );
+    }
+
+    fn hud(&mut self, g: &Game, side: usize) {
+        let used: f32 = g
+            .columns
+            .iter()
+            .filter(|c| c.side == side)
+            .map(|c| c.trucks)
+            .sum();
+        let week = rules().time.week as f32;
+        let (stage, part) = (g.stage() as f32, g.stage_part());
+        let now = stage + part;
+        let near = g.map.town(g.map.place("benghazi"));
+        let far = g.map.town(g.map.place("tobruk"));
+        let air = g.air[side].map(|n| n as f32);
+        self.hud.clear();
+        self.hud.extend([
+            g.tick as f32,
+            stage,
+            part,
+            g.sky as u8 as f32,
+            g.sky_region as f32,
+            g.trucks[side],
+            (g.trucks[side] - used).max(0.0),
+            g.at_sea,
+            week - (now - (now / week).floor() * week),
+            g.landed[0],
+            g.landed[1],
+            g.mix[0],
+            g.mix[1],
+            g.mix[2],
+            g.auto_mix as u8 as f32,
+            g.auto_ships as u8 as f32,
+            g.auto_dumps[side] as u8 as f32,
+            g.standing() as f32,
+            g.over.map_or(0.0, |o| o as f32),
+        ]);
+        self.hud.extend(air);
+        self.hud.extend([
+            g.scene().wings[side] as f32,
+            g.quay[g.quay.len() - 1].iter().sum(),
+            g.risk(None),
+            g.risk(near),
+            g.risk(far),
+            g.fallen[side],
+            g.fallen[1 - side],
+            g.rommel.map_or(-1.0, |r| r as f32),
+            g.auto_air[side] as u8 as f32,
+        ]);
+    }
+}
+
+fn between(g: &Game, a: usize, b: Option<usize>, t: f32) -> (f32, f32) {
+    let (ax, az) = g.map.grid.centre(a);
+    let Some(b) = b else { return (ax, az) };
+    let (bx, bz) = g.map.grid.centre(b);
+    (ax + (bx - ax) * t, az + (bz - az) * t)
+}
+
+fn list(items: impl Iterator<Item = String>) -> String {
+    format!("[{}]", items.collect::<Vec<_>>().join(","))
+}
+fn words<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
+    list(items.into_iter().map(|s| format!("\"{s}\"")))
+}
+
+/// Names and numbers that do not change in a war.
+pub fn catalog(g: &Game) -> String {
+    let r = rules();
+    let units = r.units.iter().map(|u| {
+        format!(
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","stage":{},"force":[{}]}}"#,
+            u.key,
+            u.scenario,
+            u.name,
+            u.short,
+            u.side,
+            if u.side == 0 {
+                u.nation.as_str()
+            } else {
+                "commonwealth"
+            },
+            u.stage,
+            u.force.map(|f| f.to_string()).join(",")
+        )
+    });
+    let scenarios = r.scenarios.iter().map(|s| {
+        let (key, s) = (&s.key, &s.row);
+        format!(
+            r#"{{"key":"{key}","kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"rommel":{}}}"#,
+            s.kind,
+            s.name,
+            s.about,
+            s.from,
+            s.to,
+            s.stages,
+            words(s.goal.iter().map(String::as_str)),
+            !s.rommel.is_empty()
+        )
+    });
+    let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
+        format!(
+            r#"{{"key":"{key}","name":"{}","size":{},"port":{},"levels":{},"fort":{},"oasis":{},"hex":{}}}"#,
+            t.name, t.size, t.port, t.levels, t.fort, t.oasis, m.hex
+        )
+    });
+    let mut out = String::from("{");
+    let mut put = |k: &str, v: String| {
+        let _ = write!(out, "{}\"{k}\":{v}", if out.len() > 1 { "," } else { "" });
+    };
+    put("units", list(units));
+    put("scenarios", list(scenarios));
+    put("towns", list(towns));
+    put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
+    put(
+        "tankRules",
+        list(r.tanks.iter().map(|t| {
+            format!(
+                r#"{{"name":"{}","gun":{},"armour":{},"attack":{},"defence":{},"fuel":{},"wear":{}}}"#,
+                t.name, t.gun, t.armour, t.attack, t.defence, t.fuel, t.wear
+            )
+        })),
+    );
+    put(
+        "terrain",
+        list(r.terrain.iter().map(|t| {
+            format!(
+                r#"{{"name":"{}","foot":{},"motor":{},"wear":{},"shift":{}}}"#,
+                t.name, t.foot, t.motor, t.wear, t.shift
+            )
+        })),
+    );
+    put("groups", words(GROUPS.map(|g| g.0)));
+    put("missions", words(MISSIONS));
+    put("goods", words(r.supply.goods.iter().map(String::as_str)));
+    put("refusals", words(r.refusals.iter().map(String::as_str)));
+    put("events", words(EVENTS));
+    put("states", words(STATES));
+    put("unit", words(UNIT));
+    put("dump", words(DUMP));
+    put("column", words(COLUMN));
+    put("battle", words(BATTLE));
+    put("town", words(TOWN));
+    put("hud", words(HUD));
+    put("mark", words(MARK));
+    let nums = |v: &[f32]| list(v.iter().map(f32::to_string));
+    put(
+        "rules",
+        format!(
+            r#"{{"steps":{},"attacker":{},"defender":{},"retreat":{},"foot":{},"motor":{},"armour":{},"recon":{},"carry":{}}}"#,
+            nums(&r.fight.steps),
+            nums(&r.fight.attacker),
+            nums(&r.fight.defender),
+            nums(&r.fight.retreat),
+            r.effort.foot,
+            r.effort.motor,
+            r.effort.armour,
+            r.effort.recon,
+            nums(&r.supply.carry),
+        ),
+    );
+    for (k, v) in [
+        ("cols", g.map.grid.cols as f32),
+        ("rows", g.map.grid.rows as f32),
+        ("row", ROW),
+        ("tickHz", TICK_HZ),
+        ("stageSecs", r.time.stage_secs),
+        ("stages", r.scenarios[0].row.stages as f32),
+        ("week", r.time.week as f32),
+        ("brokenAt", r.effort.broken),
+        ("best", r.effort.best),
+        ("push", r.effort.push),
+        ("reach", r.supply.reach),
+        ("lift", r.supply.lift),
+        ("columnTrucks", r.supply.column),
+        ("roundSecs", r.fight.round_secs),
+        ("tripoli", r.ships.tripoli),
+        ("pace", r.fight.pace),
+        ("double", r.fight.double),
+        ("barrage", r.fight.barrage_most),
+        ("holdLoss", r.fight.hold_loss),
+        ("attackEffort", r.effort.attack),
+        ("defendEffort", r.effort.defend),
+        ("rest", r.effort.rest),
+        ("win", r.effort.win),
+        ("rommel", r.command.rommel_morale),
+        ("airCover", r.air.cover),
+        ("airStrike", r.air.strike),
+        ("airHunt", r.air.interdict),
+        ("airWreck", r.air.wreck),
+        ("airPort", r.air.port),
+        ("airSea", r.air.ships),
+        ("airRecon", r.air.recon as f32),
+    ] {
+        put(k, v.to_string());
+    }
+    out.push('}');
+    out
+}

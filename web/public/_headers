@@ -1,0 +1,5 @@
+/meta.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+/africa.wasm
+  Cache-Control: no-cache

@@ -1,0 +1,197 @@
+// The controls every panel is made from. Behaviour and accessibility come from Radix, looks from ui.css.
+import { Settings as Cog } from "lucide-react";
+import { Slider as Slide, Switch as Flip, ToggleGroup, Tooltip } from "radix-ui";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
+
+export function Tip({ text, keys, children }: { text: ReactNode; keys?: string; children: ReactElement }) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content className="tip" sideOffset={6} collisionPadding={10}>
+          {text}
+          {keys && <kbd>{keys}</kbd>}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
+/** Turns while somebody else does the work. */
+export function Gear({ on, size = 15 }: { on: boolean; size?: number }) {
+  return <Cog className={`gear ${on ? "turns" : ""}`} size={size} aria-hidden="true" />;
+}
+
+/** An icon with no words. The tooltip is its name. */
+export function Icon({
+  name,
+  about,
+  keys,
+  on,
+  mark,
+  auto,
+  onClick,
+  children,
+}: {
+  name: string;
+  about?: string;
+  keys?: string;
+  on?: boolean;
+  /** What the to-do list calls it, to light it up. */
+  mark?: string;
+  /** The staff see to it by themselves. */
+  auto?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tip
+      text={
+        about ? (
+          <>
+            <b>{name}</b>
+            <br />
+            {about}
+          </>
+        ) : (
+          name
+        )
+      }
+      keys={keys}
+    >
+      <button
+        className={`icon ${on ? "on" : ""}`}
+        aria-label={name}
+        data-for={mark}
+        aria-pressed={on}
+        onClick={onClick}
+      >
+        {children}
+        {auto && <Gear on size={12} />}
+      </button>
+    </Tip>
+  );
+}
+
+export function Choice({
+  name,
+  keys,
+  options,
+  value,
+  onPick,
+  mark,
+}: {
+  name: string;
+  keys?: string;
+  options: readonly { name: string; about?: string }[];
+  value: number;
+  onPick: (i: number) => void;
+  mark?: string;
+}) {
+  return (
+    <ToggleGroup.Root
+      className="choice"
+      data-for={mark}
+      type="single"
+      aria-label={name}
+      value={String(value)}
+      onValueChange={(v) => v && onPick(Number(v))}
+    >
+      {options.map((o, i) => (
+        <Tip key={o.name} text={o.about ?? `${name}: ${o.name}`} keys={keys}>
+          <span>
+            <ToggleGroup.Item value={String(i)}>{o.name}</ToggleGroup.Item>
+          </span>
+        </Tip>
+      ))}
+    </ToggleGroup.Root>
+  );
+}
+
+export function Slider({
+  name,
+  value,
+  text,
+  onChange,
+}: {
+  name: string;
+  value: number;
+  text: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="slide">
+      <span>{name}</span>
+      <Slide.Root
+        value={[Math.round(value * 100)]}
+        max={100}
+        step={5}
+        onValueChange={([v]) => onChange(v / 100)}
+      >
+        <Slide.Track>
+          <Slide.Range />
+        </Slide.Track>
+        <Slide.Thumb aria-label={name} />
+      </Slide.Root>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+export function Switch({
+  name,
+  tip,
+  keys,
+  on,
+  onChange,
+  mark,
+}: {
+  mark?: string;
+  name: string;
+  tip?: string;
+  keys?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <Tip text={tip ?? name}>
+      <label className="switch" data-for={mark}>
+        <span>
+          {name}
+          {keys && <kbd>{keys}</kbd>}
+        </span>
+        <Flip.Root checked={on} onCheckedChange={onChange}>
+          <Flip.Thumb />
+        </Flip.Root>
+      </label>
+    </Tip>
+  );
+}
+
+/** A thin bar with a number. `zero` marks where nothing is lost and nothing gained. */
+export function Meter({
+  name,
+  value,
+  text,
+  tone = "",
+  zero,
+  title,
+}: {
+  name: string;
+  value: number;
+  text: string;
+  tone?: string;
+  zero?: number;
+  title: string;
+}) {
+  const style = { "--v": Math.min(Math.max(value, 0), 1), "--zero": zero ?? -1 } as CSSProperties;
+  return (
+    <Tip text={title}>
+      <div className={`meter ${tone}`} tabIndex={0}>
+        <span>{name}</span>
+        <b className={zero === undefined ? "" : "mid"} style={style} />
+        <span>{text}</span>
+      </div>
+    </Tip>
+  );
+}

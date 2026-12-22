@@ -1,0 +1,11 @@
+node_modules/
+target/
+dist/
+web/public/africa.wasm
+.shots/
+*.pdf
+.wrangler/
+# Takes as they came from the studio. The game uses the packed ones in web/public.
+art/sfx/raw/
+art/sfx/barks/
+art/sfx/traffic/

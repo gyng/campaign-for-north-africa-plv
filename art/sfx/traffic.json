@@ -1,0 +1,38 @@
+{
+  "how": {
+    "status": "[bored]",
+    "moving": "[matter-of-fact]",
+    "contact": "[urgent]",
+    "heavy": "[shouting] [strained]",
+    "desperate": "[desperate] [voice breaking]",
+    "surrounded": "[panicked]",
+    "noAmmo": "[tense]",
+    "noFuel": "[weary]",
+    "losses": "[shaken]",
+    "falling": "[out of breath]",
+    "breaks": "[excited]",
+    "town": "[jubilant]",
+    "raid": "[shouting] [alarmed]",
+    "column": "[grim]",
+    "relieved": "[relieved] [exhausted]",
+    "arrived": "[calm]"
+  },
+  "retake": {
+    "de1-breaks-2": 2,
+    "de1-column-1": 2,
+    "de1-moving-1": 2,
+    "de1-status-1": 2,
+    "de2-moving-1": 2,
+    "de2-raid-1": 2,
+    "gb1-arrived-1": 2,
+    "gb2-heavy-1": 2,
+    "gb2-losses-2": 2,
+    "gb2-noFuel-1": 2,
+    "in1-losses-1": 2,
+    "in1-status-2": 2,
+    "in1-surrounded-2": 2,
+    "in1-town-2": 2,
+    "it2-falling-1": 2,
+    "in1-falling-1": 2
+  }
+}

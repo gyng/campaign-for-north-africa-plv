@@ -1,0 +1,130 @@
+// Cards for what is neither a unit nor a dump: towns, fights and truck columns.
+import { SIDES, mention, tons } from "../data/words.ts";
+import type { Unit } from "../sim/session.ts";
+import { TOWN_PAGES } from "../data/wiki.ts";
+import { Wiki } from "./Wiki.tsx";
+import { useDesk } from "./desk.ts";
+import { Meter, Tip } from "./kit.tsx";
+import { FightSums } from "./FightSums.tsx";
+import { chance } from "./odds.ts";
+import { Rich } from "./Rich.tsx";
+
+function Units({ list }: { list: Unit[] }) {
+  const desk = useDesk();
+  return (
+    <ul className="units">
+      {list.map((u) => (
+        <li key={u.id}>
+          <button onClick={() => desk.pick(u.id)}>
+            <Rich text={mention(u.id)} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Town({ id }: { id: number }) {
+  const desk = useDesk();
+  const { session } = desk;
+  const [t, kind] = [session.towns[id], session.catalog.towns[id]];
+  const here = [...session.units.values()].filter((u) => u.hex === t.hex);
+  const dump = [...session.dumps.values()].find((d) => d.town === id);
+  const seen = session.watching || t.side === session.side || session.sight[t.hex] > 0;
+  return (
+    <section className="card">
+      <h2>
+        <Tip text="Look at it">
+          <button onClick={() => desk.goTo(t.x, t.z, 24)}>{kind.name}</button>
+        </Tip>{" "}
+        <Wiki page={TOWN_PAGES[kind.name]} />
+      </h2>
+      <p>Held by the {SIDES[t.side]}</p>
+      {kind.port > 0 && (
+        <Meter
+          name="Port"
+          value={t.level / Math.max(kind.levels, 1)}
+          text={`${tons((kind.port * t.level) / Math.max(kind.levels, 1))}`}
+          title="What it can land in a stage, a little over two days. Bombs and demolition lower it, and it is mended with time."
+        />
+      )}
+      {kind.fort > 0 && (
+        <p className="dim">Forts: {kind.fort}. Each step makes an attack here one step harder.</p>
+      )}
+      {kind.oasis && <p className="dim">Its wells give water.</p>}
+      <h3>Units here</h3>
+      {here.length ? <Units list={here} /> : <p className="dim">{seen ? "None" : "Out of sight"}</p>}
+      {dump && (dump.side === session.side || session.watching) && (
+        <button className="link" onClick={() => desk.pickDump(dump.id)}>
+          Open its dump
+        </button>
+      )}
+    </section>
+  );
+}
+
+function Fight({ hex }: { hex: number }) {
+  const desk = useDesk();
+  const { session } = desk;
+  const b = session.battles.find((f) => f.hex === hex);
+  if (!b)
+    return (
+      <section className="card">
+        <h2>Fight</h2>
+        <p className="dim">It is over. The log has how it went.</p>
+      </section>
+    );
+  const from = session.attackers(b).filter((u) => u.side === b.side);
+  const to = [...session.units.values()].filter((u) => u.side !== b.side && u.hex === hex);
+  const [text] = chance(b.edge);
+  return (
+    <section className="card">
+      <h2>Fight</h2>
+      <p>
+        {b.rounds
+          ? `${text}, round ${b.rounds}. Attackers have lost ${Math.round(b.hurtAttacker)}%, defenders ${Math.round(b.hurtDefender)}%.`
+          : "About to start"}
+      </p>
+      <h3>Attackers</h3>
+      <Units list={from} />
+      <h3>Defenders</h3>
+      <Units list={to} />
+      <h3>How it adds up</h3>
+      <FightSums b={b} />
+      <button className="link" onClick={() => desk.set({ hood: true })}>
+        Under the hood
+      </button>
+    </section>
+  );
+}
+
+function Column({ id }: { id: number }) {
+  const { session } = useDesk();
+  const c = session.columns.find((k) => k.id === id);
+  if (!c)
+    return (
+      <section className="card">
+        <h2>Truck column</h2>
+        <p className="dim">It has arrived, or it is lost.</p>
+      </section>
+    );
+  const to = session.dumps.get(c.to);
+  const town = to && session.catalog.towns[to.town]?.name;
+  return (
+    <section className="card">
+      <h2>Truck column</h2>
+      <p>{c.side === session.side || session.watching ? SIDES[c.side] : "Enemy"}</p>
+      <p className="dim">
+        {Math.round(c.trucks)} truck points, {c.loaded ? "loaded" : "on the way back empty"}
+        {to ? `, for ${town ?? "a desert dump"}` : ""}.
+      </p>
+    </section>
+  );
+}
+
+export function LookCard() {
+  const { look } = useDesk();
+  if (look?.what === "town") return <Town id={look.id} />;
+  if (look?.what === "fight") return <Fight hex={look.id} />;
+  return look ? <Column id={look.id} /> : null;
+}

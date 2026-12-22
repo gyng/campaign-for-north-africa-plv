@@ -1,0 +1,66 @@
+const KEYS = {
+  Pick: [
+    ["Click, drag", "Pick one or several"],
+    ["Shift + click or drag", "Add to them"],
+    ["Double-click", "All of that kind in view"],
+    ["1 to 9", "A group. Twice goes there"],
+    ["Ctrl + 1 to 9", "Keep a group"],
+    ["Shift + 1 to 9", "Add to a group"],
+    ["` below Esc", "Everyone in view"],
+    ["Ctrl + A, F2", "Everyone"],
+    ["Tab, F1", "Next unit that needs orders"],
+  ],
+  Orders: [
+    ["Right-click", "Go there, or attack"],
+    ["Shift + right-click", "Then go there"],
+    ["X, then click", "Push and attack there"],
+    ["H", "Halt"],
+    ["R", "March or push"],
+    ["Q, Y, U", "Hold, delay or fall back"],
+    ["T", "Delegate what is open to its staff"],
+    ["K, J", "Send off a battlegroup, or rejoin"],
+    ["O", "Open a dump"],
+    ["L", "Send Rommel here"],
+  ],
+  Map: [
+    ["Right-drag, W A S D", "Move the map"],
+    ["Wheel", "Zoom"],
+    ["C", "Look at the unit"],
+    ["G, F3", "Go to the news, or the next fight"],
+    ["Z", "Draw on it: battle plan, who holds what, terrain, going, supply"],
+    ["P", "Paper map"],
+    ["F, V, B", "Supply, ships, aircraft"],
+    ["E, N, I", "Log, numbers, under the hood"],
+    ["Space, + and \u2212", "Pause and speed"],
+    ["Enter", "Talk, with two players"],
+  ],
+} as const;
+
+export function Keys() {
+  return (
+    <>
+      {Object.entries(KEYS).map(([name, list]) => (
+        <section key={name}>
+          <h3>{name}</h3>
+          <dl className="keys">
+            {list.map(([key, what]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p className="dim">Classic RTS keys, in the settings, put attack, halt and hold on A, S and D.</p>
+    </>
+  );
+}
+export function KeysPanel() {
+  return (
+    <section className="card">
+      <h2>Keys</h2>
+      <Keys />
+    </section>
+  );
+}

@@ -1,0 +1,205 @@
+// Pictures of the models and of a battle: `node tools/models.mjs`, or with `sheet`, `fight`, `march`, `modes` or `time`.
+// They go to .shots/ as models-*.png, fight-*.png and march-*.png.
+import { mkdirSync } from "node:fs";
+import { open } from "./browser.mjs";
+
+mkdirSync(".shots", { recursive: true });
+const only = process.argv.slice(2);
+const wants = (what) => !only.length || only.includes(what);
+const { browser, page, errors } = await open();
+// Somebody may be editing the game at the same time. Without its socket the page does not reload.
+const fresh = async () => {
+  await page.reload();
+  await page.waitForFunction(() => window.cna, null, { timeout: 20000 });
+};
+await page.routeWebSocket(/./, () => {});
+await fresh();
+const save = (name) => page.screenshot({ path: `.shots/${name}.png` });
+
+/** Draws every model on a plain table, instead of the map. */
+async function sheet() {
+  await page.addStyleTag({ content: "#ui, #labels { display: none }" });
+  const counts = await page.evaluate(async () => {
+    const { world } = window.cna;
+    const { FIGHTER_NAMES, MODELS, MOUNTS, turretOf } = await import("/src/render/models.ts");
+    const { Crowd } = await import("/src/render/crowd.ts");
+    const { PAINT, UNIFORM } = await import("/src/data/look.ts");
+    const [Scene, Lens, Group] = [world.scene, world.camera.lens, new Crowd(1, []).group].map(
+      (o) => o.constructor,
+    );
+    const scene = new Scene();
+    const sun = world.sun.clone();
+    sun.intensity = 3.1;
+    sun.color.set("#ffe9c4");
+    sun.castShadow = false;
+    const fill = world.fill.clone();
+    scene.add(sun, fill);
+    scene.background = scene.background ?? world.scene.background.clone().set("#d9c08d");
+    const crowd = new Crowd(4, FIGHTER_NAMES);
+    scene.add(crowd.group);
+    const british =
+      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman/;
+    const italian = /m13|lancia|gun47|Italian/;
+    const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
+    const columns = 6;
+    const wide = 9;
+    const o = new Group();
+    const top = new Group();
+    names.forEach((name, i) => {
+      const nation = british.test(name) ? "commonwealth" : italian.test(name) ? "italian" : "german";
+      const colour = /Walker|Kneeler|Team/.test(name) ? UNIFORM[nation] : PAINT[nation];
+      const big = /Walker|Kneeler|Team/.test(name) ? 3 : /stuka|hurricane/.test(name) ? 0.55 : 1.1;
+      o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 12);
+      o.scale.setScalar(big);
+      o.rotation.y = window.turned ?? -0.6;
+      o.updateMatrixWorld();
+      crowd.put(name, o.matrixWorld, colour);
+      const turret = turretOf(name);
+      if (!turret) return;
+      o.add(top);
+      top.position.set(MOUNTS[name].x, MOUNTS[name].y, 0);
+      top.rotation.y = 0.35;
+      o.updateMatrixWorld();
+      crowd.put(turret, top.matrixWorld, colour);
+      o.remove(top);
+    });
+    crowd.done();
+    const lens = new Lens(30, innerWidth / innerHeight, 1, 300);
+    lens.position.set(0, 42, 46);
+    lens.lookAt(0, 0, 0.5);
+    world.frame = () => world.renderer.render(scene, lens);
+    window.models = { crowd, o, top, names };
+    return Object.fromEntries(FIGHTER_NAMES.map((n) => [n, MODELS[n].getAttribute("position").count / 3]));
+  });
+  console.log(counts);
+  await page.waitForTimeout(400);
+}
+if (wants("sheet")) {
+  for (const [name, turned] of [
+    ["models-front", -0.6],
+    ["models-back", 2.5],
+  ]) {
+    await page.evaluate((t) => (window.turned = t), turned);
+    await sheet();
+    await save(name);
+  }
+  await fresh();
+}
+
+/** Runs a war until there is a good fight, and holds it there: guns fire, but the sim waits. */
+const fight = (hold = true) =>
+  page.evaluate((hold) => {
+    const { session, start, desk } = window.cna;
+    delete session.advance;
+    desk.settings.pieces = "both";
+    start(2, false);
+    desk.set({ panel: null });
+    session.paused = false;
+    const armour = (b, side) =>
+      [...session.units.values()]
+        .filter((u) => u.side === side && Math.hypot(u.x - b.x, u.z - b.z) < 1.4)
+        .reduce((sum, u) => sum + u.tanks, 0);
+    for (let i = 0; i < 9000; i++) {
+      session.debt = 10;
+      session.advance(0.0001);
+      const b = session.battles.find((b) => armour(b, 0) > 9 && armour(b, 1) > 4);
+      if (!b) continue;
+      if (hold) session.advance = () => {};
+      return { x: b.x, z: b.z, tick: session.hud.tick };
+    }
+    return null;
+  }, hold);
+const look = (x, z, far) =>
+  page.evaluate(
+    ([x, z, far]) => (window.cna.world.camera.goTo(x, z, far), window.cna.world.camera.jump()),
+    [x, z, far],
+  );
+if (wants("fight")) {
+  const at = await fight();
+  console.log("fight at", at);
+  for (const far of [9, 16, 26]) {
+    await look(at.x, at.z, far);
+    await page.waitForTimeout(far === 9 ? 5000 : 1500);
+    await save(`fight-${far}`);
+    // Close up, without the panels.
+    if (far !== 9) continue;
+    await page.addStyleTag({ content: "#ui, #labels { visibility: hidden }" });
+    await page.evaluate(() => (window.cna.world.overlay.strokes.mesh.visible = false));
+    for (const n of [1, 2, 3]) {
+      await page.waitForTimeout(1100);
+      await page.screenshot({
+        path: `.shots/fight-close-${n}.png`,
+        clip: { x: 500, y: 200, width: 640, height: 400 },
+      });
+    }
+    await page.addStyleTag({ content: "#ui, #labels { visibility: visible }" });
+    await page.evaluate(() => (window.cna.world.overlay.strokes.mesh.visible = true));
+  }
+}
+if (wants("modes")) {
+  await fight();
+  for (const [pieces, far] of [
+    ["models", 60],
+    ["models", 95],
+    ["counters", 26],
+  ]) {
+    await page.evaluate((v) => (window.cna.desk.settings.pieces = v), pieces);
+    const b = await page.evaluate(() => window.cna.session.battles[0] ?? { x: 40, z: 25 });
+    await look(b.x + 6, b.z - 4, far);
+    await page.waitForTimeout(2500);
+    await save(`mode-${pieces}-${far}`);
+  }
+}
+if (wants("march")) {
+  await page.evaluate(() => {
+    const { session, start, desk } = window.cna;
+    delete session.advance;
+    desk.settings.pieces = "both";
+    start(2, false);
+    desk.set({ panel: null });
+    session.paused = false;
+  });
+  await page.waitForTimeout(3000);
+  for (const far of [9, 16]) {
+    const at = await page.evaluate(() => {
+      const list = [...window.cna.session.units.values()].filter((u) => u.state === 2);
+      const u = list.toSorted((a, b) => b.tanks - a.tanks)[0];
+      return u && [u.x, u.z];
+    });
+    if (at) await look(...at, far);
+    await page.waitForTimeout(1200);
+    await save(`march-${far}`);
+  }
+}
+if (wants("time")) {
+  const at = await fight(false);
+  for (const [name, far, pieces] of [
+    ["battle", 14, "both"],
+    ["battle", 14, "counters"],
+    ["battle", 30, "both"],
+    ["battle", 30, "counters"],
+    ["map", 80, "both"],
+    ["map", 80, "models"],
+    ["map", 80, "counters"],
+  ]) {
+    await page.evaluate((v) => (window.cna.desk.settings.pieces = v), pieces);
+    await look(at.x, at.z, far);
+    const times = await page.evaluate(async () => {
+      const all = [];
+      let last = performance.now();
+      for (let i = 0; i < 300; i++) {
+        await new Promise(requestAnimationFrame);
+        const now = performance.now();
+        if (i >= 60) all.push(now - last);
+        last = now;
+      }
+      return all.sort((a, b) => a - b);
+    });
+    const info = await page.evaluate(() => window.cna.world.army.crowd.triangles);
+    console.log(
+      `${name} at ${far}, ${pieces}: ${times[120].toFixed(1)} ms, slowest 5% ${times[228].toFixed(1)} ms, ${info} triangles`,
+    );
+  }
+}
+console.log(errors.length ? errors.join("\n") : "no errors");
+await browser.close();

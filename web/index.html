@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1b1a15" />
+    <title>The Campaign for North Afrika: Pasta la Vista Edition, a WW2 desert strategy game in the browser</title>
+    <meta
+      name="description"
+      content="Free real-time strategy game about supply in the North African desert, 1940 to 1942. Lead the Axis or the Commonwealth to Tobruk. Loosely after The Campaign for North Africa (SPI, 1979). Play in the browser, alone or with a friend."
+    />
+    <link rel="canonical" href="https://gyng.github.io/campaign-for-north-africa-plv/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Campaign for North Afrika: Pasta la Vista Edition" />
+    <meta property="og:description" content="A real-time desert war about fuel, water and trucks. Free, in your browser." />
+    <meta property="og:url" content="https://gyng.github.io/campaign-for-north-africa-plv/" />
+    <meta property="og:image" content="https://gyng.github.io/campaign-for-north-africa-plv/preview.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "The Campaign for North Afrika: Pasta la Vista Edition",
+        "url": "https://gyng.github.io/campaign-for-north-africa-plv/",
+        "image": "https://gyng.github.io/campaign-for-north-africa-plv/preview.webp",
+        "description": "A real-time strategy game about supply in the North African desert, 1940 to 1942.",
+        "genre": ["Strategy", "Wargame", "Real-time strategy"],
+        "gamePlatform": "Web browser",
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "playMode": ["SinglePlayer", "MultiPlayer"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <link rel="icon" href="./icon.svg" />
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+    <div id="shade"></div>
+    <div id="labels"></div>
+    <div id="ui"></div>
+    <noscript>
+      The Campaign for North Afrika: Pasta la Vista Edition is a free real-time strategy game about the desert war of 1940 to 1942. It
+      needs JavaScript and WebGL.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+# Why an order was refused. In the order of `Refusal` in the sim.
+[refusals]
+lines = [
+  "Done",
+  "That unit is not there",
+  "Not your unit",
+  "No way through",
+  "Too tired to act",
+  "Too close to the last dump",
+  "All your dumps are in use",
+  "Needs 10 tons of stores",
+  "Nothing left to split off",
+  "Too many battlegroups out",
+  "Nobody to rejoin",
+  "Ports and Tripoli stay put",
+  "No wings left",
+  "You do not hold that port",
+  "The enemy is too close",
+  "The war is over",
+]

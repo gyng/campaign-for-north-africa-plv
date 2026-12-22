@@ -1,0 +1,348 @@
+// What the player has open and picked. Panels, the map and the controls all share it.
+import type { Layer } from "../data/layers.ts";
+import type { Spoken } from "../audio/barks.ts";
+import type { Situation } from "../data/barks.ts";
+import type { Aim } from "../render/pip.ts";
+import { Log } from "../data/log.ts";
+import { useSyncExternalStore } from "react";
+import type { Odds } from "../sim/core.ts";
+import type { Op, Session, Unit } from "../sim/session.ts";
+import { type Settings, readSettings, writeSettings } from "./settings.ts";
+import { Duel } from "../net/duel.ts";
+import { Apm } from "./apm.ts";
+import type { Step } from "./steps.ts";
+import type { News } from "../data/words.ts";
+
+export type Hover = {
+  hex: number;
+  x: number;
+  z: number;
+  px: number;
+  py: number;
+  plan: { way: number[]; effort: number } | null;
+  odds: Odds | null;
+};
+export type Panel = "air" | "ships" | "stats" | "keys" | "log" | null;
+export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad";
+type Drag = { x0: number; y0: number; x1: number; y1: number };
+
+export type Look = { what: "town" | "fight" | "column"; id: number };
+const LEARNT = "africa.learnt";
+
+/** Milliseconds between two updates of the panels while the war runs. */
+const REFRESH = 240;
+
+export class Desk {
+  readonly session: Session;
+  /** The other player, if there is one. */
+  readonly duel: Duel;
+  apm = new Apm();
+  /** The next click on the map is where to attack. */
+  aiming = false;
+  /** Puts the cursor in the chat. */
+  talk: () => void = () => {};
+  /** Units picked, the first one first. */
+  picked: number[] = [];
+  dump: number | null = null;
+  /** Something else on the map that is being looked at: a town by number, a fight by hex, or a truck column by id. */
+  look: Look | null = null;
+  readonly log = new Log();
+  hover: Hover | null = null;
+  box: Drag | null = null;
+  /** Units kept under 1 to 9. */
+  groups: (number[] | undefined)[] = [];
+  /** The first thing on the to-do list. The map marks its spot. */
+  step: Step | null = null;
+  /** Goes up with each new war. */
+  wars = 0;
+  supply = false;
+  /** What is painted over the map. */
+  layer: Layer | null = null;
+  /** Its colours, a pixel for each hex. */
+  paint: Uint8Array | null = null;
+  panel: Panel = null;
+  menu = true;
+  /** The page with every number is open. */
+  hood = false;
+  news: (News & { id: number; tick: number })[] = [];
+  /** What the player has tried, for the first steps. */
+  readonly seen = new Set<string>(JSON.parse(localStorage.getItem(LEARNT) ?? "[]"));
+  settings = readSettings();
+  muted = localStorage.getItem("africa.muted") === "on";
+  toast: { text: string; id: number } | null = null;
+  /** Set by main. */
+  /** Shows a place in a small second view, inside this frame. */
+  pip: (name: string, frame: HTMLCanvasElement | null, aim?: Aim) => void = () => {};
+  /** What the news on screen is about. `G` goes there. */
+  headline: { x: number; z: number } | null = null;
+  goTo: (x: number, z: number, far?: number) => void = () => {};
+  sound: (name: SoundName) => void = () => {};
+  voice: (unit: Unit, situation: Situation) => void = () => {};
+  /** What somebody is saying, for the subtitle. */
+  line: Spoken | null = null;
+  /** Corners of what the camera sees, on the map. */
+  frame: () => [number, number][] = () => [];
+  private watchers = new Set<() => void>();
+  private rev = 0;
+  private told = 0;
+  private ids = 0;
+
+  constructor(session: Session) {
+    this.session = session;
+    this.duel = new Duel(session, this.touch);
+    session.onRefused = (no) => {
+      this.say(`${session.catalog.refusals[no]}.`);
+      this.sound("no");
+    };
+    // The sim moves on ten times a second and more. Panels need far less, but an order shows at once.
+    session.watch(() => {
+      if (session.paused || performance.now() - this.told > REFRESH) this.touch();
+    });
+  }
+  watch = (f: () => void) => {
+    this.watchers.add(f);
+    return () => void this.watchers.delete(f);
+  };
+  now = () => this.rev;
+  touch = () => {
+    this.told = performance.now();
+    this.rev++;
+    for (const f of this.watchers) f();
+  };
+  set(
+    change: Partial<Pick<Desk, "supply" | "layer" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">>,
+  ) {
+    Object.assign(this, change);
+    if (change.supply) this.learn("supply");
+    this.touch();
+  }
+  /** What the player has done once is not taught again, in this war or the next. */
+  learn(what: string) {
+    if (this.seen.has(what)) return;
+    this.seen.add(what);
+    localStorage.setItem(LEARNT, JSON.stringify([...this.seen]));
+  }
+  forget = () => {
+    this.seen.clear();
+    localStorage.removeItem(LEARNT);
+    this.wars++;
+    this.touch();
+  };
+  open(panel: Panel) {
+    const same = this.panel === panel;
+    if (panel && !same) this.learn(panel);
+    this.sound("page");
+    this.set({ panel: same ? null : panel });
+  }
+  openMenu = () => {
+    // The other player's war goes on.
+    if (!this.session.link) this.session.setPaused(true);
+    this.set({ menu: true });
+  };
+  choose(change: Partial<Settings>) {
+    this.settings = { ...this.settings, ...change };
+    writeSettings(this.settings);
+    this.touch();
+  }
+  mute = () => {
+    this.muted = !this.muted;
+    localStorage.setItem("africa.muted", this.muted ? "on" : "off");
+    this.touch();
+  };
+  clear() {
+    this.picked = [];
+    this.news = [];
+    this.look = null;
+    this.line = null;
+    this.log.entries = [];
+    this.groups = [];
+    this.apm = new Apm();
+    this.aiming = false;
+    this.wars++;
+    Object.assign(this, { dump: null, hover: null, box: null, supply: false, panel: null, toast: null });
+    this.touch();
+  }
+
+  get units() {
+    return this.picked.flatMap((id) => {
+      const u = this.session.units.get(id);
+      return u && u.side === this.session.side ? [u] : [];
+    });
+  }
+  /** Units as the strip shows them: a battlegroup sits next to its division. */
+  order(): Unit[] {
+    const all = this.session.mine;
+    const heads = all.filter((u) => u.parent < 0 || !this.session.units.has(u.parent));
+    return heads
+      .sort((a, b) => a.side - b.side || a.id - b.id)
+      .flatMap((u) => [u, ...all.filter((g) => g.parent === u.id)]);
+  }
+  pickAll(ids: number[]) {
+    if (!ids.length) return;
+    this.apm.act();
+    this.picked = ids;
+    if (ids.length > 1) this.learn("several");
+    Object.assign(this, { dump: null, look: null, panel: null });
+    this.learn("select");
+    this.answer("picked");
+    this.touch();
+  }
+  pick(id: number, more = false) {
+    const mine = this.session.units.get(id)?.side === this.session.side;
+    this.apm.act();
+    if (more && mine)
+      this.picked = this.picked.includes(id) ? this.picked.filter((p) => p !== id) : [...this.picked, id];
+    else this.picked = [id];
+    this.dump = null;
+    this.look = null;
+    this.panel = null;
+    if (mine) this.learn("select");
+    if (this.units.length > 1) this.learn("several");
+    this.answer("picked");
+    this.touch();
+  }
+  /** One of those picked speaks for all. */
+  private answer(situation: Situation) {
+    this.sound(situation === "picked" ? "pick" : "order");
+    const [u] = this.units;
+    if (u) this.voice(u, situation);
+  }
+  pickDump(id: number) {
+    this.learn("dump");
+    this.picked = [];
+    this.dump = id;
+    this.look = null;
+    this.panel = null;
+    this.sound("pick");
+    this.touch();
+  }
+  /** Opens the card of a town, a fight or a truck column. */
+  inspect(what: Look["what"], id: number) {
+    this.drop();
+    this.look = { what, id };
+    this.panel = null;
+    this.sound("pick");
+    this.touch();
+  }
+  drop() {
+    this.picked = [];
+    this.look = null;
+    this.dump = null;
+    this.touch();
+  }
+
+  say(text: string) {
+    this.toast = { text, id: ++this.ids };
+    this.touch();
+  }
+  tell(n: News) {
+    const last = this.news.at(-1);
+    if (last?.text === n.text) return;
+    this.news = [...this.news.slice(-39), { ...n, id: ++this.ids, tick: this.session.hud.tick }];
+  }
+  /** Gives an order, and says why if it is refused. */
+  send(op: Op, a = 0, b = 0) {
+    this.apm.act(true);
+    const no = this.session.send(op, a, b);
+    if (no) this.say(`${this.session.catalog.refusals[no]}.`);
+    else this.learn(op);
+    this.sound(no ? "no" : "order");
+    return no === 0;
+  }
+  /** The same order for everyone picked, with one sound and at most one complaint. */
+  each(op: Op, b = 0) {
+    const { units, session } = this;
+    if (!units.length) return;
+    this.apm.act(true);
+    const no = units.map((u) => session.send(op, u.id, b)).filter(Boolean);
+    this.learn(op);
+    if (no.length === units.length) {
+      this.say(`${session.catalog.refusals[no[0]]}.`);
+      return this.sound("no");
+    }
+    const foe = () =>
+      [...session.units.values()].some((u) => u.hex === b && u.side !== units[0].side && u.seen);
+    if (op === "move") this.answer(foe() ? "attack" : "move");
+    else if (op === "delegate" && b) this.answer("delegate");
+    else this.sound("order");
+  }
+  /** Who could take over what is on screen now, and whether they have. One switch and one key for all of it. */
+  get helper(): { name: string; tip: string; on: boolean; set: (on: boolean) => void } | null {
+    const { session, panel, dump } = this;
+    const { hud, towns, catalog, watching, side } = session;
+    if (watching) return null;
+    if (panel === "air")
+      return {
+        name: "Delegate to air staff",
+        tip: "They share the wings out by what is going on. Any change you make takes it back.",
+        on: hud.autoAir > 0,
+        set: (on) => this.send("autoAir", on ? 1 : 0),
+      };
+    if (panel === "ships") {
+      const port = towns.findIndex(
+        (t, i) => catalog.towns[i].port > 0 && t.side === 0 && catalog.towns[i].size < 4,
+      );
+      return {
+        name: "Delegate to supply staff",
+        tip: "They load what the front uses most, and send it as far forward as is safe. Any change you make takes it back.",
+        on: hud.autoMix > 0 && (port < 0 || hud.autoShips > 0),
+        set: (on) => {
+          if (on) this.send("mix", -1);
+          else this.send("mix", Math.round(hud.fuelMix * 100), Math.round(hud.ammoMix * 100));
+          if (port >= 0) session.send("ship", port, on ? -1 : Math.round(towns[port].ships * 100));
+        },
+      };
+    }
+    if (panel) return null;
+    if (dump !== null ? session.dumps.get(dump)?.side === side : this.supply && !this.units.length)
+      return {
+        name: "Delegate to supply staff",
+        tip: "Dumps follow your units, and empty ones behind the front are closed.",
+        on: hud.autoDumps > 0,
+        set: (on) => this.send("autoDumps", on ? 1 : 0),
+      };
+    const [u] = this.units;
+    if (!u || this.look) return null;
+    const { length } = this.units;
+    const led = this.units.filter((v) => v.delegated).length;
+    return {
+      name: `Delegate to commander${length > 1 ? "s" : ""}${led && led < length ? ` (${led}/${length})` : ""}`,
+      tip: "They move, fight and rest by themselves. Any order from you takes it back.",
+      on: led === length,
+      set: (on) => this.each("delegate", on ? 1 : 0),
+    };
+  }
+  /** Every battlegroup picked goes back to its division. */
+  rejoin() {
+    const { units, session } = this;
+    const no = units.filter((u) => u.parent >= 0).map((u) => session.send("join", u.id));
+    if (!no.length) return;
+    if (no.every(Boolean)) this.say(`${session.catalog.refusals[no[0]]}.`);
+    else this.learn("join");
+    this.sound(no.every(Boolean) ? "no" : "order");
+  }
+  /** Everyone picked pushes for this place, and fights whoever is there. */
+  attack(hex: number, then = false) {
+    this.aiming = false;
+    for (const u of this.units) if (!u.pace) this.session.send("pace", u.id, 1);
+    this.move(hex, then);
+  }
+  aim(on = this.units.length > 0) {
+    this.aiming = on;
+    this.touch();
+  }
+  /** An order takes a unit back from its commander. */
+  move(hex: number, then = false) {
+    for (const u of this.units) if (u.delegated) this.session.send("delegate", u.id, 0);
+    this.each(then ? "queue" : "move", hex);
+    if (then) this.learn("move");
+  }
+}
+
+export let desk: Desk;
+export const openDesk = (session: Session) => (desk = new Desk(session));
+/** Draws the panel again whenever the desk or the war changes. */
+export function useDesk() {
+  useSyncExternalStore(desk.watch, desk.now);
+  return desk;
+}

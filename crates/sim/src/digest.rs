@@ -1,0 +1,125 @@
+//! One number for the whole war, so two clients can check that they play the same one.
+use crate::game::Game;
+use crate::supply::Leg;
+use crate::unit::Unit;
+
+/// FNV-1a.
+struct Hash(u32);
+impl Hash {
+    fn add(&mut self, word: u32) {
+        for byte in word.to_le_bytes() {
+            self.0 = (self.0 ^ u32::from(byte)).wrapping_mul(0x0100_0193);
+        }
+    }
+    fn num(&mut self, v: usize) {
+        self.add(v as u32);
+    }
+    fn maybe(&mut self, v: Option<usize>) {
+        self.add(v.map_or(u32::MAX, |v| v as u32));
+    }
+    fn all(&mut self, list: &[f32]) {
+        for v in list {
+            self.add(v.to_bits());
+        }
+    }
+    fn unit(&mut self, u: &Unit) {
+        for v in [u.row, u.group, u.hex, u.way.len(), u.then.len()] {
+            self.num(v);
+        }
+        for v in [
+            u.parent,
+            u.goal,
+            u.way.last().copied(),
+            u.dump,
+            u.order.map(|o| o.to),
+            u.seen.map(|s| s.0),
+        ] {
+            self.maybe(v);
+        }
+        for v in [
+            u.pace as u8,
+            u.stance as u8,
+            u.state as u8,
+            u.warned,
+            u.gone as u8,
+            u.delegated as u8,
+            u.joining as u8,
+            u.fed as u8,
+        ] {
+            self.num(v as usize);
+        }
+        self.all(&u.force);
+        self.all(&u.full);
+        self.all(&u.stock);
+        self.all(&[u.broken, u.effort, u.cohesion, u.step, u.still, u.hot]);
+    }
+}
+
+impl Game {
+    /// Everything that decides what happens next, but not which sides the computer runs.
+    pub fn digest(&self) -> u32 {
+        let mut h = Hash(0x811C_9DC5);
+        h.num(self.scenario);
+        h.add(self.tick);
+        h.add(self.rng.state());
+        h.add(self.over.unwrap_or(0) as u32);
+        h.num(self.sky as usize);
+        h.num(self.sky_region);
+        h.maybe(self.rommel);
+        for &v in self.owner.iter().chain(self.air.iter().flatten()) {
+            h.num(v);
+        }
+        for on in [self.auto_mix, self.auto_ships]
+            .iter()
+            .chain(&self.auto_dumps)
+            .chain(&self.auto_air)
+        {
+            h.num(*on as usize);
+        }
+        h.all(&self.level);
+        h.all(&self.trucks);
+        h.all(&self.mix);
+        h.all(&self.ship_to);
+        h.all(&self.fallen);
+        h.all(&[self.at_sea]);
+        self.quay.iter().for_each(|q| h.all(q));
+        self.units.iter().for_each(|u| h.unit(u));
+        for d in &self.dumps {
+            for v in [
+                d.hex,
+                d.side,
+                d.base as usize,
+                d.priority,
+                d.want,
+                d.gone as usize,
+            ] {
+                h.num(v);
+            }
+            h.maybe(d.source);
+            h.all(&d.goods);
+            h.all(&d.through);
+            h.all(&[d.idle]);
+        }
+        for c in &self.columns {
+            for v in [c.side, c.from, c.to, c.at, c.hex] {
+                h.num(v);
+            }
+            let leg = match c.leg {
+                Leg::Loading(t) => [0.0, t],
+                Leg::Out => [1.0, 0.0],
+                Leg::Unloading(t) => [2.0, t],
+                Leg::Back => [3.0, 0.0],
+            };
+            h.all(&leg);
+            h.all(&c.cargo);
+            h.all(&[c.trucks, c.step]);
+        }
+        for b in &self.battles {
+            h.num(b.hex);
+            h.num(b.side);
+            h.add(b.rounds);
+            h.all(&[b.wait]);
+        }
+        h.0
+    }
+}

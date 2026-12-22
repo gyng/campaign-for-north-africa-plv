@@ -1,0 +1,122 @@
+// The turns as they come from the room, and how fast to play them. A few are kept in hand so that a late one does
+// not stop the war. How many follows from how unevenly they come: more at once when the line gets worse, fewer
+// only after it has been good for a while.
+import { type Given, type Order, REPORT, TURN } from "./protocol.ts";
+
+/** Turns of which the times of arrival are kept. */
+const WINDOW = 60;
+/** Milliseconds without a turn that are a stop and not a bad line. */
+const GAP = 1500;
+/** The share of turns that must come in time. */
+const USUAL = 0.94;
+/** Least and most turns in hand. */
+const [LEAST, MOST] = [0.4, 6];
+/** How much slower or faster the war may run to get there. */
+const [SLOWER, FASTER] = [0.06, 0.3];
+/** Turns behind from which a page hurries. */
+const BEHIND = 12;
+
+type Line = {
+  order(k: number, c: Order[]): void;
+  at(n: number, d: number): void;
+  digest(): number;
+};
+
+export class Lockstep {
+  readonly side: number;
+  /** The last turn played, and the last one that came. */
+  done = -1;
+  known = -1;
+  /** Own orders that have not come back in a turn yet. */
+  pending: Order[] = [];
+  /** Milliseconds from an order to its turn, lately. */
+  lag = 0;
+  private turns = new Map<number, Given[]>();
+  private late: number[] = [];
+  /** Orders given so far, and those that came back. */
+  private given = 0;
+  private back = 0;
+  private times: number[] = [];
+  private unsent = false;
+  private line: Line;
+
+  constructor(side: number, line: Line) {
+    this.side = side;
+    this.line = line;
+  }
+
+  order(o: Order) {
+    this.pending.push(o);
+    this.times.push(performance.now());
+    this.given++;
+    // Everything ordered in one go travels together.
+    if (this.unsent) return;
+    this.unsent = true;
+    const from = this.given - 1;
+    queueMicrotask(() => {
+      this.unsent = false;
+      this.line.order(from, this.pending.slice(from - this.back));
+    });
+  }
+  /** The line is back, and the room has this many of our orders. The others go again. */
+  again(k: number) {
+    const lost = this.pending.slice(Math.max(0, k - this.back));
+    if (lost.length) this.line.order(this.given - lost.length, lost);
+  }
+  hear(n: number, c: Given[] = []) {
+    if (n <= this.known) return;
+    this.known = n;
+    if (c.length) this.turns.set(n, c);
+    // When the clock has stood still, the old times mean nothing.
+    const late = performance.now() - n * TURN;
+    if (late - (this.late.at(-1) ?? late) > GAP) this.late = [];
+    this.late.push(late);
+    if (this.late.length > WINDOW) this.late.shift();
+  }
+  recall(past: readonly (readonly [number, Given[]])[], n: number) {
+    for (const [at, c] of past) if (at > this.done) this.turns.set(at, c);
+    this.known = Math.max(this.known, n);
+    this.late = [];
+  }
+  /** Plays the war again from the first turn. */
+  rewind() {
+    this.done = this.known = -1;
+    this.turns.clear();
+    this.late = [];
+  }
+
+  get ready() {
+    return this.known - this.done;
+  }
+  get behind() {
+    return this.ready > BEHIND;
+  }
+  /** How fast to run, close to 1. */
+  get rate() {
+    // One very late turn is a hiccup. Waiting longer for all the others would not help.
+    const late = this.late.toSorted((a, b) => a - b);
+    const uneven = late.length > 1 ? (late[Math.floor((late.length - 1) * USUAL)] - late[0]) / TURN : 0;
+    const want = Math.min(MOST, LEAST + uneven);
+    return 1 + Math.max(-SLOWER, Math.min(FASTER, (this.ready - want) * 0.08));
+  }
+  /** The orders of the next turn, or nothing if it is not here. */
+  take(): Given[] | null {
+    if (this.ready < 1) return null;
+    const n = ++this.done;
+    const c = this.turns.get(n) ?? [];
+    this.turns.delete(n);
+    return c;
+  }
+  /** One of our orders took effect. */
+  settle() {
+    // A war that is played again has orders in it that came back long ago.
+    if (!this.pending.length) return;
+    this.pending.shift();
+    this.back++;
+    const since = performance.now() - (this.times.shift() ?? 0);
+    this.lag += (since - this.lag) * (this.lag ? 0.2 : 1);
+  }
+  played() {
+    if (this.done >= 0 && this.done % REPORT === 0) this.line.at(this.done, this.line.digest());
+  }
+}

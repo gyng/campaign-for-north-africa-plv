@@ -1,0 +1,227 @@
+// Runs the steps that make the land on the graphics card, and hands back pictures and heights.
+import * as THREE from "three";
+import type { Core } from "../../sim/core.ts";
+import type { Grid } from "../../sim/hex.ts";
+import { rough } from "../noise.ts";
+import { chains, cliffs, WADI } from "./chains.ts";
+import { COARSE, EDGE, Field, FINE, type Frame, TILE } from "./frame.ts";
+import { BARE, CARVED, PACKED, SHADED } from "./shape.glsl.ts";
+import { type Bed, shoreDistance, wadis } from "./water.ts";
+import { WAY_REACH, type Ways } from "./ways.ts";
+
+/** Points for each hex in the picture of wadis, towns and the shore. */
+const MARKS = 8;
+/** How far out a town has level streets, for its size, in hexes. */
+export const townReach = (size: number) => 0.3 + size * 0.16;
+/** The wadis that the sim knows wind a little, or they would run dead straight. */
+const wander = (x: number, z: number) => (rough(x * 0.8, z * 0.8, 3) - 0.5) * 1.1;
+const OASIS_REACH = 1.25;
+
+type Uniforms = Record<string, { value: unknown }>;
+
+/** Draws one picture with a shader. */
+export class Easel {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private lens = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+
+  constructor(renderer: THREE.WebGLRenderer) {
+    this.renderer = renderer;
+    this.sheet.frustumCulled = false;
+    this.scene.add(this.sheet);
+  }
+  paint(onto: THREE.WebGLRenderTarget, fragmentShader: string, uniforms: Uniforms) {
+    const m = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader,
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.sheet.material = m;
+    const was = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(onto);
+    this.renderer.render(this.scene, this.lens);
+    this.renderer.setRenderTarget(was);
+    m.dispose();
+    return onto;
+  }
+  read(from: THREE.WebGLRenderTarget, which = 0) {
+    const out = new Float32Array(from.width * from.height * 4);
+    this.renderer.readRenderTargetPixels(from, 0, 0, from.width, from.height, out, undefined, which);
+    return out;
+  }
+}
+
+function target(w: number, h: number, type: THREE.TextureDataType, count = 1) {
+  return new THREE.WebGLRenderTarget(w, h, {
+    count,
+    type,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+  });
+}
+export function picture(
+  data: Uint8Array | Float32Array,
+  nx: number,
+  nz: number,
+  format: THREE.PixelFormat = THREE.RGBAFormat,
+  filter: THREE.MagnificationTextureFilter = THREE.LinearFilter,
+) {
+  const type = data instanceof Float32Array ? THREE.FloatType : THREE.UnsignedByteType;
+  const t = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, nx, nz, format, type);
+  t.magFilter = t.minFilter = filter;
+  t.needsUpdate = true;
+  return t;
+}
+const slice = (from: Float32Array, at: number) => {
+  const out = new Float32Array(from.length / 4);
+  for (let i = 0; i < out.length; i++) out[i] = from[i * 4 + at];
+  return out;
+};
+
+export type Land = {
+  frame: Frame;
+  /** The height of every point, and the same as a picture. */
+  height: Field;
+  tall: THREE.Texture;
+  /** The slope each way, how open the sky is, and how hollow the ground. */
+  relief: THREE.Texture;
+  /** Bare height, land above zero, and the faces of cliffs. */
+  ground: THREE.Texture;
+  /** Shares of rough, mountain, sand and marsh, then of delta, gravel and cliff, and the rain. */
+  kindA: THREE.Texture;
+  kindB: THREE.Texture;
+  /** Distances to the road, the track and the railway. See Ways.paint. */
+  ways: THREE.Texture;
+  /** Wadi beds, town ground, and green ground. */
+  marks: THREE.Texture;
+  marksFine: number;
+  /** Hexes to the shore, on the coarse grid. Below zero at sea. */
+  shore: THREE.Texture;
+  /** The same shares for the page, four at a time, on the coarse grid. */
+  coarse: { nx: number; nz: number; kindA: Float32Array; kindB: Float32Array; shore: Field };
+  /** The distance to the nearest way, in hexes. */
+  wayOff(x: number, z: number): number;
+  mark(x: number, z: number, which: 0 | 1 | 2): number;
+};
+
+export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, frame: Frame, ways: Ways): Land {
+  const easel = new Easel(renderer);
+  const terrain = core.layer("terrain");
+  const [wide, deep] = [frame.tilesX * TILE, frame.tilesZ * TILE];
+  const size = (fine: number) => [wide * fine + 1, deep * fine + 1] as const;
+  const coarseSize = size(COARSE);
+  const map = new THREE.Vector2(grid.cols, grid.rows * grid.row);
+  const shared = (fine: number): Uniforms => ({
+    fine: { value: fine },
+    edge: { value: EDGE },
+    map: { value: map },
+  });
+  const inputs: Uniforms = {
+    hexes: { value: picture(terrain, grid.cols, grid.rows, THREE.RedFormat, THREE.NearestFilter) },
+    cliffs: { value: picture(cliffs(frame, grid, terrain), ...coarseSize) },
+    coarse: { value: COARSE },
+  };
+
+  // A coarse draft first, for the page: it needs the lie of the land to let the rain run.
+  const draft = easel.paint(target(...coarseSize, THREE.FloatType, 3), BARE, {
+    ...shared(COARSE),
+    ...inputs,
+  });
+  const [ground0, kindA, kindB] = [0, 1, 2].map((i) => easel.read(draft, i));
+  draft.dispose();
+  const land = slice(ground0, 1);
+  const shore = shoreDistance(frame, land);
+  const soak = land.map((_, i) => Math.max(kindA[i * 4 + 2], kindA[i * 4 + 3], kindB[i * 4]));
+  const beds = wadis(slice(ground0, 0), land, soak, shore);
+  for (const points of chains(grid, terrain, WADI, 3))
+    beds.push({
+      points: points.map(([x, z]) => [x + wander(x, z), z + wander(x + 50, z)]),
+      size: points.map((_, i) => Math.min(1, i / 8, (points.length - 1 - i) / 8)),
+    });
+  const marks = mark(core, grid, frame, beds);
+
+  const painted = ways.paint(frame);
+  const wayPicture = picture(painted.data, painted.nx, painted.nz);
+  const markPicture = picture(marks.data, marks.nx, marks.nz);
+  const [nx, nz] = size(FINE);
+  const base = target(nx, nz, THREE.HalfFloatType, 3);
+  for (const t of base.textures.slice(1)) t.type = THREE.UnsignedByteType;
+  easel.paint(base, BARE, { ...shared(FINE), ...inputs });
+  const [ground, a, b] = base.textures;
+  const carved = easel.paint(target(nx, nz, THREE.FloatType), CARVED, {
+    ...shared(FINE),
+    ground: { value: ground },
+    kindA: { value: a },
+    kindB: { value: b },
+    ways: { value: wayPicture },
+    marks: { value: markPicture },
+    wayReach: { value: WAY_REACH },
+    marksFine: { value: MARKS },
+  });
+  const packed = target(Math.ceil(nx / 4), nz, THREE.FloatType);
+  easel.paint(packed, PACKED, { tall: { value: carved.texture } });
+  const rows = easel.read(packed);
+  packed.dispose();
+  const height = new Field(frame, FINE);
+  const row = packed.width * 4;
+  for (let j = 0; j < nz; j++) height.data.set(rows.subarray(j * row, j * row + nx), j * nx);
+
+  const relief = target(nx, nz, THREE.HalfFloatType);
+  relief.texture.generateMipmaps = true;
+  relief.texture.minFilter = THREE.LinearMipmapLinearFilter;
+  relief.texture.anisotropy = 4;
+  easel.paint(relief, SHADED, { ...shared(FINE), tall: { value: carved.texture } });
+  carved.dispose();
+  for (const u of Object.values(inputs)) if (u.value instanceof THREE.Texture) u.value.dispose();
+
+  const near = (x: number, z: number, fine: number, w: number, h: number) =>
+    Math.min(Math.max(Math.round((z + EDGE) * fine), 0), h - 1) * w +
+    Math.min(Math.max(Math.round((x + EDGE) * fine), 0), w - 1);
+  return {
+    frame,
+    height,
+    tall: picture(height.data, nx, nz, THREE.RedFormat, THREE.NearestFilter),
+    relief: relief.texture,
+    ground,
+    kindA: a,
+    kindB: b,
+    ways: wayPicture,
+    marks: markPicture,
+    marksFine: MARKS,
+    shore: picture(shore.data, shore.nx, shore.nz, THREE.RedFormat),
+    coarse: { nx: coarseSize[0], nz: coarseSize[1], kindA, kindB, shore },
+    wayOff(x, z) {
+      const at = near(x, z, FINE, nx, nz) * 4;
+      const { data } = painted;
+      return (Math.min(data[at], data[at + 2], data[at + 3]) / 255) * WAY_REACH;
+    },
+    mark: (x, z, which) => marks.data[near(x, z, MARKS, marks.nx, marks.nz) * 4 + which],
+  };
+}
+
+/** Wadi beds, town ground, and green ground, for each point. */
+function mark(core: Core, grid: Grid, frame: Frame, beds: Bed[]) {
+  const field = new Field(frame, MARKS, new Float32Array(0));
+  const { nx, nz } = field;
+  const data = new Float32Array(nx * nz * 4);
+  const more = (at: number, v: number) => (data[at] = Math.max(data[at], v));
+  for (const { points, size } of beds)
+    for (let i = 1; i < points.length; i++) {
+      const wide = 0.09 + 0.22 * size[i];
+      const deep = 0.35 + 0.65 * size[i];
+      field.along(points[i - 1], points[i], wide, (at, off) => more(at * 4, deep * (1 - off / wide)));
+    }
+  for (const t of core.catalog.towns) {
+    const p = grid.centre(t.hex);
+    const reach = townReach(t.size) * 1.5;
+    field.along(p, p, reach, (at, off) => more(at * 4 + 1, Math.min((1 - off / reach) * 2, 1)));
+    const green = t.oasis ? OASIS_REACH : 0;
+    if (green) field.along(p, p, green, (at, off) => more(at * 4 + 2, Math.min((1 - off / green) * 1.6, 1)));
+  }
+  return { data, nx, nz };
+}

@@ -1,0 +1,11 @@
+[package]
+name = "cna-wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cna-sim = { path = "../sim" }

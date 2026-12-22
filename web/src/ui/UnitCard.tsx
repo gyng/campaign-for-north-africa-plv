@@ -1,0 +1,334 @@
+import { TriangleAlert } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { seenBy } from "../data/log.ts";
+import { Grid } from "../sim/hex.ts";
+import type { UnitKind } from "../sim/core.ts";
+import { Portrait, leaderOf } from "./Portrait.tsx";
+import { STATES, days, fullName, mention, percent, tons, whereabouts } from "../data/words.ts";
+import type { Unit } from "../sim/session.ts";
+import { Delegate } from "./Delegate.tsx";
+import { FightBrief } from "./FightBrief.tsx";
+import { Drape, flagOf } from "./Flag.tsx";
+import { GroupCard } from "./GroupCard.tsx";
+import { Orders } from "./Orders.tsx";
+import { KIT, PERSON_PAGES, TANK_PAGES, UNIT_PAGES } from "../data/wiki.ts";
+import { useDesk } from "./desk.ts";
+import { Rank } from "./Rank.tsx";
+import { Wiki } from "./Wiki.tsx";
+import { Errata } from "./Errata.tsx";
+import { Entries } from "./Entries.tsx";
+import { Meter, Tip } from "./kit.tsx";
+
+/** How many lines of its log a unit shows. */
+const RECENT = 2;
+const FORCE = [
+  ["men", "Infantry"],
+  ["tanks", "tanks"],
+  ["guns", "guns"],
+  ["at", "anti-tank"],
+  ["cars", "armoured cars"],
+] as const;
+
+/** What it has, line by line: the make, and for tanks what the rules think of it. */
+function Force({ u, exact }: { u: Unit; exact: boolean }) {
+  const { catalog } = useDesk().session;
+  const { nation } = catalog.units[u.row];
+  const tank = catalog.tankRules[u.tank];
+  const rows = FORCE.filter(([k]) => u[k] >= 0.5).map(([k, name]) => {
+    const n = Math.round(u[k]);
+    const count = `${exact ? "" : "~"}${n}`;
+    if (k === "men") return { k, count, name, page: undefined, about: "" };
+    if (k !== "tanks") return { k, count, name: KIT[nation][k][0], page: KIT[nation][k][1], about: name };
+    return {
+      k,
+      count,
+      name: tank.name === "Cruiser" ? "Cruiser tanks" : tank.name,
+      page: TANK_PAGES[tank.name],
+      about: `gun ${tank.gun}, armour ${tank.armour}`,
+    };
+  });
+  if (!rows.length) return <p className="dim">Hardly anyone left</p>;
+  return (
+    <ul className="kit">
+      {rows.map(({ k, count, name, page, about }) => (
+        <li key={k}>
+          <b>{count}</b>
+          <span>
+            {name} <Wiki page={page} /> {k === "tanks" && <Errata of={tank.name} />}
+          </span>
+          {k === "tanks" ? (
+            <Tip
+              text={
+                <>
+                  <b>{tank.name}</b>
+                  <br />
+                  Gun {tank.gun} and armour {tank.armour} of 7. Attack {tank.attack}, defence {tank.defence}.
+                  <br />
+                  Fuel {tank.fuel} for each step. Breakdowns {tank.wear} times the usual.
+                </>
+              }
+            >
+              <small tabIndex={0}>{about}</small>
+            </Tip>
+          ) : (
+            <small>{about}</small>
+          )}
+        </li>
+      ))}
+      {u.broken >= 0.5 && (
+        <li>
+          <b>{Math.round(u.broken)}</b>
+          <span>in repair</span>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** What it is worth in a fight. */
+function Worth({ u }: { u: Unit }) {
+  const { catalog } = useDesk().session;
+  const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
+  const facts = [
+    ["Attack", u.attack.toFixed(0), "Steps it brings to an attack, before shelling."],
+    ["Defence", u.defence.toFixed(0), "Steps it brings when attacked. Half without water."],
+    ["Anti-tank", u.antiTank.toFixed(0), "Fire that knocks out tanks each round, before their armour."],
+    [
+      "Morale",
+      signed(u.spirit),
+      `Its own is ${signed(u.morale)}. Cohesion moves it, and Rommel adds ${catalog.rommel}. In a fight the difference between the two sides counts.`,
+    ],
+  ];
+  return (
+    <dl className="worth">
+      {facts.map(([name, value, about]) => (
+        <Tip key={name} text={about}>
+          <div tabIndex={0}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        </Tip>
+      ))}
+    </dl>
+  );
+}
+
+/** What it carries, and how long that lasts. */
+function Goods({ u }: { u: Unit }) {
+  const { catalog } = useDesk().session;
+  const { carry } = catalog.rules;
+  const rows = [
+    ["fuel", u.burns > 0 ? days(u.fuel * carry[0]) : "Walks", "How long it can march on what it carries."],
+    ["ammo", `${Math.floor(u.ammo * carry[1])} rounds`, "Rounds of a fight it has shells for."],
+    ["stores", days(u.stores * carry[2]), "How long its food and spares last."],
+    ["water", days(u.water * carry[3]), "How long it lasts. Half as long in the heat."],
+  ] as const;
+  return (
+    <div className="goods">
+      {rows.map(([k, text, about], i) => (
+        <Meter
+          key={k}
+          name={catalog.goods[i]}
+          value={u[k]}
+          text={text}
+          tone={k}
+          title={`${about} It has ${percent(u[k])} of a full load.`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The dump that feeds it. */
+function Source({ u }: { u: Unit }) {
+  const desk = useDesk();
+  const dump = desk.session.dumps.get(u.dump);
+  if (!dump)
+    return (
+      <p className="bad row">
+        <TriangleAlert size={14} /> Out of reach of any dump
+      </p>
+    );
+  return (
+    <Tip text={`This dump feeds it. It holds ${tons(dump.fuel)} of fuel for ${dump.units} units. Open it.`}>
+      <button className="link source" onClick={() => desk.pickDump(dump.id)}>
+        Dump {whereabouts(desk.session, dump)}
+      </button>
+    </Tip>
+  );
+}
+
+/** What it does now, where that takes it, and when it gets there. */
+function Status({ u }: { u: Unit }) {
+  const desk = useDesk();
+  const { session } = desk;
+  const { catalog } = session;
+  const grid = useMemo(() => new Grid(catalog), [catalog]);
+  const state = catalog.states[u.state];
+  const last = u.last >= 0 ? u.last : u.goal;
+  // The way is worked out again only when it enters another hex.
+  const effort = useMemo(
+    () => (last >= 0 && last !== u.hex ? session.core.plan(u.id, last)?.effort : undefined),
+    [session, u.id, u.hex, last],
+  );
+  // The fight has its own place, just below.
+  if (session.fightOf(u)) return null;
+  if (session.fleeing(u)) return <p className="status bad">Falling back</p>;
+  const tone = ["noFuel", "noWater", "broken"].includes(state) ? "bad" : "";
+  const more = `${u.wait > 0 ? `, ${Math.ceil(u.wait)} s` : ""}${u.dug > 0 ? ", dug in" : ""}`;
+  if (effort === undefined)
+    return (
+      <p className={`status ${tone}`}>
+        {STATES[state]}
+        {more}
+      </p>
+    );
+  const [x, z] = grid.centre(last);
+  const pace = u.allowance * (u.pace ? catalog.push : 1);
+  const to = whereabouts(session, { x, z }).replace(/^(at|near) /, "");
+  return (
+    <Tip text="Look at where it is going">
+      <button className={`status ${tone}`} onClick={() => desk.goTo(x, z)}>
+        <span>
+          {state === "moving" ? `Moving to ${to}` : `${STATES[state]}, bound for ${to}`}
+          {more}
+        </span>
+        <small>{days(effort / pace)}</small>
+      </button>
+    </Tip>
+  );
+}
+
+/** The last few things that happened to it. */
+function Recent({ id }: { id: number }) {
+  const desk = useDesk();
+  const own = desk.log.entries.filter((e) => e.text.includes(mention(id))).slice(-RECENT);
+  if (!own.length) return null;
+  return (
+    <section className="recent">
+      <h3>Lately</h3>
+      <Entries entries={own.reverse().map((e) => seenBy(e, id))} />
+    </section>
+  );
+}
+
+/** Who leads it, beside its name. A battlegroup has only an officer nobody wrote down. */
+function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: ReactNode }) {
+  const { scene, catalog } = useDesk().session;
+  const who = leaderOf(scene.key, kind, u);
+  return (
+    <header className="leader">
+      <Drape kind={kind} />
+      <Portrait of={who} size="small" />
+      <div>
+        {children}
+        {who && (
+          <p className="dim who">
+            <span>
+              <Rank rank={who.rank} nation={u.led > 0 ? "german" : kind.nation} flag={flagOf(kind)} />{" "}
+              {who.rank}
+            </span>
+            <span>
+              {who.name} <Wiki page={PERSON_PAGES[who.name]} /> <Errata of={who.name} />
+            </span>
+          </p>
+        )}
+        {u.led > 0 && <p className="good">Morale +{catalog.rommel}, acts on orders at once</p>}
+      </div>
+    </header>
+  );
+}
+
+/** A small live view that follows the unit. A click takes the map there. */
+function Live({ u }: { u: Unit }) {
+  const desk = useDesk();
+  const frame = useRef<HTMLCanvasElement>(null);
+  const { id } = u;
+  const where = whereabouts(desk.session, u);
+  useEffect(() => {
+    desk.pip("unit", frame.current, { unit: id });
+    return () => desk.pip("unit", null);
+  }, [desk, id]);
+  return (
+    <Tip text="Look at it" keys="C">
+      <button className="view" onClick={() => desk.goTo(u.x, u.z, 16)}>
+        <canvas ref={frame} className="pip live" />
+        <span>{where.charAt(0).toUpperCase() + where.slice(1)}</span>
+      </button>
+    </Tip>
+  );
+}
+
+/** Its name. The last word stays on one line with the marks behind it. */
+function Title({ kind, u }: { kind: UnitKind; u: Unit }) {
+  const words = fullName(useDesk().session, u.id).split(" ");
+  const last = words.pop();
+  return (
+    <h2>
+      {words.join(" ")}{" "}
+      <span className="nowrap">
+        {last} {!u.group && <Wiki page={UNIT_PAGES[kind.name]} />} {!u.group && <Errata of={kind.name} />}
+      </span>
+    </h2>
+  );
+}
+
+export function UnitCard() {
+  const desk = useDesk();
+  const { session } = desk;
+  const { catalog } = session;
+  const units = desk.units;
+  if (units.length > 1) return <GroupCard />;
+  const u = units[0] ?? session.units.get(desk.picked[0] ?? -1);
+  if (!u) return null;
+  const kind = catalog.units[u.row];
+  // What we know in full: our own, or everyone for a watcher.
+  if (u.fuel < 0)
+    return (
+      <section className={`card ${kind.nation}`}>
+        <Leader kind={kind} u={u}>
+          <Title kind={kind} u={u} />
+        </Leader>
+        <p className="dim">{u.seen ? "Enemy" : `Enemy, last seen ${whereabouts(session, u)}`}</p>
+        {u.seen > 0 && <FightBrief u={u} />}
+        {u.seen > 0 && <Live u={u} />}
+        <Force u={u} exact={false} />
+        <Recent id={u.id} />
+      </section>
+    );
+  const span = catalog.best - catalog.brokenAt;
+  const shaky = u.cohesion < catalog.brokenAt * 0.45;
+  const spent = u.effort / u.allowance;
+  return (
+    <section className={`card ${kind.nation}`}>
+      <Delegate />
+      <Leader kind={kind} u={u}>
+        <Title kind={kind} u={u} />
+      </Leader>
+      <Status u={u} />
+      <FightBrief u={u} />
+      <Live u={u} />
+      <Force u={u} exact />
+      <Worth u={u} />
+      <Meter
+        name="Cohesion"
+        value={(u.cohesion - catalog.brokenAt) / span}
+        zero={-catalog.brokenAt / span}
+        text={`${u.cohesion > 0 ? "+" : ""}${Math.round(u.cohesion)}`}
+        tone={shaky ? "ammo" : ""}
+        title={`How well it holds together. At ${catalog.brokenAt} it breaks. Rest brings it back.`}
+      />
+      <Meter
+        name="Effort left"
+        value={1 - spent}
+        text={`${Math.round(u.allowance - u.effort)}`}
+        tone={spent > 0.9 ? "ammo" : ""}
+        title="Moving and fighting use it up, and it comes back with time. Going below zero costs cohesion."
+      />
+      <Goods u={u} />
+      <Source u={u} />
+      {!session.watching && <Orders units={units} />}
+      <Recent id={u.id} />
+    </section>
+  );
+}

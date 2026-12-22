@@ -1,0 +1,567 @@
+//! Whole wars and small scenes, played through the same door the client uses.
+use cna_sim::data::{rules, Arm, AMMO, FUEL, STORES, WATER};
+use cna_sim::{Base, Command, Game, Pace, Refusal, Stance, State, What};
+
+const AXIS: usize = 0;
+const CW: usize = 1;
+
+/// A war where nobody moves unless told to.
+fn still() -> Game {
+    let mut g = Game::new(1);
+    g.computer = [false, false];
+    g
+}
+fn run(g: &mut Game, secs: f32) -> Vec<cna_sim::Event> {
+    let mut all = vec![];
+    for _ in 0..(secs * 10.0) as u32 {
+        g.step();
+        all.extend(g.events.iter().copied());
+    }
+    all
+}
+fn place(g: &Game, town: &str) -> usize {
+    g.map.place(town)
+}
+/// Puts a unit somewhere, fresh and full.
+fn put(g: &mut Game, unit: usize, hex: usize) {
+    let u = &mut g.units[unit];
+    u.halt();
+    (u.hex, u.from, u.effort, u.cohesion, u.stock) = (hex, hex, 0.0, 0.0, u.carries());
+}
+/// Sends everyone else off the map, so a scene has only these units in it.
+fn only(g: &mut Game, keep: &[usize]) {
+    for (i, u) in g.units.iter_mut().enumerate() {
+        // Tobruk always has its garrison: a side with nobody left has lost.
+        u.gone = !keep.contains(&i) && i != 9;
+    }
+}
+
+#[test]
+fn the_same_seed_and_orders_give_the_same_war() {
+    let play = || {
+        let mut g = Game::new(9);
+        g.computer = [true, true];
+        let to = place(&g, "agedabia");
+        g.command(AXIS, Command::Move { unit: 0, to }).unwrap();
+        run(&mut g, 400.0);
+        g.units
+            .iter()
+            .map(|u| (u.hex, u.cohesion.to_bits(), u.stock.map(f32::to_bits)))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(play(), play());
+}
+
+#[test]
+fn a_war_ends_on_time_and_nothing_goes_below_zero() {
+    let mut g = Game::new(4);
+    g.computer = [true, true];
+    while g.over.is_none() {
+        g.step();
+        for u in g.units.iter().filter(|u| !u.gone) {
+            assert!(u
+                .stock
+                .iter()
+                .chain(&u.force)
+                .all(|v| *v >= 0.0 && v.is_finite()));
+            assert!(g.map.is_land(u.hex));
+        }
+        for d in &g.dumps {
+            assert!(d.goods.iter().all(|v| *v >= 0.0 && v.is_finite()));
+        }
+        assert!(g.trucks.iter().all(|t| *t >= 0.0));
+    }
+    assert!(g.stage() <= rules().scenarios[0].row.stages);
+}
+
+#[test]
+fn every_town_can_be_reached_by_road_or_track() {
+    let g = still();
+    for t in 0..g.map.towns.len() {
+        assert!(
+            g.route(0, g.units[0].hex, g.map.towns[t].hex).is_some(),
+            "{}",
+            rules().towns[t].1.name
+        );
+    }
+}
+
+#[test]
+fn a_march_costs_effort_and_fuel_and_rommel_starts_at_once() {
+    let mut g = still();
+    only(&mut g, &[0, 3]);
+    let to = place(&g, "agedabia");
+    g.rommel = Some(0);
+    for d in &mut g.dumps {
+        d.gone = true;
+    }
+    g.auto_dumps = [false; 2];
+    for unit in [0, 3] {
+        g.command(AXIS, Command::Move { unit, to }).unwrap();
+    }
+    run(&mut g, 1.0);
+    assert_eq!(g.units[0].state, State::Moving);
+    assert_eq!(g.units[3].state, State::Waiting);
+    run(&mut g, 5.0);
+    assert!(g.units[0].effort > 0.0);
+    assert!(g.units[0].has(FUEL) < 1.0);
+}
+
+#[test]
+fn a_push_costs_cohesion_and_a_march_does_not() {
+    let after = |pace| {
+        let mut g = still();
+        only(&mut g, &[0]);
+        let to = place(&g, "siwa");
+        g.command(AXIS, Command::Pace { unit: 0, pace }).unwrap();
+        g.command(AXIS, Command::Move { unit: 0, to }).unwrap();
+        let mut least = 0.0f32;
+        for _ in 0..110 {
+            // Tanks this fast outrun their fuel, which is another rule.
+            g.units[0].stock = g.units[0].carries();
+            run(&mut g, 1.0);
+            least = least.min(g.units[0].cohesion);
+        }
+        least
+    };
+    assert!(after(Pace::March) >= -0.01);
+    assert!(after(Pace::Push) < -3.0);
+}
+
+#[test]
+fn no_fuel_stops_tanks_and_not_infantry() {
+    let mut g = still();
+    only(&mut g, &[0, 3]);
+    for d in &mut g.dumps {
+        d.gone = true;
+    }
+    g.auto_dumps = [false; 2];
+    let (to, from) = (place(&g, "agedabia"), [g.units[0].hex, g.units[3].hex]);
+    for unit in [0, 3] {
+        g.units[unit].stock[FUEL] = 0.0;
+        g.command(AXIS, Command::Move { unit, to }).unwrap();
+    }
+    run(&mut g, 30.0);
+    assert_eq!((g.units[0].hex, g.units[0].state), (from[0], State::NoFuel));
+    assert_ne!(g.units[3].hex, from[1]);
+}
+
+#[test]
+fn a_strong_attack_drives_a_weak_unit_out() {
+    let mut g = still();
+    let brega = place(&g, "brega");
+    only(&mut g, &[0, 2, 5]);
+    put(&mut g, 5, brega);
+    for unit in [0, 2] {
+        g.command(AXIS, Command::Move { unit, to: brega }).unwrap();
+    }
+    let news = run(&mut g, 120.0);
+    assert!(news.iter().any(|e| e.what == What::Round));
+    assert!(g.units[5].gone || g.units[5].hex != brega);
+    assert_eq!(g.holds("brega"), AXIS);
+}
+
+#[test]
+fn a_fortress_is_harder_to_attack_and_mass_helps() {
+    let mut g = still();
+    let tobruk = place(&g, "tobruk");
+    let odds = |g: &Game, from: &[usize], hex| g.odds(from, hex, AXIS).total;
+    let open = g
+        .map
+        .grid
+        .around(place(&g, "msus"))
+        .into_iter()
+        .flatten()
+        .find(|&h| g.map.town(h).is_none())
+        .unwrap();
+    put(&mut g, 9, open);
+    let outside = odds(&g, &[0], open);
+    put(&mut g, 9, tobruk);
+    let inside = odds(&g, &[0], tobruk);
+    assert!(inside < outside - 2.0, "{inside} {outside}");
+    assert!(odds(&g, &[0, 2, 3], tobruk) > inside + 2.0);
+}
+
+#[test]
+fn a_unit_without_shells_gives_up_when_attacked() {
+    let mut g = still();
+    let brega = place(&g, "brega");
+    only(&mut g, &[0, 5, 9]);
+    put(&mut g, 5, brega);
+    for d in &mut g.dumps {
+        d.gone = true;
+    }
+    g.auto_dumps = [false; 2];
+    g.units[5].stock[AMMO] = 0.0;
+    g.command(AXIS, Command::Move { unit: 0, to: brega })
+        .unwrap();
+    let news = run(&mut g, 80.0);
+    assert!(news
+        .iter()
+        .any(|e| e.what == What::Surrendered && e.a == 5.0));
+}
+
+#[test]
+fn italians_without_water_get_no_pasta() {
+    let mut g = still();
+    only(&mut g, &[0, 3]);
+    for d in &mut g.dumps {
+        d.gone = true;
+    }
+    g.auto_dumps = [false; 2];
+    g.units[3].stock[WATER] = 0.0;
+    g.units[3].cohesion = rules().supply.pasta_cohesion - 1.0;
+    let news = run(&mut g, 3.0);
+    assert!(news.iter().any(|e| e.what == What::NoPasta && e.a == 3.0));
+    assert_eq!(g.units[3].state, State::Broken);
+}
+
+#[test]
+fn trucks_carry_goods_to_a_forward_dump() {
+    let mut g = still();
+    let (brega, agedabia) = (place(&g, "brega"), place(&g, "agedabia"));
+    only(&mut g, &[0]);
+    put(&mut g, 0, agedabia);
+    run(&mut g, 1.0);
+    g.command(AXIS, Command::Found { unit: 0 })
+        .or_else(|r| {
+            if r == Refusal::NearDump {
+                Ok(())
+            } else {
+                Err(r)
+            }
+        })
+        .unwrap();
+    run(&mut g, 150.0);
+    let dump = g
+        .dumps
+        .iter()
+        .find(|d| !d.gone && d.side == AXIS && d.hex == agedabia)
+        .unwrap();
+    assert!(dump.source.is_some());
+    assert!(dump.goods[STORES] > 20.0, "{:?}", dump.goods);
+    assert!(g.map.grid.distance(brega, agedabia) > 4);
+}
+
+#[test]
+fn an_enemy_on_the_road_cuts_the_supply() {
+    let mut g = still();
+    let (agedabia, brega) = (place(&g, "agedabia"), place(&g, "brega"));
+    only(&mut g, &[0, 5]);
+    put(&mut g, 0, agedabia);
+    run(&mut g, 60.0);
+    put(&mut g, 5, brega);
+    g.units[5].stance = Stance::Hold;
+    let news = run(&mut g, 40.0);
+    let cut = |g: &Game| {
+        g.dumps
+            .iter()
+            .any(|d| d.side == AXIS && d.hex == agedabia && d.way.contains(&brega))
+    };
+    assert!(news.iter().any(|e| e.what == What::ColumnLost) || !cut(&g));
+    assert!(!cut(&g));
+}
+
+#[test]
+fn a_battlegroup_leaves_and_comes_back_whole() {
+    let mut g = still();
+    only(&mut g, &[0]);
+    let before = g.units[0].points();
+    g.command(AXIS, Command::Detach { unit: 0, group: 0 })
+        .unwrap();
+    let group = g.units.len() - 1;
+    assert!(g.units[0].points() < before && g.units[group].points() > 5.0);
+    assert_eq!(
+        g.command(AXIS, Command::Detach { unit: 0, group: 0 }),
+        Err(Refusal::TooMany)
+    );
+    g.command(AXIS, Command::Join { unit: group }).unwrap();
+    assert!(g.units[group].gone);
+    assert!((g.units[0].points() - before).abs() < 0.01);
+}
+
+#[test]
+fn ships_land_where_they_are_sent() {
+    let mut g = still();
+    let t = g.map.town(place(&g, "benghazi")).unwrap();
+    assert_eq!(
+        g.command(
+            AXIS,
+            Command::Ship {
+                town: t,
+                share: 100
+            }
+        ),
+        Err(Refusal::NotYourPort)
+    );
+    g.owner[t] = AXIS;
+    g.command(
+        AXIS,
+        Command::Ship {
+            town: t,
+            share: 100,
+        },
+    )
+    .unwrap();
+    g.command(AXIS, Command::Mix { fuel: 100, ammo: 0 })
+        .unwrap();
+    only(&mut g, &[0, 9]);
+    run(&mut g, 181.0);
+    assert!(g.quay[t][FUEL] > 1000.0, "{:?}", g.quay[t]);
+    assert_eq!(g.quay[t][AMMO], 0.0);
+}
+
+#[test]
+fn a_unit_goes_on_to_the_next_place_in_its_queue() {
+    let mut g = still();
+    only(&mut g, &[0]);
+    let (first, second) = (place(&g, "brega"), place(&g, "agedabia"));
+    g.command(AXIS, Command::Move { unit: 0, to: first })
+        .unwrap();
+    g.command(
+        AXIS,
+        Command::Then {
+            unit: 0,
+            to: second,
+        },
+    )
+    .unwrap();
+    run(&mut g, 100.0);
+    assert_eq!(g.units[0].hex, second);
+}
+
+#[test]
+fn only_units_left_to_their_commander_move_by_themselves() {
+    let mut g = still();
+    let from = [g.units[0].hex, g.units[2].hex];
+    g.command(AXIS, Command::Delegate { unit: 0, on: true })
+        .unwrap();
+    run(&mut g, 60.0);
+    assert_ne!(g.units[0].hex, from[0]);
+    assert_eq!(g.units[2].hex, from[1]);
+}
+
+#[test]
+fn a_watcher_sees_both_sides() {
+    let mut g = still();
+    run(&mut g, 2.0);
+    let mut v = cna_sim::view::Views::default();
+    v.write(&g, cna_sim::view::WATCHER);
+    assert_eq!(v.units.len() / cna_sim::view::UNIT.len(), g.units.len());
+    assert!(v.history.iter().all(|&m| m >= 0.0));
+}
+
+#[test]
+fn nobody_orders_the_other_side_about() {
+    let mut g = still();
+    let to = place(&g, "msus");
+    assert_eq!(
+        g.command(CW, Command::Move { unit: 0, to }),
+        Err(Refusal::NotYours)
+    );
+    assert_eq!(
+        g.command(AXIS, Command::Move { unit: 0, to: 0 }),
+        Err(Refusal::NoWay)
+    );
+    assert_eq!(
+        g.command(AXIS, Command::Air { job: 0, wings: 99 }),
+        Err(Refusal::NoWings)
+    );
+}
+
+#[test]
+fn a_side_is_only_told_what_it_can_see() {
+    let mut g = still();
+    run(&mut g, 2.0);
+    let mut v = cna_sim::view::Views::default();
+    v.write(&g, AXIS);
+    let width = cna_sim::view::UNIT.len();
+    assert_eq!(v.units.len() % width, 0);
+    assert_eq!(v.hud.len(), cna_sim::view::HUD.len());
+    let ids: Vec<usize> = v.units.chunks(width).map(|u| u[0] as usize).collect();
+    // Tobruk's garrison is far away, and nobody has seen it.
+    assert!(ids.contains(&0) && !ids.contains(&9));
+}
+
+fn watched(scene: usize) -> Game {
+    let mut g = Game::of(3, scene);
+    g.computer = [true, true];
+    g
+}
+
+#[test]
+fn every_unit_starts_on_ground_it_can_enter() {
+    let mut bad = vec![];
+    for (scene, s) in rules().scenarios.iter().enumerate() {
+        let map = Game::of(1, scene).map;
+        let here = || rules().units.iter().filter(|u| u.scenario == scene);
+        assert!((0..2).all(|side| here().any(|u| u.side == side && u.stage == 0)));
+        for u in here() {
+            let hex = map.place(&u.at);
+            let t = &rules().terrain[map.terrain[hex] as usize];
+            let way = map.road[hex] | map.track[hex] != 0;
+            let cost = if u.arm == Arm::Foot { t.foot } else { t.motor };
+            // A place at sea becomes the nearest land, which must not be far off.
+            let far = u.at.strip_prefix('@').map_or(0.0, |at| {
+                let lon: f32 = at.split(',').next().unwrap().parse().unwrap();
+                let m = &rules().map;
+                (map.grid.centre(hex).0 - (lon - m.west) * m.km_lon / m.hex_km).abs()
+            });
+            if !map.is_land(hex) || (cost <= 0.0 && !way) || far > 2.0 {
+                bad.push(format!("{} {}", s.key, u.name));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+#[test]
+fn every_scenario_plays_to_its_end() {
+    for scene in 0..rules().scenarios.len() {
+        let mut g = watched(scene);
+        let (mut rounds, mut early) = (0, 0);
+        while g.over.is_none() {
+            g.step();
+            assert!(g.units.iter().all(|u| u.gone || g.map.is_land(u.hex)));
+            rounds += g.events.iter().filter(|e| e.what == What::Round).count();
+            let dry = |w: What| matches!(w, What::NoFuel | What::NoAmmo | What::NoWater);
+            if g.stage() == 0 {
+                early += g.events.iter().filter(|e| dry(e.what)).count();
+            }
+        }
+        let row = g.scene();
+        assert!(g.stage() <= row.stages, "{}", row.name);
+        assert!(
+            rounds > 10 || !row.computer,
+            "nothing happens in {}",
+            row.name
+        );
+        assert!(early < 3, "{} starts out of supply", row.name);
+    }
+}
+
+#[test]
+fn every_scenario_is_the_same_war_for_the_same_seed() {
+    for scene in 0..rules().scenarios.len() {
+        let play = || {
+            let mut g = watched(scene);
+            run(&mut g, 400.0);
+            g.digest()
+        };
+        assert_eq!(play(), play());
+    }
+}
+
+#[test]
+fn nobody_leads_where_rommel_is_not() {
+    for (i, s) in rules().scenarios.iter().enumerate() {
+        let mut g = Game::of(1, i);
+        assert_eq!(g.rommel.is_some(), !s.row.rommel.is_empty(), "{}", s.key);
+        let lead = g.command(AXIS, Command::Lead { unit: 0 });
+        assert_eq!(lead.is_ok(), !s.row.rommel.is_empty());
+    }
+}
+
+#[test]
+fn a_town_on_the_railway_works_for_whoever_has_the_trains() {
+    let mut g = still();
+    let [matruh, fuka, barrani, agheila] =
+        ["matruh", "fuka", "barrani", "agheila"].map(|t| place(&g, t));
+    let base = |g: &Game| g.dumps.iter().find(|d| d.hex == matruh).unwrap().base;
+    put(&mut g, 9, fuka);
+    put(&mut g, 0, barrani);
+    assert_eq!(base(&g), Base::Railhead);
+    g.command(
+        AXIS,
+        Command::Move {
+            unit: 0,
+            to: matruh,
+        },
+    )
+    .unwrap();
+    run(&mut g, 60.0);
+    assert_eq!(base(&g), Base::Port);
+    put(&mut g, 0, agheila);
+    g.command(
+        CW,
+        Command::Move {
+            unit: 9,
+            to: matruh,
+        },
+    )
+    .unwrap();
+    run(&mut g, 120.0);
+    assert_eq!(base(&g), Base::Railhead);
+}
+
+fn scene(key: &str) -> usize {
+    let all = &rules().scenarios;
+    all.iter().position(|s| s.key == key).unwrap()
+}
+
+#[test]
+fn small_fights_stay_small() {
+    let of = |s: &&cna_sim::data::Scenario| s.row.kind == "skirmish";
+    for s in rules().scenarios.iter().filter(of) {
+        let mut g = watched(scene(&s.key));
+        let centre = place(&g, &s.row.results[0][0]);
+        while g.over.is_none() {
+            g.step();
+            assert_eq!(g.at_sea, 0.0);
+            for u in g.units.iter().filter(|u| !u.gone) {
+                let far = g.map.grid.distance(u.hex, centre);
+                assert!(
+                    far < 26,
+                    "{} is {far} hexes from {}",
+                    rules().units[u.row].name,
+                    s.key
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_small_fight_ends_when_one_side_is_nearly_gone() {
+    let mut g = Game::of(1, scene("mechili"));
+    g.computer = [false, false];
+    run(&mut g, 2.0);
+    assert_eq!(g.over, None);
+    for u in g.units.iter_mut().filter(|u| u.side == AXIS).skip(1) {
+        u.gone = true;
+    }
+    run(&mut g, 2.0);
+    assert_eq!(g.over, Some(-3));
+}
+
+#[test]
+fn the_lesson_cannot_go_wrong() {
+    for seed in 1..9 {
+        for pair in [[0, 1], [0, 2], [1, 2]] {
+            let mut g = Game::of(seed, scene("lesson"));
+            let to = place(&g, "brega");
+            for unit in pair {
+                g.command(AXIS, Command::Move { unit, to }).unwrap();
+            }
+            let mut news = run(&mut g, 120.0);
+            assert_eq!(g.holds("brega"), AXIS, "seed {seed} with {pair:?}");
+            news.extend(run(&mut g, 900.0));
+            assert!(g.over.is_none());
+            assert!(!news.iter().any(|e| e.what == What::Weather));
+            // Nobody but the player gives orders.
+            let idle = (0..g.units.len()).filter(|u| !pair.contains(u) && g.units[*u].side == AXIS);
+            assert!(idle.clone().all(|u| g.units[u].goal.is_none()));
+        }
+    }
+}
+
+#[test]
+fn the_enemy_of_the_lesson_waits() {
+    let mut g = Game::of(1, scene("lesson"));
+    g.computer = [false, true];
+    let at = |g: &Game| g.units.iter().map(|u| u.hex).collect::<Vec<_>>();
+    let start = at(&g);
+    run(&mut g, 1200.0);
+    assert_eq!(at(&g), start);
+    assert!(g.over.is_none() && g.units.iter().all(|u| !u.gone));
+}

@@ -1,0 +1,46 @@
+// Every unit you have, along the bottom.
+import { STATES, fullName, percent } from "../data/words.ts";
+import { useDesk } from "./desk.ts";
+import { picture } from "./faces.ts";
+import { Gear, Tip } from "./kit.tsx";
+import { worry } from "./worry.ts";
+
+export function Strip() {
+  const desk = useDesk();
+  const { session } = desk;
+  const { catalog } = session;
+  const all = desk.order();
+  return (
+    <nav id="strip" aria-label="Units" className={all.length > 16 ? "many" : ""}>
+      {all.map((u, i) => {
+        const bad = worry(u, catalog.states, catalog.brokenAt);
+        const key = desk.groups.findIndex((g) => g?.includes(u.id));
+        const side = i > 0 && all[i - 1].side !== u.side ? "apart" : "";
+        return (
+          <Tip
+            key={u.id}
+            text={
+              <>
+                <b>{fullName(session, u.id)}</b>
+                <br />
+                {bad?.text ?? STATES[catalog.states[u.state]]}, {percent(u.strength)} strong
+                {u.delegated ? ", led by its commander" : ""}
+              </>
+            }
+          >
+            <button
+              className={`${side} ${desk.picked.includes(u.id) ? "on" : ""} `}
+              aria-label={fullName(session, u.id)}
+              onClick={(e) => desk.pick(u.id, e.shiftKey)}
+              onDoubleClick={() => desk.goTo(u.x, u.z, 22)}
+            >
+              <img src={picture(desk, u)} alt="" draggable={false} />
+              {u.delegated > 0 && !session.watching && <Gear on />}
+              {(key >= 0 || i < 9) && !session.watching && <kbd>{key >= 0 ? key + 1 : i + 1}</kbd>}
+            </button>
+          </Tip>
+        );
+      })}
+    </nav>
+  );
+}

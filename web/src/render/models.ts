@@ -1,0 +1,35 @@
+// Every model on the map by name. The shapes are made in models/, one file for each sort.
+import type * as THREE from "three";
+import { GUNS, GUN_MOUNTS } from "./models/guns.ts";
+import type { Kit } from "./models/kit.ts";
+import { MEN } from "./models/men.ts";
+import { PLACES } from "./models/places.ts";
+import { SHIPS } from "./models/ships.ts";
+import { PLANES } from "./models/planes.ts";
+import { type Mount, TANKS, TANK_MOUNTS } from "./models/tanks.ts";
+import { LATER, LATER_MOUNTS } from "./models/later.ts";
+import { CAR_MOUNTS, WHEELS } from "./models/wheels.ts";
+
+const FIGHTERS = { ...TANKS, ...LATER, ...WHEELS, ...GUNS, ...MEN, ...PLANES };
+export type Fighter = keyof typeof FIGHTERS;
+export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;
+export const FIGHTER_NAMES = Object.keys(FIGHTERS) as Fighter[];
+
+const made = Object.entries(FIGHTERS).map(([name, kit]: [string, Kit]) => [name, kit.done()]);
+/** Fighters are in metres and face +x. Places have sizes of their own. */
+export const MODELS = { ...Object.fromEntries(made), ...PLACES, ...SHIPS } as Record<
+  ModelName,
+  THREE.BufferGeometry
+>;
+
+/** Where turrets sit and where shells come out. */
+export const MOUNTS: Partial<Record<ModelName, Mount>> = {
+  ...TANK_MOUNTS,
+  ...LATER_MOUNTS,
+  ...CAR_MOUNTS,
+  ...GUN_MOUNTS,
+};
+export const turretOf = (name: ModelName) => {
+  const turret = `${name}Turret` as ModelName;
+  return MODELS[turret] ? turret : undefined;
+};

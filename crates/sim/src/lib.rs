@@ -1,0 +1,31 @@
+//! The rules of Campaign for Africa. No dependencies, no clock and no trigonometry, so a seed and a
+//! list of commands give the same war on every machine.
+// Goods and forces are small arrays side by side, which read best by index.
+#![allow(clippy::needless_range_loop)]
+mod air;
+mod brain;
+mod command;
+pub mod data;
+mod digest;
+mod events;
+mod fight;
+mod game;
+mod hex;
+mod map;
+mod march;
+mod path;
+mod rng;
+mod ships;
+mod staff;
+mod supply;
+mod unit;
+pub mod view;
+mod weather;
+
+pub use air::Mission;
+pub use command::{Command, Refusal};
+pub use events::{Event, What};
+pub use game::{Game, Outcome};
+pub use map::{Map, Terrain};
+pub use supply::{Base, Dump};
+pub use unit::{Pace, Stance, State, Unit};
