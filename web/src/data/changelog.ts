@@ -1,61 +1,104 @@
-// Newest first. The first one's name is the version in the menu.
-export const CHANGES = [
+// Newest first. The first one's version is the one in the menu. `tools/release.mjs` makes the public page from this,
+// in the form that games.awoo.party asks for: a title, a summary, and entries by kind.
+export const KINDS = ["New", "Fixed", "Balance", "Art", "Faster", "Under the hood", "Docs"] as const;
+export type Kind = (typeof KINDS)[number];
+export type Change = {
+  version: string;
+  date: string;
+  title: string;
+  summary: string;
+  kinds: Partial<Record<Kind, string[]>>;
+  /** A picture in `docs/`, for the public page. */
+  picture?: { file: string; alt: string };
+};
+
+export const CHANGES: Change[] = [
   {
     version: "0.3",
-    date: "23 December 2026",
-    lines: [
-      "More campaigns, from Operation Compass on, and quick skirmishes for one place",
-      "Commanders, flags and tanks that belong to each campaign",
-      "Day and night, with the sun where it stood on that date",
-      "Sandstorms and rain that cover part of the map, by the season, and slow only the units in them",
-      "The battle plan: a map layer with fronts, trenches and arrows. P turns the table into a paper map",
-      "The map of who holds what shows the ground that changed hands in the last seven days",
-      "New counters, and towns that fly the flag of whoever holds them",
-      "Units show the make of their tanks and guns, what they are worth, and how long their supplies last",
-      "Links to Wikipedia for units, commanders, tanks, towns and campaigns",
-      "Marks of rank, checked against dated records, and a small mark where the game differs from history",
-      "AI models can play, in your browser or through an MCP server",
-      "Lunch: a better plate of pasta, and something to drink",
-      "A tutorial of four minutes",
-      "Two players over the internet: send a friend the link, and talk while you fight",
-      "Keys for every order, groups you can add to, X to attack, and a setting for classic RTS keys",
-      "Your actions a minute, for fun",
-      "Surrenders and retreats show on the map, and dumps show what they hold",
-      "A new name and a new title",
-    ],
+    date: "2026-12-23",
+    title: "Everybody Wants Tobruk",
+    summary:
+      "The desert war now runs from the first Italian advance in 1940 to El Alamein, and you can fight it against a friend. The map tells you more before you commit: where the front runs, who gained ground this week, and which storm sits on the road ahead. Weather and night now fall on places and not on the whole map, so when and where you attack matters as much as with what. If you have a few minutes and not an evening, start with a skirmish or the tutorial.",
+    kinds: {
+      New: [
+        "Four more campaigns: Compass, Crusader, Gazala and El Alamein",
+        "Three skirmishes, each for one place",
+        "A tutorial of about four minutes",
+        "Two players over the internet: send a friend the link, and talk while you fight",
+        "A battle plan layer with fronts, trenches and arrows",
+        "The map of who holds what shows the ground that changed hands in the last seven days",
+        "P turns the table into a paper map",
+        "Units show the make of their tanks and guns, what they are worth, and how long their supplies last",
+        "Links to Wikipedia for units, commanders, tanks, towns and campaigns",
+        "Marks of rank, and a small mark where the game differs from history",
+        "Keys for every order, groups you can add to, and a setting for classic RTS keys",
+        "Surrenders and retreats show on the map",
+        "Your actions a minute, for fun",
+        "AI models can play, in your browser or through an MCP server",
+      ],
+      Fixed: ["Thirteen commanders have the rank they held at the time, and Cirene has the right one"],
+      Balance: [
+        "Sandstorms and rain cover part of the map, by the season, and slow only the units in them",
+        "Each campaign has its own commanders and tanks",
+      ],
+      Art: [
+        "Day and night, with the sun where it stood on that date",
+        "Redrawn counters, and towns that fly the flag of whoever holds them",
+        "Photographs of 24 more commanders",
+        "A better plate of pasta, and something to drink with it",
+      ],
+    },
+    picture: {
+      file: "layers.webp",
+      alt: "The battle plan layer: front lines, trenches and attack arrows drawn over the desert map",
+    },
   },
   {
     version: "0.2",
-    date: "23 December 2026",
-    lines: [
-      "The map lies on a table, with NATO counters and staff arrows",
-      "New land: cliffs, dunes, wadis and surf",
-      "New models and battle effects, and a marker over each fight",
-      "A live view of the unit you pick, and of what the news is about",
-      "Advice from your staff, and lessons you can choose",
-      "Cards for towns, fights and truck columns, and a log of everything",
-      "One panel for a whole group of units, with orders for all of them",
-      "Hand units, aircraft, ships and dumps to their staff with T",
-      "Second stops, groups, box selection, and double-click for all of a kind",
-      "Convoys at sea, and aircraft that fly the jobs you give them",
-      "Clouds, sandstorms, rain and dust",
-      "Units that are thrown back show where they came from, and a white flag stays where one surrendered",
-      "Dumps show what they hold, and turn red when nearly empty",
-      "Map layers above the small map: who holds what, terrain, going and supply reach",
-      "A list of the five worst issues, next to the to-do list",
-      "Pick a unit to see the dumps that feed it, back to the port",
-      "Flights say what they are for, and ports say what lands next",
-      "A unit's panel shows the fight it is in",
-      "Signs over counters show who marches, attacks, defends or is dug in, and battered units look it",
-      "Radio traffic in the background",
-      "Under the hood: the sums of every fight, and every number behind the war",
-      "Watch mode, and graphs of the war",
-      "Recorded sound, and units that answer in their own language",
-    ],
+    date: "2026-12-23",
+    title: "The War Room",
+    summary:
+      "The map now lies on a table, with counters and staff arrows, and it shows why things happen. You can follow a unit's supplies back to the port, open the sums behind a fight, and see your worst problems in one list. Anything you would rather not manage can go to its staff, so you can choose how much of the war to run yourself.",
+    kinds: {
+      New: [
+        "A live view of the unit you pick, and of what the news is about",
+        "Advice from your staff, a to-do list, and the five worst issues",
+        "Cards for towns, fights and truck columns, and a log of everything",
+        "One panel for a whole group of units, with orders for all of them",
+        "Hand units, aircraft, ships and dumps to their staff with T",
+        "Second stops, box selection, and double-click for all of a kind",
+        "Map layers above the small map: who holds what, terrain, going and supply reach",
+        "Pick a unit to see the dumps that feed it, back to the port",
+        "Under the hood: the sums of every fight, and every number behind the war",
+        "Watch mode, and graphs of the war",
+      ],
+      Art: [
+        "NATO counters and staff arrows on a map table",
+        "New land: cliffs, dunes, wadis and surf",
+        "New models and battle effects, and a marker over each fight",
+        "Convoys at sea, and aircraft that fly the jobs you give them",
+        "Clouds, sandstorms, rain and dust",
+        "Recorded sound, radio traffic, and units that answer in their own language",
+      ],
+    },
   },
   {
     version: "0.1",
-    date: "22 December 2026",
-    lines: ["The first campaign, March to June 1941, for either side"],
+    date: "2026-12-22",
+    title: "First Trucks Ashore",
+    summary: "",
+    kinds: { New: ["The first campaign, March to June 1941, for either side"] },
   },
-] as const;
+];
+
+/** "23 December 2026" */
+export const dayOf = (c: Change) =>
+  new Date(`${c.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+/** The kinds that a version has, in the order that players care about. */
+export const kindsOf = (c: Change) =>
+  KINDS.flatMap((kind) => (c.kinds[kind] ? [{ kind, lines: c.kinds[kind] }] : []));

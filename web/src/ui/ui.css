@@ -207,6 +207,12 @@ h2 {
   font-weight: 600;
   line-height: 1.2;
 }
+h4 {
+  margin: 10px 0 0;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
 h3 {
   margin: 14px 0 2px;
   font-size: 14px;

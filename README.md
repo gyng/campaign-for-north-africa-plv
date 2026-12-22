@@ -1,4 +1,4 @@
-# The Campaign for North Afrika: Pasta la Vista Edition
+# The Campaign for North Africa: Pasta la Vista Edition
 
 A real-time strategy game about supply in the North African desert, 1940 to 1942. It runs in the browser, it is free, and the war fits in an evening instead of ten years. It is a fan project after [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa), the famously unfinishable board game of 1979.
 

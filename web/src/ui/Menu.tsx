@@ -1,7 +1,7 @@
 // The front page, over a war that the computer plays against itself.
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { CHANGES } from "../data/changelog.ts";
+import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { SIDES, date, ending, percent } from "../data/words.ts";
 import type { Kept } from "../data/log.ts";
 import { Credits } from "./Credits.tsx";
@@ -141,13 +141,22 @@ function Changes() {
   return CHANGES.map((c) => (
     <section key={c.version}>
       <h3>
-        {c.version} <span className="dim">{c.date}</span>
+        {c.title}{" "}
+        <span className="dim">
+          {c.version}, {dayOf(c)}
+        </span>
       </h3>
-      <ul>
-        {c.lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
+      {c.summary && <p>{c.summary}</p>}
+      {kindsOf(c).map(({ kind, lines }) => (
+        <div key={kind}>
+          <h4>{kind}</h4>
+          <ul>
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   ));
 }
