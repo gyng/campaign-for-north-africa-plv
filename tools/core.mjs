@@ -8,7 +8,8 @@ export function buildCore(profile) {
   const { status } = spawnSync("cargo", [...args, "--profile", profile], { stdio: "inherit" });
   if (status !== 0) return false;
   mkdirSync("web/public", { recursive: true });
-  copyFileSync(`target/wasm32-unknown-unknown/${profile}/cna_wasm.wasm`, "web/public/africa.wasm");
+  const out = process.env.CARGO_TARGET_DIR ?? "target";
+  copyFileSync(`${out}/wasm32-unknown-unknown/${profile}/cna_wasm.wasm`, "web/public/africa.wasm");
   console.log(`core ${profile}: ${((performance.now() - start) / 1000).toFixed(1)} s`);
   return true;
 }
