@@ -1,6 +1,7 @@
 // Aircraft on the jobs you gave your wings: they take off behind the front, circle over the place, and go home.
 // The sim only counts wings, so these are for the eye. Aircraft over a battle seen close up are in raid.ts.
 import * as THREE from "three";
+import { magnify } from "./magnify.ts";
 import { PAINT } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
@@ -182,7 +183,7 @@ export class Flights {
   }
   private draw(f: Flight, planes: number, far: number) {
     const { at, crowd } = this;
-    const scale = METRE * THREE.MathUtils.clamp(far / 26, 1, 2.8);
+    const scale = METRE * magnify(far);
     const poses = [f, ...f.past];
     for (let i = 0; i < planes; i++) {
       at.position.set(...place(f, i, scale));

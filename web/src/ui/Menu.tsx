@@ -1,6 +1,6 @@
 // The front page, over a war that the computer plays against itself.
 import { ArrowLeft } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, createContext, useContext, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { SIDES, date, ending, percent } from "../data/words.ts";
 import type { Kept } from "../data/log.ts";
@@ -9,7 +9,8 @@ import { readLog, readSave } from "../sim/save.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Keys } from "./KeysPanel.tsx";
-import { About, Out } from "./About.tsx";
+import { Beta } from "./Beta.tsx";
+import { About } from "./About.tsx";
 import { DuelPage, invited } from "./DuelPage.tsx";
 import { NewWar, type Start } from "./NewWar.tsx";
 import { GAMES } from "../data/links.ts";
@@ -28,12 +29,15 @@ const TITLES = {
   credits: "Credits",
 };
 export function Menu({ start }: { start: Start }) {
+  const desk = useDesk();
   const [page, turn] = useState<Page>(invited() ? "duel" : "home");
   return (
     <div className="veil">
       <div className="menu">
         {page === "home" ? (
-          <Home turn={turn} start={start} />
+          <Turn value={turn}>
+            <Home start={start} />
+          </Turn>
         ) : (
           <>
             <button className="back" onClick={() => turn("home")}>
@@ -50,11 +54,30 @@ export function Menu({ start }: { start: Start }) {
           </>
         )}
       </div>
+      <Beta>
+        <button onClick={() => turn("changes")}>What changed</button>
+        <button onClick={() => desk.set({ hood: true })}>Under the hood</button>
+        <button onClick={() => turn("credits")}>Credits</button>
+        <button onClick={() => turn("about")}>About</button>
+        <a href={GAMES} target="_blank" rel="noreferrer">
+          More games
+        </a>
+      </Beta>
     </div>
   );
 }
 
-function Home({ turn, start }: { turn: (page: Page) => void; start: Start }) {
+const Turn = createContext<(page: Page) => void>(() => {});
+function Item({ to, children }: { to: Page; children: ReactNode }) {
+  const turn = useContext(Turn);
+  return (
+    <button className="item" onClick={() => turn(to)}>
+      {children}
+    </button>
+  );
+}
+
+function Home({ start }: { start: Start }) {
   const desk = useDesk();
   const { session } = desk;
   const save = session.demo ? readSave() : null;
@@ -75,11 +98,6 @@ function Home({ turn, start }: { turn: (page: Page) => void; start: Start }) {
   const when = save
     ? date(save.tick / tickHz / stageSecs, 0, session.catalog.scenarios[save.scenario ?? 0].from)
     : date(session.hud.stage, session.hud.part, session.scene.from);
-  const Item = ({ to, children }: { to: Page; children: ReactNode }) => (
-    <button className="item" onClick={() => turn(to)}>
-      {children}
-    </button>
-  );
   return (
     <>
       <p className="boast">
@@ -118,21 +136,6 @@ function Home({ turn, start }: { turn: (page: Page) => void; start: Start }) {
       </button>
       <Item to="settings">Settings</Item>
       <Item to="keys">Keys</Item>
-      <p className="version">
-        <button className="link" onClick={() => turn("changes")}>
-          What changed
-        </button>{" "}
-        <button className="link" onClick={() => desk.set({ hood: true })}>
-          Under the hood
-        </button>{" "}
-        <button className="link" onClick={() => turn("credits")}>
-          Credits
-        </button>{" "}
-        <button className="link" onClick={() => turn("about")}>
-          About
-        </button>{" "}
-        <Out to={GAMES}>More games</Out>
-      </p>
     </>
   );
 }

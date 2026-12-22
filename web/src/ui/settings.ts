@@ -8,6 +8,8 @@ export type Settings = {
   volume: number;
   /** Units answer, and shout in a fight, with subtitles. */
   voices: boolean;
+  /** Stops the clock while the page is not in front. */
+  away: boolean;
   /** Stops the clock on bad news. */
   wary: boolean;
   /** Your staff speak up, above the to-do list. */
@@ -32,6 +34,7 @@ const FIRST: Settings = {
   pieces: "both",
   volume: 0.8,
   voices: true,
+  away: true,
   wary: false,
   advice: true,
   info: true,

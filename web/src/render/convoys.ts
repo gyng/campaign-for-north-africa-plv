@@ -1,6 +1,7 @@
 // Freighters that sail between the edge of the map and each port that works, with foam behind them.
 // The sim only counts tons, so these are for the eye: more tons mean more ships.
 import * as THREE from "three";
+import { magnify } from "./magnify.ts";
 import type { Session } from "../sim/session.ts";
 import { Crowd } from "./crowd.ts";
 import type { Fx } from "./fx.ts";
@@ -69,7 +70,7 @@ export class Convoys {
     const { crowd, wakes, at } = this;
     this.clock += dt;
     wakes.material.uniforms.time.value += dt;
-    const scale = 0.24 * THREE.MathUtils.clamp(far / 30, 1, 2.2);
+    const scale = 0.24 * magnify(far);
     let used = 0;
     crowd.clear();
     for (const [town, lane] of this.lanes) {

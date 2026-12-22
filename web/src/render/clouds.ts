@@ -30,11 +30,13 @@ float body(vec3 p, float wet) {
   float cover = grain(g * 0.16 - vec2(time * 0.05, time * 0.012)) * 0.65 + grain(g * 0.45 - vec2(time * 0.07, 0.0)) * 0.35;
   float h = (p.y - LOW) / (HIGH - LOW);
   float dome = smoothstep(0.0, 0.18, h) * (1.0 - smoothstep(0.35, 1.0, h));
-  float shape = smoothstep(0.58 - wet * 0.17, 0.74 - wet * 0.08, cover) * dome;
+  float shape = smoothstep(0.52 - wet * 0.15, 0.82 - wet * 0.1, cover) * dome;
   if (shape <= 0.0) return 0.0;
   vec3 q = p * vec3(0.045, 0.06, 0.045) - vec3(time * 0.004, 0.0, 0.0);
   float torn = texture(puffs, q * 1.7).r * 0.6 + texture(puffs, q * 4.3).r * 0.4;
-  return clamp(shape * 1.5 - torn * 0.75, 0.0, 1.0);
+  // Thin at the edge and thick in the middle, or a cloud looks cut out of paper.
+  float d = clamp(shape * 1.6 - torn * 0.62, 0.0, 1.0);
+  return d * d * (3.0 - 2.0 * d);
 }
 void main() {
   vec3 dir = normalize(at - cameraPosition);
@@ -54,7 +56,7 @@ void main() {
     float d = body(p, wet) * edge;
     if (d < 0.01) continue;
     float shade = exp(-body(p + light * 0.4, wet) * 0.9);
-    float stop = exp(-d * leap * 2.4);
+    float stop = exp(-d * leap * 1.0);
     damp += through * (1.0 - stop) * wet;
     bright += through * (1.0 - stop) * shade;
     through *= stop;

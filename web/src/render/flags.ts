@@ -95,7 +95,10 @@ export class Flags {
       o.updateMatrix();
       this.poles.setMatrixAt(i, o.matrix);
       if (flag.side > 1 || flag.side < 0) return;
-      o.position.y += grown * (DEEP + (POLE - DEEP) * flag.high);
+      // It runs up fast, goes a little too far, and settles.
+      const left = flag.high - 1;
+      const high = flag.side === t.side ? 1 + 2.7 * left ** 3 + 1.7 * left ** 2 : flag.high;
+      o.position.y += grown * (DEEP + (POLE - DEEP) * high);
       o.updateMatrix();
       this.cloths[flag.side].setMatrixAt(count[flag.side]++, o.matrix);
     });

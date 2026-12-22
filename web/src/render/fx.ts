@@ -49,6 +49,17 @@ const LOOKS = {
     glow: 1,
     fall: 0,
   },
+  glow: {
+    colour: "#ffb765",
+    to: "#c4511c",
+    size: 1.5,
+    grow: 1.3,
+    alpha: 0.3,
+    life: 0.32,
+    rise: 0,
+    glow: 1,
+    fall: 0,
+  },
   spark: {
     colour: "#fff3c4",
     to: "#ff7a2a",
@@ -158,6 +169,8 @@ type Puff = {
   x: number;
   y: number;
   z: number;
+  /** Which lump of the noise it wears, for all its life. */
+  odd: number;
   vx: number;
   vy: number;
   vz: number;
@@ -169,6 +182,8 @@ const TINTS = Object.fromEntries(
 export class Fx {
   readonly points: THREE.Points;
   readonly trails = new Trails();
+  /** Somebody who wants to know of every heavy blow, and how heavy it was. */
+  thump: (x: number, z: number, power: number) => void = () => {};
   private puffs: Puff[] = [];
   private next = 0;
   private g = new THREE.BufferGeometry();
@@ -177,7 +192,7 @@ export class Fx {
   constructor() {
     this.g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MOST * 3), 3));
     this.g.setAttribute("tint", new THREE.BufferAttribute(new Float32Array(MOST * 4), 4));
-    this.g.setAttribute("size", new THREE.BufferAttribute(new Float32Array(MOST * 2), 2));
+    this.g.setAttribute("size", new THREE.BufferAttribute(new Float32Array(MOST * 3), 3));
     const m = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       transparent: true,
@@ -186,15 +201,15 @@ export class Fx {
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec4 tint; attribute vec2 size; uniform float zoom; varying vec4 c; varying float odd; varying float glow;
-        void main() { odd = fract(position.x * 3.1 + position.z * 1.7) * 9.0; c = tint; glow = size.y; vec4 p = modelViewMatrix * vec4(position, 1.0);
+      vertexShader: `attribute vec4 tint; attribute vec3 size; uniform float zoom; varying vec4 c; varying float odd; varying float glow;
+        void main() { odd = size.z; c = tint; glow = size.y; vec4 p = modelViewMatrix * vec4(position, 1.0);
         gl_PointSize = max(size.x * zoom / -p.z, 1.5); gl_Position = projectionMatrix * p; }`,
       fragmentShader: `varying vec4 c; varying float odd; varying float glow;
         float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main() { vec2 at = gl_PointCoord - 0.5; float d = length(at) * 2.0;
-        float lump = n(gl_PointCoord * 3.5 + floor(odd * 4.0));
+        float lump = n(gl_PointCoord * 3.5 + odd);
         d += (lump - 0.4) * 0.8 * (1.0 - glow * 0.7);
         float a = c.a * smoothstep(1.0, 0.1, d); if (a < 0.01) discard;
         // Lit from the upper left, so smoke looks round.
@@ -216,6 +231,7 @@ export class Fx {
     p.look = l;
     p.life = p.last = life;
     p.scale = scale;
+    p.odd = Math.random() * 40;
     [p.x, p.y, p.z] = [x, y, z];
     p.vx = (Math.random() - 0.4) * 0.2 * big + push[0];
     p.vy = l.rise * (0.6 + Math.random() * 0.8) * big;
@@ -252,7 +268,7 @@ export class Fx {
         a.b + (b.b - a.b) * t,
         l.alpha * fade * Math.min(t * 12 + 0.3, 1),
       );
-      size.setXY(n++, l.size * p.scale * (1 + (l.grow - 1) * (1 - fade * fade)), l.glow);
+      size.setXYZ(n++, l.size * p.scale * (1 + (l.grow - 1) * (1 - fade * fade)), l.glow, p.odd);
     }
     this.g.setDrawRange(0, n);
     if (!n) return;

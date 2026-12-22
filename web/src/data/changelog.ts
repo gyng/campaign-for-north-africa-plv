@@ -14,6 +14,34 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.4",
+    date: "2026-12-23",
+    title: "Lights, Camera, Afrika",
+    summary:
+      "You can now sit back and let a camera director find the action, on the menu or in a war that the computer plays against itself. Orders, hits and captured towns are easier to notice, because the counters on the table react to them. Compass and El Alamein are closer fights than before: in both, the side that used to lose most of the time has a better chance.",
+    kinds: {
+      New: [
+        "A camera director follows the war for you. Press 0, or choose Watch in a new campaign",
+        "The war pauses while another window or tab is in front. You can turn that off in the settings",
+        "A loading screen",
+        "Big words and a wave across the map when a town that matters changes hands",
+      ],
+      Fixed: [
+        "Vehicles keep apart and no longer stand inside each other",
+        "Tanks, trucks, camps, ships and aircraft grow by the same rule as you zoom out",
+        "Wrecks keep the right size when you zoom",
+        "Smoke no longer flickers",
+        "Rain and blown sand look the same from every height",
+      ],
+      Balance: ["El Alamein is less one-sided, and so is Operation Compass"],
+      Art: [
+        "Counters are put down, hop to their orders, shake when they are hit and topple when a unit is lost",
+        "Stronger light and cooler shadows, softer clouds, and blasts that glow at night",
+      ],
+      "Under the hood": ["The pages of the menu's small print are along the bottom"],
+    },
+  },
+  {
     version: "0.3",
     date: "2026-12-23",
     title: "Everybody Wants Tobruk",

@@ -4,6 +4,7 @@ import { Barks, type Spoken } from "./audio/barks.ts";
 import { Sound } from "./audio/sound.ts";
 import { Traffic } from "./audio/traffic.ts";
 import { news } from "./data/words.ts";
+import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
 import { World } from "./render/world.ts";
 import { Core } from "./sim/core.ts";
@@ -11,6 +12,7 @@ import { clearSave, writeLog, writeSave } from "./sim/save.ts";
 import { Session } from "./sim/session.ts";
 import { App } from "./ui/App.tsx";
 import type { Start } from "./ui/NewWar.tsx";
+import { loaded, loading, stuck } from "./ui/loading.ts";
 import { openDesk } from "./ui/desk.ts";
 import "./ui/ui.css";
 
@@ -21,7 +23,23 @@ const crash = (e: unknown) => {
   document.body.append(el);
 };
 
-const session = new Session(await Core.load());
+/** Does one step of the start. If it fails there is no game, so the page says why. */
+async function first<T>(share: number, what: string, make: () => T, why: string): Promise<Awaited<T>> {
+  await loading(share, what);
+  try {
+    return await make();
+  } catch (e) {
+    stuck(why, e);
+    throw e;
+  }
+}
+const core = await first(
+  0.2,
+  "Briefing the staff",
+  Core.load,
+  "The game did not load. Check your connection and load the page again.",
+);
+const session = new Session(core);
 const desk = openDesk(session);
 const demo = () => {
   desk.duel.leave();
@@ -29,22 +47,21 @@ const demo = () => {
   desk.clear();
   desk.set({ menu: true });
 };
+await loading(0.4, "Moving up the front line");
 session.begin(7, 0, { demo: true });
-const world = new World(find("map") as HTMLCanvasElement, find("labels"), desk);
+const world = await first(
+  0.6,
+  "Raising the escarpments",
+  () => new World(find("map") as HTMLCanvasElement, find("labels"), desk),
+  "The map needs WebGL, and this browser has it turned off or does not have it.",
+);
+await loading(0.9, "Boiling the water");
 const controls = new Controls(find("map"), find("labels"), desk, world);
-/** Behind the menu, the camera drifts over the table, now close to the front and now far above it. */
-let turn = 0;
-const wander = () => {
-  const list = [...session.units.values()].filter((u) => u.side === 0).sort((a, b) => b.x - a.x);
-  const at = session.battles[0] ?? list[1] ?? list[0];
-  const far = [24, 60, 17, 88][turn++ % 4];
-  // The words are on the left, so what matters goes to the right.
-  if (at) world.camera.goTo(at.x - far * 0.2, at.z - 1, far);
+const director = new Director(desk, world.camera);
+desk.goTo = (x, z, far) => {
+  desk.direct(false);
+  world.camera.goTo(x, z, far);
 };
-wander();
-world.camera.jump();
-setInterval(() => desk.menu && session.demo && wander(), 11000);
-desk.goTo = (x, z, far) => world.camera.goTo(x, z, far);
 desk.pip = (name, frame, aim) => world.pip.show(name, frame, aim);
 desk.frame = () =>
   [
@@ -93,6 +110,7 @@ const enter = () => {
   world.army.reset();
   desk.clear();
   desk.set({ menu: false });
+  desk.direct(session.watching);
   const [lead] = session.mine;
   if (session.watching || !lead) world.camera.goTo(60, 26, 78);
   else world.camera.goTo(lead.x + 4, lead.z - 2, 30);
@@ -124,7 +142,18 @@ session.onEvent = (e) => {
   if (!session.demo) desk.log.hear(session, e);
   if (e.type === "retreat") session.flee(e.a, e);
   if (e.type === "surrendered" || e.type === "destroyed") session.lose(e.a, e.type, e);
+  director.hear(e);
   if (desk.menu) return;
+  if (e.type === "town") {
+    const { name, size } = session.catalog.towns[e.a];
+    const won = e.b === session.side;
+    desk.ping(e.x, e.z, { town: true, foe: session.watching ? e.b === 1 : !won });
+    if (size > 1)
+      desk.shout(
+        session.watching ? `${name} falls` : won ? `${name} taken` : `${name} lost`,
+        session.watching ? "plain" : won ? "good" : "bad",
+      );
+  }
   const n = news(session, e);
   if (n) {
     desk.tell(n);
@@ -140,6 +169,21 @@ session.onEvent = (e) => {
   if (!traffic.happen(e)) barks.happen(e);
 };
 
+/** The war waits while the player is somewhere else, and goes on when they are back. */
+let waiting = false;
+const away = () => {
+  if (!desk.settings.away || session.link || session.demo || session.over || session.paused) return;
+  session.setPaused(true);
+  waiting = session.paused;
+};
+const back = () => {
+  if (waiting && session.paused && !desk.menu) session.setPaused(false);
+  waiting = false;
+};
+addEventListener("blur", away);
+addEventListener("focus", back);
+document.addEventListener("visibilitychange", () => (document.hidden ? away() : back()));
+
 let saved = -1;
 let last = performance.now();
 function frame(now: number) {
@@ -147,8 +191,11 @@ function frame(now: number) {
   const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
   last = now;
   session.advance(dt);
-  world.camera.ease = desk.menu && session.demo ? 0.35 : 11;
+  // The war behind the menu never ends.
+  if (session.demo && session.over) demo();
+  world.camera.ease = director.active ? director.ease : 11;
   controls.update(dt);
+  director.update(dt);
   world.frame(dt);
   sound.volume = desk.settings.volume;
   sound.update(session, world.camera, nearness, world.sea(), desk.muted, desk.menu, dt);
@@ -164,8 +211,11 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+loaded();
 
-Object.assign(window, { cna: { build: __BUILD__, session, world, desk, start, sound, barks, traffic } });
+Object.assign(window, {
+  cna: { build: __BUILD__, session, world, desk, director, start, sound, barks, traffic },
+});
 
 if (import.meta.hot) {
   import.meta.hot.on("core", async () => {

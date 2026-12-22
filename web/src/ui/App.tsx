@@ -5,6 +5,7 @@ import { Tools, When } from "./Bar.tsx";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { DumpCard } from "./DumpCard.tsx";
+import { Banner } from "./Banner.tsx";
 import { Beta } from "./Beta.tsx";
 import { Chat } from "./Chat.tsx";
 import { Lesson } from "./Lesson.tsx";
@@ -61,6 +62,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
         </div>
       )}
       <When />
+      <Banner />
       <Line />
       <News />
       <Tools />
@@ -81,7 +83,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
     <Tooltip.Provider delayDuration={350}>
       {page}
       {!(desk.menu && !desk.duel.on) && <Chat />}
-      <Beta />
+      {!desk.menu && <Beta />}
       {desk.hood && <Hood />}
     </Tooltip.Provider>
   );

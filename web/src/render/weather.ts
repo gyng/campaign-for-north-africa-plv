@@ -33,7 +33,7 @@ void main() {
   float share = mix(sand, 1.0, wet);
   float on = max(wet, step(seed.w, sand));
   vec3 speed = mix(vec3(wind.x, 0.0, wind.y) * (0.7 + seed.y * 0.9), vec3(wind.x * 0.35, -11.0, wind.y * 0.35), wet) * scale;
-  float tall = mix(1.2 + 2.5 * sand, 7.0, wet) * scale;
+  float tall = mix(1.2 + 2.5 * sand, 5.0, wet) * scale;
   vec3 p = seed.xyz * vec3(37.0, 1.0, 53.0) * reach + speed * time;
   p.x = wrap(p.x, centre.x, reach); p.z = wrap(p.z, centre.z, reach);
   // Each kind stays where it is on the map. Elsewhere there is a little blown sand.
@@ -44,10 +44,15 @@ void main() {
   vec4 a = viewMatrix * vec4(p, 1.0);
   vec3 along = normalize((viewMatrix * vec4(normalize(speed + vec3(1e-4)), 0.0)).xyz);
   vec2 dir = normalize(along.xy + vec2(1e-4)), side = vec2(-dir.y, dir.x);
-  float size = mix(0.012 + seed.x * 0.012, 0.007, wet) * scale, len = mix(0.1 + 0.25 * sand, 0.32, wet) * scale;
+  // Measured on the screen, so that weather looks the same from every height: thin, and never a rod before the lens.
+  float deep = -a.z;
+  float size = mix(0.00042 + seed.x * 0.0005, 0.00042, wet) * deep;
+  float len = mix((0.0025 + 0.006 * sand) * (0.4 + 1.2 * fract(seed.y * 23.0)), 0.0085 + 0.008 * fract(seed.x * 17.0), wet) * deep;
   a.xy += dir * corner.y * len + side * corner.x * size;
-  c = mix(vec4(0.98, 0.84, 0.6, 0.3 + 0.35 * share), vec4(0.78, 0.86, 0.92, 0.34), wet);
-  c.a *= outside(p, 0.6);
+  c = mix(vec4(0.98, 0.84, 0.6, (0.12 + 0.3 * fract(seed.x * 29.0)) * (0.7 + 0.4 * share)), vec4(0.8, 0.87, 0.93, 0.55), wet);
+  c.a *= outside(p, 0.6) * smoothstep(0.35, 0.6, deep / reach);
+  // Drops further down are fainter, which gives the rain depth.
+  c.a *= mix(1.0, 0.55 + 0.45 * fract(seed.x * 17.0), wet);
   uvc = corner;
   gl_Position = on > 0.5 ? projectionMatrix * a : vec4(2.0, 2.0, 2.0, 1.0);
 }`;

@@ -29,6 +29,7 @@ const KEYS = {
     ["G, F3", "Go to the news, or the next fight"],
     ["Z", "Draw on it: battle plan, who holds what, terrain, going, supply"],
     ["P", "Paper map"],
+    ["0", "The camera follows the action by itself"],
     ["F, V, B", "Supply, ships, aircraft"],
     ["E, N, I", "Log, numbers, under the hood"],
     ["Space, + and \u2212", "Pause and speed"],

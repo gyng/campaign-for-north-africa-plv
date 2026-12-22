@@ -98,7 +98,7 @@ export class World {
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.plants = new Plants(this.ground);
     this.flags = new Flags(session, this.ground);
-    this.counters = new Counters(desk, this.ground);
+    this.counters = new Counters(desk, this.ground, this.fx);
     this.overlay = new Overlay(
       desk,
       this.grid,
@@ -130,6 +130,15 @@ export class World {
       this.sun.target,
       this.fill,
     );
+    this.fx.thump = (x, z, power) => {
+      const { target, distance } = this.camera;
+      const near = 1 - Math.hypot(x - target.x, z - target.z) / (distance * 0.55);
+      if (near <= 0) return;
+      // Far above the table it is only a map.
+      this.camera.shake(power * near * 0.16 * Math.min(14 / distance, 1));
+      // At night a blast lights the ground around it.
+      if (this.day.night > 0.3) this.fx.add("glow", x, this.ground.height(x, z) + 0.12, z, power * near);
+    };
     this.scene.background = new THREE.Color("#1a120b");
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);

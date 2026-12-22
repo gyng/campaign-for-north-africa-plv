@@ -48,7 +48,9 @@ float water(vec3 p, float z) {
   float shaft = smoothstep(0.42, 0.68, grain(g * 0.34) * 0.6 + grain(g * 0.9) * 0.4);
   float fine = grain(vec2(u.x * 5.0 + 3.0, u.y * 2.2)) * 0.6 + grain(vec2(u.x * 11.0, u.y * 4.0 + 9.0)) * 0.4;
   float fall = 0.6 + 0.4 * grain(vec2(u.x * 4.0 + u.y * 7.0, p.y * 1.6 + time * 5.0));
-  return (0.1 + shaft * smoothstep(0.3, 0.75, fine)) * fall * z;
+  // From far above single streaks run together.
+  float streaks = mix(smoothstep(0.3, 0.75, fine), 0.5, far * 0.75);
+  return (0.1 + shaft * streaks) * fall * z;
 }
 void main() {
   vec3 dir = normalize(at - cameraPosition);
@@ -85,7 +87,7 @@ void main() {
   }
   float a = 1.0 - through;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(sum / a, a * clear * mix(0.4, 0.94, far));
+  gl_FragColor = vec4(sum / a, a * clear * mix(0.4, mix(0.94, 0.8, wet), far));
   #include <colorspace_fragment>
 }`;
 

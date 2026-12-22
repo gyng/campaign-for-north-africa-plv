@@ -17,10 +17,10 @@ const START = 0.22;
 /** The light by the height of the sun in degrees. `low` is the light from the sky. */
 const LOOKS = [
   { at: 0, sun: "#ff9f6b", fill: "#939ec2", power: 0.6, low: 1.2 },
-  { at: 6, sun: "#ffb67c", fill: "#aab3ca", power: 2.3, low: 1.25 },
-  { at: 20, sun: "#ffd8a4", fill: "#b6c8d6", power: 3.0, low: 1.25 },
-  { at: 45, sun: "#ffeccb", fill: "#bed5e2", power: 2.95, low: 1.15 },
-  { at: 90, sun: "#fff3dc", fill: "#c4dae4", power: 2.9, low: 1.1 },
+  { at: 6, sun: "#ffb67c", fill: "#9fb0d2", power: 2.7, low: 1.0 },
+  { at: 20, sun: "#ffd8a4", fill: "#a9c2de", power: 3.6, low: 0.95 },
+  { at: 45, sun: "#ffeccb", fill: "#b2cfe6", power: 3.6, low: 0.88 },
+  { at: 90, sun: "#fff3dc", fill: "#bad5e8", power: 3.5, low: 0.86 },
 ];
 const [MOON, NIGHT, MAUVE] = ["#a9c2f0", "#5f78a8", "#b39db8"];
 /** Where the light comes from when there are no days: over the reader's left shoulder, as on a drawn map. */

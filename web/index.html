@@ -37,12 +37,31 @@
       }
     </script>
     <link rel="icon" href="./icon.svg" />
+    <style>
+      #loading {
+        position: fixed; inset: 0; z-index: 90; 
+        background: radial-gradient(ellipse at 50% 42%, #2a2619, #14130f 70%); color: #efe6cf;
+        font: 14px/1.5 "Geist Variable", Geist, system-ui, sans-serif; transition: opacity 0.6s;
+      }
+      #loading.gone { opacity: 0; pointer-events: none; }
+      #loading .bar { width: 240px; height: 3px; margin: 14px 0 12px; border-radius: 2px; background: #efe6cf22; overflow: hidden; }
+      #loading i { display: block; height: 100%; background: #ffcf5c; transform: scaleX(0.08); transform-origin: left; transition: transform 0.35s; }
+      #loading p { margin: 0; max-width: 30rem; color: #b3a98f; }
+      #loading small { display: block; margin-top: 8px; opacity: 0.7; }
+      #loading.stuck .bar { visibility: hidden; }
+      #loading.stuck p { color: #efe6cf; font-size: 16px; }
+    </style>
   </head>
   <body>
     <canvas id="map"></canvas>
     <div id="shade"></div>
     <div id="labels"></div>
     <div id="ui"></div>
+    <div id="loading" role="status"><div class="menu">
+      <h1 class="title"><span>The Campaign for </span><span>North Afrika</span><small>Pasta la Vista Edition</small></h1>
+      <div class="bar"><i></i></div>
+      <p>Unrolling the maps</p>
+    </div></div>
     <noscript>
       The Campaign for North Afrika: Pasta la Vista Edition is a free real-time strategy game about the desert war of 1940 to 1942. It
       needs JavaScript and WebGL.

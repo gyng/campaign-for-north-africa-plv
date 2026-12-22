@@ -1,5 +1,6 @@
 // A camera over a table: drag to move, wheel to come closer. It tips down as it comes in.
 import * as THREE from "three";
+import { calm } from "./spring.ts";
 
 const NEAR = 9;
 const FAR = 95;
@@ -11,6 +12,11 @@ export class Camera {
   distance = 40;
   /** How fast it follows. Low behind the menu, for a slow drift. */
   ease = 11;
+  /** Turned from north, in radians. Only the director uses it. */
+  yaw = 0;
+  /** How hard the table shakes, 0 to 1. */
+  private shaken = 0;
+  private clock = 0;
   private wantAt = new THREE.Vector3(24, 0, 34);
   private wantFar = 40;
   private edge: [number, number];
@@ -50,17 +56,28 @@ export class Camera {
     this.distance = this.wantFar;
     this.update(0);
   }
+  shake(by: number) {
+    if (!calm.matches) this.shaken = Math.min(1, this.shaken + by);
+  }
   update(dt: number) {
     const k = 1 - Math.exp(-dt * this.ease);
     this.target.lerp(this.wantAt, k);
     this.distance += (this.wantFar - this.distance) * k;
     const { pitch, distance } = this;
+    const back = Math.cos(pitch) * distance;
     this.lens.position.set(
-      this.target.x,
+      this.target.x + Math.sin(this.yaw) * back,
       this.target.y + Math.sin(pitch) * distance,
-      this.target.z + Math.cos(pitch) * distance,
+      this.target.z + Math.cos(this.yaw) * back,
     );
     this.lens.lookAt(this.target);
+    this.clock += dt;
+    this.shaken *= Math.exp(-dt * 6);
+    if (this.shaken > 0.01) {
+      const by = this.shaken * this.shaken * distance * 0.006;
+      this.lens.position.x += Math.sin(this.clock * 71) * by;
+      this.lens.position.y += Math.sin(this.clock * 93 + 1) * by;
+    }
     this.lens.updateMatrixWorld();
   }
   /** Where a point on the screen meets the table. */

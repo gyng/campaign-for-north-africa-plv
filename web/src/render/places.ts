@@ -1,5 +1,6 @@
 // Towns and ports (laid out in land/town.ts), and dumps.
 import * as THREE from "three";
+import { magnify } from "./magnify.ts";
 import { SIDE } from "../data/look.ts";
 import type { Session } from "../sim/session.ts";
 import { Crowd } from "./crowd.ts";
@@ -43,7 +44,7 @@ export class Places {
 
   update(far: number) {
     const { session, ground, moving } = this;
-    const scale = Math.min(Math.max(far / 30, 1), 2.2);
+    const scale = magnify(far);
     for (const s of this.stands) s.update();
     moving.clear();
     for (const d of session.dumps.values()) {

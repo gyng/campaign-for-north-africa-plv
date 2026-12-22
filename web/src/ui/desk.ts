@@ -78,6 +78,27 @@ export class Desk {
   goTo: (x: number, z: number, far?: number) => void = () => {};
   sound: (name: SoundName) => void = () => {};
   voice: (unit: Unit, situation: Situation) => void = () => {};
+  /** The camera goes where the war is worth watching. */
+  directed = false;
+  /** What the director shows. */
+  caption = "";
+  direct(on: boolean) {
+    if (this.directed === on) return;
+    this.directed = on;
+    this.touch();
+  }
+  /** Orders just given and towns just fallen, which the map marks for a moment. */
+  pings: { id: number; x: number; z: number; at: number; units: number[]; foe: boolean; town: boolean }[] =
+    [];
+  ping(x: number, z: number, { units = [] as number[], foe = false, town = false } = {}) {
+    this.pings = [...this.pings.slice(-7), { id: ++this.ids, x, z, at: performance.now(), units, foe, town }];
+  }
+  /** Big words for a moment. */
+  banner: { text: string; tone: "good" | "bad" | "plain"; id: number } | null = null;
+  shout(text: string, tone: "good" | "bad" | "plain") {
+    this.banner = { text, tone, id: ++this.ids };
+    this.touch();
+  }
   /** What somebody is saying, for the subtitle. */
   line: Spoken | null = null;
   /** Corners of what the camera sees, on the map. */
@@ -262,6 +283,11 @@ export class Desk {
     }
     const foe = () =>
       [...session.units.values()].some((u) => u.hex === b && u.side !== units[0].side && u.seen);
+    if (op === "move" || op === "queue") {
+      const { cols, row } = session.catalog;
+      const r = Math.floor(b / cols);
+      this.ping((b % cols) + 0.5 * (r & 1), r * row, { units: units.map((u) => u.id), foe: foe() });
+    }
     if (op === "move") this.answer(foe() ? "attack" : "move");
     else if (op === "delegate" && b) this.answer("delegate");
     else this.sound("order");

@@ -61,7 +61,7 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
 weather = [0.68, 0, 0.12, 0.2]
 results = [["tobruk", "bardia", "barrani"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
 rommel = ""
-trucks = [300, 220]
+trucks = [260, 260]
 trucks_new = [3, 5]
 wings = [6, 6]
 fixed = [9000]
@@ -123,13 +123,13 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
 weather = [0.66, 0.08, 0.1, 0.16]
 results = [["tobruk", "bardia", "matruh"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
 rommel = "light90"
-trucks = [540, 500]
-trucks_new = [3, 12]
+trucks = [540, 400]
+trucks_new = [4, 9]
 wings = [8, 10]
 fixed = [8000]
 roll = [1500]
 dug = [3, 0]
-sit = [24, 0]
+sit = [24, 2]
 
 [scenario.mechili]
 kind = "skirmish"

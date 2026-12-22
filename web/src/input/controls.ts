@@ -85,17 +85,19 @@ export class Controls {
     if (finger && other) {
       const was = Math.hypot(finger.x - other.x, finger.y - other.y);
       const now = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+      this.desk.direct(false);
       if (now > 8) this.world.camera.zoom(was / now, null);
       if (this.drag) this.drag.moved = true;
     }
     if (finger) Object.assign(finger, { x: e.clientX, y: e.clientY });
-    const { drag } = this;
+    const { desk, drag } = this;
     if (!drag || other) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < SLIP) return;
     drag.moved = true;
     if (drag.pans) {
       const { camera } = this.world;
       const [a, b] = [camera.ground(drag.x, drag.y), camera.ground(e.clientX, e.clientY)];
+      desk.direct(false);
       if (a && b) camera.pan(a.x - b.x, a.z - b.z);
     } else this.desk.set({ box: { x0: drag.x0, y0: drag.y0, x1: e.clientX, y1: e.clientY } });
     Object.assign(drag, { x: e.clientX, y: e.clientY });
@@ -190,6 +192,7 @@ export class Controls {
     e.preventDefault();
     if (this.desk.menu) return;
     const { camera } = this.world;
+    this.desk.direct(false);
     const by = Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0016);
     camera.zoom(by, camera.ground(e.clientX, e.clientY));
   };
@@ -280,6 +283,7 @@ export class Controls {
       NumpadAdd: () => faster(1),
       Minus: () => faster(-1),
       NumpadSubtract: () => faster(-1),
+      Digit0: () => desk.direct(!desk.directed),
       KeyF: () => desk.set({ supply: !desk.supply }),
       KeyP: () => desk.choose({ paper: !desk.settings.paper }),
       KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
@@ -344,6 +348,7 @@ export class Controls {
       dz += mouse.y < EDGE ? -1 : mouse.y > innerHeight - EDGE ? 1 : 0;
     }
     if (dx || dz) {
+      desk.direct(false);
       const pace = world.camera.distance * 0.85 * dt;
       world.camera.pan(dx * pace, dz * pace);
     }

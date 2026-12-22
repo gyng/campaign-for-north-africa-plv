@@ -69,7 +69,9 @@ export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
       )}
       <Choice name="Side" options={WHO} value={side} onPick={setSide} />
       <p className="dim">
-        {side === WATCHER ? "The computer plays both sides. You see everything." : goal[side]}
+        {side === WATCHER
+          ? "The computer plays both sides. You see everything, and the camera follows the action."
+          : goal[side]}
       </p>
       <Choice name="Clock" options={CLOCKS} value={clock} onPick={setClock} />
       <p className="dim">{CLOCKS[clock].about}</p>

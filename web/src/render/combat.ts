@@ -137,6 +137,7 @@ export class Combat {
       fx.add("sand", x, y + 0.03, z, k, [Math.cos(a) * v, Math.sin(a) * v]);
     }
     if (power > 0.7) {
+      fx.thump(x, z, power);
       fx.add("smoke", x, y + 0.1 * k, z, k * 0.8);
       fx.add("haze", x, y + 0.1, z, k);
       this.mark(x, z, 0.075 * k);
@@ -188,6 +189,9 @@ export class Combat {
     });
     if (this.wrecks.length > 40) this.wrecks.shift();
     this.burst(at.x, at.z, 0.9);
+    this.fx.thump(at.x, at.z, 2.4);
+    for (let i = 0; i < 14; i++)
+      this.fx.add("spark", at.x, at.y + 0.1, at.z, this.size * 1.5, [near(1.1), near(1.1)]);
     for (let i = 0; i < 10; i++)
       this.fx.add("fire", at.x + near(0.05), at.y + 0.08, at.z + near(0.05), this.size * 1.6);
     this.mark(at.x, at.z, 0.17 * this.size);
@@ -227,7 +231,7 @@ export class Combat {
   }
 
   private burn(dt: number, crowd: Crowd, sees: (x: number, z: number) => boolean) {
-    const sink = new THREE.Matrix4();
+    const [sink, fit] = [new THREE.Matrix4(), new THREE.Matrix4()];
     for (const w of this.wrecks) {
       w.age += dt;
       if (!sees(w.at.x, w.at.z)) continue;
@@ -239,7 +243,10 @@ export class Combat {
         this.fx.add("soot", x + near(0.03), y + 0.12 * w.size, z + near(0.03), w.size);
       // Drifted over with sand at the end.
       const down = Math.max(w.age - (STAYS - 5), 0) * 0.03 * w.size;
-      sink.makeTranslation(0, -down, 0);
+      // The size of the day it was hit no longer fits when the camera has moved.
+      const s = this.size / w.size;
+      sink.makeTranslation(x, y - down, z);
+      sink.multiply(fit.makeScale(s, s, s)).multiply(fit.makeTranslation(-x, -y, -z));
       const soot = -Math.min(0.55 + w.age * 0.15, 1);
       crowd.put(w.model, sink.clone().multiply(w.hull), w.colour, soot);
       if (w.turret) crowd.put(w.turret, sink.clone().multiply(w.top), w.colour, soot);

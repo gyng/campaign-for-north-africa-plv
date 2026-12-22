@@ -12,6 +12,7 @@ import {
   Ship,
   Sun,
   Truck,
+  Video,
   Volume2,
   VolumeX,
   Wind,
@@ -109,6 +110,17 @@ export function Tools() {
           onClick={open("air")}
         >
           <Plane />
+        </Icon>
+      )}
+      {session.watching && (
+        <Icon
+          name="Camera director"
+          about="The camera goes where the war is worth watching. Move the map to take it back."
+          keys="0"
+          on={desk.directed}
+          onClick={() => desk.direct(!desk.directed)}
+        >
+          <Video />
         </Icon>
       )}
       <Icon

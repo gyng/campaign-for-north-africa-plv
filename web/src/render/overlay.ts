@@ -109,6 +109,7 @@ export class Overlay {
         }
       }
     }
+    this.pinged(w);
     for (const b of session.battles) {
       if (!desk.menu && !session.sight[b.hex]) continue;
       const part = 1 - b.wait / session.catalog.roundSecs;
@@ -116,6 +117,22 @@ export class Overlay {
       strokes.ring(b.x, b.z, 0.62 * Math.max(w, 0.8), 0.07 * w, ATTACK, 0.95, Math.min(Math.max(part, 0), 1));
     }
     strokes.done();
+  }
+
+  /** Rings where an order was just given, and wider ones where a town has just fallen. */
+  private pinged(w: number) {
+    const { strokes } = this;
+    const now = performance.now();
+    for (const { x, z, at, town, foe } of this.desk.pings) {
+      const t = (now - at) / (town ? 1600 : 650);
+      if (t >= 1) continue;
+      const out = 1 - (1 - t) ** 3;
+      const colour = town ? (foe ? ATTACK : FLOW) : foe ? PENCIL.attack : FLOW;
+      const far = town ? 3.4 : 0.9;
+      strokes.ring(x, z, (0.25 + out * far) * w, 0.09 * w * (1 - t * 0.6), colour, (1 - t) * 0.95);
+      if (town) strokes.ring(x, z, (0.2 + out * far * 0.6) * w, 0.05 * w, colour, (1 - t) * 0.7);
+      else strokes.ring(x, z, (1.1 - out * 0.8) * w, 0.05 * w, colour, 1 - t);
+    }
   }
 
   /** The way a unit takes from where it is now, or nothing if it is not going anywhere. */

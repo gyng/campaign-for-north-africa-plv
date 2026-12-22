@@ -10,6 +10,7 @@ import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 import { March, type Shown, between } from "./march.ts";
 import { FIGHTER_NAMES, MOUNTS, type ModelName, turretOf } from "./models.ts";
+import { magnify } from "./magnify.ts";
 import type { Roads } from "./roads.ts";
 
 export type { Shown } from "./march.ts";
@@ -18,7 +19,11 @@ const [MOVING, ATTACKING, DEFENDING] = [2, 3, 4];
 const METRE = 0.045;
 const TALL = 1.5;
 /** Miniatures are whole up to here, and gone from here on. */
-const [NEAR, GONE] = [30, 46];
+const [NEAR, GONE] = [38, 46];
+/** Alone on the map they may grow more, because nothing else marks a unit. */
+const ALONE = 4;
+/** Half the room that each needs, in hexes, so that nothing stands inside something else. */
+const ROOM: Record<Kind, number> = { tank: 0.15, truck: 0.15, car: 0.12, gun: 0.12, at: 0.09, men: 0.035 };
 const DRAWS: Partial<Record<Kind, true>> = { tank: true, car: true };
 
 type Item = Spot & {
@@ -33,6 +38,13 @@ type Item = Spot & {
   wait: number;
   burst: number;
   moving: number;
+  /** Where it should stand, and how far it is pushed aside from there to make room. */
+  tx: number;
+  tz: number;
+  ox: number;
+  oz: number;
+  /** It has just been put in place. */
+  fresh: boolean;
   target: Item | null;
   look: number;
   hull: THREE.Matrix4;
@@ -123,7 +135,7 @@ export class Army {
   update(dt: number, far: number, running: boolean, view: Spot = { x: 0, y: 0, z: 0 }) {
     const { session, crowd, combat } = this;
     const models = this.pieces === "models";
-    this.grow = models ? Math.max(far / 24, 1) ** 1.6 : 1;
+    this.grow = magnify(far, models ? ALONE : undefined);
     this.show = models ? 1 : this.pieces === "counters" ? 0 : 1 - THREE.MathUtils.smoothstep(far, NEAR, GONE);
     combat.size = this.show > 0.5 ? this.grow : 1;
     const haste = Math.sqrt(session.speed || 1);
@@ -134,6 +146,7 @@ export class Army {
     this.spread(dt);
     const { show } = this;
     const focus = this.pieces === "counters" ? null : this.focus;
+    this.crowded.length = 0;
     if (show > 0 || focus !== null) {
       this.meet(step);
       const reach = far * 0.72 + 2.5;
@@ -147,10 +160,58 @@ export class Army {
         s.drawn = inView;
       }
       this.show = show;
+      this.settle(step);
     } else for (const s of this.squads.values()) s.drawn = false;
     this.lorries(dt, far, running, haste);
     combat.update(step, far, this.show, crowd, view, this.sees);
     crowd.done();
+  }
+
+  /** Everybody in view, for `jostle`. */
+  private crowded: Item[] = [];
+  /** Makes room between vehicles, also those of different units. It moves their places, and they drive there. */
+  private settle(dt: number) {
+    const fresh = this.crowded.some((i) => i.fresh);
+    if (dt <= 0 && !fresh) return;
+    // Those that have just come into view should not be seen making room.
+    for (let k = fresh ? 24 : 1; k > 0; k--) this.jostle(fresh ? 0.6 : 1 - Math.exp(-dt * 6));
+    for (const i of this.crowded) {
+      if (i.fresh) [i.x, i.z] = [i.tx, i.tz];
+      i.fresh = false;
+    }
+  }
+  private jostle(share: number) {
+    const { grow, crowded } = this;
+    const cell = 0.32 * grow;
+    const cells = new Map<number, Item[]>();
+    const key = (cx: number, cz: number) => cx * 4096 + cz;
+    for (const i of crowded) {
+      const k = key(Math.floor(i.tx / cell), Math.floor(i.tz / cell));
+      const here = cells.get(k);
+      if (here) here.push(i);
+      else cells.set(k, [i]);
+    }
+    for (const a of crowded) {
+      const [cx, cz] = [Math.floor(a.tx / cell), Math.floor(a.tz / cell)];
+      for (let u = -1; u <= 1; u++)
+        for (let v = -1; v <= 1; v++)
+          for (const b of cells.get(key(cx + u, cz + v)) ?? []) {
+            if (a === b) continue;
+            const room = (ROOM[a.post.kind] + ROOM[b.post.kind]) * grow;
+            const [dx, dz] = [a.tx - b.tx, a.tz - b.tz];
+            const far = Math.hypot(dx, dz);
+            if (far >= room) continue;
+            const by = ((room - far) / 2) * share;
+            // Two on the very same spot go opposite ways.
+            const way = far > 0.001 ? [dx / far, dz / far] : [a.post.n > b.post.n ? 1 : -1, 0];
+            const [mx, mz] = [way[0] * by, way[1] * by];
+            if (this.ground.height(a.tx + mx, a.tz + mz) < 0.014) continue;
+            a.ox += mx;
+            a.oz += mz;
+            a.tx += mx;
+            a.tz += mz;
+          }
+    }
   }
 
   /** Brings the middle of every unit closer to where the sim has it. */
@@ -281,7 +342,8 @@ export class Army {
     const { x, z, turn } = s.march;
     const [hull, top] = [new THREE.Matrix4(), new THREE.Matrix4()];
     const wait = 0.5 + Math.random() * 3;
-    const still = { kick: 0, size: 0, burst: 0, moving: 0, target: null, look: 0 };
+    const place = { tx: x, tz: z, ox: 0, oz: 0, fresh: false };
+    const still = { ...place, kick: 0, size: 0, burst: 0, moving: 0, target: null, look: 0 };
     return { post, x, y: 0, z, turn, aim: turn, wait, hull, top, ...still };
   }
   private wreck(s: Squad, i: Item) {
@@ -306,7 +368,7 @@ export class Army {
     const posts = shown.map((i) => i.post);
     const road = goes && !fights && !!this.onRoad[u.hex];
     const slots = fights ? line(posts) : road ? column(posts) : block(posts);
-    const wide = grow ** 0.8;
+    const wide = grow;
 
     let face = march.turn;
     if (fights) {
@@ -333,6 +395,14 @@ export class Army {
         goes && !fights ? march.back(-f) : [march.x + Math.cos(face) * f, march.z - Math.sin(face) * f, face];
       let [x, z] = [bx + s.ox + Math.sin(along) * r, bz + s.oz + Math.cos(along) * r];
       [x, z] = this.clear(x, z, mid, road);
+      const home = Math.exp(-dt * 0.15);
+      i.ox *= home;
+      i.oz *= home;
+      const [px, pz] = [x + i.ox, z + i.oz];
+      if (this.ground.height(px, pz) > 0.014) [x, z] = [px, pz];
+      [i.tx, i.tz] = [x, z];
+      this.crowded.push(i);
+      if (jump) i.fresh = true;
       const rest = along + (fights || road ? a * 0.12 : a * 0.5) + (slot.towed ? Math.PI : 0);
       if (jump) {
         [i.x, i.z, i.turn, i.aim, i.moving] = [x, z, rest, rest, 0];
@@ -505,7 +575,7 @@ export class Army {
   /** Supply columns. They stay in sight from far away, because they are what there is to raid. */
   private lorries(dt: number, far: number, running: boolean, haste: number) {
     const { session, ground, roads, fx, at, columns } = this;
-    const big = Math.min(Math.max(far / 26, 1), 2.8);
+    const big = magnify(far);
     const here = new Set<number>();
     at.scale.setScalar(METRE * 0.85 * big);
     for (const c of session.columns) {

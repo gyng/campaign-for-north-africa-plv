@@ -6,6 +6,8 @@ import { faceOf } from "../ui/faces.ts";
 import type { Shown } from "./army.ts";
 import { type Face, PIXELS, draw, wood } from "./face.ts";
 import type { Ground } from "./ground.ts";
+import type { Fx } from "./fx.ts";
+import { Spring, calm } from "./spring.ts";
 import type { Strokes } from "./strokes.ts";
 
 /** How thick a block is, by the marks for its size: a division is a bigger piece than a battalion. */
@@ -55,6 +57,16 @@ export type Placed = {
   lift: number;
   thick: number;
   key: string;
+  /** Bounces: how big it is, and how it leans. */
+  pop: Spring;
+  tilt: Spring;
+  /** Height above the table while it is being put down, and seconds until somebody does. */
+  high: number;
+  fall: number;
+  wait: number;
+  on: boolean;
+  strength: number;
+  flash: number;
   mesh: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial[]>;
   pen: CanvasRenderingContext2D;
   paper: THREE.CanvasTexture;
@@ -69,9 +81,14 @@ export class Counters {
   private block = block();
   private woods = new Map<string, THREE.MeshStandardMaterial>();
   private fonts = 0;
+  private fx: Fx;
+  /** Counters of lost units, on their way off the table. */
+  private gone: { p: Placed; age: number }[] = [];
+  private pinged = 0;
+  private war = -1;
 
-  constructor(desk: Desk, ground: Ground) {
-    [this.desk, this.ground] = [desk, ground];
+  constructor(desk: Desk, ground: Ground, fx: Fx) {
+    [this.desk, this.ground, this.fx] = [desk, ground, fx];
     void document.fonts.load("700 50px Geist").then(() => this.fonts++);
   }
   private wood(nation: Face["nation"]) {
@@ -108,7 +125,9 @@ export class Counters {
     mesh.renderOrder = 9;
     this.group.add(mesh);
     const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
-    return { x: 0, z: 0, dx: 0, dz: 0, lift: 0, thick: THIN, key: "", mesh, pen, paper };
+    const bounces = { pop: new Spring(), tilt: new Spring(150, 9), high: 0, fall: 0, wait: 0, flash: 0 };
+    const place = { x: 0, z: 0, dx: 0, dz: 0, lift: 0, thick: THIN };
+    return { ...place, ...bounces, on: false, strength: -1, key: "", mesh, pen, paper };
   }
   private print(p: Placed, face: Face) {
     const key = `${Object.values(face).join()}${this.fonts}`;
@@ -125,12 +144,21 @@ export class Counters {
     this.size = THREE.MathUtils.clamp(far * SIZE, LEAST, MOST);
     const { size, placed } = this;
     const back = 0.68 * THREE.MathUtils.smoothstep(NEAR - far, 0, 8);
+    const ping = this.desk.pings.at(-1);
+    const sent = ping && ping.id > this.pinged ? ping.units : [];
+    this.pinged = ping?.id ?? this.pinged;
+    if (this.war !== this.desk.wars) this.sweep();
     const list: { u: Unit; p: Placed; hx: number; hz: number }[] = [];
     for (const u of session.units.values()) {
       const at = units.get(u.id);
       if (!at) continue;
       let p = placed.get(u.id);
-      if (!p) placed.set(u.id, (p = this.make()));
+      if (!p) {
+        placed.set(u.id, (p = this.make()));
+        // Somebody puts it on the table. At the start of a war that goes from left to right.
+        if (!calm.matches)
+          [p.high, p.wait] = [3, this.war < 0 ? 0 : (at.x % 40) * 0.012 + Math.random() * 0.15];
+      }
       const [hx, hz] = [at.x, at.z - back];
       // The push fades, so counters come home when there is room again.
       const k = Math.exp(-dt * 2.5);
@@ -148,22 +176,78 @@ export class Counters {
       [p.dx, p.dz] = [p.x - hx, p.z - hz];
       const on = picked.includes(u.id) && !menu;
       const moving = (units.get(u.id)?.pace ?? 0) > 0.02;
+      this.bounce(p, u, dt, on, sent.includes(u.id));
       p.lift += ((on ? 0.2 : moving ? 0.07 : 0) * size - p.lift) * (1 - Math.exp(-dt * 12));
       const r = size * 0.4;
       const under = [-r, r].flatMap((a) => [-r, r].map((b) => this.ground.height(p.x + a, p.z + b)));
       const y = Math.max(0, ...under, this.ground.height(p.x, p.z));
-      p.mesh.position.set(p.x, y + p.lift + 0.01, p.z);
-      p.mesh.scale.set(size, size * p.thick, size);
+      p.mesh.position.set(p.x, y + p.lift + p.high * size + 0.01, p.z);
+      const wide = size * (1 + p.pop.at);
+      p.mesh.scale.set(wide, size * p.thick * (1 - p.pop.at * 0.8), wide);
+      p.mesh.rotation.z = p.tilt.at;
       // Nobody lays a counter down quite straight.
       p.mesh.rotation.y = (((u.id * 37) % 11) - 5) * 0.012;
     }
     for (const [id, p] of placed) {
       if (units.has(id) && session.units.has(id)) continue;
-      this.group.remove(p.mesh);
-      p.mesh.material[0].dispose();
-      p.paper.dispose();
       placed.delete(id);
+      // One that only went out of sight is taken away quietly.
+      if (session.graves.some((g) => g.id === id) && !calm.matches) this.gone.push({ p, age: 0 });
+      else this.drop(p);
     }
+    for (const g of this.gone) {
+      g.age += dt;
+      const { mesh } = g.p;
+      // Knocked over, and off the table.
+      mesh.rotation.x = Math.min(g.age * 5, 2.4);
+      mesh.position.y += (1.6 - g.age * 5) * dt * size;
+      mesh.position.z += dt * size * 0.8;
+      mesh.scale.multiplyScalar(Math.exp(-dt * Math.max(g.age - 0.35, 0) * 9));
+      if (g.age > 1.3) this.drop(g.p);
+    }
+    this.gone = this.gone.filter((g) => g.age <= 1.3);
+    this.war = this.desk.wars;
+  }
+  private drop(p: Placed) {
+    this.group.remove(p.mesh);
+    p.mesh.material[0].dispose();
+    p.paper.dispose();
+  }
+  /** A new war starts with an empty table. */
+  private sweep() {
+    for (const p of [...this.placed.values(), ...this.gone.map((g) => g.p)]) this.drop(p);
+    this.placed.clear();
+    this.gone.length = 0;
+  }
+  /** What the hand and the enemy do to a counter: put down, picked, sent off, hit. */
+  private bounce(p: Placed, u: Unit, dt: number, on: boolean, sent: boolean) {
+    const { fx, size } = this;
+    if (p.high > 0 && (p.wait -= dt) < 0) {
+      p.fall += dt * 26;
+      p.high -= p.fall * dt;
+      if (p.high <= 0) {
+        [p.high, p.fall] = [0, 0];
+        p.pop.kick(2.4);
+        const y = this.ground.height(p.x, p.z) + 0.03;
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const v = size * 0.8;
+          fx.add("trail", p.x, y, p.z, size * 2, [Math.cos(a) * v, Math.sin(a) * v]);
+        }
+      }
+    }
+    const lost = p.strength - u.strength;
+    if (!calm.matches) {
+      if (on && !p.on) p.pop.kick(2.2);
+      if (sent) p.pop.kick(3);
+      if (p.strength >= 0 && lost > 0.004) p.tilt.kick((u.id % 2 ? 1 : -1) * Math.min(1.4 + lost * 22, 4));
+    }
+    if (p.strength >= 0 && lost > 0.004) p.flash = 1;
+    [p.on, p.strength] = [on, u.strength];
+    p.pop.update(dt);
+    p.tilt.update(dt);
+    p.flash *= Math.exp(-dt * 7);
+    p.mesh.material[0].emissiveIntensity = 0.24 + p.flash * 0.9;
   }
   /** Pushes overlapping counters apart along whichever way is shorter. */
   private spread(list: Placed[]) {

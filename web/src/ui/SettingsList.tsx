@@ -10,6 +10,7 @@ const SHOWN = [
 ];
 const SWITCHES: [keyof Settings, string, string][] = [
   ["voices", "Unit voices", "Your units answer and report by radio in their own language, with subtitles."],
+  ["away", "Pause when you look away", "Stops the clock while another window or tab is in front."],
   ["wary", "Pause on bad news", "Stops the clock when a unit breaks, a town falls or a dump is lost."],
   ["advice", "Advice from your staff", "One thing worth knowing now, above the to-do list."],
   [
