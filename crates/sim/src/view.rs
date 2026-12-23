@@ -154,6 +154,8 @@ pub const HUD: [&str; 42] = [
     "trucksLost1",
 ];
 
+/// A unit in the film.
+pub const FILM: [&str; 7] = ["id", "row", "group", "side", "arm", "hex", "share"];
 /// Two sides of these at each moment.
 pub const MARK: [&str; 4] = ["force", "stock", "trucks", "towns"];
 /// Somebody who watches both sides and leads neither.
@@ -163,6 +165,9 @@ pub const WATCHER: usize = 2;
 pub struct Views {
     /// Rows of `MARK`, ours and theirs. Theirs are below zero until the war is over.
     pub history: Vec<f32>,
+    /// The whole war once it is over: how many moments and towns, then for each the time, the units in rows of `FILM`,
+    /// the hexes of fights, and who holds each town. Both lists start with how many there are.
+    pub film: Vec<f32>,
     pub units: Vec<f32>,
     pub dumps: Vec<f32>,
     pub columns: Vec<f32>,
@@ -203,6 +208,11 @@ impl Views {
     pub fn write(&mut self, g: &Game, side: usize) {
         let all = side == WATCHER;
         let sees = |hex: usize| all || g.sight[side][hex];
+        if g.over.is_none() {
+            self.film.clear();
+        } else if self.film.is_empty() {
+            self.reel(g);
+        }
         self.history.clear();
         for m in &g.history {
             for (s, m) in m.iter().enumerate() {
@@ -450,6 +460,29 @@ impl Views {
             .map(hide),
         );
         self.units.push(hide(u.ringed as u8 as f32));
+    }
+
+    fn reel(&mut self, g: &Game) {
+        let film = &mut self.film;
+        film.extend([g.film.len() as f32, g.map.towns.len() as f32]);
+        for still in &g.film {
+            film.extend([still.time, still.units.len() as f32]);
+            for &(id, hex, share) in &still.units {
+                let u = &g.units[id as usize];
+                film.extend([
+                    id as f32,
+                    u.row as f32,
+                    u.group as f32,
+                    u.side as f32,
+                    u.arm as u8 as f32,
+                    hex as f32,
+                    share as f32 / 100.0,
+                ]);
+            }
+            film.push(still.fights.len() as f32);
+            film.extend(still.fights.iter().map(|&h| h as f32));
+            film.extend(still.owner.iter().map(|&o| o as f32));
+        }
     }
 
     fn hud(&mut self, g: &Game, side: usize) {

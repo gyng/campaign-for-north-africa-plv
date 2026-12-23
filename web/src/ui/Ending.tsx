@@ -1,9 +1,11 @@
 // The end of a war: who won and why, what it cost both sides, and how it went.
+import { useState } from "react";
 import { SIDES, dayOf, ending, nearest, percent } from "../data/words.ts";
 import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
 import { useDesk } from "./desk.ts";
+import { Replay } from "./Replay.tsx";
 import { Stats } from "./StatsPanel.tsx";
 
 const COUNTED: [Tally, string][] = [
@@ -61,6 +63,7 @@ export function Ending({ again }: { again: () => void }) {
   const { session, log, apm } = useDesk();
   const { hud, mine, watching } = session;
   const end = ending(session);
+  const [replaying, replay] = useState(false);
   const won = watching || hud.over > 0 === (session.side === 0);
   const left = mine.reduce((sum, u) => sum + u.strength, 0) / Math.max(mine.length, 1);
   const days = dayOf(hud.stage, hud.part);
@@ -69,6 +72,27 @@ export function Ending({ again }: { again: () => void }) {
     (best, e) => ((e.fight?.rounds ?? 0) > (best?.fight?.rounds ?? 2) ? e : best),
     null,
   );
+  const tabs = (
+    <footer>
+      <nav role="tablist" aria-label="The end of the war">
+        {["Result", "Replay"].map((name, i) => (
+          <button key={name} role="tab" aria-selected={replaying === !!i} onClick={() => replay(!!i)}>
+            {name}
+          </button>
+        ))}
+      </nav>
+      <button className="big main" onClick={again}>
+        Back to the menu
+      </button>
+    </footer>
+  );
+  if (replaying)
+    return (
+      <div className="veil end watching">
+        <Replay />
+        {tabs}
+      </div>
+    );
   return (
     <div className="veil end">
       <Colours session={session} />
@@ -83,12 +107,10 @@ export function Ending({ again }: { again: () => void }) {
           {apm.orders > 0 && ` You gave ${apm.orders} orders, ${apm.mean} actions a minute.`}
         </p>
         {longest && <p className="dim">{fought(session, longest)}</p>}
-        <button className="big main" onClick={again}>
-          Back to the menu
-        </button>
       </div>
       <Table />
       <Stats />
+      {tabs}
     </div>
   );
 }

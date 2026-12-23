@@ -1083,3 +1083,36 @@ fn the_tally_counts_for_the_side_it_happened_to() {
     v.write(&g, AXIS);
     assert_eq!(v.hud[at("towns1")], towns[1]);
 }
+
+#[test]
+fn the_film_is_shown_when_the_war_is_over() {
+    let mut all = theatres().flat_map(|t| &t.scenarios);
+    let derna = all.position(|s| s.key == "derna").unwrap();
+    let mut g = Game::of(2, derna, 0);
+    g.computer = [true, true];
+    let mut v = cna_sim::view::Views::default();
+    run(&mut g, 90.0);
+    v.write(&g, AXIS);
+    assert!(
+        g.film.len() > 5 && v.film.is_empty(),
+        "nobody may see it yet"
+    );
+    while g.over.is_none() {
+        g.step();
+    }
+    v.write(&g, AXIS);
+    let (stills, towns) = (v.film[0] as usize, v.film[1] as usize);
+    assert_eq!((stills, towns), (g.film.len(), g.map.towns.len()));
+    // Read as the page does, it comes out even.
+    let mut at = 2;
+    let mut last = -1.0;
+    for _ in 0..stills {
+        assert!(v.film[at] >= last);
+        last = v.film[at];
+        at += 2 + v.film[at + 1] as usize * cna_sim::view::FILM.len();
+        at += 1 + v.film[at] as usize + towns;
+    }
+    assert_eq!(at, v.film.len());
+    v.write(&Game::of(2, derna, 0), AXIS);
+    assert!(v.film.is_empty(), "the next war starts without it");
+}

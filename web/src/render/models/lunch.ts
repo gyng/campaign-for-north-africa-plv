@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { dice, noise, rough } from "../noise.ts";
+import { soft } from "./fun.ts";
 import { bend, dye, levels, pinch, still } from "./still.ts";
 import { steam } from "./steam.ts";
 
@@ -340,12 +341,13 @@ function serve(fine: boolean) {
     envMapIntensity: 0.2,
   });
   glaze(china.material);
-  add(heart(), { color: "#b58440", roughness: 0.8 }, false);
-  add(strands(fine), { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
-  add(sauce(fine), { roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 });
-  add(mince(fine), { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.35 });
-  add(cheese(fine), { color: "#f3e3b4", roughness: 0.75 }, false);
-  add(basil(fine), { roughness: 0.5, side: THREE.DoubleSide });
+  const food = (...of: Parameters<typeof add>) => soft(add(...of).material, FLOOR);
+  food(heart(), { color: "#b58440", roughness: 0.8 }, false);
+  food(strands(fine), { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  food(sauce(fine), { roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  food(mince(fine), { roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  food(cheese(fine), { color: "#f3e3b4", roughness: 0.75 }, false);
+  food(basil(fine), { roughness: 0.5, side: THREE.DoubleSide });
   add(drips(), { color: "#a8431a", roughness: 0.3, clearcoat: 0.4 }, false);
   const cloth = add(napkin(fine), { roughness: 0.95, envMapIntensity: 0.05 });
   cloth.position.set(5.7, 0.05, 0.2);
@@ -363,4 +365,11 @@ export function lunch() {
   hot.position.set(0, FLOOR + HIGH * 0.7, 0);
   group.add(hot);
   return group;
+}
+
+/** Whether a ray in the plate's own space meets the pasta, and where. */
+export function pasta(ray: THREE.Ray) {
+  const level = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(FLOOR + HIGH * 0.6));
+  const at = ray.intersectPlane(level, new THREE.Vector3());
+  return at && Math.hypot(at.x, at.z) < WIDE ? at : null;
 }

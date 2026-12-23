@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { dice, noise } from "../noise.ts";
+import { liquid } from "./fun.ts";
 import { bend, dye, levels, still } from "./still.ts";
 
 const turned = (side: [number, number][], round = 64) =>
@@ -58,7 +59,11 @@ function wine(fine: boolean) {
       [0.995, LEVEL + 0.03],
       [0.97, LEVEL + 0.008],
       [0.9, LEVEL],
+      [0.75, LEVEL],
       [0.6, LEVEL],
+      [0.45, LEVEL],
+      [0.3, LEVEL],
+      [0.15, LEVEL],
       [0.01, LEVEL],
     ],
     fine ? 40 : 20,
@@ -183,10 +188,18 @@ function clear(m: THREE.Material) {
   };
 }
 
+/** Where the glass stands. */
+const [gx, gz] = [4.6, -5.6];
+const GLASS = new THREE.Box3(
+  new THREE.Vector3(gx - 1.2, 0, gz - 1.2),
+  new THREE.Vector3(gx + 1.2, 2.7, gz + 1.2),
+);
+/** Whether a ray in the same space meets the glass. */
+export const tumblerHit = (ray: THREE.Ray) => ray.intersectsBox(GLASS);
+
 function pour(fine: boolean) {
   const { group, add } = still();
   const stand = (mesh: THREE.Object3D, x: number, z: number, y = 0) => mesh.position.set(x, y, z);
-  const [gx, gz] = [4.6, -5.6];
   const [outside, inside] = tumbler(fine);
   // Drawn from the inside out, so that each layer shows through the next.
   const glass = {
@@ -202,6 +215,7 @@ function pour(fine: boolean) {
     clearcoatRoughness: 0.03,
     envMapIntensity: 0.12,
   });
+  liquid(red.material, LEVEL);
   const back = add(inside, { ...glass, side: THREE.DoubleSide }, false);
   const front = add(outside, glass, false);
   clear(back.material);

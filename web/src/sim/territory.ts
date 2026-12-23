@@ -9,6 +9,14 @@ const [LOOKS, STAGES] = [2, 3];
 /** Square kilometres in a hex: they lie 8 km apart. */
 const AREA = 8 * 8 * Math.sqrt(0.75);
 
+type Spot = { x: number; z: number; side: number };
+/** Whoever and whatever holds ground. */
+export type Holders = {
+  towns: readonly Spot[];
+  dumps: ReadonlyMap<number, Spot>;
+  units: ReadonlyMap<number, Spot>;
+};
+
 export class Territory {
   /** The side that holds each hex, or -1. */
   readonly side: Int8Array<ArrayBuffer>;
@@ -39,14 +47,14 @@ export class Territory {
     this.past.push(this.side.slice());
     if (this.past.length > LOOKS * STAGES + 1) this.past.shift();
   }
-  /** Every hex goes to the side with the nearest hold on it. */
-  look() {
-    const { side, best, terrain, session } = this;
+  /** Every hex goes to the side with the nearest hold on it, now or in a film of the war. */
+  look(now: Holders = this.session) {
+    const { side, best, terrain } = this;
     side.fill(-1);
     best.fill(1);
-    for (const t of session.towns) this.spread(t.x, t.z, t.side, HOLD.town);
-    for (const d of session.dumps.values()) this.spread(d.x, d.z, d.side, HOLD.dump);
-    for (const u of session.units.values()) this.spread(u.x, u.z, u.side, HOLD.unit);
+    for (const t of now.towns) this.spread(t.x, t.z, t.side, HOLD.town);
+    for (const d of now.dumps.values()) this.spread(d.x, d.z, d.side, HOLD.dump);
+    for (const u of now.units.values()) this.spread(u.x, u.z, u.side, HOLD.unit);
     for (let h = 0; h < side.length; h++) if (!terrain[h]) side[h] = -1;
   }
   /** Whether a hex was the other side's a week ago, or when the war began. */

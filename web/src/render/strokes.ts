@@ -24,6 +24,8 @@ export function soften(way: Spot[], turns = 3): Spot[] {
 }
 
 export class Strokes {
+  /** Set to false to hide it, whatever is in it. */
+  shown = true;
   readonly mesh: THREE.Mesh;
   private at = new Float32Array(3 * 6000);
   private tint = new Float32Array(4 * 6000);
@@ -274,6 +276,6 @@ export class Strokes {
       part.addUpdateRange(0, this.n * part.itemSize);
       part.needsUpdate = true;
     }
-    this.mesh.visible = this.n > 0;
+    this.mesh.visible = this.shown && this.n > 0;
   }
 }

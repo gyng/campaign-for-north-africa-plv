@@ -28,7 +28,8 @@ export class Camera {
   }
   get pitch() {
     const t = (this.distance - NEAR) / (FAR - NEAR);
-    return 0.82 + Math.sqrt(Math.max(t, 0)) * 0.5;
+    // Never quite straight down, or the map would turn over.
+    return Math.min(0.82 + Math.sqrt(Math.max(t, 0)) * 0.5, 1.45);
   }
   resize(width: number, height: number) {
     this.lens.aspect = width / height;
@@ -80,11 +81,15 @@ export class Camera {
     }
     this.lens.updateMatrixWorld();
   }
-  /** Where a point on the screen meets the table. */
-  ground(px: number, py: number): THREE.Vector3 | null {
+  /** From the camera through a point on the screen. */
+  through(px: number, py: number) {
     const p = new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2);
     this.ray.setFromCamera(p, this.lens);
-    return this.ray.ray.intersectPlane(this.table, new THREE.Vector3());
+    return this.ray.ray;
+  }
+  /** Where a point on the screen meets the table. */
+  ground(px: number, py: number): THREE.Vector3 | null {
+    return this.through(px, py).intersectPlane(this.table, new THREE.Vector3());
   }
   screen(x: number, y: number, z: number): [number, number, boolean] {
     const p = new THREE.Vector3(x, y, z).project(this.lens);

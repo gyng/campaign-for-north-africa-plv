@@ -214,6 +214,17 @@ try {
     .catch(() => {});
   check("the end of a war shows what it cost", (await result.count()) === 5, `${await result.count()} rows`);
 
+  await page.getByRole("tab", { name: "Replay" }).click();
+  await page.waitForTimeout(1500);
+  const reel = await page.evaluate(() => {
+    const { reel } = window.cna.desk;
+    return reel && [reel.time > reel.film.start, reel.film.stills.length, reel.film.turns.length];
+  });
+  check("the war can be watched again", reel?.[0] && reel[1] > 20, `${reel}`);
+  await page.getByRole("tab", { name: "Result" }).click();
+  await page.waitForTimeout(200);
+  check("and left again", await page.evaluate(() => window.cna.desk.reel === null));
+
   // Each campaign, those on other maps last, because the page loads again for them.
   const campaigns = await page.evaluate(() =>
     window.cna.session.catalog.scenarios.flatMap((s, scenario) =>

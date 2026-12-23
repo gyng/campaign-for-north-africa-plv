@@ -200,6 +200,7 @@ const VIEWS = [
   "route",
   "odds",
   "history",
+  "film",
 ] as const;
 export type ViewName = (typeof VIEWS)[number];
 const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea"] as const;

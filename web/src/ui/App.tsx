@@ -90,6 +90,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
   // Gears stand still while the clock does.
   document.body.classList.toggle("still", desk.session.paused);
   document.body.classList.toggle("duel", desk.duel.on);
+  document.body.classList.toggle("replaying", !!desk.reel);
   document.body.classList.toggle("bare", desk.bare && !desk.menu);
   return (
     <Tooltip.Provider delayDuration={350}>

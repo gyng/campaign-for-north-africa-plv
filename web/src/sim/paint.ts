@@ -3,6 +3,7 @@
 import { FED, GOING, HELD, KINDS, TAKEN, type Layer } from "../data/layers.ts";
 import type { Grid } from "./hex.ts";
 import type { Session } from "./session.ts";
+import { type Holders, Territory } from "./territory.ts";
 
 type Rgb = readonly [number, number, number];
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
@@ -66,10 +67,23 @@ export class Paint {
   }
   /** Each side's ground, and brighter what it took in the last week. */
   private held() {
-    const { grid, terrain } = this;
     const { territory } = this.session;
     territory.look();
-    const { side } = territory;
+    this.sides(territory.side, (h) => territory.taken(h));
+  }
+  /** The same for a moment of a war that is over. */
+  film(now: Holders, before: Holders) {
+    this.films ??= [new Territory(this.session), new Territory(this.session)];
+    const [is, was] = this.films;
+    is.look(now);
+    was.look(before);
+    this.pixels.fill(0);
+    this.sides(is.side, (h) => was.side[h] >= 0 && was.side[h] !== is.side[h]);
+    return this.pixels;
+  }
+  private films: [Territory, Territory] | null = null;
+  private sides(side: Int8Array, fresh: (hex: number) => boolean) {
+    const { grid, terrain } = this;
     for (let h = 0; h < side.length; h++) {
       if (side[h] < 0) continue;
       const r = Math.floor(h / grid.cols);
@@ -87,7 +101,7 @@ export class Paint {
         const n = grid.hex(x, y);
         return n >= 0 && terrain[n] > 0 && side[n] !== side[h];
       });
-      const taken = territory.taken(h);
+      const taken = fresh(h);
       this.dab(h, (taken ? TAKES : HOLDS)[side[h]], taken ? FRESH : border ? BORDER : INSIDE);
     }
   }

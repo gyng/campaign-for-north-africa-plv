@@ -115,6 +115,10 @@ export class Controls {
       return desk.pickAll(more ? [...new Set([...desk.picked, ...ids])] : ids);
     }
     if (drag.moved) return;
+    const { camera, table } = this.world;
+    // The lunch lies beside the map, where there is nothing to order.
+    const food = drag.button === LEFT && table.touch(camera.through(e.clientX, e.clientY), true);
+    if (food) return desk.sound(food);
     const id = this.under(e.clientX, e.clientY);
     const there = desk.session.units.get(id);
     if (desk.aiming) {
@@ -361,7 +365,8 @@ export class Controls {
     const over = looking ? desk.session.units.get(this.under(mouse.x, mouse.y)) : undefined;
     const foe = over && over.side !== desk.session.side ? over : undefined;
     const hex = !looking ? -1 : foe ? foe.hex : this.hex(mouse.x, mouse.y);
-    this.map.style.cursor = foe || desk.aiming ? "crosshair" : over ? "pointer" : "";
+    const food = mouse.on && !desk.menu && world.table.touch(world.camera.through(mouse.x, mouse.y), false);
+    this.map.style.cursor = foe || desk.aiming ? "crosshair" : over || food ? "pointer" : "";
     const key = hex < 0 ? "" : `${hex}:${unit.id}:${unit.hex}:${Math.floor(desk.session.hud.tick / 10)}`;
     if (key === this.hovered) {
       if (desk.hover) Object.assign(desk.hover, { px: mouse.x, py: mouse.y });

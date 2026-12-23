@@ -29,7 +29,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - Somebody who drops out gets every order since, and catches up. The clock waits for them.
 - A page knows the whole war, so somebody who changes their page can see through the fog. Play with people you trust.
 - Limits: 5 new rooms a minute for each address, 300 a day in all, two players in a room, a day at most, 4 KB a message, and only the pages in `ORIGINS`.
-- `VITE_ROOMS=http://127.0.0.1:8787 node tools/frozen.mjs 4297 tools/duel.mjs` plays two real browsers against each other through a local room, and breaks things on purpose. In development, run `npx wrangler dev --port 8787 --var ORIGINS:http://127.0.0.1:4280` beside the dev server.
+- `VITE_ROOMS=http://127.0.0.1:8787 node tools/frozen.mjs 4297 tools/duel.mjs` plays two real browsers against each other through a local room, and breaks things on purpose. In development, run `npx wrangler dev --port 8787 --var ORIGINS:http://127.0.0.1:4280` beside the dev server. If it crashes when a room opens ("overflowed its stack"), its saved rooms are damaged: add `--persist-to` with an empty folder.
 
 ## AI players
 

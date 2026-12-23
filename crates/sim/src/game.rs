@@ -11,6 +11,16 @@ use crate::weather::Sky;
 /// How it ended. Above zero the Axis won, below zero the Commonwealth, and 1 to 3 say by how much. [61.8]
 pub type Outcome = i32;
 
+/// Where everybody was at one moment.
+#[derive(Clone, Debug)]
+pub struct Still {
+    /// In stages.
+    pub time: f32,
+    /// Unit, hex, and its strength in hundredths.
+    pub units: Vec<(u16, u32, u8)>,
+    pub fights: Vec<u32>,
+    pub owner: Vec<u8>,
+}
 /// One side at one moment, for the graphs.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Mark {
@@ -58,6 +68,8 @@ pub struct Game {
     pub auto_air: [bool; 2],
     /// How each side stood, ten times a stage. See `Mark`.
     pub history: Vec<[Mark; 2]>,
+    /// Where everybody was, a few times in each stage. It is shown when the war is over.
+    pub film: Vec<Still>,
     /// Sides the computer runs.
     pub computer: [bool; 2],
     pub over: Option<Outcome>,
@@ -161,6 +173,7 @@ impl Game {
             auto_dumps: [true; 2],
             auto_air: [true; 2],
             history: vec![],
+            film: vec![],
             computer: [false, true],
             over: None,
             forming: vec![],
@@ -256,6 +269,11 @@ impl Game {
         }
         if self.tick % (rules().time.stage_secs * TICK_HZ / 10.0) as u32 == 1 {
             self.history.push([self.mark(0), self.mark(1)]);
+            // Ten a stage in a small fight, and two in a war of years, which has more of them all the same.
+            let every = (self.scene().stages as usize / 40).clamp(1, 5);
+            if self.history.len().is_multiple_of(every) {
+                self.film();
+            }
         }
         if self.stage() != stage {
             self.new_stage();
@@ -429,8 +447,25 @@ impl Game {
         line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied())
             .unwrap_or(-3)
     }
+    /// Keeps where everybody is now. Nothing in the war looks at it again.
+    fn film(&mut self) {
+        let share =
+            |u: &Unit| (u.points() / u.full_points().max(0.1) * 100.0).clamp(0.0, 200.0) as u8;
+        let units = self.units.iter().enumerate();
+        self.film.push(Still {
+            time: self.stage() as f32 + self.stage_part(),
+            units: units
+                .filter(|(_, u)| !u.gone)
+                .map(|(i, u)| (i as u16, u.hex as u32, share(u)))
+                .collect(),
+            fights: self.battles.iter().map(|b| b.hex as u32).collect(),
+            owner: self.owner.iter().map(|&o| o as u8).collect(),
+        });
+    }
+
     pub(crate) fn finish(&mut self, end: Outcome) {
         self.over = Some(end);
+        self.film();
         self.tell(What::Over, 2, 0, end as f32, 0.0);
     }
 

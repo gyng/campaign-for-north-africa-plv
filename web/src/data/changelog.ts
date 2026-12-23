@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.11",
+    date: "2026-12-23",
+    title: "Seconds",
+    summary:
+      "When a war is over you can watch it again on the map, from the first day to the last. And the lunch beside the map has stopped being only for show.",
+    kinds: {
+      New: [
+        "A replay at the end of every war, with a line of time that shows who held the towns that were fought over",
+        "Press the spaghetti and it gives way. Click the wine to swirl it",
+      ],
+      Fixed: [
+        "The name of Egypt is printed in Egypt, and not below the map",
+        "Order lines no longer show when you look at the bare land",
+        "The key to the map colours has no dark box behind it",
+      ],
+    },
+  },
+  {
     version: "0.10",
     date: "2026-12-23",
     title: "Run Up the Flags",

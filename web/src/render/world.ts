@@ -11,7 +11,9 @@ import { Camera } from "./camera.ts";
 import { Counters } from "./counters.ts";
 import { Fx } from "./fx.ts";
 import { Ground } from "./ground.ts";
+import type { Reel } from "../ui/reel.ts";
 import { Labels } from "./labels.ts";
+import { Replay } from "./replay.ts";
 import { Overlay } from "./overlay.ts";
 import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
@@ -78,7 +80,8 @@ export class World {
   private plants: Plants;
   private overlay: Overlay;
   private labels: Labels;
-  private table: Table;
+  private replay: Replay;
+  readonly table: Table;
   private names: Names | null = null;
   private sheet: Sheet | null = null;
   private desk: Desk;
@@ -128,6 +131,7 @@ export class World {
       this.convoys,
     );
     this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
+    this.replay = new Replay(tags, desk, this.camera, this.ground);
     this.table = new Table(this.ground.width, this.ground.depth);
     void this.print();
     this.scene.add(
@@ -195,6 +199,8 @@ export class World {
   /** The sky as it is drawn. A storm by the sea is rain, not dust. */
   private get now() {
     const { hud, theatre } = this.desk.session;
+    // The weather of the last day has nothing to say about the days before it.
+    if (this.desk.reel) return 0;
     return theatre.look === "island" && hud.sky === STORM ? RAIN : hud.sky;
   }
   private light(dt: number) {
@@ -220,7 +226,7 @@ export class World {
     const running = !this.desk.session.paused;
     day.update(
       running ? dt * Math.min(this.desk.session.speed, 2) : 0,
-      this.desk.settings.day && !this.ground.uniforms.flatmap.value,
+      this.desk.settings.day && !this.ground.uniforms.flatmap.value && !this.desk.reel,
       this.today,
       target.x / this.ground.width,
     );
@@ -315,23 +321,23 @@ export class World {
   /** Follows the settings. */
   private suit() {
     const { settings } = this.desk;
+    const reel = !!this.desk.reel;
     const bare = this.desk.bare && !this.desk.menu;
     for (const o of [
       this.army.crowd.group,
       this.convoys.group,
       this.flights.group,
       this.flags.group,
-      this.overlay.strokes.mesh,
       this.fx.points,
-      this.fx.trails.mesh,
     ])
-      o.visible = !bare;
+      o.visible = !bare && !reel;
+    this.overlay.strokes.shown = this.fx.trails.shown = !bare && !reel;
     // Behind the menu it is always the land itself.
     const paper = settings.map === "paper" && !this.desk.menu;
     const printed = settings.map !== "land" && !this.desk.menu;
     this.army.pieces = paper ? "counters" : settings.pieces;
-    this.counters.group.visible = !bare && (paper || settings.pieces !== "models");
-    this.weather.group.visible = this.high.visible = settings.weather && !paper && !bare;
+    this.counters.group.visible = !bare && !reel && (paper || settings.pieces !== "models");
+    this.weather.group.visible = this.high.visible = settings.weather && !paper && !bare && !reel;
     this.places.group.visible = this.plants.group.visible = !paper;
     if (this.sheet) this.sheet.group.visible = printed && !bare;
     // Nothing is written on the land behind the menu.
@@ -357,6 +363,7 @@ export class World {
   /** The layer in view, worked out again a few times a second, for the ground and for the small map. */
   private repaint(dt: number) {
     const { desk } = this;
+    if (desk.reel) return this.again(desk.reel, dt);
     const layer = desk.menu || desk.bare ? null : desk.layer;
     this.stale += dt;
     const due = !!layer && (layer !== this.painted || this.stale > REPAINT);
@@ -369,14 +376,73 @@ export class World {
     this.ground.colour(due ? desk.paint : null, !!layer, dt);
   }
 
+  /** A war that is over: its front, some time ago. What changed hands in the last week is brighter. */
+  private again(reel: Reel, dt: number) {
+    const still = reel.film.at(reel.time);
+    const due = still.still !== this.shown;
+    if (due) {
+      const towns = this.desk.session.catalog.towns.map((t, i) => {
+        const [x, z] = this.grid.centre(t.hex);
+        return { x, z, spot: i };
+      });
+      const holders = ({ units, owner }: typeof still) => ({
+        towns: towns.map((t) => ({ ...t, side: owner[t.spot] })).filter((t) => t.side < 2),
+        dumps: new Map(),
+        units: new Map(units.map((u) => [u.id, u])),
+      });
+      const week = 7 / DAYS;
+      const before = reel.film.at(Math.max(reel.time - week, reel.film.start));
+      this.desk.paint = this.paint.film(holders(still), holders(before));
+      this.shown = still.still;
+    }
+    this.painted = null;
+    this.ground.colour(due ? this.desk.paint : null, true, dt);
+  }
+  /** The still of the film that is painted on the ground. */
+  private shown = -1;
+  /** Shows the whole map while a war is looked at again, and afterwards what was in view before. */
+  private stand() {
+    const { camera, desk, ground } = this;
+    if (!desk.reel === !this.stood) return;
+    if (!desk.reel) {
+      if (this.stood) camera.goTo(...this.stood);
+      this.stood = null;
+      this.replay.hide();
+      return;
+    }
+    this.shown = -1;
+    this.stood = [camera.target.x, camera.target.z, camera.distance];
+    // Where it was fought, with room around it, and never less than a third of the map.
+    const { left, right, top, low } = desk.reel.film.bounds;
+    const wide = Math.max(right - left + 16, ground.width / 3);
+    const tall = Math.max(low - top + 14, ground.depth / 3);
+    // What a camera sees from one hex away, and the part of the screen that the line of time leaves free.
+    const seen = 2 * Math.tan((camera.lens.fov * Math.PI) / 360);
+    const free = 1 - 150 / innerHeight;
+    const all = Math.max(
+      (Math.min(wide, ground.width) * 1.06) / (seen * camera.lens.aspect),
+      (Math.min(tall, ground.depth) * 1.08) / (seen * free),
+    );
+    // On a tall screen the ends of a long map are left out.
+    const far = Math.min(all, 240);
+    // No table beside the map while there is more of the map on the other side.
+    const half = Math.min((far * seen * camera.lens.aspect) / 2, ground.width / 2);
+    const x = Math.min(Math.max((left + right) / 2, half), ground.width - half);
+    camera.goTo(x, (top + low) / 2 + (far * seen * (1 - free)) / 2, far);
+  }
+  private stood: [x: number, z: number, far: number] | null = null;
+
   frame(dt: number) {
+    this.desk.reel?.advance(dt);
+    this.table.update(dt);
+    this.stand();
     this.suit();
     const { session } = this.desk;
     const running = !session.paused && !session.over;
     this.time += dt;
     this.camera.update(dt);
     this.ground.uniforms.time.value = this.time;
-    this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare ? 1 : 0;
+    this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare || this.desk.reel ? 1 : 0;
     this.ground.see(session.sight, dt);
     this.ground.date(this.today);
     this.repaint(dt);
@@ -397,7 +463,8 @@ export class World {
     this.flags.update(dt, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
     const wind = 0.12 + this.air.sand * 0.9;
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
-    this.labels.update();
+    if (this.desk.reel) this.replay.update(this.desk.reel);
+    else this.labels.update();
     const { renderer, scene, camera, fx, army, counters } = this;
     this.pip.render(
       renderer,

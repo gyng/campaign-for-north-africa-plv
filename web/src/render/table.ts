@@ -1,7 +1,8 @@
 // The table the map lies on, and what the staff left there.
 import * as THREE from "three";
-import { lunch } from "./models/lunch.ts";
-import { drink } from "./models/wine.ts";
+import { play, press, stir } from "./models/fun.ts";
+import { lunch, pasta } from "./models/lunch.ts";
+import { drink, tumblerHit } from "./models/wine.ts";
 
 const [BRASS, CHINA] = ["#b8893a", "#f0e8d6"];
 const DOWN = -0.06;
@@ -15,6 +16,8 @@ export class Table {
   readonly group = new THREE.Group();
   /** What lies just below the map. */
   private front: THREE.Object3D[] = [];
+  /** The food and the wine stand in one place, at one scale. */
+  private meal!: THREE.Object3D;
 
   constructor(width: number, depth: number) {
     const [cx, cz] = [width / 2, depth / 2];
@@ -34,6 +37,7 @@ export class Table {
       // Beside a narrow map it would lie under the to-do list, so there it stands lower.
       part.position.set(-17, DOWN, depth * (width < depth ? 0.8 : 0.55));
       this.group.add(part);
+      this.meal = part;
     }
     const cup = this.group.children.length;
     this.mug(0, 0);
@@ -42,6 +46,21 @@ export class Table {
     mug.position.set(width + 12, DOWN * (1 - MUG), depth * 0.4);
     this.group.add(mug);
     this.compass(width + 9, depth * 0.78);
+  }
+  /** What of the lunch a ray from the camera meets. With `playing` it squashes the pasta or stirs the wine. */
+  touch(ray: THREE.Ray, playing: boolean): "pasta" | "wine" | null {
+    const { position, scale } = this.meal;
+    const own = new THREE.Ray(ray.origin.clone().sub(position).divideScalar(scale.x), ray.direction);
+    if (tumblerHit(own)) {
+      if (playing) stir();
+      return "wine";
+    }
+    const at = pasta(own);
+    if (at && playing) press(at.x, at.z);
+    return at ? "pasta" : null;
+  }
+  update(dt: number) {
+    play(dt);
   }
   /** Moves things off the wide margin of the printed sheet, or back. */
   clear(paper: boolean) {

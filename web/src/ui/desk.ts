@@ -1,5 +1,6 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
 import type { Layer } from "../data/layers.ts";
+import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
 import type { Situation } from "../data/barks.ts";
 import type { Aim } from "../render/pip.ts";
@@ -23,7 +24,7 @@ export type Hover = {
   odds: Odds | null;
 };
 export type Panel = "air" | "ships" | "stats" | "keys" | "log" | "calendar" | null;
-export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad";
+export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad" | "pasta" | "wine";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 
 export type Look = { what: "town" | "fight" | "column"; id: number };
@@ -60,6 +61,8 @@ export class Desk {
   layer: Layer | null = null;
   /** Only the land: no units, names or panels. */
   bare = false;
+  /** The war that is over, being looked at again. */
+  reel: Reel | null = null;
   /** Its colours, a pixel for each hex. */
   paint: Uint8Array | null = null;
   panel: Panel = null;
@@ -135,7 +138,7 @@ export class Desk {
   };
   set(
     change: Partial<
-      Pick<Desk, "supply" | "layer" | "bare" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">
+      Pick<Desk, "supply" | "layer" | "bare" | "reel" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">
     >,
   ) {
     Object.assign(this, change);

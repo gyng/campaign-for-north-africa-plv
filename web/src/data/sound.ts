@@ -22,6 +22,9 @@ export const DESK: Record<SoundName, Cue[]> = {
   done: [cue("done", -5)],
   good: [cue("good", -10)],
   bad: [cue("bad", -9)],
+  // The lunch on the table.
+  pasta: [cue("pasta", -9, 3)],
+  wine: [cue("wine", -11, 2)],
 };
 /** One of ours has met the enemy: a shell case struck as a gong, heard anywhere, and the first shots where it is. */
 export const ALARM = cue("alarm", -8);

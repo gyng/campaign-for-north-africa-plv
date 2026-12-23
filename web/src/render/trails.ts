@@ -5,6 +5,8 @@ export type Point = [x: number, y: number, z: number];
 const MOST = 4000;
 
 export class Trails {
+  /** Set to false to hide it, whatever is in it. */
+  shown = true;
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private at = new THREE.BufferAttribute(new Float32Array(MOST * 3), 3);
   private tint = new THREE.BufferAttribute(new Float32Array(MOST * 4), 4);
@@ -59,7 +61,7 @@ export class Trails {
   /** Shows what was added, and starts over. */
   done() {
     this.mesh.geometry.setDrawRange(0, this.used);
-    this.mesh.visible = this.used > 0;
+    this.mesh.visible = this.shown && this.used > 0;
     for (const a of [this.at, this.tint]) {
       a.clearUpdateRanges();
       a.addUpdateRange(0, this.used * a.itemSize);
