@@ -5,7 +5,8 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 /** These follow the theatre: see `settle`. */
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
-export const sideName = (side: number) => (SIDES[side] === "Japan" ? "Japan" : `the ${SIDES[side]}`);
+export const sideName = (side: number) =>
+  ["Japan", "China"].includes(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
 export const REGIONS: [string, string, string] = ["", "", ""];
 export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone"];
 /** Days in a stage, and kilometres across a hex. */
@@ -22,7 +23,7 @@ export function settle({ theatres, theatre, hexKm }: Catalog) {
     SKY_ABOUT[3] = "Roads are slow there. Everywhere, two in five aircraft stay down, and transports wait.";
   [DAYS, KM] = [t.days, hexKm];
 }
-export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"] as const;
+export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"];
 export const STANCES = [
   { name: "Hold", about: "Stays put, whatever it costs." },
   { name: "Delay", about: "Fights, and gives ground when beaten." },
@@ -53,7 +54,7 @@ export const SKY_ABOUT = [
   "Normal supply and movement.",
   "Units drink twice as much, and tanks break down more.",
   "Movement costs double there. Everywhere, two in five aircraft stay down.",
-  "Near the coast there, roads are slow and wadis flood. Everywhere, two in five aircraft stay down.",
+  "Roads are slow there, and dry river beds flood. Everywhere, two in five aircraft stay down.",
 ];
 export const PRIORITIES = [{ name: "Off" }, { name: "Normal" }, { name: "First" }] as const;
 export const MISSIONS = [
@@ -121,6 +122,8 @@ export function echelon(name: string, group: number) {
   if (group) return "III";
   if (name.includes("Division")) return "XX";
   if (/Brigade|Support Group/.test(name)) return "X";
+  if (/Army|Corps/.test(name)) return name.includes("Group") ? "XXXX" : "XXX";
+  if (name.includes("Detachment")) return "X";
   return name.includes("Regiment") ? "III" : "II";
 }
 

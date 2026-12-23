@@ -11,7 +11,7 @@ import { FightBrief } from "./FightBrief.tsx";
 import { Drape, flagOf } from "./Flag.tsx";
 import { GroupCard } from "./GroupCard.tsx";
 import { Orders } from "./Orders.tsx";
-import { PERSON_PAGES, TANK_PAGES, UNIT_PAGES, kitOf } from "../data/wiki.ts";
+import { PERSON_PAGES, TANK_PAGES, kitOf, unitPage } from "../data/wiki.ts";
 import { useDesk } from "./desk.ts";
 import { Rank } from "./Rank.tsx";
 import { Wiki } from "./Wiki.tsx";
@@ -261,13 +261,15 @@ function Live({ u }: { u: Unit }) {
 
 /** Its name. The last word stays on one line with the marks behind it. */
 function Title({ kind, u }: { kind: UnitKind; u: Unit }) {
-  const words = fullName(useDesk().session, u.id).split(" ");
+  const { session } = useDesk();
+  const words = fullName(session, u.id).split(" ");
   const last = words.pop();
   return (
     <h2>
       {words.join(" ")}{" "}
       <span className="nowrap">
-        {last} {!u.group && <Wiki page={UNIT_PAGES[kind.name]} />} {!u.group && <Errata of={kind.name} />}
+        {last} {!u.group && <Wiki page={unitPage(session.theatre.key, kind.name)} />}{" "}
+        {!u.group && <Errata of={kind.name} />}
       </span>
     </h2>
   );

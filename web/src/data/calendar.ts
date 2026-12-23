@@ -116,6 +116,67 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Dutch famine of 1944–1945",
     },
   ],
+  china: [
+    { date: "1938-06-13", text: "Anking falls.", page: "Battle of Wuhan" },
+    {
+      date: "1938-06-14",
+      text: "The Yellow River floods the plain north of here. The Chinese army broke its dikes to stop the Japanese. 30,000 to 89,000 people drown, and with hunger and disease some 400,000 to 500,000 die.",
+      page: "1938 Yellow River flood",
+    },
+    { date: "1938-06-26", text: "The river fort at Matang falls.", page: "Battle of Wuhan" },
+    { date: "1938-07-05", text: "Hukow falls.", page: "Battle of Wuhan" },
+    {
+      date: "1938-07-26",
+      text: "Kiukiang falls. Japanese troops kill and rape many of its people.",
+      page: "Battle of Wuhan",
+    },
+    {
+      date: "1938-07-29",
+      text: "Japan and the Soviet Union fight on the border of Korea.",
+      page: "Battle of Lake Khasan",
+    },
+    {
+      date: "1938-08-22",
+      text: "Japanese troops use poison gas near Juichang. From August to October the order to use it is given 375 times.",
+      page: "Battle of Wuhan",
+    },
+    {
+      date: "1938-08-27",
+      text: "The Japanese 2nd Army sets out from Hofei, north of the mountains.",
+      page: "Battle of Wuhan",
+    },
+    {
+      date: "1938-09-29",
+      text: "The fortress at Tienkiachen falls, after weeks of fighting and more gas.",
+      page: "Battle of Wuhan",
+    },
+    {
+      date: "1938-09-30",
+      text: "Germany gets the Sudetenland at Munich.",
+      page: "Munich Agreement",
+    },
+    {
+      date: "1938-10-10",
+      text: "China wins at Wankialing. The Japanese 106th Division is surrounded and loses thousands of men.",
+      page: "Battle of Wanjialing",
+    },
+    {
+      date: "1938-10-12",
+      text: "Sinyang falls, and the railway to the north is cut.",
+      page: "Battle of Wuhan",
+    },
+    {
+      date: "1938-10-21",
+      text: "Canton falls, and with it the railway that fed Wuhan.",
+      page: "Canton Operation",
+    },
+    { date: "1938-10-25", text: "The Chinese army leaves Hankow.", page: "Battle of Wuhan" },
+    {
+      date: "1938-10-26",
+      text: "Japanese troops enter Hankow and Wuchang. The war goes on for seven more years.",
+      page: "Battle of Wuhan",
+    },
+  ],
 };
 const DAY = 86400000;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);

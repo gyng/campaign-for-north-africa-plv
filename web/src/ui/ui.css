@@ -2324,6 +2324,15 @@ button.terms:hover {
 .rank.japanese.field .cord {
   stroke: #d9ab45;
 }
+.rank.chinese {
+  fill: #5d3f0c;
+}
+.rank.chinese .board {
+  fill: #d8b04a;
+}
+.rank.chinese .cord {
+  stroke: none;
+}
 .rank.french,
 .rank.polish {
   fill: #e6e2d6;

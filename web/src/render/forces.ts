@@ -17,7 +17,7 @@ const TRUCK: Kit = {
   commonwealth: "cmp",
   japanese: "type94",
   american: "cmp",
-  chinese: "opel",
+  chinese: "gaz",
   soviet: "cmp",
 };
 const GUN: Kit = {
@@ -26,7 +26,7 @@ const GUN: Kit = {
   commonwealth: "pounder25",
   japanese: "type38",
   american: "pounder25",
-  chinese: "lefh18",
+  chinese: "mountain75",
   soviet: "pounder25",
 };
 const AT: Kit = {
@@ -35,7 +35,7 @@ const AT: Kit = {
   commonwealth: "pounder2",
   japanese: "type94Gun",
   american: "pak38",
-  chinese: "gun47",
+  chinese: "pak36",
   soviet: "gun47",
 };
 const CAR: Kit = {
@@ -77,15 +77,19 @@ function tankOf(name: string, n: number): ModelName {
   if (/valentine/i.test(name)) return "valentine";
   if (/stuart/i.test(name)) return "stuart";
   if (/grant/i.test(name)) return n % 3 === 2 ? "stuart" : "grant";
+  if (/type 89/i.test(name)) return n % 4 === 3 ? "tankette" : "type89";
+  if (/t-26/i.test(name)) return "t26";
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
   return n % 3 === 2 ? "a10" : "a13";
 }
 /** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
 export const truckOf = (nation: Nation, id: number, look: string): ModelName =>
   nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
-/** Its aircraft. Over Malaya the RAF had no Hurricanes until January. */
+/** Its aircraft. Over Malaya the RAF had no Hurricanes until January. The Japanese Navy did much of the fighting over the
+ * Yangtze, and Soviet pilots flew for China. */
 export function planeOf(nation: Nation, { key, look }: Theatre): ModelName {
-  if (nation === "japanese") return "ki43";
+  if (nation === "japanese") return key === "china" ? "a5m" : "ki43";
+  if (nation === "chinese" || nation === "soviet") return "i16";
   const own = nation === "commonwealth" || nation === "american";
   if (look === "polder") return own ? "typhoon" : "fw190";
   return !own ? "stuka" : key === "malaya" ? "buffalo" : "hurricane";
@@ -125,8 +129,10 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: 
     for (const [kind, many, model] of count) if (n < many) list.push({ kind, n, model: model(n) });
   return list;
 }
+/** Only the divisions that Germans had trained wore the German helmet in China. */
+const HELMETS = /^(army(2|18|52|71|74)|div200)$/;
 export function manOf(
-  { nation, name, side }: UnitKind,
+  { nation, name, side, key }: UnitKind,
   n: number,
   fights: boolean,
   look: string,
@@ -137,6 +143,7 @@ export function manOf(
   const own: Partial<Record<Nation, string>> = {
     commonwealth: west ? "tommy" : "allied",
     japanese: "japanese",
+    chinese: HELMETS.test(key) ? "axis" : "chinese",
   };
   const who = west && airborne(name) ? "para" : (own[nation] ?? "axis");
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;

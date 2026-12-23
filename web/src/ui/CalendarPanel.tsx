@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { past, weeks } from "../data/calendar.ts";
 import type { Entry } from "../data/log.ts";
-import { UNIT_PAGES } from "../data/wiki.ts";
+import { unitPage } from "../data/wiki.ts";
 import { SKIES, dayName, dayOf, percent, tons } from "../data/words.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -21,7 +21,12 @@ function plans(s: Session, last: number): Line[] {
   for (const u of catalog.units) {
     const own = side === WATCHER || u.side === side;
     if (u.scenario !== scenario || !own || u.stage <= hud.stage || u.stage >= s.scene.stages) continue;
-    lines.push({ day: dayOf(u.stage), text: `${u.name} arrives.`, page: UNIT_PAGES[u.name], tone: "plan" });
+    lines.push({
+      day: dayOf(u.stage),
+      text: `${u.name} arrives.`,
+      page: unitPage(s.theatre.key, u.name),
+      tone: "plan",
+    });
   }
   const port = dayOf(hud.stage, hud.part + hud.toShips);
   if (side !== 1 && hud.atSea > 0 && port < last)

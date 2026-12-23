@@ -1,7 +1,8 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
-type Helmet = "steel" | "bowl" | "round" | "dome";
+/** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, and `dome` that of the paratroops. */
+type Helmet = "steel" | "bowl" | "round" | "dome" | "cap";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -23,18 +24,20 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       [x, z],
     );
   } else if (helmet === "round") {
-    // The Japanese one: a plain dome with a narrow brim.
+    // A plain dome, a little wider at the rim, and a cloth down the neck.
     k.loft(
       circle(0.15, 9),
       [
-        [y + 0.15, 1.12],
-        [y + 0.18, 0.98],
-        [y + 0.26, 0.8],
-        [y + 0.3, 0.36],
+        [y + 0.14, 1.12],
+        [y + 0.18, 1.02],
+        [y + 0.28, 0.76],
+        [y + 0.32, 0.3],
       ],
       0.72,
       [x, z],
     );
+    k.box(0.03, 0.05, 0.05, x + 0.14, y + 0.22, z, "#c9a23c");
+    k.box(0.05, 0.16, 0.22, x - 0.14, y + 0.06, z, 0.9);
   } else if (helmet === "dome") {
     // The American helmet, and the rimless one of the British paratroops, as one dome.
     k.loft(
@@ -47,6 +50,27 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       ],
       0.78,
       [x, z],
+    );
+  } else if (helmet === "cap") {
+    // Soft and high, with a short peak and two buttons over it.
+    k.loft(
+      circle(0.12, 8),
+      [
+        [y + 0.15, 1.02],
+        [y + 0.24, 1.06, -0.01],
+        [y + 0.27, 0.8, -0.02],
+      ],
+      0.82,
+      [x, z],
+    );
+    k.box(0.1, 0.02, 0.18, x + 0.15, y + 0.16, z, 0.62).box(
+      0.02,
+      0.05,
+      0.05,
+      x + 0.125,
+      y + 0.21,
+      z,
+      "#e8e6da",
     );
   } else {
     // Deep at the neck and ears.
@@ -260,4 +284,7 @@ export const MEN = {
   paraWalker: walker("dome", false),
   paraKneeler: kneeler("dome", false),
   paraTeam: team("dome", false),
+  chineseWalker: walker("cap", false),
+  chineseKneeler: kneeler("cap", false),
+  chineseTeam: team("cap", false),
 };

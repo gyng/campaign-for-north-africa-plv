@@ -1,5 +1,5 @@
 // Cards for what is neither a unit nor a dump: towns, fights and truck columns.
-import { SIDES, mention, tons } from "../data/words.ts";
+import { SIDES, mention, sideName, tons } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { TOWN_PAGES } from "../data/wiki.ts";
 import { Wiki } from "./Wiki.tsx";
@@ -39,7 +39,7 @@ function Town({ id }: { id: number }) {
         </Tip>{" "}
         <Wiki page={TOWN_PAGES[kind.name]} />
       </h2>
-      <p>Held by the {SIDES[t.side]}</p>
+      <p>Held by {sideName(t.side)}</p>
       {kind.port > 0 && (
         <Meter
           name="Port"
@@ -116,7 +116,7 @@ function Column({ id }: { id: number }) {
       <p>{c.side === session.side || session.watching ? SIDES[c.side] : "Enemy"}</p>
       <p className="dim">
         {Math.round(c.trucks)} truck points, {c.loaded ? "loaded" : "on the way back empty"}
-        {to ? `, for ${town ?? "a desert dump"}` : ""}.
+        {to ? `, for ${town ?? "a field dump"}` : ""}.
       </p>
     </section>
   );

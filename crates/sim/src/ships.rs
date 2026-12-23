@@ -121,6 +121,21 @@ impl Game {
         }
     }
 
+    /// Whether a side's ships can come to a town: on a river, not past one that the enemy holds. new
+    fn river_open(&self, town: usize, side: usize) -> bool {
+        let river = &rules().place.river;
+        let key = &rules().towns[town].0;
+        let Some(at) = river.iter().position(|t| t == key) else {
+            return true;
+        };
+        let below = if side == 0 {
+            &river[..at]
+        } else {
+            &river[at + 1..]
+        };
+        below.iter().all(|t| self.holds(t) == side)
+    }
+
     /// Quays empty as fast as the cranes, the road or the railway allow. [55.1]
     pub(crate) fn unload(&mut self, secs: f32) {
         let r = rules();
@@ -132,6 +147,7 @@ impl Game {
             }
             let (side, room) = (dump.side, dump.room(self) - dump.goods.iter().sum::<f32>());
             let (quay, tons) = match (dump.base, dump.town) {
+                (Base::Port, Some(t)) if !self.river_open(t, side) => continue,
                 (Base::Port, Some(t)) => {
                     let town = &self.map.towns[t];
                     if !self.enemy_near(dump.hex, side) {

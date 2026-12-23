@@ -8,7 +8,7 @@ import type { Mount } from "./tanks.ts";
 const TURN = new THREE.Matrix4().makeRotationY(Math.PI / 2);
 
 /** Canvas over hoops: an arch that runs from x0 to x1. */
-function tilt(
+export function tilt(
   k: Kit,
   x0: number,
   x1: number,
@@ -43,20 +43,20 @@ function tilt(
     }
   });
 }
-function axle(k: Kit, x: number, r: number, z: number, twin = false) {
+export function axle(k: Kit, x: number, r: number, z: number, twin = false) {
   for (const s of both) {
     k.wheel(x, r, s * z, r, twin ? 0.46 : 0.26, s, 0.36, 0.8);
     k.box(0.1, 0.1, 0.1, x, r, s * (z + (twin ? 0.24 : 0.14)), STEEL);
   }
 }
 /** Flat bed with drop sides. */
-function bed(k: Kit, x0: number, x1: number, y: number, half: number) {
+export function bed(k: Kit, x0: number, x1: number, y: number, half: number) {
   k.box(x1 - x0, 0.14, half * 2, (x0 + x1) / 2, y, 0, 0.8);
   for (const s of both) k.box(x1 - x0, 0.46, 0.07, (x0 + x1) / 2, y + 0.26, s * half);
   k.box(0.07, 0.46, half * 2, x0, y + 0.26, 0);
 }
 /** A mudguard over a front wheel. */
-function guard(k: Kit, x: number, y: number, z: number, wide: number, r = 0.62) {
+export function guard(k: Kit, x: number, y: number, z: number, wide: number, r = 0.62) {
   const arc = Array.from({ length: 7 }, (_, i) => {
     const t = Math.PI * (0.02 + (i / 6) * 0.94);
     return [x + Math.cos(t) * r, y + Math.sin(t) * r * 0.9] as [number, number];

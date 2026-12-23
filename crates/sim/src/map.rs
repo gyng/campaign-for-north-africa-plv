@@ -135,7 +135,7 @@ impl Map {
         }
         for (i, (_, t)) in r.towns.iter().enumerate() {
             let hex = map.ashore(point(r, t.at));
-            // A port has its feet in the water: the nearest land hex with sea beside it.
+            // A port has its feet in the water: the nearest land hex with the sea or a wide river beside it.
             let hex = if t.port > 0.0 { map.coast(hex) } else { hex };
             map.terrain[hex] = if map.terrain[hex] == Delta {
                 Delta
@@ -189,12 +189,13 @@ impl Map {
     pub fn is_land(&self, h: usize) -> bool {
         self.terrain[h] != Sea
     }
+    /// Whether ships can come alongside, from the sea or up a wide river.
     pub fn seaside(&self, h: usize) -> bool {
         self.grid
             .around(h)
             .iter()
             .flatten()
-            .any(|&n| self.terrain[n] == Sea)
+            .any(|&n| matches!(self.terrain[n], Sea | River))
     }
 
     fn join(&mut self, kind: &str, a: usize, b: usize) {
@@ -216,7 +217,7 @@ impl Map {
     fn coast(&self, from: usize) -> usize {
         let (x, z) = self.grid.centre(from);
         self.nearest(x, z, |h| {
-            self.terrain[h] != Sea && self.seaside(h) && self.town_at[h] == 0
+            !matches!(self.terrain[h], Sea | River) && self.seaside(h) && self.town_at[h] == 0
         })
     }
     fn nearest(&self, x: f32, z: f32, good: impl Fn(usize) -> bool) -> usize {

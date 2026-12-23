@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
-import { PAINT } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
+import { PAINT } from "../data/look.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
@@ -70,6 +70,8 @@ export class Flights {
     "typhoon",
     "ki43",
     "buffalo",
+    "a5m",
+    "i16",
     "dakota",
     "chute",
   ]);
