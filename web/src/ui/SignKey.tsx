@@ -21,8 +21,9 @@ export function SignKey() {
   const { settings, session } = useDesk();
   const { signs } = settings;
   const all = [...new Set(session.catalog.units.map((u) => u.nation))];
-  // NATO's are the same for everyone.
-  const nations = signs === "nato" ? all.slice(0, 1) : all;
+  // The rest are the same for everyone.
+  const nations = signs === "period" ? all : all.slice(0, 1);
+  const boxes = signs === "nato" || signs === "american";
   const row = (name: string, symbol: Face["symbol"], size: string) => (
     <div key={name}>
       <dt>
@@ -36,11 +37,11 @@ export function SignKey() {
   );
   return (
     <section>
-      <h3>Signs on the counters {signs === "period" && <Errata of="Period signs" />}</h3>
+      <h3>Signs on the counters {signs !== "nato" && <Errata of="Period signs" />}</h3>
       <dl className="keys signs">
         {ARMS.map(([symbol, name]) => row(name, symbol, "XX"))}
-        {signs === "period" && SIZES.map(([size, name]) => row(name, "foot", size))}
-        {signs === "nato" && (
+        {!boxes && SIZES.map(([size, name]) => row(name, "foot", size))}
+        {boxes && (
           <div>
             <dt>XX, X, III, II</dt>
             <dd>Division, brigade, regiment, battalion</dd>

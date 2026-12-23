@@ -65,6 +65,30 @@ const SCENES = {
       [`cna.desk.inspect("fight", window.fight.hex)`, 6],
     ],
   },
+  // The first fight in the air: the aircraft fly ahead of the clock until two flights meet.
+  dogfight: {
+    before: async () => {
+      await war(2, 6);
+      await page.evaluate(() => {
+        const { session, world } = window.cna;
+        const { flights, fx } = world;
+        for (let i = 0; i < 60000 && !flights.dogfight; i++) {
+          // In a storm they stay down, so the war goes on until it is over.
+          if (session.hud.sky > 1) {
+            session.debt = 20;
+            session.advance(0.0001);
+          }
+          flights.update(1 / 30, 10);
+          fx.trails.used = 0;
+        }
+        window.cna.desk.direct(false);
+        const { x, z } = flights.dogfight;
+        window.cna.world.camera.goTo(x, z - 1.3, 9);
+        window.cna.world.camera.jump();
+      });
+    },
+    steps: [["0", 26]],
+  },
   map: {
     before: async () => {
       await war(2, 4);

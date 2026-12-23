@@ -522,7 +522,7 @@ pub fn catalog(g: &Game) -> String {
     let scenarios = scenarios.map(|(theatre, s)| {
         let (key, s) = (&s.key, &s.row);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{},"weather":{}}}"#,
             s.kind,
             s.name,
             s.about,
@@ -531,7 +531,8 @@ pub fn catalog(g: &Game) -> String {
             s.stages,
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
-            !s.rommel.is_empty()
+            !s.rommel.is_empty(),
+            list(s.weather.iter().map(f32::to_string))
         )
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {

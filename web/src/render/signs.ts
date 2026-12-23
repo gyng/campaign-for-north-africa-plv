@@ -118,6 +118,7 @@ const DRAW = { german, british, japanese };
 /** The strokes of a period sign, or the parts of a box. */
 export function signOf({ signs, nation, symbol, size }: Look): { strokes: Stroke[] } | { box: Part[] } {
   if (signs === "nato") return { box: BOX[symbol] };
-  const style = STAFF[nation] ?? "box";
+  const one = signs === "american" ? "box" : signs;
+  const style = one === "period" ? (STAFF[nation] ?? "box") : one;
   return style === "box" ? { box: BOX_1943[symbol] } : { strokes: DRAW[style](symbol, size) };
 }

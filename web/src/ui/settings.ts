@@ -1,7 +1,7 @@
 // What the player chose, kept in the browser.
 export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
-export const SIGNS = ["nato", "period"] as const;
+export const SIGNS = ["nato", "period", "german", "british", "japanese", "american"] as const;
 export type Signs = (typeof SIGNS)[number];
 export type Settings = {
   /** What stands for a unit on the map. */

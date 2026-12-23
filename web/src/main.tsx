@@ -64,6 +64,7 @@ const world = await first(
 await loading(0.9, "Boiling the water");
 const controls = new Controls(find("map"), find("labels"), desk, world);
 const director = new Director(desk, world.camera);
+director.dogfight = () => world.flights.dogfight;
 desk.goTo = (x, z, far) => {
   desk.direct(false);
   world.camera.goTo(x, z, far);

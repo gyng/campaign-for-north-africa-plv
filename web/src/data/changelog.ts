@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.5",
+    date: "2026-12-24",
+    title: "Dogfights and Deadlines",
+    summary: "",
+    kinds: {
+      New: [
+        "Planes that meet break off, chase each other and fight",
+        "A calendar of the war, week by week. Click the date, or press F4",
+        "Other rules for the same campaigns: by the book, or loose reins",
+        "Counters can wear the signs that armies drew in the war: each its own, or all German, British, Japanese or American",
+      ],
+      Art: ["Nights, towns and rivers have a sound of their own", "More guns, bombs and radio messages"],
+    },
+  },
+  {
     version: "0.4",
     date: "2026-12-23",
     title: "Lights, Camera, Afrika",
@@ -24,7 +39,6 @@ export const CHANGES: Change[] = [
         "A camera director follows the war for you. Press 0, or choose Watch in a new campaign",
         "The war pauses while another window or tab is in front. You can turn that off in the settings",
         "A loading screen",
-        "Counters can wear the signs that each army drew in the war. Choose Period under Counter signs in the settings",
         "Big words and a wave across the map when a town that matters changes hands",
       ],
       Fixed: [

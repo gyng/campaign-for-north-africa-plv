@@ -91,6 +91,8 @@ export type Catalog = {
     endings: string[];
     /** Whether the leader is there. */
     rommel: boolean;
+    /** Chance of each kind of weather in a stage. */
+    weather: number[];
   }[];
   week: number;
   brokenAt: number;

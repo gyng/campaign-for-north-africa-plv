@@ -12,6 +12,8 @@ export type Entry = {
   tone: News["tone"];
   x: number;
   z: number;
+  /** The kind of event. Older saves have none. */
+  type?: string;
   /** It has a place to go to. */
   at: boolean;
   fight?: { hex: number; tick: number; rounds: number; hurt: [number, number]; from: number[]; to: number[] };
@@ -59,7 +61,7 @@ export class Log {
   hear(s: Session, e: GameEvent) {
     if (e.type === "round") return this.round(s, e);
     const n = news(s, e);
-    if (n) this.add(s, { ...n, kind: KINDS[e.type] ?? "other" });
+    if (n) this.add(s, { ...n, kind: KINDS[e.type] ?? "other", type: e.type });
   }
   private add(s: Session, e: Omit<Entry, "id" | "stage" | "part">) {
     const id = (this.entries.at(-1)?.id ?? 0) + 1;

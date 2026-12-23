@@ -27,6 +27,8 @@ const [REST, TIRED] = [45, 14];
 const FRESH = 9;
 /** Hexes that the camera glides. Farther away it cuts. */
 const GLIDE = 14;
+/** Hexes that aircraft seem to be farther north than they are. */
+const ABOVE = 1.3;
 /** Every so many shots it shows the whole front. */
 const WIDE = 5;
 const WORTH: Record<string, [number, string]> = {
@@ -41,6 +43,8 @@ export class Director {
   get ease() {
     return this.behind ? 0.55 : 1.5;
   }
+  /** Where aircraft are fighting, if anywhere. */
+  dogfight: () => Spot | null = () => null;
   private desk: Desk;
   private camera: Camera;
   private shot: Shot | null = null;
@@ -118,6 +122,13 @@ export class Director {
         title: "Trucks on the supply road",
         at: () => session.columns.find((c) => c.id === trucks.id) ?? null,
       });
+    const planes = this.dogfight();
+    if (planes) {
+      // They are high up, so the ground under the middle of the picture lies behind them.
+      const at = { x: planes.x, z: planes.z - ABOVE };
+      const title = `Dogfight ${whereabouts(session, planes)}`;
+      list.push({ key: "dogfight", worth: 21, far: 10, title, at: () => (this.dogfight() ? at : null) });
+    }
     return list;
   }
   /** The middle of the front, from far above. */

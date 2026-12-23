@@ -426,9 +426,14 @@ kbd {
   top: 18px;
   left: 50%;
   transform: translateX(-50%);
+}
+#when button {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+#when button:hover {
+  color: var(--amber);
 }
 
 /* --- News, bottom left --- */
@@ -1187,6 +1192,78 @@ a.link {
 }
 .entries li.good {
   border-color: var(--good);
+}
+/* --- Calendar: a row for each week, and under it what the picked week holds --- */
+.weeks {
+  position: relative;
+  max-height: 264px;
+  margin-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.weeks button {
+  display: grid;
+  grid-template-columns: 34px repeat(7, 1fr);
+  width: 100%;
+  padding: 3px 0 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: center;
+}
+.weeks button:hover {
+  background: #fff4dc14;
+}
+.weeks button[aria-pressed="true"] {
+  background: #fff4dc24;
+}
+.weeks span {
+  position: relative;
+}
+.weeks .past,
+.weeks .none {
+  color: var(--dim);
+}
+.weeks .none {
+  opacity: 0.35;
+}
+.weeks b {
+  color: var(--amber);
+}
+.weeks .today {
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 3px;
+  text-shadow: none;
+}
+.weeks i {
+  position: absolute;
+  bottom: -4px;
+  left: calc(50% - 7px);
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  width: 14px;
+}
+.weeks u {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.weeks .plan {
+  background: var(--amber);
+}
+.weeks .good {
+  background: var(--good);
+}
+.weeks .bad {
+  background: var(--bad);
+}
+.week .entries li.plan {
+  border-color: var(--amber);
+}
+.week .entries .wiki {
+  margin-left: 5px;
 }
 .factors dt {
   text-transform: capitalize;
