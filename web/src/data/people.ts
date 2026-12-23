@@ -328,6 +328,44 @@ const LATER: Record<string, Record<string, Person>> = {
     axis: as("axis", "Field Marshal"),
     south1: as("south1", "Major General"),
   },
+  // Those in command when the campaign began, or when the unit arrived.
+  singapore: {
+    ...all("Colonel", {
+      inf11: "Tsunahiko Watanabe",
+      inf41: "Kanichi Okabe",
+      inf21: "Noriyoshi Harada",
+      inf42: "Tadao Ando",
+      inf55: "Hiroshi Koba",
+      inf56: "Yoshio Nasu",
+      guards4: "Kentaro Kunishi",
+      guards5: "Hideo Iwakuro",
+    }),
+    ...all("Lieutenant Colonel", {
+      guns18: "Katsutoshi Takasu",
+      krohcol: "Henry Moorhead",
+      cavalry3: "Julian de Wilton",
+    }),
+    ...all("Brigadier", {
+      indian6: "William Lay",
+      indian15: "Kenneth Garrett",
+      indian28: "William Carpendale",
+      indian8: "Billy Key",
+      indian22: "Gordon Painter",
+      indian12: "Archibald Paris",
+      volunteers: "Robert Moir",
+      penang: "Cyril Lyon",
+      aus22: "Harold Taylor",
+      aus27: "Duncan Maxwell",
+      malaya1: "George Williams",
+      malaya2: "Francis Fraser",
+      indian45: "Herbert Duncan",
+      indian44: "George Ballentine",
+      british53: "Cecil Duke",
+    }),
+    british18: { name: "Merton Beckwith-Smith", rank: "Major General" },
+    axis: { name: "Tomoyuki Yamashita", rank: "Lieutenant General" },
+    commonwealth: { name: "Arthur Percival", rank: "Lieutenant General" },
+  },
 };
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {

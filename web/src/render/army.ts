@@ -561,9 +561,11 @@ export class Army {
     at.scale.setScalar(scale);
     at.updateMatrix();
     i.hull.copy(at.matrix);
-    const { nation } = this.session.catalog.units[s.unit.row];
+    const { nation, stride } = this.session.catalog.units[s.unit.row];
     const kick = i.kick * 0.45;
-    if (men) return crowd.put(manOf(nation, n, fights && i.moving < 0.06), i.hull, s.cloth);
+    // They ride on a road and push their bicycles aside for a fight.
+    const rides = nation === "japanese" && stride > 1 && i.moving > 0.02;
+    if (men) return crowd.put(manOf(nation, n, fights && i.moving < 0.06, rides), i.hull, s.cloth);
     crowd.put(model, i.hull, s.colour, kick);
     const turret: ModelName | undefined = turretOf(model);
     const mount = MOUNTS[model];
@@ -584,7 +586,8 @@ export class Army {
       let m = columns.get(c.id);
       if (!m) columns.set(c.id, (m = new March(x, z, c.side ? Math.PI : 0)));
       m.follow(x, z, dt, haste);
-      this.tint.set(PAINT[c.side ? "commonwealth" : c.id % 2 ? "italian" : "german"]);
+      const nation = session.theatre.nations[c.side];
+      this.tint.set(PAINT[nation === "german" && c.id % 2 ? "italian" : nation]);
       this.tint.lerp(this.grey.clone().set(SIDE[c.side]), 0.2);
       const many = far > 40 ? 2 : 3;
       for (let k = 0; k < many; k++) {
@@ -598,7 +601,7 @@ export class Army {
           Math.atan2(ground.height(px + cos, pz - sin) - ground.height(px - cos, pz + sin), 0.2),
         );
         at.updateMatrix();
-        this.crowd.put(truckOf(c.side, c.id), at.matrix, this.tint);
+        this.crowd.put(truckOf(nation, c.id), at.matrix, this.tint);
         if (running && m.speed > 0.05 && far < 50 && Math.random() < dt * 3)
           fx.add("trail", px - cos * 1.2, y + 0.02, pz + sin * 1.2, big);
       }

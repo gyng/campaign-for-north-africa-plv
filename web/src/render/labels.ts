@@ -251,10 +251,11 @@ export class Labels {
       this.put(`grave:${l.id}`, "grave", html, l.x, l.z, 0, 0);
     }
   }
-  /** What the next ships bring to a port. Nobody tells us about theirs. */
+  /** What the next ships bring to a port. Nobody tells us about theirs, and not every war has them. */
   private due(t: Town) {
     const { session } = this.desk;
-    if (t.side !== 0 || t.ships < 0.02 || session.side === 1 || this.desk.menu) return "";
+    if (!session.theatre.fleet || t.side !== 0 || t.ships < 0.02 || session.side === 1 || this.desk.menu)
+      return "";
     return `<em>${tons(session.hud.atSea * t.ships)} due in ${days(session.hud.toShips)}</em>`;
   }
   /** Each flight says what it is for. */

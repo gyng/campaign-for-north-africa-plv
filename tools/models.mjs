@@ -38,7 +38,8 @@ async function sheet() {
     const crowd = new Crowd(4, FIGHTER_NAMES);
     scene.add(crowd.group);
     const british =
-      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman/;
+      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo/;
+    const japanese = /hago|chiha|tankette|type94|type38|japanese|ki43/;
     const italian = /m13|lancia|gun47|Italian/;
     const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
     const columns = 6;
@@ -46,9 +47,19 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = british.test(name) ? "commonwealth" : italian.test(name) ? "italian" : "german";
-      const colour = /Walker|Kneeler|Team/.test(name) ? UNIFORM[nation] : PAINT[nation];
-      const big = /Walker|Kneeler|Team/.test(name) ? 3 : /stuka|hurricane/.test(name) ? 0.55 : 1.1;
+      const nation = british.test(name)
+        ? "commonwealth"
+        : japanese.test(name)
+          ? "japanese"
+          : italian.test(name)
+            ? "italian"
+            : "german";
+      const colour = /Walker|Kneeler|Team|Rider/.test(name) ? UNIFORM[nation] : PAINT[nation];
+      const big = /Walker|Kneeler|Team|Rider/.test(name)
+        ? 3
+        : /stuka|hurricane|ki43|buffalo/.test(name)
+          ? 0.55
+          : 1.1;
       o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 12);
       o.scale.setScalar(big);
       o.rotation.y = window.turned ?? -0.6;

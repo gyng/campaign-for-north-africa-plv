@@ -13,6 +13,8 @@ function coated() {
     silver: { value: new THREE.Color(CAMO.silver) },
     green: { value: new THREE.Color(CAMO.green) },
     sand: { value: new THREE.Color(CAMO.sand) },
+    earth: { value: new THREE.Color(CAMO.earth) },
+    stripe: { value: new THREE.Color(CAMO.stripe) },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -35,7 +37,7 @@ function coated() {
       .replace(
         "#include <common>",
         `#include <common>
-        uniform vec3 slate, silver, green, sand;
+        uniform vec3 slate, silver, green, sand, earth, stripe;
         varying vec3 own; varying vec3 hue; varying float pattern; varying float soot;
         float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
         float blot(vec3 p) {
@@ -47,7 +49,15 @@ function coated() {
       .replace(
         "#include <color_fragment>",
         `vec3 coat = hue;
-        if (pattern > 3.5) {
+        if (pattern > 4.5) {
+          // Japanese: soft patches of brown and green, and a yellow line that winds across them.
+          vec3 at = own * vec3(0.8, 1.3, 0.9);
+          coat = mix(hue, earth, 0.75 * smoothstep(0.5, 0.56, blot(at + 3.0)));
+          coat = mix(coat, green, 0.8 * smoothstep(0.52, 0.58, blot(at + 11.0)));
+          float wind = abs(own.x - 0.2 + 0.45 * sin(own.y * 2.6 + own.z * 2.2));
+          float level = abs(own.y - 1.15 + 0.18 * sin(own.x * 2.1 + own.z));
+          coat = mix(coat, stripe, 0.75 * (1.0 - smoothstep(0.045, 0.075, min(wind, level))));
+        } else if (pattern > 3.5) {
           // Sand brushed thinly over grey.
           coat = mix(hue, sand, 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
         } else if (pattern > 2.5) {

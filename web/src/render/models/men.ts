@@ -1,7 +1,7 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
-type Helmet = "steel" | "bowl";
+type Helmet = "steel" | "bowl" | "round";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -20,6 +20,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
         [y + 0.31, 0.2],
       ],
       0.85,
+      [x, z],
+    );
+  } else if (helmet === "round") {
+    // The Japanese one: a plain dome with a narrow brim.
+    k.loft(
+      circle(0.15, 9),
+      [
+        [y + 0.15, 1.12],
+        [y + 0.18, 0.98],
+        [y + 0.26, 0.8],
+        [y + 0.3, 0.36],
+      ],
+      0.72,
       [x, z],
     );
   } else {
@@ -147,6 +160,79 @@ function team(helmet: Helmet, bare: boolean) {
   k.box(0.32, 0.22, 0.14, 0.12, 0.12, -0.42, "#5c5f45");
   return k;
 }
+/** On a bicycle, with his rifle and his pack on it. */
+function rider(helmet: Helmet) {
+  const k = new Kit(PLAIN);
+  const [back, front, r] = [-0.52, 0.56, 0.33];
+  for (const x of [back, front]) {
+    // Two thin rings of rubber, and a few spokes.
+    for (let i = 0; i < 10; i++) {
+      const [a, b] = [(i / 10) * Math.PI * 2, ((i + 1) / 10) * Math.PI * 2];
+      k.rod(
+        [x + Math.cos(a) * r, r + Math.sin(a) * r, 0],
+        [x + Math.cos(b) * r, r + Math.sin(b) * r, 0],
+        0.028,
+        0.028,
+        4,
+        BOOT,
+      );
+    }
+    for (const a of [0.4, 1.97]) {
+      const [c, h] = [Math.cos(a) * r, Math.sin(a) * r];
+      k.rod([x - c, r - h, 0], [x + c, r + h, 0], 0.012, 0.012, 3, STEEL);
+    }
+  }
+  for (const [a, b] of [
+    [
+      [back, r, 0],
+      [-0.08, 0.3, 0],
+    ],
+    [
+      [-0.08, 0.3, 0],
+      [-0.22, 0.86, 0],
+    ],
+    [
+      [-0.2, 0.78, 0],
+      [0.4, 0.84, 0],
+    ],
+    [
+      [-0.08, 0.3, 0],
+      [0.42, 0.76, 0],
+    ],
+    [
+      [0.38, 0.96, 0],
+      [front, r, 0],
+    ],
+    [
+      [back, r, 0],
+      [-0.2, 0.78, 0],
+    ],
+    [
+      [0.36, 0.98, -0.24],
+      [0.36, 0.98, 0.24],
+    ],
+  ] as [[number, number, number], [number, number, number]][])
+    k.rod(a, b, 0.022, 0.022, 4, STEEL);
+  k.box(0.24, 0.06, 0.14, -0.24, 0.9, 0, BOOT);
+  leg(k, [-0.2, 0.96, 0.09], [0.16, 0.8, 0.11], [-0.02, 0.42, 0.11], false);
+  leg(k, [-0.2, 0.96, -0.09], [0.12, 0.62, -0.11], [-0.12, 0.2, -0.11], false);
+  trunk(k, -0.2, 0.92, 0, 0.2);
+  head(k, 0.04, 1.5, 0, helmet);
+  arm(k, [-0.02, 1.38, 0.2], [0.14, 1.12, 0.25], [0.36, 1.02, 0.22]);
+  arm(k, [-0.02, 1.38, -0.2], [0.14, 1.12, -0.25], [0.36, 1.02, -0.22]);
+  // The rifle lies along the frame, and a bundle rides behind.
+  k.rod([-0.5, 0.66, 0.06], [0.5, 0.88, 0.06], 0.026, 0.018, 4, WOOD);
+  k.box(0.34, 0.22, 0.36, back - 0.04, 0.84, 0, WEB);
+  return k;
+}
+/** An army's men in its own helmet, and those of them who ride. */
+export const walkers = <N extends string>(name: N, helmet: Helmet) =>
+  ({
+    [`${name}Walker`]: walker(helmet, false),
+    [`${name}Kneeler`]: kneeler(helmet, false),
+    [`${name}Team`]: team(helmet, false),
+    [`${name}Rider`]: rider(helmet),
+  }) as Record<`${N}${"Walker" | "Kneeler" | "Team" | "Rider"}`, Kit>;
 export const MEN = {
   axisWalker: walker("steel", false),
   axisKneeler: kneeler("steel", false),

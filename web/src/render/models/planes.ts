@@ -3,7 +3,7 @@ import { DUSTED, GLASS, Kit, PLAIN, RUBBER, STEEL, both } from "./kit.ts";
 
 type Edge = [front: number, back: number, y: number, z: number, thick: number];
 /** A wing panel between two cuts. */
-function panel(k: Kit, a: Edge, b: Edge, coat: string | number = 1) {
+export function panel(k: Kit, a: Edge, b: Edge, coat: string | number = 1) {
   for (const s of both) {
     const cut = ([front, back, y, z, t]: Edge) => {
       const mid = front - (front - back) * 0.3;
@@ -23,9 +23,9 @@ function panel(k: Kit, a: Edge, b: Edge, coat: string | number = 1) {
     k.quad(q[0], q[1], q[2], q[3], coat);
   }
 }
-function blades(k: Kit, x: number, y: number, long: number) {
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.4;
+export function blades(k: Kit, x: number, y: number, long: number, count = 3) {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + 0.4;
     k.rod([x, y, 0], [x - 0.02, y + Math.cos(a) * long, Math.sin(a) * long], 0.1, 0.05, 4, RUBBER);
   }
 }
