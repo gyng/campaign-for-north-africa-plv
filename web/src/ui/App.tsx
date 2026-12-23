@@ -60,7 +60,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
   const page = desk.menu ? (
     <Menu start={start} />
   ) : desk.session.over ? (
-    <Ending key={desk.wars} again={demo} />
+    <Ending key={desk.wars} start={start} leave={demo} />
   ) : desk.bare ? (
     <Layers />
   ) : (

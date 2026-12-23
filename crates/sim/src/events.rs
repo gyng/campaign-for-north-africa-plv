@@ -34,8 +34,10 @@ pub enum What {
     Left,
     /// `a` is the unit: it has other tanks now.
     Rearmed,
+    /// `a` is the unit: it has nothing to eat.
+    NoFood,
 }
-pub const EVENTS: [&str; 21] = [
+pub const EVENTS: [&str; 22] = [
     "town",
     "arrived",
     "round",
@@ -57,6 +59,7 @@ pub const EVENTS: [&str; 21] = [
     "over",
     "left",
     "rearmed",
+    "noFood",
 ];
 
 #[derive(Clone, Copy, Debug)]

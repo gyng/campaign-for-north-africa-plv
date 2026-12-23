@@ -1,6 +1,7 @@
 // What your staff would tell you now: one thing, the most useful first, with a button that helps.
 import { days, mention, nearest } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
+import { GOODS } from "./chain.ts";
 import type { Desk } from "./desk.ts";
 import { planOf } from "./steps.ts";
 
@@ -19,8 +20,14 @@ const CLOSE = 9;
 /** Size of a garrison that is enough: two brigades, or a division. */
 const GARRISON = 5;
 const CALM = "All is quiet. Units that stand still near a dump rest and fill up.";
-/** Tons of fuel at the front that last a few days. */
-const THIN = 400;
+/** Below this many turns' worth at the front, something is short. */
+const THIN = 1.4;
+const SHORT = {
+  fuel: "Every truck you lose now costs you distance later, so do not outrun them.",
+  ammo: "Attack only where it matters, and let the guns fill up first.",
+  stores:
+    "Hungry units lose cohesion, and then men. Stop where the trucks can reach you, or take a town with stocks.",
+} as const;
 
 export function advice(desk: Desk): Advice {
   const { session } = desk;
@@ -92,15 +99,22 @@ export function advice(desk: Desk): Advice {
       text: "Two in five aircraft stay down in this weather, and moving costs more. It is a good time to rest and fill the dumps.",
     };
   const lazy = led.find((u) => state(u) === "resting" && u.goal < 0 && u.cohesion >= 0 && u.fuel > 0.7);
-  const fuel = [...session.dumps.values()]
-    .filter((d) => d.side === session.side && d.base === 0 && led.some((u) => u.dump === d.id))
-    .reduce((sum, d) => sum + d.fuel, 0);
-  if (hud.stage > 2 && fuel < THIN)
+  const front = [...session.dumps.values()].filter(
+    (d) => d.side === session.side && d.base === 0 && led.some((u) => u.dump === d.id),
+  );
+  const last = (good: keyof typeof SHORT) => {
+    const need = front.reduce((sum, d) => sum + d[GOODS[good].need], 0);
+    return need > 1 ? front.reduce((sum, d) => sum + d[good], 0) / need : 99;
+  };
+  const [short] = (Object.keys(SHORT) as (keyof typeof SHORT)[]).sort((a, b) => last(a) - last(b));
+  if (hud.stage > 2 && last(short) < THIN) {
+    const { name: what } = GOODS[short];
     return {
-      id: "fuel",
-      text: "There is little fuel at the front. Every truck you lose now costs you distance later, so do not outrun them.",
+      id: `short-${short}`,
+      text: `${last(short) < 0.1 ? `There is no ${what} left at the front` : `The ${what} at the front lasts about ${days(last(short))}`}. ${SHORT[short]}`,
       act: open("Show supply", () => desk.set({ supply: true })),
     };
+  }
   if (lazy && plan?.hurry && hud.stage < 8)
     return {
       id: `idle${lazy.id}`,

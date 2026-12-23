@@ -5,6 +5,7 @@ import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
 import { useDesk } from "./desk.ts";
+import type { Start } from "./NewWar.tsx";
 import { Replay } from "./Replay.tsx";
 import { Stats } from "./StatsPanel.tsx";
 
@@ -59,8 +60,8 @@ function fought(session: Session, { fight, x, z }: Entry) {
   return `The longest fight was near ${nearest(session, { x, z }).name}: ${units(Math.max(fight.from.length, 1))} against ${Math.max(fight.to.length, 1)}, for ${fight.rounds} rounds. The attackers lost ${a}%, the defenders ${d}%.`;
 }
 
-export function Ending({ again }: { again: () => void }) {
-  const { session, log, apm } = useDesk();
+export function Ending({ start, leave }: { start: Start; leave: () => void }) {
+  const { session, log, apm, duel } = useDesk();
   const { hud, mine, watching } = session;
   const end = ending(session);
   const [replaying, replay] = useState(false);
@@ -72,6 +73,8 @@ export function Ending({ again }: { again: () => void }) {
     (best, e) => ((e.fight?.rounds ?? 0) > (best?.fight?.rounds ?? 2) ? e : best),
     null,
   );
+  const { side, strict, scenario, ruleset, scene } = session;
+  const replayAs = (as: number) => start({ side: as, strict, scenario, ruleset });
   const tabs = (
     <footer>
       <nav role="tablist" aria-label="The end of the war">
@@ -81,9 +84,21 @@ export function Ending({ again }: { again: () => void }) {
           </button>
         ))}
       </nav>
-      <button className="big main" onClick={again}>
-        Back to the menu
-      </button>
+      <div className="row">
+        {!duel.on && !watching && (
+          <button className="big" onClick={() => replayAs(1 - side)}>
+            Play the {SIDES[1 - side]}
+          </button>
+        )}
+        {!duel.on && (
+          <button className="big" onClick={() => replayAs(side)}>
+            {watching ? "Watch another" : "Play again"}
+          </button>
+        )}
+        <button className="big main" onClick={leave}>
+          Back to the menu
+        </button>
+      </div>
     </footer>
   );
   if (replaying)
@@ -99,6 +114,7 @@ export function Ending({ again }: { again: () => void }) {
       <div className="menu">
         <h1>{end.title}</h1>
         <p className={won ? "good" : "bad"}>{end.about}</p>
+        {!watching && scene.endings.length > 0 && <p>Your goal: {scene.goal[side]}. Losses do not count.</p>}
         <p>
           {days} days.{" "}
           {mine.length

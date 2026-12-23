@@ -19,7 +19,10 @@ export function Todo() {
   const [folded, setFolded] = useState(localStorage.getItem(FOLD) === "folded");
   /** The list of what is wrong is open instead. */
   const [wrong, look] = useState(false);
+  /** The issue that is written out, or else the first. */
+  const [asked, ask] = useState("");
   const bad = issues(desk);
+  const told = bad.slice(0, MOST).find((i) => i.id === asked) ?? bad[0];
   /** The chain in hand, or none while the player picks. */
   const [picked, pick] = useState<string | null>("first");
   /** When each step was finished. Finished stays finished, whatever is lost later. */
@@ -99,11 +102,11 @@ export function Todo() {
             <li key={i.id} className={`issue ${i.grave >= GRAVE ? "urgent" : ""}`}>
               <span className="dim">{n + 1}</span>
               <Tip text={i.how}>
-                <button onClick={i.go}>
+                <button onClick={() => (ask(i.id), i.go())}>
                   <b>
                     <Rich text={i.title} />
                   </b>
-                  {n === 0 && <p>{i.how}</p>}
+                  {i === told && <p>{i.how}</p>}
                 </button>
               </Tip>
             </li>

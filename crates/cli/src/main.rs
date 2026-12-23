@@ -91,6 +91,7 @@ fn say(g: &Game, e: &Event) -> Option<String> {
         What::NoFuel => format!("{} is out of fuel near {at}", unit(e.a)),
         What::NoAmmo => format!("{} is out of ammunition near {at}", unit(e.a)),
         What::NoWater => format!("{} has no water near {at}", unit(e.a)),
+        What::NoFood => format!("{} has no food near {at}", unit(e.a)),
         What::NoPasta => format!("{} has no pasta near {at}", unit(e.a)),
         What::Wavering => format!("{} is wavering near {at}", unit(e.a)),
         What::DumpTaken => format!("a dump is taken near {at}"),
@@ -208,7 +209,9 @@ fn war(seed: u32, scene: Scene) -> Run {
                 What::Round => rounds += 1,
                 What::Destroyed => lost += 1,
                 What::Surrendered => gave += 1,
-                What::NoFuel | What::NoAmmo | What::NoWater | What::NoPasta => dry += 1,
+                What::NoFuel | What::NoAmmo | What::NoWater | What::NoFood | What::NoPasta => {
+                    dry += 1
+                }
                 What::TownTaken => {
                     taken += 1;
                     last = g.stage() as f32 + g.stage_part();

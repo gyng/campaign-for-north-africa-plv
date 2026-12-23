@@ -263,6 +263,8 @@ export function news(s: Session, e: GameEvent): News | null {
       return say(`${who()} is nearly out of ammunition.`, "bad");
     case "noWater":
       return say(`${who()} has no water.`, "bad");
+    case "noFood":
+      return say(`${who()} has nothing left to eat.`, "bad");
     case "noPasta":
       return say(`${who()} has no water for pasta. It cannot push.`, "bad");
     case "wavering":

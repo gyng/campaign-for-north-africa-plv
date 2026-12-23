@@ -14,6 +14,34 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.12",
+    date: "2026-12-23",
+    title: "Where the Food Went",
+    summary:
+      "When a division runs dry, the game now finds the dump where the chain is broken and tells you what to do about it. Names on the map have a sharp edge in place of a glow, and a crowded front is easier to read.",
+    kinds: {
+      New: [
+        "Play again, or play the other side, from the end of a war",
+        "Issues tell you of divisions left far behind the front, and of a goal that is running out of time",
+        "The tutorial stops the clock at the first fight, and shows you how to read it",
+      ],
+      Fixed: [
+        "Advice on supply looks down the whole chain of dumps, and names what is short",
+        "Click any issue to read what to do about it",
+        "A unit without food says so, and does not ask for water for its pasta",
+        "The log keeps the attacks of the two sides apart",
+        "Orders come first on a unit's card, so they show on a small screen",
+        "Counters no longer slide into the sea, and a crowd of them shows signs in place of words",
+        "The Chindwin in Burma no longer has a lake that was never there",
+        "Escape goes back a page in the menu",
+      ],
+      Balance: [
+        "In Race for Tobruk and Operation Compass, trucks also fill the dumps at small ports. That helps the Axis a little",
+      ],
+      Art: ["Names on the map have a crisp edge, with light ink over the land and dark ink on paper"],
+    },
+  },
+  {
     version: "0.11",
     date: "2026-12-23",
     title: "Seconds",

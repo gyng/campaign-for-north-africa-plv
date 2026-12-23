@@ -16,11 +16,15 @@ export const LESSON = {
     "Pick them all",
     "Drag a box around your units. Two that attack together do far more than one after the other.",
   ],
-  attack: ["Attack Mersa Brega", "Right-click the enemy counter on the coast road to the east."],
-  win: [
-    "Take the town",
-    "The marker over the fight shows who is winning. Click it to see why. Press the 1× at the top to go faster.",
+  attack: [
+    "Attack Mersa Brega",
+    "With all of them picked, right-click the town on the coast road to the east. The enemy is in it, even if you cannot see him yet.",
   ],
+  fight: [
+    "See who is winning",
+    "The clock has stopped for you. Click the red star over the fight: it lists everything that helps you, and everything that does not.",
+  ],
+  win: ["Take the town", "Press Space to go on, and the 1× at the top to go faster."],
   delegate: [
     "Let somebody else do it",
     "Pick a unit and press T. Its commander now gives the orders, until you do.",

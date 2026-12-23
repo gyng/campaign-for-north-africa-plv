@@ -43,7 +43,7 @@ export function WorldMap({
         </g>
       </svg>
       {shown.map((t) => {
-        const { name, frame } = catalog.theatres[t];
+        const { key, name, frame } = catalog.theatres[t];
         const [left, bottom] = spot(frame[0], frame[1]);
         const [right, top] = spot(frame[2], frame[3]);
         const [wide, tall] = [Math.max(right - left, LEAST), Math.max(bottom - top, LEAST)];
@@ -54,6 +54,8 @@ export function WorldMap({
           <button
             key={name}
             role="radio"
+            // Its name would run into that of China.
+            className={key === "kyushu" ? "up" : ""}
             aria-checked={t === value}
             onClick={() => onPick(t)}
             onPointerEnter={() => onHover(t)}

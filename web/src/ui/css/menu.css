@@ -140,6 +140,12 @@ a.link {
   justify-content: space-between;
   align-items: center;
 }
+.end footer .row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
 .end footer .big {
   width: auto;
   min-height: 40px;

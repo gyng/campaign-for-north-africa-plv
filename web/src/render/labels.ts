@@ -75,6 +75,8 @@ export class Labels {
   private panels: DOMRect[] = [];
   private looked = 0;
   private paper = false;
+  /** The printed map lies over the land. */
+  private over = false;
   /** Where each town's name went the last time: below, right, left, above, or further down. */
   private spots: number[] = [];
   private desk: Desk;
@@ -221,12 +223,14 @@ export class Labels {
     for (const t of this.tags.values()) t.used = false;
 
     const paper = desk.settings.map !== "land" && !desk.menu;
-    if (paper !== this.paper) {
+    const over = desk.settings.map === "both" && !desk.menu;
+    if (paper !== this.paper || over !== this.over) {
       this.root.classList.toggle("paper", paper);
+      this.root.classList.toggle("over", over);
       // Ink letters have another size.
       for (const t of this.tags.values()) t.wide = 0;
     }
-    this.paper = paper;
+    [this.paper, this.over] = [paper, over];
     this.towns(far);
 
     if (desk.menu) {
@@ -339,9 +343,12 @@ export class Labels {
       const goods = CARRIED.map((k) => `<b class="${k}" style="--v:${Math.round(u[k] * 20) * 5}%"></b>`);
       const cohesion = `${u.cohesion > 0 ? "+" : ""}${Math.round(u.cohesion)}`;
       const brief = !own || (far > FAR && !bad?.alarm);
-      const html = `${does}${flees ? "Falling back" : brief ? "" : bad?.alarm ? bad.text : `${cohesion}${goods.join("")}`}`;
-      const kind = `info ${flees ? "flees" : does ? state : ""}${bad?.alarm ? " bad" : ""}`;
+      // In a crowd the mark on the counter must do. The words are on its card, and under Issues.
       const p = settings.pieces === "models" ? undefined : this.counters.placed.get(u.id);
+      const tight = !!p && (flees || !!bad?.alarm) && this.counters.crowded(u.id);
+      if (tight && !does) continue;
+      const html = `${does}${tight ? "" : flees ? "Falling back" : brief ? "" : bad?.alarm ? bad.text : `${cohesion}${goods.join("")}`}`;
+      const kind = `info ${flees ? "flees" : does ? state : ""}${bad?.alarm ? " bad" : ""}`;
       if (p) {
         const { y } = p.mesh.position;
         this.put(`info:${u.id}`, kind, html, p.x, p.z - this.counters.size * 0.52, y, -1);

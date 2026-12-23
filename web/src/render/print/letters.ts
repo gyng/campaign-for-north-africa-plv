@@ -40,7 +40,9 @@ void main() {
   // Small letters are cut a little fuller, or their thin strokes get lost.
   float brow = mix(0.44, 0.5, smoothstep(10.0, 30.0, em));
   float full = smoothstep(brow - w, brow + w, d);
-  float glow = smoothstep(0.02, 0.44, d) * rim.a;
+  // A sharp edge round each letter, and no glow.
+  float cut = brow - 0.17;
+  float glow = smoothstep(cut - w, cut + w, d) * rim.a;
   float a = mix(glow, body.a, full);
   if (a < 0.004) discard;
   gl_FragColor = vec4(mix(rim.rgb, body.rgb, full), a);

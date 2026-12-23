@@ -52,6 +52,7 @@ const STOP = new Set([
   "dumpTaken",
   "noFuel",
   "noWater",
+  "noFood",
   "over",
 ]);
 

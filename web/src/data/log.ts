@@ -16,7 +16,15 @@ export type Entry = {
   type?: string;
   /** It has a place to go to. */
   at: boolean;
-  fight?: { hex: number; tick: number; rounds: number; hurt: [number, number]; from: number[]; to: number[] };
+  fight?: {
+    hex: number;
+    tick: number;
+    rounds: number;
+    hurt: [number, number];
+    from: number[];
+    to: number[];
+    side?: number;
+  };
 };
 type Name = [id: number, row: number, group: number, arm: number];
 export type Kept = { entries: Entry[]; names: Name[] };
@@ -48,6 +56,7 @@ const KINDS: Record<string, Kind> = {
   noFuel: "supply",
   noAmmo: "supply",
   noWater: "supply",
+  noFood: "supply",
   noPasta: "supply",
   portHit: "supply",
 };
@@ -88,13 +97,16 @@ export class Log {
   }
   private round(s: Session, e: GameEvent) {
     const { tick } = s.hud;
-    const attackers = s.attackers(e);
-    const from = attackers.map((u) => u.id);
-    const attacker = s.battles.find((b) => b.hex === e.hex)?.side ?? attackers[0]?.side;
-    const to = [...s.units.values()].filter((u) => u.hex === e.hex && u.side !== attacker).map((u) => u.id);
-    let entry = this.entries.findLast((n) => n.fight?.hex === e.hex && tick - n.fight.tick < OVER);
+    const all = s.attackers(e);
+    const side = s.battles.find((b) => b.hex === e.hex)?.side ?? all[0]?.side;
+    // Both sides may attack out of the same hexes.
+    const from = all.filter((u) => u.side === side).map((u) => u.id);
+    const to = [...s.units.values()].filter((u) => u.hex === e.hex && u.side !== side).map((u) => u.id);
+    let entry = this.entries.findLast(
+      (n) => n.fight?.hex === e.hex && n.fight.side === side && tick - n.fight.tick < OVER,
+    );
     if (!entry?.fight) {
-      const fight = { hex: e.hex, tick, rounds: 0, hurt: [0, 0] as [number, number], from, to };
+      const fight = { hex: e.hex, tick, rounds: 0, hurt: [0, 0] as [number, number], from, to, side };
       this.add(s, { kind: "fights", text: "", tone: "plain", x: e.x, z: e.z, at: true, fight });
       entry = this.entries[this.entries.length - 1];
     }

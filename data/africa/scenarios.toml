@@ -36,6 +36,8 @@ computer = true
 turns = [0]
 
 [scenario.race]
+# Trucks bring stores up from Benghazi to the small ports. Ships alone leave Derna empty. new
+small_port = 1000
 origin = "From the board game's set-up"
 name = "Race for Tobruk"
 about = "Rommel has just landed, and the British have sent their best troops to Greece. Tobruk is the port both sides need."
@@ -62,6 +64,7 @@ roll = [2000, 2500, 2000, 3000]
 turns = [0, 1, 5, 9]
 
 [scenario.compass]
+small_port = 1000
 origin = "After the board game's Italian campaign, moved on to December 1940"
 name = "Operation Compass"
 about = "The Italian Tenth Army sits in its camps inside Egypt. A small, fast British force slips in between them."

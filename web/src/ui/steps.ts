@@ -1,8 +1,9 @@
 // What the player could do next, as chains of single actions. The first chain teaches the basics. After it
 // the player picks which to follow. It reads the war, so nothing done early is ever asked for.
 import { CHAINS, PHASES, PLANS, type Plan, TODO, TOWNS, TROUBLE } from "../data/todo.ts";
-import { date, mention, nearest } from "../data/words.ts";
+import { date, mention } from "../data/words.ts";
 import type { Session, Unit } from "../sim/session.ts";
+import { relief } from "./chain.ts";
 import type { Desk } from "./desk.ts";
 
 export type Step = {
@@ -177,10 +178,11 @@ function trouble(desk: Desk, mine: Unit[], lost: string | null): Step[] {
   const led = mine.filter((u) => !u.delegated);
   const tired = led.find((u) => u.cohesion < catalog.brokenAt * SHAKY);
   if (tired) add(`rest${tired.id}`, `Rest ${mention(tired.id)}`, TROUBLE.rest, tired);
-  const dry = led.find((u) => u !== tired && Math.min(u.fuel, u.water, u.ammo) < LOW);
+  const low = (u: Unit) => (["fuel", "water", "ammo", "stores"] as const).find((g) => u[g] < LOW);
+  const dry = led.find((u) => u !== tired && low(u));
   if (dry) {
-    const how = dry.dump >= 0 ? TROUBLE.wait : `${TROUBLE.dry} ${nearest(session, dry).name}.`;
-    add(`dry${dry.id}`, `Supply ${mention(dry.id)}`, how, dry);
+    const { how, dump } = relief(session, dry, low(dry) ?? "fuel");
+    add(`dry${dry.id}`, `Supply ${mention(dry.id)}`, how, dump ?? dry);
   }
   if (lost) {
     const i = catalog.towns.findIndex((t) => t.key === lost);

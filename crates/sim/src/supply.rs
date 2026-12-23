@@ -479,7 +479,9 @@ impl Game {
             (What::NoFuel, unit.wheels() && unit.has(FUEL) < 0.1),
             (What::NoAmmo, unit.has(AMMO) < 0.13),
             (What::NoWater, dry),
-            (What::NoPasta, unit.italian && !unit.fed),
+            (What::NoFood, hungry),
+            // Food without the water to boil it in.
+            (What::NoPasta, unit.italian && !unit.fed && !hungry),
             (What::Wavering, unit.cohesion < r.effort.broken * 0.65),
         ];
         for (what, bad) in low {

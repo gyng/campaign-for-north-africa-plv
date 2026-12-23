@@ -343,6 +343,7 @@ export function UnitCard() {
       </Leader>
       <Status u={u} />
       <FightBrief u={u} />
+      {!session.watching && <Orders units={units} />}
       <Live u={u} />
       <Force u={u} exact />
       <Worth u={u} />
@@ -364,7 +365,6 @@ export function UnitCard() {
       <Goods u={u} />
       <Source u={u} />
       <Coming kind={kind} />
-      {!session.watching && <Orders units={units} />}
       <Recent id={u.id} />
     </section>
   );

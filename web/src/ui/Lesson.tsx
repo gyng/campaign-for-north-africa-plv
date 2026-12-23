@@ -41,7 +41,9 @@ function isDone(step: LessonStep, desk: Desk, was: Moment, pauses: number): bool
     case "several":
       return units.length > 1;
     case "attack":
-      return session.battles.length > 0 || mine.some((u) => session.catalog.states[u.state] === "attacking");
+      return session.battles.length > 0;
+    case "fight":
+      return desk.look?.what === "fight" || !session.battles.length;
     case "win": {
       const at = session.catalog.towns.findIndex((t) => t.key === TOWN || t.name === "Mersa Brega");
       return session.towns[at]?.side === session.side;
@@ -78,10 +80,12 @@ export function Lesson({ start }: { start: Start }) {
     const timer = setInterval(() => {
       if (!was.current || !isDone(step, desk, was.current, count)) return;
       desk.sound("done");
+      // The first fight waits until it has been looked at.
+      if (step === "attack") session.setPaused(true);
       tick(true);
     }, 150);
     return () => clearInterval(timer);
-  }, [desk, step, ticked, count]);
+  }, [desk, session, step, ticked, count]);
   useEffect(() => {
     if (!ticked) return;
     const timer = setTimeout(() => {

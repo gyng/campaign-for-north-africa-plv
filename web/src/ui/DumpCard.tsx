@@ -1,5 +1,6 @@
 import { Bomb } from "lucide-react";
 import { BASES, PRIORITIES, tons } from "../data/words.ts";
+import { hold } from "./chain.ts";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Choice, Icon, Meter } from "./kit.tsx";
@@ -32,6 +33,7 @@ export function DumpCard() {
           Trucks load at {source}. {d.have} of {d.want} columns.
         </p>
       )}
+      {mine && source && hold(session, d) && <p className="bad">{hold(session, d)}</p>}
       {mine && !source && d.base === 0 && <p className="bad">No safe road to any port or depot</p>}
       {(mine || session.watching) &&
         (["fuel", "ammo", "stores", "water"] as const).map((k, i) => (

@@ -251,6 +251,18 @@ export class Counters {
     p.flash *= Math.exp(-dt * 7);
     p.mesh.material[0].emissiveIntensity = 0.24 + p.flash * 0.9;
   }
+  private atSea(x: number, z: number) {
+    const { grid, terrain } = this.desk.session.territory;
+    return !terrain[grid.at(x, z)];
+  }
+  /** Pushes two counters apart, half the way each. If that puts one in the sea, the other makes all the room. */
+  private part(a: Placed, b: Placed, way: "x" | "z", by: number) {
+    const wet = (p: Placed, d: number) => (way === "x" ? this.atSea(p.x + d, p.z) : this.atSea(p.x, p.z + d));
+    const [first, second] = [wet(a, -by), wet(b, by)];
+    const share = first === second ? 0.5 : first ? 0 : 1;
+    a[way] -= by * 2 * share;
+    b[way] += by * 2 * (1 - share);
+  }
   /** Pushes overlapping counters apart along whichever way is shorter. */
   private spread(list: Placed[]) {
     const room = this.size * 1.06;
@@ -264,13 +276,9 @@ export class Counters {
           const [ox, oz] = [room - Math.abs(dx), deep - Math.abs(dz)];
           if (ox <= 0 || oz <= 0) continue;
           if (ox < oz) {
-            const by = (dx < 0 ? -ox : ox) / 2;
-            a.x -= by;
-            b.x += by;
+            this.part(a, b, "x", (dx < 0 ? -ox : ox) / 2);
           } else {
-            const by = (dz < 0 ? -oz : oz) / 2;
-            a.z -= by;
-            b.z += by;
+            this.part(a, b, "z", (dz < 0 ? -oz : oz) / 2);
           }
         }
   }
@@ -292,6 +300,15 @@ export class Counters {
       );
       strokes.ring(at.x, at.z, 0, 0.09 * w, "#1d1a14", 0.8);
     }
+  }
+  /** Whether another stands so close that words above this one would cover it. */
+  crowded(id: number) {
+    const own = this.placed.get(id);
+    if (!own) return false;
+    for (const p of this.placed.values())
+      if (p !== own && Math.abs(p.x - own.x) < this.size * 2 && Math.abs(p.z - own.z) < this.size * 0.9)
+        return true;
+    return false;
   }
   /** The counter under a point on the table, or -1. */
   at(x: number, z: number) {

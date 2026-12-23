@@ -1,6 +1,6 @@
 // The front page, over a war that the computer plays against itself.
 import { ArrowLeft } from "lucide-react";
-import { type ReactNode, createContext, useContext, useState } from "react";
+import { type ReactNode, createContext, useContext, useEffect, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { date } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
@@ -34,6 +34,15 @@ export function Menu({ start }: { start: Start }) {
     pick(null);
     setPage(to);
   };
+  const back = () => (picked === null ? turn("home") : pick(null));
+  useEffect(() => {
+    if (page === "home") return;
+    const press = (e: KeyboardEvent) => {
+      if (e.code === "Escape" && !desk.hood) back();
+    };
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  });
   const steps = { picked, pick };
   return (
     <div className="veil">
@@ -44,7 +53,7 @@ export function Menu({ start }: { start: Start }) {
           </Turn>
         ) : (
           <>
-            <button className="back" onClick={() => (picked === null ? turn("home") : pick(null))}>
+            <button className="back" onClick={back}>
               <ArrowLeft size={18} />{" "}
               <h2>{picked === null ? TITLES[page] : desk.session.catalog.scenarios[picked].name}</h2>
             </button>

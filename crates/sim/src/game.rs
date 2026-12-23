@@ -496,6 +496,7 @@ impl Game {
             What::NoAmmo => 2,
             What::NoWater => 4,
             What::NoPasta => 8,
+            What::NoFood => 32,
             _ => 16,
         };
         if self.units[u].warned & bit == 0 {

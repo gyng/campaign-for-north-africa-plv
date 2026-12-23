@@ -72,6 +72,11 @@ body.bare #layers:not(:hover) {
     0 0 3px #f3ead2,
     0 0 6px #f3ead2;
 }
+/* Those with a neighbour to the east or the west make room for its name. */
+.world button.up span {
+  top: auto;
+  bottom: calc(100% + 3px);
+}
 .world button b {
   font-size: 15px;
   font-weight: 400;
