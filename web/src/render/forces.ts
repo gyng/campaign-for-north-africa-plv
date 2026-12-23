@@ -173,7 +173,8 @@ export function manOf(
   if (rides && !fights) return "japaneseRider";
   const west = look === "polder" && side === 1;
   // Long trousers against mosquitoes and leeches. One battalion in three was Gurkha, and Chindits wore their hat too.
-  const felt = country === "burma" && (/^chindit/.test(key) || (/^indian/.test(key) && n % 3 === 0));
+  const felt =
+    country === "burma" && (key.startsWith("chindit") || (key.startsWith("indian") && n % 3 === 0));
   const own: Partial<Record<Nation, string>> = {
     commonwealth: felt ? "slouch" : west || country === "burma" ? "tommy" : "allied",
     japanese: "japanese",

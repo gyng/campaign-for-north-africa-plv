@@ -277,6 +277,74 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Battle of Moscow",
     },
   ],
+  burma: [
+    {
+      date: "1944-03-08",
+      text: "The 33rd Division crosses the Chindwin and goes round Tiddim.",
+      page: "Operation U-Go",
+    },
+    {
+      date: "1944-03-14",
+      text: "The 17th Indian Division starts back to Imphal, and has to fight its way through.",
+      page: "Battle of Imphal",
+    },
+    {
+      date: "1944-03-15",
+      text: "The 15th and 31st Divisions cross the Chindwin, with food for three weeks.",
+      page: "Battle of Kohima",
+    },
+    {
+      date: "1944-03-20",
+      text: "Six Lees meet six Ha-Gos near Tamu, and destroy them.",
+      page: "Battle of Imphal",
+    },
+    {
+      date: "1944-03-26",
+      text: "Indian paratroops leave Sangshak after six days. They have cost the Japanese a week.",
+      page: "Battle of Sangshak",
+    },
+    {
+      date: "1944-03-28",
+      text: "The Japanese cut the road north of Imphal. From now on it lives on what aircraft bring.",
+      page: "Battle of Imphal",
+    },
+    { date: "1944-04-06", text: "The siege of Kohima begins.", page: "Battle of Kohima" },
+    {
+      date: "1944-04-13",
+      text: "Tanks climb Nungshigum, the hill above Imphal's airfield, and it is taken back.",
+      page: "Battle of Imphal",
+    },
+    {
+      date: "1944-04-18",
+      text: "The garrison of Kohima is relieved. The fight for the ridge goes on.",
+      page: "Battle of the Tennis Court",
+    },
+    {
+      date: "1944-04-28",
+      text: "The Gandhi Brigade attacks the airfield at Palel.",
+      page: "Indian National Army",
+    },
+    {
+      date: "1944-05-13",
+      text: "The last Japanese are driven from Kohima Ridge. The monsoon has broken.",
+      page: "Battle of Kohima",
+    },
+    {
+      date: "1944-05-31",
+      text: "Sato has had no food for his men. Against orders, he starts to take his division back.",
+      page: "Kōtoku Satō",
+    },
+    {
+      date: "1944-06-22",
+      text: "Troops from Kohima and Imphal meet, and the road is open.",
+      page: "Battle of Kohima",
+    },
+    {
+      date: "1944-07-03",
+      text: "Mutaguchi gives up. Of some 85,000 men on the Japanese side about 30,000 died, most of hunger and disease, many of them on the way back.",
+      page: "Operation U-Go",
+    },
+  ],
 };
 const DAY = 86400000;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);

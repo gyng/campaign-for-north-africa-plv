@@ -191,6 +191,10 @@ const under = (chief: string, names: Record<string, string>): Record<string, Per
     Object.entries(names).map(([key, name]) => [key, { name, rank: "General", under: chief }]),
   );
 
+/** Those of one rank under one chief. */
+const led = (chief: string, rank: string, names: Record<string, string>): Record<string, Person> =>
+  Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { name, rank, under: chief }]));
+
 /** The other campaigns, by key. A unit left out there has nobody, even if it is known in the first campaign. */
 const LATER: Record<string, Record<string, Person>> = {
   compass: {
@@ -417,6 +421,63 @@ const LATER: Record<string, Record<string, Person>> = {
       sun2: "Sun Lianzhong",
     }),
     ...all("Major General", { suzuki: "Harumatsu Suzuki", army18: "Huang Wei" }),
+  },
+  // After Wikipedia in English and Japanese. Major generals led two of the columns that are regiments here.
+  imphal: {
+    axis: { name: "Renya Mutaguchi", rank: "Lieutenant General" },
+    ...led("Motoso Yanagida, 33rd Division", "Colonel", {
+      inf214: "Takanobu Sakuma",
+      inf215: "Masahiko Sasahara",
+    }),
+    ...led("Motoso Yanagida, 33rd Division", "Major General", { inf213: "Tsunoru Yamamoto" }),
+    ...led("Tsunoru Yamamoto, Yamamoto Force", "Lieutenant Colonel", {
+      tank14: "Nobuo Ueda",
+      guns3: "Kazuo Mitsui",
+    }),
+    ...led("Masafumi Yamauchi, 15th Division", "Colonel", {
+      inf51: "Kimio Omoto",
+      inf60: "Hiroshi Matsumura",
+      inf67: "Kanji Yanagisawa",
+    }),
+    ...led("Kotoku Sato, 31st Division", "Major General", { inf58: "Shigesaburo Miyazaki" }),
+    ...led("Mohammed Zaman Kiani, 1st Division", "Colonel", {
+      subhas: "Shah Nawaz Khan",
+      gandhi: "Inayat Kiani",
+      azad: "Gulzara Singh",
+    }),
+    commonwealth: { name: "William Slim", rank: "Lieutenant General" },
+    ...led("Punch Cowan, 17th Indian Division", "Brigadier", { indian48: "Ronald Cameron" }),
+    ...led("Douglas Gracey, 20th Indian Division", "Brigadier", {
+      indian32: "David Mackenzie",
+      indian80: "Stuart Greeves",
+      indian100: "William James",
+    }),
+    ...led("Ouvry Roberts, 23rd Indian Division", "Brigadier", {
+      indian1: "A. King",
+      indian37: "P. C. Marindin",
+      indian49: "F. Esse",
+    }),
+    ...led("Geoffry Scoones, IV Corps", "Brigadier", { para50: "Maxwell Hope-Thomson" }),
+    ...led("Harold Briggs, 5th Indian Division", "Brigadier", {
+      indian123: "Geoffrey Evans",
+      indian9: "Joseph Salomons",
+      indian161: "Dermot Warren",
+    }),
+    ...led("John Grover, 2nd Division", "Brigadier", {
+      british4: "William Goschen",
+      british5: "Victor Hawkins",
+    }),
+    ...led("Frank Messervy, 7th Indian Division", "Brigadier", {
+      indian33: "Frederick Loftus-Tottenham",
+      indian89: "W. A. Crowther",
+    }),
+    ...led("Orde Wingate, Special Force", "Brigadier", {
+      chindit23: "Lancelot Perowne",
+      chindit77: "Michael Calvert",
+      chindit111: "Walter Lentaigne",
+    }),
+    assam: { name: "William Brown", rank: "Lieutenant Colonel" },
+    kohima: { name: "Hugh Richards", rank: "Colonel" },
   },
   // Ranks after generals.dk and Wikipedia, December 2026. Every German corps commander here was a full general (General der
   // Infanterie and so on), but for Schaal, who became one on 1 October.

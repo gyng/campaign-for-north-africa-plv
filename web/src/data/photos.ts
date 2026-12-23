@@ -549,4 +549,25 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B9_%D0%94%D0%B0%D0%BD%D0%B8%D0%BB%D0%BE%D0%B2%D0%B8%D1%87_%D0%9B%D0%B5%D0%BB%D1%8E%D1%88%D0%B5%D0%BD%D0%BA%D0%BE.jpg",
   ),
+  // Burma
+  "Renya Mutaguchi": photo("mutaguchi", "Unknown photographer", PD, "Mutaguchi_Renya.jpg"),
+  "Shigesaburo Miyazaki": photo(
+    "miyazaki",
+    "Unknown photographer, by way of generals.dk",
+    PD,
+    "Shigesabur%C5%8D_Miyazaki.jpg",
+  ),
+  "Shah Nawaz Khan": photo("shahnawaz", "Unknown photographer", PD, "Shah_Nawaz_Khan.jpg"),
+  "William Slim": photo(
+    "slim",
+    "No 9 Army Film & Photographic Unit / Imperial War Museums, IND 3595",
+    PD,
+    "British_Generals_1939-1945_IND3595.jpg",
+  ),
+  "Walter Lentaigne": photo(
+    "lentaigne",
+    "No 9 Army Film & Photographic Unit / Imperial War Museums, IND 3426",
+    PD,
+    "The_Chindits_IND3426.jpg",
+  ),
 };

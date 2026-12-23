@@ -51,9 +51,9 @@ track_foot = 2.4
 track_motor = 3
 
 [supply]
-# There is water nearly everywhere, though not on every hilltop.
+# There is water nearly everywhere, and rain from April, so nobody has to carry much of it.
 water = 0.02
-carry = [2, 9, 3.5, 20]
+carry = [2, 9, 3.5, 60]
 # Japan's three divisions set out with food for three weeks, which is seven stages, and what they could drive with them.
 pack = [2, 1]
 # Of 85,000 men on the Japanese side some 30,000 died, most of them of hunger and disease.

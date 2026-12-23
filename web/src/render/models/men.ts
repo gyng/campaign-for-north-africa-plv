@@ -99,7 +99,7 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       "#8b7a55",
       [x, z],
     );
-    k.box(0.26, 0.16, 0.03, x, y + 0.27, z - 0.15, "#7b6b49");
+    k.box(0.24, 0.12, 0.03, x, y + 0.25, z - 0.16, "#7b6b49");
   } else {
     // Deep at the neck and ears.
     k.loft(
