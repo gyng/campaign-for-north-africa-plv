@@ -1,0 +1,53 @@
+[scenario]
+kind = "draft"
+endings = []
+trucks_new = [4, 4]
+weather = [0.7, 0, 0, 0.3]
+dug = [0, 0]
+sit = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+wings = [4, 2]
+rommel = ""
+[scenario.garden]
+name = "Market Garden"
+about = "To come."
+from = "1944-09-17"
+to = "1944-09-26"
+stages = 27
+goal = ["Take Neerpelt", "Still hold Neerpelt"]
+axis = ["arnhem"]
+results = [["neerpelt"]]
+trucks = [200, 200]
+[stock.garden.arnhem]
+side = 0
+base = "edge"
+at = "arnhem"
+goods = [1500, 1500, 1500, 400]
+[stock.garden.neerpelt]
+side = 1
+base = "edge"
+at = "neerpelt"
+goods = [1500, 1500, 1500, 400]
+[unit.garden.first0]
+name = "1st Division"
+short = "1"
+side = 0
+nation = "german"
+kind = "motor"
+force = [36, 0, 12, 6, 0]
+morale = 1
+at = "arnhem"
+[unit.garden.first1]
+name = "1st Division"
+short = "1"
+side = 1
+nation = "british"
+kind = "foot"
+force = [36, 0, 12, 6, 0]
+morale = 0
+at = "neerpelt"

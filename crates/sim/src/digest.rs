@@ -59,7 +59,8 @@ impl Game {
     /// Everything that decides what happens next, but not which sides the computer runs.
     pub fn digest(&self) -> u32 {
         let mut h = Hash(0x811C_9DC5);
-        h.num(self.scenario);
+        h.num(self.rules.first + self.scenario);
+        h.num(self.rules.ruleset);
         h.add(self.tick);
         h.add(self.rng.state());
         h.add(self.over.unwrap_or(0) as u32);

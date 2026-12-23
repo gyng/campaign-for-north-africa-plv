@@ -1,0 +1,12 @@
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1

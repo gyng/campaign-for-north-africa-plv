@@ -124,6 +124,18 @@ impl Doc {
         Ok(doc)
     }
 
+    /// Lays another document over this one. What both have, the other says.
+    pub fn lay(&mut self, over: Doc) {
+        for name in over.order {
+            if !self.tables.contains_key(&name) {
+                self.order.push(name);
+            }
+        }
+        for (name, rows) in over.tables {
+            self.tables.entry(name).or_default().extend(rows);
+        }
+    }
+
     /// Changes one value, as in `gun.repeater.damage=12`.
     pub fn set(&mut self, change: &str) -> Result<(), String> {
         let (path, v) = change

@@ -3,17 +3,19 @@ import { offerTools } from "./agent/webmcp.ts";
 import { Barks, type Spoken } from "./audio/barks.ts";
 import { Sound } from "./audio/sound.ts";
 import { Traffic } from "./audio/traffic.ts";
-import { news } from "./data/words.ts";
+import { news, settle } from "./data/words.ts";
 import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
 import { World } from "./render/world.ts";
 import { Core } from "./sim/core.ts";
 import { clearSave, writeLog, writeSave } from "./sim/save.ts";
 import { Session } from "./sim/session.ts";
+import { arrive, travel, whereTo } from "./sim/travel.ts";
 import { App } from "./ui/App.tsx";
 import type { Start } from "./ui/NewWar.tsx";
 import { loaded, loading, stuck } from "./ui/loading.ts";
 import { openDesk } from "./ui/desk.ts";
+import { resume } from "./ui/resume.ts";
 import "./ui/ui.css";
 
 const find = (id: string) => document.getElementById(id) as HTMLElement;
@@ -33,22 +35,26 @@ async function first<T>(share: number, what: string, make: () => T, why: string)
     throw e;
   }
 }
+const trip = arrive();
 const core = await first(
   0.2,
   "Briefing the staff",
-  Core.load,
+  () => Core.load(whereTo(trip)),
   "The game did not load. Check your connection and load the page again.",
 );
+settle(core.catalog);
 const session = new Session(core);
+/** The war behind the menu is the first one on this map. */
+const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
 const desk = openDesk(session);
 const demo = () => {
   desk.duel.leave();
-  session.begin((Math.random() * 1e9) | 0, 0, { demo: true });
+  session.begin((Math.random() * 1e9) | 0, 0, { demo: true, scenario: backdrop });
   desk.clear();
   desk.set({ menu: true });
 };
 await loading(0.4, "Moving up the front line");
-session.begin(7, 0, { demo: true });
+session.begin(7, 0, { demo: true, scenario: backdrop });
 const world = await first(
   0.6,
   "Raising the escarpments",
@@ -112,16 +118,23 @@ const enter = () => {
   desk.set({ menu: false });
   desk.direct(session.watching);
   const [lead] = session.mine;
-  if (session.watching || !lead) world.camera.goTo(60, 26, 78);
-  else world.camera.goTo(lead.x + 4, lead.z - 2, 30);
+  if (session.watching || !lead) {
+    const all = [...session.units.values()];
+    const middle = (k: "x" | "z") => all.reduce((sum, u) => sum + u[k], 0) / Math.max(all.length, 1);
+    world.camera.goTo(middle("x"), middle("z"), Math.min(78, session.catalog.cols * 0.6));
+  } else world.camera.goTo(lead.x + 4, lead.z - 2, 30);
 };
-const start: Start = ({ side, strict, scenario }) => {
+const start: Start = (war) => {
   desk.duel.leave();
-  session.begin((Math.random() * 1e9) | 0, side, { strict, scenario });
+  const { side, strict, scenario, ruleset } = war;
+  if (!session.core.here(scenario)) return travel({ scenario, start: war });
+  session.begin((Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
   enter();
 };
-desk.duel.onStart = ({ strict, scenario }, seed, side) => {
-  session.begin(seed, side, { strict, scenario });
+desk.duel.onStart = ({ strict, scenario, ruleset }, seed, side) => {
+  // The room lets this page in again when it is back.
+  if (!session.core.here(scenario)) return travel({ scenario });
+  session.begin(seed, side, { strict, scenario, ruleset });
   for (const s of [0, 1]) session.core.computer(s, false);
   // Whoever is ready first can start the clock.
   session.paused = !strict;
@@ -197,6 +210,7 @@ function frame(now: number) {
   controls.update(dt);
   director.update(dt);
   world.frame(dt);
+  sound.night = world.night;
   sound.volume = desk.settings.volume;
   sound.update(session, world.camera, nearness, world.sea(), desk.muted, desk.menu, dt);
   barks.volume = traffic.volume = desk.settings.voices ? 1 : 0;
@@ -211,6 +225,8 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+if (trip?.start) start(trip.start);
+else if (trip?.resume) resume(desk);
 loaded();
 
 Object.assign(window, {
@@ -220,7 +236,9 @@ Object.assign(window, {
 if (import.meta.hot) {
   import.meta.hot.on("core", async () => {
     try {
-      session.swap(await Core.load());
+      const next = await Core.load(session.scenario);
+      settle(next.catalog);
+      session.swap(next);
       document.querySelector(".crash")?.remove();
     } catch (e) {
       crash(e);

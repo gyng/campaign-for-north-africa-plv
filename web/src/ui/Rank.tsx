@@ -1,9 +1,10 @@
 // The mark of a rank as its own army wore it, small enough to stand before a name.
 import type { ReactNode } from "react";
+import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
 type Mark = "star" | "pip" | "crown" | "sword" | "batons";
-type Army = "german" | "italian" | "polish" | "french" | "commonwealth";
+type Army = Nation | "polish" | "french";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
   german: "braid",
@@ -14,6 +15,10 @@ const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
 const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
 const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
 const MARKS: Record<Army, Record<string, Mark[]>> = {
+  japanese: {},
+  american: {},
+  chinese: {},
+  soviet: {},
   commonwealth: {
     "Lieutenant Colonel": ["crown", ...pips(1)],
     Brigadier: ["crown", ...pips(3)],

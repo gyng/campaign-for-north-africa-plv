@@ -1,0 +1,14 @@
+# Malaya. Not in the 1979 board game. A skeleton for now.
+[theatre]
+name = "Malaya"
+sides = ["Japan", "Commonwealth"]
+flags = ["japanese", "commonwealth"]
+nations = ["japanese", "commonwealth"]
+ends = ["singora", "singapore"]
+days = 2.33333333
+edge = "Thai railway"
+fleet = false
+leader = ""
+regions = ["the west coast", "the hills", "the east coast"]
+look = "jungle"
+source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"

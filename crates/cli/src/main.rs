@@ -1,6 +1,6 @@
 //! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
-//! and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign.
-use cna_sim::data::{load, rules};
+//! and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
+use cna_sim::data::{load, rules, theatres};
 use cna_sim::{Event, Game, What};
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -10,36 +10,45 @@ fn main() {
         args.into_iter().partition(|a| a.contains('='));
     let (scenes, changes): (Vec<String>, Vec<String>) = changes
         .into_iter()
-        .partition(|c| c.starts_with("scenario="));
+        .partition(|c| c.starts_with("scenario=") || c.starts_with("ruleset="));
     if let Err(e) = load(None, &changes) {
         eprintln!("{e}");
         std::process::exit(1);
     }
-    let named = scenes.last().and_then(|s| s.strip_prefix("scenario="));
-    let all = &rules().scenarios;
-    let Some(scene) = named.map_or(Some(0), |n| all.iter().position(|s| s.key == n)) else {
-        let keys: Vec<&str> = all.iter().map(|s| s.key.as_str()).collect();
+    let named = |what: &str| scenes.iter().rev().find_map(|s| s.strip_prefix(what));
+    let keys: Vec<&str> = theatres()
+        .flat_map(|t| t.scenarios.iter().map(|s| s.key.as_str()))
+        .collect();
+    let Some(scene) = named("scenario=").map_or(Some(0), |n| keys.iter().position(|k| *k == n))
+    else {
         eprintln!("the scenarios are {}", keys.join(", "));
         std::process::exit(1);
     };
+    let ruleset = named("ruleset=").and_then(|n| n.parse().ok()).unwrap_or(0);
+    let scene = (scene, ruleset);
     let number = |i: usize, or: u32| words.get(i).and_then(|w| w.parse().ok()).unwrap_or(or);
     match words.first().map_or("sweep", String::as_str) {
-        "map" => draw(),
+        "map" => draw(scene),
         "play" => tell(number(1, 1), scene),
         "sweep" => sweep(number(1, 16), scene),
         _ => sweep(number(0, 16), scene),
     }
 }
 
-fn both(seed: u32, scene: usize) -> Game {
-    let mut g = Game::of(seed, scene);
+/// A campaign and a ruleset.
+type Scene = (usize, usize);
+
+fn both(seed: u32, scene: Scene) -> Game {
+    let mut g = Game::of(seed, scene.0, scene.1);
     g.computer = [true, true];
     g
 }
 
-fn draw() {
-    let g = Game::new(1);
-    let marks = ['~', '.', ':', '^', 'M', 's', 'm', 'd', '#', 'w'];
+fn draw(scene: Scene) {
+    let g = Game::of(1, scene.0, scene.1);
+    let marks = [
+        '~', '.', ':', '^', 'M', 's', 'm', 'd', '#', 'w', 'j', 'f', 'p', '%',
+    ];
     for r in 0..g.map.grid.rows {
         let row = (0..g.map.grid.cols).map(|c| {
             let h = r * g.map.grid.cols + c;
@@ -90,7 +99,7 @@ fn say(g: &Game, e: &Event) -> Option<String> {
     })
 }
 
-fn tell(seed: u32, scene: usize) {
+fn tell(seed: u32, scene: Scene) {
     let mut g = both(seed, scene);
     let mut stage = u32::MAX;
     while g.over.is_none() {
@@ -150,7 +159,7 @@ struct Run {
     held: Vec<&'static str>,
 }
 
-fn war(seed: u32, scene: usize) -> Run {
+fn war(seed: u32, scene: Scene) -> Run {
     let mut g = both(seed, scene);
     let (mut rounds, mut lost, mut gave, mut dry, mut taken, mut last) = (0, 0, 0, 0, 0, 0.0);
     while g.over.is_none() {
@@ -186,8 +195,13 @@ fn war(seed: u32, scene: usize) -> Run {
     }
 }
 
+fn keys(scene: usize) -> &'static str {
+    let mut all = theatres().flat_map(|t| &t.scenarios);
+    all.nth(scene).map_or("", |s| s.key.as_str())
+}
+
 /// On half the cores, so the computer stays usable.
-fn sweep(n: u32, scene: usize) {
+fn sweep(n: u32, scene: Scene) {
     let start = std::time::Instant::now();
     let next = AtomicU32::new(1);
     let hands = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
@@ -214,7 +228,7 @@ fn sweep(n: u32, scene: usize) {
     let count = |v: i32| runs.iter().filter(|(_, r)| r.over == v).count();
     println!(
         "{}: the Axis won {} of {n} in {:.1} s. Results from +3 to -3: {:?}",
-        rules().scenarios[scene].key,
+        keys(scene.0),
         runs.iter().filter(|(_, r)| r.over > 0).count(),
         start.elapsed().as_secs_f32(),
         [3, 2, 1, -1, -2, -3].map(count)

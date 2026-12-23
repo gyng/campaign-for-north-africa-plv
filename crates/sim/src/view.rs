@@ -434,8 +434,12 @@ impl Views {
         let week = rules().time.week as f32;
         let (stage, part) = (g.stage() as f32, g.stage_part());
         let now = stage + part;
-        let near = g.map.town(g.map.place("benghazi"));
-        let far = g.map.town(g.map.place("tobruk"));
+        // A port behind the front, and one near it. Without ships there is no risk to tell of.
+        let port = |far: bool| {
+            let mut ports = (0..g.map.towns.len()).filter(|&t| g.map.towns[t].port > 0.0);
+            ports.find(|&t| g.is_far(t) == far)
+        };
+        let (near, far) = (port(false), port(true));
         let air = g.air[side].map(|n| n as f32);
         self.hud.clear();
         self.hud.extend([
@@ -489,29 +493,36 @@ fn words<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
 }
 
 /// Names and numbers that do not change in a war.
+/// Whose look, tools and flag a people shares.
+fn camp(nation: &str) -> &str {
+    match nation {
+        "british" | "australian" | "indian" | "french" | "polish" | "malay" | "canadian" => {
+            "commonwealth"
+        }
+        own => own,
+    }
+}
 pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","stage":{},"force":[{}]}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"force":[{}]}}"#,
             u.key,
-            u.scenario,
+            r.first + u.scenario,
             u.name,
             u.short,
             u.side,
-            if u.side == 0 {
-                u.nation.as_str()
-            } else {
-                "commonwealth"
-            },
+            camp(&u.nation),
+            u.nation,
             u.stage,
             u.force.map(|f| f.to_string()).join(",")
         )
     });
-    let scenarios = r.scenarios.iter().map(|s| {
+    let scenarios = theatres().flat_map(|t| t.scenarios.iter().map(|s| (t.theatre, s)));
+    let scenarios = scenarios.map(|(theatre, s)| {
         let (key, s) = (&s.key, &s.row);
         format!(
-            r#"{{"key":"{key}","kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"rommel":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{}}}"#,
             s.kind,
             s.name,
             s.about,
@@ -519,6 +530,7 @@ pub fn catalog(g: &Game) -> String {
             s.to,
             s.stages,
             words(s.goal.iter().map(String::as_str)),
+            words(s.endings.iter().map(String::as_str)),
             !s.rommel.is_empty()
         )
     });
@@ -534,6 +546,34 @@ pub fn catalog(g: &Game) -> String {
     };
     put("units", list(units));
     put("scenarios", list(scenarios));
+    let theatres = theatres().map(|t| {
+        let p = &t.place;
+        format!(
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"look":"{}","source":"{}"}}"#,
+            t.key,
+            p.name,
+            words(p.sides.iter().map(String::as_str)),
+            words(p.flags.iter().map(String::as_str)),
+            words(p.nations.iter().map(String::as_str)),
+            p.days,
+            p.edge,
+            p.fleet,
+            p.leader,
+            words(p.regions.iter().map(String::as_str)),
+            p.look,
+            p.source
+        )
+    });
+    put("theatres", list(theatres));
+    let rulesets = r.rulesets.iter().map(|s| {
+        format!(
+            r#"{{"name":"{}","about":"{}","changes":{}}}"#,
+            s.name,
+            s.about,
+            words(s.changes.iter().map(String::as_str))
+        )
+    });
+    put("rulesets", list(rulesets));
     put("towns", list(towns));
     put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
     put(
@@ -587,6 +627,12 @@ pub fn catalog(g: &Game) -> String {
         ("cols", g.map.grid.cols as f32),
         ("rows", g.map.grid.rows as f32),
         ("row", ROW),
+        ("theatre", r.theatre as f32),
+        ("hexKm", r.map.hex_km),
+        (
+            "latitude",
+            r.map.north - r.map.rows as f32 * ROW * r.map.hex_km / r.map.km_lat / 2.0,
+        ),
         ("tickHz", TICK_HZ),
         ("stageSecs", r.time.stage_secs),
         ("stages", r.scenarios[0].row.stages as f32),

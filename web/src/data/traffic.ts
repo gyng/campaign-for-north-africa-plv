@@ -33,6 +33,12 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       [
         "Adler von Falke. Lage unverändert. Viel Staub, kein Feind. Ende.",
         "Eagle from Falcon. Situation unchanged. Plenty of dust, no enemy. Out.",
+        "desert",
+      ],
+      [
+        "Adler von Falke. Lage unverändert. Viel Regen, kein Feind. Ende.",
+        "Eagle from Falcon. Situation unchanged. Plenty of rain, no enemy. Out.",
+        "polder",
       ],
     ],
     moving: [
@@ -163,10 +169,16 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       [
         "Adler, hier Dachs. Alles ruhig. Sand gibt's genug. Ende.",
         "Eagle, this is Badger. All quiet. There's plenty of sand. Out.",
+        "desert",
       ],
       [
         "Dachs an Adler. Funkprobe. Eins, zwo, drei. Wie hören Sie mich? Kommen.",
         "Badger to Eagle. Signal check. One, two, three. How do you hear me? Over.",
+      ],
+      [
+        "Adler, hier Dachs. Alles ruhig. Nass, aber ruhig. Ende.",
+        "Eagle, this is Badger. All quiet. Wet, but quiet. Out.",
+        "polder",
       ],
     ],
     moving: [
@@ -261,6 +273,12 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       [
         "Hier Dachs. Stadt genommen, und ein Brunnen mit Wasser! Mit Wasser!",
         "Badger here. Town taken, and a well with water in it! Water!",
+        "desert",
+      ],
+      [
+        "Hier Dachs. Stadt genommen, und die Brücke steht noch! Sie steht!",
+        "Badger here. Town taken, and the bridge is still up! It's up!",
+        "polder",
       ],
     ],
     raid: [
@@ -289,6 +307,12 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       [
         "Hier Dachs, neu im Netz. Wir sind da. Und wo ist die Oase? Kommen.",
         "Badger here, new on the net. We've arrived. So where's the oasis? Over.",
+        "desert",
+      ],
+      [
+        "Hier Dachs, neu im Netz. Wir sind da. Und wo sind die anderen? Kommen.",
+        "Badger here, new on the net. We've arrived. So where are the others? Over.",
+        "polder",
       ],
     ],
   },
@@ -563,7 +587,8 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
   gb1: {
     status: [
       ["Hullo Rono, Kela calling. Nothing to report. Repeat, nothing to report. Over."],
-      ["Kela to Rono. No change here. Flies in strength, otherwise quiet. Off."],
+      ["Kela to Rono. No change here. Flies in strength, otherwise quiet. Off.", undefined, "desert"],
+      ["Kela to Rono. No change here. Rain in strength, otherwise quiet. Off.", undefined, "wet"],
     ],
     moving: [
       ["Hullo Rono, Kela calling. Moving off now. Will report when in position. Off."],
@@ -614,7 +639,10 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       ["Hullo Rono, Duma calling. All quiet, sir. Brew's on. Over."],
       ["Duma to Rono. Testing set. One, two, three, four. How d'you hear me? Over."],
     ],
-    moving: [["Hullo Rono, Duma calling. On the move, sir. Can't see a thing for dust. Off."]],
+    moving: [
+      ["Hullo Rono, Duma calling. On the move, sir. Can't see a thing for dust. Off.", undefined, "desert"],
+      ["Hullo Rono, Duma calling. On the move, sir. Up to the axles in it. Off.", undefined, "wet"],
+    ],
     contact: [
       ["Hullo Rono, Duma calling! Enemy ahead! They've seen us and all! Over!"],
       ["Duma to Rono! We're being shot at! Going to ground! Over!"],
@@ -657,7 +685,7 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
   au1: {
     status: [
       ["Hullo Rono, Toby calling. Nothing doing here. Over."],
-      ["Toby to Rono. All quiet. Even the flies are having a lie-down. Off."],
+      ["Toby to Rono. All quiet. Even the flies are having a lie-down. Off.", undefined, "desert"],
       ["Hullo Rono, Toby calling. Just checking you blokes are still awake. Over."],
     ],
     moving: [
@@ -772,7 +800,7 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
     ],
     town: [
       ["Hullo Rono, Mavo calling! The town is ours, sahib! The town is ours! Shabash!"],
-      ["Mavo to Rono. We hold the town. The wells are good. Over."],
+      ["Mavo to Rono. We hold the town. The wells are good. Over.", undefined, "desert"],
     ],
     raid: [
       ["Aircraft! Mavo to all stations! Take cover! Take cover!"],
@@ -787,5 +815,310 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       ["Hullo Rono, Mavo calling. It is quiet. Thank God, it is quiet. Over."],
     ],
     arrived: [["Hullo Rono, Mavo calling. The brigade is in place, sir. We await your orders. Over."]],
+  },
+  jp1: {
+    status: [
+      ["本部、こちら桜。異状なし。終わり。", "Headquarters, this is Cherry. Nothing to report. Out."],
+      [
+        "桜より本部。雨、強し。敵影なし。終わり。",
+        "Cherry to headquarters. Heavy rain. No enemy in sight. Out.",
+      ],
+    ],
+    moving: [["こちら桜。前進を開始する。終わり。", "Cherry here. Beginning our advance. Out."]],
+    contact: [
+      [
+        "本部、本部、こちら桜。敵と接触！　交戦中！",
+        "Headquarters, headquarters, this is Cherry. Contact with the enemy! We are engaged!",
+      ],
+    ],
+    heavy: [
+      [
+        "こちら桜！　敵の砲火、激しい！　陣地は保持している！",
+        "Cherry here! Enemy shelling is heavy! We hold the position!",
+      ],
+      ["桜より本部。砲兵の支援を頼む。急げ！", "Cherry to headquarters. Request artillery support. Hurry!"],
+    ],
+    desperate: [
+      [
+        "本部、応答せよ！　こちら桜！　長くは持たん！",
+        "Headquarters, answer! This is Cherry! We cannot last long!",
+      ],
+    ],
+    surrounded: [
+      [
+        "こちら桜。四方に敵。包囲された。繰り返す、包囲された！",
+        "Cherry here. Enemy on all sides. We are surrounded. I repeat, surrounded!",
+      ],
+    ],
+    noAmmo: [
+      [
+        "桜より本部。弾薬、残りわずか。至急、補給を頼む。",
+        "Cherry to headquarters. Little ammunition left. Send supplies urgently.",
+      ],
+    ],
+    noFuel: [
+      [
+        "こちら桜。燃料なし。車両は動けない。どうぞ。",
+        "Cherry here. No fuel. The vehicles cannot move. Over.",
+      ],
+    ],
+    losses: [
+      [
+        "桜より本部。死傷者多数。衛生兵を送ってくれ。",
+        "Cherry to headquarters. Many casualties. Send medics.",
+      ],
+    ],
+    falling: [
+      [
+        "こちら桜。やむなく後退する。繰り返す、後退する。",
+        "Cherry here. We are forced to fall back. I repeat, falling back.",
+      ],
+    ],
+    breaks: [
+      [
+        "本部、こちら桜！　敵が退却を始めた！",
+        "Headquarters, this is Cherry! The enemy has begun to retreat!",
+      ],
+    ],
+    town: [
+      [
+        "本部、本部、こちら桜！　町を占領！　橋は無事だ！",
+        "Headquarters, headquarters, this is Cherry! The town is taken! The bridge is intact!",
+      ],
+    ],
+    raid: [["敵機だ！　敵機だ！　全員、伏せろ！", "Enemy aircraft! Enemy aircraft! Everybody down!"]],
+    column: [
+      [
+        "桜より本部。補給の車列がやられた。煙が見える。",
+        "Cherry to headquarters. The supply column is hit. I can see smoke.",
+      ],
+    ],
+    relieved: [
+      [
+        "こちら桜。敵の射撃がやんだ。まだここにいる。終わり。",
+        "Cherry here. The enemy has stopped firing. We are still here. Out.",
+      ],
+    ],
+    arrived: [
+      [
+        "本部、こちら桜。到着した。命令を待つ。どうぞ。",
+        "Headquarters, this is Cherry. We have arrived. Awaiting orders. Over.",
+      ],
+    ],
+  },
+  cn1: {
+    status: [
+      ["总部，我是长江。一切正常。完毕。", "Headquarters, this is Long River. All normal. Out."],
+      [
+        "长江呼叫总部。江面有雾，没有动静。完毕。",
+        "Long River calling headquarters. Fog on the river, nothing moving. Out.",
+      ],
+    ],
+    moving: [
+      [
+        "总部，我是长江。部队已经出发，到达后报告。完毕。",
+        "Headquarters, this is Long River. We have set out and will report on arrival. Out.",
+      ],
+    ],
+    contact: [
+      [
+        "总部，总部，我是长江！发现敌人，已经交火！",
+        "Headquarters, headquarters, this is Long River! We have found the enemy and opened fire!",
+      ],
+    ],
+    heavy: [
+      [
+        "我是长江！敌人炮火很猛！阵地还在我们手里！",
+        "Long River here! The enemy's shelling is fierce! We still have the position!",
+      ],
+      [
+        "长江呼叫总部，请求炮兵支援！要快！",
+        "Long River calling headquarters. Request artillery support! Be quick!",
+      ],
+    ],
+    desperate: [
+      [
+        "总部，听到请回答！我是长江！我们快顶不住了！",
+        "Headquarters, answer if you hear me! This is Long River! We can't hold much longer!",
+      ],
+    ],
+    surrounded: [
+      [
+        "我是长江。四面都是敌人，我们被包围了！重复，被包围了！",
+        "Long River here. Enemy on all four sides. We are surrounded! I repeat, surrounded!",
+      ],
+    ],
+    noAmmo: [
+      [
+        "长江呼叫总部，弹药快用完了，请马上补充！",
+        "Long River calling headquarters. Ammunition is nearly gone. Resupply at once!",
+      ],
+    ],
+    noFuel: [
+      [
+        "总部，我是长江。汽油用完了，车队停在路上。请回答。",
+        "Headquarters, this is Long River. The petrol is gone and the trucks are standing on the road. Please answer.",
+      ],
+    ],
+    losses: [
+      [
+        "长江报告，伤亡很重，急需担架和医生。",
+        "Long River reporting. Heavy casualties. We badly need stretchers and doctors.",
+      ],
+    ],
+    falling: [
+      [
+        "总部，我是长江。我们正在后撤，请掩护！",
+        "Headquarters, this is Long River. We are falling back. Cover us!",
+      ],
+    ],
+    breaks: [
+      [
+        "总部！我是长江！敌人退了！敌人退下去了！",
+        "Headquarters! This is Long River! The enemy is retreating! They're going back!",
+      ],
+    ],
+    town: [
+      [
+        "总部，总部！我是长江！城拿下来了！重复，拿下来了！",
+        "Headquarters, headquarters! This is Long River! We have the town! I repeat, we have it!",
+      ],
+    ],
+    raid: [["敌机！敌机！全体隐蔽！", "Enemy aircraft! Enemy aircraft! Everybody take cover!"]],
+    column: [
+      [
+        "长江呼叫总部，补给车队被炸，公路上起火了。",
+        "Long River calling headquarters. The supply column has been bombed. The road is on fire.",
+      ],
+    ],
+    relieved: [
+      [
+        "总部，我是长江。枪声停了。我们还在。完毕。",
+        "Headquarters, this is Long River. The firing has stopped. We are still here. Out.",
+      ],
+    ],
+    arrived: [
+      [
+        "总部，我是长江。部队已经到位，请指示。",
+        "Headquarters, this is Long River. The unit is in place. Your instructions, please.",
+      ],
+    ],
+  },
+  us1: {
+    status: [
+      ["Able Six, this is Baker Six. All quiet here. Over."],
+      ["Able Six, Baker Six. Nothing moving but the windmill. Out."],
+    ],
+    moving: [["Able Six, this is Baker Six. We are moving up now. Out."]],
+    contact: [["Able Six, Baker Six! We've made contact! Exchanging fire! Over!"]],
+    heavy: [
+      ["Able Six, this is Baker Six! We're taking heavy fire! Still holding! Over!"],
+      ["Baker Six to Able Six. I need artillery on that tree line, right now! Over!"],
+    ],
+    desperate: [["Able Six, come in! This is Baker Six! We can't hold here much longer! Over!"]],
+    surrounded: [["Able Six, Baker Six. They're all around us. I say again, all around us. Over."]],
+    noAmmo: [["Able Six, this is Baker Six. We are almost out of ammo. Get some up here! Over!"]],
+    noFuel: [["Able Six, Baker Six. Vehicles are out of gas. We're stuck here. Over."]],
+    losses: [["Able Six, this is Baker Six. I've got a lot of wounded. I need aid men and jeeps. Over."]],
+    falling: [["Able Six, Baker Six. We are pulling back. Tell the guns to cover us. Over."]],
+    breaks: [["Able Six, this is Baker Six! They're falling back! They're falling back! Over!"]],
+    town: [["Able Six, Able Six, this is Baker Six! We have the town! Bridge is in one piece! Over!"]],
+    raid: [["Planes! Planes! Baker Six to all stations, hit the ditch!"]],
+    column: [["Able Six, Baker Six. Supply column's been hit. Trucks are burning on the highway. Over."]],
+    relieved: [["Able Six, this is Baker Six. It's stopped. We're still here. Over."]],
+    arrived: [["Able Six, this is Baker Six. On your net and ready to go. Over."]],
+  },
+  pl1: {
+    status: [
+      [
+        "Orzeł, tu Wisła. Spokój na całym odcinku. Bez odbioru.",
+        "Eagle, this is Vistula. All quiet along the sector. Out.",
+      ],
+    ],
+    moving: [
+      [
+        "Orzeł, tu Wisła. Ruszamy. Zgłoszę się z miejsca. Bez odbioru.",
+        "Eagle, this is Vistula. We are moving. I will report from there. Out.",
+      ],
+    ],
+    contact: [
+      [
+        "Orzeł, tu Wisła! Nieprzyjaciel przed nami! Otwieramy ogień! Odbiór!",
+        "Eagle, this is Vistula! Enemy ahead of us! Opening fire! Over!",
+      ],
+    ],
+    heavy: [
+      [
+        "Tu Wisła! Silny ogień! Trzymamy pozycję! Odbiór!",
+        "Vistula here! Heavy fire! We are holding the position! Over!",
+      ],
+    ],
+    desperate: [
+      [
+        "Orzeł, zgłoś się! Tu Wisła! Długo już nie wytrzymamy! Odbiór!",
+        "Eagle, come in! This is Vistula! We won't last much longer! Over!",
+      ],
+    ],
+    surrounded: [
+      [
+        "Tu Wisła. Są ze wszystkich stron. Jesteśmy okrążeni. Nie poddajemy się. Odbiór.",
+        "Vistula here. They are on every side. We are surrounded. We do not surrender. Over.",
+      ],
+    ],
+    noAmmo: [
+      [
+        "Orzeł, tu Wisła. Kończy się amunicja. Potrzebny zrzut, natychmiast! Odbiór!",
+        "Eagle, this is Vistula. Ammunition is running out. We need a drop, at once! Over!",
+      ],
+    ],
+    noFuel: [
+      [
+        "Orzeł, tu Wisła. Nie mamy paliwa. Stoimy. Odbiór.",
+        "Eagle, this is Vistula. We have no fuel. We are standing still. Over.",
+      ],
+    ],
+    losses: [
+      [
+        "Tu Wisła. Dużo rannych. Potrzebujemy sanitariuszy. Odbiór.",
+        "Vistula here. Many wounded. We need medics. Over.",
+      ],
+    ],
+    falling: [
+      [
+        "Orzeł, tu Wisła. Wycofujemy się. Osłaniajcie nas! Odbiór!",
+        "Eagle, this is Vistula. We are withdrawing. Cover us! Over!",
+      ],
+    ],
+    breaks: [
+      [
+        "Orzeł, tu Wisła! Cofają się! Naprawdę się cofają! Odbiór!",
+        "Eagle, this is Vistula! They're pulling back! They really are! Over!",
+      ],
+    ],
+    town: [
+      [
+        "Orzeł, Orzeł, tu Wisła! Miasto jest nasze! Powtarzam, nasze! Odbiór!",
+        "Eagle, Eagle, this is Vistula! The town is ours! I repeat, ours! Over!",
+      ],
+    ],
+    raid: [["Samoloty! Samoloty! Wszyscy kryć się!", "Aircraft! Aircraft! Everybody take cover!"]],
+    column: [
+      [
+        "Orzeł, tu Wisła. Trafili naszą kolumnę. Ciężarówki płoną. Odbiór.",
+        "Eagle, this is Vistula. They hit our column. Trucks are burning. Over.",
+      ],
+    ],
+    relieved: [
+      [
+        "Orzeł, tu Wisła. Ucichło. Jeszcze tu jesteśmy. Bez odbioru.",
+        "Eagle, this is Vistula. It has gone quiet. We are still here. Out.",
+      ],
+    ],
+    arrived: [
+      [
+        "Orzeł, tu Wisła. Jesteśmy na miejscu. Czekamy na rozkazy. Odbiór.",
+        "Eagle, this is Vistula. We are in place. Awaiting orders. Over.",
+      ],
+    ],
   },
 };

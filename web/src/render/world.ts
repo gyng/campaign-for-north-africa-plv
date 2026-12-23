@@ -3,6 +3,7 @@ import type { Layer } from "../data/layers.ts";
 import { Paint } from "../sim/paint.ts";
 import * as THREE from "three";
 import { SKY } from "../data/look.ts";
+import { DAYS } from "../data/words.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Desk } from "../ui/desk.ts";
 import { Army } from "./army.ts";
@@ -26,7 +27,6 @@ import { Front } from "./front.ts";
 import { type Air, Weather } from "./weather.ts";
 
 /** Days in a stage. */
-const DAYS = 7 / 3;
 const [HOT, STORM, RAIN] = [1, 2, 3];
 
 /** Seconds between looks at who holds what. */
@@ -53,7 +53,7 @@ export class World {
   private flags: Flags;
   /** Clouds and storms, which the small views leave out. */
   private high = new THREE.Group();
-  private day = new Daylight();
+  private day: Daylight;
   private share = 0;
   private flash = 0;
   private next = 4;
@@ -74,6 +74,7 @@ export class World {
   constructor(canvas: HTMLCanvasElement, tags: HTMLElement, desk: Desk) {
     this.desk = desk;
     const { session } = desk;
+    this.day = new Daylight(session.catalog.latitude);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -220,6 +221,10 @@ export class World {
       heat: hud.sky === HOT ? 1 : 0,
     };
     this.shine(target.x, target.z, 5 + distance * 0.62);
+  }
+  /** How deep in the night it is, 0 to 1. */
+  get night() {
+    return this.day.night;
   }
   /** The date in the war. */
   private get today() {

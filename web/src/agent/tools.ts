@@ -3,6 +3,8 @@
 import {
   days,
   fullName,
+  DAYS,
+  KM,
   REGIONS,
   SIDES,
   SKIES,
@@ -37,7 +39,6 @@ export type Host = {
 /** Something the model did that cannot be. The text says what to do instead. */
 export class Wrong extends Error {}
 
-const KM = 8;
 const WINDS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
 /** Days that one call may run, and ticks between looks at what has happened. */
 const [LONGEST, LOOK] = [7, 10];
@@ -53,7 +54,6 @@ const STOP = new Set([
   "noWater",
   "over",
 ]);
-const DAYS = 7 / 3;
 
 const plain = (s: string) =>
   s
@@ -421,10 +421,7 @@ export function toolsFor(host: Host): Tool[] {
         const all = session.catalog.scenarios;
         const list = all
           .filter((s) => s.kind !== "lesson")
-          .map(
-            (s) =>
-              `- ${s.key} (${s.kind}): ${s.name}. ${s.about} Axis: ${s.goal[0]}. Commonwealth: ${s.goal[1]}.`,
-          )
+          .map((s) => `- ${s.key} (${s.kind}): ${s.name}. ${s.about} ${s.goal[0]} / ${s.goal[1]}.`)
           .join("\n");
         if (!scenario) return `Call new_war again with one of these and a side:\n${list}`;
         if (session.link) playing();

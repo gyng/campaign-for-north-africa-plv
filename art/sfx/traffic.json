@@ -33,6 +33,14 @@
     "in1-surrounded-2": 2,
     "in1-town-2": 2,
     "it2-falling-1": 2,
-    "in1-falling-1": 2
+    "in1-falling-1": 2,
+    "jp1-breaks-1": 4,
+    "jp1-raid-1": 4,
+    "jp1-noFuel-1": 2,
+    "cn1-town-1": 2,
+    "cn1-column-1": 2,
+    "cn1-relieved-1": 2,
+    "cn1-moving-1": 2,
+    "cn1-arrived-1": 2
   }
 }

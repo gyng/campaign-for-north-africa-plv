@@ -22,10 +22,8 @@ pub struct Mark {
     pub towns: f32,
 }
 
-/// The far end of each side's supply, where beaten units go and late ones arrive.
-const ENDS: [&str; 2] = ["nofilia", "alexandria"];
-
 pub struct Game {
+    pub(crate) rules: &'static Rules,
     /// A row of `rules().scenarios`.
     pub scenario: usize,
     pub map: Map,
@@ -88,11 +86,12 @@ pub struct Game {
 impl Game {
     /// The first scenario.
     pub fn new(seed: u32) -> Game {
-        Game::of(seed, 0)
+        Game::of(seed, 0, 0)
     }
-    pub fn of(seed: u32, scenario: usize) -> Game {
-        let r = rules();
-        let scenario = scenario.min(r.scenarios.len() - 1);
+    /// `scenario` counts through the campaigns of all theatres, and `ruleset` is a row of `rules().rulesets`.
+    pub fn of(seed: u32, scenario: usize, ruleset: usize) -> Game {
+        let (r, scenario) = campaign(scenario, ruleset);
+        enter(r);
         let (all, scene) = (&r.scenarios[scenario], &r.scenarios[scenario].row);
         let mut map = Map::new();
         for ((key, _), t) in r.towns.iter().zip(&mut map.towns) {
@@ -107,7 +106,7 @@ impl Game {
         let far = |h: usize| {
             crate::path::field(&map.grid, h, 1e9, |_, b, _| map.is_land(b).then_some(1.0))
         };
-        let home = ENDS.map(|end| far(map.place(end)));
+        let home = [0, 1].map(|side| far(map.place(&r.place.ends[side])));
         let towns = map.towns.len();
         let mut level: Vec<f32> = map.towns.iter().map(|t| t.levels).collect();
         for &(t, works) in &all.level {
@@ -115,6 +114,7 @@ impl Game {
         }
         let axis = |key: &String| scene.axis.contains(key);
         let mut g = Game {
+            rules: r,
             scenario,
             tick: 0,
             units: vec![],
@@ -186,6 +186,7 @@ impl Game {
     }
 
     pub fn step(&mut self) {
+        enter(self.rules);
         self.events.clear();
         if self.over.is_some() {
             return;
@@ -279,7 +280,7 @@ impl Game {
                     .town(hex)
                     .is_some_and(|t| self.owner[t] != r.side && stage > 0)
             {
-                hex = self.map.place(ENDS[r.side]);
+                hex = self.map.place(&rules().place.ends[r.side]);
             }
             if self.enemy_on(hex, r.side) {
                 continue;

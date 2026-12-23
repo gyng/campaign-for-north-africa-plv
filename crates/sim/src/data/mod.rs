@@ -2,32 +2,72 @@
 //! while the program runs, so a new number needs no compiler. Notes on each number are in the files.
 mod doc;
 use doc::{Doc, Table};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicPtr, Ordering};
 
-const BUILT_IN: &str = concat!(
-    include_str!("../../../../data/map.toml"),
-    "\n",
-    include_str!("../../../../data/rules.toml"),
-    "\n",
-    include_str!("../../../../data/units.toml"),
-    "\n",
-    include_str!("../../../../data/scenarios.toml"),
-    "\n",
-    include_str!("../../../../data/race.toml"),
-    "\n",
-    include_str!("../../../../data/compass.toml"),
-    "\n",
-    include_str!("../../../../data/crusader.toml"),
-    "\n",
-    include_str!("../../../../data/gazala.toml"),
-    "\n",
-    include_str!("../../../../data/alamein.toml"),
-    "\n",
-    include_str!("../../../../data/skirmish.toml"),
-    "\n",
-    include_str!("../../../../data/text.toml"),
-    "\n",
-);
+/// Files built into the program, one after the other.
+macro_rules! files {
+    ($($f:literal),*) => { concat!($(include_str!(concat!("../../../../data/", $f, ".toml")), "\n"),*) };
+}
+/// What every theatre has, unless its own files say otherwise.
+const COMMON: &str = files!("rules", "text", "rulesets");
+/// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
+/// this order, so new ones go last.
+const THEATRES: [(&str, &str); 5] = [
+    (
+        "africa",
+        files!(
+            "africa/theatre",
+            "africa/map",
+            "africa/units",
+            "africa/scenarios",
+            "africa/race",
+            "africa/compass",
+            "africa/crusader",
+            "africa/gazala",
+            "africa/alamein",
+            "africa/skirmish"
+        ),
+    ),
+    (
+        "malaya",
+        files!(
+            "malaya/theatre",
+            "malaya/map",
+            "malaya/units",
+            "malaya/campaign"
+        ),
+    ),
+    (
+        "holland",
+        files!(
+            "holland/theatre",
+            "holland/map",
+            "holland/units",
+            "holland/campaign"
+        ),
+    ),
+    (
+        "china",
+        files!(
+            "china/theatre",
+            "china/map",
+            "china/units",
+            "china/campaign"
+        ),
+    ),
+    (
+        "russia",
+        files!(
+            "russia/theatre",
+            "russia/map",
+            "russia/units",
+            "russia/campaign"
+        ),
+    ),
+];
+/// Comes before the name of a theatre in text that has all the files in it.
+const MARK: &str = "#### ";
 pub const TICK_HZ: f32 = 10.0;
 pub const DT: f32 = 1.0 / TICK_HZ;
 /// Fuel, ammunition, stores and water, in tons.
@@ -52,6 +92,25 @@ macro_rules! row {
     };
 }
 
+row!(TheatreRow {
+    name: String,
+    sides: [String; 2],
+    flags: [String; 2],
+    nations: [String; 2],
+    ends: [String; 2],
+    days: f32,
+    edge: String,
+    fleet: bool,
+    leader: String,
+    regions: [String; 3],
+    look: String,
+    source: String,
+});
+row!(RulesetRow {
+    name: String,
+    about: String,
+    changes: Vec<String>
+});
 row!(MapSize {
     west: f32,
     north: f32,
@@ -220,6 +279,7 @@ row!(SceneRow {
     goal: [String; 2],
     axis: Vec<String>,
     results: Vec<Vec<String>>,
+    endings: Vec<String>,
     rommel: String,
     trucks: [f32; 2],
     trucks_new: [f32; 2],
@@ -281,11 +341,20 @@ pub struct UnitRow {
 }
 
 pub struct Rules {
+    /// The theatre these are for, its place in the list, and the place of its first campaign among all of them.
+    pub key: String,
+    pub theatre: usize,
+    pub first: usize,
+    pub place: TheatreRow,
+    /// Which of `rulesets` this is.
+    pub ruleset: usize,
+    pub rulesets: Vec<RulesetRow>,
     pub map: MapSize,
     pub land: Shape,
     pub ground: Vec<Ground>,
     pub cliffs: Vec<Shape>,
     pub wadis: Vec<Shape>,
+    pub rivers: Vec<Shape>,
     pub towns: Vec<(String, TownRow)>,
     pub ways: Vec<WayRow>,
     pub time: Time,
@@ -307,8 +376,9 @@ pub struct Rules {
     pub refusals: Vec<String>,
 }
 
-pub const TERRAINS: [&str; 10] = [
+pub const TERRAINS: [&str; 14] = [
     "sea", "clear", "gravel", "rough", "mountain", "sand", "marsh", "delta", "cliff", "wadi",
+    "jungle", "wood", "paddy", "river",
 ];
 
 impl Rules {
@@ -370,8 +440,12 @@ impl Rules {
         };
         let scenarios = scenes.iter().map(|(key, table)| {
             let s = SceneRow::read(&doc.table(&["scenario", table])?)?;
-            if !["campaign", "skirmish", "lesson"].contains(&s.kind.as_str()) {
+            if !["campaign", "skirmish", "lesson", "draft"].contains(&s.kind.as_str()) {
                 return Err(format!("[{table}] `{}` is not a kind of war", s.kind));
+            }
+            // One line for each result, or none where the goals say enough.
+            if ![0, 6].contains(&s.endings.len()) {
+                return Err(format!("[{table}] has to have six endings, or none"));
             }
             for town in s
                 .axis
@@ -397,6 +471,15 @@ impl Rules {
         });
         let scenarios = scenarios.collect::<Result<_, String>>()?;
         let rules = Rules {
+            key: String::new(),
+            theatre: 0,
+            first: 0,
+            ruleset: 0,
+            place: TheatreRow::read(&one("theatre")?)?,
+            rulesets: all("ruleset")
+                .iter()
+                .map(|(_, t)| RulesetRow::read(&one(t)?))
+                .collect::<Result<_, _>>()?,
             map: MapSize::read(&one("map")?)?,
             land: Shape::read(&one("shape.land")?)?,
             ground: all("ground")
@@ -408,6 +491,10 @@ impl Rules {
                 .map(|(_, t)| Shape::read(&one(t)?))
                 .collect::<Result<_, _>>()?,
             wadis: all("wadi")
+                .iter()
+                .map(|(_, t)| Shape::read(&one(t)?))
+                .collect::<Result<_, _>>()?,
+            rivers: all("river")
                 .iter()
                 .map(|(_, t)| Shape::read(&one(t)?))
                 .collect::<Result<_, _>>()?,
@@ -443,28 +530,117 @@ impl Rules {
     }
 }
 
-static NOW: AtomicPtr<Rules> = AtomicPtr::new(std::ptr::null_mut());
+/// Every theatre under every ruleset.
+type Library = Vec<Vec<&'static Rules>>;
+static LIBRARY: AtomicPtr<Library> = AtomicPtr::new(std::ptr::null_mut());
+thread_local!(static NOW: Cell<Option<&'static Rules>> = const { Cell::new(None) });
 
-/// The rules in force.
+/// The rules in force on this thread: those of the war it last touched.
 pub fn rules() -> &'static Rules {
-    let now = NOW.load(Ordering::Acquire);
+    NOW.get().unwrap_or_else(|| {
+        let first = library()[0][0];
+        NOW.set(Some(first));
+        first
+    })
+}
+pub(crate) fn enter(rules: &'static Rules) {
+    NOW.set(Some(rules));
+}
+
+fn library() -> &'static Library {
+    let now = LIBRARY.load(Ordering::Acquire);
     if now.is_null() {
         load(None, &[]).expect("the rules in data/ do not read");
-        return rules();
+        return library();
     }
     // Rules are leaked, never freed, so this lives as long as the program.
     unsafe { &*now }
 }
+/// Each theatre, with its standard rules.
+pub fn theatres() -> impl Iterator<Item = &'static Rules> {
+    library().iter().map(|t| t[0])
+}
+/// The rules for a campaign, counted through all theatres, and its place in them.
+pub fn campaign(scenario: usize, ruleset: usize) -> (&'static Rules, usize) {
+    let all = library();
+    let last = |r: &Rules| r.first + r.scenarios.len();
+    let theatre = all.iter().position(|t| scenario < last(t[0]));
+    let sets = &all[theatre.unwrap_or(0)];
+    let r = sets[ruleset.min(sets.len() - 1)];
+    (r, theatre.map_or(0, |_| scenario - r.first))
+}
+
+/// The common files, then each theatre's. Text from outside has its theatres in it, each after a line with its name.
+fn parts(text: Option<&str>) -> (&str, Vec<(&str, &str)>) {
+    let Some(text) = text else {
+        return (COMMON, THEATRES.to_vec());
+    };
+    let mut all = text.split(MARK);
+    let common = all.next().unwrap_or_default();
+    (common, all.filter_map(|t| t.split_once('\n')).collect())
+}
 
 /// Swaps the rules in, with changes like `fight.pace=0.5` on top. Start a new war after it.
 pub fn load(text: Option<&str>, changes: &[String]) -> Result<(), String> {
-    let mut doc = Doc::read(text.unwrap_or(BUILT_IN))?;
-    for c in changes {
-        doc.set(c)?;
+    let (common, theatres) = parts(text);
+    let mut library: Library = vec![];
+    let mut first = 0;
+    // A change can be about one theatre only, but it has to be about something.
+    let mut unused: Vec<&String> = changes.iter().collect();
+    for (theatre, (key, own)) in theatres.into_iter().enumerate() {
+        let key = key.trim();
+        let doc = || -> Result<Doc, String> {
+            let mut doc = Doc::read(common)?;
+            doc.lay(Doc::read(own)?);
+            Ok(doc)
+        };
+        let read = |ruleset: &[String]| -> Result<Rules, String> {
+            let mut doc = doc()?;
+            for c in ruleset {
+                doc.set(c)?;
+            }
+            for c in changes
+                .iter()
+                .filter(|c| doc_has(&doc, c))
+                .cloned()
+                .collect::<Vec<_>>()
+            {
+                doc.set(&c)?;
+            }
+            Rules::read(&doc)
+        };
+        let known = doc().map_err(|e| format!("{key}: {e}"))?;
+        unused.retain(|c| !doc_has(&known, c));
+        let names = read(&[]).map_err(|e| format!("{key}: {e}"))?.rulesets;
+        let mut sets: Vec<&'static Rules> = vec![];
+        for (ruleset, row) in names.iter().enumerate() {
+            let rules = read(&row.changes).map_err(|e| format!("{key}, {}: {e}", row.name))?;
+            sets.push(Box::leak(Box::new(Rules {
+                key: key.into(),
+                theatre,
+                first,
+                ruleset,
+                ..rules
+            })));
+        }
+        first += sets.first().ok_or("there is no ruleset")?.scenarios.len();
+        library.push(sets);
     }
-    let rules = Box::leak(Box::new(Rules::read(&doc)?));
-    NOW.store(rules, Ordering::Release);
+    if let Some(c) = unused.first() {
+        return Err(format!("`{c}` changes nothing"));
+    }
+    if library.is_empty() {
+        return Err("there is no theatre".into());
+    }
+    LIBRARY.store(Box::leak(Box::new(library)), Ordering::Release);
+    NOW.set(None);
     Ok(())
+}
+/// Whether a change is about a table that is there. One that names no table is for `set` to complain about.
+fn doc_has(doc: &Doc, change: &str) -> bool {
+    let path = change.split('=').next().unwrap_or_default();
+    path.rsplit_once('.')
+        .is_none_or(|(table, _)| doc.has(table.trim()))
 }
 
 /// A straight-line reading of a table given as matching lists of places and values.

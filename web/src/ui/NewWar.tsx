@@ -2,15 +2,15 @@
 import { WAR_PAGES } from "../data/wiki.ts";
 import { Errata } from "./Errata.tsx";
 import { Wiki } from "./Wiki.tsx";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { readSave } from "../sim/save.ts";
+import type { Catalog } from "../sim/core.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Choice } from "./kit.tsx";
 
-export type Start = (o: { side: number; strict: boolean; scenario: number }) => void;
-type Kind = "campaign" | "skirmish" | "lesson";
-const WHO = [{ name: "Axis" }, { name: "Commonwealth" }, { name: "Watch" }] as const;
+export type Start = (o: { side: number; strict: boolean; scenario: number; ruleset?: number }) => void;
+type Kind = Catalog["scenarios"][number]["kind"];
 export const CLOCKS = [
   { name: "Pausable", about: "Stop the clock to think and give orders." },
   { name: "Full real time", about: "No pause, and one speed." },
@@ -36,18 +36,27 @@ export function Campaigns({
   const { catalog } = useDesk().session;
   return (
     <div className="campaigns" role="radiogroup" aria-label="Campaign">
-      {catalog.scenarios.map(
-        (s, i) =>
-          kinds.includes(s.kind) && (
-            <button key={s.key} role="radio" aria-checked={i === value} onClick={() => onPick(i)}>
-              <b>{s.name}</b>
-              <small>
-                {day(s.from)}, about {Math.round((s.stages * catalog.stageSecs) / 60)} minutes
-              </small>
-              {i === value && <span className="dim">{s.about}</span>}
-            </button>
-          ),
-      )}
+      {catalog.theatres.map((theatre, t) => {
+        const own = catalog.scenarios.flatMap((s, i) =>
+          s.theatre === t && kinds.includes(s.kind) ? [{ s, i }] : [],
+        );
+        return (
+          own.length > 0 && (
+            <Fragment key={theatre.key}>
+              {catalog.theatres.length > 1 && <h3>{theatre.name}</h3>}
+              {own.map(({ s, i }) => (
+                <button key={s.key} role="radio" aria-checked={i === value} onClick={() => onPick(i)}>
+                  <b>{s.name}</b>
+                  <small>
+                    {day(s.from)}, about {Math.round((s.stages * catalog.stageSecs) / 60)} minutes
+                  </small>
+                  {i === value && <span className="dim">{s.about}</span>}
+                </button>
+              ))}
+            </Fragment>
+          )
+        );
+      })}
     </div>
   );
 }
@@ -57,8 +66,11 @@ export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
   const [scenario, setScenario] = useState(() => session.catalog.scenarios.findIndex((s) => s.kind === kind));
   const [side, setSide] = useState(0);
   const [clock, setClock] = useState(0);
+  const [ruleset, setRuleset] = useState(0);
   const lost = !session.demo && !session.over;
-  const { goal, key, name } = session.catalog.scenarios[scenario];
+  const { scenarios, theatres, rulesets } = session.catalog;
+  const { goal, key, name, theatre } = scenarios[scenario];
+  const { sides, source } = theatres[theatre];
   return (
     <>
       <Campaigns kinds={[kind]} value={scenario} onPick={setScenario} />
@@ -67,7 +79,12 @@ export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
           What really happened: {WAR_PAGES[key]} <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
         </p>
       )}
-      <Choice name="Side" options={WHO} value={side} onPick={setSide} />
+      <Choice
+        name="Side"
+        options={[...sides, "Watch"].map((name) => ({ name }))}
+        value={side}
+        onPick={setSide}
+      />
       <p className="dim">
         {side === WATCHER
           ? "The computer plays both sides. You see everything, and the camera follows the action."
@@ -75,9 +92,12 @@ export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
       </p>
       <Choice name="Clock" options={CLOCKS} value={clock} onPick={setClock} />
       <p className="dim">{CLOCKS[clock].about}</p>
-      <button className="big main" onClick={() => start({ side, strict: clock === 1, scenario })}>
+      <Choice name="Rules" options={rulesets} value={ruleset} onPick={setRuleset} />
+      <p className="dim">{rulesets[ruleset].about}</p>
+      <button className="big main" onClick={() => start({ side, strict: clock === 1, scenario, ruleset })}>
         Start
       </button>
+      <p className="dim">{source}.</p>
       {(lost || readSave()) && <p className="dim">This replaces the campaign you have now.</p>}
     </>
   );

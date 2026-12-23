@@ -1,6 +1,8 @@
 // What the men say, in their own language. `tools/barks.mjs` has them spoken, into public/barks.
 // A file is called voice-situation-number, so new lines go at the end of their list.
 
+import type { UnitKind } from "../sim/core.ts";
+
 /** Said on being picked, on orders, or when something happens. */
 export type Situation =
   | "picked"
@@ -20,8 +22,13 @@ export type Situation =
   | "rest"
   | "arrive"
   | "town";
-/** The words, and what they mean in English where they are not. */
-export type Line = [text: string, english?: string];
+/** The country that a war is fought in, for lines and sounds that only fit there. */
+export type Place = "desert" | "jungle" | "polder" | "river" | "steppe";
+/** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
+ * "wet" is every place but the desert. */
+export type Line = [text: string, english?: string, where?: Place | "wet"];
+export const fits = ([, , where]: Line, place: Place) =>
+  !where || where === place || (where === "wet" && place !== "desert");
 export type Script = Record<Situation, Line[]>;
 
 /** Voices by nation. A unit keeps its voice for the whole war. */
@@ -29,11 +36,19 @@ const VOICES = {
   german: ["de1", "de2"],
   italian: ["it1", "it2"],
   commonwealth: ["gb1", "gb2"],
+  british: ["gb1", "gb2"],
+  australian: ["au1"],
+  indian: ["in1"],
+  polish: ["pl1"],
+  japanese: ["jp1"],
+  american: ["us1", "us2"],
+  chinese: ["cn1"],
+  soviet: ["cn1"],
 };
-/** The Commonwealth is one nation in the sim. Their unit keys tell who they are. */
+/** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };
-export const voicesOf = ({ key, nation }: { key: string; nation: keyof typeof VOICES }) =>
-  ABROAD[key.replace(/\d+$/, "")] ?? VOICES[nation];
+export const voicesOf = ({ key, nation, people }: Pick<UnitKind, "key" | "nation" | "people">) =>
+  ABROAD[key.replace(/\d+$/, "")] ?? VOICES[people as keyof typeof VOICES] ?? VOICES[nation];
 
 export const BARKS: Record<string, Script> = {
   // A tank officer, dry and tired.
@@ -49,7 +64,16 @@ export const BARKS: Record<string, Script> = {
         "Funkdisziplin, bitte. Der Tommy hört mit, und er langweilt sich schon.",
         "Wireless discipline, please. Tommy is listening, and he's getting bored.",
       ],
-      ["Wenn Sie Sand suchen: Wir hätten da welchen.", "If you are looking for sand, we could spare some."],
+      [
+        "Wenn Sie Sand suchen: Wir hätten da welchen.",
+        "If you are looking for sand, we could spare some.",
+        "desert",
+      ],
+      [
+        "Wenn Sie Schlamm suchen: Wir hätten da welchen.",
+        "If you are looking for mud, we could spare some.",
+        "polder",
+      ],
     ],
     move: [
       ["Verstanden. Panzer, marsch!", "Understood. Tanks, advance!"],
@@ -57,6 +81,12 @@ export const BARKS: Record<string, Script> = {
       [
         "Wird gemacht. Abstand halten, sonst frisst jeder den Staub.",
         "Will do. Keep your distance, or we all eat dust.",
+        "desert",
+      ],
+      [
+        "Wird gemacht. Runter von der Straße, die Jabos sind unterwegs.",
+        "Will do. Off the road, the fighter-bombers are about.",
+        "polder",
       ],
     ],
     attack: [
@@ -95,9 +125,26 @@ export const BARKS: Record<string, Script> = {
       [
         "Verstärkung zur Stelle. Mein Gott, ist das heiß hier.",
         "Reinforcements reporting. My God, it's hot here.",
+        "desert",
+      ],
+      [
+        "Verstärkung zur Stelle. Was davon übrig ist.",
+        "Reinforcements reporting. What is left of them.",
+        "polder",
       ],
     ],
-    town: [["Die Stadt ist unser. Zuerst die Brunnen prüfen.", "The town is ours. Check the wells first."]],
+    town: [
+      [
+        "Die Stadt ist unser. Zuerst die Brunnen prüfen.",
+        "The town is ours. Check the wells first.",
+        "desert",
+      ],
+      [
+        "Die Stadt ist unser. Zuerst die Brücke sichern.",
+        "The town is ours. Secure the bridge first.",
+        "polder",
+      ],
+    ],
   },
   // A lance corporal from Berlin, never short of a remark.
   de2: {
@@ -111,20 +158,25 @@ export const BARKS: Record<string, Script> = {
       [
         "Heute gibt's Alten Mann aus der Dose. Und morgen auch.",
         "Today it's Old Man out of the tin. And tomorrow too. (Italian tinned meat, marked A.M.)",
+        "desert",
       ],
       [
         "Die Fliegen hier? Die haben mehr Dienstjahre als ich.",
         "The flies here? They have served longer than I have.",
+        "desert",
       ],
       [
         "Meine Mutter denkt, ich lieg am Strand. Stimmt ja auch. Nur das Wasser fehlt.",
         "My mother thinks I'm lying on a beach. True enough. Only the water is missing.",
+        "desert",
       ],
+      ["Noch 'ne Rübe, und ick wieher.", "One more turnip and I'll start to neigh.", "polder"],
     ],
     move: [
       ["Aufsitzen, Kameraden!", "Mount up, lads!"],
-      ["Schon unterwegs. Immer dem Sand nach.", "On our way. Just follow the sand."],
+      ["Schon unterwegs. Immer dem Sand nach.", "On our way. Just follow the sand.", "desert"],
       ["Alles klar, es geht los!", "All right, off we go!"],
+      ["Schon unterwegs. Immer am Kanal lang.", "On our way. Just along the canal.", "polder"],
     ],
     attack: [
       ["Auf geht's! Kopf runter und durch!", "Here we go! Heads down and through!"],
@@ -142,13 +194,32 @@ export const BARKS: Record<string, Script> = {
     broken: [
       ["Schluss. Wir können nicht mehr. Lasst uns liegen.", "That's it. We can do no more. Let us lie."],
     ],
-    noFuel: [["Tank leer. Hat jemand ein Kamel?", "Tank's empty. Has anybody got a camel?"]],
+    noFuel: [
+      ["Tank leer. Hat jemand ein Kamel?", "Tank's empty. Has anybody got a camel?", "desert"],
+      ["Tank leer. Hat jemand ein Pferd?", "Tank's empty. Has anybody got a horse?", "polder"],
+    ],
     noWater: [
-      ["Feldflasche leer. Sogar der Kaffee ist Staub.", "Water bottle's empty. Even the coffee is dust."],
+      [
+        "Feldflasche leer. Sogar der Kaffee ist Staub.",
+        "Water bottle's empty. Even the coffee is dust.",
+        "desert",
+      ],
+      [
+        "Feldflasche leer. Und ringsum nur Kanäle.",
+        "Water bottle's empty. And nothing but canals around us.",
+        "polder",
+      ],
     ],
     noAmmo: [["Letzter Gurt! Danach werfen wir mit Dosen.", "Last belt! After that we throw tins."]],
     rest: [["Endlich Pause. Weckt mich, wenn's schneit.", "A rest at last. Wake me when it snows."]],
-    arrive: [["Frisch aus Neapel. Wo ist hier der Schatten?", "Fresh from Naples. Where's the shade here?"]],
+    arrive: [
+      [
+        "Frisch aus Neapel. Wo ist hier der Schatten?",
+        "Fresh from Naples. Where's the shade here?",
+        "desert",
+      ],
+      ["Zur Stelle. Und wo ist hier das Dach?", "Present. And where's the roof here?", "polder"],
+    ],
     town: [["Wir sind drin! Gibt's hier ein Bett?", "We're in! Is there a bed here?"]],
   },
   // A captain who has been here since the first war in the desert.
@@ -250,54 +321,89 @@ export const BARKS: Record<string, Script> = {
   gb1: {
     picked: [["Hullo. Go ahead, over."], ["Yes, what is it?"], ["Receiving you strength five. Over."]],
     again: [
-      ["Still here, old boy. Still sand."],
+      ["Still here, old boy. Still sand.", undefined, "desert"],
       ["Do get off the air. Some of us are being shot at."],
       ["Third brew interrupted today. One keeps count."],
-      ["I was promised Cairo and a cold bath. I have a tin and a fly."],
+      ["I was promised Cairo and a cold bath. I have a tin and a fly.", undefined, "desert"],
+      ["Still here, old boy. Still raining.", undefined, "jungle"],
+      ["Tomorrow's rain has come early. One must be grateful.", undefined, "polder"],
     ],
-    move: [["Will do. Moving now. Out."], ["Very good. Driver, advance."], ["Right-ho. Off into the blue."]],
+    move: [
+      ["Will do. Moving now. Out."],
+      ["Very good. Driver, advance."],
+      ["Right-ho. Off into the blue.", undefined, "desert"],
+      ["Right-ho. Off up the road, then.", undefined, "wet"],
+    ],
     attack: [["Right, let's get on with it. Advance!"], ["Conform to me. We're going straight in."]],
     delegate: [["Leave it with me. I'll manage."]],
-    contact: [["Enemy tanks, one thousand yards, hull down!"]],
+    contact: [
+      ["Enemy tanks, one thousand yards, hull down!", undefined, "desert"],
+      ["Enemy ahead! Take cover, all of you!", undefined, "wet"],
+    ],
     fight: [["Two pounder, traverse left. On! Fire!"], ["Steady. Pick your targets."]],
-    winning: [["Jerry's pulling out. Jolly good show!"]],
+    winning: [
+      ["Jerry's pulling out. Jolly good show!", undefined, "desert"],
+      ["They're pulling out. Jolly good show!", undefined, "wet"],
+    ],
     losses: [["Losses are heavy. Carrying on."]],
     retreat: [["Pull back, all stations. Make smoke."]],
     broken: [["There's nobody left to send, I'm afraid."]],
     noFuel: [["Bone dry. We shan't move an inch without petrol."]],
-    noWater: [["No water. And no tea. It is really quite serious."]],
+    noWater: [
+      ["No water. And no tea. It is really quite serious.", undefined, "desert"],
+      ["No water, and therefore no tea. Do something.", undefined, "wet"],
+    ],
     noAmmo: [["Down to our last few rounds. Do hurry."]],
     rest: [["Stand down. Get your heads down, chaps."]],
-    arrive: [["Reporting for duty. Awfully sandy, isn't it?"]],
+    arrive: [
+      ["Reporting for duty. Awfully sandy, isn't it?", undefined, "desert"],
+      ["Reporting for duty. Awfully damp, isn't it?", undefined, "wet"],
+    ],
     town: [["Town's ours. Mind the booby traps."]],
   },
   // A London sergeant, called up twice.
   gb2: {
     picked: [["Sergeant here, sir."], ["What's the flap?"], ["All present and mostly correct, sir."]],
     again: [
-      ["Bully beef again, sir. Hot, on account of the sun."],
+      ["Bully beef again, sir. Hot, on account of the sun.", undefined, "desert"],
       ["You could've let the tea brew first, sir."],
-      ["That fly's been with us since Benghazi. We've put him on the strength."],
-      ["Join the army, see the world, they said. All I've seen is sand."],
+      ["That fly's been with us since Benghazi. We've put him on the strength.", undefined, "desert"],
+      ["Join the army, see the world, they said. All I've seen is sand.", undefined, "desert"],
+      ["Everything I own's gone green, sir. Including the corporal.", undefined, "jungle"],
+      ["Holland's very nice, sir. What I've seen of it, lying down.", undefined, "polder"],
+      ["Join the army, see the world, they said. All I've seen is mud.", undefined, "wet"],
     ],
     move: [
       ["Right, you lot, on the trucks!"],
-      ["Moving, sir. Mind the soft sand!"],
+      ["Moving, sir. Mind the soft sand!", undefined, "desert"],
       ["Come on, brew's over. Let's be having you!"],
+      ["Moving, sir. Mind the ditch!", undefined, "wet"],
     ],
     attack: [["Fix bayonets! Follow me!"], ["Up and at 'em, lads!"]],
     delegate: [["Officer's got it, then. Lord help us."]],
-    contact: [["Jerry, half right! Take cover!"]],
+    contact: [
+      ["Jerry, half right! Take cover!", undefined, "desert"],
+      ["Over there, half right! Take cover!", undefined, "wet"],
+    ],
     fight: [["Keep that Bren going!"], ["Get your bleeding heads down!"]],
     winning: [["They've had enough! Look at 'em scarper!"]],
     losses: [["Stretcher bearers! Over here, quick!"]],
     retreat: [["Back to the trucks! Leg it!"]],
     broken: [["The lads are done in, sir. Proper done in."]],
-    noFuel: [["Out of petrol, sir. Them flimsy tins leak like a sieve."]],
-    noWater: [["Not a drop, sir. We're shaving in last week's tea."]],
+    noFuel: [
+      ["Out of petrol, sir. Them flimsy tins leak like a sieve.", undefined, "desert"],
+      ["Out of petrol, sir. Not a drop in the can.", undefined, "wet"],
+    ],
+    noWater: [
+      ["Not a drop, sir. We're shaving in last week's tea.", undefined, "desert"],
+      ["Water bottles are empty, sir. And it's raining. Typical.", undefined, "wet"],
+    ],
     noAmmo: [["Running out of rounds here! Make 'em count!"]],
     rest: [["Kettle on, boots off. Lovely."]],
-    arrive: [["Fresh off the boat, sir. Which way's the shade?"]],
+    arrive: [
+      ["Fresh off the boat, sir. Which way's the shade?", undefined, "desert"],
+      ["Reporting, sir. Anyone got a dry sock?", undefined, "wet"],
+    ],
     town: [["We're in, sir! Anyone seen a pub?"]],
   },
   // A sheep shearer from the outback, impressed by nothing.
@@ -306,9 +412,10 @@ export const BARKS: Record<string, Script> = {
     again: [
       ["Strewth, give it a rest, mate."],
       ["Don't come the raw prawn with me, sir."],
-      ["Seen better flies back home. Bigger, too."],
+      ["Seen better flies back home. Bigger, too.", undefined, "desert"],
       ["Wouldn't it? Bully beef and biscuits. Again."],
-      ["I came for the beach. Nobody said there'd be this much of it."],
+      ["I came for the beach. Nobody said there'd be this much of it.", undefined, "desert"],
+      ["Leeches, mate. I've named 'em.", undefined, "jungle"],
     ],
     move: [
       ["Righto, we're off."],
@@ -322,21 +429,33 @@ export const BARKS: Record<string, Script> = {
       ["Bayonets, fellas. Nice and quiet."],
     ],
     delegate: [["The boss has got it. Fair enough."]],
-    contact: [["Fritz, dead ahead! Get down!"], ["Tanks! Let 'em come, get the ones behind!"]],
+    contact: [
+      ["Fritz, dead ahead! Get down!", undefined, "desert"],
+      ["Tanks! Let 'em come, get the ones behind!", undefined, "desert"],
+      ["They're in the rubber! Get down!", undefined, "jungle"],
+    ],
     fight: [
       ["Give 'em some more!"],
       ["Stay in your holes, boys, and keep shooting!"],
-      ["Is that all you've got, Fritz?"],
+      ["Is that all you've got, Fritz?", undefined, "desert"],
+      ["Is that all you've got?", undefined, "jungle"],
     ],
     winning: [["They're clearing out! You beauty!"], ["Fair dinkum, they're running!"]],
     losses: [["We're copping it here! Need a stretcher!"], ["Lost some good mates today."]],
     retreat: [["Pull out, boys! Don't leave anyone!"]],
     broken: [["We're buggered, sir. That's the truth of it."]],
     noFuel: [["Tank's dry. Reckon we walk."]],
-    noWater: [["Not a drop left. Dry as a chip."]],
+    noWater: [
+      ["Not a drop left. Dry as a chip.", undefined, "desert"],
+      ["Not a drop in the bottles, and rain down me neck.", undefined, "jungle"],
+    ],
     noAmmo: [["Nearly out of ammo! Bring us some, quick smart!"]],
     rest: [["Smoko, boys. Ten minutes."]],
-    arrive: [["Here we are, then. Where's the blue?"], ["Righto, the cavalry's here. No horses, but."]],
+    arrive: [
+      ["Here we are, then. Where's the blue?", undefined, "desert"],
+      ["Righto, the cavalry's here. No horses, but."],
+      ["Here we are, then. Where do you want us?", undefined, "jungle"],
+    ],
     town: [["Town's ours! First shout's on the brigadier!"]],
   },
   // A senior Indian officer of a cavalry regiment, precise and proud. English, with Hindustani to his men.
@@ -349,9 +468,10 @@ export const BARKS: Record<string, Script> = {
     ],
     again: [
       ["You have called four times, sahib. I am still the same man."],
-      ["They took our horses and gave us trucks. A horse would find water."],
-      ["I have seen Rajputana in June, sir. This is a pleasant spring."],
+      ["They took our horses and gave us trucks. A horse would find water.", undefined, "desert"],
+      ["I have seen Rajputana in June, sir. This is a pleasant spring.", undefined, "desert"],
       ["The cook makes a curry of bully beef. We call it courage."],
+      ["The rain here is honest, sahib. It comes every day at four.", undefined, "jungle"],
     ],
     move: [
       ["Very good, sir. Chalo, chalo!", "Very good, sir. Let's go, let's go!"],
@@ -365,7 +485,11 @@ export const BARKS: Record<string, Script> = {
       ["We go in now. Quietly, then all at once."],
     ],
     delegate: [["You may leave this to me, sir."]],
-    contact: [["Enemy in front! Take positions!"], ["Dushman! On the ridge!", "The enemy! On the ridge!"]],
+    contact: [
+      ["Enemy in front! Take positions!"],
+      ["Dushman! On the ridge!", "The enemy! On the ridge!", "desert"],
+      ["Dushman! In the trees!", "The enemy! In the trees!", "jungle"],
+    ],
     fight: [
       ["Hold your fire. Hold. Now!"],
       ["Stand fast, brothers! Stand fast!"],
@@ -378,12 +502,18 @@ export const BARKS: Record<string, Script> = {
     losses: [["We have many wounded, sir. We hold."], ["Good men are lost. The line is not."]],
     retreat: [["Fall back by sections! Cover each other!"]],
     broken: [["The men can do no more, sahib. Nor can I."]],
-    noFuel: [["The trucks are dry, sir. A horse is never dry."]],
+    noFuel: [
+      ["The trucks are dry, sir. A horse is never dry.", undefined, "desert"],
+      ["The trucks are dry, sir. It is the only dry thing here.", undefined, "jungle"],
+    ],
     noWater: [["Pani khatam. There is no water, sahib.", "Water's finished. There is no water, sir."]],
     noAmmo: [["A few rounds each, sir. We will use them well."]],
     rest: [["Rest now. Make tea. Strong, and sweet."]],
     arrive: [["The brigade has arrived, sir. All present."], ["We are here, sahib. It was a long road."]],
-    town: [["The town is taken, sir. Put guards on the wells."]],
+    town: [
+      ["The town is taken, sir. Put guards on the wells.", undefined, "desert"],
+      ["The town is taken, sir. Put guards on the bridge.", undefined, "jungle"],
+    ],
   },
   // From a brigade that walked out of Poland and still means to walk back.
   pl1: {
@@ -403,6 +533,12 @@ export const BARKS: Record<string, Script> = {
       [
         "Piasek w butach, piasek w zupie. A gdzie morze?",
         "Sand in my boots, sand in the soup. And where's the sea?",
+        "desert",
+      ],
+      [
+        "Skakaliśmy trzy lata na ćwiczeniach. Wreszcie naprawdę.",
+        "Three years of practice jumps. At last a real one.",
+        "polder",
       ],
     ],
     move: [
@@ -488,5 +624,133 @@ export const BARKS: Record<string, Script> = {
     rest: [["Outspan, kêrels. Get a fire going.", "Unharness, lads. Get a fire going."]],
     arrive: [["South Africans here. Where do you want us?"], ["Long trek, sir. Kenya was greener."]],
     town: [["Town's ours, sir. Now, who's got a cold beer?"]],
+  },
+  // A captain of infantry, clipped and exact.
+  jp1: {
+    picked: [
+      ["こちら中隊長。どうぞ。", "Company commander here. Go ahead."],
+      ["準備よし。", "Ready."],
+      ["中隊は、いつでも出発できる。", "The company can leave at any time."],
+    ],
+    again: [
+      ["聞こえている。何度も呼ぶな。", "I can hear you. Do not keep calling."],
+      ["自転車の方が、よほど静かだ。", "The bicycles are a good deal quieter."],
+      ["雨、泥、また雨。よく眠れる。", "Rain, mud, rain again. I sleep well."],
+    ],
+    move: [
+      ["了解した。これより前進する。", "Understood. We advance now."],
+      ["前進する。間隔を取れ。", "We advance. Keep your intervals."],
+      ["出発。急げ！", "Move out. Hurry!"],
+    ],
+    attack: [
+      ["突撃する！　全員、続け！", "We charge! Everybody, follow me!"],
+      ["敵の横へ回れ！　静かに！", "Round their flank! Quietly!"],
+    ],
+    delegate: [["こちらで指揮を執る。任せてもらおう。", "I take command here. Leave it to me."]],
+    contact: [["敵だ！　前方、二百！", "Enemy! Ahead, two hundred!"]],
+    fight: [
+      ["撃て！　撃ち続けろ！", "Fire! Keep firing!"],
+      ["頭を下げろ！　機関銃、前へ出ろ！", "Heads down! Machine gun to the front!"],
+    ],
+    winning: [["敵が下がるぞ！　追え！", "They are falling back! After them!"]],
+    losses: [["負傷者多数。まだ持ちこたえる。", "Many wounded. We are still holding."]],
+    retreat: [["下がれ！　負傷者を先に！", "Back! The wounded first!"]],
+    broken: [["もう動けない。少し休ませてくれ。", "We cannot go on. Let us rest a little."]],
+    noFuel: [["燃料が切れた。歩くしかない。", "The fuel is gone. We shall have to walk."]],
+    noWater: [["水がない。水をくれ。", "There is no water. Send water."]],
+    noAmmo: [["弾薬がない！　すぐに送ってくれ！", "No ammunition! Send some at once!"]],
+    rest: [["しばらく休め。飯にしよう。", "Rest a while. Let us eat."]],
+    arrive: [["部隊、到着しました。", "The unit has arrived."]],
+    town: [["町を占領した。橋を確保しろ。", "The town is taken. Secure the bridge."]],
+  },
+  // A regimental officer from the north, steady and wry.
+  cn1: {
+    picked: [
+      ["我在。请讲。", "I'm here. Go ahead."],
+      ["听候命令。", "Awaiting orders."],
+      ["弟兄们都准备好了。", "The men are all ready."],
+    ],
+    again: [
+      ["听见了，长官，听得很清楚。", "I heard you, sir. Quite clearly."],
+      ["稀饭，咸菜，又是稀饭。", "Rice gruel, pickles, and gruel again."],
+      ["从北方一路走来，鞋都换了三双。", "We walked here from the north. I'm on my third pair of shoes."],
+    ],
+    move: [
+      ["明白。部队出发！", "Understood. Move out!"],
+      ["大家跟上！沿着河边走！", "Keep up! Follow the river!"],
+      ["全体前进，保持距离。", "Everybody forward, keep your distance."],
+    ],
+    attack: [
+      ["弟兄们，跟我上！", "Brothers, follow me!"],
+      ["上刺刀！冲啊！", "Fix bayonets! Charge!"],
+    ],
+    delegate: [["这里交给我，您放心。", "Leave this to me. Don't worry."]],
+    contact: [["敌人！就在前面！", "Enemy! Right in front!"]],
+    fight: [
+      ["机关枪！给我压住他们！", "Machine gun! Keep them down!"],
+      ["守住！一步也不能退！", "Hold! Not one step back!"],
+    ],
+    winning: [["他们退了！追上去！", "They're falling back! After them!"]],
+    losses: [["伤亡很大，阵地还在。", "Heavy losses. We still have the position."]],
+    retreat: [["撤！带上伤员！", "Fall back! Bring the wounded!"]],
+    broken: [["弟兄们实在撑不住了。", "The men really can't take any more."]],
+    noFuel: [["汽油没了，车动不了。", "No petrol. The trucks can't move."]],
+    noWater: [["水喝完了，快送水来。", "The water's finished. Send some quickly."]],
+    noAmmo: [["子弹快打光了！", "We're almost out of bullets!"]],
+    rest: [["大家原地休息，烧点热水。", "Rest here, everybody. Boil some water."]],
+    arrive: [["我部已到达，请指示。", "We have arrived. Awaiting instructions."]],
+    town: [["城拿下来了！守好渡口！", "The town is ours! Guard the ferry!"]],
+  },
+  // A paratroop captain, easy in manner until the shooting starts.
+  us1: {
+    picked: [["Go ahead."], ["Yes, sir. What do you need?"], ["We're set here."]],
+    again: [
+      ["Still reading you, sir. Same as a minute ago."],
+      ["K rations again. I think this one's cheese."],
+      ["They told us we'd be home by Christmas. They didn't say which one."],
+    ],
+    move: [["Okay, saddle up! Let's go!"], ["Moving out. Keep it spread."], ["Roger. We're on our way."]],
+    attack: [["Let's go! Hit 'em fast!"], ["Second platoon, around the left! Move!"]],
+    delegate: [["I've got it from here, sir."]],
+    contact: [["Contact front! Get down!"]],
+    fight: [["Keep that fire going!"], ["Watch the windows! Watch the windows!"]],
+    winning: [["They're pulling out! Stay on 'em!"]],
+    losses: [["Medic! We need a medic here!"]],
+    retreat: [["Fall back! Bring everybody!"]],
+    broken: [["My men are all in, sir. They need a rest."]],
+    noFuel: [["We're out of gas. Anybody see a filling station?"]],
+    noWater: [["Canteens are empty, sir."]],
+    noAmmo: [["Running low on ammo! Make it count!"]],
+    rest: [["Take ten. Change your socks."]],
+    arrive: [["All here, sir. More or less where they dropped us."]],
+    town: [["Town's clear! Get some men on that bridge!"]],
+  },
+  // A sergeant from the Midwest, who has jumped before.
+  us2: {
+    picked: [["Sergeant here."], ["What's the word, sir?"], ["Ready, sir."]],
+    again: [
+      ["I heard you, sir. The whole county heard you."],
+      ["My chute landed in a canal. I landed in the other one."],
+      ["A lady gave me an apple. Best thing in this whole war."],
+    ],
+    move: [
+      ["On your feet! Off the road, use the ditch!"],
+      ["You heard the man. Move it!"],
+      ["Let's go, before they change their minds."],
+    ],
+    attack: [["Come on, come on, let's go!"], ["Smoke out! Now go, go!"]],
+    delegate: [["The captain's got it. Good enough for me."]],
+    contact: [["Krauts! Behind the dike!"]],
+    fight: [["Get that thirty cal up here!"], ["Bazooka! Where's my bazooka?"]],
+    winning: [["Look at 'em go! Don't let up!"]],
+    losses: [["We got men down over here!"]],
+    retreat: [["Back to the ditch! Go! I'll cover you!"]],
+    broken: [["That's it, sir. We got nothing left."]],
+    noFuel: [["Jeep's dry, sir. Guess we're infantry again."]],
+    noWater: [["No water. Plenty in the canal, if you like cows."]],
+    noAmmo: [["I'm down to two clips! Anybody got more?"]],
+    rest: [["Smoke 'em if you got 'em."]],
+    arrive: [["Reporting in, sir. Watch that last step."]],
+    town: [["We got it! Folks are out in the street waving flags!"]],
   },
 };

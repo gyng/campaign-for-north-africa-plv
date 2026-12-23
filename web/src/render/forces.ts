@@ -1,5 +1,5 @@
 // Which miniatures stand for a unit, and where each of them belongs in its formation.
-import type { UnitKind } from "../sim/core.ts";
+import type { Nation } from "../data/look.ts";
 import type { Unit } from "../sim/session.ts";
 import type { ModelName } from "./models.ts";
 
@@ -8,11 +8,44 @@ export type Post = { kind: Kind; n: number; model: ModelName };
 /** Forward, to the right, and whether it is towed behind the one before. */
 export type Slot = { f: number; r: number; towed?: boolean };
 
-type Nation = UnitKind["nation"];
-const TRUCK = { german: "opel", italian: "lancia", commonwealth: "cmp" } as const;
-const GUN = { german: "lefh18", italian: "lefh18Italian", commonwealth: "pounder25" } as const;
-const AT = { german: "pak38", italian: "gun47", commonwealth: "pounder2" } as const;
-const CAR = { german: "sdkfz222", italian: "sdkfz222", commonwealth: "marmon" } as const;
+/** Lorries, guns, anti-tank guns and armoured cars of each nation. */
+type Kit = Record<Nation, ModelName>;
+const TRUCK: Kit = {
+  german: "opel",
+  italian: "lancia",
+  commonwealth: "cmp",
+  japanese: "opel",
+  american: "cmp",
+  chinese: "opel",
+  soviet: "cmp",
+};
+const GUN: Kit = {
+  german: "lefh18",
+  italian: "lefh18Italian",
+  commonwealth: "pounder25",
+  japanese: "lefh18",
+  american: "pounder25",
+  chinese: "lefh18",
+  soviet: "pounder25",
+};
+const AT: Kit = {
+  german: "pak38",
+  italian: "gun47",
+  commonwealth: "pounder2",
+  japanese: "gun47",
+  american: "pak38",
+  chinese: "gun47",
+  soviet: "gun47",
+};
+const CAR: Kit = {
+  german: "sdkfz222",
+  italian: "sdkfz222",
+  commonwealth: "marmon",
+  japanese: "sdkfz222",
+  american: "marmon",
+  chinese: "sdkfz222",
+  soviet: "marmon",
+};
 const FOOT = 2;
 const ARMOUR = 0;
 const RECON = 3;

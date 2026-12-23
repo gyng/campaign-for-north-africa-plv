@@ -40,7 +40,7 @@ const PLAN = "art/sfx/barks.json";
 const RAW = `art/sfx/${traffic ? "traffic" : "barks"}`;
 const OUT = `web/public/${traffic ? "traffic" : "barks"}`;
 /** All that this may cost. */
-const BUDGET = traffic ? 13_000 : 20_000;
+const BUDGET = traffic ? 16_000 : 20_000;
 const [LEVEL, TOP, SHAVE] = [-18, -2, 6];
 /** Shouted across the sand. Everything else comes over the wireless. */
 const OPEN = ["attack", "contact", "fight", "winning", "losses", "retreat"];

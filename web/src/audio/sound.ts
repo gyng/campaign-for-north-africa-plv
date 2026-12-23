@@ -6,16 +6,20 @@ import {
   BURST,
   type Cue,
   DESK,
+  FAR,
   FIGHT,
+  LAND,
   LOOP_PAD,
   MAP,
+  NAVAL,
   PLANE,
   SHIPS,
   THUNDER,
 } from "../data/sound.ts";
 import type { Camera } from "../render/camera.ts";
-import type { Session } from "../sim/session.ts";
+import type { GameEvent, Session } from "../sim/session.ts";
 import type { SoundName } from "../ui/desk.ts";
+import { placeOf } from "./place.ts";
 import { type Air, KEY, onAir } from "./radio.ts";
 
 /** The same sound twice within this many seconds is one sound. */
@@ -39,6 +43,8 @@ type How = { near?: number; vary?: number; pan?: number; gap?: number; out?: Aud
 export class Sound {
   /** The player's setting, 0 to 1. */
   volume = 1;
+  /** 1 in the middle of the night, where the camera looks. */
+  night = 0;
   private ctx: AudioContext | null = null;
   private out!: GainNode;
   /** The map and the loops go through a compressor. Answers to the player do not, so a battle cannot bury them. */
@@ -46,16 +52,20 @@ export class Sound {
   private trim!: GainNode;
   private files = new Map<string, Promise<AudioBuffer>>();
   private beds = new Map<Bed, GainNode>();
+  private asked = new Set<Bed>();
   private last = new Map<string, number>();
   private shots = 0;
   private lastShot = 0;
   /** When each unit was last in a fight, on the clock below. */
   private fought = new Map<number, number>();
+  /** The war that is heard, from the last `update`. */
+  private session: Session | null = null;
   private clock = 0;
   private alarmed = -99;
   private tick = 0;
   private nextPlane = 20;
   private nextThunder = 5;
+  private nextFar = 6;
 
   /** Browsers allow no sound before the first click. */
   wake() {
@@ -76,10 +86,11 @@ export class Sound {
     this.trim = ctx.createGain();
     this.trim.gain.value = TRIM;
     this.field.connect(this.trim).connect(this.out);
-    for (const bed of Object.keys(BEDS) as Bed[]) void this.loop(bed);
     const singles = [
       ...Object.values(DESK).flat(),
-      ...FIGHT,
+      ...Object.values(FIGHT).flat(),
+      FAR,
+      NAVAL,
       ...Object.values(MAP),
       PLANE,
       SHIPS,
@@ -100,7 +111,9 @@ export class Sound {
     }
     return got;
   }
+  /** Loops are fetched when they are first heard. */
   private async loop(bed: Bed) {
+    this.asked.add(bed);
     const buffer = await this.load(BEDS[bed].files[0]);
     const ctx = this.ctx as AudioContext;
     const [source, gain] = [ctx.createBufferSource(), ctx.createGain()];
@@ -218,22 +231,39 @@ export class Sound {
       end();
     };
   }
-  private shot(near: number, pan: number) {
+  /** What there is to hear in a fight, by who is in it. */
+  private guns(session: Session, hex: number): Cue[] {
+    const b = session.battles.find((f) => f.hex === hex);
+    const place = placeOf(session);
+    const all = [...FIGHT.always, ...(place === "jungle" ? FIGHT.jungle : [])];
+    if (!b) return all;
+    const units = [...session.units.values()].filter((u) => u.hex === b.hex).concat(session.attackers(b));
+    if (units.some((u) => u.tanks > 0.5)) all.push(...FIGHT.tanks);
+    if (b.air) all.push(...FIGHT.bombers);
+    if (session.towns.some((t) => t.hex === b.hex)) all.push(...FIGHT.town);
+    return all;
+  }
+  private shot(hex: number, near: number, pan: number) {
     const now = this.ctx?.currentTime ?? 0;
     if (near < 0.05 || this.shots >= SHOTS || now - this.lastShot < SHOT_GAP) return;
     this.lastShot = now;
     this.shots++;
-    const c = FIGHT[(Math.random() * FIGHT.length) | 0];
+    const all = this.session ? this.guns(this.session, hex) : FIGHT.always;
+    const c = all[(Math.random() * all.length) | 0];
     void this.cue(c, { near: near * 0.8, vary: 0.24, pan, done: () => void this.shots-- });
   }
   /** Something happened on the map. `pan` is -1 at the left edge of the view and 1 at the right. */
-  happen(e: { type: string }, near: number, pan = 0) {
-    if (e.type === "round") this.shot(near, pan * 0.6 + (Math.random() - 0.5) * 0.3);
-    else if (e.type === "ships") void this.cue(SHIPS);
-    else if (MAP[e.type])
+  happen(e: GameEvent, near: number, pan = 0) {
+    if (e.type === "round") this.shot(e.hex, near, pan * 0.6 + (Math.random() - 0.5) * 0.3);
+    else if (e.type === "ships") {
+      void this.cue(SHIPS);
+      // Some of it was sunk.
+      if (e.b > 0) void this.cue(NAVAL, { near: 0.6, pan: pan * 0.6 });
+    } else if (MAP[e.type])
       void this.cue(MAP[e.type], { near: Math.max(near, 0.25), vary: 0.1, pan: pan * 0.6 });
   }
   private level(bed: Bed, to: number) {
+    if (to > 0.01 && !this.asked.has(bed)) void this.loop(bed);
     this.beds
       .get(bed)
       ?.gain.setTargetAtTime(Math.min(to, 1) * BEDS[bed].gain, (this.ctx as AudioContext).currentTime, 0.5);
@@ -247,6 +277,7 @@ export class Sound {
     menu: boolean,
     dt: number,
   ) {
+    this.session = session;
     if (!this.ctx) return;
     const loud = muted || document.hidden ? 0 : this.volume * (menu ? 0.4 : 1);
     this.out.gain.setTargetAtTime(loud, this.ctx.currentTime, 0.15);
@@ -270,10 +301,19 @@ export class Sound {
       for (const c of session.columns.values()) trucks += near(c.x, c.z) ** 2 * 0.3;
       for (const b of session.battles) battle = Math.max(battle, near(b.x, b.z));
     }
-    this.level("wind", 0.4 + 0.3 * close);
+    const { day, night, rain } = LAND[placeOf(session)];
+    const storming = sky === STORM ? here : 0;
+    const raining = sky === RAIN ? here : 0;
+    // Birds and insects are quiet in bad weather.
+    const land = (0.4 + 0.4 * close) * (1 - 0.7 * Math.max(storming, raining));
+    for (const bed of ["wind", "night", "jungleDay", "jungleNight", "polder", "river"] as const)
+      this.level(bed, land * ((day[bed] ?? 0) * (1 - this.night) + (night[bed] ?? 0) * this.night));
+    const town = Math.max(0, ...session.towns.map((t) => near(t.x, t.z)));
+    this.level("town", town ** 3 * close * (1 - battle) * (1 - this.night * 0.7));
     this.level("shore", sea * close);
-    this.level("storm", sky === STORM ? here : 0);
-    this.level("rain", sky === RAIN ? here : 0);
+    this.level("storm", storming);
+    this.level("rain", rain === "rain" ? raining : 0);
+    this.level("monsoon", rain === "monsoon" ? raining : 0);
     this.level("tanks", Math.min(tanks, 1) * close);
     this.level("trucks", Math.min(trucks, 1) * close);
     this.level("battle", battle);
@@ -284,6 +324,12 @@ export class Sound {
       this.nextPlane = 25 + Math.random() * 45;
       if (sky < STORM && session.battles.length)
         void this.cue(PLANE, { near: 0.4 + battle * 0.6, vary: 0.1 });
+    }
+    if ((this.nextFar -= dt) < 0) {
+      this.nextFar = 5 + Math.random() * 12;
+      const b = session.battles[(Math.random() * session.battles.length) | 0];
+      const pan = b && Math.max(-0.8, Math.min(0.8, (b.x - camera.target.x) / camera.distance));
+      if (b && near(b.x, b.z) < 0.3) void this.cue(FAR, { near: 0.5, vary: 0.2, pan });
     }
     if ((this.nextThunder -= dt) < 0) {
       this.nextThunder = 9 + Math.random() * 16;

@@ -1,8 +1,9 @@
 // The units' own wireless net: who sends what, and when. Every message is true of the unit that sends it.
-import { type Line, voicesOf } from "../data/barks.ts";
+import { fits, type Line, voicesOf } from "../data/barks.ts";
 import { type Report, TRAFFIC } from "../data/traffic.ts";
 import type { Battle, GameEvent, Session, Unit } from "../sim/session.ts";
 import type { Barks, Spoken } from "./barks.ts";
+import { placeOf } from "./place.ts";
 import type { Air } from "./radio.ts";
 import type { Sound } from "./sound.ts";
 
@@ -107,9 +108,10 @@ export class Traffic {
   /** One of the unit's lines that has not been heard for a while. */
   private line(u: Unit, what: Report): [file: string, line: Line] | null {
     const voice = this.voice(u);
+    const place = placeOf(this.session);
     const list = TRAFFIC[voice][what]
       .map((line, i): [string, Line] => [`${voice}-${what}-${i + 1}`, line])
-      .filter(([file]) => this.since(file) > LINE_REST);
+      .filter(([file, line]) => fits(line, place) && this.since(file) > LINE_REST);
     return list[(Math.random() * list.length) | 0] ?? null;
   }
   private nearest(at: { x: number; z: number }, within: number) {

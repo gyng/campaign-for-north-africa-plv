@@ -90,7 +90,7 @@ export function Orders({ units }: { units: Unit[] }) {
         )}
         {alone && side === 0 && desk.session.scene.rommel && hud.rommel !== u.id && (
           <Icon
-            name="Send Rommel here. Better morale, and orders arrive at once"
+            name={`Send ${desk.session.theatre.leader} here. Better morale, and orders arrive at once`}
             keys="L"
             onClick={() => desk.send("lead", u.id)}
           >

@@ -1,5 +1,7 @@
 // Wikipedia articles for what the game names. `node tools/wiki.mjs` asks Wikipedia whether each one is still there.
 // What has no article of its own has no line here.
+import type { Nation } from "./look.ts";
+
 /** `title` is an English article, or "it:" or "de:" and the title of one in that language. */
 export const wiki = (title: string) => {
   const [, tongue = "en", name] = /^(?:(it|de):)?(.+)$/.exec(title) ?? [];
@@ -184,7 +186,8 @@ export const TANK_PAGES: Record<string, string> = {
   Sherman: "M4 Sherman",
 };
 /** The rest of what a unit has, as its miniatures show it. */
-export const KIT = {
+type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
+export const KIT: Record<Nation, Tools> = {
   german: {
     guns: ["10.5 cm leFH 18", "10.5 cm leFH 18"],
     at: ["5 cm Pak 38", "5 cm Pak 38"],
@@ -199,6 +202,26 @@ export const KIT = {
     guns: ["25-pounder", "Ordnance QF 25-pounder"],
     at: ["2-pounder", "Ordnance QF 2-pounder"],
     cars: ["Marmon-Herrington", "Marmon-Herrington armoured car"],
+  },
+  japanese: {
+    guns: ["75 mm Type 38", "Type 38 75 mm field gun"],
+    at: ["37 mm Type 94", "Type 94 37 mm anti-tank gun"],
+    cars: ["Type 94 tankette", "Type 94 tankette"],
+  },
+  american: {
+    guns: ["105 mm M2A1", "M101 howitzer"],
+    at: ["57 mm M1", "Ordnance QF 6-pounder"],
+    cars: ["M8 Greyhound", "M8 Greyhound"],
+  },
+  chinese: {
+    guns: ["Field guns", "7.5 cm Gebirgskanone 13"],
+    at: ["3.7 cm Pak 36", "3.7 cm Pak 36"],
+    cars: ["Armoured cars", "Leichter Panzerspähwagen"],
+  },
+  soviet: {
+    guns: ["76 mm F-22", "76 mm divisional gun M1936 (F-22)"],
+    at: ["45 mm 53-K", "45 mm anti-tank gun M1937 (53-K)"],
+    cars: ["BA-10", "BA-10"],
   },
 } as const;
 /** By the scenario's key. */

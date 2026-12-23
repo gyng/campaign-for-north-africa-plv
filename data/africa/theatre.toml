@@ -1,0 +1,23 @@
+# North Africa, 1940 to 1942. The set-ups are from the 1979 board game; see each campaign's file.
+[theatre]
+name = "North Africa"
+sides = ["Axis", "Commonwealth"]
+# Their flags, in web/public/flags, and the nations whose paint stands for each side.
+flags = ["axis", "commonwealth"]
+nations = ["german", "commonwealth"]
+# Where beaten units of each side go, and late ones arrive.
+ends = ["nofilia", "alexandria"]
+# Days in a stage. [5.1]
+days = 2.33333333
+# The road or rail that brings the goods of whoever starts at the edge of the map.
+edge = "Tripoli road"
+# Whether the first side ships its goods week by week, and chooses the ports. If not, they come as they are needed.
+fleet = true
+# Who can be sent to lead a unit, if anybody.
+leader = "Rommel"
+# West, middle and east, for the weather.
+regions = ["the west", "the centre", "the east"]
+# What the country is like, for its looks and its sounds: desert, jungle, polder, river or steppe.
+look = "desert"
+# Where the numbers are from.
+source = "Set-ups and ratings after The Campaign for North Africa (SPI, 1979)"

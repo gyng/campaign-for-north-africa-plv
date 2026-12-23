@@ -3,7 +3,6 @@ import * as THREE from "three";
 import type { Session } from "../sim/session.ts";
 import type { Ground } from "./ground.ts";
 
-const FILES = ["axis", "commonwealth"] as const;
 /** Pole and cloth, in hexes, for a camera this far away or nearer. Further off they grow, or nobody would see them. */
 const [POLE, LONG, DEEP, PLAIN] = [0.62, 0.42, 0.25, 22];
 /** Hoists in a second. */
@@ -51,7 +50,7 @@ export class Flags {
     const most = session.catalog.towns.length;
     const sheet = new THREE.PlaneGeometry(LONG, DEEP, 14, 4).translate(LONG / 2, -DEEP / 2, 0);
     const loader = new THREE.TextureLoader();
-    this.cloths = FILES.map((name) => {
+    this.cloths = session.theatre.flags.map((name) => {
       const map = loader.load(`./flags/${name}.webp`);
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 4;

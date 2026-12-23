@@ -1,0 +1,17 @@
+# Other ways to play the same campaigns. Each is a list of changes to the numbers in the other files.
+# The first is the game as it is meant to be played.
+[ruleset.standard]
+name = "Standard"
+about = "The board game's numbers, with supply and losses eased so that a war fits an evening."
+changes = []
+
+# The numbers that rules.toml says are less than the book's, put back.
+[ruleset.book]
+name = "By the book"
+about = "Supply as the board game prints it: armies eat a third more and fire four times as much. Slow, dry and hungry."
+changes = ["supply.stores=1.35", "supply.ammo=3.6", "fight.barrage_most=0"]
+
+[ruleset.quick]
+name = "Loose reins"
+about = "Orders arrive at once, columns carry more and tired units recover faster. For a first war."
+changes = ["command.delay=[0.5, 0.5]", "supply.lift=14", "effort.rest=8"]

@@ -287,7 +287,7 @@ export class Controls {
       KeyF: () => desk.set({ supply: !desk.supply }),
       KeyP: () => desk.choose({ paper: !desk.settings.paper }),
       KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
-      KeyV: () => session.side === 0 && desk.open("ships"),
+      KeyV: () => session.side === 0 && session.theatre.fleet && desk.open("ships"),
       KeyB: () => !session.watching && desk.open("air"),
       KeyG: () => desk.headline && desk.goTo(desk.headline.x, desk.headline.z, 24),
       KeyN: () => desk.open("stats"),

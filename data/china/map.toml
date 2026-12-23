@@ -1,0 +1,30 @@
+[map]
+west = 112.8
+north = 33.0
+cols = 70
+rows = 70
+km_lon = 96.0
+km_lat = 110.9
+hex_km = 8
+[shape.land]
+points = [[112.8, 33.0], [118.6, 33.0], [118.6, 28.4], [112.8, 28.4]]
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+[town.anqing]
+name = "Anqing"
+at = [117.05, 30.52]
+size = 2
+worth = 4
+[town.wuhan]
+name = "Wuhan"
+at = [114.3, 30.58]
+size = 3
+worth = 10
+[road.main]
+kind = "road"
+stops = ["anqing", "wuhan"]

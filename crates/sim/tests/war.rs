@@ -1,5 +1,5 @@
 //! Whole wars and small scenes, played through the same door the client uses.
-use cna_sim::data::{rules, Arm, AMMO, FUEL, STORES, WATER};
+use cna_sim::data::{rules, theatres, Arm, AMMO, FUEL, STORES, WATER};
 use cna_sim::{Base, Command, Game, Pace, Refusal, Stance, State, What};
 
 const AXIS: usize = 0;
@@ -384,17 +384,24 @@ fn a_side_is_only_told_what_it_can_see() {
 }
 
 fn watched(scene: usize) -> Game {
-    let mut g = Game::of(3, scene);
+    let mut g = Game::of(3, scene, 0);
     g.computer = [true, true];
     g
+}
+
+/// Every finished campaign of every theatre: its number, and what the data says of it.
+fn campaigns() -> impl Iterator<Item = (usize, &'static cna_sim::data::Scenario)> {
+    let all = theatres().flat_map(|t| &t.scenarios).enumerate();
+    all.filter(|(_, s)| s.row.kind != "draft")
 }
 
 #[test]
 fn every_unit_starts_on_ground_it_can_enter() {
     let mut bad = vec![];
-    for (scene, s) in rules().scenarios.iter().enumerate() {
-        let map = Game::of(1, scene).map;
-        let here = || rules().units.iter().filter(|u| u.scenario == scene);
+    for (scene, s) in campaigns() {
+        let g = Game::of(1, scene, 0);
+        let map = &g.map;
+        let here = || rules().units.iter().filter(|u| u.scenario == g.scenario);
         assert!((0..2).all(|side| here().any(|u| u.side == side && u.stage == 0)));
         for u in here() {
             let hex = map.place(&u.at);
@@ -417,7 +424,7 @@ fn every_unit_starts_on_ground_it_can_enter() {
 
 #[test]
 fn every_scenario_plays_to_its_end() {
-    for scene in 0..rules().scenarios.len() {
+    for (scene, _) in campaigns() {
         let mut g = watched(scene);
         let (mut rounds, mut early) = (0, 0);
         while g.over.is_none() {
@@ -442,7 +449,7 @@ fn every_scenario_plays_to_its_end() {
 
 #[test]
 fn every_scenario_is_the_same_war_for_the_same_seed() {
-    for scene in 0..rules().scenarios.len() {
+    for (scene, _) in campaigns() {
         let play = || {
             let mut g = watched(scene);
             run(&mut g, 400.0);
@@ -454,8 +461,8 @@ fn every_scenario_is_the_same_war_for_the_same_seed() {
 
 #[test]
 fn nobody_leads_where_rommel_is_not() {
-    for (i, s) in rules().scenarios.iter().enumerate() {
-        let mut g = Game::of(1, i);
+    for (i, s) in campaigns() {
+        let mut g = Game::of(1, i, 0);
         assert_eq!(g.rommel.is_some(), !s.row.rommel.is_empty(), "{}", s.key);
         let lead = g.command(AXIS, Command::Lead { unit: 0 });
         assert_eq!(lead.is_ok(), !s.row.rommel.is_empty());
@@ -523,7 +530,7 @@ fn small_fights_stay_small() {
 
 #[test]
 fn a_small_fight_ends_when_one_side_is_nearly_gone() {
-    let mut g = Game::of(1, scene("mechili"));
+    let mut g = Game::of(1, scene("mechili"), 0);
     g.computer = [false, false];
     run(&mut g, 2.0);
     assert_eq!(g.over, None);
@@ -538,7 +545,7 @@ fn a_small_fight_ends_when_one_side_is_nearly_gone() {
 fn the_lesson_cannot_go_wrong() {
     for seed in 1..9 {
         for pair in [[0, 1], [0, 2], [1, 2]] {
-            let mut g = Game::of(seed, scene("lesson"));
+            let mut g = Game::of(seed, scene("lesson"), 0);
             let to = place(&g, "brega");
             for unit in pair {
                 g.command(AXIS, Command::Move { unit, to }).unwrap();
@@ -557,11 +564,26 @@ fn the_lesson_cannot_go_wrong() {
 
 #[test]
 fn the_enemy_of_the_lesson_waits() {
-    let mut g = Game::of(1, scene("lesson"));
+    let mut g = Game::of(1, scene("lesson"), 0);
     g.computer = [false, true];
     let at = |g: &Game| g.units.iter().map(|u| u.hex).collect::<Vec<_>>();
     let start = at(&g);
     run(&mut g, 1200.0);
     assert_eq!(at(&g), start);
     assert!(g.over.is_none() && g.units.iter().all(|u| !u.gone));
+}
+
+#[test]
+fn every_theatre_can_be_looked_at() {
+    let many = theatres().map(|t| t.scenarios.len()).sum();
+    for scene in 0..many {
+        let mut g = watched(scene);
+        let mut v = cna_sim::view::Views::default();
+        for side in 0..3 {
+            run(&mut g, 60.0);
+            v.write(&g, side);
+            let catalog = cna_sim::view::catalog(&g);
+            assert!(catalog.contains(&g.scene().name));
+        }
+    }
 }

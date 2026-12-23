@@ -7,14 +7,16 @@ import { Table } from "./Table.tsx";
 export function Air() {
   const { session } = useDesk();
   const { catalog, hud, side } = session;
-  const ships: [string, string][] = [
-    ["At sea now", `${tons(hud.atSea)}, due in ${days(hud.toShips)}`],
-    ["Landed so far", tons(hud.landed)],
-    ["Sunk so far", tons(hud.sunk)],
-    ["Sunk on the way to Tripoli", percent(hud.riskTripoli)],
-    ["To Benghazi", percent(hud.riskNear)],
-    ["To Tobruk", percent(hud.riskFar)],
-  ];
+  const ships: [string, string][] = !session.theatre.fleet
+    ? []
+    : [
+        ["At sea now", `${tons(hud.atSea)}, due in ${days(hud.toShips)}`],
+        ["Landed so far", tons(hud.landed)],
+        ["Sunk so far", tons(hud.sunk)],
+        ["Sunk on the way to Tripoli", percent(hud.riskTripoli)],
+        ["To Benghazi", percent(hud.riskNear)],
+        ["To Tobruk", percent(hud.riskFar)],
+      ];
   return (
     <div className="columns">
       <section>

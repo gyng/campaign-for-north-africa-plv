@@ -1,9 +1,10 @@
 # The campaigns. The first is what a war is when nobody says otherwise.
-# kind: campaign, skirmish or lesson.
+# kind: campaign, skirmish, lesson, or draft for one that no menu shows yet.
 # from, to: the first and the last day. A stage is seven thirds of a day.
 # axis: the towns it holds at the start. The Commonwealth holds the rest.
 # results: what the Axis must hold for each result, its best victory first, then three defeats. The first line
 #   that fits counts, and none is the worst defeat. `2 of a b` is any two of them.
+# endings: what each of the six results means, in the same order. None is for a small fight, where the goals say it.
 # rommel: the unit he starts with. Nobody can lead without him.
 # trucks: points at the start, and trucks_new: more of them each stage. [6x.3x]
 # wings: aircraft on each side. new
@@ -19,6 +20,7 @@
 # [stock]: dumps at the start. [level]: ports that do not work in full. [worth]: how much the computer wants
 #   a town, where the map says something else.
 [scenario]
+endings = []
 kind = "campaign"
 trucks_new = [4, 5]
 weather = [0.62, 0.2, 0.15, 0.03]
@@ -40,6 +42,12 @@ goal = ["Take Tobruk and hold it at the end", "Still hold Tobruk at the end"]
 axis = ["nofilia", "agheila"]
 results = [["tobruk", "bardia", "benghazi", "2 of sollum barrani matruh fuka alamein alexandria cairo siwa"],
   ["tobruk", "bardia"], ["tobruk"], ["bardia"], ["benghazi"]]
+endings = ["Tobruk, Bardia and Benghazi, and a hold on Egypt.",
+  "Tobruk and Bardia are in Axis hands.",
+  "Tobruk fell.",
+  "Tobruk held.",
+  "Tobruk held, and Bardia is safe.",
+  "The Axis holds neither Tobruk, Bardia nor Benghazi."]
 rommel = "light5"
 # [61.35, 61.43]
 trucks = [360, 260]
@@ -60,6 +68,12 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
   "maddalena", "jarabub", "jalo", "barrani"]
 weather = [0.68, 0, 0.12, 0.2]
 results = [["tobruk", "bardia", "barrani"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
+endings = ["Tobruk and Bardia held, and the Axis still stands in Egypt.",
+  "Tobruk and Bardia held.",
+  "Tobruk held.",
+  "Tobruk fell, but the Axis holds Benghazi and Derna.",
+  "Tobruk and Derna are lost. The Axis still holds Benghazi.",
+  "Tobruk and Benghazi are lost to the Axis."]
 rommel = ""
 trucks = [260, 260]
 trucks_new = [3, 5]
@@ -80,6 +94,12 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
   "mechili", "timimi", "gazala", "hacheim", "adem", "gubi", "gambut", "bardia", "capuzzo", "sollum", "jalo"]
 weather = [0.66, 0, 0.12, 0.22]
 results = [["tobruk", "bardia"], ["tobruk"], ["1 of adem bardia"], ["benghazi", "mechili"], ["benghazi"]]
+endings = ["Tobruk fell, and Bardia is in Axis hands.",
+  "Tobruk fell.",
+  "Tobruk is still cut off.",
+  "Tobruk is free, but the Axis holds Mechili and Benghazi.",
+  "Tobruk is free. The Axis still holds Benghazi.",
+  "Tobruk is free, and Benghazi is lost to the Axis."]
 rommel = "panzer21"
 trucks = [330, 460]
 trucks_new = [4, 8]
@@ -101,6 +121,12 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
   "mechili", "timimi", "jalo"]
 weather = [0.5, 0.36, 0.14, 0]
 results = [["tobruk", "bardia", "matruh"], ["tobruk", "bardia"], ["tobruk"], ["gazala"], ["benghazi"]]
+endings = ["Tobruk, Bardia and Mersa Matruh are in Axis hands.",
+  "Tobruk and Bardia are in Axis hands.",
+  "Tobruk fell.",
+  "Gazala fell, but Tobruk held.",
+  "Tobruk and Gazala held.",
+  "Tobruk held, and Benghazi is lost to the Axis."]
 rommel = "panzer21"
 trucks = [600, 360]
 trucks_new = [5, 8]
@@ -122,6 +148,12 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
   "maddalena", "jarabub", "jalo", "barrani", "matruh", "fuka", "siwa"]
 weather = [0.66, 0.08, 0.1, 0.16]
 results = [["tobruk", "bardia", "matruh"], ["tobruk", "bardia"], ["tobruk"], ["benghazi", "derna"], ["benghazi"]]
+endings = ["The Axis holds Tobruk, Bardia and Mersa Matruh.",
+  "The Axis holds Tobruk and Bardia.",
+  "The Axis holds Tobruk.",
+  "Tobruk fell, but the Axis holds Benghazi and Derna.",
+  "Tobruk and Derna are lost. The Axis still holds Benghazi.",
+  "Tobruk and Benghazi are lost to the Axis."]
 rommel = "light90"
 trucks = [540, 400]
 trucks_new = [4, 9]

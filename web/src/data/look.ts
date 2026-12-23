@@ -1,21 +1,51 @@
 // Colours and sizes on the map. Panels take theirs from ui/tokens.css.
-export const NATION = { german: "#6d8294", italian: "#57a273", commonwealth: "#d4603f" } as const;
+export const NATION = {
+  german: "#6d8294",
+  italian: "#57a273",
+  commonwealth: "#d4603f",
+  japanese: "#c9a23c",
+  american: "#7f9a4e",
+  chinese: "#4f86b0",
+  soviet: "#b8433a",
+} as const;
+/** Those with a look, tools and counters of their own. */
+export type Nation = keyof typeof NATION;
 /** Label, box and painted block of the counters. */
 export const COUNTER = {
   german: { base: "#8fa3b2", box: "#dbe3e6", wood: "#435463" },
   italian: { base: "#93b98c", box: "#e0ebd3", wood: "#3d6342" },
   commonwealth: { base: "#dd8c68", box: "#f6dfc9", wood: "#86402a" },
+  japanese: { base: "#d8b75c", box: "#f5ebc8", wood: "#75581c" },
+  american: { base: "#9db06a", box: "#e8edd2", wood: "#4a5a28" },
+  chinese: { base: "#83aac8", box: "#dce8f0", wood: "#2f4f69" },
+  soviet: { base: "#cf6f5e", box: "#f3d9d0", wood: "#6e2720" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
 export const TABLE = { paper: "#e9dcbc", ink: "#3a2f22" } as const;
 /** Vehicle paint, before the light tint of the side. The patterns are in render/crowd.ts. */
-export const PAINT = { german: "#757f86", italian: "#c9ab72", commonwealth: "#d0b27c" } as const;
-export const UNIFORM = { german: "#a39c72", italian: "#a5a68a", commonwealth: "#d0ab70" } as const;
+export const PAINT: Record<Nation, string> = {
+  german: "#757f86",
+  italian: "#c9ab72",
+  commonwealth: "#d0b27c",
+  japanese: "#8a7d4e",
+  american: "#6b6f45",
+  chinese: "#6f7f74",
+  soviet: "#5d6b45",
+};
+export const UNIFORM: Record<Nation, string> = {
+  german: "#a39c72",
+  italian: "#a5a68a",
+  commonwealth: "#d0ab70",
+  japanese: "#a8955c",
+  american: "#8b8a5c",
+  chinese: "#8a93a0",
+  soviet: "#9a8f66",
+};
 export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c" } as const;
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {
-  tracer: ["#8dff9a", "#ff8a52"],
+  tracer: ["#fff0a8", "#ff8a52"],
   bullet: "#ffe2a0",
   shell: "#2a2622",
   scorch: "#3a2c1e",
@@ -34,6 +64,10 @@ export const GROUND = [
   "#7d9a52",
   "#97714a",
   "#c0a56e",
+  "#4f6f3a",
+  "#6d7c45",
+  "#8fa25c",
+  "#4b8396",
 ] as const;
 /** Soils and plants on the ground. The first of a pair is the paler. */
 export const LAND = {

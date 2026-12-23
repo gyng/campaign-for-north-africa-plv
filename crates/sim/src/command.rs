@@ -143,6 +143,7 @@ impl Command {
 impl Game {
     pub fn command(&mut self, side: usize, c: Command) -> Result<(), Refusal> {
         use Command::*;
+        enter(self.rules);
         if self.over.is_some() {
             return Err(Refusal::Over);
         }

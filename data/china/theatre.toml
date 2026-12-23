@@ -1,0 +1,14 @@
+# China. Not in the 1979 board game. A skeleton for now.
+[theatre]
+name = "China"
+sides = ["Japan", "China"]
+flags = ["japanese", "chinese"]
+nations = ["japanese", "chinese"]
+ends = ["anqing", "wuhan"]
+days = 5
+edge = "Yangtze shipping"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "river"
+source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"

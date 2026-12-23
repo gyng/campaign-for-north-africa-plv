@@ -54,7 +54,7 @@ export function ShipsPanel() {
         />
       ))}
       <div className="slide">
-        <span>Tripoli</span>
+        <span>{session.theatre.edge}</span>
         <span className="dim">{percent(hud.riskTripoli)} sunk, long drive</span>
         <span>{percent(rest)}</span>
       </div>

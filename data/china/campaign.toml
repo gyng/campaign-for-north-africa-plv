@@ -1,0 +1,53 @@
+[scenario]
+kind = "draft"
+endings = []
+trucks_new = [4, 4]
+weather = [0.7, 0, 0, 0.3]
+dug = [0, 0]
+sit = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+wings = [4, 2]
+rommel = ""
+[scenario.wuhan]
+name = "Battle of Wuhan"
+about = "To come."
+from = "1938-06-11"
+to = "1938-10-27"
+stages = 28
+goal = ["Take Wuhan", "Still hold Wuhan"]
+axis = ["anqing"]
+results = [["wuhan"]]
+trucks = [200, 200]
+[stock.wuhan.anqing]
+side = 0
+base = "edge"
+at = "anqing"
+goods = [1500, 1500, 1500, 400]
+[stock.wuhan.wuhan]
+side = 1
+base = "edge"
+at = "wuhan"
+goods = [1500, 1500, 1500, 400]
+[unit.wuhan.first0]
+name = "1st Division"
+short = "1"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [36, 0, 12, 6, 0]
+morale = 1
+at = "anqing"
+[unit.wuhan.first1]
+name = "1st Division"
+short = "1"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [36, 0, 12, 6, 0]
+morale = 0
+at = "wuhan"

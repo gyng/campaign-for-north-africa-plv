@@ -1,0 +1,30 @@
+[map]
+west = 5.2
+north = 52.1
+cols = 60
+rows = 110
+km_lon = 69.0
+km_lat = 111.3
+hex_km = 1
+[shape.land]
+points = [[5.2, 52.1], [6.1, 52.1], [6.1, 51.2], [5.2, 51.2]]
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+[town.arnhem]
+name = "Arnhem"
+at = [5.91, 51.98]
+size = 2
+worth = 4
+[town.neerpelt]
+name = "Neerpelt"
+at = [5.43, 51.23]
+size = 3
+worth = 10
+[road.main]
+kind = "road"
+stops = ["arnhem", "neerpelt"]

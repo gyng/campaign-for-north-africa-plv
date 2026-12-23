@@ -8,6 +8,9 @@ use crate::supply::Base;
 impl Game {
     /// Tons that will sail this week. [56.5]
     pub(crate) fn sail(&mut self) {
+        if !rules().place.fleet {
+            return;
+        }
         let s = self.scene();
         let week = self.stage() / rules().time.week;
         let row = s.turns.iter().rposition(|&t| t <= week).unwrap_or(0);
@@ -47,12 +50,16 @@ impl Game {
         }
     }
 
+    /// East of Derna, where the Commonwealth's ships and aircraft are at home.
+    pub(crate) fn is_far(&self, town: usize) -> bool {
+        self.map.towns[town].hex_x(self) >= 60.0
+    }
     /// Share of ships lost on the way to a port. Nearer the front is more dangerous. [41.6]
     pub fn risk(&self, town: Option<usize>) -> f32 {
         let s = &rules().ships;
         let base = match town {
             None => s.risk[0],
-            Some(t) if self.map.towns[t].hex_x(self) < 60.0 => s.risk[1],
+            Some(t) if !self.is_far(t) => s.risk[1],
             Some(_) => s.risk[2],
         };
         let help = (self.wings(1, Mission::Sea) - self.wings(0, Mission::Sea)) * rules().air.ships;
@@ -60,6 +67,9 @@ impl Game {
     }
 
     pub(crate) fn ships_in(&mut self) {
+        if !rules().place.fleet {
+            return;
+        }
         if self.auto_mix {
             self.mix = self.best_mix();
         }
@@ -125,7 +135,7 @@ impl Game {
                 _ => continue,
             };
             let tons = (tons * part).min(room.max(0.0));
-            if side == 0 {
+            if side == 0 && r.place.fleet {
                 let Some(q) = quay else { continue };
                 let there: f32 = self.quay[q].iter().sum();
                 if there > 0.0 {

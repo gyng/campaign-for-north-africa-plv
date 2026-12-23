@@ -1,5 +1,6 @@
 // What plays when, and the mix. The files are in public/sfx, all packed equally loud by tools/sfx.mjs.
 import type { SoundName } from "../ui/desk.ts";
+import type { Place } from "./barks.ts";
 
 /** Takes of one sound, and how loud. */
 export type Cue = { files: string[]; gain: number };
@@ -33,32 +34,53 @@ export const MAP: Record<string, Cue> = {
   dumpTaken: cue("dump", -7, 2),
   dumpFounded: cue("dump", -10, 2),
   columnLost: cue("wreck", -7, 2),
-  portHit: cue("bombs", -2, 2),
+  portHit: cue("bombs", -2, 4),
   arrived: cue("arrive", -13),
 };
-/** One of these for each round of a battle. */
-export const FIGHT: Cue[] = [
-  cue("gun", -4, 3),
-  cue("tank", -7, 3),
-  cue("rifles", -9, 3),
-  cue("gun", -8, 3),
-  cue("bombs", -8, 2),
-];
+/** A round of a battle is one of these, by who is in it. */
+export const FIGHT = {
+  always: [cue("gun", -5, 5), cue("rifles", -9, 3), cue("mg", -10, 3)],
+  tanks: [cue("tank", -7, 5), cue("pak", -9, 3), cue("hit", -12, 3)],
+  bombers: [cue("dive", -9, 2), cue("bombs", -8, 4)],
+  town: [cue("fall", -9, 2)],
+  jungle: [cue("mortar", -8, 2)],
+};
+/** Guns beyond the edge of the view, and guns at sea when a convoy is attacked. */
+export const FAR = cue("far", -13, 3);
+export const NAVAL = cue("naval", -12, 2);
 export const PLANE = cue("plane", -11, 2);
-export const THUNDER = cue("thunder", -6);
+export const THUNDER = cue("thunder", -7, 4);
 export const SHIPS = cue("horn", -13);
 
 /** Loops that are always running, most of them silent. `audio/sound.ts` sets how loud each is now. */
 export const BEDS = {
   wind: cue("wind", -16),
+  night: cue("night", -19),
+  jungleDay: cue("jungleDay", -19),
+  jungleNight: cue("jungleNight", -19),
+  polder: cue("polder", -17),
+  river: cue("river", -18),
+  town: cue("town", -17),
   shore: cue("shore", -13),
   storm: cue("storm", -7),
   rain: cue("rain", -12),
+  monsoon: cue("monsoon", -11),
   tanks: cue("engines", -12),
   trucks: cue("trucks", -15),
   battle: cue("battle", -9),
   radio: cue("radio", -19),
 };
 export type Bed = keyof typeof BEDS;
+/** How loud the country itself is, by day and by night. */
+export const LAND: Record<
+  Place,
+  { day: Partial<Record<Bed, number>>; night: Partial<Record<Bed, number>>; rain: Bed }
+> = {
+  desert: { day: { wind: 1 }, night: { wind: 0.5, night: 1 }, rain: "rain" },
+  jungle: { day: { jungleDay: 1 }, night: { jungleNight: 1 }, rain: "monsoon" },
+  polder: { day: { polder: 1, river: 0.3 }, night: { polder: 0.4, night: 0.6, river: 0.3 }, rain: "rain" },
+  river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },
+  steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },
+};
 /** Seconds at both ends of a loop that repeat the other end. The same as in tools/sfx.mjs. */
 export const LOOP_PAD = 0.1;

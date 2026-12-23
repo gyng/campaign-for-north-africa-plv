@@ -1,7 +1,22 @@
 // Everything the client says, apart from names and refusals, which come from the sim.
+import type { Catalog } from "../sim/core.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
 
-export const SIDES = ["Axis", "Commonwealth"] as const;
+/** These follow the theatre: see `settle`. */
+export const SIDES: [string, string] = ["", ""];
+export const REGIONS: [string, string, string] = ["", "", ""];
+export const BASES = ["Dump", "Port", "", "Depot", "Railhead"];
+/** Days in a stage, and kilometres across a hex. */
+export let DAYS = 1;
+export let KM = 1;
+/** Takes the names and measures of the theatre that the war is in. */
+export function settle({ theatres, theatre, hexKm }: Catalog) {
+  const t = theatres[theatre];
+  SIDES.splice(0, 2, ...t.sides);
+  REGIONS.splice(0, 3, ...t.regions);
+  BASES[2] = t.edge;
+  [DAYS, KM] = [t.days, hexKm];
+}
 export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"] as const;
 export const STANCES = [
   { name: "Hold", about: "Stays put, whatever it costs." },
@@ -35,9 +50,7 @@ export const SKY_ABOUT = [
   "Movement costs double there. Everywhere, two in five aircraft stay down.",
   "Near the coast there, roads are slow and wadis flood. Everywhere, two in five aircraft stay down.",
 ] as const;
-export const REGIONS = ["the west", "the centre", "the east"] as const;
 export const PRIORITIES = [{ name: "Off" }, { name: "Normal" }, { name: "First" }] as const;
-export const BASES = ["Dump", "Port", "Tripoli road", "Depot", "Railhead"] as const;
 export const MISSIONS = [
   "Spoils the work of enemy wings.",
   "Helps your fights.",
@@ -46,66 +59,21 @@ export const MISSIONS = [
   "Fights over the shipping lanes.",
   "Lets units see further.",
 ] as const;
-export const ENDINGS: Record<string, { title: string; about: string }> = {
-  "3": { title: "Strategic Axis victory", about: "Tobruk, Bardia and Benghazi, and a hold on Egypt." },
-  "2": { title: "Decisive Axis victory", about: "Tobruk and Bardia are in Axis hands." },
-  "1": { title: "Axis victory", about: "Tobruk fell." },
-  "-1": { title: "Commonwealth victory", about: "Tobruk held." },
-  "-2": { title: "Decisive Commonwealth victory", about: "Tobruk held, and Bardia is safe." },
-  "-3": {
-    title: "Strategic Commonwealth victory",
-    about: "The Axis holds neither Tobruk, Bardia nor Benghazi.",
-  },
-};
-/** The same for the other campaigns, by key. The titles do not change. */
-const ABOUT: Record<string, Record<string, string>> = {
-  compass: {
-    "3": "Tobruk and Bardia held, and the Axis still stands in Egypt.",
-    "2": "Tobruk and Bardia held.",
-    "1": "Tobruk held.",
-    "-1": "Tobruk fell, but the Axis holds Benghazi and Derna.",
-    "-2": "Tobruk and Derna are lost. The Axis still holds Benghazi.",
-    "-3": "Tobruk and Benghazi are lost to the Axis.",
-  },
-  crusader: {
-    "3": "Tobruk fell, and Bardia is in Axis hands.",
-    "2": "Tobruk fell.",
-    "1": "Tobruk is still cut off.",
-    "-1": "Tobruk is free, but the Axis holds Mechili and Benghazi.",
-    "-2": "Tobruk is free. The Axis still holds Benghazi.",
-    "-3": "Tobruk is free, and Benghazi is lost to the Axis.",
-  },
-  gazala: {
-    "3": "Tobruk, Bardia and Mersa Matruh are in Axis hands.",
-    "2": "Tobruk and Bardia are in Axis hands.",
-    "1": "Tobruk fell.",
-    "-1": "Gazala fell, but Tobruk held.",
-    "-2": "Tobruk and Gazala held.",
-    "-3": "Tobruk held, and Benghazi is lost to the Axis.",
-  },
-  alamein: {
-    "3": "The Axis holds Tobruk, Bardia and Mersa Matruh.",
-    "2": "The Axis holds Tobruk and Bardia.",
-    "1": "The Axis holds Tobruk.",
-    "-1": "Tobruk fell, but the Axis holds Benghazi and Derna.",
-    "-2": "Tobruk and Derna are lost. The Axis still holds Benghazi.",
-    "-3": "Tobruk and Benghazi are lost to the Axis.",
-  },
-};
+const RESULTS = [3, 2, 1, -1, -2, -3];
+const DEGREES = ["", "Decisive ", "Strategic "];
 /** How this war ended. A small fight has one line for whoever won it: its own goal. */
 export function ending(s: Session) {
-  const how = String(s.hud.over);
-  const { key, kind, goal } = s.catalog.scenarios[s.scenario];
-  const { title, about } = ENDINGS[how];
-  if (kind === "campaign") return { title, about: ABOUT[key]?.[how] ?? about };
-  const winner = s.hud.over > 0 ? 0 : 1;
-  return { title: `${SIDES[winner]} victory`, about: `The goal was: ${goal[winner].toLowerCase()}.` };
+  const { over } = s.hud;
+  const { goal, endings } = s.scene;
+  const winner = over > 0 ? 0 : 1;
+  const degree = endings.length ? DEGREES[Math.abs(over) - 1] : "";
+  const title = `${degree}${SIDES[winner]} victory`;
+  const about = endings[RESULTS.indexOf(over)] ?? `The goal was: ${goal[winner].toLowerCase()}.`;
+  return { title: title[0].toUpperCase() + title.slice(1), about };
 }
-/** Days in a stage. */
-const DAYS = 7 / 3;
 /** The day a stage falls on. `from` is the first day of the campaign. */
-export function date(stage: number, part = 0, from = "1941-03-24") {
-  const day = new Date(Date.parse(from) + Math.floor((stage + part) * DAYS) * 86400000);
+export function date(stage: number, part: number, from: string, days = DAYS) {
+  const day = new Date(Date.parse(from) + Math.floor((stage + part) * days) * 86400000);
   return day.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 export const tons = (v: number) =>
@@ -151,8 +119,6 @@ function closest(s: Session, at: { x: number; z: number }) {
   });
   return { town, far };
 }
-/** Kilometres across a hex. */
-const KM = 8;
 const WINDS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
 /** Where something is, as people say it: "at Tobruk", "near Tobruk", "40 km south of Tobruk". */
 export function whereabouts(s: Session, at: { x: number; z: number }) {

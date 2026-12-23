@@ -55,7 +55,7 @@ try {
   const code = await a.evaluate(async () => {
     const { duel } = cna.desk;
     const build = cna.build;
-    await duel.open({ scenario: 0, side: 1, strict: false, build });
+    await duel.open({ scenario: 0, ruleset: 0, side: 1, strict: false, build });
     return duel.room.code;
   });
   check("a room opens", /^[A-Z2-9]{6}$/.test(code), code);

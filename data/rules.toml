@@ -69,6 +69,31 @@ foot = 3
 motor = 6
 wear = 8
 shift = 1
+# The four below are for wetter countries than the book's. new
+[terrain.jungle]
+name = "Jungle"
+foot = 4
+motor = 0
+wear = 8
+shift = 2
+[terrain.wood]
+name = "Woods"
+foot = 3
+motor = 5
+wear = 6
+shift = 1
+[terrain.paddy]
+name = "Paddy fields"
+foot = 3
+motor = 6
+wear = 6
+shift = 0
+[terrain.river]
+name = "River"
+foot = 8
+motor = 0
+wear = 0
+shift = 3
 
 [way]
 # [8.37] notes 6 and 8

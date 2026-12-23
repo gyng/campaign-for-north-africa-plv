@@ -1,11 +1,10 @@
-// The light over the map through a day. The sun stands where it stood over the Western Desert on that date: low in
+// The light over the map through a day. The sun stands where it stood there on that date: in the Western Desert, low in
 // December, high in June, in the south at noon, and up in Egypt before it is up in Libya. The war counts in stages
 // of more than two days, so this is only for the eye: it has a clock of its own and changes no rule.
 import * as THREE from "three";
 
 const RAD = Math.PI / 180;
-/** The middle of the map, and how many degrees of longitude it is wide. */
-const LATITUDE = 31.3 * RAD;
+/** How many degrees of longitude the map is wide. */
 const WIDE = 13.75 * RAD;
 /** Seconds for a day and a night. The clock stands still with the war, and does not race at high speed. */
 const ROUND = 150;
@@ -42,6 +41,12 @@ export class Daylight {
   private other = new THREE.Color();
   private tilt = 0;
   private half = Math.PI / 2;
+  /** Of the middle of the map. */
+  private latitude: number;
+
+  constructor(degrees: number) {
+    this.latitude = degrees * RAD;
+  }
 
   /** `across` is where the camera looks, 0 in the west to 1 in the east. */
   update(dt: number, on: boolean, date: Date, across: number) {
@@ -55,7 +60,7 @@ export class Daylight {
     }
     const day = (date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / 86400000;
     this.tilt = -23.44 * RAD * Math.cos((2 * Math.PI * (day + 11)) / 365.25);
-    this.half = Math.acos(-Math.tan(LATITUDE) * Math.tan(this.tilt));
+    this.half = Math.acos(-Math.tan(this.latitude) * Math.tan(this.tilt));
     // Seconds of the round that are day.
     const light = (ROUND * this.half) / (this.half + (Math.PI - this.half) / HASTE);
     if (this.clock < 0) this.clock = light * START;
@@ -74,7 +79,8 @@ export class Daylight {
   /** The sine of the sun's height at an hour angle, 0 at noon. */
   private height(hour: number) {
     return (
-      Math.sin(LATITUDE) * Math.sin(this.tilt) + Math.cos(LATITUDE) * Math.cos(this.tilt) * Math.cos(hour)
+      Math.sin(this.latitude) * Math.sin(this.tilt) +
+      Math.cos(this.latitude) * Math.cos(this.tilt) * Math.cos(hour)
     );
   }
   private brightness(hour: number) {
@@ -88,7 +94,10 @@ export class Daylight {
     const sun = this.spot.set(
       -Math.cos(this.tilt) * Math.sin(hour),
       Math.max(y, 0.24),
-      -(Math.cos(LATITUDE) * Math.sin(this.tilt) - Math.sin(LATITUDE) * Math.cos(this.tilt) * Math.cos(hour)),
+      -(
+        Math.cos(this.latitude) * Math.sin(this.tilt) -
+        Math.sin(this.latitude) * Math.cos(this.tilt) * Math.cos(hour)
+      ),
     );
     this.from.copy(sun).normalize();
     const i = Math.max(

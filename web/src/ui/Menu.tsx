@@ -2,12 +2,12 @@
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, createContext, useContext, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
-import { SIDES, date, ending, percent } from "../data/words.ts";
-import type { Kept } from "../data/log.ts";
+import { date, ending, percent } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
-import { readLog, readSave } from "../sim/save.ts";
+import { readSave } from "../sim/save.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
+import { resume } from "./resume.ts";
 import { Keys } from "./KeysPanel.tsx";
 import { Beta } from "./Beta.tsx";
 import { About } from "./About.tsx";
@@ -83,21 +83,11 @@ function Home({ start }: { start: Start }) {
   const save = session.demo ? readSave() : null;
   const running = !session.demo && !session.over;
   const { tickHz, stageSecs } = session.catalog;
-  const resume = () => {
-    if (save) {
-      session.load(save);
-      desk.clear();
-      desk.log.restore(session, readLog<Kept>());
-    }
-    desk.set({ menu: false });
-    const unit = session.mine[0];
-    if (save && unit) desk.goTo(unit.x, unit.z, 34);
-    if (!session.link) session.setPaused(false);
-  };
   const side = save?.side ?? session.side;
-  const when = save
-    ? date(save.tick / tickHz / stageSecs, 0, session.catalog.scenarios[save.scenario ?? 0].from)
-    : date(session.hud.stage, session.hud.part, session.scene.from);
+  const { scenarios, theatres } = session.catalog;
+  const scene = save ? scenarios[save.scenario ?? 0] : session.scene;
+  const { sides, days } = theatres[scene.theatre];
+  const stage = save ? save.tick / tickHz / stageSecs : session.hud.stage + session.hud.part;
   return (
     <>
       <p className="boast">
@@ -111,10 +101,10 @@ function Home({ start }: { start: Start }) {
         <small>Pasta la Vista Edition</small>
       </h1>
       {(running || save) && (
-        <button className="item" onClick={resume}>
+        <button className="item" onClick={() => resume(desk)}>
           Continue
           <small>
-            {side === WATCHER ? "Watching" : SIDES[side]}, {when}
+            {side === WATCHER ? "Watching" : sides[side]}, {date(stage, 0, scene.from, days)}
           </small>
         </button>
       )}

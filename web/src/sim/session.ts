@@ -30,6 +30,8 @@ type Entry = [tick: number, op: number, a: number, b: number];
 export type Save = {
   /** A row of `catalog.scenarios`. */
   scenario?: number;
+  /** A row of `catalog.rulesets`. */
+  ruleset?: number;
   seed: number;
   side: number;
   tick: number;
@@ -190,6 +192,7 @@ export class Session {
   side = 0;
   /** Which campaign, as a row of `catalog.scenarios`. */
   scenario = 0;
+  ruleset = 0;
   /** Another person plays the other side, over the network. */
   link: Lockstep | null = null;
   /** An order was turned down only when its turn came. */
@@ -236,6 +239,10 @@ export class Session {
   /** The campaign or skirmish that is being fought. */
   get scene() {
     return this.catalog.scenarios[this.scenario];
+  }
+  /** Where it is fought. */
+  get theatre() {
+    return this.catalog.theatres[this.catalog.theatre];
   }
   /** The tutorial, which is not kept. */
   get lesson() {
@@ -306,15 +313,25 @@ export class Session {
     for (const f of this.watchers) f();
   }
 
-  begin(seed: number, side: number, { strict = false, demo = false, scenario = 0 } = {}) {
-    Object.assign(this, { seed: seed >>> 0, side, scenario, strict, demo, log: [], paused: false, speed: 1 });
+  begin(seed: number, side: number, { strict = false, demo = false, scenario = 0, ruleset = 0 } = {}) {
+    Object.assign(this, {
+      seed: seed >>> 0,
+      side,
+      scenario,
+      ruleset,
+      strict,
+      demo,
+      log: [],
+      paused: false,
+      speed: 1,
+    });
     Object.assign(this, { link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
     this.names.clear();
     this.tracks.clear();
     this.territory.clear();
     this.fled.clear();
     this.lost = [];
-    this.core.start(this.seed, side, scenario);
+    this.core.start(this.seed, side, scenario, ruleset);
     if (demo) {
       // The menu opens on a war that is under way.
       this.core.computer(side, true);
@@ -449,12 +466,12 @@ export class Session {
   }
 
   get save(): Save {
-    const { seed, side, strict, log, scenario } = this;
-    return { scenario, seed, side, strict, log, tick: this.hud.tick };
+    const { seed, side, strict, log, scenario, ruleset } = this;
+    return { scenario, ruleset, seed, side, strict, log, tick: this.hud.tick };
   }
   /** Rebuilds a war from its save. */
-  load({ scenario = 0, seed, side, strict, log, tick }: Save) {
-    this.begin(seed, side, { strict, scenario });
+  load({ scenario = 0, ruleset = 0, seed, side, strict, log, tick }: Save) {
+    this.begin(seed, side, { strict, scenario, ruleset });
     this.log = log;
     let now = 0;
     const run = (to: number) => {
@@ -477,7 +494,7 @@ export class Session {
   swap(core: Core) {
     const { save, paused, speed, demo } = this;
     this.core = core;
-    if (demo) this.begin(save.seed, save.side, { demo });
+    if (demo) this.begin(save.seed, save.side, { demo, scenario: save.scenario });
     else this.load(save);
     this.paused = paused;
     this.speed = speed;

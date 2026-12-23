@@ -1,0 +1,53 @@
+[scenario]
+kind = "draft"
+endings = []
+trucks_new = [4, 4]
+weather = [0.7, 0, 0, 0.3]
+dug = [0, 0]
+sit = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+wings = [4, 2]
+rommel = ""
+[scenario.barbarossa]
+name = "Barbarossa: the road to Moscow"
+about = "To come."
+from = "1941-06-22"
+to = "1941-12-05"
+stages = 41
+goal = ["Take Moscow", "Still hold Moscow"]
+axis = ["brest"]
+results = [["moscow"]]
+trucks = [200, 200]
+[stock.barbarossa.brest]
+side = 0
+base = "edge"
+at = "brest"
+goods = [1500, 1500, 1500, 400]
+[stock.barbarossa.moscow]
+side = 1
+base = "edge"
+at = "moscow"
+goods = [1500, 1500, 1500, 400]
+[unit.barbarossa.first0]
+name = "1st Division"
+short = "1"
+side = 0
+nation = "german"
+kind = "motor"
+force = [36, 0, 12, 6, 0]
+morale = 1
+at = "brest"
+[unit.barbarossa.first1]
+name = "1st Division"
+short = "1"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [36, 0, 12, 6, 0]
+morale = 0
+at = "moscow"

@@ -1,10 +1,14 @@
 // The wasm sim, its catalog, and windows onto its rows. The only file that knows the exports.
+import type { Nation } from "../data/look.ts";
 export type UnitKind = {
   key: string;
   name: string;
   short: string;
   side: number;
-  nation: "german" | "italian" | "commonwealth";
+  /** Whose look and tools it has. */
+  nation: Nation;
+  /** Where its men are from. */
+  people: string;
   stage: number;
   scenario: number;
   force: number[];
@@ -19,7 +23,34 @@ export type TownKind = {
   oasis: boolean;
   hex: number;
 };
+/** A country at war, with its own map, units and campaigns. */
+export type Theatre = {
+  key: string;
+  name: string;
+  sides: [string, string];
+  flags: [string, string];
+  /** Whose paint stands for each side. */
+  nations: [Nation, Nation];
+  /** Days in a stage. */
+  days: number;
+  /** What brings the goods of whoever starts at the edge of the map. */
+  edge: string;
+  /** The first side ships its goods, and chooses the ports. */
+  fleet: boolean;
+  /** Who can be sent to lead a unit, or nobody. */
+  leader: string;
+  regions: [string, string, string];
+  look: "desert" | "jungle" | "polder" | "river" | "steppe";
+  source: string;
+};
 export type Catalog = {
+  /** The units, the towns and most numbers here are those of one theatre: a row of `theatres`. */
+  theatre: number;
+  theatres: Theatre[];
+  rulesets: { name: string; about: string; changes: string[] }[];
+  hexKm: number;
+  /** Of the middle of the map. */
+  latitude: number;
   units: UnitKind[];
   towns: TownKind[];
   tanks: string[];
@@ -47,7 +78,8 @@ export type Catalog = {
   stages: number;
   scenarios: {
     key: string;
-    kind: "campaign" | "skirmish" | "lesson";
+    theatre: number;
+    kind: "campaign" | "skirmish" | "lesson" | "draft";
     name: string;
     about: string;
     from: string;
@@ -55,7 +87,9 @@ export type Catalog = {
     stages: number;
     /** What each side must do. */
     goal: [axis: string, commonwealth: string];
-    /** Whether Rommel is there to lead. */
+    /** What each result means, the best one of the first side first. Small fights have none. */
+    endings: string[];
+    /** Whether the leader is there. */
     rommel: boolean;
   }[];
   week: number;
@@ -90,7 +124,7 @@ export type Catalog = {
 
 type Exports = {
   memory: WebAssembly.Memory;
-  start(seed: number, side: number, scenario: number): void;
+  start(seed: number, side: number, scenario: number, ruleset: number): void;
   digest(): number;
   computer(side: number, on: number): void;
   step(): void;
@@ -131,16 +165,23 @@ export type Odds = Record<
 >;
 
 export class Core {
-  readonly catalog: Catalog;
+  catalog: Catalog;
   private x: Exports;
+  private ruleset = 0;
 
-  private constructor(x: Exports) {
+  private constructor(x: Exports, scenario: number) {
     this.x = x;
-    const at = x.catalog_ptr();
-    this.catalog = JSON.parse(this.text(at, x.catalog_len())) as Catalog;
+    x.start(1, 0, scenario, 0);
+    this.catalog = this.read();
   }
 
-  static async load(): Promise<Core> {
+  private read() {
+    const at = this.x.catalog_ptr();
+    return JSON.parse(this.text(at, this.x.catalog_len())) as Catalog;
+  }
+
+  /** With the catalog of the theatre that this campaign is in. */
+  static async load(scenario = 0): Promise<Core> {
     const file = await fetch(`./africa.wasm?${Date.now()}`);
     if (!file.ok) throw new Error(`The sim did not load (${file.status}).`);
     const { instance } = await WebAssembly.instantiate(await file.arrayBuffer());
@@ -155,20 +196,28 @@ export class Core {
       if (wrong)
         throw new Error(new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.text_ptr(), wrong)));
     }
-    return new Core(x);
+    return new Core(x, scenario);
   }
 
   /** From the bytes of the sim, outside a page. */
-  static async from(bytes: BufferSource): Promise<Core> {
+  static async from(bytes: BufferSource, scenario = 0): Promise<Core> {
     const { instance } = await WebAssembly.instantiate(bytes);
-    return new Core(instance.exports as unknown as Exports);
+    return new Core(instance.exports as unknown as Exports, scenario);
   }
 
   private text(at: number, length: number) {
     return new TextDecoder().decode(new Uint8Array(this.x.memory.buffer, at, length));
   }
 
-  start = (seed: number, side: number, scenario = 0) => this.x.start(seed, side, scenario);
+  /** Whether a campaign is on the map that the catalog is about. */
+  here = (scenario: number) => this.catalog.scenarios[scenario]?.theatre === this.catalog.theatre;
+  start(seed: number, side: number, scenario = 0, ruleset = 0) {
+    if (!this.here(scenario)) throw new Error(`Campaign ${scenario} is on another map.`);
+    this.x.start(seed, side, scenario, ruleset);
+    if (ruleset === this.ruleset) return;
+    this.ruleset = ruleset;
+    this.catalog = this.read();
+  }
   /** A number for the whole war, to compare two pages. */
   digest = () => this.x.digest() >>> 0;
   computer = (side: number, on: boolean) => this.x.computer(side, on ? 1 : 0);

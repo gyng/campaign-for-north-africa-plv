@@ -1,0 +1,14 @@
+# Russia. Not in the 1979 board game. A skeleton for now.
+[theatre]
+name = "Russia"
+sides = ["Axis", "Soviet Union"]
+flags = ["axis", "soviet"]
+nations = ["german", "soviet"]
+ends = ["brest", "moscow"]
+days = 4
+edge = "Reich railway"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "steppe"
+source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"

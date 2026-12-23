@@ -1,7 +1,8 @@
 // Who speaks up, and when. Mostly nobody: one voice at a time, with silence in between.
-import { BARKS, type Line, type Situation, voicesOf } from "../data/barks.ts";
+import { BARKS, fits, type Line, type Situation, voicesOf } from "../data/barks.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
 import type { Report } from "../data/traffic.ts";
+import { placeOf } from "./place.ts";
 import type { Sound } from "./sound.ts";
 
 /** Higher ones cut off lower ones. The player's orders are answered at once, chatter waits for a quiet moment. */
@@ -112,7 +113,10 @@ export class Barks {
   }
   /** Any line but the one said last, and none that was said just now. */
   private choose(voice: string, what: Situation, now: number): [file: string, line: Line] | null {
-    const list = BARKS[voice][what].map((line, i): [string, Line] => [`${voice}-${what}-${i + 1}`, line]);
+    const place = placeOf(this.session);
+    const list = BARKS[voice][what]
+      .map((line, i): [string, Line] => [`${voice}-${what}-${i + 1}`, line])
+      .filter(([, line]) => fits(line, place));
     const when = (file: string) => this.said.get(file) ?? -999;
     const latest = Math.max(...list.map(([file]) => when(file)));
     const fresh = list.filter(([file]) => (list.length > 1 ? when(file) < latest : now - latest > STALE));

@@ -1,0 +1,30 @@
+[map]
+west = 23.0
+north = 56.5
+cols = 90
+rows = 52
+km_lon = 64.5
+km_lat = 111.3
+hex_km = 12
+[shape.land]
+points = [[23.0, 56.5], [39.5, 56.5], [39.5, 51.6], [23.0, 51.6]]
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+[town.brest]
+name = "Brest-Litovsk"
+at = [23.7, 52.1]
+size = 2
+worth = 4
+[town.moscow]
+name = "Moscow"
+at = [37.6, 55.75]
+size = 3
+worth = 10
+[road.main]
+kind = "road"
+stops = ["brest", "moscow"]

@@ -21,6 +21,7 @@ export const [PING, PONG] = ["ping", "pong"];
 
 export type Setup = {
   scenario: number;
+  ruleset: number;
   /** Full real time: no pause and one speed. */
   strict: boolean;
   /** The side of the player who opened the room. */

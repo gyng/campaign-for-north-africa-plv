@@ -1,0 +1,14 @@
+# Holland. Not in the 1979 board game. A skeleton for now.
+[theatre]
+name = "Holland"
+sides = ["Germany", "Allies"]
+flags = ["axis", "commonwealth"]
+nations = ["german", "commonwealth"]
+ends = ["arnhem", "neerpelt"]
+days = 0.33333333
+edge = "Reich railway"
+fleet = false
+leader = ""
+regions = ["the south", "the middle", "the north"]
+look = "polder"
+source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"

@@ -86,7 +86,7 @@ export function Tools() {
       >
         <Truck />
       </Icon>
-      {session.side === 0 && (
+      {session.side === 0 && session.theatre.fleet && (
         <Icon
           name="Ships"
           auto={!watching && hud.autoMix > 0 && hud.autoShips > 0}

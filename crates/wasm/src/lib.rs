@@ -22,11 +22,12 @@ fn with<T>(f: impl FnOnce(&mut Game) -> T) -> T {
 }
 
 /// `side` is the player's, and the computer runs the other one. With 2 it runs both, and the player watches.
-/// `scenario` is a row of the catalog's `scenarios`. The war itself is the same whatever `side` is.
+/// `scenario` is a row of the catalog's `scenarios`, and `ruleset` one of its `rulesets`. A campaign in another
+/// theatre has another map, so ask for the catalog again. The war itself is the same whatever `side` is.
 #[no_mangle]
-pub extern "C" fn start(seed: u32, side: i32, scenario: i32) {
+pub extern "C" fn start(seed: u32, side: i32, scenario: i32, ruleset: i32) {
     HOST.with_borrow_mut(|h| {
-        let mut g = Game::of(seed, scenario.max(0) as usize);
+        let mut g = Game::of(seed, scenario.max(0) as usize, ruleset.max(0) as usize);
         h.side = (side as usize).min(2);
         g.computer = [h.side != 0, h.side != 1];
         h.game = Some(g);
@@ -217,7 +218,7 @@ mod tests {
 
     /// Plays a while, looking at the war as this client would, and gives back its digests.
     fn play(side: i32, computers: [i32; 2]) -> Vec<u32> {
-        start(5, side, 0);
+        start(5, side, 0, 0);
         let mut all = vec![digest()];
         computer(0, computers[0]);
         computer(1, computers[1]);
@@ -246,7 +247,7 @@ mod tests {
     #[test]
     fn a_computer_turned_off_gives_no_orders() {
         for side in 0..2 {
-            start(5, 2, 0);
+            start(5, 2, 0, 0);
             computer(side, 0);
             for _ in 0..3000 {
                 step();

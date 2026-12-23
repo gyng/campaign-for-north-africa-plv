@@ -1,5 +1,6 @@
 // The army's flag, laid over the corner of the screen like a cloth over the corner of the table.
 import { useEffect, useRef, useState } from "react";
+import { useDesk } from "./desk.ts";
 import type { UnitKind } from "../sim/core.ts";
 import { COLS, Cloth, ROWS } from "./cloth.ts";
 
@@ -158,6 +159,7 @@ function lay(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
 }
 
 export function Flag({ side }: { side: number }) {
+  const flag = useDesk().session.theatre.flags[side];
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -169,12 +171,12 @@ export function Flag({ side }: { side: number }) {
     picture.onload = () => {
       clear = lay(canvas, picture);
     };
-    picture.src = `./flags/${side ? "commonwealth" : "axis"}.webp`;
+    picture.src = `./flags/${flag}.webp`;
     return () => {
       picture.onload = null;
       clear();
     };
-  }, [side]);
+  }, [flag]);
   // A canvas keeps its context, so each side gets its own.
   return <canvas key={side} ref={ref} className="flag" aria-hidden="true" />;
 }

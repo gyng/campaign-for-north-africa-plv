@@ -1,6 +1,5 @@
 // The menu page for two players: open a room and send the link, or go into one with its code.
 import { useState } from "react";
-import { SIDES } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Tip } from "./kit.tsx";
 import { CLOCKS, Campaigns } from "./NewWar.tsx";
@@ -14,6 +13,10 @@ export function DuelPage() {
   const [scenario, setScenario] = useState(0);
   const [side, setSide] = useState(0);
   const [clock, setClock] = useState(0);
+  const [ruleset, setRuleset] = useState(0);
+  const { scenarios, theatres, rulesets } = desk.session.catalog;
+  /** The room may be about a campaign on another map than the one behind this page. */
+  const sides = theatres[scenarios[duel.setup?.scenario ?? scenario].theatre].sides;
   const [code, setCode] = useState(invited);
   const [wrong, setWrong] = useState("");
   const [copied, setCopied] = useState(false);
@@ -25,7 +28,7 @@ export function DuelPage() {
       <>
         <p>
           {duel.live
-            ? `You play the ${SIDES[duel.side]}. The war starts when the other player comes.`
+            ? `You play the ${sides[duel.side]}. The war starts when the other player comes.`
             : "Calling the room."}
         </p>
         <p className="code">{duel.room.code}</p>
@@ -45,7 +48,7 @@ export function DuelPage() {
     setBusy(true);
     setWrong("");
     try {
-      await duel.open({ scenario, side, strict: clock === 1, build: __BUILD__ });
+      await duel.open({ scenario, ruleset, side, strict: clock === 1, build: __BUILD__ });
     } catch (e) {
       setWrong(e instanceof TypeError ? "The room server does not answer." : (e as Error).message);
     }
@@ -77,8 +80,9 @@ export function DuelPage() {
       {problem && <p className="bad">{problem}</p>}
       <h3>Or open a room</h3>
       <Campaigns kinds={["campaign", "skirmish"]} value={scenario} onPick={setScenario} />
-      <Choice name="Your side" options={SIDES.map((name) => ({ name }))} value={side} onPick={setSide} />
+      <Choice name="Your side" options={sides.map((name) => ({ name }))} value={side} onPick={setSide} />
       <Choice name="Clock" options={CLOCKS} value={clock} onPick={setClock} />
+      <Choice name="Rules" options={rulesets} value={ruleset} onPick={setRuleset} />
       <Tip text="Either of you can stop the clock in a pausable war">
         <button className={`big ${code ? "" : "main"}`} disabled={busy} onClick={() => void open()}>
           Open a room

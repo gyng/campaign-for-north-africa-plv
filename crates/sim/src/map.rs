@@ -15,10 +15,16 @@ pub enum Terrain {
     Delta,
     Cliff,
     Wadi,
+    Jungle,
+    Wood,
+    Paddy,
+    /// Too deep for vehicles, but for a bridge.
+    River,
 }
 use Terrain::*;
-const ALL: [Terrain; 10] = [
-    Sea, Clear, Gravel, Rough, Mountain, Sand, Marsh, Delta, Cliff, Wadi,
+const ALL: [Terrain; 14] = [
+    Sea, Clear, Gravel, Rough, Mountain, Sand, Marsh, Delta, Cliff, Wadi, Jungle, Wood, Paddy,
+    River,
 ];
 
 #[derive(Clone)]
@@ -115,7 +121,7 @@ impl Map {
             }
         }
         map.measure_sea();
-        for (lines, terrain) in [(&r.wadis, Wadi), (&r.cliffs, Cliff)] {
+        for (lines, terrain) in [(&r.wadis, Wadi), (&r.cliffs, Cliff), (&r.rivers, River)] {
             for line in lines {
                 for pair in line.points.windows(2) {
                     let ends = (point(r, pair[0]), point(r, pair[1]));
@@ -239,7 +245,7 @@ impl Map {
     fn trace(&self, a: usize, b: usize) -> Vec<usize> {
         let cost = |_: usize, h: usize, _: usize| match self.terrain[h] {
             Sea => None,
-            Cliff | Mountain | Marsh => Some(1.6),
+            Cliff | Mountain | Marsh | River => Some(1.6),
             _ => Some(1.0),
         };
         crate::path::find(&self.grid, a, b, 1.0, cost).unwrap_or_default()

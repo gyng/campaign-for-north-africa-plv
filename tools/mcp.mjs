@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { GUIDE, Wrong, toolsFor } from "../web/src/agent/tools.ts";
 import { Core } from "../web/src/sim/core.ts";
+import { settle } from "../web/src/data/words.ts";
 import { Session } from "../web/src/sim/session.ts";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -17,6 +18,7 @@ try {
   process.exit(1);
 }
 const session = new Session(await Core.from(file));
+settle(session.catalog);
 const start = (scenario, side) => session.begin((Math.random() * 1e9) | 0, side, { scenario });
 const tools = toolsFor({ session, start });
 

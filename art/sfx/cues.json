@@ -4,13 +4,13 @@
   "cues": {
     "gun": {
       "s": 1.6,
-      "takes": 3,
+      "takes": 5,
       "max": 1.4,
       "text": "One shot from a 1941 field howitzer in open desert. A deep hard thump and a short breech clank."
     },
     "tank": {
       "s": 1.2,
-      "takes": 3,
+      "takes": 5,
       "max": 1,
       "text": "One shot from a 1941 tank's high-velocity 50 mm gun. A hard flat crack with a deep thump under it."
     },
@@ -34,7 +34,7 @@
     },
     "bombs": {
       "s": 3,
-      "takes": 2,
+      "takes": 4,
       "max": 2.8,
       "text": "A stick of three aircraft bombs landing one after another on a harbour, deep thuds."
     },
@@ -49,63 +49,81 @@
       "takes": 2,
       "max": 2.6,
       "text": "One long low blast from a cargo steamer's horn across a harbour.",
-      "use": [1]
+      "use": [
+        1
+      ]
     },
     "halt": {
       "s": 1.2,
       "takes": 2,
       "max": 1,
       "text": "A truck brakes to a stop on gravel, brake squeak and handbrake ratchet.",
-      "use": [1]
+      "use": [
+        1
+      ]
     },
     "order": {
       "s": 0.7,
       "takes": 3,
       "max": 0.4,
       "text": "A field telephone handset picked up from its cradle, one crisp bakelite click.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "no": {
       "s": 0.6,
       "takes": 2,
       "max": 0.45,
       "text": "A dull double knock of a fist on a wooden map table.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "page": {
       "s": 0.8,
       "takes": 2,
       "max": 0.7,
       "text": "A heavy paper map unfolded quickly, one movement.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "done": {
       "s": 0.8,
       "takes": 3,
       "max": 0.7,
       "text": "A pencil ticks a box on thick paper with one firm quick stroke, then a rubber stamp thump.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "good": {
       "s": 1.6,
       "takes": 3,
       "max": 1.05,
       "text": "A typewriter carriage bell rings once, bright, and the carriage slides back.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "bad": {
       "s": 1.6,
       "takes": 3,
       "max": 0.9,
       "text": "A 1940s field telephone rings urgently, two short rattling rings.",
-      "use": [1]
+      "use": [
+        1
+      ]
     },
     "arrive": {
       "s": 2.6,
       "takes": 2,
       "max": 2.4,
       "text": "A column of army trucks pulls up on gravel, engines idling down, one door slams.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "dump": {
       "s": 1.6,
@@ -126,14 +144,18 @@
       "takes": 2,
       "loop": true,
       "text": "Steady warm wind over open flat desert, fine sand hissing along the ground.",
-      "use": [1]
+      "use": [
+        1
+      ]
     },
     "storm": {
       "s": 12,
       "takes": 2,
       "loop": true,
       "text": "Inside a violent desert sandstorm, dense roaring wind and sand scouring canvas.",
-      "use": [1],
+      "use": [
+        1
+      ],
       "even": 0.5
     },
     "engines": {
@@ -141,7 +163,9 @@
       "takes": 2,
       "loop": true,
       "text": "Several 1941 tanks driving slowly together across stony desert, low engines and clanking tracks, steady.",
-      "use": [1],
+      "use": [
+        1
+      ],
       "even": 0.5
     },
     "trucks": {
@@ -149,7 +173,9 @@
       "takes": 2,
       "loop": true,
       "text": "A convoy of 1940s petrol trucks driving steadily on a desert road, heard from the roadside, even hum.",
-      "use": [1]
+      "use": [
+        1
+      ]
     },
     "battle": {
       "s": 12,
@@ -169,7 +195,9 @@
       "takes": 2,
       "max": 0.55,
       "text": "A soft grease pencil draws one short quick stroke on a thick paper map on a wooden table, close.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "rain": {
       "takes": 0,
@@ -191,13 +219,112 @@
       "takes": 2,
       "max": 1.3,
       "text": "An empty brass artillery shell case hung up as an alarm gong, struck hard three times very fast with an iron bar. Harsh, bright, close.",
-      "use": [2]
+      "use": [
+        2
+      ]
     },
     "burst": {
       "s": 2.2,
       "takes": 2,
       "max": 1.9,
       "text": "The sudden start of a 1941 firefight in open desert. A machine gun burst, ragged rifle shots and one light field gun, all at once, at medium distance."
+    },
+    "far": {
+      "s": 2.6,
+      "takes": 3,
+      "max": 2.4,
+      "text": "One heavy 1940s howitzer fires several kilometres away in open country. A single soft deep boom that rolls away, no crack."
+    },
+    "mg": {
+      "s": 1.6,
+      "takes": 3,
+      "max": 1.4,
+      "text": "One 1940s belt-fed machine gun fires a single burst of about ten rounds, outdoors, from eighty metres."
+    },
+    "pak": {
+      "s": 1.2,
+      "takes": 3,
+      "max": 1,
+      "text": "One shot from a small 1940s anti-tank gun, outdoors. A very sharp dry crack, then the shell case rings out of the breech."
+    },
+    "hit": {
+      "s": 1.2,
+      "takes": 3,
+      "max": 1,
+      "text": "A solid shot strikes the thick steel armour of a tank and glances off. One heavy metallic clang with a short whirr."
+    },
+    "dive": {
+      "s": 4.5,
+      "takes": 2,
+      "max": 4.2,
+      "text": "A 1940s dive bomber dives, its engine and propeller howl rising steeply, then pulls out low and climbs away. No explosion."
+    },
+    "naval": {
+      "s": 3,
+      "takes": 2,
+      "max": 2.8,
+      "text": "A 1940s warship fires one broadside of heavy guns, heard across open water. A huge flat boom with a long low tail over the sea."
+    },
+    "fall": {
+      "s": 2.8,
+      "takes": 2,
+      "max": 2.6,
+      "text": "A brick building collapses after shelling. Masonry and roof beams come down, bricks settle, dust."
+    },
+    "mortar": {
+      "s": 2.2,
+      "takes": 2,
+      "max": 2,
+      "text": "A 1940s infantry mortar. A hollow metallic thump from the tube, and a second later one muffled burst in soft wet ground."
+    },
+    "night": {
+      "s": 12,
+      "takes": 2,
+      "loop": true,
+      "text": "Desert night in 1941, very quiet: a thin cool breeze over sand, one or two faint crickets, wide empty air.",
+      "even": 0.4
+    },
+    "town": {
+      "s": 12,
+      "takes": 2,
+      "loop": true,
+      "text": "A Mediterranean harbour town in 1941 heard from its edge: water against a stone quay, a distant hand cart, a far-off hammer, gulls now and then, no engines.",
+      "even": 0.5
+    },
+    "jungleDay": {
+      "s": 14,
+      "takes": 2,
+      "loop": true,
+      "text": "Malayan rainforest at midday: a dense steady wall of cicadas, a few birds far off, humid still air.",
+      "even": 0.5
+    },
+    "jungleNight": {
+      "s": 14,
+      "takes": 2,
+      "loop": true,
+      "text": "Malayan rainforest at night: crickets and tree frogs, layered and steady, dripping leaves.",
+      "even": 0.5
+    },
+    "monsoon": {
+      "s": 12,
+      "takes": 2,
+      "loop": true,
+      "text": "Heavy monsoon rain on broad jungle leaves, dense and steady, water running off.",
+      "even": 0.4
+    },
+    "polder": {
+      "s": 12,
+      "takes": 2,
+      "loop": true,
+      "text": "Flat wet Dutch farmland in September: steady wind in poplars and grass, a few jackdaws far away.",
+      "even": 0.5
+    },
+    "river": {
+      "s": 12,
+      "takes": 2,
+      "loop": true,
+      "text": "A wide slow river heard from the bank, small waves against mud and reeds, steady.",
+      "even": 0.4
     }
   }
 }

@@ -48,6 +48,24 @@
       "lang": "en",
       "design": "A South African farmer turned soldier, 36, speaking English with a strong Afrikaans accent. Slow, sturdy, sun-dried baritone, dry humour. Close microphone, clean recording.",
       "id": "gcpwQWn0DAYpj3gTrtct"
+    },
+    "jp1": {
+      "lang": "ja",
+      "design": "A Japanese army captain, 36, native Japanese speaker from Tokyo with standard pronunciation. Clipped, controlled, firm baritone, used to giving orders over a field telephone. Close microphone, clean recording.",
+      "id": "bjgPv7mM6FVJMP8p6XRM"
+    },
+    "cn1": {
+      "lang": "zh",
+      "design": "A Chinese army officer, 40, native Mandarin speaker with a clear northern accent. Steady, weathered, warm baritone with dry humour, used to speaking over a field telephone. Close microphone, clean recording.",
+      "id": "9Q9hOmbeZTP2eqRB1BbE"
+    },
+    "us1": {
+      "lang": "en",
+      "stock": "cjVigY5qzO86Huf0OWal"
+    },
+    "us2": {
+      "lang": "en",
+      "stock": "N2lVS1w4EtoT3dr4eOWO"
     }
   },
   "how": {
@@ -64,6 +82,7 @@
     "again": "[deadpan]"
   },
   "retake": {
+    "cn1-move-2": 6,
     "de2-again-1": 2,
     "pl1-picked-2": 2,
     "au1-picked-4": 2,
@@ -133,6 +152,36 @@
     "za1-contact-1": 2,
     "za1-fight-1": 2,
     "za1-winning-1": 2,
-    "de1-picked-2": 2
+    "de1-picked-2": 2,
+    "jp1-picked-3": 4,
+    "jp1-again-3": 2,
+    "jp1-move-1": 4,
+    "jp1-attack-1": 4,
+    "jp1-attack-2": 2,
+    "jp1-fight-2": 4,
+    "jp1-winning-1": 4,
+    "jp1-broken-1": 2,
+    "jp1-noWater-1": 2,
+    "jp1-noAmmo-1": 3,
+    "jp1-rest-1": 3,
+    "cn1-move-1": 3,
+    "cn1-attack-2": 2,
+    "cn1-fight-1": 4,
+    "cn1-noFuel-1": 2,
+    "cn1-noAmmo-1": 2,
+    "cn1-rest-1": 4,
+    "cn1-arrive-1": 3,
+    "cn1-town-1": 4,
+    "de1-again-4": 2,
+    "de2-noWater-2": 2,
+    "gb1-again-5": 2,
+    "gb1-winning-2": 2,
+    "gb1-move-4": 2,
+    "gb2-again-6": 2,
+    "us1-fight-2": 2,
+    "us1-noFuel-1": 2,
+    "us2-losses-1": 2,
+    "us2-broken-1": 2,
+    "us2-noWater-1": 2
   }
 }
