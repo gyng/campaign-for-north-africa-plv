@@ -1,7 +1,7 @@
 // A war between two people: the line to the room, the two pages in step, and what they say to each other.
 import type { Session } from "../sim/session.ts";
 import { Lockstep } from "./lockstep.ts";
-import { type FromRoom, MOST, type Setup } from "./protocol.ts";
+import { type FromRoom, MOST, type Ready, type Setup } from "./protocol.ts";
 import { openRoom, Room, seat } from "./room.ts";
 
 export type Said = { id: number; side: number; text: string };
@@ -18,6 +18,9 @@ export class Duel {
   here = false;
   /** Our own line is up. */
   live = false;
+  /** Who is ready, by side. The war starts when both are. */
+  ready: Ready = [false, false];
+  private started = false;
   /** Why it ended, if it did. */
   over: string | null = null;
   said: Said[] = [];
@@ -85,10 +88,14 @@ export class Duel {
   say(text: string) {
     this.room?.send({ t: "chat", text });
   }
+  /** The room starts the war when both are. */
+  prepare(on: boolean) {
+    this.room?.send({ t: "ready", on });
+  }
   /** Ends it for both. */
   leave() {
     if (!this.room) return;
-    if (this.begun) this.room.send({ t: "end" });
+    this.room.send({ t: "end" });
     this.close();
   }
   /** Plays on against the computer, when the other player has gone. */
@@ -100,7 +107,8 @@ export class Duel {
   private close() {
     this.room?.close();
     this.room = this.step = this.session.link = null;
-    this.live = this.here = this.begun = this.broken = false;
+    this.live = this.here = this.begun = this.started = this.broken = false;
+    this.ready = [false, false];
     this.held = -1;
     this.splits = 0;
     this.touch();
@@ -121,6 +129,7 @@ export class Duel {
       if (m.setup.build !== __BUILD__ || !scenarios[m.setup.scenario] || !rulesets[m.setup.ruleset])
         return this.finish("The other player has another version. Load the page again.");
       Object.assign(this, { side: m.side, setup: m.setup, seed: m.seed, live: true, here: m.here });
+      Object.assign(this, { ready: m.ready, started: m.started });
       this.step ??= new Lockstep(m.side, {
         order: (k, c) => {
           for (let i = 0; i < c.length; i += MOST)
@@ -137,7 +146,13 @@ export class Duel {
     } else if (m.t === "peer") {
       if (this.begun && m.here !== this.here)
         this.note(m.here ? "The other player is back." : "The other player has dropped out.");
+      if (!this.begun && m.here && !this.here) this.onSaid();
       this.here = m.here;
+    } else if (m.t === "ready") {
+      if (m.ready[1 - this.side] && !this.ready[1 - this.side]) this.onSaid();
+      this.ready = m.ready;
+    } else if (m.t === "start") {
+      this.started = true;
       this.begin();
     } else if (m.t === "turn") {
       this.held = -1;
@@ -158,10 +173,9 @@ export class Duel {
       this.finish("The other player has left.");
     }
   }
-  /** Starts when both are there, or picks up a war that had begun. */
+  /** Starts when both are ready, or picks up a war that had begun. */
   private begin() {
-    if (this.begun || !this.setup || !this.step || !this.room) return;
-    if (!this.here && this.step.known < 0) return;
+    if (this.begun || !this.started || !this.setup || !this.step || !this.room) return;
     this.begun = true;
     if (!this.onStart(this.setup, this.seed, this.side)) return;
     this.step.wake();

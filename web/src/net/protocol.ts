@@ -29,6 +29,7 @@ export type Setup = {
   /** Both must play by the same rules, so both need the same build of the sim. */
   build: string;
 };
+export type Ready = [boolean, boolean];
 export type ToRoom =
   /** `k` counts the first of these orders, so that one sent twice is taken once. */
   | { t: "order"; k: number; c: Order[] }
@@ -36,6 +37,8 @@ export type ToRoom =
   /** Send everything after turn `n`. */
   | { t: "from"; n: number }
   | { t: "chat"; text: string }
+  /** Before the war: it starts when both are. */
+  | { t: "ready"; on: boolean }
   | { t: "end" };
 export type FromRoom =
   | {
@@ -48,11 +51,17 @@ export type FromRoom =
       here: boolean;
       /** Orders of ours that the room has. */
       k: number;
+      /** Who is ready, by side, and whether the war has started. */
+      ready: Ready;
+      started: boolean;
     }
   /** Turns that had orders in them, and the last turn there was. */
   | { t: "past"; turns: [n: number, c: Given[]][]; n: number; done: boolean }
   | { t: "turn"; n: number; c?: Given[] }
   | { t: "peer"; here: boolean }
+  | { t: "ready"; ready: Ready }
+  /** Both were ready. */
+  | { t: "start" }
   /** The clock stands still until a slow page has caught up. */
   | { t: "hold"; side: number }
   /** The two wars differ. Both play it again from the start. */

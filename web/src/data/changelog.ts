@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.15",
+    date: "2026-12-23",
+    title: "Ready When You Are",
+    summary:
+      "Two players now meet in a room first. See who is there and what you are about to play, talk, and start when both are ready.",
+    kinds: {
+      New: ["A room before the war for two players, where each of you says when you are ready"],
+      Fixed: [
+        "A war between two people goes on after a new version of the game is released",
+        "Somebody who leaves the room before the war makes place for another",
+        "The camera behind the menu no longer shows the table beside the map",
+      ],
+      "Under the hood": ["Tighter limits on rooms, and a page about how they are kept safe"],
+    },
+  },
+  {
     version: "0.14",
     date: "2026-12-23",
     title: "Point Taken",

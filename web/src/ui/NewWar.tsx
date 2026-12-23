@@ -14,7 +14,7 @@ import { WorldMap } from "./WorldMap.tsx";
 
 export type Start = (o: { side: number; strict: boolean; scenario: number; ruleset?: number }) => void;
 type Kind = Catalog["scenarios"][number]["kind"];
-const CLOCKS = [
+export const CLOCKS = [
   { name: "Pausable", about: "Stop the clock to think and give orders." },
   { name: "Full real time", about: "No pause, and one speed." },
 ] as const;

@@ -21,7 +21,7 @@ export class Camera {
   private clock = 0;
   private wantAt = new THREE.Vector3(24, 0, 34);
   private wantFar = 40;
-  private edge: [number, number];
+  readonly edge: [number, number];
   private ray = new THREE.Raycaster();
   private table = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.08);
 
@@ -51,6 +51,10 @@ export class Camera {
     this.wantAt.set(x, 0, Math.max(z, Math.min(ahead - BEYOND, this.edge[1] / 2)));
     this.pan(0, 0);
     this.wantFar = far;
+  }
+  /** Half of the width in view, from this far. */
+  half(far: number) {
+    return far * Math.tan(THREE.MathUtils.degToRad(this.lens.fov / 2)) * this.lens.aspect;
   }
   /** Zooms, keeping what is under the pointer there. */
   zoom(by: number, under: THREE.Vector3 | null) {

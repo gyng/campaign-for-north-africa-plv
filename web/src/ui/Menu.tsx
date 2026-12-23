@@ -28,7 +28,7 @@ const TITLES = {
 };
 export function Menu({ start }: { start: Start }) {
   const desk = useDesk();
-  const [page, setPage] = useState<Page>(invited() ? "duel" : "home");
+  const [page, setPage] = useState<Page>(invited() || desk.duel.on ? "duel" : "home");
   const [picked, pick] = useState<number | null>(null);
   const turn = (to: Page) => {
     pick(null);
@@ -44,6 +44,9 @@ export function Menu({ start }: { start: Start }) {
     return () => removeEventListener("keydown", press);
   });
   const steps = { picked, pick };
+  // A guest comes into the room without having picked a war.
+  const war = page === "duel" && desk.duel.setup && desk.duel.on ? desk.duel.setup.scenario : picked;
+  const title = war === null ? page !== "home" && TITLES[page] : desk.session.catalog.scenarios[war].name;
   return (
     <div className="veil">
       <div className="menu">
@@ -54,8 +57,7 @@ export function Menu({ start }: { start: Start }) {
         ) : (
           <>
             <button className="back" onClick={back}>
-              <ArrowLeft size={18} />{" "}
-              <h2>{picked === null ? TITLES[page] : desk.session.catalog.scenarios[picked].name}</h2>
+              <ArrowLeft size={18} /> <h2>{title}</h2>
             </button>
             {page === "new" && <NewWar start={start} kind="campaign" {...steps} />}
             {page === "skirmish" && <NewWar start={start} kind="skirmish" {...steps} />}

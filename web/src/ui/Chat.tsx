@@ -1,6 +1,5 @@
 // What two players say to each other, bottom left. Enter opens it.
 import { useEffect, useRef, useState } from "react";
-import { SIDES } from "../data/words.ts";
 import { NOBODY } from "../net/duel.ts";
 import { LONG } from "../net/protocol.ts";
 import { useDesk } from "./desk.ts";
@@ -21,13 +20,16 @@ export function Chat() {
     return () => void (desk.talk = () => {});
   }, [desk]);
   if (!duel.on && !duel.said.length) return null;
+  // Before the war the room may be about another country than the map behind the menu.
+  const { scenarios, theatres } = desk.session.catalog;
+  const { sides } = theatres[scenarios[duel.setup?.scenario ?? desk.session.scenario].theatre];
   const lines = duel.said.filter((l) => !quiet || l.side === NOBODY).slice(open ? -MANY : -FEW);
   return (
     <section id="chat" aria-label="Chat" className={open ? "open" : ""}>
       <ul role="log">
         {lines.map((l) => (
           <li key={l.id} className={l.side === NOBODY ? "dim" : `side${l.side}`}>
-            {l.side !== NOBODY && <b>{l.side === duel.side ? "You" : SIDES[l.side]}</b>} {l.text}
+            {l.side !== NOBODY && <b>{l.side === duel.side ? "You" : sides[l.side]}</b>} {l.text}
           </li>
         ))}
       </ul>

@@ -59,7 +59,26 @@ try {
     return duel.room.code;
   });
   check("a room opens", /^[A-Z2-9]{6}$/.test(code), code);
+  const duel = (page, f) => page.evaluate(f);
   await b.evaluate((code) => cna.desk.duel.join(code), code);
+  check("the room tells who is here", await until(a, () => cna.desk.duel.here));
+  await duel(a, () => cna.desk.duel.prepare(true));
+  check("one sees that the other is ready", await until(b, () => cna.desk.duel.ready[1]));
+  await wait(700);
+  check(
+    "one alone does not start it",
+    !(await a.evaluate(() => cna.desk.duel.playing)) && !(await b.evaluate(() => cna.desk.duel.playing)),
+  );
+  await duel(b, () => cna.desk.duel.leave());
+  check("a guest can leave", await until(a, () => cna.desk.duel.on && !cna.desk.duel.here));
+  await b.evaluate((code) => cna.desk.duel.join(code), code);
+  check("and somebody can take the place", await until(b, () => cna.desk.duel.live && cna.desk.duel.here));
+  await duel(a, () => cna.desk.duel.prepare(false));
+  await duel(b, () => cna.desk.duel.prepare(true));
+  await wait(700);
+  check("one can take it back", !(await b.evaluate(() => cna.desk.duel.playing)));
+  await a.screenshot({ path: ".shots/lobby.png" });
+  await duel(a, () => cna.desk.duel.prepare(true));
   check(
     "both are in the war",
     (await until(a, () => cna.desk.duel.playing)) && (await until(b, () => cna.desk.duel.playing)),
@@ -155,6 +174,19 @@ try {
   const c = await open();
   await c.evaluate((code) => cna.desk.duel.join(code), code);
   check("a third player is turned away", await until(c, () => /already/.test(cna.desk.duel.over ?? "")));
+  const other = await c.evaluate(async () => {
+    const { duel } = cna.desk;
+    await duel.open({ scenario: 0, ruleset: 0, side: 0, strict: false, build: cna.build });
+    return duel.room.code;
+  });
+  const d = await open();
+  await d.evaluate((code) => cna.desk.duel.join(code), other);
+  await until(d, () => cna.desk.duel.here);
+  await c.evaluate(() => cna.desk.duel.leave());
+  check(
+    "a guest is told when the room is closed",
+    await until(d, () => /left/.test(cna.desk.duel.over ?? "")),
+  );
   await b.context().close();
   check("the other is told of a drop", await until(a, () => !cna.desk.duel.here));
   await a.evaluate(() => cna.desk.duel.alone());

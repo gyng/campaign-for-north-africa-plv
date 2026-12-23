@@ -9,6 +9,7 @@ import {
   type Order,
   PING,
   PONG,
+  type Ready,
   SHUT,
   type Setup,
   type ToRoom,
@@ -24,23 +25,28 @@ type Env = {
   OPENING: { limit(o: { key: string }): Promise<{ success: boolean }> };
   JOINING: { limit(o: { key: string }): Promise<{ success: boolean }> };
 };
-/** `at` is the last turn that the page has played, `k` how many orders it has given. */
+/** `at` is the last turn that the page has played. */
 /** `stale` is a page that has been told to play again and still reports on the war before that. */
-type Seat = { side: number; at: number; k: number; stale?: boolean };
+type Seat = { side: number; at: number; stale?: boolean };
 
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE = /^[A-HJKMNP-Z2-9]{6}$/;
 /** Rooms opened in a day, by everybody together. */
 const ROOMS_A_DAY = 300;
+/** And by one address, so that nobody can use up everybody's. */
+const MINE_A_DAY = 40;
 /** A room with nobody in it goes after this, and every room after a day. */
 const EMPTY = 30 * 60_000;
 const OLD = 24 * 3600_000;
 /** Bytes in a message, messages in a second and in a burst. */
 const BIG = 4096;
 const [RATE, BURST] = [15, 60];
-/** Turns with orders that are kept, and turns in one message about the past. */
-const KEPT = 20_000;
+/** Orders of one side in a whole war. Nobody comes near that by playing. */
+const GAME = 100_000;
+/** Turns in one message about the past. */
 const PIECE = 1500;
+/** Turns that a running clock is written down ahead. After a cut, both pages play up to that many empty ones. */
+const AHEAD = 30;
 /** Turns that a page may be behind before the clock waits for it, and how near it must come again. */
 const [FAR, NEAR] = [40, 15];
 /** Turns without an order after which the clock stops, until there is one. */
@@ -67,6 +73,21 @@ function readSetup(text: string): Setup | null {
     return null;
   }
 }
+/** Somebody with IPv6 has a whole network of addresses, so its first half counts as one. */
+function network(address: string) {
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.split("::");
+  const parts = head.split(":").filter(Boolean);
+  if (tail !== undefined) {
+    const rest = tail.split(":").filter(Boolean);
+    while (parts.length + rest.length < 8) parts.push("0");
+    parts.push(...rest);
+  }
+  return parts
+    .slice(0, 4)
+    .map((p) => p.replace(/^0+(?=.)/, "").toLowerCase())
+    .join(":");
+}
 const isOrder = (o: unknown): o is Order =>
   Array.isArray(o) &&
   o.length === 3 &&
@@ -80,7 +101,7 @@ export default {
     const origin = request.headers.get("Origin") ?? "";
     if (!env.ORIGINS.split(",").includes(origin)) return new Response("Not from here", { status: 403 });
     const headers = { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
-    const key = request.headers.get("CF-Connecting-IP") ?? "nobody";
+    const key = network(request.headers.get("CF-Connecting-IP") ?? "nobody");
     const busy = () => new Response("Too many", { status: 429, headers });
 
     if (url.pathname === "/api/rooms" && request.method === "POST") {
@@ -89,7 +110,7 @@ export default {
         return new Response("Too long", { status: 413, headers });
       const setup = readSetup(await request.text());
       if (!setup) return new Response("Not a setup", { status: 400, headers });
-      if (!(await env.GATE.getByName("gate").pass())) return busy();
+      if (!(await env.GATE.getByName("gate").pass(key))) return busy();
       const code = [...random(6)].map((v) => LETTERS[v % LETTERS.length]).join("");
       await env.ROOMS.getByName(code).open(setup);
       return Response.json({ code }, { headers });
@@ -105,13 +126,24 @@ export default {
 
 /** Counts the rooms of a day, so that nobody can run up a bill. */
 export class Gate extends DurableObject<Env> {
-  pass() {
+  /** Addresses are kept only as hashes, with a salt that is thrown away with the day. */
+  async pass(address: string) {
     const { kv } = this.ctx.storage;
     const day = new Date().toISOString().slice(0, 10);
-    const was = kv.get<{ day: string; rooms: number }>("today");
-    const rooms = was?.day === day ? was.rooms + 1 : 1;
-    if (rooms > ROOMS_A_DAY) return false;
-    kv.put("today", { day, rooms });
+    type Today = { day: string; rooms: number; salt: string; by: Record<string, number> };
+    const read = (): Today => {
+      const was = kv.get<Today>("today");
+      return was?.day === day && was.by ? was : { day, rooms: 0, salt: random(4).join(), by: {} };
+    };
+    const { salt } = read();
+    kv.put("today", { ...read(), salt });
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + address));
+    const who = [...new Uint8Array(hash).slice(0, 8)].map((v) => v.toString(16).padStart(2, "0")).join("");
+    // Somebody else may have come by in the meantime.
+    const today = read();
+    const mine = (today.by[who] ?? 0) + 1;
+    if (today.rooms >= ROOMS_A_DAY || mine > MINE_A_DAY) return false;
+    kv.put("today", { ...today, rooms: today.rooms + 1, by: { ...today.by, [who]: mine } });
     return true;
   }
 }
@@ -121,15 +153,31 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     // Answered without waking the room.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    const { sql } = ctx.storage;
+    if (![...sql.exec("SELECT name FROM sqlite_master WHERE name = 'turns'")].length) return;
+    // What was taken but had no turn yet is lost with the room, and the pages send it again.
+    for (const { c } of sql.exec<{ c: string }>("SELECT c FROM turns"))
+      for (const [side] of JSON.parse(c) as Given[]) this.taken[side]++;
   }
+  /** Orders taken from each side. */
+  private taken = [0, 0];
   private pace = new WeakMap<WebSocket, { left: number; at: number }>();
   private clock: ReturnType<typeof setInterval> | null = null;
-  /** The last turn. Written down whenever the clock stops. */
+  /** The last turn. */
   private turn = this.ctx.storage.kv.get<number>("turn") ?? -1;
+  /**
+   * The turn that is written down: the last one when the clock stops, and one still to come while it runs. A room
+   * that is cut off, as by a new release, starts again from there. So it never gives out a turn twice, and the turns
+   * it skipped had no orders in them.
+   */
+  private noted = this.turn;
   /** When the next turn is due. */
   private next = 0;
   private quiet = 0;
   private queue: Given[] = [];
+  /** Before the war, who is ready. Rooms from before there was such a thing have turns already. */
+  private ready = this.ctx.storage.kv.get<Ready>("ready") ?? [false, false];
+  private started = this.ctx.storage.kv.get<boolean>("started") ?? this.turn >= 0;
   /** What the pages say their war looks like after a turn. */
   private digests = new Map<number, number>();
 
@@ -168,14 +216,11 @@ export class Room extends DurableObject<Env> {
       theirs.close(shut, "");
       return reply();
     }
-    for (const old of this.of(side)) {
-      this.keep(old);
-      old.close(SHUT.twice, "");
-    }
-    const k = kv.get<number>(`k${side}`) ?? 0;
+    for (const old of this.of(side)) old.close(SHUT.twice, "");
+    const k = this.taken[side];
     this.ctx.acceptWebSocket(theirs, [String(side)]);
     // Until it says how far it is, it is not waited for.
-    theirs.serializeAttachment({ side, at: this.turn, k } satisfies Seat);
+    theirs.serializeAttachment({ side, at: this.turn } satisfies Seat);
     this.say(theirs, {
       t: "hello",
       side,
@@ -184,6 +229,8 @@ export class Room extends DurableObject<Env> {
       setup,
       here: this.of(1 - side).length > 0,
       k,
+      ready: this.ready,
+      started: this.started,
     });
     this.tell(1 - side, { t: "peer", here: true });
     return reply();
@@ -207,13 +254,22 @@ export class Room extends DurableObject<Env> {
       if (text) for (const s of [0, 1]) this.tell(s, { t: "chat", side, text });
       return true;
     }
+    if (m.t === "ready") {
+      if (typeof m.on !== "boolean") return false;
+      if (!this.started) this.set(side, m.on);
+      return true;
+    }
     if (m.t === "order") {
+      if (!this.started) return false;
       if (!whole(m.k, 0, 1e9) || !Array.isArray(m.c) || m.c.length > MOST || !m.c.every(isOrder))
         return false;
-      if (m.k > seat.k || this.queue.length > MOST * 4) return false;
+      const k = this.taken[side];
+      if (m.k > k || k > GAME || this.queue.length > MOST * 4) return false;
       // Those that came before are not taken again.
-      for (const [op, a, b] of m.c.slice(seat.k - m.k)) this.queue.push([side, op, a, b]);
-      from.serializeAttachment({ ...seat, k: Math.max(seat.k, m.k + m.c.length) } satisfies Seat);
+      for (const [op, a, b] of m.c.slice(k - m.k)) {
+        this.queue.push([side, op, a, b]);
+        this.taken[side]++;
+      }
       this.quiet = 0;
       this.run();
       return true;
@@ -251,7 +307,9 @@ export class Room extends DurableObject<Env> {
       return true;
     }
     if (m.t === "end") {
-      this.tell(1 - side, { t: "end" });
+      // Before the war, only whoever opened the room can close it. Somebody else can come in place of the other.
+      if (this.started || side === this.ctx.storage.kv.get<Setup>("setup")?.side)
+        this.tell(1 - side, { t: "end" });
       return true;
     }
     return false;
@@ -274,9 +332,22 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.deleteAll();
   }
 
+  private set(side: number, on: boolean) {
+    const { kv } = this.ctx.storage;
+    this.ready[side] = on;
+    kv.put("ready", this.ready);
+    for (const s of [0, 1]) this.tell(s, { t: "ready", ready: this.ready });
+    if (!this.ready.every(Boolean) || !this.of(0).length || !this.of(1).length) return;
+    this.started = true;
+    kv.put("started", true);
+    for (const s of [0, 1]) this.tell(s, { t: "start" });
+    this.run();
+  }
+
   /** Starts the clock, if both are here and neither is far behind. */
   private run() {
-    if (this.clock || !this.of(0).length || !this.of(1).length || this.slow(NEAR) >= 0) return;
+    if (!this.started || this.clock || !this.of(0).length || !this.of(1).length || this.slow(NEAR) >= 0)
+      return;
     this.next = Date.now() + TURN;
     this.clock = setInterval(() => this.beat(), TURN / 2);
   }
@@ -284,7 +355,11 @@ export class Room extends DurableObject<Env> {
     if (!this.clock) return;
     clearInterval(this.clock);
     this.clock = null;
-    this.ctx.storage.kv.put("turn", this.turn);
+    this.note(this.turn);
+  }
+  private note(turn: number) {
+    this.noted = turn;
+    this.ctx.storage.kv.put("turn", turn);
   }
   /** The timer is rough, so turns go by the time of day. After a long gap only a few are made up for. */
   private beat() {
@@ -301,10 +376,10 @@ export class Room extends DurableObject<Env> {
     }
     if (++this.quiet > ASLEEP) return this.stop();
     const n = ++this.turn;
+    if (n > this.noted) this.note(n + AHEAD);
     const c = this.queue.splice(0, MOST);
     if (c.length) this.ctx.storage.sql.exec("INSERT INTO turns VALUES (?, ?)", n, JSON.stringify(c));
     for (const s of [0, 1]) this.tell(s, c.length ? { t: "turn", n, c } : { t: "turn", n });
-    if (n > KEPT * 10) this.stop();
   }
   /** The side that is this many turns behind, or -1. */
   private slow(turns: number) {
@@ -315,9 +390,8 @@ export class Room extends DurableObject<Env> {
   private past(to: WebSocket, after: number) {
     const rows = [
       ...this.ctx.storage.sql.exec<{ n: number; c: string }>(
-        "SELECT n, c FROM turns WHERE n > ? ORDER BY n LIMIT ?",
+        "SELECT n, c FROM turns WHERE n > ? ORDER BY n",
         after,
-        KEPT,
       ),
     ];
     for (let i = 0; i <= rows.length; i += PIECE)
@@ -346,19 +420,21 @@ export class Room extends DurableObject<Env> {
   private tell(side: number, m: FromRoom) {
     for (const s of this.of(side)) this.say(s, m);
   }
-  private keep(from: WebSocket) {
-    const { side, k } = from.deserializeAttachment() as Seat;
-    const { kv } = this.ctx.storage;
-    if (k > (kv.get<number>(`k${side}`) ?? 0)) kv.put(`k${side}`, k);
-  }
   private gone(from: WebSocket) {
     // A room that was cleared away has nothing left to write to.
     if (!this.ctx.storage.kv.get("setup")) return;
-    this.keep(from);
     const { side } = from.deserializeAttachment() as Seat;
     if (this.of(side).some((s) => s !== from)) return;
     // The war waits for whoever dropped out.
     this.stop();
     this.tell(1 - side, { t: "peer", here: false });
+    if (this.started) return;
+    this.set(side, false);
+    const { kv } = this.ctx.storage;
+    const tokens = kv.get<(string | null)[]>("tokens");
+    // The seat of a guest who left is free for the next one.
+    if (!tokens || side === kv.get<Setup>("setup")?.side) return;
+    tokens[side] = null;
+    kv.put("tokens", tokens);
   }
 }

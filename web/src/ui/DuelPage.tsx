@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
-import { Briefing, Campaigns, Sides, type Steps, Terms } from "./NewWar.tsx";
+import { Briefing, CLOCKS, Campaigns, Sides, type Steps, Terms } from "./NewWar.tsx";
 
 const CODE = /[A-HJKMNP-Z2-9]{6}$/;
 export const invited = () => CODE.exec(location.hash.toUpperCase())?.[0] ?? "";
@@ -12,36 +12,11 @@ export function DuelPage({ picked, pick }: Steps) {
   const { duel } = desk;
   const [side, setSide] = useState(0);
   const { clock, ruleset } = desk.settings;
-  const { scenarios, theatres } = desk.session.catalog;
-  /** The room may be about a campaign on another map than the one behind this page. */
-  const sides = theatres[scenarios[duel.setup?.scenario ?? picked ?? 0].theatre].sides;
   const [code, setCode] = useState(invited);
   const [wrong, setWrong] = useState("");
-  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (duel.room) {
-    const link = `${location.origin}${location.pathname}#join=${duel.room.code}`;
-    return (
-      <>
-        <p>
-          {duel.live
-            ? `You play the ${sides[duel.side]}. The war starts when the other player comes.`
-            : "Calling the room."}
-        </p>
-        <p className="code">{duel.room.code}</p>
-        <button
-          className="big main"
-          onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
-        >
-          {copied ? "Copied" : "Copy the link for them"}
-        </button>
-        <button className="big" onClick={() => duel.leave()}>
-          Close the room
-        </button>
-      </>
-    );
-  }
+  if (duel.room) return <Lobby />;
   const open = async (scenario: number) => {
     setBusy(true);
     setWrong("");
@@ -91,6 +66,66 @@ export function DuelPage({ picked, pick }: Steps) {
       {problem && <p className="bad">{problem}</p>}
       <p className="dim">Or pick a war, and send somebody the link.</p>
       <Campaigns kinds={["campaign", "skirmish"]} onPick={pick} />
+    </>
+  );
+}
+
+/** The room before the war: who is there, what will be played, and a button for each to say that they are ready. */
+function Lobby() {
+  const desk = useDesk();
+  const { duel, session } = desk;
+  const [copied, setCopied] = useState(false);
+  const { code } = duel.room ?? {};
+  if (!duel.live || !duel.setup) return <p>Calling the room.</p>;
+  const { side, setup, here } = duel;
+  const { scenarios, theatres, rulesets } = session.catalog;
+  const war = scenarios[setup.scenario];
+  const { sides, flags } = theatres[war.theatre];
+  const link = `${location.origin}${location.pathname}#join=${code}`;
+  const state = (s: number) => (s !== side && !here ? "Not here yet" : duel.ready[s] ? "Ready" : "Not ready");
+  const mine = duel.ready[side];
+  return (
+    <>
+      <Briefing scenario={setup.scenario} />
+      <ul className="lobby">
+        {[side, 1 - side].map((s) => (
+          <li key={s} className={duel.ready[s] ? "ready" : ""}>
+            <img src={`./flags/${flags[s]}.webp`} alt="" />
+            <span>
+              {s === side ? "You" : "Them"}
+              <small>
+                {sides[s]}. {war.goal[s]}.
+              </small>
+            </span>
+            <b role="status">{state(s)}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="dim">
+        {CLOCKS[setup.strict ? 1 : 0].name}, {rulesets[setup.ruleset].name.toLowerCase()} rules
+      </p>
+      {!here && (
+        <div className="invite">
+          <span className="code">{code}</span>
+          <button
+            className="link"
+            onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
+          >
+            {copied ? "Copied" : "Copy the link for them"}
+          </button>
+        </div>
+      )}
+      <button className={`big ${mine ? "" : "main"}`} aria-pressed={mine} onClick={() => duel.prepare(!mine)}>
+        {mine ? "Wait, not ready" : "Ready"}
+      </button>
+      <button className="big" onClick={() => duel.leave()}>
+        {side === setup.side ? "Close the room" : "Leave the room"}
+      </button>
+      {mine && (
+        <p className="dim">
+          {here ? "It starts when they are ready too." : "It starts when they come and are ready."}
+        </p>
+      )}
     </>
   );
 }

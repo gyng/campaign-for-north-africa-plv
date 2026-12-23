@@ -38,6 +38,9 @@ const WORTH: Record<string, [number, string]> = {
   retreat: [13, "falls back"],
 };
 
+/** How far the subject stands right of the middle behind the menu, for each hex of distance. */
+const MENU = 0.24;
+
 export class Director {
   /** How fast the camera follows during a shot. Behind the menu it drifts. */
   get ease() {
@@ -69,7 +72,21 @@ export class Director {
   /** Where the camera looks. The menu is on the left, so there the subject goes to the right. */
   private aim(spot: Spot, far: number): [number, number, number] {
     const wide = this.behind ? far * 1.7 : far;
-    return [spot.x - (this.behind ? wide * 0.24 : 0), spot.z, wide];
+    if (!this.behind) return [spot.x, spot.z, wide];
+    // The table beside the map makes no sense behind the menu.
+    const [least, most] = this.inland(wide);
+    return [Math.max(least, Math.min(most, spot.x - wide * MENU)), spot.z, wide];
+  }
+  /** From where to where the camera can stand without showing the side of the map. */
+  private inland(wide: number) {
+    const [width] = this.camera.edge;
+    const half = Math.min(this.camera.half(wide), width / 2);
+    return [half, width - half];
+  }
+  /** Whether the menu can show it: not so far west that it would lie under the menu itself. */
+  private shows(s: Shot) {
+    const spot = s.at();
+    return !this.behind || (!!spot && spot.x - s.far * 1.7 * MENU >= this.inland(s.far * 1.7)[0]);
   }
 
   /** Something happened that may be worth a look. */
@@ -193,7 +210,7 @@ export class Director {
       const best =
         wide ??
         this.shots()
-          .filter((s) => s.key !== this.shot?.key)
+          .filter((s) => s.key !== this.shot?.key && this.shows(s))
           .sort((a, b) => this.value(b) - this.value(a))[0] ??
         this.wide();
       const better =
