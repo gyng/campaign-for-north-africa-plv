@@ -37,7 +37,15 @@ export function icon(look: Look) {
 
 export function sign(s: Session, id: number, signs: Signs) {
   const known = s.names.get(id);
-  if (!known) return "";
+  return known ? signFor(s, known, signs) : "";
+}
+/** The same for a unit that is not among those this side has met. */
+export function signFor(s: Session, known: { row: number; group: number; arm: number }, signs: Signs) {
   const { nation, name } = s.catalog.units[known.row];
-  return icon({ signs, nation, symbol: symbolOf(known), size: echelon(name, known.group) });
+  return icon({
+    signs,
+    nation,
+    symbol: symbolOf(known),
+    size: echelon(name, known.group),
+  });
 }

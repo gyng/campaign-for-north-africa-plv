@@ -18,6 +18,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - Edit `crates/sim`. It rebuilds and swaps in the same way, by playing your orders again from the start.
 - `node tools/shots.mjs [name…]` takes pictures of the whole game into `.shots/`. `node tools/frozen.mjs` serves a built copy that no edit reloads, and `node tools/frames.mjs` measures frame times on one.
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
+- `GENERAL=1:5 npm run sweep -- 24` gives side 1 another sort of general: its temper (steady, bold, careful) plus four times its skill (easy, normal, hard).
 
 ## Two players
 
@@ -34,7 +35,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 ## AI players
 
 - `web/src/agent/tools.ts` has the tools, over a `Session`. They answer in short text. A mistake says what to do instead.
-- `web/src/agent/webmcp.ts` offers them to the browser. `tools/mcp.mjs` serves them over stdio, and adds `save`. Node runs the TypeScript as it is.
+- `web/src/agent/webmcp.ts` offers them to the browser. `tools/mcp.mjs` serves them over stdio, and adds `notes`, `save`, a `play` prompt, and a few facts (`state`) for programs in the `_meta` of every answer. They are not structured content, because some clients then drop the text. Node runs the TypeScript as it is.
 - `node tools/agent.mjs` plays a few days through the server and checks the answers.
 - Time moves only with `advance` in the server. In the page the clock runs as well, unless it is paused.
 

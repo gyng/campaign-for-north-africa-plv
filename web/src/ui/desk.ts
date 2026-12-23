@@ -7,7 +7,7 @@ import type { Aim } from "../render/pip.ts";
 import { Log } from "../data/log.ts";
 import { useSyncExternalStore } from "react";
 import type { Odds } from "../sim/core.ts";
-import type { Op, Session, Unit } from "../sim/session.ts";
+import type { Note, Op, Session, Unit } from "../sim/session.ts";
 import { type Settings, readSettings, writeSettings } from "./settings.ts";
 import { Duel } from "../net/duel.ts";
 import { Apm } from "./apm.ts";
@@ -67,6 +67,36 @@ export class Desk {
   paint: Uint8Array | null = null;
   panel: Panel = null;
   menu = true;
+  /** The player asked to read the enemy general's mind, and to see it on the map. */
+  spy = false;
+  plans = false;
+  /** Generals of the computer whose thoughts may be shown: all when nobody plays, or when the player asked for it. */
+  minds() {
+    const { session } = this;
+    const open = this.spy || session.watching || session.hud.over !== 0;
+    return session.minds().filter((m) => open && (session.watching || m.side !== session.side));
+  }
+  /** What the player's own units do by themselves, where they were left to their commanders. */
+  led() {
+    const { session } = this;
+    if (session.watching) return [];
+    return session.minds().find((m) => m.side === session.side)?.notes ?? [];
+  }
+  /** What the player's staff would do. Units that act by themselves are in it with what they really do. */
+  staff() {
+    const { session } = this;
+    const mind = session.watching || session.hud.over ? null : session.advised();
+    if (!mind) return null;
+    const led = new Map(this.led().map((n) => [n.id, n]));
+    return { ...mind, notes: mind.notes.map((n) => led.get(n.id) ?? n) };
+  }
+  /** What is drawn on the map as plans. Units that act by themselves always say why. */
+  drawn(): { side: number; notes: Note[] }[] {
+    if (this.menu) return [];
+    const own = { side: this.session.side, notes: this.led() };
+    if (!this.plans) return own.notes.length && this.settings.info ? [own] : [];
+    return [...this.minds(), this.staff() ?? own];
+  }
   /** The page with every number is open. */
   hood = false;
   news: (News & { id: number; tick: number })[] = [];
@@ -138,7 +168,21 @@ export class Desk {
   };
   set(
     change: Partial<
-      Pick<Desk, "supply" | "layer" | "bare" | "reel" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">
+      Pick<
+        Desk,
+        | "supply"
+        | "layer"
+        | "bare"
+        | "spy"
+        | "plans"
+        | "reel"
+        | "panel"
+        | "menu"
+        | "hood"
+        | "hover"
+        | "dump"
+        | "box"
+      >
     >,
   ) {
     Object.assign(this, change);

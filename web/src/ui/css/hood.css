@@ -44,6 +44,9 @@
   align-items: start;
   gap: 26px 44px;
 }
+.hood .columns.broad {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 600px), 1fr));
+}
 .hood h3 {
   margin: 0 0 6px;
   font-size: 16px;
@@ -139,4 +142,111 @@
 .hood .course {
   display: flex;
   justify-content: space-between;
+}
+.hood .flips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 44px;
+  margin: 16px 0 28px;
+}
+.hood section > table + table {
+  margin-top: 18px;
+}
+.hood time {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pennant {
+  width: 24px;
+  height: 16px;
+  margin-right: 4px;
+  object-fit: cover;
+  vertical-align: -2px;
+}
+.hood .mood {
+  margin: 10px 0 20px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: #fff4dc0d;
+}
+.hood .mood > strong {
+  font-size: 17px;
+}
+.hood .mood p {
+  margin: 2px 0 10px;
+}
+.hood article {
+  margin-bottom: 20px;
+}
+.hood article h4 {
+  margin: 0 0 2px;
+  color: var(--amber);
+  font-size: 15px;
+  font-weight: 600;
+}
+.hood .mood .meter > span:last-child {
+  white-space: nowrap;
+}
+.hood article h4 small {
+  display: inline;
+  margin-left: 6px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 400;
+}
+.hood article p {
+  margin: 0 0 6px;
+  color: var(--dim);
+}
+.hood article ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hood article li {
+  display: grid;
+  grid-template-columns: 96px 200px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid #fff4dc1a;
+}
+.hood article li > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hood article li small,
+.commander span small {
+  display: block;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+.way svg {
+  display: inline;
+  margin: 0 3px 0 0;
+  vertical-align: -2px;
+}
+.way {
+  white-space: nowrap;
+  margin-left: 6px;
+  color: var(--dim);
+}
+/* On the card of a unit that acts by itself. */
+.commander {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #fff4dc0d;
+}
+.commander p {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  margin: 0;
+}
+.commander p + p {
+  margin-top: 5px;
+}
+.commander p > small {
+  color: var(--dim);
 }

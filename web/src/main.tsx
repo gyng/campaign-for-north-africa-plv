@@ -136,6 +136,7 @@ const start: Start = (war) => {
   const { side, strict, scenario, ruleset } = war;
   if (!session.core.here(scenario)) return travel({ scenario, start: war });
   session.begin((Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
+  if (!session.lesson) session.appoint(desk.settings.skill, desk.settings.temper);
   enter();
 };
 desk.duel.onStart = ({ strict, scenario, ruleset }, seed, side) => {

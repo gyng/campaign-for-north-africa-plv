@@ -174,6 +174,10 @@ pub struct Views {
     pub battles: Vec<f32>,
     pub towns: Vec<f32>,
     pub hud: Vec<f32>,
+    /// What the computer's generals think, for each side it runs: `MIND`, then how many towns it keeps and how many
+    /// units it leads, then the towns (town, points asked, points sent) and the units (id, row, group, hex of the
+    /// unit, hex it should be on, a row of `WHYS`). The page decides who may read it.
+    pub mind: Vec<f32>,
     /// What happened: kind, x, z, a, b, hex.
     pub events: Vec<f32>,
     /// One for each hex this side can see.
@@ -185,6 +189,33 @@ pub struct Views {
 /// Which way from one place to the next, as a direction on the map.
 fn heading(g: &Game, a: usize, b: usize) -> f32 {
     g.map.grid.side(a, b).map_or(-1.0, |s| s as f32)
+}
+
+/// The thoughts of a general as numbers. See `Views::mind`.
+pub fn mind(out: &mut Vec<f32>, g: &Game, side: usize, m: &crate::brain::Mind) {
+    out.extend([side as f32, m.free, m.known, m.dare, m.mood as u8 as f32]);
+    out.extend([m.keeps.len(), m.wants.len(), m.notes.len()].map(|n| n as f32));
+    for &(town, need, sent) in &m.keeps {
+        out.extend([town as f32, need, sent]);
+    }
+    for &(town, worth, guard) in &m.wants {
+        out.extend([town as f32, worth, guard]);
+    }
+    for n in &m.notes {
+        let u = &g.units[n.unit];
+        let row = [
+            n.unit,
+            u.row,
+            u.group,
+            u.arm as usize,
+            u.hex,
+            n.post,
+            n.task,
+            n.why.0 as usize,
+        ];
+        out.extend(row.map(|n| n as f32));
+        out.extend(n.why.1);
+    }
 }
 
 impl Views {
@@ -222,6 +253,16 @@ impl Views {
                         [m.force, m.stock, m.trucks, m.towns].map(|v| if show { v } else { -1.0 }),
                     );
             }
+        }
+        self.mind.clear();
+        // A player's own units may have been left to their commanders.
+        let led = |s: usize| {
+            g.units
+                .iter()
+                .any(|u| u.side == s && !u.gone && u.delegated)
+        };
+        for s in (0..2).filter(|&s| g.computer[s] || (all || s == side) && led(s)) {
+            mind(&mut self.mind, g, s, &g.plans.minds[s]);
         }
         self.units.clear();
         for (id, u) in g.units.iter().enumerate() {
@@ -719,6 +760,7 @@ pub fn catalog(g: &Game) -> String {
     put("refusals", words(r.refusals.iter().map(String::as_str)));
     put("events", words(EVENTS));
     put("states", words(STATES));
+    put("whys", words(crate::brain::WHYS));
     put("unit", words(UNIT));
     put("dump", words(DUMP));
     put("column", words(COLUMN));
@@ -757,6 +799,7 @@ pub fn catalog(g: &Game) -> String {
         ("stages", r.scenarios[0].row.stages as f32),
         ("week", r.time.week as f32),
         ("brokenAt", r.effort.broken),
+        ("scale", r.fight.scale),
         ("best", r.effort.best),
         ("push", r.effort.push),
         ("reach", r.supply.reach),

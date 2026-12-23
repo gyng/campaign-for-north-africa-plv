@@ -104,6 +104,39 @@ export function advice(desk: Desk): Advice {
       id: `sky${hud.sky}`,
       text: "Two in five aircraft stay down in this weather, and moving costs more. It is a good time to rest and fill the dumps.",
     };
+  const staff = catalog.scenarios[session.scenario].kind === "lesson" ? null : session.advised();
+  // An attack that the computer would make here, by units that are not on it yet.
+  const chance = staff?.notes
+    .filter((n) => n.why === "strikes" && led.some((u) => u.id === n.id && u.goal !== n.post))
+    .map((n) => n.post)[0];
+  if (staff && chance !== undefined) {
+    const party = staff.notes.filter((n) => n.why === "strikes" && n.post === chance);
+    const foe = [...session.units.values()].find((u) => u.side !== session.side && u.hex === chance);
+    const who = party.map((n) => mention(n.id)).join(party.length > 2 ? ", " : " and ");
+    if (foe)
+      return {
+        id: `chance${chance}`,
+        text: `${who} can beat ${name(foe)} ${party.length > 1 ? "if they go in together" : "now"}. The odds are on our side.`,
+        act: open(party.length > 1 ? "Pick them" : "Pick it", () => {
+          desk.pickAll(party.map((n) => n.id));
+          desk.goTo(foe.x, foe.z, 24);
+        }),
+      };
+  }
+  // A town that matters, with less near it than the computer would keep there.
+  const thin = staff?.keeps.find((k) => {
+    const t = towns[k.town];
+    const near = mine.filter((u) => gap(u, t) < CLOSE).reduce((sum, u) => sum + u.defence, 0);
+    return near * catalog.scale < k.need * 0.6;
+  });
+  if (thin)
+    return {
+      id: `thin${thin.town}`,
+      text: `${catalog.towns[thin.town].name} is in danger, and too few of us are near it. Send somebody who can hold.`,
+      act: open(`Show ${catalog.towns[thin.town].name}`, () =>
+        desk.goTo(towns[thin.town].x, towns[thin.town].z, 24),
+      ),
+    };
   const lazy = led.find((u) => state(u) === "resting" && u.goal < 0 && u.cohesion >= 0 && u.fuel > 0.7);
   const front = [...session.dumps.values()].filter(
     (d) => d.side === session.side && d.base === 0 && led.some((u) => u.dump === d.id),

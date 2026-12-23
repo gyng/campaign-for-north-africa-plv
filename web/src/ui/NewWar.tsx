@@ -19,6 +19,50 @@ export const CLOCKS = [
   { name: "Full real time", about: "No pause, and one speed." },
 ] as const;
 
+/** The computer's rank, with its badge in a box of 40 by 32: stripes, a crown, or a star in laurels. */
+export const LEVELS = [
+  {
+    skill: "easy",
+    name: "Corporal",
+    level: "Easy",
+    about: "Sends its units in one by one, and forgets to guard its towns.",
+    badge: <path className="cut" d="M9 17l11-8 11 8M9 25l11-8 11 8" />,
+  },
+  {
+    skill: "normal",
+    name: "Major",
+    level: "Normal",
+    about: "Weighs its odds, attacks with several units, and guards what matters.",
+    badge: (
+      <>
+        <path d="M8 22L5 10l7.5 5L20 5l7.5 10L35 10l-3 12zM8.5 24h23v4h-23z" />
+        <circle cx="5" cy="8.5" r="2" />
+        <circle cx="20" cy="4" r="2.2" />
+        <circle cx="35" cy="8.5" r="2" />
+      </>
+    ),
+  },
+  {
+    skill: "hard",
+    name: "General",
+    level: "Hard",
+    about: "Sticks to its orders until they have had time to work. It wins more often for it.",
+    badge: (
+      <>
+        <path d="M20 5.5l2.7 6.2 6.7.6-5.100 4.400 1.5 6.600-5.800-3.5-5.800 3.5 1.5-6.600-5.100-4.400 6.7-.6z" />
+        <path className="twig" d="M17 29C8 27 3.5 19 6 8M23 29c9-2 13.5-10 11-21" />
+        <path d="M5.5 12l-3.5-3 .5 5zM5.600 18l-4.300-1.5 2 4.5zM8.5 23.5l-4.600.2 3.5 3.300zM34.5 12l3.5-3-.5 5zM34.400 18l4.300-1.5-2 4.5zM31.5 23.5l4.600.2-3.5 3.300z" />
+      </>
+    ),
+  },
+] as const;
+export const SORTS = [
+  { temper: "any", name: "Any", about: "You find out in the field." },
+  { temper: "steady", name: "Steady", about: "Attacks when the odds are good." },
+  { temper: "bold", name: "Bold", about: "Attacks early and leaves little behind." },
+  { temper: "careful", name: "Careful", about: "Guards its towns and attacks only when it is sure." },
+] as const;
+
 const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
     month: "short",
@@ -139,9 +183,10 @@ export function Sides({
 }
 
 /** The clock and the rules, as one line that opens. What was chosen last stays. */
-export function Terms() {
+export function Terms({ rival = false }: { rival?: boolean }) {
   const desk = useDesk();
-  const { clock, ruleset } = desk.settings;
+  const { clock, ruleset, temper } = desk.settings;
+  const sort = SORTS.findIndex((s) => s.temper === temper);
   const { rulesets } = desk.session.catalog;
   const [open, setOpen] = useState(false);
   if (!open)
@@ -153,6 +198,17 @@ export function Terms() {
     );
   return (
     <div className="terms">
+      {rival && (
+        <>
+          <Choice
+            name="Enemy general"
+            options={SORTS}
+            value={sort}
+            onPick={(i) => desk.choose({ temper: SORTS[i].temper })}
+          />
+          <p>{SORTS[sort].about}</p>
+        </>
+      )}
       <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.choose({ clock: i ? 1 : 0 })} />
       <p>{CLOCKS[clock].about}</p>
       <Choice
@@ -162,6 +218,33 @@ export function Terms() {
         onPick={(ruleset) => desk.choose({ ruleset })}
       />
       <p>{rulesets[ruleset].about}</p>
+    </div>
+  );
+}
+
+/** How good the computer is. */
+function Level() {
+  const desk = useDesk();
+  const { skill } = desk.settings;
+  return (
+    <div className="terms ranks">
+      <div role="radiogroup" aria-label="Difficulty">
+        {LEVELS.map((l) => (
+          <button
+            key={l.skill}
+            role="radio"
+            aria-checked={skill === l.skill}
+            onClick={() => desk.choose({ skill: l.skill })}
+          >
+            <svg viewBox="0 0 40 32" aria-hidden="true">
+              {l.badge}
+            </svg>
+            {l.name}
+            <small>{l.level}</small>
+          </button>
+        ))}
+      </div>
+      <p>{LEVELS.find((l) => l.skill === skill)?.about}</p>
     </div>
   );
 }
@@ -179,7 +262,8 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
     <>
       <Briefing scenario={picked} />
       <Sides scenario={picked} watch value={side} onPick={setSide} />
-      <Terms />
+      <Level />
+      <Terms rival />
       <button className="big main" onClick={() => start(war)}>
         Start
       </button>

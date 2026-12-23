@@ -2,10 +2,11 @@
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
-import { days, fullName, shortName, tons } from "../data/words.ts";
+import { WHY, days, fullName, shortName, tons } from "../data/words.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
+import { Grid } from "../sim/hex.ts";
 import type { Town } from "../sim/session.ts";
 import type { Camera } from "./camera.ts";
 import type { Ground } from "./ground.ts";
@@ -85,6 +86,7 @@ export class Labels {
   private army: Army;
   private counters: Counters;
   private flights: Flights;
+  private grid: Grid;
 
   constructor(
     root: HTMLElement,
@@ -97,6 +99,7 @@ export class Labels {
   ) {
     this.root = root;
     this.flights = flights;
+    this.grid = new Grid(desk.session.catalog);
     [this.desk, this.camera, this.ground, this.army, this.counters] = [desk, camera, ground, army, counters];
   }
 
@@ -195,6 +198,30 @@ export class Labels {
       if (!hide) taken.push(box(spots[spot]));
     }
   }
+  /** Why each unit does what it does, under its counter. Those that nobody sees are named as well. */
+  private plans() {
+    const { session } = this.desk;
+    const stacked = new Map<number, number>();
+    for (const m of this.desk.drawn())
+      for (const n of m.notes) {
+        const town = session.towns.findIndex((t) => t.hex === n.post);
+        const to = town < 0 ? "its place" : session.catalog.towns[town].name;
+        const why = WHY[n.why][0].replace("{}", to);
+        const look = `why ${m.side ? "cw" : "ax"} ${n.why}`;
+        const piece = this.counters.group.visible ? this.counters.placed.get(n.id) : undefined;
+        if (piece?.mesh.visible) {
+          const { x, z } = piece.mesh.position;
+          const [px] = this.camera.screen(x, this.ground.height(x, z), z);
+          const [edge] = this.camera.screen(x + this.counters.size / 2, this.ground.height(x, z), z);
+          this.put(`why:${n.id}`, look, why, x, z, 0, edge - px + 15);
+          continue;
+        }
+        const above = stacked.get(n.hex) ?? 0;
+        stacked.set(n.hex, above + 1);
+        const [x, z] = this.grid.centre(n.hex);
+        this.put(`why:${n.id}`, look, `<b>${shortName(session, n)}</b> ${why}`, x, z, 0, 14 + above * 15);
+      }
+  }
   /** The counters as they stand on the screen, with what is written above them. */
   private pieces(far: number): Box[] {
     const { placed, size, group } = this.counters;
@@ -248,6 +275,7 @@ export class Labels {
         const { nation } = catalog.units[u.row];
         this.put(`name:${id}`, `name ${nation}`, shortName(session, u), at.x, at.z, 0.3 + far * 0.012);
       }
+    this.plans();
     this.dumps(far);
     this.graves();
     this.sweep();

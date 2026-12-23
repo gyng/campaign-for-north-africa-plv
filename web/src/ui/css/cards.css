@@ -87,7 +87,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 30px;
+  gap: 16px;
+  min-height: 34px;
   cursor: var(--cursor-point, pointer);
 }
 .switch > button {
@@ -166,15 +167,15 @@
 .settings {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 22px 44px;
+  gap: 30px 52px;
   align-items: start;
 }
 .settings section {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 .settings h3 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   color: var(--dim);
   font-size: 13px;
 }

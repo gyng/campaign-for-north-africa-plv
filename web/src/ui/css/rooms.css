@@ -291,3 +291,47 @@ button.terms:hover {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* The computer's rank. */
+.ranks > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin: 8px 0 4px;
+}
+.ranks button {
+  display: grid;
+  justify-items: center;
+  padding: 10px 4px 8px;
+  border-radius: 3px;
+  background: var(--button);
+  font-weight: 600;
+}
+.ranks button small {
+  color: var(--dim);
+  font-weight: 400;
+}
+.ranks svg {
+  width: 50px;
+  height: 40px;
+  margin-bottom: 4px;
+  fill: #d9b45a;
+}
+.ranks .cut,
+.ranks .twig {
+  fill: none;
+  stroke: #d9b45a;
+}
+.ranks .cut {
+  stroke-width: 3.6;
+}
+.ranks .twig {
+  stroke-width: 1.2;
+}
+.ranks button:hover {
+  color: var(--amber);
+}
+.ranks button[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--amber);
+  color: var(--amber);
+}

@@ -36,6 +36,10 @@ try {
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.waitForTimeout(1500);
   check("a war starts from the menu", (await tick()) > 5);
+  await page.evaluate(() => cna.desk.set({ plans: true, spy: true }));
+  await page.waitForTimeout(600);
+  check("the generals' plans are on the map", (await page.locator("#labels .why").count()) > 2);
+  await page.evaluate(() => cna.desk.set({ plans: false, spy: false }));
 
   /** Where a unit's counter is on screen. */
   const counter = (id) =>
@@ -158,11 +162,10 @@ try {
   const same = await page.evaluate(() => {
     const { session } = window.cna;
     session.setPaused(true);
-    const shot = () =>
-      JSON.stringify([...session.units.values()].map((u) => [u.id, u.hex, u.fuel, u.cohesion]));
-    const before = shot();
+    // The order of the units in the list may change, so the sim itself says whether it is the same.
+    const before = session.core.digest();
     session.load(JSON.parse(JSON.stringify(session.save)));
-    return before === shot();
+    return before === session.core.digest();
   });
   check("a save loads the same war", same);
 

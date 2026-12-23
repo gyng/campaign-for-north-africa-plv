@@ -7,10 +7,141 @@ use crate::unit::*;
 #[derive(Default, Clone)]
 pub struct Plans {
     /// Tick before which each unit is left to get on with its last order.
-    busy: Vec<u32>,
+    pub(crate) busy: Vec<u32>,
     /// Whether each side is going forward now, and the stage in which it last changed its mind. See `build`.
     ahead: [bool; 2],
     since: [u32; 2],
+    pub(crate) minds: [Mind; 2],
+    why: Vec<Reason>,
+    pub(crate) general: [General; 2],
+}
+
+/// What sort of general the computer is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Temper {
+    #[default]
+    Steady,
+    /// Attacks early and leaves little behind.
+    Bold,
+    /// Guards what it has, and attacks only when it is sure.
+    Careful,
+}
+/// How good it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Skill {
+    Easy,
+    #[default]
+    Normal,
+    Hard,
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct General {
+    pub temper: Temper,
+    pub skill: Skill,
+}
+impl General {
+    /// From the number in an order: the temper, and four times the skill.
+    pub fn decode(n: usize) -> Option<General> {
+        Some(General {
+            temper: *[Temper::Steady, Temper::Bold, Temper::Careful].get(n % 4)?,
+            skill: *[Skill::Easy, Skill::Normal, Skill::Hard].get(n / 4)?,
+        })
+    }
+}
+/// A hard general looks at the war this many times less often. It gives its orders time to work, and wins more.
+const PATIENCE: u32 = 12;
+
+/// What a general's temper and skill change in its judgement.
+struct Bent {
+    /// Edge, in steps, that makes an attack worth it, and below which it stops.
+    good: f32,
+    poor: f32,
+    /// How much of the enemy's force it wants before it goes forward, and what it leaves in its towns.
+    nerve: f32,
+    need: f32,
+}
+/// Why the general has a unit do what it does. For the page only: nothing in the war looks at it again.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Why {
+    #[default]
+    None,
+    /// On the way to the place it was given.
+    Goes,
+    /// Keeps a town that matters.
+    Holds,
+    /// Nothing better to do than to stay near its place.
+    Stands,
+    /// The town is too strong for it alone.
+    Gathers,
+    /// Together with others it could win here.
+    Strikes,
+    /// The attack went badly, or its shells ran out.
+    BreaksOff,
+    /// The enemy close by is too strong.
+    FallsBack,
+    /// Worn out.
+    Rests,
+    /// Waits for fuel, shells or stores.
+    Waits,
+}
+pub const WHYS: [&str; 10] = [
+    "none",
+    "goes",
+    "holds",
+    "stands",
+    "gathers",
+    "strikes",
+    "breaksOff",
+    "fallsBack",
+    "rests",
+    "waits",
+];
+
+/// What one unit was given to do, and what its commander makes of it.
+#[derive(Clone, Copy, Debug)]
+pub struct Note {
+    pub unit: usize,
+    /// The place it was given.
+    pub task: usize,
+    /// Where it heads now, which is elsewhere when it attacks or falls back.
+    pub post: usize,
+    pub why: Reason,
+}
+/// A decision, with what spoke for it and what against:
+/// - strikes, breaks off: the edge in steps, and the edge it asks for.
+/// - falls back: defence points here, and attack points of the enemies close by.
+/// - gathers: its own attack points, and the defence points in the town.
+pub type Reason = (Why, [f32; 2]);
+const PLAIN: [f32; 2] = [0.0; 2];
+
+/// How a general feels about going forward.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mood {
+    Forward,
+    /// It has fewer points than it dares to go with.
+    #[default]
+    Weak,
+    /// In a long war: gathers strength for the next push.
+    BuildsUp,
+    /// Its orders are to stay for now.
+    Sits,
+}
+
+/// What the general of a side made of things when it last looked.
+#[derive(Clone, Debug, Default)]
+pub struct Mind {
+    /// Attack points it can send, and those of the enemies it knows of.
+    pub free: f32,
+    pub known: f32,
+    /// Whether it dares to go forward, and what decided it.
+    pub mood: Mood,
+    /// Attack points it asks for before it goes forward.
+    pub dare: f32,
+    /// Towns of the enemy: which, what it is worth to it, and the defence points it knows of there.
+    pub wants: Vec<(usize, f32, f32)>,
+    /// Towns that it wants to keep, with the points it asked for and got.
+    pub keeps: Vec<(usize, f32, f32)>,
+    pub notes: Vec<Note>,
 }
 
 /// An enemy as this side knows it.
@@ -21,18 +152,29 @@ struct Foe {
     defence: f32,
 }
 
+/// Hexes within which enemies worry a unit, and within which it can join an attack.
 const NEAR: i32 = 3;
-/// Edge, in steps, that makes an attack worth it, and the one that calls it off.
-const GOOD: f32 = 1.0;
-const POOR: f32 = -2.5;
+/// Hexes within which enemies threaten a town.
+const THREAT: f32 = 14.0;
+/// How much stronger than its guard a unit must be to go for a town alone.
+const GUARD: f32 = 1.3;
+/// Ammunition, of what it can carry, with which a unit begins an attack.
+const SHELLS: f32 = 0.35;
 /// Hexes further off that a unit counts as, for a town that its orders do not name.
 const ORDERS: f32 = 40.0;
 
 impl Game {
     pub(crate) fn think(&mut self, side: usize) {
         self.plans.busy.resize(self.units.len(), 0);
+        self.plans.why.resize(self.units.len(), (Why::None, PLAIN));
         // A player's units only listen to it if they were left to it.
         let whole = self.computer[side] && self.scene().computer;
+        let every = (rules().command.think_secs * TICK_HZ) as u32;
+        let patient = whole && self.plans.general[side].skill == Skill::Hard;
+        if patient && !(self.tick / every).is_multiple_of(PATIENCE) {
+            return;
+        }
+        self.plans.minds[side].notes.clear();
         let leads = |u: &Unit| u.side == side && u.can_act() && (whole || u.delegated);
         let mine: Vec<usize> = (0..self.units.len())
             .filter(|&u| leads(&self.units[u]))
@@ -59,10 +201,22 @@ impl Game {
         }
         let posts = self.posts(side, &mine, &foes);
         self.strike(side, &mine, &posts, &foes);
-        for (&u, post) in mine.iter().zip(posts) {
+        for (&u, &post) in mine.iter().zip(&posts) {
             if self.plans.busy[u] <= self.tick {
-                self.direct(side, u, post, &foes);
+                self.plans.why[u] = self.direct(side, u, post, &foes);
             }
+            let why = self.plans.why[u];
+            // Where it goes now, when that is not where it should be.
+            let unit = &self.units[u];
+            let at = unit.order.map(|o| o.to).or(unit.goal);
+            let at = at.filter(|_| matches!(why.0, Why::Strikes | Why::FallsBack));
+            let note = Note {
+                unit: u,
+                task: post,
+                post: at.unwrap_or(post),
+                why,
+            };
+            self.plans.minds[side].notes.push(note);
         }
         if side == 0 && whole && self.has_leader() {
             // Rommel goes where the strongest attack is.
@@ -117,10 +271,70 @@ impl Game {
         self.scene().build[side] > 0 && self.computer[side] && !self.plans.ahead[side]
     }
 
+    fn bent(&self, side: usize) -> Bent {
+        let mut b = match self.plans.general[side].temper {
+            Temper::Steady => Bent {
+                good: 1.0,
+                poor: -2.5,
+                nerve: 1.0,
+                need: 1.0,
+            },
+            Temper::Bold => Bent {
+                good: 0.0,
+                poor: -4.0,
+                nerve: 0.7,
+                need: 0.7,
+            },
+            Temper::Careful => Bent {
+                good: 2.0,
+                poor: -1.5,
+                nerve: 1.3,
+                need: 1.3,
+            },
+        };
+        if self.plans.general[side].skill == Skill::Easy {
+            b.need *= 0.3;
+        }
+        b
+    }
+    /// A copy of the war as this side knows it: the enemies it has found stand where they were last seen.
+    /// The others are not there.
+    fn dream(&self, side: usize) -> Game {
+        let mut g = self.clone();
+        g.computer = [true, true];
+        g.events.clear();
+        g.film.clear();
+        g.history.clear();
+        let foes = g.units.iter_mut();
+        for u in foes.filter(|u| u.side != side && !u.gone) {
+            match u.seen {
+                Some((hex, _)) if hex == u.hex => u.force = u.glimpse,
+                Some((hex, _)) => {
+                    u.force = u.glimpse;
+                    u.hex = hex;
+                    u.way.clear();
+                    u.goal = None;
+                    u.state = State::Waiting;
+                }
+                None => u.gone = true,
+            }
+        }
+        g
+    }
+    /// What the computer would do now in this side's place, told to nobody but a copy of the war.
+    pub fn advise(&self, side: usize) -> Mind {
+        let mut g = self.dream(side);
+        g.plans.busy.clear();
+        g.think(side);
+        std::mem::take(&mut g.plans.minds[side])
+    }
+
     /// Where each unit should be when there is nothing more urgent: a town to hold or a town to take.
-    fn posts(&self, side: usize, mine: &[usize], foes: &[Foe]) -> Vec<usize> {
-        let grid = &self.map.grid;
+    fn posts(&mut self, side: usize, mine: &[usize], foes: &[Foe]) -> Vec<usize> {
+        let bent = self.bent(side);
+        let grid = self.map.grid;
         let far = |a: usize, b: usize| grid.distance(a, b) as f32;
+        let mut keeps = vec![];
         let towns: Vec<usize> = (0..self.map.towns.len())
             .filter(|&t| self.map.towns[t].worth > 0.0)
             .collect();
@@ -140,7 +354,7 @@ impl Game {
                 let hex = self.map.towns[t].hex;
                 let threat: f32 = foes
                     .iter()
-                    .filter(|f| far(f.hex, hex) < 14.0)
+                    .filter(|f| far(f.hex, hex) < THREAT)
                     .map(|f| f.attack)
                     .sum();
                 let near = (1.0 - enemy_town(hex) / 45.0).max(0.0);
@@ -153,7 +367,7 @@ impl Game {
                 };
                 (
                     t,
-                    ((threat * 1.1 + 45.0 * near) * (worth / 10.0).max(0.4)).max(least),
+                    ((threat * 1.1 + 45.0 * near) * bent.need * (worth / 10.0).max(0.4)).max(least),
                 )
             })
             .filter(|&(_, need)| need > 8.0)
@@ -195,7 +409,9 @@ impl Game {
                 post[i] = hex;
                 left -= self.units[mine[i]].defence();
             }
+            keeps.push((t, need, need - left));
         }
+        self.plans.minds[side].keeps = keeps;
         // A side that sits tight keeps the rest where they stand. They still hit whoever comes close.
         if self.stage() < self.scene().sit[side] {
             for (p, &u) in post.iter_mut().zip(mine) {
@@ -203,6 +419,8 @@ impl Game {
                     *p = self.units[u].hex;
                 }
             }
+            self.plans.minds[side].mood = Mood::Sits;
+            self.plans.minds[side].wants.clear();
             return post;
         }
         // The rest go for the best town the enemy has.
@@ -210,22 +428,25 @@ impl Game {
             .filter(|&i| post[i] == usize::MAX)
             .map(|i| self.units[mine[i]].attack())
             .sum();
+        let wants: Vec<(usize, f32, f32)> = towns
+            .iter()
+            .filter(|&&t| self.owner[t] != side)
+            .map(|&t| {
+                let at = self.map.towns[t].hex;
+                let near = foes.iter().filter(|f| far(f.hex, at) <= 2.0);
+                (t, self.map.towns[t].worth, near.map(|f| f.defence).sum())
+            })
+            .collect();
         for i in 0..mine.len() {
             if post[i] != usize::MAX {
                 continue;
             }
             let hex = self.units[mine[i]].hex;
-            let target = towns
+            let target = wants
                 .iter()
-                .filter(|&&t| self.owner[t] != side)
-                .map(|&t| {
+                .map(|&(t, _, guard)| {
                     let at = self.map.towns[t].hex;
-                    let guard: f32 = foes
-                        .iter()
-                        .filter(|f| far(f.hex, at) <= 2.0)
-                        .map(|f| f.defence)
-                        .sum();
-                    let safe = if free > guard * 1.3 { 1.0 } else { 0.25 };
+                    let safe = if free > guard * GUARD { 1.0 } else { 0.25 };
                     let sent = if self.aim(mine[i]) == Some(t) {
                         4.0
                     } else {
@@ -241,7 +462,15 @@ impl Game {
         }
         // Too weak to go on: stand at the most forward town of our own.
         let known: f32 = foes.iter().map(|f| f.attack).sum();
-        if self.builds_up(side) || free < known * rules().command.nerve[side] {
+        let dare = known * rules().command.nerve[side] * bent.nerve;
+        let mood = if self.builds_up(side) {
+            Mood::BuildsUp
+        } else if free < dare {
+            Mood::Weak
+        } else {
+            Mood::Forward
+        };
+        if mood != Mood::Forward {
             let line = towns
                 .iter()
                 .filter(|&&t| self.owner[t] == side)
@@ -254,16 +483,20 @@ impl Game {
                 }
             }
         }
+        let mind = &mut self.plans.minds[side];
+        (mind.free, mind.known, mind.dare, mind.mood) = (free, known, dare, mood);
+        mind.wants = wants;
         post
     }
 
     /// Looks for an enemy that the units close by could beat together.
     fn strike(&mut self, side: usize, mine: &[usize], posts: &[usize], foes: &[Foe]) {
+        let bent = self.bent(side);
         for f in foes {
             if !self.known[side][f.hex] || self.units[f.id].gone {
                 continue;
             }
-            let ready: Vec<usize> = mine
+            let mut ready: Vec<usize> = mine
                 .iter()
                 .zip(posts)
                 .filter(|&(&u, &post)| !self.guards(u, post))
@@ -271,13 +504,25 @@ impl Game {
                 .filter(|&u| {
                     let unit = &self.units[u];
                     self.map.grid.distance(unit.hex, f.hex) <= NEAR
-                        && unit.has(AMMO) > 0.35
+                        && unit.has(AMMO) > SHELLS
                         && (!unit.wheels() || unit.has(FUEL) > 0.15)
                         && unit.cohesion > -9.0
                         && unit.points() > unit.full_points() * 0.35
                 })
                 .collect();
-            if ready.is_empty() || self.odds(&ready, f.hex, side).total < GOOD {
+            if self.plans.general[side].skill == Skill::Easy {
+                // It never thinks of sending two at once.
+                let strongest = |&a: &usize, &b: &usize| {
+                    self.units[b].attack().total_cmp(&self.units[a].attack())
+                };
+                ready.sort_by(strongest);
+                ready.truncate(1);
+            }
+            if ready.is_empty() {
+                continue;
+            }
+            let edge = self.odds(&ready, f.hex, side).total;
+            if edge < bent.good {
                 continue;
             }
             for u in ready {
@@ -294,6 +539,7 @@ impl Game {
                         .is_ok()
                     {
                         self.plans.busy[u] = self.tick + 150;
+                        self.plans.why[u] = (Why::Strikes, [edge, bent.good]);
                     }
                 }
             }
@@ -310,7 +556,7 @@ impl Game {
         unit.hex == post && town.is_some_and(|t| self.owner[t] == unit.side)
     }
 
-    fn direct(&mut self, side: usize, u: usize, post: usize, foes: &[Foe]) {
+    fn direct(&mut self, side: usize, u: usize, post: usize, foes: &[Foe]) -> Reason {
         let grid = self.map.grid;
         let unit = &self.units[u];
         let hex = unit.hex;
@@ -327,14 +573,13 @@ impl Game {
                         && !self.units[o].gone
                 })
                 .collect();
-            if self.odds(&with, target, side).total < POOR
-                || unit.has(AMMO) < 0.2
-                || unit.cohesion < -14.0
-            {
+            let (edge, poor) = (self.odds(&with, target, side).total, self.bent(side).poor);
+            if edge < poor || unit.has(AMMO) < 0.2 || unit.cohesion < -14.0 {
                 let _ = self.command(side, Command::Halt { unit: u });
                 self.plans.busy[u] = self.tick + 100;
+                return (Why::BreaksOff, [edge, poor]);
             }
-            return;
+            return (Why::Strikes, [edge, poor]);
         }
         let danger: f32 = close(NEAR).map(|f| f.attack).sum();
         let friends: f32 = (0..self.units.len())
@@ -382,7 +627,7 @@ impl Game {
                 let _ = self.command(side, Command::Pace { unit: u, pace });
                 let _ = self.command(side, Command::Move { unit: u, to });
                 self.plans.busy[u] = self.tick + 120;
-                return;
+                return (Why::FallsBack, [friends, danger]);
             }
         }
         let stance = if must_stay {
@@ -401,14 +646,17 @@ impl Game {
             if unit.goal.is_some() && danger <= 0.0 {
                 let _ = self.command(side, Command::Halt { unit: u });
             }
-            return;
+            return (if tired { Why::Rests } else { Why::Waits }, PLAIN);
         }
         let going = unit.goal.or(unit.order.map(|o| o.to));
         // Close enough is good enough when the place is full.
         let there =
             hex == post || (grid.distance(hex, post) <= 1 && !self.room(post, side, unit.size, u));
-        if there || going == Some(post) {
-            return;
+        if there {
+            return (if must_stay { Why::Holds } else { Why::Stands }, PLAIN);
+        }
+        if going == Some(post) {
+            return (Why::Goes, PLAIN);
         }
         // Do not walk up to a town that is too strong. Wait two hexes off for the others.
         let guard: f32 = foes
@@ -417,7 +665,7 @@ impl Game {
             .map(|f| f.defence)
             .sum();
         if guard > 0.0 && grid.distance(hex, post) <= 2 {
-            return;
+            return (Why::Gathers, [unit.attack(), guard]);
         }
         let to = if guard > 0.0 {
             self.beside(post, hex)
@@ -433,6 +681,7 @@ impl Game {
         );
         let _ = self.command(side, Command::Move { unit: u, to });
         self.plans.busy[u] = self.tick + 200;
+        (Why::Goes, PLAIN)
     }
 
     /// A land hex two away from a place, on our side of it.

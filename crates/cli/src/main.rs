@@ -1,7 +1,7 @@
 //! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
 //! `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
 use cna_sim::data::{load, rules, theatres};
-use cna_sim::{Event, Game, What};
+use cna_sim::{Command, Event, Game, What};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 fn main() {
@@ -199,9 +199,17 @@ struct Run {
     held: Vec<&'static str>,
 }
 
+fn var(name: &str) -> String {
+    std::env::var(name).unwrap_or_default()
+}
 fn war(seed: u32, scene: Scene) -> Run {
     let mut g = both(seed, scene);
     let (mut rounds, mut lost, mut gave, mut dry, mut taken, mut last) = (0, 0, 0, 0, 0, 0.0);
+    // GENERAL=side:sort,... with the numbers of `General::decode`.
+    for (side, sort) in var("GENERAL").split(',').filter_map(|s| s.split_once(':')) {
+        let (side, sort) = (side.parse().unwrap(), sort.parse().unwrap());
+        g.command(2, Command::General { side, sort }).unwrap();
+    }
     while g.over.is_none() {
         g.step();
         for e in &g.events {

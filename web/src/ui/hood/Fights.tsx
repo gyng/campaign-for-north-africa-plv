@@ -6,6 +6,7 @@ import { chance } from "../odds.ts";
 import { Rich } from "../Rich.tsx";
 import { Led } from "./Led.tsx";
 import { Went } from "./Went.tsx";
+import { Pennant } from "./Who.tsx";
 
 const steps = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 
@@ -24,7 +25,9 @@ export function Fights() {
             <div className="sides">
               {[from, to].map((units, i) => (
                 <div key={i}>
-                  <small className="dim">{i ? "Defenders" : "Attackers"}</small>
+                  <small className="dim">
+                    <Pennant side={i ? 1 - b.side : b.side} /> {i ? "Defenders" : "Attackers"}
+                  </small>
                   {units.map((u) => (
                     <span className="led" key={u.id}>
                       <Led u={u} />

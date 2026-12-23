@@ -101,6 +101,8 @@ export type Catalog = {
   goods: string[];
   refusals: string[];
   events: string[];
+  /** Why a general has a unit do what it does. */
+  whys: Why[];
   states: string[];
   unit: string[];
   dump: string[];
@@ -141,6 +143,8 @@ export type Catalog = {
   }[];
   week: number;
   brokenAt: number;
+  /** Points in a step of strength. */
+  scale: number;
   best: number;
   push: number;
   reach: number;
@@ -178,6 +182,7 @@ type Exports = {
   command(side: number, op: number, a: number, b: number): number;
   plan(unit: number, to: number): void;
   weigh(unit: number, hex: number): void;
+  advise(): void;
   refresh(): void;
   view_ptr(which: number): number;
   view_len(which: number): number;
@@ -201,7 +206,21 @@ const VIEWS = [
   "odds",
   "history",
   "film",
+  "mind",
+  "advice",
 ] as const;
+/** See `Why` in the sim. */
+export type Why =
+  | "none"
+  | "goes"
+  | "holds"
+  | "stands"
+  | "gathers"
+  | "strikes"
+  | "breaksOff"
+  | "fallsBack"
+  | "rests"
+  | "waits";
 export type ViewName = (typeof VIEWS)[number];
 const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea"] as const;
 export type LayerName = (typeof LAYERS)[number];
@@ -289,6 +308,11 @@ export class Core {
     const v = Array.from(this.view("route"));
     const effort = v.pop();
     return effort === undefined ? null : { way: v, effort };
+  }
+  /** What the computer would do in the player's place. */
+  advise() {
+    this.x.advise();
+    return this.view("advice");
   }
   odds(unit: number, hex: number): Odds | null {
     this.x.weigh(unit, hex);

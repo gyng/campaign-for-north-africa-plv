@@ -14,6 +14,27 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.17",
+    date: "2026-12-23",
+    title: "Know Your Enemy",
+    summary:
+      "Three levels of difficulty and three sorts of enemy general, and a page that shows what they are thinking.",
+    kinds: {
+      New: [
+        "Three ranks of enemy: Corporal is easy, Major normal and General hard. A corporal sends its units in one by one. A general sticks to its orders until they have had time to work",
+        "Steady, bold and careful generals. You can pick one, or find out in the field",
+        "Under the hood, Generals: what each general wants and why, how sure it is, and what each of its commanders decides. It can draw all of it on the map",
+        "A unit left to its commander says on its card, and on the map, what it was given to do and why it does what it does",
+        "Your staff points out attacks with good odds, and towns that are held too thinly",
+      ],
+      Fixed: ["Switches have room around them", "A small book marks links to Wikipedia"],
+      "Under the hood": [
+        "AI models that play get a map, a plan from the staff, a list of targets, what changed since their last turn, and notes",
+        "Two players' pages also compare the timers of units that lead themselves",
+      ],
+    },
+  },
+  {
     version: "0.16",
     date: "2026-12-23",
     title: "Say Again, Over",

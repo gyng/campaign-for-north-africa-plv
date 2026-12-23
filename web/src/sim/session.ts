@@ -5,7 +5,7 @@ import { Territory } from "./territory.ts";
 import type { Lockstep } from "../net/lockstep.ts";
 import { type Order, PAUSE, SPEED, TURN } from "../net/protocol.ts";
 import { EACH, Tracks } from "./tracks.ts";
-import { Core, type Catalog, type ViewName } from "./core.ts";
+import { Core, type Catalog, type ViewName, type Why } from "./core.ts";
 
 const OPS = {
   move: 0,
@@ -25,8 +25,46 @@ const OPS = {
   queue: 14,
   delegate: 15,
   autoAir: 16,
+  /** What sort of general the computer is for side `a`. */
+  general: 17,
 } as const;
 export type Op = keyof typeof OPS;
+/** As the sim numbers them. */
+export const SKILLS = ["easy", "normal", "hard"] as const;
+export const TEMPERS = ["steady", "bold", "careful"] as const;
+export type Skill = (typeof SKILLS)[number];
+export type Temper = (typeof TEMPERS)[number];
+/** Ticks between two looks of the staff at the war. */
+const ADVISE = 50;
+/** What a general of the computer thinks. Attack points it can send and that it knows of, and what each unit is for. */
+/** What one unit was given to do, and what its commander makes of it. */
+export type Note = {
+  id: number;
+  row: number;
+  group: number;
+  arm: number;
+  hex: number;
+  /** Where it heads now. That is not its task when it attacks or falls back. */
+  post: number;
+  task: number;
+  why: Why;
+  /** What spoke for it and against. What they are depends on `why`: see `Reason` in brain.rs. */
+  has: number;
+  needs: number;
+};
+const MOODS = ["forward", "weak", "buildsUp", "sits"] as const;
+export type Mind = {
+  side: number;
+  free: number;
+  known: number;
+  /** Attack points it asks for before it goes forward. */
+  dare: number;
+  mood: (typeof MOODS)[number];
+  /** Towns of the enemy, what they are worth to it, and the defence points it knows of there. */
+  wants: { town: number; worth: number; guard: number }[];
+  keeps: { town: number; need: number; sent: number }[];
+  notes: Note[];
+};
 type Entry = [tick: number, op: number, a: number, b: number];
 export type Save = {
   /** A row of `catalog.scenarios`. */
@@ -239,7 +277,7 @@ export class Session {
   /** Who each unit is, also after it is gone. */
   readonly names = new Map<number, { row: number; group: number; arm: number }>();
   onEvent: (e: GameEvent) => void = () => {};
-  private log: Entry[] = [];
+  log: Entry[] = [];
   private debt = 0;
   private watchers = new Set<() => void>();
   /** Goes up at every change that panels should show. */
@@ -373,6 +411,23 @@ export class Session {
     this.touch();
   }
 
+  /** The sides that the computer runs. */
+  get rivals() {
+    return this.watching ? [0, 1] : [1 - this.side];
+  }
+  /** Says what sort of generals the computer has. It is in the save, like an order. */
+  appoint(skill: Skill, temper: Temper | "any") {
+    for (const side of this.rivals) {
+      const kind = temper === "any" ? Math.floor(Math.random() * TEMPERS.length) : TEMPERS.indexOf(temper);
+      this.send("general", side, kind + 4 * SKILLS.indexOf(skill));
+    }
+  }
+  /** What sort of general the computer has for a side. */
+  general(side: number): { skill: Skill; temper: Temper } {
+    const last = this.log.findLast(([, op, a]) => op === OPS.general && a === side);
+    const sort = last?.[3] ?? 4;
+    return { skill: SKILLS[sort >> 2], temper: TEMPERS[sort % 4] };
+  }
   /** Zero when it worked, or a row of `catalog.refusals`. */
   send(op: Op, a = 0, b = 0): number {
     if (this.loading) return 0;
@@ -566,6 +621,41 @@ export class Session {
   }
 
   /** Every moment kept so far: for each side, its force, tons in dumps, trucks and towns. */
+  /** What the computer's generals think, one for each side that it runs. Look at `mayRead` before showing it. */
+  minds(): Mind[] {
+    return this.readMinds(this.core.view("mind"));
+  }
+  private hint: { mind: Mind | null; stamp: string } = { mind: null, stamp: "" };
+  /** What the computer would do in the player's place. Worked out again every few seconds of the war. */
+  advised(): Mind | null {
+    const stamp = `${this.save.seed} ${this.scenario} ${Math.floor(this.hud.tick / ADVISE)}`;
+    if (this.hint.stamp !== stamp) this.hint = { mind: this.readMinds(this.core.advise())[0] ?? null, stamp };
+    return this.hint.mind;
+  }
+  private readMinds(v: Float32Array): Mind[] {
+    const all: Mind[] = [];
+    for (let i = 0; i < v.length;) {
+      const [side, free, known, dare, mood, towns, goals, units] = v.subarray(i, (i += 8));
+      const row = <T>(n: number, wide: number, make: (r: Float32Array) => T) =>
+        Array.from({ length: n }, () => make(v.subarray(i, (i += wide))));
+      const keeps = row(towns, 3, ([town, need, sent]) => ({ town, need, sent }));
+      const wants = row(goals, 3, ([town, worth, guard]) => ({ town, worth, guard }));
+      const notes = row(units, 10, ([id, row, group, arm, hex, post, task, why, has, needs]) => ({
+        id,
+        row,
+        group,
+        arm,
+        hex,
+        post,
+        task,
+        why: this.catalog.whys[why],
+        has,
+        needs,
+      }));
+      all.push({ side, free, known, dare, mood: MOODS[mood], wants, keeps, notes });
+    }
+    return all;
+  }
   history(): Float32Array {
     return this.core.view("history").slice();
   }

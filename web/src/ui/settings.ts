@@ -1,10 +1,15 @@
 // What the player chose, kept in the browser.
+import type { Skill, Temper } from "../sim/session.ts";
+
 export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american", "soviet"] as const;
 export const MAPS = ["land", "both", "paper"] as const;
 export type Signs = (typeof SIGNS)[number];
 export type Settings = {
+  /** The computer's generals in the next war. */
+  skill: Skill;
+  temper: Temper | "any";
   /** What stands for a unit on the map. */
   pieces: Pieces;
   /** How the last war was started: 0 can be paused and 1 cannot, and a row of the rulesets. */
@@ -41,6 +46,8 @@ export type Settings = {
 };
 const KEY = "africa.settings";
 const FIRST: Settings = {
+  skill: "normal",
+  temper: "any",
   pieces: "both",
   clock: 0,
   ruleset: 0,

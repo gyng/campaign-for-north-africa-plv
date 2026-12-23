@@ -85,6 +85,12 @@ impl Game {
         h.all(&[self.at_sea]);
         self.quay.iter().for_each(|q| h.all(q));
         self.units.iter().for_each(|u| h.unit(u));
+        // Units that lead themselves wait for these.
+        self.plans.busy.iter().for_each(|&t| h.add(t));
+        for g in &self.plans.general {
+            h.num(g.temper as usize);
+            h.num(g.skill as usize);
+        }
         for d in &self.dumps {
             for v in [
                 d.hex,

@@ -34,6 +34,8 @@ function bow(a: Place, b: Place, short: number): Spot[] {
     return [a.x + dx * t + dz * out, a.z + dz * t - dx * out];
   });
 }
+/** Plans of the computer, in colours that no road, border or order has. */
+const MIND = { move: ["#1f63d6", "#7b2fd0"], attack: "#e3168c" };
 
 export class Overlay {
   readonly strokes: Strokes;
@@ -81,6 +83,7 @@ export class Overlay {
       if (desk.layer === "plan")
         this.staff.update(dt, strokes, w, army.units, this.counters, (u) => this.path(u));
       else for (const u of session.mine) this.intent(u, w, dt);
+      if (desk.plans) this.minds(w);
       this.routs(time, w);
       if (!this.counters.group.visible)
         for (const u of desk.units) {
@@ -153,6 +156,21 @@ export class Overlay {
     return soften([[at.x, at.z], ...known.way.slice(1, -1), this.grid.centre(u.goal)]);
   }
 
+  /** What the computer's generals have in mind: a faint line from each unit to where it should be. */
+  private minds(w: number) {
+    for (const m of this.desk.drawn())
+      for (const n of m.notes) {
+        const [a, b] = [this.grid.centre(n.hex), this.grid.centre(n.post)] as [Spot, Spot];
+        const colour = n.why === "strikes" ? MIND.attack : MIND.move[m.side];
+        if (n.hex === n.post) {
+          this.strokes.ring(a[0], a[1], 0.72 * w, 0.09 * w, colour, 0.95);
+          continue;
+        }
+        this.strokes.line([a, b], 0.24 * w, "#fff6e0", 0.8);
+        this.strokes.line([a, b], 0.12 * w, colour, 0.95);
+        this.strokes.arrow(a, b, 0.5 * w, colour, 0.95);
+      }
+  }
   /** Where a unit is going: a solid line, with beats that run as fast as it does and stop when it stops. */
   private intent(u: Unit, w: number, dt: number) {
     const { session, picked } = this.desk;

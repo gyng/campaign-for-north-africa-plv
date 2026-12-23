@@ -6,6 +6,7 @@ import {
   DAYS,
   KM,
   SIDES,
+  WHY,
   sideName,
   weatherNow,
   STATES,
@@ -16,7 +17,16 @@ import {
   tons,
   whereabouts,
 } from "../data/words.ts";
-import type { Dump, GameEvent, Op, Session, Unit } from "../sim/session.ts";
+import {
+  SKILLS,
+  TEMPERS,
+  type Dump,
+  type GameEvent,
+  type Op,
+  type Session,
+  type Unit,
+} from "../sim/session.ts";
+import { Grid } from "../sim/hex.ts";
 import { advice } from "../ui/advice.ts";
 import type { Desk } from "../ui/desk.ts";
 import { chance, expect } from "../ui/odds.ts";
@@ -55,6 +65,16 @@ const STOP = new Set([
   "noFood",
   "over",
 ]);
+
+/** What `advance` can be told to stop for. */
+const WAKES: Record<string, string[]> = {
+  arrival: ["arrived"],
+  town: ["town"],
+  loss: ["retreat", "destroyed", "surrendered", "dumpTaken"],
+  supply: ["noFuel", "noWater", "noFood"],
+};
+/** How far a map reaches from its middle, in hexes: to each side, and up and down. */
+const MAP = [16, 9];
 
 const plain = (s: string) =>
   s
@@ -120,6 +140,143 @@ export function toolsFor(host: Host): Tool[] {
       `"${words}" is no place here. Name a town, an enemy unit from look, or write "40 km south of Tobruk". Towns: ${session.catalog.towns.map((t) => t.name).join(", ")}.`,
     );
   };
+
+  /** what a unit can reach and attack, or take, the best first. */
+  const targets = (u: Unit) => {
+    const speed = u.allowance * (u.pace ? session.catalog.push : 1);
+    const fights = foes().flatMap((f) => {
+      const [plan, odds] = [session.core.plan(u.id, f.hex), session.core.odds(u.id, f.hex)];
+      return plan && odds ? [{ f, total: odds.total, takes: plan.effort / speed }] : [];
+    });
+    const open = session.catalog.towns.flatMap((t, i) => {
+      const { hex, side } = session.towns[i];
+      if (side === session.side || fights.some((o) => o.f.hex === hex)) return [];
+      const plan = session.core.plan(u.id, hex);
+      return plan ? [{ name: t.name, takes: plan.effort / speed }] : [];
+    });
+    return [
+      `${fullName(session, u.id)}, ${whereabouts(session, u)}, could go for:`,
+      ...fights
+        .toSorted((a, b) => a.takes - b.takes)
+        .slice(0, 6)
+        .toSorted((a, b) => b.total - a.total)
+        .map(
+          ({ f, total, takes }) =>
+            `- ${fullName(session, f.id)} ${whereabouts(session, f)}: ${chance(total)[0].toLowerCase()} (${total > 0 ? "+" : ""}${total.toFixed(1)}), ${days(takes)} away${f.seen ? "" : ", last seen there"}`,
+        ),
+      ...open
+        .toSorted((a, b) => a.takes - b.takes)
+        .slice(0, 4)
+        .map((o) => `- ${o.name}: no enemy known there, ${days(o.takes)} away`),
+    ].join("\n");
+  };
+  /** The land round a place, a letter for each hex, and what stands there. */
+  const map = (middle: number) => {
+    const grid = new Grid(session.catalog);
+    const land = session.core.layer("terrain");
+    const { cols, rows, terrain, towns } = session.catalog;
+    const [c0, r0] = [middle % cols, Math.floor(middle / cols)];
+    const marks = new Map<number, string>();
+    const legend: string[] = [];
+    const mark = (hex: number, sign: string, what: string) => {
+      if (Math.abs((hex % cols) - c0) > MAP[0] || Math.abs(Math.floor(hex / cols) - r0) > MAP[1]) return;
+      const under = marks.get(hex);
+      legend.push(`${sign} ${what}${under ? `, on ${under}` : ""}`);
+      marks.set(hex, sign);
+    };
+    towns.forEach((t, i) =>
+      mark(
+        session.towns[i].hex,
+        String.fromCharCode(97 + (i % 26)),
+        `${t.name} (${sideName(session.towns[i].side)})`,
+      ),
+    );
+    const at = (list: Unit[]) => {
+      const by = new Map<number, Unit[]>();
+      for (const u of list) by.set(u.hex, [...(by.get(u.hex) ?? []), u]);
+      return [...by];
+    };
+    const called = (l: Unit[]) => l.map((u) => fullName(session, u.id)).join(", ");
+    at(session.mine).forEach(([hex, l], i) => mark(hex, String((i + 1) % 10), `yours: ${called(l)}`));
+    at(foes()).forEach(([hex, l], i) => mark(hex, String.fromCharCode(65 + (i % 26)), `enemy: ${called(l)}`));
+    const signs = terrain.map((t) =>
+      /sea|water|lake/i.test(t.name) ? "~" : ".:^%=+*-'\";,|/"[terrain.indexOf(t) % 14],
+    );
+    const used = new Set<number>();
+    const lines: string[] = [];
+    for (let r = Math.max(0, r0 - MAP[1]); r <= Math.min(rows - 1, r0 + MAP[1]); r++) {
+      let row = r & 1 ? " " : "";
+      for (let c = Math.max(0, c0 - MAP[0]); c <= Math.min(cols - 1, c0 + MAP[0]); c++) {
+        const hex = grid.hex(c, r);
+        if (!marks.has(hex)) used.add(land[hex]);
+        row += `${marks.get(hex) ?? signs[land[hex]] ?? "?"} `;
+      }
+      lines.push(row.trimEnd());
+    }
+    return [
+      `MAP round ${where(middle).replace(/^at /, "")}. North is up, one letter is ${Math.round(KM)} km.`,
+      ...lines,
+      [...used].map((k) => `${signs[k] ?? "?"} ${terrain[k]?.name ?? "off the map"}`).join(", "),
+      ...legend,
+    ];
+  };
+  /** What the staff would do, from the same judgement as the computer's own generals. */
+  const staff = () => {
+    const mind = session.advised();
+    if (!mind) return ["Your staff has no plan."];
+    const named = (n: { id: number; post: number; why: keyof typeof WHY }) => {
+      const foe = n.why === "strikes" && foes().find((f) => f.hex === n.post);
+      const to = foe ? fullName(session, foe.id) : where(n.post).replace(/^at /, "");
+      const go = session.units.get(n.id)?.hex === n.post ? "" : ` -> ${to}`;
+      return `- ${fullName(session, n.id)}${go}: ${WHY[n.why][1].toLowerCase()}`;
+    };
+    return [
+      `YOUR STAFF WOULD ${mind.mood === "forward" ? "GO FORWARD" : "HOLD AND WAIT"}: ${Math.round(mind.free)} points free to attack, ${Math.round(mind.known)} known on the other side.`,
+      ...mind.keeps.map(
+        (k) =>
+          `- keep ${session.catalog.towns[k.town].name}: needs ${Math.round(k.need)} points, has ${Math.round(k.sent)}`,
+      ),
+      ...mind.notes.map(named),
+      "This is advice. No order was given.",
+    ];
+  };
+  /** What to compare after some days. */
+  const tally = () => ({
+    towns: session.towns.map((t) => t.side),
+    units: new Map(
+      session.mine.map((u) => [
+        u.id,
+        { name: fullName(session, u.id), cohesion: u.cohesion, fuel: u.fuel, strength: u.strength },
+      ]),
+    ),
+  });
+  const changes = (was: ReturnType<typeof tally>) => {
+    const out: string[] = [];
+    session.towns.forEach((t, i) => {
+      if (t.side !== was.towns[i])
+        out.push(`- ${session.catalog.towns[i].name} is now held by ${sideName(t.side)}`);
+    });
+    const is = tally().units;
+    for (const [id, b] of was.units) {
+      const a = is.get(id);
+      if (!a) {
+        out.push(`- ${b.name} is lost`);
+        continue;
+      }
+      const moved = [
+        Math.abs(a.cohesion - b.cohesion) >= 3 &&
+          `cohesion ${Math.round(b.cohesion)} to ${Math.round(a.cohesion)}`,
+        Math.abs(a.fuel - b.fuel) >= 0.2 && `fuel ${percent(b.fuel)} to ${percent(a.fuel)}`,
+        Math.abs(a.strength - b.strength) >= 0.03 &&
+          `strength ${percent(b.strength)} to ${percent(a.strength)}`,
+      ].filter(Boolean);
+      if (moved.length) out.push(`- ${b.name}: ${moved.join(", ")}`);
+    }
+    for (const [id, u] of is) if (!was.units.has(id)) out.push(`- ${u.name} has joined you`);
+    return out;
+  };
+  /** The last refusal and how often it came in a row, to break a loop. */
+  const stuck = { why: "", times: 0 };
 
   const line = (u: Unit) => {
     const state = STATES[session.catalog.states[u.state]].toLowerCase();
@@ -225,17 +382,29 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "look",
       description:
-        "Read the war: date, goal, weather, staff advice, your units, enemy units in sight, towns, dumps and fights. Use focus for one part. Start here.",
+        "Read the war: date, goal, weather, staff advice, your units, enemy units in sight, towns, dumps and fights. Start here. Use focus for one part. focus map draws the land round a place, and focus staff gives a plan, unit by unit, that you may follow.",
       safe: true,
       inputSchema: object({
         focus: {
           type: "string",
-          enum: Object.keys(parts),
-          description: "Only this part. Leave out for all.",
+          enum: [...Object.keys(parts), "map", "staff"],
+          description: "Only this part. Leave out for all but map and staff.",
         },
+        near: text("For focus map: a town, a unit of yours, or a place. Leave out for your first unit."),
       }),
-      run: ({ focus }) => {
+      run: ({ focus, near }) => {
         playing();
+        if (focus === "map") {
+          const own = session.mine.find(
+            (u) => near && plain(fullName(session, u.id)) === plain(String(near)),
+          );
+          const middle = own?.hex ?? (near ? place(near) : session.mine[0]?.hex);
+          return map(middle ?? session.towns[0].hex).join("\n");
+        }
+        if (focus === "staff") {
+          if (session.watching || session.over) throw new Wrong("There is nobody for your staff to advise.");
+          return staff().join("\n");
+        }
         const { out } = top();
         const which = typeof focus === "string" && focus in parts ? [focus] : Object.keys(parts);
         return [...out, ...which.flatMap((k) => ["", ...parts[k]()])].join("\n");
@@ -244,18 +413,19 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "forecast",
       description:
-        "What a move would do, without giving the order: how long it takes, whether the unit arrives worn out, and the odds if an enemy is there.",
+        "What a move would do, without giving the order: how long it takes, whether the unit arrives worn out, and the odds if an enemy is there. Leave out to for a list of targets with their odds.",
       safe: true,
       inputSchema: object(
         {
           unit: text("One of your units, by name"),
           to: text('A town, an enemy unit, or "40 km south of Tobruk"'),
         },
-        ["unit", "to"],
+        ["unit"],
       ),
       run: ({ unit: who, to }) => {
         playing();
         const u = unit(who, session.mine);
+        if (!to) return targets(u);
         const hex = place(to);
         const plan = session.core.plan(u.id, hex);
         if (!plan) return `${fullName(session, u.id)} has no way to ${to}.`;
@@ -305,30 +475,35 @@ export function toolsFor(host: Host): Tool[] {
           throw new Wrong(
             'orders must be a list, such as [{"unit":"5th Light Division","do":"move","to":"Agedabia"}].',
           );
-        return orders
-          .slice(0, 30)
-          .map((o: Record<string, unknown>, i) => {
-            const say = (result: string) => `${i + 1}. ${result}`;
-            try {
-              const u = unit(o.unit, session.mine);
-              const does = DOES[String(o.do)];
-              if (!does)
-                return say(`REFUSED: "${o.do}" is no order. Use one of: ${Object.keys(DOES).join(", ")}.`);
-              const goes = ["move", "push", "move_next"].includes(String(o.do));
-              if (goes && !o.to) return say(`REFUSED: ${o.do} needs a place in "to".`);
-              for (const [op, a, b] of does(u, o.to)) {
-                const no = session.send(op, a, b);
-                if (no) return say(`REFUSED: ${fullName(session, u.id)}: ${session.catalog.refusals[no]}.`);
-              }
-              return say(
-                `${fullName(session, u.id)}: ${String(o.do).replace("_", " ")}${goes ? ` ${o.to}` : ""}.`,
-              );
-            } catch (e) {
-              if (e instanceof Wrong) return say(`REFUSED: ${e.message}`);
-              throw e;
+        const said = orders.slice(0, 30).map((o: Record<string, unknown>, i) => {
+          const say = (result: string) => `${i + 1}. ${result}`;
+          try {
+            const u = unit(o.unit, session.mine);
+            const does = DOES[String(o.do)];
+            if (!does)
+              return say(`REFUSED: "${o.do}" is no order. Use one of: ${Object.keys(DOES).join(", ")}.`);
+            const goes = ["move", "push", "move_next"].includes(String(o.do));
+            if (goes && !o.to) return say(`REFUSED: ${o.do} needs a place in "to".`);
+            for (const [op, a, b] of does(u, o.to)) {
+              const no = session.send(op, a, b);
+              if (no) return say(`REFUSED: ${fullName(session, u.id)}: ${session.catalog.refusals[no]}.`);
             }
-          })
-          .join("\n");
+            return say(
+              `${fullName(session, u.id)}: ${String(o.do).replace("_", " ")}${goes ? ` ${o.to}` : ""}.`,
+            );
+          } catch (e) {
+            if (e instanceof Wrong) return say(`REFUSED: ${e.message}`);
+            throw e;
+          }
+        });
+        const why = said.find((s) => s.includes("REFUSED"))?.replace(/^\d+\. /, "") ?? "";
+        stuck.times = why && why === stuck.why ? stuck.times + 1 : 1;
+        stuck.why = why;
+        if (why && stuck.times >= 3)
+          said.push(
+            `The same order was refused ${stuck.times} times. Try something else: forecast lists what the unit can reach.`,
+          );
+        return said.join("\n");
       },
     },
     {
@@ -361,7 +536,7 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "advance",
       description:
-        "Let the war run for some days, then read what happened. It stops early at news that needs you, such as an arrival, a retreat or a lost town, unless through is true.",
+        "Let the war run for some days, then read what happened. It stops early at news that needs you, such as an arrival, a retreat or a lost town, unless through is true. It ends with what changed.",
       inputSchema: object(
         {
           days: {
@@ -370,16 +545,26 @@ export function toolsFor(host: Host): Tool[] {
             maximum: LONGEST,
             description: "Days of the war, 0.25 to 7",
           },
+          until: {
+            type: "array",
+            items: { type: "string", enum: Object.keys(WAKES) },
+            description: "Stop only for these kinds of news. Leave out for all of them",
+          },
           through: { type: "boolean", description: "Do not stop at news" },
         },
         ["days"],
       ),
-      run: ({ days: long, through }) => {
+      run: ({ days: long, through, until }) => {
         playing();
         if (session.over) return top().out.join("\n");
         const { stageSecs, tickHz } = session.catalog;
         const span = Math.min(Math.max(Number(long) || 1, 0.25), LONGEST);
         const ticks = Math.round((span / DAYS) * stageSecs * tickHz);
+        const kinds = Array.isArray(until) ? until.map(String) : [];
+        const odd = kinds.find((k) => !Object.hasOwn(WAKES, k));
+        if (odd) throw new Wrong(`until has no "${odd}". Use any of: ${Object.keys(WAKES).join(", ")}.`);
+        const wakes = kinds.length ? new Set(["over", ...kinds.flatMap((k) => WAKES[k])]) : STOP;
+        const was = tally();
         const heard: string[] = [];
         let stop = "";
         const hear = session.onEvent;
@@ -389,7 +574,7 @@ export function toolsFor(host: Host): Tool[] {
           if (!n) return;
           const said = names(n.text);
           if (heard.at(-1) !== said) heard.push(said);
-          if (!through && STOP.has(e.type)) stop ||= said;
+          if (!through && wakes.has(e.type)) stop ||= said;
         };
         let ran = 0;
         try {
@@ -401,9 +586,11 @@ export function toolsFor(host: Host): Tool[] {
           session.onEvent = hear;
         }
         const gone = (ran / tickHz / stageSecs) * DAYS;
+        const changed = changes(was);
         return [
           `${gone.toFixed(1)} days passed.${stop ? ` Stopped: ${stop}` : ""}`,
           ...(heard.length ? ["NEWS", ...heard.slice(-14).map((h) => `- ${h}`)] : ["Nothing to report."]),
+          ...(changed.length ? ["CHANGED", ...changed] : []),
           "",
           ...top().out,
         ].join("\n");
@@ -417,8 +604,10 @@ export function toolsFor(host: Host): Tool[] {
       inputSchema: object({
         scenario: text("Name or key of a campaign or skirmish"),
         side: text("Name of the side, as the list gives it"),
+        level: { type: "string", enum: [...SKILLS], description: "How good the computer is" },
+        general: { type: "string", enum: [...TEMPERS], description: "What sort of general it is" },
       }),
-      run: ({ scenario, side }) => {
+      run: ({ scenario, side, level, general }) => {
         const all = session.catalog.scenarios;
         const list = all
           .filter((s) => s.kind === "campaign" || s.kind === "skirmish")
@@ -437,15 +626,40 @@ export function toolsFor(host: Host): Tool[] {
         if (s < 0) throw new Wrong(`Say which side: ${sides.join(" or ")}.`);
         host.start(i, s);
         if (session.scenario !== i || session.demo)
-          return "The page loads the map of that country. The tools come back with it. Call look then.";
+          return "The page loads the map of that country, with the enemy general that the menu has set. The tools come back with it. Call look then.";
+        // The page has appointed its own. This one comes after it, and counts.
+        if (level || general)
+          session.appoint(
+            SKILLS.find((k) => k === level) ?? "normal",
+            TEMPERS.find((t) => t === general) ?? "steady",
+          );
         return ["The war has begun.", ...top().out, "", ...parts.units()].join("\n");
       },
     },
   ];
 }
 
-export const GUIDE = `You command one side in a war of 1938 to 1944, most often in the desert, against the computer.
-1. look, then forecast an attack before you order it. 2. order several units at once. 3. advance a day or two. Repeat.
-Supply decides it: units without a dump in reach run dry and stop. Pause and rest near a dump before the next leap.
+/** The war in a few fields, for programs. Null when none is being played. */
+export function state(session: Session) {
+  if (session.demo) return { playing: false };
+  const { hud, scene, side } = session;
+  const held = (of: number) => session.towns.filter((t) => t.side === of).length;
+  return {
+    playing: true,
+    scenario: scene.key,
+    side: session.watching ? "both" : sideName(side),
+    date: date(hud.stage, hud.part, scene.from),
+    daysLeft: Math.max(0, Math.ceil((scene.stages - hud.stage - hud.part) * DAYS)),
+    units: session.mine.length,
+    towns: [held(0), held(1)],
+    over: !!session.over,
+    ...(session.over ? { result: ending(session).title } : {}),
+  };
+}
+
+export const GUIDE = `You command one side in a war of 1938 to 1945 against the computer. Time stands still until you call advance.
+1. look, and look with focus staff for a plan. 2. forecast an attack before you order it. Without a target it lists what a unit can go for. 3. order several units at once. 4. advance a day or two and read what changed. Repeat.
+Supply decides it: units without a dump in reach run dry and stop. Rest near a dump before the next leap.
 Attack with two or three units together. Never attack a dug-in unit or a fortress alone. Units under the breaking point need days of rest away from the enemy.
-Ports land your supply, so the war goes from port to port along the coast road.`;
+Ports land your supply, so take and keep them.
+In a long war, keep your plan and what you learned in notes, if there is such a tool.`;

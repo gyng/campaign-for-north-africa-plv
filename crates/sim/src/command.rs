@@ -99,6 +99,11 @@ pub enum Command {
     AutoAir {
         on: bool,
     },
+    /// What sort of general the computer is for a side. See `General::decode`.
+    General {
+        side: usize,
+        sort: usize,
+    },
 }
 
 impl Command {
@@ -135,6 +140,7 @@ impl Command {
             14 => Command::Then { unit: x, to: y },
             15 => Command::Delegate { unit: x, on: b > 0 },
             16 => Command::AutoAir { on: a > 0 },
+            17 => Command::General { side: x, sort: y },
             _ => return None,
         })
     }
@@ -148,6 +154,14 @@ impl Game {
             return Err(Refusal::Over);
         }
         match c {
+            // The page gives it for a side that has no player. It is in the save, like any order.
+            General { side: of, sort } => {
+                if !self.computer.get(of).is_some_and(|on| *on) {
+                    return Err(Refusal::NotYours);
+                }
+                self.plans.general[of] =
+                    crate::brain::General::decode(sort).ok_or(Refusal::NoUnit)?;
+            }
             Move { unit, to } => {
                 self.mine(side, unit)?;
                 if to >= self.map.grid.len() || !self.map.is_land(to) {

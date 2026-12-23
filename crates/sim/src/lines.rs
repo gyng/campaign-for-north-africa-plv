@@ -7,7 +7,7 @@ use std::collections::BinaryHeap;
 
 /// Hexes still to look at, the nearest first. Effort is never below zero, so its bits sort as the number does, and
 /// one whole number holds both the effort and the hex. That is about twice as fast as comparing the two.
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Open(BinaryHeap<Reverse<u64>>);
 impl Open {
     fn push(&mut self, far: f32, hex: usize) {
@@ -48,7 +48,7 @@ impl Roads<'_> {
 }
 
 /// What one side's supply lines were last worked out from, and what came of it.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Lines {
     /// Goes up each time they are worked out.
     count: u32,

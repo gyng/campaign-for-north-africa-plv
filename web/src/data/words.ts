@@ -1,4 +1,5 @@
 // Everything the client says, apart from names and refusals, which come from the sim.
+import type { Why } from "../sim/core.ts";
 import type { Catalog, Theatre } from "../sim/core.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
 
@@ -124,6 +125,11 @@ export function ending(s: Session) {
 /** The day a stage falls on. `from` is the first day of the campaign. */
 export function date(stage: number, part: number, from: string, days = DAYS) {
   return dayName(from, dayOf(stage, part, days), { day: "numeric", month: "long", year: "numeric" });
+}
+/** The date and the hour. */
+export function moment({ hud, scene }: Session) {
+  const day = (hud.stage + hud.part) * DAYS;
+  return `${date(hud.stage, hud.part, scene.from)}, ${String(Math.floor((day % 1) * 24)).padStart(2, "0")}:00`;
 }
 /** Whole days since the campaign began. */
 export const dayOf = (stage: number, part = 0, days = DAYS) => Math.floor((stage + part) * days);
@@ -275,3 +281,17 @@ export function news(s: Session, e: GameEvent): News | null {
       return null;
   }
 }
+
+/** Why a general has a unit do what it does: on the map, and in full. `{}` is the place it goes to. */
+export const WHY: Record<Why, [short: string, full: string]> = {
+  none: ["No orders", "No orders yet"],
+  goes: ["To {}", "On its way"],
+  holds: ["Holds {}", "Holds this town"],
+  stands: ["Stands by", "Stands by"],
+  gathers: ["Waits for others", "Waits for others, the town is too strong for it alone"],
+  strikes: ["Attacks, good odds", "Attacks, the odds are good"],
+  breaksOff: ["Broke off its attack", "Broke off its attack"],
+  fallsBack: ["Falls back, outnumbered", "Falls back, the enemy close by is too strong"],
+  rests: ["Worn out", "Rests, it is worn out"],
+  waits: ["Short of supplies", "Waits for supplies"],
+};

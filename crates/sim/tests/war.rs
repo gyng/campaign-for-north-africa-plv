@@ -460,6 +460,35 @@ fn every_scenario_is_the_same_war_for_the_same_seed() {
 }
 
 #[test]
+fn advice_does_not_touch_the_war() {
+    // Only one of two players may ask for it, so it must change nothing for either.
+    let play = |asks: bool| {
+        let mut g = watched(0);
+        for _ in 0..40 {
+            run(&mut g, 5.0);
+            if asks {
+                g.advise(AXIS);
+                g.advise(1);
+            }
+        }
+        g.digest()
+    };
+    assert_eq!(play(true), play(false));
+}
+
+#[test]
+fn a_general_is_appointed_only_where_nobody_plays() {
+    let mut g = Game::new(1);
+    g.computer = [false, true];
+    let general = |side| Command::General { side, sort: 9 };
+    assert!(g.command(AXIS, general(0)).is_err());
+    assert!(g.command(AXIS, general(7)).is_err());
+    let was = g.digest();
+    assert!(g.command(AXIS, general(1)).is_ok());
+    assert_ne!(was, g.digest());
+}
+
+#[test]
 fn nobody_leads_where_rommel_is_not() {
     for (i, s) in campaigns() {
         let mut g = Game::of(1, i, 0);
@@ -769,10 +798,9 @@ fn a_drop_zone_works_again_for_the_side_that_takes_it_back() {
     };
     let (axis, allied) = (of(&g, AXIS), of(&g, CW));
     // A dump changes hands when somebody marches in.
-    let beside = g.map.grid.around(hex).into_iter().flatten();
+    let mut beside = g.map.grid.around(hex).into_iter().flatten();
     let beside = beside
-        .filter(|&h| g.map.terrain[h] == cna_sim::Terrain::Clear)
-        .last()
+        .rfind(|&h| g.map.terrain[h] == cna_sim::Terrain::Clear)
         .unwrap();
     let far = g.units[axis].hex;
     let take = |g: &mut Game, unit: usize, side: usize| {

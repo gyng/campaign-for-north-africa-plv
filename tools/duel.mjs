@@ -120,13 +120,38 @@ try {
   await wait(6000);
   let s = await same();
   check("the two wars are the same", s.equal && s.count > 3, `${s.count} digests`);
-
   for (let i = 0; i < 8; i++) {
     await b.evaluate((i) => cna.session.send("pace", cna.session.mine[0].id, i % 2), i);
     await wait(400);
   }
   const lag = await b.evaluate(() => cna.desk.duel.link.lag);
   check("orders take effect soon", lag < 450, `${Math.round(lag)} ms`);
+  // Turns reach one of them late and in bursts, in their order, as over a bad line.
+  await b.evaluate(() => {
+    const { link } = cna.desk.duel;
+    const hear = link.hear.bind(link);
+    let due = 0;
+    const queue = [];
+    window.bad = true;
+    link.hear = (n, c) => {
+      due = Math.max(due, performance.now() + (window.bad ? Math.random() ** 3 * 900 : 0));
+      // One queue, because two timers may go off in the wrong order, and a real line never does that.
+      queue.push([n, c]);
+      setTimeout(() => hear(...queue.shift()), due - performance.now());
+    };
+    window.seen = {};
+  });
+  await a.evaluate(() => void (window.seen = {}));
+  await move(b, -3);
+  await move(a, 2);
+  await wait(6000);
+  s = await same();
+  check("over a bad line they stay the same", s.equal && s.count > 2, `${s.count} digests`);
+  await b.evaluate(() => {
+    window.bad = false;
+  });
+  await wait(1000);
+
   await a.evaluate(() => cna.desk.duel.say("Hello <b>there</b>"));
   check(
     "chat arrives as plain text",

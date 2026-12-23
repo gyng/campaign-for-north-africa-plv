@@ -24,6 +24,8 @@ import { GroupCard } from "./GroupCard.tsx";
 import { Orders } from "./Orders.tsx";
 import { PERSON_PAGES, TANK_PAGES, kitOf, unitPage } from "../data/wiki.ts";
 import { useDesk } from "./desk.ts";
+import { Way } from "./hood/Way.tsx";
+import { given, task, thought } from "./thought.ts";
 import { Rank } from "./Rank.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { Errata } from "./Errata.tsx";
@@ -210,6 +212,38 @@ function Status({ u }: { u: Unit }) {
   );
 }
 
+/** What its commander was given to do and why they do what they do, when they act by themselves. */
+function Commander({ u }: { u: Unit }) {
+  const desk = useDesk();
+  const { session } = desk;
+  const grid = useMemo(() => new Grid(session.catalog), [session.catalog]);
+  if (!u.delegated && !session.watching) return null;
+  const mind = (session.watching ? desk.minds() : session.minds()).find((m) => m.side === u.side);
+  const note = mind?.notes.find((n) => n.id === u.id);
+  if (!mind || !note) return null;
+  const [does, why] = thought(session, grid, note);
+  const reason = given(session, mind, note);
+  return (
+    <div className="commander">
+      <p>
+        <small>Task</small>
+        <span>
+          {task(session, grid, u.side, note.task, note.hex)}{" "}
+          {note.task !== note.hex && <Way grid={grid} from={note.hex} to={note.task} />}
+          {reason && <small>{reason}</small>}
+        </span>
+      </p>
+      <p>
+        <small>Decides</small>
+        <span>
+          {does}
+          {why && <small>{why}</small>}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 /** Days ahead that a unit is told of what is coming for it. */
 const AHEAD = 28;
 /** New tanks, or orders for another front, once they are near. */
@@ -342,6 +376,7 @@ export function UnitCard() {
         <Title kind={kind} u={u} />
       </Leader>
       <Status u={u} />
+      <Commander u={u} />
       <FightBrief u={u} />
       {!session.watching && <Orders units={units} />}
       <Live u={u} />

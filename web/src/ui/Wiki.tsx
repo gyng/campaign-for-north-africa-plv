@@ -1,4 +1,5 @@
-// A small W that opens the Wikipedia article about what stands before it.
+// A small book that opens the Wikipedia article about what stands before it.
+import { BookOpen } from "lucide-react";
 import { wiki } from "../data/wiki.ts";
 import { Tip } from "./kit.tsx";
 
@@ -11,7 +12,7 @@ export function Wiki({ page }: { page?: string }) {
   return (
     <Tip text={said}>
       <a className="wiki" href={wiki(page)} target="_blank" rel="noreferrer" aria-label={said}>
-        W
+        <BookOpen size={13} />
       </a>
     </Tip>
   );

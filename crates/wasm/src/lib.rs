@@ -12,6 +12,7 @@ struct Host {
     views: Views,
     route: Vec<f32>,
     odds: Vec<f32>,
+    advice: Vec<f32>,
     text: String,
     typed: Vec<u8>,
 }
@@ -84,6 +85,18 @@ pub extern "C" fn plan(unit: i32, to: i32) {
         }
     });
 }
+/// Fills `advice` with what the computer would do now in the player's place, laid out like the view `mind`.
+#[no_mangle]
+pub extern "C" fn advise() {
+    HOST.with_borrow_mut(|h| {
+        h.advice.clear();
+        let Some(g) = h.game.as_ref().filter(|g| h.side < 2 && g.over.is_none()) else {
+            return;
+        };
+        let m = g.advise(h.side);
+        cna_sim::view::mind(&mut h.advice, g, h.side, &m);
+    });
+}
 /// Fills `odds` with what tips an attack by one unit, and those already on the way, on a hex it can see.
 #[no_mangle]
 pub extern "C" fn weigh(unit: i32, hex: i32) {
@@ -147,7 +160,7 @@ fn view<T>(which: i32, f: impl FnOnce(&Vec<f32>) -> T) -> T {
         let v = &h.views;
         let all = [
             &v.units, &v.dumps, &v.columns, &v.battles, &v.towns, &v.hud, &v.events, &h.route,
-            &h.odds, &v.history, &v.film,
+            &h.odds, &v.history, &v.film, &v.mind, &h.advice,
         ];
         f(all[which as usize])
     })

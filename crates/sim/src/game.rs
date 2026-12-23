@@ -32,6 +32,7 @@ pub struct Mark {
     pub towns: f32,
 }
 
+#[derive(Clone)]
 pub struct Game {
     pub(crate) rules: &'static Rules,
     /// A row of `rules().scenarios`.

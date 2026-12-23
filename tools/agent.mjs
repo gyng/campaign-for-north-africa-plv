@@ -59,6 +59,29 @@ said = await call("advance", { days: 6, through: true });
 check("time passes, with news", said.text.startsWith("6.0 days") && /NEWS/.test(said.text), said.text);
 said = await call("look", { focus: "units" });
 check("the division has moved", !/5th Light Division: \w+ at El Agheila/.test(said.text), said.text);
+const map = await call("look", { focus: "map", near: "El Agheila" });
+check("a map has a legend", /MAP round/.test(map.text) && /El Agheila \(/.test(map.text), map.text);
+const plan = await call("look", { focus: "staff" });
+check("the staff has a plan", /YOUR STAFF WOULD/.test(plan.text) && /5th Light/.test(plan.text), plan.text);
+const list = await call("forecast", { unit: "5th Light" });
+check("a unit has a list of targets", /could go for/.test(list.text) && /away/.test(list.text), list.text);
+said = await call("advance", { days: 1, until: ["nonsense"] });
+check("a wrong until lists the right ones", said.bad && /arrival/.test(said.text), said.text);
+await call("notes", { key: "plan", text: "Take Tobruk." });
+check("notes are kept", (await call("notes")).text.includes("Take Tobruk."));
+check("too much is refused", (await call("notes", { key: "x", text: "y".repeat(20_000) })).bad);
+const wrong = { orders: [{ unit: "Nobody", do: "halt" }] };
+for (let i = 0; i < 2; i++) await call("order", wrong);
+check("a loop of refusals is pointed out", /3 times/.test((await call("order", wrong)).text));
+const { result: full } = await ask("tools/call", { name: "look", arguments: {} });
+const facts = full._meta["north-afrika/state"];
+check(
+  "nothing hides the text from the model",
+  !("structuredContent" in full) && !tools.some((t) => t.outputSchema),
+);
+check("answers have facts for programs", facts.playing && facts.scenario === "race", JSON.stringify(facts));
+check("there is a prompt", (await ask("prompts/get", { name: "play" })).result?.messages.length === 1);
+if (process.argv.includes("show")) console.log([map, plan, list].map((m) => m.text).join("\n\n"));
 check("an unknown method is an error", (await ask("nope")).error?.code === -32601);
 server.kill();
 process.exit(failed ? 1 : 0);
