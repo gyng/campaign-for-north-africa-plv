@@ -27,7 +27,11 @@ export function Stats() {
   const count = data.length / wide;
   const now = Math.min(at ?? count - 1, count - 1);
   if (count < 1) return <p className="dim">Nothing to show yet</p>;
-  const value = (i: number, side: number, g: number) => data[i * wide + side * GRAPHS.length + g];
+  // Not below zero, or a crumb that rounding left would show as -0. What is unknown is -1 and stays so.
+  const value = (i: number, side: number, g: number) => {
+    const v = data[i * wide + side * GRAPHS.length + g];
+    return v > -0.5 ? Math.max(v, 0) : v;
+  };
   const sides = [0, 1].filter((s) => value(0, s, 0) >= 0);
   const span = Math.max(count - 1, 1);
   const every = Math.max(1, Math.ceil(count / POINTS));

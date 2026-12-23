@@ -23,7 +23,7 @@ export const CHANGES: Change[] = [
       New: [
         "The Desert War: the whole campaign, which either side can also win early by taking the other's base",
         "Rommel, Montgomery and the others take over on their own dates",
-        "The end of a war shows what it cost both sides, under the flags of everybody who fought",
+        "The end of a war shows what it cost both sides, under a row of the victors' flags",
         "The calendar and the unit cards say when a unit leaves and when it gets new tanks",
       ],
       Fixed: [

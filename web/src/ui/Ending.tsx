@@ -4,7 +4,7 @@ import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
 import { useDesk } from "./desk.ts";
-import { Busy, Stats } from "./StatsPanel.tsx";
+import { Stats } from "./StatsPanel.tsx";
 
 const COUNTED: [Tally, string][] = [
   ["towns", "Towns taken"],
@@ -58,7 +58,7 @@ function fought(session: Session, { fight, x, z }: Entry) {
 }
 
 export function Ending({ again }: { again: () => void }) {
-  const { session, log } = useDesk();
+  const { session, log, apm } = useDesk();
   const { hud, mine, watching } = session;
   const end = ending(session);
   const won = watching || hud.over > 0 === (session.side === 0);
@@ -80,17 +80,15 @@ export function Ending({ again }: { again: () => void }) {
           {mine.length
             ? `${mine.length} ${watching ? "" : "of your "}units left, at ${percent(left)} strength.`
             : "None of your units are left."}
+          {apm.orders > 0 && ` You gave ${apm.orders} orders, ${apm.mean} actions a minute.`}
         </p>
         {longest && <p className="dim">{fought(session, longest)}</p>}
         <button className="big main" onClick={again}>
           Back to the menu
         </button>
-        <Busy />
       </div>
-      <div className="result">
-        <Table />
-        <Stats />
-      </div>
+      <Table />
+      <Stats />
     </div>
   );
 }

@@ -1,63 +1,91 @@
-// The flags of everybody who fought, waving on their poles behind the end of a war. The winners' fly higher.
-import { useEffect, useMemo, useRef } from "react";
+// The end of a war: a row of poles that runs off into the distance, with the flags of the side that won.
+import { useEffect, useRef } from "react";
+import { calm } from "../render/spring.ts";
 import type { Session } from "../sim/session.ts";
 import { flagOf } from "./Flag.tsx";
-import { calm } from "../render/spring.ts";
 
-type Pole = { flag: string; won: boolean };
-/** Each country once, the first side on the left. */
-function poles({ catalog, scenario, hud }: Session): Pole[] {
-  return [0, 1].flatMap((side) => {
-    const own = catalog.units.filter((u) => u.scenario === scenario && u.side === side);
-    const won = hud.over > 0 === (side === 0);
-    return [...new Set(own.map(flagOf))].map((flag) => ({ flag, won }));
-  });
+/** Poles in the row. The flags come round again until each has one. */
+const POLES = 14;
+/** How much further off the last pole is than the first. */
+const AWAY = 1.35;
+/** Points along a flag and down it. */
+const [ALONG, DOWN] = [36, 12];
+
+/** The countries of the side that won, each once. */
+function victors({ catalog, scenario, hud }: Session) {
+  const won = hud.over > 0 ? 0 : 1;
+  const own = catalog.units.filter((u) => u.scenario === scenario && u.side === won);
+  return [...new Set(own.map(flagOf))];
 }
 
-/** Points along a flag and down it. */
-const [ALONG, DOWN] = [28, 10];
 const VERTEX = `
+precision highp float;
 attribute vec2 spot;
-uniform vec4 place;
-uniform vec2 room;
-uniform float time, pole;
+uniform vec2 room, top, size;
+uniform float time, kind, thick;
 varying vec2 on;
-varying float lean;
+varying vec3 lean;
+// Where a point of the cloth is: it leaves the pole slanting down, hangs steeper towards the end, and folds as it goes.
+vec3 cloth(vec2 s) {
+  float gust = sin(time * .5) * .5 + sin(time * .23 + 1.) * .5;
+  float a = .3 - .1 * gust + .16 * (1. - s.y), b = .62 - .2 * gust;
+  float far = a + b * s.x;
+  vec2 hang = vec2(sin(far) - sin(a), cos(a) - cos(far)) / b;
+  float free = s.x * (1.7 - .7 * s.x);
+  float turn = s.x * 10.5 + s.y * 2.2 - time * 2.6, ripple = s.x * 19. - s.y * 4. - time * 4.1;
+  float z = free * (.115 * sin(turn) + .035 * sin(ripple));
+  // Folds take up length.
+  vec2 p = vec2(hang.x * size.x * .9, hang.y * size.x + s.y * size.y * (1. - .07 * free));
+  p += size.x * z * vec2(.32, -.3);
+  return vec3(p, z * size.x);
+}
 void main() {
-  // place: the top of the pole, the length of the flag and its height, in pixels.
   vec2 p;
-  if (pole > .5) {
-    p = place.xy + vec2((spot.x - 1.) * place.z, spot.y * place.w);
-    lean = spot.x * 2. - 1.;
-  } else {
-    // Held at the pole, and freer the further from it.
-    float free = spot.x * (1.6 - .6 * spot.x);
-    float a = spot.x * 7. - time, b = spot.x * 12.5 + spot.y * 2.6 - time * 1.7;
-    p = place.xy + vec2(spot.x * place.z * (.95 - .03 * sin(time * .6)), spot.y * place.w);
-    p.y += place.w * free * (.085 * sin(a) + .03 * sin(b) + .07 * spot.x);
-    p.x += place.w * free * .035 * cos(b + spot.y);
-    lean = free * (cos(a) + .55 * cos(b));
-  }
   on = spot;
+  lean = vec3(0., 0., 1.);
+  if (kind < .5) {
+    vec3 at = cloth(spot);
+    vec3 u = cloth(spot + vec2(.012, 0.)) - at, v = cloth(spot + vec2(0., .012)) - at;
+    lean = normalize(cross(u, v));
+    p = top + at.xy;
+  } else if (kind < 1.5) p = top + vec2((spot.x - .5) * thick, spot.y * room.y * 1.4 - size.y * .16);
+  else p = top + vec2(spot.x - .5, spot.y - 1.) * thick * 2.6 - vec2(0., size.y * .15);
   gl_Position = vec4(p.x / room.x * 2. - 1., 1. - p.y / room.y * 2., 0., 1.);
 }`;
 const FRAGMENT = `
 precision highp float;
-uniform sampler2D cloth;
-uniform float pole, bright;
+uniform sampler2D picture;
+uniform float kind, dim;
 varying vec2 on;
-varying float lean;
+varying vec3 lean;
 void main() {
-  vec3 colour = vec3(.42, .3, .18) * (1. - .55 * lean * lean);
-  if (pole < .5) {
-    colour = texture2D(cloth, on).rgb;
-    // Wool, not a screen, and folds that catch the light.
-    colour = mix(vec3(dot(colour, vec3(.3, .59, .11))), colour, .85) * vec3(.94, .9, .82);
-    colour *= .78 + .3 * lean;
-    vec2 rim = min(on, 1. - on) * vec2(60., 36.);
-    colour *= .72 + .28 * smoothstep(0., 1.2, min(rim.x, rim.y));
+  vec3 light = normalize(vec3(-.45, -.55, .75));
+  vec3 colour;
+  float whole = 1.;
+  if (kind < .5) {
+    colour = texture2D(picture, on).rgb;
+    // Dyed wool, not a screen.
+    colour = mix(vec3(dot(colour, vec3(.3, .59, .11))), colour, .86) * vec3(.97, .93, .86) + .015;
+    float lit = dot(normalize(lean), light);
+    // The far side of a fold is lit through the cloth.
+    colour *= .34 + .82 * max(lit, 0.) + .3 * max(-lit, 0.);
+    vec2 rim = min(on, 1. - on) * vec2(150., 90.);
+    colour *= .75 + .25 * smoothstep(0., 2.5, min(rim.x, rim.y));
+  } else if (kind < 1.5) {
+    // White paint on a round pole.
+    float x = on.x * 2. - 1.;
+    colour = vec3(.93, .91, .86) * (.3 + .75 * max(dot(vec3(x, 0., sqrt(max(1. - x * x, 0.))), light), 0.));
+  } else {
+    vec2 q = on * 2. - 1.;
+    float r = dot(q, q);
+    vec3 n = vec3(q, sqrt(max(1. - r, 0.)));
+    float shine = max(dot(n, light), 0.);
+    colour = vec3(.83, .6, .2) * (.25 + .8 * shine) + vec3(1., .9, .62) * pow(shine, 24.) * .8;
+    whole = 1. - smoothstep(.86, 1., r);
   }
-  gl_FragColor = vec4(colour * bright, bright);
+  // Air lies between, the more so further off.
+  colour = mix(vec3(.12, .11, .085), colour, dim);
+  gl_FragColor = vec4(colour * whole, whole);
 }`;
 
 const load = (flag: string) =>
@@ -69,7 +97,7 @@ const load = (flag: string) =>
   });
 
 /** Draws them until the function that comes back is called. */
-function fly(canvas: HTMLCanvasElement, all: Pole[], pictures: HTMLImageElement[]) {
+function fly(canvas: HTMLCanvasElement, pictures: HTMLImageElement[]) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true });
   const program = gl?.createProgram();
   if (!gl || !program) return () => {};
@@ -115,67 +143,78 @@ function fly(canvas: HTMLCanvasElement, all: Pole[], pictures: HTMLImageElement[
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return cloth;
   });
-  const at = (name: string) => gl.getUniformLocation(program, name);
-  const [place, room, time, pole, bright] = ["place", "room", "time", "pole", "bright"].map(at);
+  const names = ["room", "top", "size", "time", "kind", "thick", "dim"] as const;
+  const [room, top, size, time, kind, thick, dim] = names.map((n) => gl.getUniformLocation(program, n));
   const dense = Math.min(devicePixelRatio, 1.5);
   const started = performance.now();
   let frame = 0;
-  const draw = () => {
+  const paint = () => {
     const [w, h] = [innerWidth, innerHeight];
     const [pw, ph] = [Math.round(w * dense), Math.round(h * dense)];
     if (canvas.width !== pw || canvas.height !== ph) [canvas.width, canvas.height] = [pw, ph];
     gl.viewport(0, 0, pw, ph);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(room, w, h);
-    const now = calm.matches ? 2 : (performance.now() - started) / 1000;
-    // In a row along the top, as big as fits, with every flag a little over the pole of the next.
-    const step = Math.min(w / (all.length + 0.15), 236);
-    const long = step * 1.06;
-    const first = (w - step * all.length) / 2;
-    all.forEach(({ won }, i) => {
-      const high = (long * pictures[i].naturalHeight) / pictures[i].naturalWidth;
-      const x = first + step * i;
-      const y = 26 + (won ? 0 : long * 0.2) + (i % 2) * long * 0.06;
-      gl.uniform1f(bright, won ? 0.85 : 0.5);
-      gl.uniform1f(pole, 1);
-      gl.uniform4f(place, x, y - 14, 6, h);
-      gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
-      gl.uniform1f(pole, 0);
-      // Each has a wind of its own.
-      gl.uniform1f(time, now * (2.3 + (i % 3) * 0.18) + i * 1.7);
-      gl.uniform4f(place, x, y, long, high);
-      gl.bindTexture(gl.TEXTURE_2D, cloths[i]);
-      gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
-    });
-    if (!calm.matches) frame = requestAnimationFrame(draw);
+    const now = calm.matches ? 3 : (performance.now() - started) / 1000 + 3;
+    // The eye is low, so that the tops come down towards the horizon.
+    const horizon = h * 0.6;
+    const long = Math.min(h * 0.34, w * 0.21);
+    // The furthest first, because each hangs before the next.
+    for (let i = POLES - 1; i >= 0; i--) {
+      const t = i / (POLES - 1);
+      const near = 1 / (1 + AWAY * t);
+      // A straight row, as the eye sees it: from the left edge to the right one.
+      const x = w * (0.015 + (0.955 * (1 + AWAY) - 0.015) * t) * near;
+      const y = horizon - h * 0.535 * near;
+      const n = i % pictures.length;
+      const high = (long * pictures[n].naturalHeight) / pictures[n].naturalWidth;
+      gl.uniform2f(top, x, y);
+      gl.uniform2f(size, long * near, high * near);
+      gl.uniform1f(thick, Math.max(h * 0.0135 * near, 3));
+      gl.uniform1f(dim, 0.35 + 0.65 * near);
+      const draw = (what: number) => {
+        gl.uniform1f(kind, what);
+        gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
+      };
+      draw(1);
+      draw(2);
+      // The same wind comes down the row, a little later at each.
+      gl.uniform1f(time, now - i * 0.37 + Math.sin(i * 12.9) * 1.2);
+      gl.bindTexture(gl.TEXTURE_2D, cloths[n]);
+      draw(0);
+    }
   };
-  draw();
-  addEventListener("resize", draw);
+  const run = () => {
+    paint();
+    if (!calm.matches) frame = requestAnimationFrame(run);
+  };
+  run();
+  addEventListener("resize", paint);
   return () => {
     cancelAnimationFrame(frame);
-    removeEventListener("resize", draw);
+    removeEventListener("resize", paint);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   };
 }
 
 export function Colours({ session }: { session: Session }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const all = useMemo(() => poles(session), [session]);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     let on = true;
     let stop = () => {};
-    Promise.all(all.map((p) => load(p.flag))).then(
+    Promise.all(victors(session).map(load)).then(
       (pictures) => {
-        if (on) stop = fly(canvas, all, pictures);
+        if (on) stop = fly(canvas, pictures);
       },
+      // Without them the end of the war still says all it has to say.
       () => {},
     );
     return () => {
       on = false;
       stop();
     };
-  }, [all]);
+  }, [session]);
   return <canvas ref={ref} className="colours" aria-hidden="true" />;
 }
