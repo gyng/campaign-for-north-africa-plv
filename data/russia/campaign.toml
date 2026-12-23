@@ -4,6 +4,7 @@
 # https://en.wikipedia.org/wiki/Battle_of_Moscow_order_of_battle. Strengths are our own count of battalions and
 # batteries, with less for formations that were never full. All of it is new.
 [scenario]
+origin = ""
 kind = "campaign"
 endings = []
 trucks_new = [4, 8]

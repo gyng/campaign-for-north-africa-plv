@@ -3,6 +3,7 @@
 # each stood on 17 September, the stage it arrives in and its strength in points are our estimates from general reading.
 
 [scenario]
+origin = ""
 endings = []
 trucks_new = [4, 6]
 weather = [0.6, 0, 0, 0.4]

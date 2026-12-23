@@ -2,6 +2,7 @@
 # Hsu Long-hsuen and Chang Ming-kai, History of the Sino-Japanese War, as Wikipedia gives it. A Chinese army had two or
 # three divisions, most of them well below strength, and few guns.
 [scenario]
+origin = ""
 kind = "campaign"
 endings = []
 trucks_new = [8, 2]

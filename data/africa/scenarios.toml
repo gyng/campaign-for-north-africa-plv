@@ -5,6 +5,7 @@
 # results: what the Axis must hold for each result, its best victory first, then three defeats. The first line
 #   that fits counts, and none is the worst defeat. `2 of a b` is any two of them.
 # endings: what each of the six results means, in the same order. None is for a small fight, where the goals say it.
+# origin: where its numbers are from, for the player. Without it the theatre's `source` says it.
 # rommel: the unit he starts with. Nobody can lead without him.
 # trucks: points at the start, and trucks_new: more of them each stage. [6x.3x]
 # wings: aircraft on each side. new
@@ -22,6 +23,7 @@
 #   a town, where the map says something else.
 [scenario]
 endings = []
+origin = ""
 kind = "campaign"
 trucks_new = [4, 5]
 weather = [0.62, 0.2, 0.15, 0.03]
@@ -34,6 +36,7 @@ computer = true
 turns = [0]
 
 [scenario.race]
+origin = "From the board game's set-up"
 name = "Race for Tobruk"
 about = "Rommel has just landed, and the British have sent their best troops to Greece. Tobruk is the port both sides need."
 # From the third stage of turn 26 to the end of turn 38. [61.2]
@@ -59,6 +62,7 @@ roll = [2000, 2500, 2000, 3000]
 turns = [0, 1, 5, 9]
 
 [scenario.compass]
+origin = "After the board game's Italian campaign, moved on to December 1940"
 name = "Operation Compass"
 about = "The Italian Tenth Army sits in its camps inside Egypt. A small, fast British force slips in between them."
 from = "1940-12-09"
@@ -86,6 +90,7 @@ dug = [3, 0]
 sit = [27, 0]
 
 [scenario.crusader]
+origin = "From the board game's set-up"
 name = "Operation Crusader"
 about = "Tobruk has been cut off since April. The new Eighth Army crosses the wire from Egypt to reach it."
 from = "1941-11-18"
@@ -113,6 +118,7 @@ dug = [3, 0]
 sit = [3, 0]
 
 [scenario.gazala]
+origin = "Ours. The board game has no set-up for this battle"
 name = "Gazala"
 about = "Two armies face each other across a line of boxes and mines. Rommel means to drive round the end of it."
 from = "1942-05-26"
@@ -139,6 +145,7 @@ dug = [1, 3]
 sit = [0, 16]
 
 [scenario.alamein]
+origin = "From the board game's set-up"
 name = "El Alamein"
 about = "The Axis has run out of road between the sea and the Qattara Depression. Eighth Army is ready to break it."
 from = "1942-10-23"
@@ -166,6 +173,7 @@ dug = [3, 0]
 sit = [24, 2]
 
 [scenario.mechili]
+origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "Mechili"
 about = "Two columns meet in the open desert. The crossroads at Mechili lies half way between them."
@@ -186,6 +194,7 @@ sit = [0, 0]
 rout = 0.25
 
 [scenario.passes]
+origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "The frontier passes"
 about = "Fort Capuzzo stands above the passes at Sollum and Halfaya. The road into Libya runs past its walls."
@@ -207,6 +216,7 @@ sit = [2, 0]
 rout = 0.25
 
 [scenario.derna]
+origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "Dash for Derna"
 about = "Derna lies empty on its narrow shelf below the cliffs. Both sides are one march away from its harbour."

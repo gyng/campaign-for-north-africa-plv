@@ -313,6 +313,7 @@ row!(SceneRow {
     axis: Vec<String>,
     results: Vec<Vec<String>>,
     endings: Vec<String>,
+    origin: String,
     rommel: String,
     trucks: [f32; 2],
     trucks_new: [f32; 2],

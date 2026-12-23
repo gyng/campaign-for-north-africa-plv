@@ -124,6 +124,8 @@ export type Catalog = {
     goal: [axis: string, commonwealth: string];
     /** What each result means, the best one of the first side first. Small fights have none. */
     endings: string[];
+    /** Where its numbers are from, if not where those of the whole theatre are. */
+    origin: string;
     /** Whether the leader is there. */
     rommel: boolean;
     /** Chance of each kind of weather in a stage. */

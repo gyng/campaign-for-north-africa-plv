@@ -12,7 +12,7 @@ fleet = false
 leader = "Guderian"
 regions = ["the west", "the middle", "the east"]
 look = "steppe"
-source = "Our own map and order of battle, on the rules of the 1979 game"
+source = "Units, tank numbers and commanders after Wikipedia. Strengths and ratings are our estimates"
 
 # --- What is different here. The numbers in rules.toml are for 8 km hexes and stages of 56 hours. ---
 

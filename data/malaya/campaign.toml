@@ -5,6 +5,7 @@
 # The Indian brigades had given many of their trained men to new units, and the convoys brought others straight from the ship.
 # How the supporting guns are shared out among the regiments is a guess, and so is all morale.
 [scenario]
+origin = ""
 kind = "campaign"
 trucks_new = [4, 4]
 weather = [0.58, 0, 0, 0.42]

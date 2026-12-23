@@ -8,7 +8,7 @@ import { readSave } from "../sim/save.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
-import { Choice, Tip } from "./kit.tsx";
+import { Choice } from "./kit.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
 
@@ -81,17 +81,15 @@ export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (
 /** What the second step says about the campaign that was picked. */
 export function Briefing({ scenario }: { scenario: number }) {
   const { scenarios, theatres } = useDesk().session.catalog;
-  const { key, name, about, from, to, theatre } = scenarios[scenario];
+  const { key, name, about, from, to, theatre, origin } = scenarios[scenario];
   return (
     <p>
       {about}
       {"\u00a0"}
       <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
-      <Tip text={theatres[theatre].source}>
-        <small>
-          {theatres[theatre].name}, {day(from)} to {day(to)}
-        </small>
-      </Tip>
+      <small>
+        {theatres[theatre].name}, {day(from)} to {day(to)}. {origin || theatres[theatre].source}.
+      </small>
     </p>
   );
 }
