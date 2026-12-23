@@ -12,6 +12,7 @@ const LOW = {
 export function worry(u: Unit, states: string[], brokenAt: number) {
   const state = states[u.state];
   if (state === "broken") return { mark: "×", text: "Broken", alarm: true };
+  if (u.ringed > 0) return { mark: "!", text: "Surrounded", alarm: true };
   const low = (Object.keys(LOW) as (keyof typeof LOW)[]).find((k) => u[k] < 0.15);
   if (low) return { mark: "!", text: LOW[low], alarm: true };
   if (u.cohesion < brokenAt * 0.45) return { mark: "!", text: "Needs rest", alarm: true };

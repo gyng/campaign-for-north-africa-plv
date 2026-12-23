@@ -3,6 +3,7 @@ kind = "draft"
 endings = []
 trucks_new = [4, 4]
 weather = [0.7, 0, 0, 0.3]
+seasons = []
 dug = [0, 0]
 sit = [0, 0]
 towns = []

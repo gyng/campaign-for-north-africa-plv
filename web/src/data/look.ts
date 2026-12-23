@@ -58,6 +58,10 @@ export const UNIFORM: Record<Nation, string> = {
   chinese: "#8a93a0",
   soviet: "#9a8f66",
 };
+/** Out of the desert the German army wore field grey, and its tanks had no sand over the grey. */
+const AT_HOME: Partial<Record<Nation, string>> = { german: "#6f776a" };
+export const clothOf = (nation: Nation, look: string) =>
+  (look !== "desert" && AT_HOME[nation]) || UNIFORM[nation];
 export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c" } as const;
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {

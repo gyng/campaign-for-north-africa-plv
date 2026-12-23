@@ -131,7 +131,7 @@ impl Game {
                     Some(self.ship_to.len()),
                     r.ships.tripoli / r.time.week as f32,
                 ),
-                (Base::Railhead, _) => (None, r.supply.rail),
+                (Base::Railhead, _) => (None, self.by_train(d)),
                 _ => continue,
             };
             let tons = (tons * part).min(room.max(0.0));

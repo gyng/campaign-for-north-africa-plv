@@ -1,8 +1,14 @@
+# Barbarossa, the central front only. Corps, armies and commanders on 22 June are those of the lists at
+# https://en.wikipedia.org/wiki/Operation_Barbarossa_order_of_battle (after niehorster.org) and tanks those of
+# https://en.wikipedia.org/wiki/Battle_of_Bialystok-Minsk. Later ones follow the articles of each army and
+# https://en.wikipedia.org/wiki/Battle_of_Moscow_order_of_battle. Strengths are our own count of battalions and
+# batteries, with less for formations that were never full. All of it is new.
 [scenario]
-kind = "draft"
+kind = "campaign"
 endings = []
-trucks_new = [4, 4]
-weather = [0.7, 0, 0, 0.3]
+trucks_new = [4, 8]
+weather = [0.72, 0.2, 0, 0.08]
+seasons = []
 dug = [0, 0]
 sit = [0, 0]
 towns = []
@@ -13,41 +19,606 @@ fixed = [0]
 roll = [0]
 wings = [4, 2]
 rommel = ""
+
 [scenario.barbarossa]
-name = "Barbarossa: the road to Moscow"
-about = "To come."
+name = "The road to Moscow"
+about = "Germany has broken its treaty and invaded the Soviet Union. Two panzer groups drive for Minsk, Smolensk and Moscow."
 from = "1941-06-22"
 to = "1941-12-05"
-stages = 41
-goal = ["Take Moscow", "Still hold Moscow"]
-axis = ["brest"]
-results = [["moscow"]]
-trucks = [200, 200]
-[stock.barbarossa.brest]
+stages = 37
+goal = ["Take Moscow, or both Tula and Kalinin beside it", "Hold Moscow, and Tula or Kalinin"]
+axis = ["insterburg", "suwalki", "lyck", "ostrolenka", "malkinia", "siedlce"]
+results = [["moscow", "tula", "kalinin"], ["moscow"], ["tula", "kalinin"], ["smolensk", "vyazma"], ["smolensk"]]
+endings = ["Moscow, Tula and Kalinin have fallen.",
+  "Moscow has fallen.",
+  "Tula and Kalinin have fallen, and Moscow is almost cut off.",
+  "Moscow held. The Axis stands at Vyazma. In the real war it held Kaluga and Kalinin as well.",
+  "Moscow held, and the Axis got no further than Smolensk.",
+  "Moscow held, and Smolensk with it."]
+rommel = "pz24"
+# Rain is mud: it covers every road from about 7 October, when the first snow fell and melted. The ground was hard again
+# by 15 November, and early December brought the great cold. A stage is four and a half days.
+seasons = [[14, 0.75, 0.1, 0, 0.15], [20, 0.8, 0, 0, 0.2], [24, 0.1, 0, 0, 0.9], [32, 0.7, 0, 0.3, 0], [35, 0.2, 0, 0.8, 0]]
+trucks = [640, 320]
+wings = [11, 4]
+sit = [0, 33]
+dug = [0, 0]
+
+[stock.barbarossa.siedlce]
 side = 0
 base = "edge"
-at = "brest"
-goods = [1500, 1500, 1500, 400]
+at = "siedlce"
+goods = [3000, 3000, 3000, 400]
+[stock.barbarossa.insterburg]
+side = 0
+base = "edge"
+at = "insterburg"
+goods = [2500, 2500, 2500, 400]
+[stock.barbarossa.malkinia]
+side = 0
+base = "field"
+at = "malkinia"
+goods = [1500, 1500, 1500, 300]
+[stock.barbarossa.suwalki]
+side = 0
+base = "field"
+at = "suwalki"
+goods = [2000, 2000, 2000, 300]
 [stock.barbarossa.moscow]
 side = 1
 base = "edge"
 at = "moscow"
-goods = [1500, 1500, 1500, 400]
-[unit.barbarossa.first0]
-name = "1st Division"
-short = "1"
+goods = [4000, 4000, 4000, 400]
+[stock.barbarossa.vladimir]
+side = 1
+base = "edge"
+at = "vladimir"
+goods = [2000, 2000, 2000, 400]
+[stock.barbarossa.ryazan]
+side = 1
+base = "edge"
+at = "ryazan"
+goods = [2000, 2000, 2000, 400]
+[stock.barbarossa.bialystok]
+side = 1
+base = "railhead"
+at = "bialystok"
+goods = [500, 1200, 1500, 300]
+[stock.barbarossa.grodno]
+side = 1
+base = "railhead"
+at = "grodno"
+goods = [300, 700, 800, 300]
+[stock.barbarossa.brest]
+side = 1
+base = "railhead"
+at = "brest"
+goods = [300, 600, 800, 300]
+[stock.barbarossa.baranovichi]
+side = 1
+base = "railhead"
+at = "baranovichi"
+goods = [500, 1000, 1200, 300]
+[stock.barbarossa.kaunas]
+side = 1
+base = "railhead"
+at = "kaunas"
+goods = [300, 700, 800, 300]
+[stock.barbarossa.minsk]
+side = 1
+base = "railhead"
+at = "minsk"
+goods = [1200, 1500, 2000, 300]
+[stock.barbarossa.smolensk]
+side = 1
+base = "railhead"
+at = "smolensk"
+goods = [1200, 1500, 2000, 300]
+
+# --- Army Group Centre ---
+# 3rd and 4th Panzer with 392 tanks, 10th Motorized, 1st Cavalry, 255th and 267th Infantry.
+[unit.barbarossa.pz24]
+name = "XXIV Panzer Corps"
+short = "XXIV"
 side = 0
 nation = "german"
-kind = "motor"
-force = [36, 0, 12, 6, 0]
+kind = "armour"
+tank = "panzer"
+force = [30, 26, 14, 6, 4]
+morale = 2
+at = "@23.52,51.95"
+# 17th and 18th Panzer with 420 tanks, 29th Motorized, 167th Infantry.
+[unit.barbarossa.pz47]
+name = "XLVII Panzer Corps"
+short = "XLVII"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [25, 27, 13, 6, 3]
+morale = 2
+at = "@23.35,52.12"
+# 7th and 20th Panzer with 494 tanks, many of them light ones, 14th and 20th Motorized.
+[unit.barbarossa.pz39]
+name = "XXXIX Panzer Corps"
+short = "XXXIX"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "czech"
+force = [23, 29, 13, 6, 3]
+morale = 2
+at = "@22.75,54.2"
+# 12th and 19th Panzer with 448 tanks, 18th Motorized.
+[unit.barbarossa.pz57]
+name = "LVII Panzer Corps"
+short = "LVII"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "czech"
+force = [17, 26, 11, 5, 3]
+morale = 2
+at = "@23.0,54.12"
+# 10th Panzer with 182 tanks, the SS division Reich, the regiment Grossdeutschland. In reserve.
+[unit.barbarossa.pz46]
+name = "XLVI Panzer Corps"
+short = "XLVI"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [18, 12, 9, 5, 2]
+morale = 2
+at = "siedlce"
+# 31st, 34th and 45th.
+[unit.barbarossa.corps12]
+name = "XII Corps"
+short = "XII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [27, 0, 12, 6, 0]
 morale = 1
-at = "brest"
-[unit.barbarossa.first1]
-name = "1st Division"
-short = "1"
+at = "@23.38,52.1"
+# 131st, 134th and 252nd.
+[unit.barbarossa.corps43]
+name = "XLIII Corps"
+short = "XLIII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [27, 0, 12, 6, 0]
+morale = 1
+at = "@22.75,52.28"
+# 17th and 78th.
+[unit.barbarossa.corps13]
+name = "XIII Corps"
+short = "XIII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [19, 0, 8, 4, 0]
+morale = 1
+at = "@22.35,52.55"
+# 137th, 263rd and 292nd.
+[unit.barbarossa.corps9]
+name = "IX Corps"
+short = "IX"
+side = 0
+nation = "german"
+kind = "foot"
+force = [27, 0, 12, 6, 0]
+morale = 1
+at = "@22.25,52.6"
+# 7th, 23rd, 258th and 268th.
+[unit.barbarossa.corps7]
+name = "VII Corps"
+short = "VII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [35, 0, 16, 8, 0]
+morale = 1
+at = "@21.95,52.8"
+# 87th, 102nd and 129th.
+[unit.barbarossa.corps42]
+name = "XLII Corps"
+short = "XLII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [26, 0, 11, 6, 0]
+morale = 1
+at = "@22.0,53.62"
+# 162nd and 256th.
+[unit.barbarossa.corps20]
+name = "XX Corps"
+short = "XX"
+side = 0
+nation = "german"
+kind = "foot"
+force = [19, 0, 8, 4, 0]
+morale = 1
+at = "@22.6,53.85"
+# 8th, 28th and 161st.
+[unit.barbarossa.corps8]
+name = "VIII Corps"
+short = "VIII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [27, 0, 12, 6, 0]
+morale = 1
+at = "@23.1,54.02"
+# 6th and 26th.
+[unit.barbarossa.corps6]
+name = "VI Corps"
+short = "VI"
+side = 0
+nation = "german"
+kind = "foot"
+force = [19, 0, 8, 4, 0]
+morale = 1
+at = "@23.1,54.2"
+# 5th and 35th.
+[unit.barbarossa.corps5]
+name = "V Corps"
+short = "V"
+side = 0
+nation = "german"
+kind = "foot"
+force = [19, 0, 8, 4, 0]
+morale = 1
+at = "@23.0,54.25"
+# From the reserve of the army group.
+[unit.barbarossa.corps53]
+name = "LIII Corps"
+short = "LIII"
+side = 0
+nation = "german"
+kind = "foot"
+force = [19, 0, 8, 4, 0]
+morale = 1
+stage = 1
+at = "siedlce"
+# From the Balkans for the drive on Moscow, with fresh tanks.
+[unit.barbarossa.pz40]
+name = "XL Panzer Corps"
+short = "XL"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [19, 20, 9, 5, 2]
+morale = 2
+stage = 19
+at = "siedlce"
+# From the road to Leningrad.
+[unit.barbarossa.pz56]
+name = "LVI Panzer Corps"
+short = "LVI"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "czech"
+force = [18, 16, 9, 5, 2]
+morale = 2
+stage = 20
+at = "insterburg"
+# From the road to Leningrad.
+[unit.barbarossa.pz41]
+name = "XLI Panzer Corps"
+short = "XLI"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+force = [17, 10, 8, 4, 2]
+morale = 2
+stage = 20
+at = "insterburg"
+
+# --- The Western Front, and the armies sent to it ---
+# 4th Rifle Corps and the 11th Mechanized Corps with 414 tanks.
+[unit.barbarossa.army3]
+name = "3rd Army"
+short = "3 A"
 side = 1
 nation = "soviet"
 kind = "foot"
-force = [36, 0, 12, 6, 0]
+tank = "bt"
+force = [24, 12, 12, 4, 1]
+morale = -2
+at = "grodno"
+# 1st and 5th Rifle Corps, the 6th Cavalry Corps and the 13th Mechanized Corps.
+[unit.barbarossa.army10]
+name = "10th Army"
+short = "10 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [42, 0, 18, 5, 1]
+morale = -2
+at = "bialystok"
+# 1,131 tanks, 352 or more of them T-34 and KV.
+[unit.barbarossa.mech6]
+name = "6th Mechanized Corps"
+short = "6 MK"
+side = 1
+nation = "soviet"
+kind = "armour"
+tank = "t34"
+force = [11, 34, 6, 1, 3]
+morale = -2
+at = "@23.45,53.1"
+# 28th Rifle Corps, 49th and 75th Rifle Divisions.
+[unit.barbarossa.army4]
+name = "4th Army"
+short = "4 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [28, 0, 13, 4, 1]
+morale = -2
+at = "brest"
+# 518 tanks, nearly all T-26.
+[unit.barbarossa.mech14]
+name = "14th Mechanized Corps"
+short = "14 MK"
+side = 1
+nation = "soviet"
+kind = "armour"
+tank = "bt"
+force = [9, 17, 4, 0, 2]
+morale = -2
+at = "kobrin"
+# Of the Northwestern Front, with the 5th Tank Division at Olita.
+[unit.barbarossa.army11]
+name = "11th Army"
+short = "11 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+tank = "bt"
+force = [28, 8, 12, 4, 1]
+morale = -2
+at = "olita"
+# 17th, 24th and 37th Rifle Divisions.
+[unit.barbarossa.rifle21]
+name = "21st Rifle Corps"
+short = "21 SK"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [21, 0, 9, 3, 0]
+morale = -2
+at = "lida"
+# A headquarters at first. The 2nd and 44th Rifle Corps came under it at Minsk.
+[unit.barbarossa.army13]
+name = "13th Army"
+short = "13 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [28, 0, 12, 4, 1]
+morale = -1
+at = "minsk"
+# From the Urals.
+[unit.barbarossa.army22]
+name = "22nd Army"
+short = "22 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [32, 0, 13, 4, 0]
+morale = -1
+stage = 1
+at = "polotsk"
+# From the Volga.
+[unit.barbarossa.army21]
+name = "21st Army"
+short = "21 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [34, 0, 14, 5, 1]
+morale = -1
+stage = 1
+at = "gomel"
+# From round Moscow and Orel.
+[unit.barbarossa.army20]
+name = "20th Army"
+short = "20 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [32, 0, 14, 4, 1]
+morale = -1
+stage = 1
+at = "orsha"
+# 959 tanks, 428 when it attacked on 6 July.
+[unit.barbarossa.mech7]
+name = "7th Mechanized Corps"
+short = "7 MK"
+side = 1
+nation = "soviet"
+kind = "armour"
+tank = "bt"
+force = [9, 22, 5, 1, 3]
+morale = -1
+stage = 2
+at = "vitebsk"
+# 861 tanks without the 109th Motorized Division. From beyond Lake Baikal.
+[unit.barbarossa.mech5]
+name = "5th Mechanized Corps"
+short = "5 MK"
+side = 1
+nation = "soviet"
+kind = "armour"
+tank = "bt"
+force = [9, 26, 5, 1, 3]
+morale = -1
+stage = 2
+at = "orsha"
+# From the North Caucasus, by way of Kiev.
+[unit.barbarossa.army19]
+name = "19th Army"
+short = "19 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [22, 0, 9, 3, 0]
+morale = -1
+stage = 3
+at = "vitebsk"
+# From beyond Lake Baikal.
+[unit.barbarossa.army16]
+name = "16th Army"
+short = "16 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [18, 0, 8, 3, 0]
+morale = -1
+stage = 3
+at = "smolensk"
+# From Siberia.
+[unit.barbarossa.army24]
+name = "24th Army"
+short = "24 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [29, 0, 12, 4, 0]
+morale = -1
+stage = 4
+at = "vyazma"
+# 38th Rifle and 101st Tank Divisions, and whoever came back from Smolensk.
+[unit.barbarossa.yartsevo]
+name = "Yartsevo Group"
+short = "Yart."
+side = 1
+nation = "soviet"
+kind = "motor"
+tank = "bt"
+force = [11, 8, 5, 3, 2]
+size = 3
 morale = 0
+stage = 5
+at = "vyazma"
+# Of divisions raised in July.
+[unit.barbarossa.army30]
+name = "30th Army"
+short = "30 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [20, 0, 8, 3, 1]
+morale = -1
+stage = 5
+at = "rzhev"
+# Formed in August.
+[unit.barbarossa.army43]
+name = "43rd Army"
+short = "43 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = -1
+stage = 8
+at = "bryansk"
+# Formed in August.
+[unit.barbarossa.army50]
+name = "50th Army"
+short = "50 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [31, 0, 11, 4, 0]
+morale = -1
+stage = 12
+at = "bryansk"
+# Formed in August.
+[unit.barbarossa.army49]
+name = "49th Army"
+short = "49 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = -1
+stage = 15
+at = "kaluga"
+# With the tank brigade of Katukov, for the road from Orel to Tula.
+[unit.barbarossa.guards1]
+name = "1st Guards Rifle Corps"
+short = "1 GSK"
+side = 1
+nation = "soviet"
+kind = "motor"
+tank = "t34"
+force = [11, 8, 4, 2, 1]
+size = 3
+morale = 1
+stage = 23
+at = "tula"
+# The second of this number, for the Mozhaisk line, with the Siberian 32nd Rifle Division.
+[unit.barbarossa.army5]
+name = "5th Army"
+short = "5 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+tank = "t34"
+force = [22, 6, 9, 4, 1]
+morale = 0
+stage = 25
+at = "mozhaisk"
+# For the Mozhaisk line.
+[unit.barbarossa.army33]
+name = "33rd Army"
+short = "33 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [21, 0, 8, 3, 0]
+morale = 0
+stage = 26
+at = "naro"
+# From the Far East, at full strength.
+[unit.barbarossa.rifle78]
+name = "78th Rifle Division"
+short = "78 SD"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [12, 0, 5, 2, 0]
+size = 3
+morale = 2
+stage = 29
+at = "moscow"
+# From the Volga.
+[unit.barbarossa.army10b]
+name = "10th Army, second formation"
+short = "10 A"
+side = 1
+nation = "soviet"
+kind = "foot"
+force = [28, 0, 7, 2, 0]
+morale = 0
+stage = 34
+at = "ryazan"
+# For the bridge over the canal at Yakhroma.
+[unit.barbarossa.shock1]
+name = "1st Shock Army"
+short = "1 UdA"
+side = 1
+nation = "soviet"
+kind = "foot"
+tank = "t34"
+force = [24, 3, 6, 4, 0]
+morale = 1
+stage = 34
 at = "moscow"

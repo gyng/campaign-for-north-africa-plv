@@ -37,6 +37,7 @@ async function sheet() {
     scene.background = scene.background ?? world.scene.background.clone().set("#d9c08d");
     const crowd = new Crowd(4, FIGHTER_NAMES);
     scene.add(crowd.group);
+    const soviet = /^(t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
       /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman/;
     const italian = /m13|lancia|gun47|Italian/;
@@ -46,9 +47,19 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = british.test(name) ? "commonwealth" : italian.test(name) ? "italian" : "german";
+      const nation = soviet.test(name)
+        ? "soviet"
+        : british.test(name)
+          ? "commonwealth"
+          : italian.test(name)
+            ? "italian"
+            : "german";
       const colour = /Walker|Kneeler|Team/.test(name) ? UNIFORM[nation] : PAINT[nation];
-      const big = /Walker|Kneeler|Team/.test(name) ? 3 : /stuka|hurricane/.test(name) ? 0.55 : 1.1;
+      const big = /Walker|Kneeler|Team/.test(name)
+        ? 3
+        : /stuka|hurricane|bf109|i16|il2/.test(name)
+          ? 0.55
+          : 1.1;
       o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 12);
       o.scale.setScalar(big);
       o.rotation.y = window.turned ?? -0.6;

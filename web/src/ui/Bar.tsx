@@ -17,7 +17,7 @@ import {
   VolumeX,
   Wind,
 } from "lucide-react";
-import { REGIONS, SKIES, SKY_ABOUT, date, days } from "../data/words.ts";
+import { DAYS, SKIES, SKY_ABOUT, date, days, weatherNow } from "../data/words.ts";
 import { SPEEDS } from "../sim/session.ts";
 import { type Panel, useDesk } from "./desk.ts";
 import { Icon, Tip } from "./kit.tsx";
@@ -35,8 +35,7 @@ export function When() {
         <>
           {days(session.scene.stages - hud.stage - hud.part)} left.
           <br />
-          {SKIES[hud.sky]}
-          {hud.sky > 1 && ` in ${REGIONS[hud.region]}`}: {SKY_ABOUT[hud.sky]}
+          {weatherNow(hud.sky, hud.region)}: {SKY_ABOUT[hud.sky]}
         </>
       }
     >
@@ -68,7 +67,10 @@ export function Tools() {
           >
             {paused ? <Play /> : <Pause />}
           </Icon>
-          <Tip text="Speed. One day takes about 26 seconds at 1×." keys="− +">
+          <Tip
+            text={`Speed. One day takes about ${Math.round(session.catalog.stageSecs / DAYS)} seconds at 1×.`}
+            keys="− +"
+          >
             <button
               className="icon speed"
               aria-label={`Speed ${speed} times`}

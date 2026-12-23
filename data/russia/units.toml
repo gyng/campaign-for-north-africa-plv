@@ -1,7 +1,15 @@
+# Who fights on the road to Moscow. Units here are German corps and Soviet armies, so a point is bigger than in Africa:
+# a battalion of men (about 600 to 800, with those who feed them), fifteen German tanks, three batteries of guns (twelve),
+# a battalion of anti-tank guns (thirty-six), or the armoured cars of a reconnaissance battalion. A Soviet point of tanks
+# is thirty on the books, because about half of them never reached a fight: the 7th Mechanized Corps had 959 on
+# 22 June and 428 when it attacked on 6 July. A German infantry corps of three divisions comes to about the numbers of
+# one division in the desert, so the fights work the same. All of it is new.
+
 [unit]
 tank = "none"
 size = 5
 stage = 0
+
 [tank.none]
 name = "None"
 gun = 0
@@ -10,3 +18,39 @@ attack = 0
 defence = 0
 fuel = 1
 wear = 1
+# As in Africa. In this army a third of the tanks were older and lighter ones.
+[tank.panzer]
+name = "Panzer III and IV"
+gun = 5
+armour = 4
+attack = 4.4
+defence = 4
+fuel = 3
+wear = 1.2
+# Panzer Group 3 had Czech tanks for the most part. Our guess beside the one above.
+[tank.czech]
+name = "Panzer 38(t) and IV"
+gun = 4
+armour = 3
+attack = 4
+defence = 3.6
+fuel = 2.6
+wear = 1.1
+# Fast, thin and worn out. Beside the British cruisers in guns and armour. Our guess.
+[tank.bt]
+name = "BT-7 and T-26"
+gun = 3.5
+armour = 2
+attack = 2.6
+defence = 2.6
+fuel = 2.4
+wear = 2
+# Better than anything the Germans had, but new to its crews and hard to keep running. Our guess.
+[tank.t34]
+name = "T-34 and KV-1"
+gun = 7
+armour = 7
+attack = 4.6
+defence = 5
+fuel = 3
+wear = 1.9

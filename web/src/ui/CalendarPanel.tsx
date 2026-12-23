@@ -69,7 +69,9 @@ export function CalendarPanel() {
   const real = history.filter((h) => inWeek(h.day)).map((h) => ({ ...h, tone: "plain" as const }));
   const due = coming.filter((c) => inWeek(c.day)).toSorted((a, b) => a.day - b.day);
   const done = entries.filter((e) => inWeek(dayOfEntry(e))).toReversed();
-  const sky = SKIES.map((s, i) => [s, scene.weather[i]] as const).filter(([, v]) => v > 0);
+  const season = scene.seasons.findLast(([from]) => from <= session.hud.stage);
+  const chances = season ? season.slice(1) : scene.weather;
+  const sky = SKIES.map((s, i) => [s, chances[i]] as const).filter(([, v]) => v > 0);
 
   return (
     <section className="card log">

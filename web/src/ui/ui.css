@@ -113,11 +113,12 @@ body {
   margin-right: 5px;
   vertical-align: -1px;
   border-radius: 1.5px;
-  background: url("/flags/axis.webp") center / cover;
+  /* The Soviet emblem stands by the pole. */
+  background: var(--flag0) left center / cover;
   box-shadow: 0 0 0 1px #fffaf0cc;
 }
 .town.cw::before {
-  background-image: url("/flags/commonwealth.webp");
+  background-image: var(--flag1);
 }
 .town i {
   display: block;
@@ -2222,6 +2223,11 @@ body.duel #news {
 }
 .rank.german {
   fill: #fff;
+}
+/* Red cloth, with an edge of gold. */
+.rank.soviet {
+  border: 1px solid #c79a3a;
+  background: #a3271c;
 }
 .nowrap {
   white-space: nowrap;

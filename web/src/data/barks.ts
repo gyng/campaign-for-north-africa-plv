@@ -43,14 +43,35 @@ const VOICES = {
   japanese: ["jp1"],
   american: ["us1", "us2"],
   chinese: ["cn1"],
-  soviet: ["cn1"],
+  // Nobody has recorded Russian lines yet, so they keep silent.
+  soviet: ["none"],
 };
 /** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };
 export const voicesOf = ({ key, nation, people }: Pick<UnitKind, "key" | "nation" | "people">) =>
   ABROAD[key.replace(/\d+$/, "")] ?? VOICES[people as keyof typeof VOICES] ?? VOICES[nation];
 
+const SILENT: Script = {
+  picked: [],
+  again: [],
+  move: [],
+  attack: [],
+  delegate: [],
+  contact: [],
+  fight: [],
+  winning: [],
+  losses: [],
+  retreat: [],
+  broken: [],
+  noFuel: [],
+  noWater: [],
+  noAmmo: [],
+  rest: [],
+  arrive: [],
+  town: [],
+};
 export const BARKS: Record<string, Script> = {
+  none: SILENT,
   // A tank officer, dry and tired.
   de1: {
     picked: [

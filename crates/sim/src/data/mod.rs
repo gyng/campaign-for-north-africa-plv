@@ -195,7 +195,8 @@ row!(CommandRow {
     rommel_secs: f32,
     groups: usize,
     think_secs: f32,
-    garrison: f32
+    garrison: f32,
+    nerve: [f32; 2]
 });
 row!(Fight {
     round_secs: f32,
@@ -253,6 +254,12 @@ row!(Supply {
     refit: f32,
     workshop: f32,
     workshop_field: f32,
+    ringed: f32,
+});
+row!(RailRow {
+    relay: [f32; 2],
+    trains: [f32; 2],
+    station: usize,
 });
 row!(Ships {
     landed: f32,
@@ -273,7 +280,10 @@ row!(WeatherRow {
     rain_reach: u8,
     storm_cost: f32,
     hot_water: f32,
-    hot_wear: f32
+    hot_wear: f32,
+    rain_cost: f32,
+    frost: [f32; 2],
+    wide: bool
 });
 row!(Wear { rate: f32 });
 row!(TankRow {
@@ -305,6 +315,7 @@ row!(SceneRow {
     roll: Vec<f32>,
     turns: Vec<u32>,
     weather: [f32; 4],
+    seasons: Vec<[f32; 5]>,
     dug: [f32; 2],
     sit: [u32; 2],
     towns: Vec<String>,
@@ -386,6 +397,7 @@ pub struct Rules {
     pub command: CommandRow,
     pub fight: Fight,
     pub supply: Supply,
+    pub rail: RailRow,
     pub ships: Ships,
     pub air: Air,
     pub weather: WeatherRow,
@@ -544,6 +556,7 @@ impl Rules {
             command: CommandRow::read(&one("command")?)?,
             fight: Fight::read(&one("fight")?)?,
             supply: Supply::read(&one("supply")?)?,
+            rail: RailRow::read(&one("rail")?)?,
             ships: Ships::read(&one("ships")?)?,
             air: Air::read(&one("air")?)?,
             weather: WeatherRow::read(&one("weather")?)?,

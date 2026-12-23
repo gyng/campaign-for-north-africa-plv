@@ -3,12 +3,16 @@ import * as THREE from "three";
 import { CAMO } from "../data/look.ts";
 import { MODELS, type ModelName } from "./models.ts";
 
+/** How much sand lies over the grey of German vehicles: all of it in the desert, none elsewhere. */
+export const DUST = { value: 1 };
+
 type Set_ = { mesh: THREE.InstancedMesh; state: THREE.InstancedBufferAttribute | null; used: number };
 
 /** Paint for vehicles: a pattern in the vehicle's own metres, dust on the low parts, and soot on a wreck. */
 function coated() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   const uniforms = {
+    dusted: DUST,
     slate: { value: new THREE.Color(CAMO.slate) },
     silver: { value: new THREE.Color(CAMO.silver) },
     green: { value: new THREE.Color(CAMO.green) },
@@ -35,7 +39,7 @@ function coated() {
       .replace(
         "#include <common>",
         `#include <common>
-        uniform vec3 slate, silver, green, sand;
+        uniform vec3 slate, silver, green, sand; uniform float dusted;
         varying vec3 own; varying vec3 hue; varying float pattern; varying float soot;
         float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
         float blot(vec3 p) {
@@ -49,7 +53,7 @@ function coated() {
         `vec3 coat = hue;
         if (pattern > 3.5) {
           // Sand brushed thinly over grey.
-          coat = mix(hue, sand, 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
+          coat = mix(hue, sand, dusted * 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
         } else if (pattern > 2.5) {
           coat = mix(hue, green, 0.8 * smoothstep(0.5, 0.58, blot(own * vec3(1.5, 2.4, 1.8) + 5.0)));
         } else if (pattern > 1.5) {

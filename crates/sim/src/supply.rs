@@ -90,7 +90,7 @@ impl Dump {
             s.dump_open
         }
     }
-    fn new(hex: usize, side: usize, base: Base, town: Option<usize>) -> Dump {
+    pub(crate) fn new(hex: usize, side: usize, base: Base, town: Option<usize>) -> Dump {
         Dump {
             hex,
             side,
@@ -422,7 +422,7 @@ impl Game {
         };
         unit.broken -= mended;
         unit.force[TANKS] += mended;
-        if near && unit.still > 10.0 && unit.fed {
+        if near && unit.still > 10.0 && unit.fed && !unit.ringed {
             for i in 0..5 {
                 let room =
                     (unit.full[i] - unit.force[i] - if i == TANKS { unit.broken } else { 0.0 })

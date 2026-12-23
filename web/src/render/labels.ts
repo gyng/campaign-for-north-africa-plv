@@ -198,6 +198,10 @@ export class Labels {
     }
     for (const t of this.tags.values()) t.used = false;
 
+    // Whole addresses, or the style sheet would look for them beside itself.
+    session.theatre.flags.forEach((f, i) =>
+      this.root.style.setProperty(`--flag${i}`, `url("${new URL(`./flags/${f}.webp`, document.baseURI)}")`),
+    );
     this.root.classList.toggle("paper", desk.settings.map !== "land" && !desk.menu);
     this.towns(far);
 

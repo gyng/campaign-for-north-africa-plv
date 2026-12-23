@@ -29,6 +29,7 @@ const PENS = {
   wadi: { colour: PRINT.water, wide: 0.02, least: 0.9, stroke: "dash", strong: 0.6 },
   scarp: { colour: PRINT.brown, wide: 0.36, least: 6.5, stroke: "scarp", strong: 0.75 },
   frontier: { colour: PRINT.black, wide: 0.05, least: 2, stroke: "frontier", strong: 0.75 },
+  republic: { colour: PRINT.black, wide: 0.03, least: 1.2, stroke: "frontier", strong: 0.4 },
   contour: { colour: PRINT.brown, wide: 0.02, least: 1, strong: 0.8 },
   rule: { colour: PRINT.black, wide: 0.03, least: 1 },
   thick: { colour: PRINT.black, wide: 0.13, least: 1.6 },

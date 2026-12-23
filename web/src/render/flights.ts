@@ -5,6 +5,8 @@ import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
 import { PAINT } from "../data/look.ts";
+import type { ModelName } from "./models.ts";
+import { AIR } from "./forces.ts";
 import { Grid } from "../sim/hex.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
@@ -18,7 +20,7 @@ type Job = (typeof JOBS)[number];
 /** Seconds between two points of a trail, and how many it has. */
 const [STEP, POINTS] = [0.07, 16];
 /** Half the span, in metres. */
-const TIP = 6.4;
+const TIP: Partial<Record<ModelName, number>> = { stuka: 6.6, hurricane: 6, bf109: 4.8, i16: 4.4, il2: 7 };
 type Flight = Spot & {
   way: number;
   bank: number;
@@ -39,7 +41,7 @@ type Flight = Spot & {
   bombs: number;
 };
 /** An aircraft, and how far it still is from its place in the formation after a fight. */
-type Wing = Plane & { loose: Omit<Pose, "size"> | null };
+type Wing = Plane & { loose: Omit<Pose, "size"> | null; model: ModelName };
 /** Hexes a second, and radians a second in a turn. */
 const SPEED = 1.7;
 const TURN = 0.75;
@@ -57,7 +59,7 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, ["stuka", "hurricane"]);
+  private crowd = new Crowd(40, Object.keys(TIP) as ModelName[]);
   private flights: Flight[] = [];
   private at = new THREE.Object3D();
   private session: Session;
@@ -69,7 +71,7 @@ export class Flights {
   private tick = 0;
   private age = 0;
   private fight: { a: Flight; b: Flight; air: Dogfight } | null = null;
-  private limping: { plane: Plane; side: number; home: Spot; left: number; puff: number }[] = [];
+  private limping: { plane: Wing; side: number; home: Spot; left: number; puff: number }[] = [];
 
   /** Where aircraft are fighting now. */
   get dogfight(): Spot | null {
@@ -234,6 +236,13 @@ export class Flights {
     this.fx.add(y > 0.001 ? "earth" : "splash", x, y + 0.05, z, 1.5);
     for (let i = 0; i < 3; i++) this.fx.add("smoke", x, y + 0.1, z, 1.4);
   }
+  /** What flies in place `i`. Fighters guard and scout, and one goes along with the bombers. */
+  private kind({ side, job }: Flight, i: number, count: number) {
+    const { fighter, bomber } = AIR[this.session.theatre.nations[side]];
+    const guards = job === "cover" || job === "recon" || (i > 0 && i === count - 1);
+    const model = guards ? fighter : bomber;
+    return { model, hunts: guards || fighter === bomber };
+  }
   /** Puts everybody in their place behind the leader. */
   private form(f: Flight, count: number, scale: number, dt: number) {
     if (count < 1) {
@@ -244,7 +253,7 @@ export class Flights {
     for (let i = 0; i < count; i++) {
       const y = HIGH * (0.35 + 0.65 * f.size);
       const slot: Pose = { ...place(f, i, scale), y, way: f.way, bank: f.bank, pitch: 0, size: f.size };
-      const p = (f.planes[i] ??= { ...slot, past: [], loose: null });
+      const p = (f.planes[i] ??= { ...slot, past: [], loose: null, ...this.kind(f, i, count) });
       Object.assign(p, slot);
       if (!p.loose) continue;
       let most = 0;
@@ -272,7 +281,7 @@ export class Flights {
           const f = side ? b : a;
           f.lost++;
           f.planes = f.planes.filter((o) => o !== p);
-          this.limping.push({ plane: p, side, home: f.home, left: LIMP, puff: 0 });
+          this.limping.push({ plane: p as Wing, side, home: f.home, left: LIMP, puff: 0 });
         });
         this.fight = { a, b, air };
         return;
@@ -319,7 +328,7 @@ export class Flights {
     }
     this.limping = this.limping.filter((l) => l.left > 0);
   }
-  private draw(p: Plane, side: number, scale: number, mark: boolean) {
+  private draw(p: Wing, side: number, scale: number, mark: boolean) {
     const { at, crowd } = this;
     if (mark) {
       const { x, y, z, way, bank, pitch, size } = p;
@@ -330,10 +339,11 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    crowd.put(side ? "hurricane" : "stuka", at.matrix, PAINT[side ? "commonwealth" : "german"]);
+    crowd.put(p.model, at.matrix, PAINT[this.session.theatre.nations[side]]);
+    const span = TIP[p.model] ?? 6;
     // The air twists off the tips, the more so in a turn.
     const poses = [p, ...p.past];
-    for (const out of [-TIP, TIP])
+    for (const out of [-span, span])
       this.fx.trails.add(
         poses.map((o) => tip(o, out * scale)),
         scale * 0.22,

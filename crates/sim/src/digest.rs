@@ -115,6 +115,10 @@ impl Game {
             h.all(&c.cargo);
             h.all(&[c.trucks, c.step]);
         }
+        if !self.gauge.is_empty() {
+            self.gauge.iter().for_each(|&g| h.num(g as usize));
+            h.all(&self.relaid);
+        }
         for b in &self.battles {
             h.num(b.hex);
             h.num(b.side);

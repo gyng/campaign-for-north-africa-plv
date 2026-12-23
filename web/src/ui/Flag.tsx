@@ -195,7 +195,9 @@ export const flagOf = ({ key, nation }: UnitKind) =>
     ? "axis"
     : nation === "italian"
       ? "italian"
-      : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
+      : nation === "soviet"
+        ? "soviet"
+        : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 
 /** Pictures of flags that have come to rest. Each is laid out once. */
 const still = new Map<string, Promise<string>>();

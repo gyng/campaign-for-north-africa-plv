@@ -16,7 +16,11 @@ pub enum Sky {
 impl Game {
     pub fn sky_at(&self, hex: usize) -> Sky {
         match self.sky {
-            Sky::Storm | Sky::Rain if self.region(hex) != self.sky_region => Sky::Normal,
+            Sky::Storm | Sky::Rain
+                if !rules().weather.wide && self.region(hex) != self.sky_region =>
+            {
+                Sky::Normal
+            }
             Sky::Rain if self.map.from_sea[hex] > rules().weather.rain_reach => Sky::Normal,
             sky => sky,
         }
@@ -24,8 +28,14 @@ impl Game {
     fn region(&self, hex: usize) -> usize {
         (hex % self.map.grid.cols) * 3 / self.map.grid.cols
     }
+    /// The chance of each sky in a stage: those of its season, if the campaign has any.
+    pub fn chances(&self, stage: u32) -> [f32; 4] {
+        let s = self.scene();
+        let season = s.seasons.iter().rfind(|s| s[0] <= stage as f32);
+        season.map_or(s.weather, |&[_, a, b, c, d]| [a, b, c, d])
+    }
     pub(crate) fn roll_weather(&mut self) {
-        let chance = self.scene().weather;
+        let chance = self.chances(self.stage());
         let mut x = self.rng.unit();
         let mut sky = Sky::Normal;
         for (c, s) in chance
