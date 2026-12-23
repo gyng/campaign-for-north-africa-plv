@@ -250,6 +250,7 @@ row!(Supply {
     caught: f32,
     stock: f32,
     rail: f32,
+    trains: [f32; 2],
     refit: f32,
     workshop: f32,
     workshop_field: f32,
@@ -353,6 +354,8 @@ pub struct UnitRow {
     pub force: [f32; 5],
     pub morale: f32,
     pub size: f32,
+    /// Its effort in a stage against others of its kind. More than 1 is men on bicycles.
+    pub stride: f32,
     pub stage: u32,
     pub at: String,
 }
@@ -436,6 +439,7 @@ impl Rules {
                 force: t.get("force")?,
                 morale: t.get("morale")?,
                 size: t.get("size")?,
+                stride: t.get("stride")?,
                 stage: t.get("stage")?,
                 at: t.get("at")?,
             };

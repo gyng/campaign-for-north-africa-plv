@@ -1,53 +1,457 @@
+# From the landings of 8 December 1941 to the surrender of 15 February 1942. All of it is new.
+# Who was there, and when it came: Wikipedia, "Malaya Command", "Japanese order of battle during the Malayan campaign" and the
+# articles on the battles, after S. Woodburn Kirby, "The War against Japan", volume 1, and L. Wigmore, "The Japanese Thrust".
+# A battalion of infantry is about four points of men, a tank regiment of some 50 tanks is about ten, and guns count by batteries.
+# The Indian brigades had given many of their trained men to new units, and the convoys brought others straight from the ship.
+# How the supporting guns are shared out among the regiments is a guess, and so is all morale.
 [scenario]
-kind = "draft"
-endings = []
+kind = "campaign"
 trucks_new = [4, 4]
-weather = [0.7, 0, 0, 0.3]
-dug = [0, 0]
-sit = [0, 0]
+weather = [0.58, 0, 0, 0.42]
+dug = [0, 1]
+sit = [0, 20]
 towns = []
 rout = 0
 computer = true
 turns = [0]
 fixed = [0]
 roll = [0]
-wings = [4, 2]
+wings = [8, 2]
 rommel = ""
+
 [scenario.singapore]
 name = "Fall of Singapore"
-about = "To come."
+about = "Yamashita's army lands in the monsoon, 800 km from Singapore. One road leads there, and the British mean to hold it until help comes."
 from = "1941-12-08"
 to = "1942-02-15"
 stages = 30
-goal = ["Take Singapore", "Still hold Singapore"]
-axis = ["singora"]
-results = [["singapore"]]
-trucks = [200, 200]
+goal = ["Take Singapore and hold it at the end", "Still hold Singapore at the end"]
+axis = ["singora", "haadyai", "sadao", "patani", "yala", "betong"]
+results = [["singapore", "johore", "kuantan", "mersing", "kotabharu", "trengganu", "lipis", "malacca"], ["singapore", "johore", "kuantan"], ["singapore"], ["johore", "kuantan", "mersing"], ["johore"]]
+endings = ["Singapore has fallen, and all of Malaya with both its coasts.",
+  "Singapore has fallen, and Kuantan on the east coast.",
+  "Singapore fell.",
+  "Singapore held. The enemy has the rest of the peninsula, down to the strait.",
+  "Singapore held, with the enemy across the strait.",
+  "Singapore held, and so did Johore Bahru."]
+trucks = [440, 300]
+
 [stock.singapore.singora]
 side = 0
 base = "edge"
 at = "singora"
-goods = [1500, 1500, 1500, 400]
+goods = [2000, 2500, 1500, 400]
+[stock.singapore.patani]
+side = 0
+base = "edge"
+at = "patani"
+goods = [700, 1000, 600, 300]
+# The beach at Sabak, where the Takumi Detachment came ashore.
+[stock.singapore.sabak]
+side = 0
+base = "edge"
+at = "@102.33,6.2"
+goods = [300, 900, 500, 200]
+[stock.singapore.alorstar]
+side = 1
+base = "railhead"
+at = "alorstar"
+goods = [900, 1500, 900, 300]
+[stock.singapore.taiping]
+side = 1
+base = "field"
+at = "taiping"
+goods = [600, 900, 700, 300]
+[stock.singapore.ipoh]
+side = 1
+base = "railhead"
+at = "ipoh"
+goods = [900, 1500, 1200, 400]
+[stock.singapore.lumpur]
+side = 1
+base = "railhead"
+at = "lumpur"
+goods = [1500, 2500, 2000, 500]
+[stock.singapore.gemas]
+side = 1
+base = "railhead"
+at = "gemas"
+goods = [600, 900, 700, 300]
+[stock.singapore.kluang]
+side = 1
+base = "railhead"
+at = "kluang"
+goods = [900, 1200, 900, 300]
+[stock.singapore.krai]
+side = 1
+base = "railhead"
+at = "krai"
+goods = [300, 700, 600, 200]
+[stock.singapore.kotabharu]
+side = 1
+base = "field"
+at = "kotabharu"
+goods = [300, 700, 400, 200]
+[stock.singapore.kuantan]
+side = 1
+base = "field"
+at = "kuantan"
+goods = [300, 800, 500, 200]
+[stock.singapore.mersing]
+side = 1
+base = "field"
+at = "mersing"
+goods = [300, 800, 600, 200]
 [stock.singapore.singapore]
 side = 1
-base = "edge"
+base = "depot"
 at = "singapore"
-goods = [1500, 1500, 1500, 400]
-[unit.singapore.first0]
-name = "1st Division"
-short = "1"
+goods = [9000, 9000, 9000, 9000]
+
+# --- 5th Division: Matsui. Three regiments land at Singora, the 42nd at Patani. ---
+[unit.singapore.inf11]
+name = "11th Infantry Regiment"
+short = "11 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [13, 0, 4, 2, 0]
+morale = 3
+at = "singora"
+[unit.singapore.inf41]
+name = "41st Infantry Regiment"
+short = "41 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [13, 0, 4, 2, 0]
+morale = 3
+at = "singora"
+[unit.singapore.inf21]
+name = "21st Infantry Regiment"
+short = "21 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [13, 0, 3, 2, 0]
+morale = 3
+stage = 3
+at = "singora"
+[unit.singapore.inf42]
+name = "42nd Infantry Regiment"
+short = "42 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [13, 0, 3, 2, 0]
+morale = 3
+at = "patani"
+# The Saeki Detachment, first at Jitra.
+[unit.singapore.recon5]
+name = "5th Reconnaissance Regiment"
+short = "5 Rec"
+side = 0
+nation = "japanese"
+kind = "recon"
+force = [4, 0, 0, 1, 4]
+morale = 3
+size = 1
+at = "haadyai"
+
+# --- 3rd Tank Group. ---
+[unit.singapore.tank1]
+name = "1st Tank Regiment"
+short = "1 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "chiha"
+force = [3, 10, 0, 0, 0]
+morale = 2
+size = 2
+at = "singora"
+[unit.singapore.tank6]
+name = "6th Tank Regiment"
+short = "6 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "chiha"
+force = [3, 10, 0, 0, 0]
+morale = 2
+size = 2
+stage = 4
+at = "singora"
+[unit.singapore.tank14]
+name = "14th Tank Regiment"
+short = "14 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "hago"
+force = [2, 9, 0, 0, 0]
+morale = 2
+size = 2
+at = "patani"
+[unit.singapore.guns18]
+name = "18th Heavy Artillery Regiment"
+short = "18 Art"
 side = 0
 nation = "japanese"
 kind = "motor"
-force = [36, 0, 12, 6, 0]
+force = [3, 0, 10, 0, 0]
 morale = 1
+size = 2
+stage = 6
 at = "singora"
-[unit.singapore.first1]
-name = "1st Division"
-short = "1"
+
+# --- Imperial Guards Division: Nishimura. By land through Siam. The days on which each regiment arrives are rough. ---
+[unit.singapore.guards4]
+name = "4th Guards Regiment"
+short = "4 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [12, 0, 4, 2, 0]
+morale = 2
+stage = 5
+at = "singora"
+[unit.singapore.guards5]
+name = "5th Guards Regiment"
+short = "5 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [12, 0, 4, 2, 0]
+morale = 2
+stage = 8
+at = "singora"
+[unit.singapore.guards3]
+name = "3rd Guards Regiment"
+short = "3 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [12, 0, 4, 2, 0]
+morale = 1
+stage = 10
+at = "singora"
+
+# --- 18th Division: Mutaguchi. The 56th lands at Kota Bharu, the 55th there at the end of December, the 114th at Singora in January. ---
+[unit.singapore.inf56]
+name = "56th Infantry Regiment"
+short = "56 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [15, 0, 3, 2, 0]
+morale = 3
+at = "@102.33,6.2"
+[unit.singapore.inf55]
+name = "55th Infantry Regiment"
+short = "55 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.3
+force = [14, 0, 3, 2, 0]
+morale = 3
+stage = 9
+at = "kotabharu"
+[unit.singapore.inf114]
+name = "114th Infantry Regiment"
+short = "114 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+stride = 1.6
+force = [14, 0, 5, 2, 0]
+morale = 3
+stage = 19
+at = "singora"
+
+# --- III Indian Corps: Heath. 11th Division on the west, 9th on the east. ---
+[unit.singapore.indian6]
+name = "6th Indian Brigade"
+short = "6 Ind"
 side = 1
 nation = "indian"
-kind = "foot"
-force = [36, 0, 12, 6, 0]
+kind = "motor"
+force = [9, 0, 3, 2, 0]
 morale = 0
+at = "jitra"
+[unit.singapore.indian15]
+name = "15th Indian Brigade"
+short = "15 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [9, 0, 3, 2, 0]
+morale = 0
+at = "jitra"
+[unit.singapore.indian28]
+name = "28th Indian Brigade"
+short = "28 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [8, 0, 2, 1, 0]
+morale = 1
+at = "ipoh"
+[unit.singapore.krohcol]
+name = "Krohcol"
+short = "Kroh"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [6, 0, 1, 0, 0]
+morale = 0
+size = 2
+at = "kroh"
+[unit.singapore.cavalry3]
+name = "3rd Indian Cavalry"
+short = "3 Cav"
+side = 1
+nation = "indian"
+kind = "recon"
+force = [2, 0, 0, 0, 4]
+morale = 0
+size = 1
+at = "alorstar"
+[unit.singapore.indian8]
+name = "8th Indian Brigade"
+short = "8 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [10, 0, 3, 1, 0]
+morale = 0
+at = "kotabharu"
+[unit.singapore.indian22]
+name = "22nd Indian Brigade"
+short = "22 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [7, 0, 2, 1, 0]
+morale = -1
+at = "kuantan"
+# The reserve, with the Argylls, who had trained in the jungle.
+[unit.singapore.indian12]
+name = "12th Indian Brigade"
+short = "12 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [8, 0, 2, 1, 1]
+morale = 2
+at = "dickson"
+[unit.singapore.volunteers]
+name = "Lines of Communication Brigade"
+short = "LoC"
+side = 1
+nation = "british"
+kind = "foot"
+force = [5, 0, 1, 0, 1]
+morale = -1
+at = "lumpur"
+[unit.singapore.penang]
+name = "Penang Garrison"
+short = "Pen"
+side = 1
+nation = "british"
+kind = "foot"
+force = [4, 0, 1, 0, 0]
+morale = -1
+size = 2
+at = "penang"
+
+# --- 8th Australian Division: Gordon Bennett. ---
+[unit.singapore.aus22]
+name = "22nd Australian Brigade"
+short = "22 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [10, 0, 3, 3, 0]
+morale = 1
+at = "mersing"
+[unit.singapore.aus27]
+name = "27th Australian Brigade"
+short = "27 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [10, 0, 3, 3, 0]
+morale = 1
+at = "kluang"
+
+# --- Fortress Singapore. ---
+[unit.singapore.malaya1]
+name = "1st Malaya Brigade"
+short = "1 Mal"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6, 0, 2, 1, 0]
+morale = 1
+at = "singapore"
+[unit.singapore.malaya2]
+name = "2nd Malaya Brigade"
+short = "2 Mal"
+side = 1
+nation = "british"
+kind = "foot"
+force = [7, 0, 2, 1, 0]
+morale = 0
+at = "singapore"
+
+# --- Reinforcements, by convoy to Singapore. ---
+[unit.singapore.indian45]
+name = "45th Indian Brigade"
+short = "45 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [8, 0, 2, 1, 0]
+morale = -2
+stage = 11
+at = "singapore"
+[unit.singapore.british53]
+name = "53rd Infantry Brigade"
+short = "53 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 2, 2, 0]
+morale = -1
+stage = 15
+at = "singapore"
+[unit.singapore.indian44]
+name = "44th Indian Brigade"
+short = "44 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [7, 0, 0, 1, 0]
+morale = -2
+stage = 20
+at = "singapore"
+[unit.singapore.british18]
+name = "18th Division"
+short = "18 Div"
+side = 1
+nation = "british"
+kind = "motor"
+force = [14, 0, 5, 4, 0]
+morale = -1
+size = 5
+stage = 22
 at = "singapore"

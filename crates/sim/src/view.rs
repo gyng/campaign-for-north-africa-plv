@@ -504,7 +504,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"force":[{}]}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}]}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -513,6 +513,7 @@ pub fn catalog(g: &Game) -> String {
             camp(&u.nation),
             u.nation,
             u.stage,
+            u.stride,
             u.force.map(|f| f.to_string()).join(",")
         )
     });

@@ -130,6 +130,11 @@ best = 10
 # A unit this far gone cannot act, and gives up to any enemy that reaches it. [6.26]
 broken = -26
 
+# What a unit is when neither its own table nor its theatre says: its effort against others of its kind.
+# More than 1 is infantry on bicycles. new
+[unit]
+stride = 1
+
 [command]
 # Seconds before a unit acts on a new order. Rommel's own unit acts at once. new, from [7.2]
 delay = [2.5, 4]
@@ -225,6 +230,8 @@ caught = 0.4
 stock = 3
 # Tons the railway moves in a stage. [54.32]
 rail = 1500
+# The share of that which each side gets out of a railway. Only the Commonwealth has trains in Africa. [54.4]
+trains = [0, 1]
 # Share of men and tanks a resting unit near a dump gets back in a stage. new
 refit = 0.025
 workshop = 0.3

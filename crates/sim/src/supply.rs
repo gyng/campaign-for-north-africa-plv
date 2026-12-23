@@ -138,14 +138,14 @@ impl Game {
         self.level[town] = (self.level[town] - 1.0).max(0.0);
         let hex = t.hex;
         if !self.dumps.iter().any(|d| !d.gone && d.hex == hex) {
-            let base = self.base_at(hex, side, true);
+            let base = self.base_at(hex, side, true, true);
             self.dumps.push(Dump::new(hex, side, base, Some(town)));
         }
     }
 
-    /// What fills a dump its new owner has just taken. Only the Commonwealth has trains. [54.4]
-    fn base_at(&self, hex: usize, side: usize, port: bool) -> Base {
-        if side == 1 && port && self.map.rail[hex] != 0 {
+    /// What fills a dump its new owner has just taken. Not everybody has trains. [54.4]
+    fn base_at(&self, hex: usize, side: usize, port: bool, railhead: bool) -> Base {
+        if rules().supply.trains[side] > 0.0 && railhead && self.map.rail[hex] != 0 {
             Base::Railhead
         } else if port {
             Base::Port
@@ -165,7 +165,7 @@ impl Game {
                 .is_some_and(|t| self.map.towns[t].port > 0.0);
             let base = match self.dumps[d].base {
                 Base::Field => Base::Field,
-                _ => self.base_at(hex, side, port),
+                base => self.base_at(hex, side, port, port || base == Base::Railhead),
             };
             let dump = &mut self.dumps[d];
             for (g, keep) in dump.goods.iter_mut().zip(s.capture) {
