@@ -66,6 +66,11 @@
     "us2": {
       "lang": "en",
       "stock": "N2lVS1w4EtoT3dr4eOWO"
+    },
+    "ru1": {
+      "lang": "ru",
+      "design": "A Soviet army officer, 39, native Russian speaker from the Volga region. Low, worn, steady baritone, hoarse from cold and little sleep, stubborn and warm underneath. Close microphone, clean recording.",
+      "id": "RRHKqeX9noISuLWMBgKD"
     }
   },
   "how": {
@@ -182,6 +187,7 @@
     "us1-noFuel-1": 2,
     "us2-losses-1": 2,
     "us2-broken-1": 2,
-    "us2-noWater-1": 2
+    "us2-noWater-1": 2,
+    "ru1-picked-1": 2
   }
 }

@@ -43,7 +43,7 @@ const VOICES = {
   japanese: ["jp1"],
   american: ["us1", "us2"],
   chinese: ["cn1"],
-  soviet: ["cn1"],
+  soviet: ["ru1"],
 };
 /** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };
@@ -740,7 +740,7 @@ export const BARKS: Record<string, Script> = {
     ],
     attack: [["Come on, come on, let's go!"], ["Smoke out! Now go, go!"]],
     delegate: [["The captain's got it. Good enough for me."]],
-    contact: [["Krauts! Behind the dike!"]],
+    contact: [["Germans! Behind the dike!"]],
     fight: [["Get that thirty cal up here!"], ["Bazooka! Where's my bazooka?"]],
     winning: [["Look at 'em go! Don't let up!"]],
     losses: [["We got men down over here!"]],
@@ -752,5 +752,43 @@ export const BARKS: Record<string, Script> = {
     rest: [["Smoke 'em if you got 'em."]],
     arrive: [["Reporting in, sir. Watch that last step."]],
     town: [["We got it! Folks are out in the street waving flags!"]],
+  },
+  // A rifle commander from the Volga, worn out and stubborn.
+  ru1: {
+    picked: [
+      ["Слушаю.", "Listening."],
+      ["На связи.", "On the line."],
+      ["Командный пункт слушает.", "Command post here."],
+    ],
+    again: [
+      ["Да слышу я, слышу.", "I can hear you, I can hear you."],
+      ["Третьи сутки не спим. Говорите.", "We haven't slept for three days. Go on."],
+      ["Каша есть, махорка есть. Чего ещё?", "We have porridge and tobacco. What else is there?"],
+    ],
+    move: [
+      ["Есть! Выступаем!", "Yes, sir! We're setting out!"],
+      ["Поднимайсь! Шагом марш!", "On your feet! Forward march!"],
+      ["Понял. Идём.", "Understood. We're going."],
+    ],
+    attack: [
+      ["За мной! Вперёд!", "Follow me! Forward!"],
+      ["В атаку! Не отставать!", "Attack! Keep up!"],
+    ],
+    delegate: [["Разберусь на месте.", "I'll deal with it on the spot."]],
+    contact: [["Противник! Прямо перед нами!", "The enemy! Right in front of us!"]],
+    fight: [
+      ["Пулемёт, огонь! Огонь!", "Machine gun, fire! Fire!"],
+      ["Держаться! Ни шагу назад!", "Hold on! Not a step back!"],
+    ],
+    winning: [["Отходят! Они отходят!", "They're pulling back! They're pulling back!"]],
+    losses: [["Санитара сюда! Быстрее!", "A medic here! Hurry!"]],
+    retreat: [["Отходим! Раненых не бросать!", "We're falling back! Don't leave the wounded!"]],
+    broken: [["Людей почти не осталось.", "There's hardly anyone left."]],
+    noFuel: [["Горючего нет. Машины стоят.", "No fuel. The vehicles are standing still."]],
+    noWater: [["Воды нет. Колодцы пустые.", "There's no water. The wells are empty."]],
+    noAmmo: [["Патроны кончаются!", "We're running out of rounds!"]],
+    rest: [["Привал. Можно курить.", "Halt. You may smoke."]],
+    arrive: [["Прибыли в ваше распоряжение.", "We've arrived, at your disposal."]],
+    town: [["Город наш! Наш!", "The town is ours! Ours!"]],
   },
 };

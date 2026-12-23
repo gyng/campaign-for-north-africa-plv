@@ -1121,4 +1121,80 @@ export const TRAFFIC: Record<string, Record<Report, Line[]>> = {
       ],
     ],
   },
+  ru1: {
+    status: [
+      ["Берёза, я Волга. Без перемен. Приём.", "Birch, this is Volga. No change. Over."],
+      [
+        "Волга вызывает Берёзу. На участке тихо. Приём.",
+        "Volga calling Birch. It is quiet in our sector. Over.",
+      ],
+    ],
+    moving: [["Берёза, я Волга. Начали движение. Приём.", "Birch, this is Volga. We are on the move. Over."]],
+    contact: [
+      [
+        "Берёза, Берёза, я Волга! Вижу танки противника!",
+        "Birch, Birch, this is Volga! I can see enemy tanks!",
+      ],
+    ],
+    heavy: [
+      ["Я Волга! Сильный обстрел! Держимся!", "Volga here! Heavy shelling! We are holding!"],
+      [
+        "Волга вызывает Берёзу! Нужна артиллерия! Срочно!",
+        "Volga calling Birch! We need artillery! Urgently!",
+      ],
+    ],
+    desperate: [
+      [
+        "Берёза, ответьте! Нас мало! Долго не продержимся!",
+        "Birch, answer! There are few of us! We cannot hold for long!",
+      ],
+    ],
+    surrounded: [
+      [
+        "Я Волга. Дорога перерезана. Мы в окружении. Повторяю, в окружении!",
+        "Volga here. The road is cut. We are surrounded. I repeat, surrounded!",
+      ],
+    ],
+    noAmmo: [
+      ["Берёза, снаряды на исходе. Пришлите снаряды!", "Birch, we are nearly out of shells. Send shells!"],
+    ],
+    noFuel: [
+      [
+        "Я Волга. Горючее кончилось. Стоим в лесу. Приём.",
+        "Volga here. The fuel has run out. We are standing in the forest. Over.",
+      ],
+    ],
+    losses: [["Берёза, у нас большие потери. Очень большие.", "Birch, we have heavy losses. Very heavy."]],
+    falling: [
+      ["Я Волга. Отходим к реке. Прикройте нас!", "Volga here. We are falling back to the river. Cover us!"],
+    ],
+    breaks: [
+      ["Берёза, противник отходит! Преследуем!", "Birch, the enemy is falling back! We are after them!"],
+    ],
+    town: [
+      [
+        "Берёза, я Волга! Город взят! Слышите? Город взят!",
+        "Birch, this is Volga! The town is taken! Do you hear? The town is taken!",
+      ],
+    ],
+    raid: [["Воздух! Воздух! Самолёты с запада!", "Aircraft! Aircraft! Planes from the west!"]],
+    column: [
+      [
+        "Берёза, колонну разбили на дороге. Машины горят.",
+        "Birch, the column was hit on the road. The trucks are burning.",
+      ],
+    ],
+    relieved: [
+      [
+        "Берёза, я Волга. Прорвались. Мы вышли к своим.",
+        "Birch, this is Volga. We broke through. We have reached our own lines.",
+      ],
+    ],
+    arrived: [
+      [
+        "Берёза, я Волга. Прибыли на место. Ждём приказа.",
+        "Birch, this is Volga. We are in place and wait for orders.",
+      ],
+    ],
+  },
 };
