@@ -1,7 +1,8 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
+import type { Chart } from "./newsmap.ts";
 import type { Layer } from "../data/layers.ts";
 import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
-import { latest, perIssue } from "../data/paper.ts";
+import { latest, mapWeek, perIssue } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
 import { fullName, nearest } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
@@ -79,6 +80,8 @@ export class Desk {
   paper = false;
   readonly album = new Album();
   photograph: (shot: Shot) => Promise<HTMLCanvasElement> = () => Promise.reject(new Error("no camera yet"));
+  /** The land and its ways, for the map in the newspaper. */
+  chart: Chart | null = null;
   hold: (hand: { yaw: number; pitch: number } | null) => void = () => {};
   /** What the main camera looks at. */
   middle: () => { x: number; z: number } = () => ({ x: 0, z: 0 });
@@ -120,6 +123,8 @@ export class Desk {
   /** The newspaper's photographer goes to a place. On the paper map there is nothing to see but the map. */
   private press = async (aim: Spot, view: View) => {
     if (this.settings.map === "paper" && view !== "map") return null;
+    // Nobody is on the map during a replay, and behind the menu it has no paper map.
+    if (this.reel || (this.menu && view === "map")) return null;
     // A picture from close by is of somebody.
     const unit = view === "close" ? this.session.near(aim, SUBJECT) : undefined;
     if (view === "close" && !unit) return null;
@@ -131,15 +136,24 @@ export class Desk {
   };
   /** An event in pictures: from close by if somebody is there, from the air, and from a rise if those show little. */
   cover = async (aim: Spot) => {
+    const { wars } = this;
+    /** False if another war began meanwhile. */
+    const wait = async (ms: number) => {
+      await pause(ms);
+      return this.wars === wars;
+    };
     const close = await this.press(aim, "close");
-    await pause(1900);
+    if (!(await wait(1900))) return;
     const air = await this.press(aim, "air");
-    await pause(1900);
-    await this.press(aim, "map");
+    if (!(await wait(1900))) return;
+    // The map shows the front as it is now, so it is not for an old issue. Who plays on the paper map has no other
+    // pictures, and may have it in the issue that has just come out as well.
+    const week = this.issueOf({ ...this.session.hud, ...aim });
+    const age = latest(this.session) - week;
+    if (this.settings.map === "paper" ? age <= 1 : age === 0 && mapWeek(week)) await this.press(aim, "map");
     // Often dust hides everything. Once it has settled there may be more to see.
     if (Math.max(close?.detail ?? 0, air?.detail ?? 0) < DULL || !close) {
-      await pause(1200);
-      await this.press(aim, "rise");
+      if (await wait(1200)) await this.press(aim, "rise");
     }
   };
   /** The war that is over, being looked at again. */

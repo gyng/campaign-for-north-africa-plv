@@ -182,6 +182,14 @@ export class Army {
     crowd.done();
   }
 
+  /** Before a look from elsewhere. Call what it gives back after it, or all in the main view would be put in place anew. */
+  glance() {
+    const were = [...this.squads.values()].map((s) => [s, s.drawn] as const);
+    return () => {
+      for (const [s, drawn] of were) s.drawn = drawn;
+    };
+  }
+
   /** Everybody in view, for `jostle`. */
   private crowded: Item[] = [];
   /** Makes room between vehicles, also those of different units. It moves their places, and they drive there. */

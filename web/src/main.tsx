@@ -72,6 +72,7 @@ desk.goTo = (x, z, far) => {
   world.camera.goTo(x, z, far);
 };
 desk.photograph = world.photograph;
+desk.chart = world.ground;
 desk.hold = (hand) => world.camera.hold(hand);
 desk.middle = () => world.camera.target;
 /** What the press takes pictures of, and how long it waits between two, in milliseconds. */
@@ -151,16 +152,13 @@ const start: Start = (war) => {
   if (!session.lesson) session.appoint(desk.settings.skill, desk.settings.temper);
   enter();
 };
-desk.duel.onStart = ({ strict, scenario, ruleset }, seed, side) => {
+desk.duel.onStart = (setup, seed, side) => {
   // The room lets this page in again when it is back.
-  if (!session.core.here(scenario)) {
-    travel({ scenario });
+  if (!session.core.here(setup.scenario)) {
+    travel({ scenario: setup.scenario });
     return false;
   }
-  session.begin(seed, side, { strict, scenario, ruleset });
-  for (const s of [0, 1]) session.core.computer(s, false);
-  // Whoever is ready first can start the clock.
-  session.paused = !strict;
+  session.meet(setup, seed, side);
   enter();
   desk.sound("good");
   return true;
@@ -231,13 +229,10 @@ addEventListener("focus", back);
 document.addEventListener("visibilitychange", () => (document.hidden ? away() : back()));
 
 let saved = -1;
-let last = performance.now();
-function frame(now: number) {
-  // The first frame can be stamped earlier than `last`.
-  const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
-  last = now;
+/** Everything that a moment of the page's time does. */
+function pass(dt: number) {
   // Nobody sees the map while a save is played again, and that goes faster without it.
-  if (session.loading) return void requestAnimationFrame(frame);
+  if (session.loading) return;
   session.advance(dt);
   // The war behind the menu never ends.
   if (session.demo && session.over) demo();
@@ -252,18 +247,17 @@ function frame(now: number) {
   barks.update(nearness, desk.muted, desk.menu, dt);
   traffic.update(air, desk.muted, desk.menu, dt);
   const tick = Math.floor(session.hud.tick / 100);
-  if (
-    tick !== saved &&
-    !session.loading &&
-    !session.demo &&
-    !session.over &&
-    !session.link &&
-    !session.lesson
-  ) {
-    saved = tick;
-    writeSave(session.save);
-    writeLog(desk.log.keep(session));
-  }
+  if (tick === saved || session.demo || session.over || session.link || session.lesson) return;
+  saved = tick;
+  writeSave(session.save);
+  writeLog(desk.log.keep(session));
+}
+let last = performance.now();
+function frame(now: number) {
+  // The first frame can be stamped earlier than `last`.
+  const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
+  last = now;
+  pass(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -272,7 +266,7 @@ else if (trip?.resume) await resume(desk);
 loaded();
 
 Object.assign(window, {
-  cna: { build: __BUILD__, session, world, desk, director, start, sound, barks, traffic },
+  cna: { build: __BUILD__, session, world, desk, director, start, sound, barks, traffic, pass },
 });
 
 if (import.meta.hot) {

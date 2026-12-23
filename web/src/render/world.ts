@@ -97,6 +97,10 @@ export class World {
   private look = { sun: new THREE.Color(), haze: new THREE.Color(), fill: new THREE.Color() };
 
   private even = false;
+  /** Whether anything has been drawn yet. */
+  private drawn = false;
+  /** `?plain` in the address, for tests: everything moves as always, but nothing is drawn, so those shaders are not made. */
+  private plain = new URLSearchParams(location.search).has("plain");
 
   constructor(canvas: HTMLCanvasElement, tags: HTMLElement, desk: Desk) {
     this.desk = desk;
@@ -473,7 +477,6 @@ export class World {
     this.places.update(far);
     this.flags.update(0, far, this.day.from, sun.color, sun.intensity, fill.color);
   }
-  private built = false;
   private mist = new THREE.FogExp2(0, 0);
   /**
    * A sky in place of the dark room round the table, and haze that hides more the further one looks. The table itself
@@ -495,14 +498,6 @@ export class World {
   }
   /** The paper map is out for one picture, whatever map the player has. */
   private posed = false;
-  /** Lays out the paper map with its counters, or puts everything back. */
-  private pose(yes: boolean, far: number, at: { x: number; z: number }) {
-    this.posed = yes;
-    this.suit();
-    this.light(0);
-    this.size(far, { x: at.x, y: 0, z: at.z });
-    this.counters.update(0, far, this.army.units);
-  }
   /** Pictures to take with the next frame. */
   private jobs: Job[] = [];
   private eye = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
@@ -511,7 +506,7 @@ export class World {
     if (job.view === "map" && job.aim) return this.exposeMap(job, job.aim);
     const { counters, overlay, names, sheet, ground, eye, camera, army } = this;
     const { pieces } = army;
-    const { overprint, thin, clear } = ground.uniforms;
+    const { overprint, thin, clear, painted } = ground.uniforms;
     // Where only counters are drawn, a picture without them would show nobody.
     const writing = [
       !job.aim && pieces === "counters" ? null : counters.group,
@@ -520,11 +515,19 @@ export class World {
       sheet?.group,
     ].filter((o) => !!o);
     const seen = writing.map((o) => o.visible);
-    const were = [overprint.value, thin.value, clear.value];
+    const were = [overprint.value, thin.value, clear.value, painted.value];
     for (const o of writing) o.visible = false;
-    [overprint.value, thin.value, clear.value] = [0, 1, 1];
+    [overprint.value, thin.value, clear.value, painted.value] = [0, 1, 1, 0];
+    let after = () => {};
     if (job.aim) {
       const view = job.view ?? "rise";
+      const back = army.glance();
+      after = () => {
+        army.pieces = pieces;
+        back();
+        this.size(camera.distance, camera.target);
+        this.outdoors(false);
+      };
       const mid = (job.unit !== undefined && army.middle(job.unit)) || job.aim;
       // From far off there are no miniatures on the map, but the photographer sees them.
       army.pieces = pieces === "counters" ? "both" : pieces;
@@ -539,33 +542,54 @@ export class World {
       this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     }
     job.done(expose(this.renderer, this.scene, eye, job));
-    if (job.aim) {
-      army.pieces = pieces;
-      this.size(camera.distance, camera.target);
-      this.outdoors(false);
-    }
+    after();
     writing.forEach((o, i) => (o.visible = seen[i]));
-    [overprint.value, thin.value, clear.value] = were;
+    [overprint.value, thin.value, clear.value, painted.value] = were;
   }
 
   /** The map on the table, with nobody's lines on it and no room for a sky. */
   private exposeMap(job: Job, { x, z }: { x: number; z: number }) {
-    const { eye, camera, ground, overlay } = this;
-    // Nor does anything fly or burn on a table.
-    const away = [overlay.strokes.mesh, this.flights.group, this.fx.points, this.fx.trails.mesh];
+    const { eye, camera, ground, overlay, counters, army } = this;
+    // Nor does anything drive, fly or burn on a table.
+    const away = [
+      army.crowd.group,
+      overlay.strokes.mesh,
+      this.convoys.group,
+      this.flights.group,
+      this.fx.points,
+      this.fx.trails.mesh,
+    ];
     const seen = away.map((o) => o.visible);
-    const clear = ground.uniforms.clear.value;
-    this.pose(true, VIEWS.map.far, { x, z });
+    const { clear, painted } = ground.uniforms;
+    const were = [clear.value, painted.value];
+    const wave = (far: number) =>
+      this.flags.update(0, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
+    this.posed = true;
+    this.suit();
+    this.light(0);
+    // Names and lines have the right size and strength for the height of the picture. `suit` sets the window's again.
+    for (const o of [this.names?.mesh, this.sheet?.group])
+      o?.traverse((m) => {
+        const { tall } = ((m as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms ?? {};
+        if (tall) tall.value = job.high;
+      });
+    const back = counters.pose(VIEWS.map.far, army.units);
     this.outdoors(false);
     for (const o of away) o.visible = false;
-    ground.uniforms.clear.value = 1;
+    [clear.value, painted.value] = [1, 0];
+    wave(VIEWS.map.far);
     eye.fov = camera.lens.fov;
     stand(eye, "map", x, z, () => 0);
     this.shine(x, z, 14);
     job.done(expose(this.renderer, this.scene, eye, job));
-    this.pose(false, camera.distance, camera.target);
+    this.posed = false;
+    this.suit();
+    this.light(0);
+    back();
+    counters.update(0, camera.distance, army.units);
     away.forEach((o, i) => (o.visible = seen[i]));
-    ground.uniforms.clear.value = clear;
+    [clear.value, painted.value] = were;
+    wave(camera.distance);
   }
 
   frame(dt: number) {
@@ -602,7 +626,12 @@ export class World {
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
     if (this.desk.reel) this.replay.update(this.desk.reel);
     else this.labels.update();
+    if (this.plain) return;
     const { renderer, scene, camera, fx, army, counters } = this;
+    // Asked for all at once, the shaders are made side by side. Else each is waited for when its thing is first drawn,
+    // and the first look from close by would stop the game.
+    if (!this.drawn) renderer.compile(scene, camera.lens);
+    this.drawn = true;
     this.pip.render(
       renderer,
       scene,
@@ -617,11 +646,6 @@ export class World {
     for (const job of this.jobs.splice(0)) this.expose(job);
     // Who holds the camera in hand sees what the picture will show.
     this.outdoors(this.desk.photo && !this.desk.menu);
-    // Shaders that nothing has needed yet are built in the background, or the first look from close by would stop the game.
-    if (!this.built) {
-      this.built = true;
-      void this.renderer.compileAsync(this.scene, this.camera.lens);
-    }
     // A small view may have moved the sun.
     this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     // Shadows are half the triangles. Every other frame is enough for them.

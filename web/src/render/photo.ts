@@ -89,7 +89,10 @@ export function expose(
   renderer.render(scene, lens);
   const picture = document.createElement("canvas");
   [picture.width, picture.height] = [wide, high];
-  picture.getContext("2d")?.drawImage(domElement, 0, domElement.height - high, wide, high, 0, 0, wide, high);
+  // Printed ink leaves the screen half see-through, and a viewer with a white page would show that.
+  picture
+    .getContext("2d", { alpha: false })
+    ?.drawImage(domElement, 0, domElement.height - high, wide, high, 0, 0, wide, high);
   if (corner) {
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, size.x, size.y);

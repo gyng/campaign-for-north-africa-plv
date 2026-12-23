@@ -215,6 +215,15 @@ export class Counters {
     p.mesh.material[0].dispose();
     p.paper.dispose();
   }
+  /** Lays them out for a look from elsewhere. What it gives back puts each where it was, for the next `update`. */
+  pose(far: number, units: Map<number, Shown>) {
+    const were = [...this.placed.values()].map((p) => [p, p.dx, p.dz] as const);
+    for (const [p] of were) p.dx = p.dz = 0;
+    this.update(0, far, units);
+    return () => {
+      for (const [p, dx, dz] of were) [p.dx, p.dz] = [dx, dz];
+    };
+  }
   /** A new war starts with an empty table. */
   private sweep() {
     for (const p of [...this.placed.values(), ...this.gone.map((g) => g.p)]) this.drop(p);

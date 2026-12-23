@@ -29,7 +29,7 @@ export type Print = {
 };
 type Facts = Omit<Print, "id" | "url">;
 /** How many of each kind are kept. */
-const [OWN, PRESS] = [40, 30];
+const [OWN, PRESS] = [40, 60];
 
 /** What the film and the lens do to a picture: tones, grain, and corners that are a little darker. */
 export function develop(picture: HTMLCanvasElement, film: Film) {

@@ -6,6 +6,7 @@ import { adverts } from "../data/adverts.ts";
 import type { Entry } from "../data/log.ts";
 import {
   capital,
+  mapWeek,
   type Issue,
   type Story,
   type Style,
@@ -113,12 +114,11 @@ function picturesFor(prints: Print[], page: Issue, weekOf: (p: Print) => number)
   const best = entry?.type === "town" ? "air" : "close";
   const worth = (p: Print) => p.detail * (p.view === best ? 1.4 : 1);
   const press = week.filter((p) => !p.own).toSorted((a, b) => worth(b) - worth(a));
-  // One week in four the map at headquarters leads, and in another it is the small picture.
   const [maps, scenes] = [press.filter((p) => p.view === "map"), press.filter((p) => p.view !== "map")];
   const first =
     week.findLast((p) => p.own) ??
-    (page.number % 4 === 2 ? [...maps, ...scenes] : [...scenes, ...maps]).find(near);
-  const order = page.number % 4 === 0 ? [...maps, ...scenes] : scenes;
+    (mapWeek(page.number) === "large" ? [...maps, ...scenes] : [...scenes, ...maps]).find(near);
+  const order = mapWeek(page.number) === "small" ? [...maps, ...scenes] : scenes;
   const second = order.find((p) => p !== first && p.view !== first?.view && p.detail > DULL);
   return [first, second];
 }
@@ -171,14 +171,15 @@ function FrontMap({
   text: string;
   press: Press;
 }) {
-  const { session } = useDesk();
+  const { session, chart } = useDesk();
   const canvas = useRef<HTMLCanvasElement>(null);
   const { x, z } = at;
   useEffect(() => {
-    const draw = () => canvas.current && newsmap(canvas.current, session, { x, z }, TALL, press.town);
+    const draw = () =>
+      canvas.current && chart && newsmap(canvas.current, session, chart, { x, z }, TALL, press.town);
     // The names need their face.
     void document.fonts.load('600 25px "Jost"', press.town(name)).then(draw, draw);
-  }, [session, x, z, name, press]);
+  }, [session, chart, x, z, name, press]);
   return (
     <figure>
       <canvas ref={canvas} className="map" role="img" aria-label={`Map of the front near ${name}`} />
@@ -340,10 +341,11 @@ export function Paper() {
   );
   const { lead } = page;
   const [print, small] = picturesFor(album.prints, page, desk.issueOf);
+  const event = lead?.entry;
   // After a reload there are no pictures, so the photographer goes back to the place.
   useEffect(() => {
-    if (!print && lead?.entry?.at) void desk.cover(lead.entry);
-  }, [desk, print, lead]);
+    if (!print && event?.at) void desk.cover(event);
+  }, [desk, print, event]);
   useEffect(() => desk.readPaper(newest), [desk, newest]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

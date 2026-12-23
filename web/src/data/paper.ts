@@ -211,6 +211,8 @@ export const perIssue = () => Math.max(1, Math.round(7 / DAYS));
 export const latest = (s: Session) => Math.floor(s.hud.stage / perIssue());
 
 const amount = (n: number) => ["", "one", "two", "three", "four", "five", "six"][n] ?? `${n}`;
+/** When the paper prints a photograph of the map at headquarters: one week in four large, one week in four small. */
+export const mapWeek = (week: number) => ({ 0: "small", 2: "large" })[week % 4];
 export const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 const hurtBy = (v: number) => (v < 1 ? "hardly a man" : `${v}%`);
 export const ENGLISH: Press = {
