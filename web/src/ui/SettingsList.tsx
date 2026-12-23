@@ -1,12 +1,16 @@
 import { percent } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Slider, Switch } from "./kit.tsx";
-import { PIECES, type Settings } from "./settings.ts";
+import { PIECES, SIGNS, type Settings } from "./settings.ts";
 
 const SHOWN = [
   { name: "Models", about: "Miniatures at any distance, and no counters." },
   { name: "Counters", about: "Only counters, as on a staff map." },
   { name: "Both", about: "Counters, with miniatures beside them when you are close." },
+];
+const DRAWN = [
+  { name: "NATO", about: "The boxes that armies and board games use today." },
+  { name: "Period", about: "What each army's own staff drew in the war. The Keys page explains them." },
 ];
 const SWITCHES: [keyof Settings, string, string][] = [
   ["voices", "Unit voices", "Your units answer and report by radio in their own language, with subtitles."],
@@ -42,6 +46,13 @@ export function SettingsList() {
           options={SHOWN}
           value={PIECES.indexOf(settings.pieces)}
           onPick={(i) => desk.choose({ pieces: PIECES[i] })}
+        />
+        <span>Counter signs</span>
+        <Choice
+          name="Counter signs"
+          options={DRAWN}
+          value={SIGNS.indexOf(settings.signs)}
+          onPick={(i) => desk.choose({ signs: SIGNS[i] })}
         />
       </div>
       <Slider

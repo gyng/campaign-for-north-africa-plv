@@ -1141,6 +1141,16 @@ a.link {
   stroke: #1d1a14;
   stroke-width: 1.5;
 }
+.unit-icon.period {
+  width: 18px;
+  height: 17px;
+  vertical-align: -4px;
+  stroke-width: 7;
+}
+.signs .unit-icon {
+  width: 26px;
+  height: auto;
+}
 .unit-name {
   white-space: nowrap;
 }

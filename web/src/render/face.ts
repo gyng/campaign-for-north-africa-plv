@@ -1,10 +1,14 @@
-// The printed face of a counter: NATO symbol, size, name and strength. The map and the strip share it.
+// The printed face of a counter: its sign, size, name and strength. The map and the strip share it.
 import { COUNTER } from "../data/look.ts";
+import type { Signs } from "../ui/settings.ts";
+import { type Part, type Stroke, signOf } from "./signs.ts";
 import { wear } from "./wear.ts";
 
 export type Face = {
   nation: keyof typeof COUNTER;
-  /** What stands inside the box. */
+  /** Whose signs it wears: NATO's, or those of its own army. */
+  signs: Signs;
+  /** The arm that the sign stands for. */
   symbol: "armour" | "motor" | "foot" | "recon" | "guns";
   /** How big it is, as marks on top of the box: XX is a division. */
   size: string;
@@ -26,6 +30,8 @@ export type Face = {
 export const PIXELS = 256;
 const INK = "#1d1a14";
 const BOX = { x: 50, y: 64, w: 156, h: 96 };
+/** Where a period sign stands, which needs more height than a box. */
+const FLAG = { x: 59, y: 24, w: 138, h: 138, scale: 1.27 };
 const BAR = { x: 38, y: 217, w: 180, h: 11 };
 
 /** The painted wood that shows around the printed label, and how round the label's corners are. */
@@ -55,8 +61,10 @@ function grain() {
 export const wood = (nation: Face["nation"]) => COUNTER[nation].wood;
 
 export function draw(g: CanvasRenderingContext2D, f: Face) {
-  const { x, y, w, h } = BOX;
-  const [cx, cy] = [x + w / 2, y + h / 2];
+  const sign = signOf(f);
+  const parts = "box" in sign ? sign.box : null;
+  const { x, y, w, h } = parts ? BOX : FLAG;
+  const cx = PIXELS / 2;
   const paper = COUNTER[f.nation];
   const inside = PIXELS - RIM * 2;
   g.save();
@@ -93,36 +101,18 @@ export function draw(g: CanvasRenderingContext2D, f: Face) {
   g.lineWidth = 11;
   g.lineJoin = "round";
   if (f.led) g.setLineDash([18, 12]);
-  g.strokeRect(x, y, w, h);
+  if (parts || f.led) g.strokeRect(x, y, w, h);
   g.setLineDash([]);
-  g.lineWidth = 9;
-  g.beginPath();
-  if (f.symbol === "armour") g.ellipse(cx, cy, w * 0.33, h * 0.27, 0, 0, 7);
-  if (f.symbol !== "armour" && f.symbol !== "guns") {
-    g.moveTo(x, y + h);
-    g.lineTo(x + w, y);
-  }
-  if (f.symbol === "foot" || f.symbol === "motor") {
-    g.moveTo(x, y);
-    g.lineTo(x + w, y + h);
-  }
-  if (f.symbol === "motor") {
-    g.moveTo(cx, y);
-    g.lineTo(cx, y + h);
-  }
-  g.stroke();
-  if (f.symbol === "guns") {
-    g.beginPath();
-    g.arc(cx, cy, 17, 0, 7);
-    g.fill();
-  }
+  if (parts) boxed(g, parts);
+  else if ("strokes" in sign) period(g, sign.strokes);
 
   wear(g, f.name, f.hurt);
   g.textAlign = "center";
   g.fillStyle = INK;
   g.textBaseline = "alphabetic";
   g.font = "800 38px Geist, sans-serif";
-  g.fillText(f.size, cx, 56);
+  // A flag tells the size by itself.
+  if (parts) g.fillText(f.size, cx, 56);
   g.font = "800 50px Geist, sans-serif";
   g.fillText(f.name, cx, 208, PIXELS - 64);
   if (f.strength >= 0) {
@@ -136,6 +126,42 @@ export function draw(g: CanvasRenderingContext2D, f: Face) {
   if (f.old) {
     g.fillStyle = "#d8ccb099";
     g.fillRect(0, 0, PIXELS, PIXELS);
+  }
+  g.restore();
+}
+function boxed(g: CanvasRenderingContext2D, parts: Part[]) {
+  const { x, y, w, h } = BOX;
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  g.lineWidth = 9;
+  g.beginPath();
+  if (parts.includes("oval")) g.ellipse(cx, cy, w * 0.33, h * 0.27, 0, 0, 7);
+  if (parts.includes("slash")) {
+    g.moveTo(x, y + h);
+    g.lineTo(x + w, y);
+  }
+  if (parts.includes("back")) {
+    g.moveTo(x, y);
+    g.lineTo(x + w, y + h);
+  }
+  if (parts.includes("middle")) {
+    g.moveTo(cx, y);
+    g.lineTo(cx, y + h);
+  }
+  g.stroke();
+  if (!parts.includes("dot")) return;
+  g.beginPath();
+  g.arc(cx, cy, 17, 0, 7);
+  g.fill();
+}
+function period(g: CanvasRenderingContext2D, strokes: Stroke[]) {
+  g.save();
+  g.translate(FLAG.x + 6, FLAG.y + 5);
+  g.scale(FLAG.scale, FLAG.scale);
+  g.lineWidth = 6;
+  for (const s of strokes) {
+    const path = new Path2D(s.d);
+    if (s.solid) g.fill(path);
+    g.stroke(path);
   }
   g.restore();
 }

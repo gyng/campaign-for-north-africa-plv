@@ -1,9 +1,13 @@
 // What the player chose, kept in the browser.
 export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
+export const SIGNS = ["nato", "period"] as const;
+export type Signs = (typeof SIGNS)[number];
 export type Settings = {
   /** What stands for a unit on the map. */
   pieces: Pieces;
+  /** The signs on counters: NATO's, or those that each army used in the war. */
+  signs: Signs;
   /** 0 to 1. */
   volume: number;
   /** Units answer, and shout in a fight, with subtitles. */
@@ -32,6 +36,7 @@ export type Settings = {
 const KEY = "africa.settings";
 const FIRST: Settings = {
   pieces: "both",
+  signs: "nato",
   volume: 0.8,
   voices: true,
   away: true,

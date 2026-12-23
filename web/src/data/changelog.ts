@@ -24,6 +24,7 @@ export const CHANGES: Change[] = [
         "A camera director follows the war for you. Press 0, or choose Watch in a new campaign",
         "The war pauses while another window or tab is in front. You can turn that off in the settings",
         "A loading screen",
+        "Counters can wear the signs that each army drew in the war. Choose Period under Counter signs in the settings",
         "Big words and a wave across the map when a town that matters changes hands",
       ],
       Fixed: [
