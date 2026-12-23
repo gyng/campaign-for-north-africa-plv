@@ -108,7 +108,7 @@ function Home({ start }: { start: Start }) {
         <small>Pasta la Vista Edition</small>
       </h1>
       {(running || save) && (
-        <button className="item" onClick={() => resume(desk)}>
+        <button className="item" onClick={() => void resume(desk)}>
           Continue
           <small>
             {side === WATCHER ? "Watching" : sides[side]}, {date(stage, 0, scene.from, days)}

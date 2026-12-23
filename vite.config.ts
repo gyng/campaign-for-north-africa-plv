@@ -8,15 +8,15 @@ const hotCore: Plugin = {
   configureServer(server) {
     server.watcher.add("data");
     server.middlewares.use("/rules.toml", (_, reply) => {
-      const read = (dir: string) =>
-        readdirSync(dir)
-          .filter((f) => f.endsWith(".toml"))
-          .map((f) => readFileSync(`${dir}/${f}`, "utf8"))
-          .join("\n");
-      // In the order that the sim has them, or a save would open another campaign.
+      const read = (files: string[]) => files.map((f) => readFileSync(`data/${f}`, "utf8")).join("\n");
+      const common = readdirSync("data").filter((f) => f.endsWith(".toml"));
+      // In the order that the sim has them, theatres and files, or a save would open another campaign.
       const sim = readFileSync("crates/sim/src/data/mod.rs", "utf8");
-      const theatres = [...sim.matchAll(/^\s+\(?"(\w+)",\s+files!\(/gm)].map((m) => m[1]);
-      reply.end([read("data"), ...theatres.map((t) => `#### ${t}\n${read(`data/${t}`)}`)].join("\n"));
+      const theatres = [...sim.matchAll(/^\s+\(?"(\w+)",\s+files!\(([^)]*)\)/gm)].map(
+        ([, name, list]) =>
+          `#### ${name}\n${read([...list.matchAll(/"([\w/]+)"/g)].map(([, f]) => `${f}.toml`))}`,
+      );
+      reply.end([read(common), ...theatres].join("\n"));
     });
     server.watcher.on("change", (file) => {
       if (/africa\.wasm$|\.toml$/.test(file)) server.ws.send({ type: "custom", event: "core" });

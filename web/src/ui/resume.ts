@@ -3,14 +3,24 @@ import type { Kept } from "../data/log.ts";
 import { readLog, readSave } from "../sim/save.ts";
 import { travel } from "../sim/travel.ts";
 import type { Desk } from "./desk.ts";
+import { cover, loaded, loading } from "./loading.ts";
 
-export function resume(desk: Desk) {
+const WAITING = "Going through the war diary";
+/** Ticks from which a save takes long enough to say so: about a month of the war. */
+const LONG = 8000;
+
+export async function resume(desk: Desk) {
   const { session } = desk;
   const save = session.demo ? readSave() : null;
   if (save) {
     const scenario = save.scenario ?? 0;
     if (!session.core.here(scenario)) return travel({ scenario, resume: true });
-    session.load(save);
+    if (save.tick > LONG) {
+      cover();
+      await loading(0, WAITING);
+      await session.loadSlowly(save, (share) => loading(share, WAITING));
+      loaded();
+    } else session.load(save);
     desk.clear();
     desk.log.restore(session, readLog<Kept>());
   }

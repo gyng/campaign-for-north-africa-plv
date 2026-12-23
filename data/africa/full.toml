@@ -11,7 +11,7 @@
 name = "The Desert War"
 about = "The whole war, from Italy's attack on Egypt to the autumn of 1942. About five and a half hours. It saves itself."
 from = "1940-09-25"
-to = "1942-11-11"
+to = "1942-11-10"
 stages = 333
 goal = ["Hold Tobruk and Bardia at the end, or take Cairo and Alexandria", "Hold Tobruk at the end, or drive the Axis off the map"]
 axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",

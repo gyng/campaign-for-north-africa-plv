@@ -493,7 +493,7 @@ const AFTER: Record<string, Record<string, { from: string; who: Person }[]>> = {
     ],
   },
 };
-/** The whole desert war. Dates after Wikipedia's articles on each man and on the Eighth Army, December 2026. */
+/** The whole desert war. After Wikipedia's articles on each man and on the Eighth Army, read in December 2026. */
 AFTER.full = {
   axis: [
     // Graziani was dismissed that day.
@@ -504,11 +504,9 @@ AFTER.full = {
     { from: "1942-06-22", who: { ...as("axis", "Field Marshal"), under: "Ettore Bastico" } },
   ],
   commonwealth: [
-    { from: "1941-04-14", who: { ...PEOPLE.commonwealth, field: "Noel Beresford-Peirse" } },
-    {
-      from: "1941-07-05",
-      who: { name: "Claude Auchinleck", rank: "General", field: "Noel Beresford-Peirse" },
-    },
+    // O'Connor had gone to Cairo. We did not look up who led the desert army until the Eighth was formed.
+    { from: "1941-02-11", who: PEOPLE.commonwealth },
+    { from: "1941-07-05", who: { name: "Claude Auchinleck", rank: "General" } },
     { from: "1941-09-26", who: { name: "Claude Auchinleck", rank: "General", field: "Alan Cunningham" } },
     { from: "1941-11-26", who: { name: "Claude Auchinleck", rank: "General", field: "Neil Ritchie" } },
     // He took the army over himself.

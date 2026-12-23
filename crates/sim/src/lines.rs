@@ -141,12 +141,19 @@ fn spread(roads: &Roads, most: f32, far: &mut [f32], open: &mut Open) -> bool {
             continue;
         }
         any = true;
-        for (side, n) in roads.around(h) {
-            let Some(c) = roads.cost(h, n, side) else {
-                continue;
-            };
+        // Written out, because a war spends half its time here.
+        let (near, steps) = (
+            &roads.near[h * 6..h * 6 + 6],
+            &roads.steps[h * 6..h * 6 + 6],
+        );
+        for (&n, &c) in near.iter().zip(steps) {
+            // A step that nobody can take costs more than `most`.
             let d = d + c;
-            if d <= most && d < far[n] {
+            if d > most || n == u32::MAX {
+                continue;
+            }
+            let n = n as usize;
+            if d < far[n] && !roads.shut[n] {
                 far[n] = d;
                 open.push(d, n);
             }

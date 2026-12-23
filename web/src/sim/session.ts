@@ -189,6 +189,10 @@ const DEMO_TICKS = 2400;
 export const SPEEDS = [1, 2, 4];
 /** Milliseconds in a frame for catching up. */
 const HASTE = 30;
+/** Turns behind from which a page catches up without telling the news of each moment: half a minute. */
+const FAR = 300;
+/** Milliseconds of a replay between two looks at the page. */
+const SLICE = 250;
 
 export class Session {
   core: Core;
@@ -207,6 +211,8 @@ export class Session {
   /** Ticks played of this turn, and whether the other player knows that it is done. */
   private stepped = 0;
   private told = true;
+  /** A save is being played again. The clock, orders and the next save wait for it. */
+  loading = false;
   /** Full real time: no pause and no speeds. */
   strict = false;
   paused = true;
@@ -356,6 +362,7 @@ export class Session {
 
   /** Zero when it worked, or a row of `catalog.refusals`. */
   send(op: Op, a = 0, b = 0): number {
+    if (this.loading) return 0;
     if (this.link) {
       this.link.order([OPS[op], a, b]);
       this.hope();
@@ -408,6 +415,15 @@ export class Session {
     this.read(true);
     this.track();
   }
+  /** One tick for a page that is far behind. It looks at the war only now and then, or it would never catch up. */
+  private blind() {
+    this.core.step();
+    if (++this.unseen < this.beat) return;
+    this.unseen = 0;
+    this.read(false);
+    this.track();
+  }
+  private unseen = 0;
   /** Both pages play the turns that the room sends. Pause and speed are orders as well. */
   private together(link: Lockstep, seconds: number) {
     const length = TURN / 1000;
@@ -419,7 +435,8 @@ export class Session {
       const hurry = link.behind;
       const ticks = this.paused ? 0 : Math.round(length * this.catalog.tickHz * this.speed);
       const due = hurry ? ticks : Math.min(ticks, Math.floor((ticks * this.spent) / length + 1e-6));
-      for (; this.stepped < due && !this.over; this.stepped++, moved = true) this.tick();
+      const step = link.ready > FAR ? () => this.blind() : () => this.tick();
+      for (; this.stepped < due && !this.over; this.stepped++, moved = true) step();
       if (this.over || (!hurry && this.spent < length)) break;
       if (!this.told) link.played();
       this.told = true;
@@ -457,6 +474,7 @@ export class Session {
     this.touch();
   }
   advance(seconds: number) {
+    if (this.loading) return;
     if (this.link && !this.over) return this.together(this.link, seconds);
     if (this.paused || this.over) return;
     this.debt += Math.min(seconds, 0.1) * this.speed * this.catalog.tickHz;
@@ -482,23 +500,41 @@ export class Session {
     return { scenario, key: this.scene.key, ruleset, seed, side, strict, log, tick: this.hud.tick };
   }
   /** Rebuilds a war from its save. */
-  load({ scenario = 0, ruleset = 0, seed, side, strict, log, tick }: Save) {
+  load(save: Save) {
+    for (const _ of this.replay(save));
+  }
+  /** The same a little at a time, for a war of many months. `show` is told how far it is, and waits for the page. */
+  async loadSlowly(save: Save, show: (share: number) => Promise<unknown>) {
+    this.loading = true;
+    try {
+      let until = performance.now() + SLICE;
+      for (const share of this.replay(save)) {
+        if (performance.now() < until) continue;
+        await show(share);
+        until = performance.now() + SLICE;
+      }
+    } finally {
+      this.loading = false;
+    }
+    this.touch();
+  }
+  /** Plays a save again, and stops now and then to say how far it is. */
+  private *replay({ scenario = 0, ruleset = 0, seed, side, strict, log, tick }: Save) {
     this.begin(seed, side, { strict, scenario, ruleset });
     this.log = log;
-    let now = 0;
-    const run = (to: number) => {
-      for (; now < to; now++) {
-        this.core.step();
-        if ((now + 1) % this.beat) continue;
-        this.read(false);
-        this.track();
+    let next = 0;
+    for (let now = 0; now <= tick; now++) {
+      for (; log[next]?.[0] === now; next++) {
+        const [, op, a, b] = log[next];
+        this.core.command(side, op, a, b);
       }
-    };
-    for (const [at, op, a, b] of log) {
-      run(at);
-      this.core.command(side, op, a, b);
+      if (now === tick) break;
+      this.core.step();
+      if ((now + 1) % this.beat) continue;
+      this.read(false);
+      this.track();
+      yield now / tick;
     }
-    run(tick);
     this.read(false);
     this.touch();
   }

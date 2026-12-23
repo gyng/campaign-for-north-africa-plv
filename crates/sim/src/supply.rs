@@ -595,7 +595,9 @@ impl Game {
             );
             if moved || self.dumps[d].reach.is_empty() {
                 let near = |&v: &f32| if v > s.reach { f32::MAX } else { v };
-                self.dumps[d].reach = far.iter().map(near).collect();
+                let reach = &mut self.dumps[d].reach;
+                reach.clear();
+                reach.extend(far.iter().map(near));
             }
         }
         // Many short hops beat one long one, so a leg counts as its square.
@@ -611,6 +613,7 @@ impl Game {
             .collect();
         let mut source = vec![None; mine.len()];
         for _ in 0..mine.len() {
+            let mut better = false;
             for b in 0..mine.len() {
                 for a in 0..mine.len() {
                     if a == b || total[a] == f32::MAX || legs[a][b] == f32::MAX {
@@ -619,8 +622,12 @@ impl Game {
                     let t = total[a] + legs[a][b] * legs[a][b] + 1.0;
                     if t < total[b] {
                         (total[b], source[b]) = (t, Some(a));
+                        better = true;
                     }
                 }
+            }
+            if !better {
+                break;
             }
         }
         for (i, &d) in mine.iter().enumerate() {

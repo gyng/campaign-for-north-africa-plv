@@ -367,9 +367,9 @@ export const PHASES: Partial<Record<string, readonly [Phase[], Phase[]]>> = {
     [
       {
         from: 0,
-        key: "tobruk",
+        key: "matruh",
         first: ["back", "matruh"],
-        hold: { ...TOBRUK, watch: "matruh" },
+        hold: { title: "Hold Mersa Matruh", why: "The railway ends there", watch: "barrani" },
         calm: "You have two good divisions and a railway. Let the enemy come to you, away from his ports.",
       },
       {
