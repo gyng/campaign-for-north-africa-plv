@@ -14,6 +14,29 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.22",
+    date: "2026-12-24",
+    title: "Quicker off the Mark",
+    summary: "The first visit starts sooner, and the newspaper's photographer no longer gets in the way.",
+    kinds: {
+      Faster: [
+        "The first visit starts about four seconds sooner, because the graphics card prepares everything at once",
+        "The war itself runs up to a fifth faster",
+      ],
+      Fixed: [
+        "When the newspaper took a picture, vehicles in view could jump, and counters could slide apart and back",
+        "A map layer that was switched on, such as the front, was also in the newspaper's photographs",
+        "A picture of the last war could end up in the newspaper of the next",
+        "The newspaper's map of the front follows the real coast, rivers, roads and railways, where it used to go from hex to hex",
+        "The newspaper keeps its pictures for more weeks",
+        "Pictures that you save are no longer see-through in places",
+      ],
+      "Under the hood": [
+        "`npm run quick` runs all checks that need no browser at once. The rules of rooms and saves have tests of their own, and the browser tests take half as long",
+      ],
+    },
+  },
+  {
     version: "0.21",
     date: "2026-12-24",
     title: "The World in Five Languages",
