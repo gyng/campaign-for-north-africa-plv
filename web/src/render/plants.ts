@@ -1,11 +1,15 @@
 // What grows on the map, and loose stones. Date palms by the wells, juniper and olive on the Jebel, camel
-// thorn on the plain. Seen from afar the ground itself is painted green instead.
+// thorn on the plain. In a wet country there are woods, plantations and trees along the roads. Seen from afar the
+// ground itself is painted green instead.
 import * as THREE from "three";
-import { FLORA } from "../data/look.ts";
+import { type Country, type Green, SEASON } from "../data/look.ts";
 import type { Ground } from "./ground.ts";
-import { palm, stone, thorn, tree } from "./land/flora.ts";
+import { ROWS_TURNED } from "./land/bake.ts";
+import { canopy, fir, giant, leafy, palm, planted, stone, thorn, tree } from "./land/flora.ts";
 import { COARSE, EDGE } from "./land/frame.ts";
-import { type Copy, type Level, lookFrom, Stand } from "./land/stand.ts";
+import { type Copy, type Habit, type Level, lookFrom, Stand } from "./land/stand.ts";
+import { ROW, STANDS } from "./land/surface.ts";
+import { magnify } from "./magnify.ts";
 import { dice, noise } from "./noise.ts";
 
 /** What the ground is like round a spot, each 0 to 1. */
@@ -21,7 +25,13 @@ type Soil = {
   /** In the bed of a wadi, in a town, and in the gardens of an oasis. */
   bed: number;
   town: number;
+  /** In a wet country this is all ground under trees. */
   garden: number;
+  jungle: number;
+  wood: number;
+  paddy: number;
+  /** Hexes to the sea. */
+  shore: number;
 };
 /** The spot itself. */
 type Spot = {
@@ -37,20 +47,30 @@ type Rule = {
   tries: number;
   size: [least: number, most: number];
   colour: string;
+  /** Each has a colour between that and this one. */
+  other?: string;
   /** The best chance that one grows in such soil, and the share of it at one spot. */
   chance(s: Soil): number;
   suits(p: Spot): number;
 };
 /** Plants of one shape are drawn together, so juniper and olive share theirs. */
-type Sort = { levels: Level[]; patch: number; rules: Rule[] };
+type Sort = { levels: Level[]; patch: number; rules: Rule[]; turns?: string };
+/** Points for each hex in the picture of where units stand, and how much room one needs. */
+const TRODDEN = 4;
+const ROOM = 0.55;
+/** Seconds between looks at where units are. */
+const LOOK = 0.15;
 
 const { smoothstep } = THREE.MathUtils;
 const FOREVER = 1e6;
 const near = (shape: THREE.BufferGeometry, to: number): Level => ({ shape, from: 0, to, shadow: true });
 const WHITE = "#ffffff";
-const SORTS: Sort[] = [
+const desert = ({ flora: FLORA }: Country): Sort[] => [
   {
-    levels: [near(palm(15, 4, 5), 23), { shape: palm(8, 2, 3), from: 23, to: FOREVER, shadow: true }],
+    levels: [
+      near(palm(15, 4, 5, FLORA), 23),
+      { shape: palm(8, 2, 3, FLORA), from: 23, to: FOREVER, shadow: true },
+    ],
     patch: 24,
     rules: [
       {
@@ -63,7 +83,7 @@ const SORTS: Sort[] = [
     ],
   },
   {
-    levels: [near(tree(1), 17), { shape: tree(-1), from: 17, to: 60, shadow: true }],
+    levels: [near(tree(1, FLORA), 17), { shape: tree(-1, FLORA), from: 17, to: 60, shadow: true }],
     patch: 8,
     rules: [
       {
@@ -86,7 +106,7 @@ const SORTS: Sort[] = [
     ],
   },
   {
-    levels: [near(thorn(), 27)],
+    levels: [near(thorn(FLORA), 27)],
     patch: 12,
     rules: [
       {
@@ -105,7 +125,7 @@ const SORTS: Sort[] = [
     ],
   },
   {
-    levels: [near(stone(), 24)],
+    levels: [near(stone(FLORA), 24)],
     patch: 12,
     rules: [
       {
@@ -125,22 +145,249 @@ const SORTS: Sort[] = [
   },
 ];
 
+/** Near and far shapes of a tree that the painted woods take over from. */
+const woods = (make: (fine: boolean) => THREE.BufferGeometry, fine = 12, to: number = STANDS[1]): Level[] => [
+  near(make(true), fine),
+  { shape: make(false), from: fine, to, shadow: true },
+];
+/** What grows in a wet country. Woods stand where the ground is painted with them. */
+function wet({ flora, green }: Country): Sort[] {
+  if (!green) return [];
+  const { jungleA, jungleB, woodA, woodB } = green.colours;
+  const jungly = green.groves.rows;
+  const isJungle = (s: Soil) => (jungly ? s.jungle + s.rough + s.mountain > s.wood : s.jungle > s.wood);
+  const under = (p: Spot) => (p.way < 0.075 ? 0 : 1);
+  const open = (s: Soil) => (1 - s.garden) * (1 - s.town) * (1 - s.marsh) * (1 - s.sand) * (1 - s.paddy);
+  const birch = "#e4dfd2";
+  const sorts: Sort[] = [
+    // One kind of undergrowth and one of reeds, everywhere.
+    {
+      levels: [near(tree(-1, flora), 24)],
+      patch: 12,
+      rules: [
+        {
+          tries: 20,
+          size: [0.03, 0.06],
+          colour: flora.juniper,
+          chance: (s) => open(s) * (0.25 + 0.6 * s.rough + 0.4 * s.mountain),
+          suits: (p) => (under(p) ? smoothstep(p.clump, 0.35, 0.8) : 0),
+        },
+      ],
+    },
+    {
+      levels: [near(thorn(flora), 24)],
+      patch: 12,
+      rules: [
+        {
+          tries: 48,
+          size: [0.035, 0.07],
+          colour: WHITE,
+          chance: (s) => (s.town > 0.5 ? 0 : s.marsh * 0.9 + s.rough * (1 - s.garden) * 0.2),
+          suits: (p) => (under(p) ? 0.15 + smoothstep(p.clump, 0.4, 0.7) * 0.85 : 0),
+        },
+      ],
+    },
+    // Single trees on open ground.
+    {
+      levels: woods((fine) => leafy(fine, 0.42, flora.trunk), 13, 48),
+      patch: 12,
+      rules: [
+        {
+          tries: 9,
+          size: [0.08, 0.13],
+          colour: woodB,
+          chance: (s) =>
+            (1 - s.garden) * (1 - s.sand) * (s.marsh * 0.25 + s.town * 0.6 + s.paddy * 0.12 + 0.16),
+          suits: (p) => (under(p) ? smoothstep(p.clump, 0.3, 0.75) : 0),
+        },
+      ],
+      turns: SEASON.turned,
+    },
+  ];
+  if (jungly || green.wooded[1] > 0.4)
+    for (const seed of [1, 2])
+      sorts.push({
+        levels: woods((fine) => canopy(fine, seed), 10),
+        patch: 6,
+        rules: [
+          {
+            tries: 10,
+            size: [0.26, 0.37],
+            colour: jungleA,
+            other: jungleB,
+            chance: (s) => (s.garden > 0.45 && isJungle(s) ? 0.9 : 0),
+            // Broad as these are, they would hang over the roads.
+            suits: (p) => (p.way < 0.19 ? 0 : 1),
+          },
+        ],
+      });
+  if (jungly) {
+    sorts.push(
+      {
+        levels: woods((fine) => giant(fine, flora), 13, 44),
+        patch: 12,
+        rules: [
+          {
+            tries: 5,
+            size: [0.24, 0.34],
+            colour: jungleB,
+            chance: (s) => (s.garden > 0.6 && isJungle(s) ? 0.55 : 0),
+            suits: (p) => (p.way < 0.17 ? 0 : 1),
+          },
+        ],
+      },
+      {
+        levels: [
+          near(palm(11, 3, 4, flora), 17),
+          { shape: palm(7, 2, 3, flora), from: 17, to: 60, shadow: true },
+        ],
+        patch: 16,
+        rules: [
+          {
+            tries: 36,
+            size: [0.12, 0.19],
+            colour: WHITE,
+            chance: (s) =>
+              s.garden > 0.5
+                ? 0
+                : Math.max(s.shore < 1.3 ? 0.5 : 0, s.town * 0.35, s.delta * 0.25, s.marsh * 0.3, 0.03),
+            suits: (p) => (under(p) ? (p.clump > 0.42 ? 1 : 0.15) : 0),
+          },
+        ],
+      },
+    );
+  }
+  // Other woods: firs, and trees with leaves.
+  const share = green.firs;
+  sorts.push({
+    levels: woods((fine) => leafy(fine, share > 0.5 ? 0.27 : 0.4, share > 0.5 ? birch : flora.trunk)),
+    patch: 6,
+    rules: [
+      {
+        tries: 64,
+        size: share > 0.5 ? [0.14, 0.2] : [0.13, 0.18],
+        colour: woodB,
+        chance: (s) => (s.garden > 0.4 && !isJungle(s) ? 1 - share * 0.8 : 0),
+        suits: under,
+      },
+    ],
+    turns: SEASON.turned,
+  });
+  if (share)
+    sorts.push({
+      levels: woods((fine) => fir(fine, flora)),
+      patch: 6,
+      rules: [
+        {
+          tries: 64,
+          size: [0.14, 0.22],
+          colour: woodA,
+          chance: (s) => (s.garden > 0.4 && !isJungle(s) ? 0.2 + share * 0.8 : 0),
+          suits: under,
+        },
+      ],
+    });
+  return sorts;
+}
+
 export class Plants {
   readonly group = new THREE.Group();
   private stands: Stand[];
+  private trodden: THREE.DataTexture | null = null;
+  private wait = 0;
 
   constructor(ground: Ground) {
+    const { country } = ground.land;
+    const { green } = country;
     let seed = 0;
-    this.stands = SORTS.map(({ levels, patch, rules }) => {
+    if (green) {
+      const [w, h] = [ground.width, ground.depth].map((v) => Math.ceil((v + EDGE * 2) * TRODDEN));
+      this.trodden = new THREE.DataTexture(new Uint8Array(w * h), w, h, THREE.RedFormat);
+      this.trodden.magFilter = this.trodden.minFilter = THREE.LinearFilter;
+      this.trodden.unpackAlignment = 1;
+      this.trodden.needsUpdate = true;
+    }
+    const habit = (turned: string | null): Habit | undefined =>
+      green
+        ? {
+            season: ground.uniforms.season,
+            thin: ground.uniforms.thin,
+            trodden: { value: this.trodden },
+            fine: TRODDEN,
+            edge: EDGE,
+            turned: green.seasons ? turned : null,
+            snow: SEASON.snow,
+          }
+        : undefined;
+    this.stands = (green ? wet(country) : desert(country)).map(({ levels, patch, rules, turns }) => {
       const copies = rules.flatMap((rule) => this.sow(ground, rule, seed++));
-      return new Stand(levels, copies, patch);
+      return new Stand(levels, copies, patch, habit(turns ?? null));
     });
+    if (green) {
+      const { groveA, woodB } = green.colours;
+      if (green.groves.rows)
+        this.stands.push(new Stand([near(planted(), STANDS[1])], this.rows(ground, groveA), 6, habit(null)));
+      if (green.avenues) {
+        const poplar = woods((f) => leafy(f, 0.2, country.flora.trunk), 14, 60);
+        this.stands.push(new Stand(poplar, this.avenues(ground, green, woodB), 16, habit(SEASON.turned)));
+      }
+    }
     this.group.add(...this.stands.map((s) => s.group));
+  }
+
+  private one(ground: Ground, x: number, z: number, size: number, colour: string, roll: () => number): Copy {
+    const dye = new THREE.Color(colour).multiplyScalar(0.8 + roll() * 0.4);
+    return { x, y: ground.height(x, z) - size * 0.04, z, turn: roll() * 6.28, size, colour: dye };
+  }
+  /** A plantation. The painted ground has a dot under each of these trees. */
+  private rows(ground: Ground, colour: string) {
+    const { land } = ground;
+    const roll = dice(77);
+    const copies: Copy[] = [];
+    const [cos, sin] = [Math.cos(ROWS_TURNED) * ROW, Math.sin(ROWS_TURNED) * ROW];
+    const far = Math.ceil((ground.width + ground.depth) / ROW);
+    for (let j = -far; j < far; j++) {
+      // Only as much of each row as is between the west and the east of the map.
+      const first = Math.floor(((j + 0.5) * sin) / cos);
+      for (let i = first; i < first + ground.width / cos + 1; i++) {
+        const [x, z] = [(i + 0.5) * cos - (j + 0.5) * sin, (i + 0.5) * sin + (j + 0.5) * cos];
+        if (x < 0 || z < 0 || x > ground.width - 1 || z > ground.depth - 1) continue;
+        if (land.mark(x, z, 2) > -0.5 || land.wayOff(x, z) < 0.085 || land.bank(x, z, true) < 0.05) continue;
+        if (roll() < 0.04 || ground.height(x, z) < 0.022) continue;
+        copies.push(this.one(ground, x, z, 0.085 + roll() * 0.025, colour, roll));
+      }
+    }
+    return copies;
+  }
+  /** Trees on both sides of some of the roads. */
+  private avenues(ground: Ground, { avenues }: Green, colour: string) {
+    const { land } = ground;
+    const roll = dice(41);
+    const copies: Copy[] = [];
+    for (const { kind, points } of ground.ways.lines) {
+      const lined = roll() < avenues;
+      if (kind === "rail" || !lined) continue;
+      let left = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [[ax, az], [bx, bz]] = [points[i - 1], points[i]];
+        const long = Math.hypot(bx - ax, bz - az) || 1;
+        for (; left < long; left += 0.085)
+          for (const side of [-0.1, 0.1]) {
+            const [ux, uz] = [(bx - ax) / long, (bz - az) / long];
+            const [x, z] = [ax + ux * left - uz * side, az + uz * left + ux * side];
+            if (land.wayOff(x, z) < 0.075 || land.bank(x, z) < 0.05 || land.mark(x, z, 1) > 0.4) continue;
+            if (ground.height(x, z) < 0.022 || roll() < 0.12) continue;
+            copies.push(this.one(ground, x, z, 0.13 + roll() * 0.04, colour, roll));
+          }
+        left -= long;
+      }
+    }
+    return copies;
   }
 
   private sow(ground: Ground, rule: Rule, seed: number) {
     const { land } = ground;
-    const { nx, nz, kindA, kindB } = land.coarse;
+    const { nx, nz, kindA, kindB, kindC } = land.coarse;
     const roll = dice(seed * 7919 + 13);
     const copies: Copy[] = [];
     const [least, most] = rule.size;
@@ -161,7 +408,11 @@ export class Plants {
         rain: kindB[at + 3],
         bed: land.mark(cx, cz, 0),
         town: land.mark(cx, cz, 1),
-        garden: land.mark(cx, cz, 2),
+        garden: Math.max(land.mark(cx, cz, 2), 0),
+        jungle: kindC?.[at] ?? 0,
+        wood: kindC?.[at + 1] ?? 0,
+        paddy: kindC?.[at + 2] ?? 0,
+        shore: land.coarse.shore.data[i],
       });
       if (chance <= 0) continue;
       for (let k = Math.floor(tries + roll()); k > 0; k--) {
@@ -169,14 +420,16 @@ export class Plants {
         if (luck > chance) continue;
         const [x, z] = [cx + (roll() - 0.5) / COARSE, cz + (roll() - 0.5) / COARSE];
         const y = ground.height(x, z);
-        if (y < 0.022) continue;
+        if (y < 0.022 || (kindC && (land.bank(x, z, true) < 0.03 || land.mark(x, z, 2) < -0.3))) continue;
         const spot = {
           clump: noise(x * 1.7 + seed * 31, z * 1.7),
           steep: Math.hypot(ground.height(x + 0.05, z) - y, ground.height(x, z + 0.05) - y) / 0.05,
           way: land.wayOff(x, z),
         };
         if (luck > chance * rule.suits(spot)) continue;
-        const colour = new THREE.Color(rule.colour).multiplyScalar(0.8 + roll() * 0.4);
+        const colour = new THREE.Color(rule.colour);
+        if (rule.other) colour.lerp(new THREE.Color(rule.other), roll() * roll() * 1.1);
+        colour.multiplyScalar(0.8 + roll() * 0.4);
         colour.r *= 0.92 + roll() * 0.2;
         const size = least + (most - least) * roll();
         copies.push({ x, y: y - size * 0.04, z, turn: roll() * 6.28, size, colour });
@@ -185,9 +438,34 @@ export class Plants {
     return copies;
   }
 
+  /** Marks where units are, so that the trees there make room for them. */
+  private tread(units: Iterable<{ x: number; z: number }>, far: number) {
+    const { trodden } = this;
+    if (!trodden) return;
+    const { data, width, height } = trodden.image;
+    if (!data) return;
+    data.fill(0);
+    const room = ROOM * magnify(far) * TRODDEN;
+    for (const { x, z } of units) {
+      const [u, v] = [(x + EDGE) * TRODDEN, (z + EDGE) * TRODDEN];
+      for (let j = Math.max(Math.floor(v - room), 0); j <= Math.min(v + room + 1, height - 1); j++)
+        for (let i = Math.max(Math.floor(u - room), 0); i <= Math.min(u + room + 1, width - 1); i++) {
+          const near = Math.min(Math.max(room + 0.5 - Math.hypot(i - u, j - v), 0), 1) * 255;
+          data[j * width + i] = Math.max(data[j * width + i], near);
+        }
+    }
+    trodden.needsUpdate = true;
+  }
+
   /** Runs before the places, which are seen from the same spot. */
-  update(eye: THREE.Vector3) {
+  update(eye: THREE.Vector3, units: Iterable<{ x: number; z: number }>, far: number, dt: number) {
     lookFrom(eye);
+    this.wait -= dt;
+    // Beyond that there are no trees to make room.
+    if (this.wait < 0 && far < STANDS[1] * 1.6) {
+      this.wait = LOOK;
+      this.tread(units, far);
+    }
     for (const s of this.stands) s.update();
   }
 }

@@ -1,11 +1,20 @@
 // How the ground looks: soil, stones, rock, salt, fields, roads, sea, and the paper it is all printed on.
 import * as THREE from "three";
-import { BRIGHT, LAND, PRINT, WATER } from "../../data/look.ts";
+import { BRIGHT, type Country, PRINT, SEASON } from "../../data/look.ts";
 import type { Land } from "./bake.ts";
 import { COARSE, EDGE, FINE } from "./frame.ts";
-import type { grain } from "./grain.ts";
+import { CELLS, type grain, HEDGE } from "./grain.ts";
+import { ROWS_TURNED } from "./bake.ts";
+import { BANK, WATERS } from "./rivers.ts";
 import { lifted } from "./tiles.ts";
 import { WAY_REACH } from "./ways.ts";
+
+/** Trees stand on the ground as models this near the camera, in hexes, and then give way to the painted ones. */
+export const STANDS = [25, 31] as const;
+/** Hexes from one crown of the jungle to the next. */
+const BOUGHS = 0.17;
+/** Hexes from one planted tree to the next. */
+export const ROW = 0.1;
 
 const HEAD = /* glsl */ `
 #include <common>
@@ -18,7 +27,10 @@ uniform vec3 printPage, printBlack, printBrown, printWater, printGrid, printSea,
 uniform vec4 degrees;
 uniform sampler2D paint, fog, tints, slopes, dots, relief, bare, kindA, kindB, ways, marks, shore;
 uniform vec2 size;
-uniform vec3 storm, shower; uniform sampler2D falls; uniform vec2 dawn;
+uniform vec3 storm, shower; uniform vec2 dawn;
+#ifndef GREEN
+uniform sampler2D falls;
+#endif
 /** The slope of the ground here, with the small stuff on it. */
 vec2 tilt = vec2(0.0);
 float gloss = 0.96;
@@ -36,6 +48,23 @@ float calm(vec2 p) {
   return low.y * (low.x * textureLod(shore, A, 0.0).g + high_.x * textureLod(shore, vec2(B.x, A.y), 0.0).g) +
     high_.y * (low.x * textureLod(shore, vec2(A.x, B.y), 0.0).g + high_.x * textureLod(shore, B, 0.0).g);
 }
+#ifdef GREEN
+uniform highp sampler2DArray growth;
+/** How far the leaves have turned, and how much snow lies. */
+uniform vec2 season;
+uniform float thin;
+uniform vec3 jungleA, jungleB, woodA, woodB, gloom, groveA, groveB, riceA, riceB, riceC, bund, ploughed, ditch, riverA,
+  riverB, bank, brook, snowA, turnedA, stubbleA, printWood, printLeaf, printRice;
+const mat2 ROWS = mat2(${Math.cos(ROWS_TURNED).toFixed(4)}, ${(-Math.sin(ROWS_TURNED)).toFixed(4)}, ${Math.sin(ROWS_TURNED).toFixed(4)}, ${Math.cos(ROWS_TURNED).toFixed(4)});
+/** What stands on a field. In autumn the grain is cut, and then the land is ploughed. */
+vec3 crop(vec4 plot) {
+  vec3 grain_ = mix(fieldB, stubbleA, smoothstep(0.0, 0.3, season.x));
+  grain_ = mix(grain_, ploughed, smoothstep(0.3, 0.8, season.x) * step(0.4, plot.a));
+  vec3 grass = mix(fieldA, stubbleA * 0.8, season.x * 0.5);
+  vec3 c = plot.r < CROPS.x ? grass : plot.r < CROPS.y ? grain_ : plot.r < CROPS.z ? mix(fieldC, grass, season.x) : ploughed;
+  return mix(c, fieldA, 0.15) * (0.92 + 0.16 * plot.a);
+}
+#endif
 /** One if x is above a, with an edge as soft as a pixel. */
 float over(float a, float x) { float w = max(fwidth(x), 1e-4); return smoothstep(a - w, a + w, x); }
 `;
@@ -54,7 +83,12 @@ vec4 broad = texture2D(tints, mat2(0.6, -0.8, 0.8, 0.6) * at * 0.047 + 0.7);
 
 vec2 fineAt = within(at, FINE, vec2(textureSize(relief, 0)));
 vec4 shape = texture2D(relief, fineAt);
+#ifdef GREEN
+vec4 shores = texture2D(bare, within(at, WATERS, vec2(textureSize(bare, 0))));
+vec4 base = vec4(0.0, shores.b, 0.0, shores.a);
+#else
 vec4 base = texture2D(bare, fineAt);
+#endif
 vec2 ragged = at + (vec2(small.a, small.r) - 0.5) * 0.5 + (tiny.ra - 0.5) * 0.12;
 vec2 kindAt = within(ragged, FINE, vec2(textureSize(relief, 0)));
 vec4 a = texture2D(kindA, kindAt), b = texture2D(kindB, kindAt);
@@ -77,7 +111,11 @@ land = mix(land, mix(stonyA, stonyB, smoothstep(0.3, 0.7, small.a * 0.6 + broad.
 float hills = smoothstep(0.25, 0.6, a.r + a.g);
 float high = smoothstep(0.3, 0.65, a.g);
 // The Jebel is green near the sea. Hills in the desert are bare.
+#ifdef GREEN
+float rain = 1.0;
+#else
 float rain = b.a;
+#endif
 vec3 turf = mix(hillA, hillB, smoothstep(0.25, 0.75, small.a));
 land = mix(land, mix(mix(stonyB, rockA, 0.4), turf, rain), hills * 0.85);
 float sand = smoothstep(0.35, 0.65, a.b);
@@ -90,25 +128,78 @@ land = mix(land, greenA, wood * (0.35 + 0.65 * smoothstep(0.35, 0.65, tiny.r * 0
 float thorn = (1.0 - hills) * (1.0 - sand) * (1.0 - a.a) * (1.0 - b.r);
 land = mix(land, scrubA, thorn * bush * (0.1 + 0.3 * rain));
 
+#ifdef GREEN
+// Fields in strips. The pattern is finer than a pixel from afar, so there it becomes one colour.
+vec4 plot = texture(growth, vec3(at / PLOTS, 1.0), -1.0);
+float hedge = plot.g * HEDGE;
+float lines_ = (1.0 - smoothstep(EDGES * 0.7, EDGES * 1.2 + pixel * 0.9, hedge + (tiny.r - 0.5) * 0.006)) * (1.0 - 0.75 * smoothstep(0.02, 0.06, pixel));
+float blur = smoothstep(0.03, 0.09, pixel) * 0.7;
+float farm = smoothstep(0.35, 0.6, b.r);
+float swamp = smoothstep(0.3, 0.6, a.a + (small.r - 0.5) * 0.3);
+float paddy = smoothstep(0.4, 0.6, b.a + (small.r - 0.5) * 0.12);
+float open = (1.0 - hills) * (1.0 - sand) * (1.0 - gravel) * (1.0 - swamp) * (1.0 - paddy);
+float tilled = max(open * step(plot.b, TILLED) * (1.0 - smoothstep(0.35, 0.7, steep)), farm);
+vec3 usual = (fieldA * CROPS.x + fieldB * (CROPS.y - CROPS.x) + fieldC * (CROPS.z - CROPS.y) + ploughed * (1.0 - CROPS.z));
+vec3 field = mix(crop(plot), usual, blur * 0.7) * (0.92 + 0.16 * tiny.r);
+field = mix(field, ditch, lines_ * 0.85);
+land = mix(land, field, tilled * 0.9);
+// Rice: young, ripe, or still under water, between low banks.
+vec4 rice = texture(growth, vec3(at / (PLOTS * 0.72) + 0.37, 1.0), -1.0);
+float bunds = (1.0 - smoothstep(0.006, 0.012 + pixel * 0.8, rice.g * HEDGE * 0.72)) * (1.0 - 0.75 * smoothstep(0.02, 0.06, pixel));
+float under = step(rice.r, FLOODED), gold = step(rice.a, RIPE);
+vec3 young = mix(riceA, riceB, gold * 0.7) * (0.93 + 0.14 * rice.a) * (0.9 + 0.2 * tiny.r);
+vec3 sheet_ = mix(riceC, riceA, 0.3 + 0.45 * smoothstep(0.4, 0.62, tiny.a * 0.5 + rice.a * 0.5));
+vec3 meanRice = mix(mix(riceA, riceB, RIPE * 0.7), riceC, FLOODED * 0.6);
+vec3 terrace = mix(mix(young, sheet_, under), meanRice, blur);
+terrace = mix(terrace, bund, bunds * 0.8);
+land = mix(land, terrace, paddy);
+float mirror = paddy * under * (1.0 - bunds) * (1.0 - blur);
+// A bog: moss and reeds round dark pools.
+float pools = swamp * smoothstep(0.56, 0.62, small.r * 0.55 + tiny.a * 0.3 + broad.a * 0.2);
+land = mix(land, mix(saltB, saltA, smoothstep(0.3, 0.7, small.a * 0.6 + tiny.r * 0.4)), swamp);
+land = mix(land, mix(riverB, saltB, 0.35) * 0.85, pools * 0.8);
+// Planted trees in rows, on bare soil.
+float estate = smoothstep(0.4, 0.6, -mark.b);
+float seen = length(vViewPosition), standing = 1.0 - smoothstep(STANDS.x, STANDS.y, seen * thin);
+vec2 row = abs(fract(ROWS * at / ROW) - 0.5);
+float dots_ = mix(1.0 - smoothstep(0.2, 0.46, length(row)), 0.88, smoothstep(0.012, 0.026, pixel));
+land = mix(land, mix(mix(plainB, groveB, 0.35 + 0.4 * small.a), groveA * (0.76 - 0.32 * smoothstep(0.012, 0.024, pixel) + 0.3 * tiny.r), dots_ * (1.0 - 0.6 * standing)), estate * 0.95);
+// Woods from above. The models stand on this near the camera, and from afar it is all there is.
+float cover = smoothstep(0.3, 0.7, mark.b + (small.r - 0.5) * 0.45 + (tiny.r - 0.5) * 0.25);
+float jungly = clamp(mark.a, 0.0, 1.0);
+vec4 crown = jungly > 0.5 ? texture(growth, vec3(at * CROWN + 0.4, 0.0)) : texture(growth, vec3(at * CROWN * 1.5, 0.0));
+float kind = mix(crown.a, small.a, 0.4 + 0.3 * afar);
+vec3 leafy = mix(mix(woodB, turnedA, season.x * (0.55 + 0.45 * crown.a)), mix(stubbleA, gloom, 0.45), season.y * 0.8);
+vec3 lit_ = mix(mix(woodA, leafy, smoothstep(FIRS - 0.08, FIRS + 0.08, kind)), mix(jungleA, jungleB, smoothstep(0.3, 1.1, kind)), jungly);
+lit_ *= (0.78 + 0.44 * broad.a) * mix(1.0, 0.85, jungly);
+vec3 canopy = mix(gloom, lit_, smoothstep(0.12, 1.0, crown.b));
+land = mix(land, mix(canopy, mix(gloom, lit_, 0.08), standing * 0.9), cover);
+#endif
+
 // Rock where it is steep, in bands, with sand in the hollows below.
 float bands = texture2D(tints, vec2(height * 1.7 + small.r * 0.12, 0.37 + dot(at, vec2(0.02, 0.013)))).a;
 float cliffy = base.a;
-float craggy = smoothstep(0.55, 1.15, steep + (tiny.b - 0.5) * 0.5 + cliffy * 0.25) * (1.0 - sand);
+float craggy = smoothstep(ROCK, ROCK + 0.6, steep + (tiny.b - 0.5) * 0.5 + cliffy * 0.25) * (1.0 - sand);
 float strata = sin((height + small.r * 0.07 + tiny.r * 0.02) * 95.0);
 vec3 rock = mix(rockB, rockA, clamp(bands * 0.6 + tiny.b * 0.5 + strata * 0.16 * (1.0 - afar) - 0.05, 0.0, 1.0));
 rock *= 1.0 - 0.32 * smoothstep(0.55, 1.0, strata) * (1.0 - afar);
 land = mix(land, rock, craggy * 0.92);
-float drift = smoothstep(0.012, 0.05, shape.w) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - wood * 0.7);
+float drift = smoothstep(0.012, 0.05, shape.w) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - wood * 0.7) * DRIFTS;
 land = mix(land, mix(plainA, duneA, 0.35), drift * 0.55 * (1.0 - a.a));
 
 // Dry river beds: pale stones in the middle, bushes along the banks.
 float bed = smoothstep(0.42, 0.8, mark.r + (small.r - 0.5) * 0.25);
-float bank = smoothstep(0.08, 0.35, mark.r) * (1.0 - bed);
-land = mix(land, scrubA, bank * bush * 0.55 * (1.0 - sand));
+float shoulder = smoothstep(0.08, 0.35, mark.r) * (1.0 - bed);
+#ifdef GREEN
+land = mix(land, greenA, max(shoulder, bed) * 0.4 * (1.0 - sand) * (1.0 - cover) * (1.0 - tilled));
+#else
+land = mix(land, scrubA, shoulder * bush * 0.55 * (1.0 - sand));
 land = mix(land, mix(plainA, beachA, 0.4), bed * 0.6 * (1.0 - sand));
+#endif
 
 // Salt pans: a white crust, cracked into plates, and damp brown rims.
 float salt = smoothstep(0.35, 0.62, a.a + (broad.a - 0.5) * 0.25);
+#ifndef GREEN
 vec3 crust = mix(saltB, saltA, smoothstep(0.2, 0.7, broad.a * 0.5 + small.r * 0.5));
 crust *= mix(1.0, 0.8 + 0.25 * smoothstep(0.35, 0.6, tiny.b), 0.8);
 land = mix(land, saltB * 0.82, smoothstep(0.12, 0.4, a.a) * (1.0 - salt) * 0.8);
@@ -132,15 +223,20 @@ if (farm > 0.0) {
   crop = mix(crop, fieldC * 0.62, smoothstep(0.5 - w, 0.5, max(cut.x, cut.y)) * 0.4 * (1.0 - 0.6 * afar));
   land = mix(land, crop, farm);
 }
+#endif
 // Gardens under the palms of an oasis, and the pale trodden ground of a town.
+#ifdef GREEN
+float street = smoothstep(0.3, 0.75, mark.g + (small.r - 0.5) * 0.6);
+#else
 land = mix(land, mix(greenA, fieldA, small.r), smoothstep(0.25, 0.7, mark.b * 1.3 - 0.1 + (small.a - 0.5) * 1.1 + (tiny.r - 0.5) * 0.4) * smoothstep(0.0, 0.2, mark.b) * 0.8);
 float street = smoothstep(0.3, 0.75, mark.g * (1.0 - 0.45 * mark.b) + (small.r - 0.5) * 0.6);
+#endif
 land = mix(land, streetA * (0.92 + 0.16 * tiny.r), street * 0.72);
 
 // Soil, stones and ripples up close.
 float loose = 1.0 - max(sand, salt);
 land *= 0.86 + 0.28 * mix(small.r, tiny.r, 0.6);
-land = mix(land, mix(rockA, rockB, small.r) * (0.8 + 0.5 * stones), smoothstep(0.1, 0.4, stones) * loose * (0.18 + 0.6 * max(gravel, craggy)) * (1.0 - farm) * (1.0 - street * 0.6));
+land = mix(land, mix(rockA, rockB, small.r) * (0.8 + 0.5 * stones), smoothstep(0.1, 0.4, stones) * loose * (0.18 * STONY + 0.6 * max(gravel, craggy)) * (1.0 - farm) * (1.0 - street * 0.6));
 vec4 lean = texture2D(slopes, at * 0.83) - 0.5;
 vec4 lean2 = texture2D(slopes, mat2(0.8, 0.6, -0.6, 0.8) * at * 0.21 + 0.3) - 0.5;
 lean2.xy = lean2.xy * mat2(0.8, 0.6, -0.6, 0.8);
@@ -149,9 +245,14 @@ tilt = shape.xy * (1.0 + 0.35 * afar + 0.5 * sand);
 tilt += (lean.xy * (0.35 + 0.75 * gravel) + lean2.xy * 0.4) * loose * (1.0 - street * 0.5);
 tilt += (lean.zw * 1.1 + lean2.zw * 0.9) * craggy;
 float ripple = (at.x * 0.93 - at.y * 0.36 + grain(at * 1.7) * 0.09 + grain(at * 0.5 + 5.0) * 0.4) * 88.0;
-float sandy = max(sand, (1.0 - gravel) * loose * smoothstep(0.55, 0.75, broad.a) * 0.4 * (1.0 - hills)) * (1.0 - smoothstep(0.008, 0.02, pixel));
+float sandy = max(sand, STONY * (1.0 - gravel) * loose * smoothstep(0.55, 0.75, broad.a) * 0.4 * (1.0 - hills)) * (1.0 - smoothstep(0.008, 0.02, pixel));
 tilt += vec2(0.93, -0.36) * cos(ripple + sin(ripple) * 0.5) * 0.2 * sandy * smoothstep(0.25, 0.65, small.a);
 tilt += lean.xy * 0.22 * sand;
+#ifdef GREEN
+tilt = mix(tilt, shape.xy * 0.8 + (crown.xy - 0.5) * (2.6 - 1.6 * standing), cover * (1.0 - craggy));
+tilt = mix(tilt, vec2(0.0), mirror * 0.9);
+gloss = mix(gloss, 0.42, max(mirror, pools * 0.8));
+#endif
 
 // Shade in the gullies and at the foot of slopes.
 land *= mix(vec3(0.5, 0.45, 0.46), vec3(1.0), smoothstep(-0.1, 1.0, shape.z));
@@ -181,6 +282,20 @@ float bedding = 1.0 - smoothstep(0.022, 0.035 + pixel * 0.6, way.a + worn * 0.4)
 land = mix(land, rockB * 0.75, bedding * 0.8);
 float paved = max(max(road, path * 0.7), bedding);
 tilt = mix(tilt, shape.xy * 0.6, paved * 0.8);
+
+#ifdef GREEN
+// Snow lies thinly at first, and less under trees and on roads.
+float white = smoothstep(0.0, 0.4, season.y * 1.45 - 0.45 * mix(small.r, broad.a, 0.5)) * (1.0 - 0.75 * paved) * (1.0 - cover * (0.85 - 0.45 * crown.b)) * (1.0 - tilled * lines_ * 0.45) * (1.0 - 0.3 * tilled * plot.a);
+land = mix(land, snowA * (0.94 + 0.1 * tiny.r), white * 0.93);
+tilt = mix(tilt, shape.xy, white * 0.5);
+// Water that flows. From afar a river is never thinner than a line, or it could not be read.
+vec2 banks = mix(vec2(BANKS.x), vec2(BANKS.y), shores.rg);
+banks += (small.r - 0.5) * 0.022 + (tiny.r - 0.5) * 0.012;
+float broadly = step(banks.g, banks.r + 0.002);
+float mud = 1.0 - smoothstep(0.0, 0.05 + 0.03 * small.a, banks.r);
+land = mix(land, greenA, (1.0 - smoothstep(0.04, 0.2, banks.g)) * 0.35 * (1.0 - road));
+land = mix(land, mix(bank, beachA, 0.3 * tiny.r), mud * broadly * 0.8 * (1.0 - road));
+#endif
 
 // The shore: dry sand, then wet sand, then foam, shallows and the deep.
 float flat_ = 1.0 - smoothstep(0.5, 1.1, steep);
@@ -214,12 +329,34 @@ if (wet > 0.0) {
   gloss = mix(0.96, 0.62, wet);
   land = mix(land, sea, wet);
 }
+#ifdef GREEN
+float flows = (1.0 - over(pixel * mix(0.35, 0.8, broadly), banks.r)) * mix((1.0 - paved) * (1.0 - 0.45 * cover) * (1.0 - 0.5 * smoothstep(0.03, 0.07, pixel)), 1.0, broadly);
+// Its silt is carried a little way out to sea.
+flows *= 1.0 - wet * smoothstep(-0.1, 0.9, -shoreOff + (small.r - 0.5) * 0.5);
+if (flows > 0.0) {
+  vec4 eddy = texture2D(dots, mat2(0.7, -0.71, 0.71, 0.7) * at * vec2(0.5, 0.8) - vec2(time * 0.012, -time * 0.009));
+  vec4 ripples = texture2D(dots, mat2(0.9, 0.43, -0.43, 0.9) * at * 1.3 + vec2(time * 0.02, time * 0.011));
+  float deeper = smoothstep(0.0, 0.13, -banks.r) * broadly;
+  vec3 stream = mix(riverA, riverB, clamp(deeper + (small.a - 0.5) * 0.3, 0.0, 1.0)) * (0.92 + 0.16 * eddy.r);
+  stream = mix(brook, stream, broadly);
+  // The middle of a lake is as clear as the sea.
+  stream = mix(stream, mix(riverB, deep, 0.4 + 0.3 * broad.a) * (0.9 + 0.2 * small.a), smoothstep(-0.2, -0.29, banks.g));
+  stream = mix(stream, foam, (1.0 - smoothstep(0.0, 0.012, abs(banks.r + 0.012))) * 0.18 * broadly * close);
+  land = mix(land, stream, flows);
+  tilt = mix(tilt, (eddy.yz - 0.5) * 0.16 + (ripples.yz - 0.5) * 0.12 * (1.0 - afar), flows);
+  gloss = mix(gloss, 0.5, flows);
+}
+#endif
 diffuseColor.rgb = land;
 
 // The same ground as a printed staff map, in the manner of the War Office sheets: cream paper, brown contours, a
 // pale sea with blue sprayed along the coast. Its lines and letters are drawn over it (render/print).
 if (overprint > 0.0) {
   vec3 page = printPage;
+#ifdef GREEN
+  edge = min(edge, banks.g - pixel);
+  wet = max(wet, 1.0 - over(0.0, banks.g - pixel));
+#endif
   float level = calm(at);
   // Layers of height, each with an even tint. High ground is buff, and the pans below the sea are green.
   float buff = smoothstep(0.42, 0.44, level) * 0.38 + smoothstep(0.66, 0.68, level) * 0.42;
@@ -237,6 +374,27 @@ if (overprint > 0.0) {
   vec2 dash = vec2(at.x * 1.5 + 0.5 * mod(floor(at.y * 3.2), 2.0), at.y * 3.2);
   float wetland = step(fract(dash.x), 0.58) * (1.0 - smoothstep(hair * 1.9, hair * 4.2, abs(fract(dash.y) - 0.5)));
   page = mix(page, printWater, wetland * salt * 0.6 * open_);
+#ifdef GREEN
+  // Woods are green with a scatter of trees: round ones, and pointed ones for firs. Plantations are dots in rows.
+  page = mix(page, printWood, cover * 0.75);
+  vec2 stand = at * vec2(2.3, 2.7) + vec2(0.5 * mod(floor(at.y * 2.7), 2.0), 0.0);
+  float chance = textureLod(dots, (floor(stand) * 5.0 + 0.5) / 64.0, 0.0).r;
+  vec2 tree = (fract(stand) - 0.5) / vec2(2.3, 2.7) + (vec2(chance, fract(chance * 7.3)) - 0.5) * 0.1;
+  float ink = max(pixel * 0.75, 0.007);
+  float round_ = abs(length(tree + vec2(0.0, 0.02)) - 0.05) - ink * 0.5;
+  float trunk = max(abs(tree.x) - ink * 0.5, abs(tree.y - 0.055) - 0.025);
+  float peak = abs(max(abs(tree.x) * 1.7 + tree.y * 0.75 - 0.028, tree.y - 0.03)) - ink * 0.6;
+  float sign_ = min(chance < FIRS * (1.0 - jungly) ? peak : round_, trunk);
+  float signs = (1.0 - smoothstep(-pixel * 0.4, pixel * 0.6, sign_)) * step(fract(chance * 13.7), 0.45 + 0.4 * jungly);
+  page = mix(page, printLeaf, signs * smoothstep(0.6, 0.9, cover) * 0.85 * open_);
+  float planted = 1.0 - smoothstep(0.022, 0.03 + pixel, length(fract(ROWS * at / (ROW * 2.0)) - 0.5) * ROW * 2.0);
+  page = mix(page, mix(printWood, printLeaf, planted * open_), estate * (0.45 + 0.3 * planted * open_));
+  // Rice is short dashes on a pale wash.
+  page = mix(page, printRice, paddy * 0.8);
+  vec2 reed = vec2(at.x * 3.2 + 0.5 * mod(floor(at.y * 4.6), 2.0), at.y * 4.6);
+  float blades = step(fract(reed.x), 0.4) * (1.0 - smoothstep(hair * 2.4, hair * 5.0, abs(fract(reed.y) - 0.5)));
+  page = mix(page, printWater, blades * paddy * 0.55 * open_);
+#endif
   // Contours, every fourth one heavier. Where they would run together only the heavy ones are left.
   // The first is above the desert, which is flat but for small swells.
   float rise = (level - 0.23) * 10.5, step_ = fwidth(rise) + 1e-4;
@@ -314,7 +472,9 @@ if (storm.x > 0.01) {
 }
 // Rain makes the ground dark and smooth. Close up there are puddles, with rings where drops hit them.
 float soaked = shower.x * smoothstep(shower.y - 4.0, shower.y + 3.0, front) * (1.0 - smoothstep(shower.z - 3.0, shower.z + 4.0, front));
+#ifndef GREEN
 soaked *= smoothstep(0.1, 0.8, texture2D(falls, tex).r);
+#endif
 if (soaked > 0.0) {
   float dry = 1.0 - soaked * (0.36 + 0.16 * grain(at * 0.5 + 3.0));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), soaked * 0.18) * vec3(dry * 0.95, dry * 0.98, dry * 1.06);
@@ -352,8 +512,36 @@ tilt *= printed;
 gloss = mix(0.96, gloss, printed);
 `;
 
+const dyes = (list: Record<string, string>) =>
+  Object.fromEntries(Object.entries(list).map(([name, c]) => [name, { value: new THREE.Color(c) }]));
+/** What the shader has to know of a wet country. */
+function rules({ green }: Country) {
+  if (!green) return { ROCK: "0.55", STONY: "1.0", DRIFTS: "1.0" };
+  const n = (v: number) => v.toFixed(4);
+  return {
+    GREEN: "",
+    ROCK: n(green.rock),
+    STONY: "0.15",
+    DRIFTS: "0.2",
+    PLOTS: n(green.plots.wide),
+    HEDGE: n(HEDGE),
+    EDGES: n(green.edges),
+    CROPS: `vec3(${green.crops.map(n).join(", ")})`,
+    TILLED: n(green.tilled),
+    FLOODED: n(green.flooded),
+    RIPE: n(green.ripe),
+    FIRS: n(green.firs),
+    CROWN: n(1 / (CELLS * BOUGHS)),
+    ROW: n(ROW),
+    STANDS: `vec2(${STANDS.map(n).join(", ")})`,
+    WATERS: n(WATERS),
+    BANKS: `vec2(${BANK.map(n).join(", ")})`,
+  };
+}
+
 export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: Record<string, unknown>) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.96 });
+  const { country } = land;
   m.defines = {
     ...m.defines,
     FINE: `${FINE}.0`,
@@ -361,10 +549,14 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
     MARKS: `${land.marksFine}.0`,
     REACH: WAY_REACH,
     LAMP: BRIGHT,
+    ...rules(country),
   };
-  const colours = Object.fromEntries(
-    Object.entries({ ...LAND, ...WATER }).map(([name, c]) => [name, { value: new THREE.Color(c) }]),
-  );
+  const colours = dyes({ ...country.land, ...country.water });
+  const wetter = country.green && {
+    ...dyes(country.green.colours),
+    ...dyes({ snowA: SEASON.snow, turnedA: SEASON.turned, stubbleA: SEASON.stubble }),
+    growth: { value: small.growth },
+  };
   const inks = Object.fromEntries(
     Object.entries(PRINT).map(([name, c]) => [
       `print${name[0].toUpperCase()}${name.slice(1)}`,
@@ -372,7 +564,7 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
     ]),
   );
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, colours, inks, uniforms, {
+    Object.assign(s.uniforms, colours, inks, uniforms, wetter, {
       tints: { value: small.tints },
       slopes: { value: small.slopes },
       dots: { value: small.dots },

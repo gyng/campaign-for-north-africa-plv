@@ -1,8 +1,12 @@
 // Small textures that repeat: soil, stones, rock, and their slopes. They fade by themselves from afar.
 import * as THREE from "three";
+import type { Green } from "../../data/look.ts";
 import { Easel } from "./bake.ts";
 
 const SIZE = 512;
+/** The same for woods and fields, and crowns along that. */
+const BIG = 1536;
+export const CELLS = 64;
 
 const TILED = /* glsl */ `
 precision highp float;
@@ -94,7 +98,82 @@ void main() {
   o = vec4(soft(uv, 64), clamp(vec2(water(uv + E), water(uv + E.yx)) * 5.0 - w * 5.0 + 0.5, 0.0, 1.0), w);
 }`;
 
-export function grain(renderer: THREE.WebGLRenderer) {
+/** The crowns of a closed wood from above: their slopes, where half is level, how high, and a chance for each. */
+const CROWNS = `${TILED.replace(`SIZE = ${SIZE}`, `SIZE = ${BIG}`)}
+layout(location = 0) out vec4 o;
+void main() {
+  vec2 uv = gl_FragCoord.xy / SIZE, p = uv * ${CELLS}.0;
+  ivec2 i = ivec2(floor(p));
+  float top = 0.0, luck = 0.5;
+  vec2 lean = vec2(0.0);
+  for (int k = 0; k < 25; k++) {
+    ivec2 c = i + ivec2(k % 5, k / 5) - 2;
+    vec2 h = hash(c, ${CELLS}), e = hash(c + 9, ${CELLS});
+    vec2 to = p - vec2(c) - 0.5 - (h - 0.5) * 0.9;
+    float turn = atan(to.y, to.x), r = (0.62 + 0.5 * e.x * e.x) * (1.0 + 0.1 * sin(turn * 5.0 + e.y * 20.0) + 0.06 * sin(turn * 9.0 + h.x * 30.0));
+    float d = length(to) / r;
+    if (d >= 1.0) continue;
+    float dome = sqrt(1.0 - d * d) * (0.7 + 0.45 * e.x);
+    if (dome > top) { top = dome; luck = e.y; lean = to / r * (0.6 + 0.6 * d); }
+  }
+  float leaf = cloud(uv, 240) - 0.5;
+  vec2 bump = vec2(cloud(uv + vec2(0.0016, 0.0), 240), cloud(uv + vec2(0.0, 0.0016), 240)) - 0.5 - leaf;
+  o = vec4(clamp(lean * 0.4 - bump * 0.9 + 0.5, 0.0, 1.0), clamp(top * (0.9 + leaf * 0.7), 0.0, 1.0), luck);
+}`;
+/** Hexes that the edge of a field is measured over. */
+export const HEDGE = 0.1;
+/** Fields in blocks: a chance for each field, how far its edge is, a chance for its block, and another for the field. */
+const PLOTS = `${TILED.replace(`SIZE = ${SIZE}`, `SIZE = ${BIG}`)}
+layout(location = 0) out vec4 o;
+uniform float wide, across, along, turned, bent;
+uniform int blocks;
+void main() {
+  vec2 uv = gl_FragCoord.xy / SIZE;
+  vec2 p = uv * float(blocks) + (vec2(cloud(uv, blocks * 2), cloud(uv + 0.37, blocks * 2)) - 0.5) * bent;
+  ivec2 i = ivec2(floor(p));
+  vec2 one = vec2(9.0), chance = vec2(0.0);
+  float best = 9.0;
+  ivec2 cell = i;
+  for (int k = 0; k < 9; k++) {
+    ivec2 c = i + ivec2(k % 3, k / 3) - 1;
+    vec2 to = vec2(c) + 0.2 + 0.6 * hash(c, blocks) - p;
+    if (dot(to, to) < best) { best = dot(to, to); one = to; cell = c; }
+  }
+  float edge = 9.0;
+  for (int k = 0; k < 25; k++) {
+    ivec2 c = cell + ivec2(k % 5, k / 5) - 2;
+    if (c == cell) continue;
+    vec2 to = vec2(c) + 0.2 + 0.6 * hash(c, blocks) - p;
+    edge = min(edge, dot(0.5 * (one + to), normalize(to - one)));
+  }
+  chance = hash(cell + 3, blocks);
+  float turn = 0.34 + (chance.x - 0.5) * 3.1416 * turned;
+  vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * -one;
+  vec2 share = vec2(across, along) * (0.75 + 0.6 * chance.y);
+  float u = q.x * share.x + chance.x * 7.0, strip = floor(u);
+  float v = q.y * share.y + fract(sin(strip * 91.7 + chance.y * 40.0) * 437.5) * 0.7;
+  vec2 inside = min(fract(vec2(u, v)), 1.0 - fract(vec2(u, v))) / share;
+  edge = min(edge, min(inside.x, inside.y)) * wide / float(blocks);
+  vec2 h = fract(sin(vec2(strip * 12.9 + floor(v) * 78.2 + chance.x * 311.0, strip * 39.3 + floor(v) * 11.1 + chance.y * 173.0)) * 43758.5);
+  o = vec4(h.x, clamp(edge / ${HEDGE.toFixed(2)}, 0.0, 1.0), chance.x, h.y);
+}`;
+
+/** Crowns and fields in one picture with two layers, because a shader may only have sixteen pictures. */
+function growth(easel: Easel, plots: Record<string, { value: unknown }>) {
+  const t = new THREE.WebGLArrayRenderTarget(BIG, BIG, 2, {
+    wrapS: THREE.RepeatWrapping,
+    wrapT: THREE.RepeatWrapping,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    magFilter: THREE.LinearFilter,
+    generateMipmaps: true,
+    anisotropy: 8,
+    depthBuffer: false,
+  });
+  easel.paint(t, CROWNS, {}, 0);
+  return easel.paint(t, PLOTS, plots, 1).texture;
+}
+
+export function grain(renderer: THREE.WebGLRenderer, green: Green | null) {
   const easel = new Easel(renderer);
   const make = (shader: string) => {
     const t = new THREE.WebGLRenderTarget(SIZE, SIZE, {
@@ -107,5 +186,11 @@ export function grain(renderer: THREE.WebGLRenderer) {
     });
     return easel.paint(t, shader, {}).texture;
   };
-  return { tints: make(TINTS), slopes: make(SLOPES), dots: make(DOTS) };
+  const plots = green && Object.fromEntries(Object.entries(green.plots).map(([k, value]) => [k, { value }]));
+  return {
+    tints: make(TINTS),
+    slopes: make(SLOPES),
+    dots: make(DOTS),
+    growth: plots && growth(easel, plots),
+  };
 }

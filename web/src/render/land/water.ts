@@ -92,8 +92,18 @@ export function shoreDistance(frame: Frame, land: Float32Array) {
 /** A line, and how big the wadi is at each of its points, 0 to 1. */
 export type Bed = { points: Point[]; size: number[] };
 
-/** Where the rain gathers, from the source down. `soak` is ground that drinks it: sand and salt. */
-export function wadis(height: Float32Array, land: Float32Array, soak: Float32Array, shore: Field) {
+/**
+ * Where the rain gathers, from the source down. `soak` is ground that drinks it: sand and salt, and in a wet
+ * country the rivers. There it rains everywhere, and `spring` is the ground that a brook needs.
+ */
+export function wadis(
+  height: Float32Array,
+  land: Float32Array,
+  soak: Float32Array,
+  shore: Field,
+  wetter?: number,
+) {
+  const spring = wetter ?? SPRING;
   const { nx, nz } = shore;
   const n = nx * nz;
   const down = new Int32Array(n).fill(-1);
@@ -133,11 +143,11 @@ export function wadis(height: Float32Array, land: Float32Array, soak: Float32Arr
   const flow = new Float32Array(n);
   for (let k = count - 1; k >= 0; k--) {
     const at = order[k];
-    const rain = Math.max(0, 1 - shore.data[at] / RAIN_REACH);
+    const rain = wetter ? 1 : Math.max(0, 1 - shore.data[at] / RAIN_REACH);
     flow[at] += rain / (COARSE * COARSE);
     if (down[at] >= 0) flow[down[at]] += flow[at];
   }
-  const wet = (at: number) => at >= 0 && flow[at] > SPRING && land[at] > 0;
+  const wet = (at: number) => at >= 0 && flow[at] > spring && land[at] > 0;
   const fed = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (wet(i) && down[i] >= 0) fed[down[i]] = 1;
   const seen = new Uint8Array(n);
@@ -160,7 +170,7 @@ export function wadis(height: Float32Array, land: Float32Array, soak: Float32Arr
     const points = round(kept.map(spot), 2);
     const size = points.map((_, i) => {
       const cell = kept[Math.round((i / (points.length - 1)) * (kept.length - 1))];
-      return Math.min(Math.log2(Math.max(flow[cell] / SPRING, 1)) / 6, 1);
+      return Math.min(Math.log2(Math.max(flow[cell] / spring, 1)) / 6, 1);
     });
     beds.push({ points, size });
   }

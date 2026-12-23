@@ -36,6 +36,9 @@ export const PRINT = {
   hills: "#ecbd78",
   sand: "#dcae8c",
   marsh: "#a9bf94",
+  wood: "#a5c186",
+  leaf: "#4a7a40",
+  rice: "#cfdfc2",
 } as const;
 /** The lamp over the paper map. */
 export const BRIGHT = 1.3;
@@ -68,8 +71,11 @@ export const SHOT = {
 } as const;
 export const SIDE = ["#36444f", "#b5472f"] as const;
 
+/** What a country looks like, and which sounds fit there. A theatre says which it is. */
+export type Look = "desert" | "jungle" | "polder" | "river" | "steppe";
+
 /** Ground colours of the small map, in the order of the sim's terrain. */
-export const GROUND = [
+const DESERT_GROUND = [
   "#3a7f93",
   "#dcbd84",
   "#c4a677",
@@ -84,9 +90,9 @@ export const GROUND = [
   "#6d7c45",
   "#8fa25c",
   "#4b8396",
-] as const;
+];
 /** Soils and plants on the ground. The first of a pair is the paler. */
-export const LAND = {
+const DESERT_LAND = {
   plainA: "#dfc391",
   plainB: "#c9a36a",
   stonyA: "#c8ab7e",
@@ -108,10 +114,11 @@ export const LAND = {
   roadA: "#5a5046",
   trackA: "#7a5633",
   streetA: "#e3cda2",
-} as const;
+};
+type Soils = typeof DESERT_LAND;
 
 /** Plants and buildings. White parts of a building take one of the walls. */
-export const FLORA = {
+const DESERT_FLORA = {
   palm: "#7d9a4a",
   palmDry: "#a08a52",
   trunk: "#7a5f43",
@@ -119,8 +126,8 @@ export const FLORA = {
   olive: "#8d9866",
   thorn: "#a49a62",
   stone: "#a68c69",
-} as const;
-export const TOWN = {
+};
+const DESERT_TOWN = {
   walls: ["#fbf3e2", "#f3e6cb", "#ecdab6", "#fffaf0"],
   roof: "#d9c49a",
   tile: "#b8694a",
@@ -128,9 +135,492 @@ export const TOWN = {
   mole: "#cdbd9c",
   green: "#6d9a80",
   iron: "#4d4a44",
-} as const;
+};
+const DESERT_WATER = { shallow: "#5fb8b0", deep: "#1c5068", foam: "#f4f0dd" };
 
-export const WATER = { shallow: "#5fb8b0", deep: "#1c5068", foam: "#f4f0dd" } as const;
+/** What only a wet country has: woods, wet and dry fields, rivers, marshes. */
+export type Green = {
+  colours: {
+    /** Crowns in the light, two kinds, and the dark between them. Jungle first, then other woods. */
+    jungleA: string;
+    jungleB: string;
+    woodA: string;
+    woodB: string;
+    gloom: string;
+    /** Planted trees in rows, or groves, and the soil under them. */
+    groveA: string;
+    groveB: string;
+    /** Rice: young, ripe, and under water. Then the banks between the fields. */
+    riceA: string;
+    riceB: string;
+    riceC: string;
+    bund: string;
+    /** The fourth crop, or ploughed land, and what runs between fields: a ditch, a hedge or a balk. */
+    ploughed: string;
+    ditch: string;
+    /** A river at its banks and in the middle, and the banks themselves. */
+    riverA: string;
+    riverB: string;
+    bank: string;
+    brook: string;
+  };
+  /** How high the plains and the hills stand beside those of the desert. */
+  lie: [plain: number, hills: number];
+  /** How steep ground has to be before the rock shows. */
+  rock: number;
+  /** The share of rough ground and of mountains that is under trees. */
+  wooded: [rough: number, mountain: number];
+  /** The share of woods that is conifers. */
+  firs: number;
+  /** The share of open ground that is fields, and how much of a rice field is under water, and how much is ripe. */
+  tilled: number;
+  flooded: number;
+  ripe: number;
+  /** Crops by the chance of a field: up to the first number the first one, and so on. */
+  crops: [number, number, number];
+  /**
+   * The pattern of fields: hexes that it covers before it repeats, blocks along that, fields in a block each way,
+   * how far blocks are turned, and how much their edges bend.
+   */
+  plots: { wide: number; blocks: number; across: number; along: number; turned: number; bent: number };
+  /** Half the width of what runs between fields, in hexes. */
+  edges: number;
+  /**
+   * Trees in rows, or in groves without any order, and the share of open ground that has them. Where they stand in
+   * rows, as rubber does, the sim's woods are plantations too.
+   */
+  groves: { rows: boolean; share: number };
+  /** How wide the rivers are, beside those of the others. */
+  broad: number;
+  /** Square hexes that drain into a brook before it shows. Nothing for no brooks. */
+  spring: number;
+  /** Trees along this share of the roads. */
+  avenues: number;
+  /** Farms on this share of the open hexes. */
+  farms: number;
+  /** Whether leaves turn and snow falls when the date says so. */
+  seasons: boolean;
+};
+export type Country = {
+  land: Soils;
+  flora: typeof DESERT_FLORA;
+  town: typeof DESERT_TOWN;
+  water: typeof DESERT_WATER;
+  ground: readonly string[];
+  /** Light that the ground throws back. */
+  bounce: string;
+  green: Green | null;
+};
+
+export const COUNTRY: Record<Look, Country> = {
+  desert: {
+    land: DESERT_LAND,
+    flora: DESERT_FLORA,
+    town: DESERT_TOWN,
+    water: DESERT_WATER,
+    ground: DESERT_GROUND,
+    bounce: "#8c6f45",
+    green: null,
+  },
+  // Malaya: forest over the hills, rubber in rows on red soil, coconut palms along the beaches.
+  jungle: {
+    land: {
+      plainA: "#8b8f54",
+      plainB: "#6f7b46",
+      stonyA: "#b9774a",
+      stonyB: "#985632",
+      hillA: "#687743",
+      hillB: "#56663c",
+      duneA: "#ead9ac",
+      duneB: "#cfb581",
+      saltA: "#626940",
+      saltB: "#485034",
+      fieldA: "#7c904f",
+      fieldB: "#959251",
+      fieldC: "#57723f",
+      rockA: "#a59679",
+      rockB: "#665740",
+      beachA: "#f0dfb2",
+      scrubA: "#546638",
+      greenA: "#49643c",
+      roadA: "#57504a",
+      trackA: "#a3603a",
+      streetA: "#c48f62",
+    },
+    flora: {
+      palm: "#798b4c",
+      palmDry: "#a08a4c",
+      trunk: "#8a7763",
+      juniper: "#556c3c",
+      olive: "#7b894d",
+      thorn: "#83894d",
+      stone: "#9a7a5c",
+    },
+    town: {
+      walls: ["#f6efdd", "#efe2c4", "#cdd3c4", "#ecd3b4"],
+      roof: "#a2814f",
+      tile: "#b5603f",
+      shade: "#4c3f33",
+      mole: "#bfb296",
+      green: "#5f8f78",
+      iron: "#4d4a44",
+    },
+    water: { shallow: "#63bfa4", deep: "#1b5a66", foam: "#e7e6d1" },
+    ground: [
+      "#2f7f86",
+      "#858b52",
+      "#b1764a",
+      "#627241",
+      "#3b5837",
+      "#e2cf9d",
+      "#57603d",
+      "#7c8e4e",
+      "#8c7a54",
+      "#5d8a80",
+      "#305130",
+      "#4f683a",
+      "#9fa957",
+      "#807a5b",
+    ],
+    bounce: "#696e45",
+    green: {
+      colours: {
+        jungleA: "#2b5232",
+        jungleB: "#6d8b4a",
+        woodA: "#4f6e3b",
+        woodB: "#829050",
+        gloom: "#162b1a",
+        groveA: "#57713f",
+        groveB: "#a9774c",
+        riceA: "#7c9c4d",
+        riceB: "#c3b45a",
+        riceC: "#7d947c",
+        bund: "#6a6f3f",
+        ploughed: "#a86a44",
+        ditch: "#4d613a",
+        riverA: "#7f8a5e",
+        riverB: "#56694f",
+        bank: "#6f6a45",
+        brook: "#4d7066",
+      },
+      lie: [0.6, 1],
+      rock: 1.05,
+      wooded: [0.85, 1],
+      firs: 0,
+      tilled: 0.25,
+      flooded: 0.4,
+      ripe: 0.25,
+      crops: [0.4, 0.55, 0.85],
+      plots: { wide: 8, blocks: 8, across: 6, along: 3, turned: 0.8, bent: 0.3 },
+      edges: 0.008,
+      groves: { rows: true, share: 0.2 },
+      broad: 0.95,
+      spring: 9,
+      avenues: 0,
+      farms: 0.22,
+      seasons: false,
+    },
+  },
+  // Holland in September: long strips of meadow and stubble between ditches, poplars, heath and pines on the sand.
+  polder: {
+    land: {
+      plainA: "#97a45a",
+      plainB: "#7f9154",
+      stonyA: "#c0ab7c",
+      stonyB: "#a08c62",
+      hillA: "#94875f",
+      hillB: "#86636c",
+      duneA: "#e6d5aa",
+      duneB: "#cbb684",
+      saltA: "#7a8755",
+      saltB: "#5f6d4a",
+      fieldA: "#859a58",
+      fieldB: "#cdb86c",
+      fieldC: "#637c4a",
+      rockA: "#b8a37c",
+      rockB: "#7d6b4e",
+      beachA: "#eadcb6",
+      scrubA: "#697549",
+      greenA: "#5c6d43",
+      roadA: "#5c5852",
+      trackA: "#8d7750",
+      streetA: "#b9ad86",
+    },
+    flora: {
+      palm: "#798b4c",
+      palmDry: "#a08a4c",
+      trunk: "#6f5c48",
+      juniper: "#5d7242",
+      olive: "#7b8b51",
+      thorn: "#8b6f74",
+      stone: "#a89c80",
+    },
+    town: {
+      walls: ["#a9654a", "#b87558", "#94563f", "#d8cdb6"],
+      roof: "#8f7a55",
+      tile: "#bd5f3c",
+      shade: "#efe8d6",
+      mole: "#a9a493",
+      green: "#5f7466",
+      iron: "#4b4f50",
+    },
+    water: { shallow: "#7fa9a0", deep: "#2f5866", foam: "#e4e4d4" },
+    ground: [
+      "#46798a",
+      "#90a05a",
+      "#b9a878",
+      "#94835f",
+      "#716c51",
+      "#e0cd9c",
+      "#6b7c51",
+      "#a1ae60",
+      "#8a7c5a",
+      "#6d98a0",
+      "#3f5f3b",
+      "#546d42",
+      "#9baa65",
+      "#5b8ea2",
+    ],
+    bounce: "#6e734c",
+    green: {
+      colours: {
+        jungleA: "#466332",
+        jungleB: "#77894b",
+        woodA: "#415839",
+        woodB: "#808f4f",
+        gloom: "#1d2e20",
+        groveA: "#567040",
+        groveB: "#859355",
+        riceA: "#8da459",
+        riceB: "#c9b968",
+        riceC: "#8fa6a0",
+        bund: "#6c7c4a",
+        ploughed: "#8f7352",
+        ditch: "#5b8894",
+        riverA: "#7f9fa0",
+        riverB: "#3f697a",
+        bank: "#8f8f62",
+        brook: "#5b8894",
+      },
+      lie: [0.32, 0.45],
+      rock: 1.4,
+      wooded: [0.35, 0.6],
+      firs: 0.5,
+      tilled: 1,
+      flooded: 0.3,
+      ripe: 0.3,
+      crops: [0.52, 0.7, 0.93],
+      plots: { wide: 10, blocks: 6, across: 9, along: 2, turned: 0.35, bent: 0.12 },
+      edges: 0.008,
+      groves: { rows: false, share: 0.07 },
+      broad: 1,
+      spring: 0,
+      avenues: 0.6,
+      farms: 0.4,
+      seasons: false,
+    },
+  },
+  // The Yangtze in summer: rice between low banks, brown hills with pines, silt in the river, and lakes.
+  river: {
+    land: {
+      plainA: "#a29d5f",
+      plainB: "#878b52",
+      stonyA: "#bda27a",
+      stonyB: "#9a805a",
+      hillA: "#79814b",
+      hillB: "#8c8450",
+      duneA: "#e4d2a4",
+      duneB: "#c8ae7c",
+      saltA: "#808a5b",
+      saltB: "#626c41",
+      fieldA: "#809552",
+      fieldB: "#c4b45e",
+      fieldC: "#607c4a",
+      rockA: "#b8a584",
+      rockB: "#75624a",
+      beachA: "#d9c596",
+      scrubA: "#6a7244",
+      greenA: "#5e6f42",
+      roadA: "#6a5e50",
+      trackA: "#93744a",
+      streetA: "#cdb78c",
+    },
+    flora: {
+      palm: "#798b4c",
+      palmDry: "#a08a4c",
+      trunk: "#6f5b46",
+      juniper: "#506741",
+      olive: "#839355",
+      thorn: "#938b5d",
+      stone: "#a4937a",
+    },
+    town: {
+      walls: ["#f1ece0", "#e4ddcd", "#c9c0b0", "#d8c4a4"],
+      roof: "#6b6d6c",
+      tile: "#595d5e",
+      shade: "#5a4438",
+      mole: "#b3a78e",
+      green: "#4f7d6c",
+      iron: "#4d4a44",
+    },
+    water: { shallow: "#87a491", deep: "#40707a", foam: "#e4e4d0" },
+    ground: [
+      "#4d8790",
+      "#9c995f",
+      "#b39a72",
+      "#7b7b4d",
+      "#626840",
+      "#dcc994",
+      "#79875f",
+      "#8b9d58",
+      "#8f7c58",
+      "#6f9a94",
+      "#425f38",
+      "#597042",
+      "#85a154",
+      "#b39a68",
+    ],
+    bounce: "#737149",
+    green: {
+      colours: {
+        jungleA: "#436036",
+        jungleB: "#829050",
+        woodA: "#3f5d3b",
+        woodB: "#889754",
+        gloom: "#1f3020",
+        groveA: "#5e7b43",
+        groveB: "#899355",
+        riceA: "#769a4d",
+        riceB: "#cdb356",
+        riceC: "#7f988a",
+        bund: "#807a51",
+        ploughed: "#a98a5c",
+        ditch: "#778051",
+        riverA: "#a3a27c",
+        riverB: "#7a856c",
+        bank: "#8f8558",
+        brook: "#64857c",
+      },
+      lie: [0.45, 1.05],
+      rock: 0.9,
+      wooded: [0.22, 0.5],
+      firs: 0.45,
+      tilled: 0.9,
+      flooded: 0.42,
+      ripe: 0.18,
+      crops: [0.38, 0.62, 0.86],
+      plots: { wide: 8, blocks: 8, across: 6, along: 3, turned: 0.8, bent: 0.3 },
+      edges: 0.009,
+      groves: { rows: false, share: 0.08 },
+      broad: 1.4,
+      spring: 14,
+      avenues: 0,
+      farms: 0.45,
+      seasons: false,
+    },
+  },
+  // Russia: grass and wide fields of rye, birch and fir, bogs. In autumn the birches turn, and then snow falls.
+  steppe: {
+    land: {
+      plainA: "#9c985c",
+      plainB: "#858a50",
+      stonyA: "#b5a479",
+      stonyB: "#93825c",
+      hillA: "#848851",
+      hillB: "#747848",
+      duneA: "#e2cf9c",
+      duneB: "#c4ab74",
+      saltA: "#726b47",
+      saltB: "#565638",
+      fieldA: "#829051",
+      fieldB: "#dcbf62",
+      fieldC: "#a09e59",
+      rockA: "#b3a17e",
+      rockB: "#74624a",
+      beachA: "#dccb9c",
+      scrubA: "#6a6f42",
+      greenA: "#5a693e",
+      roadA: "#6f604c",
+      trackA: "#856a46",
+      streetA: "#b59f74",
+    },
+    flora: {
+      palm: "#798b4c",
+      palmDry: "#a08a4c",
+      trunk: "#6a5644",
+      juniper: "#596d40",
+      olive: "#848b52",
+      thorn: "#a8a058",
+      stone: "#a39a84",
+    },
+    town: {
+      walls: ["#b08f66", "#9c7b54", "#c2a57e", "#8d7052"],
+      roof: "#a09786",
+      tile: "#6f8274",
+      shade: "#e6e2d2",
+      mole: "#a39a86",
+      green: "#5f9a86",
+      iron: "#4d4a44",
+    },
+    water: { shallow: "#7da09a", deep: "#2b5466", foam: "#e2e3d8" },
+    ground: [
+      "#46798a",
+      "#9d9a5c",
+      "#ab9a70",
+      "#828550",
+      "#6e7241",
+      "#d8c48c",
+      "#696640",
+      "#c0b45c",
+      "#8c7a56",
+      "#6d98a0",
+      "#365039",
+      "#485e3d",
+      "#949d59",
+      "#5586a0",
+    ],
+    bounce: "#726c49",
+    green: {
+      colours: {
+        jungleA: "#2f4a36",
+        jungleB: "#818f4f",
+        woodA: "#365c46",
+        woodB: "#8d9855",
+        gloom: "#17261e",
+        groveA: "#7b894b",
+        groveB: "#888f51",
+        riceA: "#8c9d59",
+        riceB: "#d6bd62",
+        riceC: "#8fa6a0",
+        bund: "#787a48",
+        ploughed: "#75573e",
+        ditch: "#797d4a",
+        riverA: "#6c929a",
+        riverB: "#2f5a72",
+        bank: "#8c8658",
+        brook: "#5f8790",
+      },
+      lie: [0.75, 0.6],
+      rock: 1.3,
+      wooded: [0.2, 0.5],
+      firs: 0.55,
+      tilled: 0.62,
+      flooded: 0.3,
+      ripe: 0.3,
+      crops: [0.34, 0.68, 0.92],
+      plots: { wide: 14, blocks: 6, across: 4, along: 2, turned: 0.5, bent: 0.14 },
+      edges: 0.009,
+      groves: { rows: false, share: 0.12 },
+      broad: 0.95,
+      spring: 16,
+      avenues: 0.1,
+      farms: 0.3,
+      seasons: true,
+    },
+  },
+};
+/** Snow, leaves that have turned, and stubble. */
+export const SEASON = { snow: "#e8eef2", turned: "#d9a03c", stubble: "#c9b27a" } as const;
 export const SKY = {
   0: { sun: "#ffe9c4", power: 3.1, fill: "#bcd3dc", haze: "#d9cba4" },
   1: { sun: "#fff0c0", power: 3.7, fill: "#d8d0ae", haze: "#ecd59a" },

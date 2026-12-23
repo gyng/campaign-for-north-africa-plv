@@ -34,6 +34,8 @@ const [HOT, STORM, RAIN] = [1, 2, 3];
 
 /** Seconds between looks at who holds what. */
 const REPAINT = 0.5;
+/** Woods are seen as models only this much nearer when the map is printed over them. */
+const THIN = 1.8;
 
 export class World {
   private paint: Paint;
@@ -213,7 +215,7 @@ export class World {
       (1 + (sky.power / 3.1 - 1) * this.share) *
       (1 + this.lightning(dt, hud.sky === RAIN && near) * 1.6);
     // What the ground throws back is sunlight too, so it goes with the sun.
-    fill.groundColor.set("#8c6f45").multiplyScalar(0.55 + 0.17 * day.power);
+    fill.groundColor.set(this.ground.land.country.bounce).multiplyScalar(0.55 + 0.17 * day.power);
     fill.intensity = day.low;
     for (const { mesh } of [this.clouds, this.front]) {
       const { light, glow, low } = mesh.material.uniforms;
@@ -301,6 +303,7 @@ export class World {
     this.names?.update(this.desk.menu ? "land" : settings.map, this.day.night);
     this.sheet?.update(paper);
     this.table.clear(printed);
+    this.ground.uniforms.thin.value = printed ? THIN : 1;
     this.ground.uniforms.overprint.value = +(printed && !bare);
     const { flatmap } = this.ground.uniforms;
     if (flatmap.value !== +paper) {
@@ -339,13 +342,14 @@ export class World {
     this.ground.uniforms.time.value = this.time;
     this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare ? 1 : 0;
     this.ground.see(session.sight, dt);
+    this.ground.date(this.today);
     this.repaint(dt);
     this.light(dt);
     const far = this.camera.distance;
     this.army.focus = this.pip.followed;
     this.army.update(dt, far, running, this.camera.target);
     this.ground.rainfall.update(dt, session.hud.sky === RAIN, this.army.units.values());
-    this.plants.update(this.camera.lens.position);
+    this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
     this.convoys.update(running ? dt : 0, this.time, far);
     this.flights.update(running ? dt : 0, far);

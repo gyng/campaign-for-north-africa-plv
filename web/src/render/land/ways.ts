@@ -59,6 +59,9 @@ export class Ways {
       }
       this.spot = next;
     }
+    // In the desert the line keeps to the coast. Lines that run north to south would change sides at every bend.
+    const wet = core.catalog.theatres[core.catalog.theatre].look !== "desert";
+    const side = wet ? this.sided(layers[1]) : null;
     KINDS.forEach((kind, i) => {
       for (let h = 0; h < count; h++) {
         if (!layers[i][h]) continue;
@@ -70,7 +73,7 @@ export class Ways {
           for (let k = 0; k <= STEPS; k++) {
             const [x, z, dx, dz] = this.curve(h, n, k / STEPS);
             // Always south of the road, whichever end we come from.
-            const south = Math.sign(dx) || 1;
+            const south = side?.(h, n) ?? (Math.sign(dx) || 1);
             const off = kind === "rail" ? (south * BESIDE) / (Math.hypot(dx, dz) || 1) : 0;
             points.push([x - dz * off, z + dx * off]);
           }
@@ -78,6 +81,35 @@ export class Ways {
         });
       }
     });
+  }
+
+  /** The side of the road that the railway keeps to all along a line: 1 is to the right of whoever goes from a to b. */
+  private sided(rail: Uint8Array) {
+    const right = new Map<string, number>();
+    const seen = new Set<number>();
+    rail.forEach((mask, first) => {
+      if (!mask || seen.has(first)) return;
+      const line = [first];
+      seen.add(first);
+      const steps: [number, number][] = [];
+      let south = 0;
+      for (const h of line)
+        around(this.grid, h).forEach((n, s) => {
+          if (n < 0 || !(rail[h] & (1 << s)) || right.has(`${n},${h}`)) return;
+          right.set(`${h},${n}`, 1);
+          steps.push([h, n]);
+          south += this.spot[n][0] - this.spot[h][0];
+          if (seen.has(n)) return;
+          seen.add(n);
+          line.push(n);
+        });
+      const way = south < 0 ? -1 : 1;
+      for (const [a, b] of steps) {
+        right.set(`${a},${b}`, way);
+        right.set(`${b},${a}`, -way);
+      }
+    });
+    return (a: number, b: number) => right.get(`${a},${b}`) ?? 1;
   }
 
   /** Which way the line heads as it leaves `a` for `b`. */

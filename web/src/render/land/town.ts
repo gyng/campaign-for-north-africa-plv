@@ -1,13 +1,15 @@
-// Lays out the towns: streets of houses along the road, a mosque, a harbour, a fort or a well, and defences.
+// Lays out the towns: streets of houses along the road, a mosque or a church, a harbour, a fort or a well, and
+// defences. In a wet country also the farms between them, and the bridges.
 import * as THREE from "three";
-import { TOWN } from "../../data/look.ts";
+import type { Look } from "../../data/look.ts";
 import type { TownKind } from "../../sim/core.ts";
 import type { Ground } from "../ground.ts";
 import { dice } from "../noise.ts";
 import { townReach } from "./bake.ts";
 import type { Building } from "./buildings.ts";
-import type { Point } from "./frame.ts";
+import { COARSE, EDGE, type Point } from "./frame.ts";
 import type { Copy } from "./stand.ts";
+import type { WayKind } from "./ways.ts";
 
 /** Houses for each size of town. */
 const HOUSES = [4, 8, 20, 44, 90];
@@ -19,18 +21,138 @@ const RING = [0, 0.75, 1, 1.45];
 const WIRE = 0.1;
 const DRY = 0.014;
 
+/** What stands in the middle of a town and round it, each with the chance of it and those before. */
+type Shares = [Building, number][];
+type Style = {
+  inner: Shares;
+  outer: Shares;
+  holy: Building;
+  /** The least size of a town with a church or a mosque. */
+  from: number;
+  /** One more in towns of this size and up. */
+  also?: [Building, number][];
+  farms: Shares;
+};
+const STYLES: Record<Look, Style> = {
+  desert: {
+    inner: [
+      ["tall", 0.5],
+      ["court", 0.72],
+      ["store", 0.85],
+      ["small", 1],
+    ],
+    outer: [
+      ["small", 0.68],
+      ["court", 0.86],
+      ["tall", 1],
+    ],
+    holy: "mosque",
+    from: 2,
+    farms: [],
+  },
+  jungle: {
+    inner: [
+      ["shops", 0.72],
+      ["bungalow", 0.86],
+      ["hut", 1],
+    ],
+    outer: [
+      ["hut", 0.7],
+      ["bungalow", 0.86],
+      ["shops", 1],
+    ],
+    holy: "masjid",
+    from: 2,
+    also: [["offices", 3]],
+    farms: [["hut", 1]],
+  },
+  polder: {
+    inner: [
+      ["gables", 0.6],
+      ["brick", 1],
+    ],
+    outer: [
+      ["brick", 0.75],
+      ["gables", 0.88],
+      ["farm", 1],
+    ],
+    holy: "kirk",
+    from: 1,
+    also: [
+      ["mill", 1],
+      ["works", 3],
+    ],
+    farms: [
+      ["farm", 0.75],
+      ["brick", 1],
+    ],
+  },
+  river: {
+    inner: [
+      ["yard", 0.45],
+      ["hall", 1],
+    ],
+    outer: [
+      ["hall", 0.5],
+      ["yard", 1],
+    ],
+    holy: "pagoda",
+    from: 2,
+    also: [["offices", 3]],
+    farms: [
+      ["yard", 0.45],
+      ["hall", 1],
+    ],
+  },
+  steppe: {
+    inner: [
+      ["izba", 0.55],
+      ["offices", 0.8],
+      ["barn", 1],
+    ],
+    outer: [
+      ["izba", 0.85],
+      ["barn", 1],
+    ],
+    holy: "domes",
+    from: 1,
+    also: [["works", 3]],
+    farms: [
+      ["izba", 0.7],
+      ["barn", 1],
+    ],
+  },
+};
+/** Beside a house. */
+const SIZES: Partial<Record<Building, number>> = {
+  court: 0.85,
+  shops: 0.85,
+  gables: 0.9,
+  offices: 1.1,
+  farm: 0.85,
+  hall: 0.95,
+  yard: 0.95,
+};
+const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
+/** Hexes in a span of a bridge, about. */
+const SPAN = 0.15;
+const pick = (from: Shares, luck: number) =>
+  (from.find(([, upTo]) => luck < upTo) ?? from[from.length - 1])[0];
+
 export type Laid = Map<Building, Copy[]>;
 
 export class Planner {
   readonly laid: Laid = new Map();
   private ground: Ground;
   private white = new THREE.Color("#ffffff");
+  private style: Style;
 
   constructor(ground: Ground) {
     this.ground = ground;
+    this.style = STYLES[ground.land.look];
   }
   private dry(x: number, z: number) {
-    return this.ground.height(x, z) > DRY;
+    return this.ground.height(x, z) > DRY && this.ground.land.bank(x, z, true) > 0.03;
   }
   private put(
     what: Building,
@@ -62,11 +184,15 @@ export class Planner {
     const reach = townReach(t.size) * 1.25;
     const bay = t.port > 0 ? this.findBay(x, z) : null;
     const walled = t.name.startsWith("Fort");
-    const watered = t.name.startsWith("Bir") || t.oasis;
+    const desert = land.look === "desert";
+    const watered = desert && (t.name.startsWith("Bir") || t.oasis);
     const taken: Point[] = [];
     if (walled) this.put("fort", ...this.beside(x, z, 0.17, taken), -street, 0.13);
     if (watered) this.put("well", ...this.beside(x, z, 0.1, taken), roll() * 6, 0.11);
-    if (t.size > 1 || t.oasis) this.put("mosque", ...this.beside(x, z, 0.13, taken), -street, 0.1);
+    const { holy, from, also, inner: middle, outer } = this.style;
+    if (t.size >= from || watered) this.put(holy, ...this.beside(x, z, 0.13, taken), -street, 0.1);
+    for (const [what, least] of also ?? [])
+      if (t.size >= least) this.put(what, ...this.beside(x, z, 0.13, taken), -street, 0.095);
 
     const lots: { x: number; z: number; far: number }[] = [];
     const n = Math.ceil(reach / LOT[1]);
@@ -85,34 +211,57 @@ export class Planner {
     lots.sort((a, b) => a.far - b.far);
     for (const [i, lot] of lots.slice(0, HOUSES[Math.min(t.size, 4)]).entries()) {
       const inner = i < HOUSES[Math.min(t.size, 4)] * 0.4 && t.size > 1;
-      const dicey = roll();
-      const what: Building = inner
-        ? dicey < 0.5
-          ? "tall"
-          : dicey < 0.72
-            ? "court"
-            : dicey < 0.85
-              ? "store"
-              : "small"
-        : dicey < 0.68
-          ? "small"
-          : dicey < 0.86
-            ? "court"
-            : "tall";
+      const what = pick(inner ? middle : outer, roll());
       const turn = -street + Math.floor(roll() * 4) * (Math.PI / 2) + (roll() - 0.5) * 0.12;
-      const wall = new THREE.Color(TOWN.walls[Math.floor(roll() * TOWN.walls.length)]);
-      this.put(
-        what,
-        lot.x,
-        lot.z,
-        turn,
-        HOUSE * (0.85 + roll() * 0.35) * (what === "court" ? 0.85 : 1),
-        wall,
-      );
+      const wall = this.wall(roll());
+      this.put(what, lot.x, lot.z, turn, HOUSE * (0.85 + roll() * 0.35) * (SIZES[what] ?? 1), wall);
     }
     if (bay) this.harbour(t, x, z, bay, roll);
     if (t.fort > 0 && t.port > 0 && t.size < 4) this.defences(x, z, RING[Math.min(t.fort, 3)], roll);
     return bay;
+  }
+
+  private wall(luck: number) {
+    const { walls } = this.ground.land.country.town;
+    return new THREE.Color(walls[Math.floor(luck * walls.length)]);
+  }
+
+  /** Farms and hamlets on the open land and between the fields. */
+  farms() {
+    const { land } = this.ground;
+    const { green } = land.country;
+    if (!green) return;
+    const roll = dice(4243);
+    const { nx, nz, kindA, kindB, kindC } = land.coarse;
+    const often = green.farms / (COARSE * COARSE);
+    for (let i = 0; i < nx * nz; i++) {
+      if (roll() > often) continue;
+      const at = i * 4;
+      const wild = kindA[at] * 0.6 + kindA[at + 1] + kindA[at + 2] + kindA[at + 3] + kindB[at + 2];
+      if (wild + (kindC ? kindC[at] + kindC[at + 1] + kindC[at + 3] : 0) > 0.35) continue;
+      const [x, z] = [(i % nx) / COARSE - EDGE, Math.floor(i / nx) / COARSE - EDGE];
+      if (x < 0 || z < 0 || x > this.ground.width - 1 || z > this.ground.depth - 1) continue;
+      if (land.mark(x, z, 1) > 0 || Math.abs(land.mark(x, z, 2)) > 0.3) continue;
+      const turn = roll() * 6.28;
+      const houses = 1 + Math.floor(roll() * roll() * 5);
+      for (let k = 0; k < houses; k++) {
+        const [px, pz] = [x + Math.cos(turn + k * 2.2) * 0.12 * k, z + Math.sin(turn + k * 2.2) * 0.12 * k];
+        if (!this.dry(px, pz) || !this.dry(px, pz + 0.05) || land.wayOff(px, pz) < 0.1) continue;
+        const what = pick(this.style.farms, roll());
+        const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
+        this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll()));
+      }
+    }
+  }
+  bridges() {
+    for (const { kind, x, z, turn, long, y } of this.ground.land.bridges) {
+      const n = Math.max(Math.round(long / SPAN), 1);
+      const [cos, sin] = [Math.cos(turn), -Math.sin(turn)];
+      for (let k = 0; k < n; k++) {
+        const off = ((k + 0.5) / n - 0.5) * long;
+        this.put(SPANS[kind], x + cos * off, z + sin * off, turn, long / n, undefined, y);
+      }
+    }
   }
 
   /** A free spot near the middle, off the road. */
@@ -137,7 +286,8 @@ export class Planner {
       for (let a = 0; a < 32; a++) {
         const [cos, sin] = [Math.cos(a / 5.09), Math.sin(a / 5.09)];
         const [px, pz] = [x + cos * r, z + sin * r];
-        if (!this.dry(px, pz) && !this.dry(px + cos * 0.35, pz + sin * 0.35)) return [px, pz];
+        const sea = (r: number) => this.ground.height(px + cos * r, pz + sin * r) <= DRY;
+        if (sea(0) && sea(0.35) && !(Math.abs(this.ground.land.bank(px, pz) + 0.12) < 0.12)) return [px, pz];
       }
     return null;
   }

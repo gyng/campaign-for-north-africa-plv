@@ -1,5 +1,5 @@
 // The wasm sim, its catalog, and windows onto its rows. The only file that knows the exports.
-import type { Nation } from "../data/look.ts";
+import type { Look, Nation } from "../data/look.ts";
 export type UnitKind = {
   key: string;
   name: string;
@@ -40,7 +40,7 @@ export type Theatre = {
   /** Who can be sent to lead a unit, or nobody. */
   leader: string;
   regions: [string, string, string];
-  look: "desert" | "jungle" | "polder" | "river" | "steppe";
+  look: Look;
   source: string;
 };
 /** How a name is lettered: water in sloped capitals, land in upright ones, and so on. */

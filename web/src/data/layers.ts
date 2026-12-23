@@ -1,3 +1,5 @@
+import type { Look } from "./look.ts";
+
 // What can be painted over the map, and its key. `sim/paint.ts` works out the colours of the hexes.
 export type Layer = "plan" | "held" | "ground" | "going" | "fed";
 export const HELD = ["#2377c4", "#c8361c"] as const;
@@ -15,7 +17,30 @@ export const KINDS = [
   "#58ad45",
   "#5f3226",
   "#7f8f9c",
+  "#1f6b3a",
+  "#5f9440",
+  "#86c9ae",
+  "#2f78c4",
 ] as const;
+/** What the kinds are called in the key to the desert. Other theatres have words of their own for them. */
+const SOILS = [
+  "Sea",
+  "Desert",
+  "Gravel",
+  "Rough",
+  "Mountain",
+  "Sand",
+  "Salt marsh",
+  "Delta",
+  "Cliff",
+  "Wadi",
+];
+/** The key to the kinds of ground that this map has. */
+export const soils = (look: Look, terrain: Uint8Array, names: string[]) =>
+  [...new Set(terrain)]
+    .filter((t) => t > 0)
+    .sort((a, b) => a - b)
+    .map((t) => [KINDS[t], look === "desert" ? SOILS[t] : names[t]] as const);
 export const GOING = ["#5f9a4c", "#d9b23c", "#d97a2b", "#a3271a"] as const;
 export const FED = ["#c46a2a", "#ffcf5c"] as const;
 
@@ -48,17 +73,8 @@ export const LAYERS: Record<
   ground: {
     name: "Terrain",
     about: "The kind of ground, which slows units and helps defenders.",
-    key: [
-      [KINDS[1], "Desert"],
-      [KINDS[2], "Gravel"],
-      [KINDS[3], "Rough"],
-      [KINDS[4], "Mountain"],
-      [KINDS[5], "Sand"],
-      [KINDS[6], "Salt marsh"],
-      [KINDS[7], "Delta"],
-      [KINDS[8], "Cliff"],
-      [KINDS[9], "Wadi"],
-    ],
+    // See `soils`.
+    key: [],
   },
   going: {
     name: "Going for vehicles",
