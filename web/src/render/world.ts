@@ -16,6 +16,9 @@ import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
 import { Roads } from "./roads.ts";
+import { Glyphs } from "./print/glyphs.ts";
+import { HAND, Names } from "./print/names.ts";
+import { Sheet, wording } from "./print/sheet.ts";
 import { Table } from "./table.ts";
 import { Clouds, puffs } from "./clouds.ts";
 import { Convoys } from "./convoys.ts";
@@ -64,6 +67,9 @@ export class World {
   private plants: Plants;
   private overlay: Overlay;
   private labels: Labels;
+  private table: Table;
+  private names: Names | null = null;
+  private sheet: Sheet | null = null;
   private desk: Desk;
   private time = 0;
   private air: Air = { sand: 0.06, rain: 0, heat: 0 };
@@ -110,6 +116,8 @@ export class World {
       this.convoys,
     );
     this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
+    this.table = new Table(this.ground.width, this.ground.depth);
+    void this.print();
     this.scene.add(
       this.ground.mesh,
       roads.group,
@@ -123,7 +131,7 @@ export class World {
       this.fx.points,
       this.fx.trails.mesh,
       this.counters.group,
-      new Table(this.ground.width, this.ground.depth).group,
+      this.table.group,
       this.weather.group,
       this.high,
       this.sun,
@@ -144,6 +152,15 @@ export class World {
     this.sun.shadow.mapSize.set(2048, 2048);
     addEventListener("resize", this.resize);
     this.resize();
+  }
+  /** Letters the map, once the faces are there. The printed sheet is made when it is first asked for. */
+  private async print() {
+    const { catalog } = this.desk.session;
+    const names = catalog.names.map((n) => [HAND[n.kind], n.text] as [(typeof HAND)[typeof n.kind], string]);
+    const glyphs = await Glyphs.of([...names, ...wording(catalog)]);
+    this.names = new Names(glyphs, this.ground, catalog.names);
+    this.sheet = new Sheet(glyphs, this.ground, this.grid, catalog);
+    this.scene.add(this.names.mesh, this.sheet.group);
   }
   private resize = () => {
     this.renderer.setSize(innerWidth, innerHeight, false);
@@ -261,6 +278,12 @@ export class World {
     this.counters.group.visible = paper || settings.pieces !== "models";
     this.weather.group.visible = this.high.visible = settings.weather && !paper;
     this.places.group.visible = this.plants.group.visible = !paper;
+    if (this.sheet) this.sheet.group.visible = paper;
+    // Nothing is written on the land behind the menu.
+    if (this.names) this.names.mesh.visible = !this.desk.menu;
+    this.names?.update(paper, this.day.night);
+    this.sheet?.update();
+    this.table.clear(paper);
     const { flatmap } = this.ground.uniforms;
     if (flatmap.value !== +paper) {
       flatmap.value = +paper;

@@ -535,6 +535,42 @@ pub fn catalog(g: &Game) -> String {
     put("units", list(units));
     put("scenarios", list(scenarios));
     put("towns", list(towns));
+    let line = |points: &[[f32; 2]]| {
+        list(points.iter().map(|p| {
+            let (x, z) = crate::map::point(r, *p);
+            format!("[{x:.3},{z:.3}]")
+        }))
+    };
+    put(
+        "names",
+        list(r.names.iter().map(|n| {
+            format!(
+                r#"{{"text":"{}","kind":"{}","size":{},"points":{}}}"#,
+                n.text,
+                n.kind,
+                n.size,
+                line(&n.points)
+            )
+        })),
+    );
+    put("borders", list(r.borders.iter().map(|b| line(&b.points))));
+    let quoted = |all: &[String]| words(all.iter().map(String::as_str));
+    put(
+        "sheet",
+        format!(
+            r#"{{"title":"{}","under":"{}","scale":"{}","corners":{},"notes":{},"west":{},"north":{},"lon":{},"lat":{},"km":{}}}"#,
+            r.sheet.title,
+            r.sheet.under,
+            r.sheet.scale,
+            quoted(&r.sheet.corners),
+            quoted(&r.sheet.notes),
+            r.map.west,
+            r.map.north,
+            r.map.km_lon / r.map.hex_km,
+            r.map.km_lat / r.map.hex_km,
+            r.map.hex_km
+        ),
+    );
     put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
     put(
         "tankRules",

@@ -10,9 +10,18 @@ import type { Town } from "../sim/session.ts";
 import type { Camera } from "./camera.ts";
 import type { Ground } from "./ground.ts";
 
-type Tag = { el: HTMLElement; html: string; kind: string; used: boolean };
+type Tag = { el: HTMLElement; html: string; kind: string; used: boolean; wide: number; high: number };
+/** On the screen: left, top, right, bottom. */
+type Box = [number, number, number, number];
 const HUD = "#left, #when, #news .news, #tools, .card, #strip, #mini, .menu";
 
+/** Further off than this small towns have no name. */
+const SMALL_TOWNS = 66;
+/** Between a town and its name, below it and beside it: pixels at least, and hexes when the houses are near. */
+const UNDER = [5, 0.2];
+const BESIDE = [13, 0.34];
+/** A name goes back to its best place only when there is this much room, in pixels. */
+const ROOM = 14;
 /** Further off than this only trouble is written on the map. */
 const FAR = 62;
 /** Steps between a lost and a won fight, over the whole bar. */
@@ -54,6 +63,8 @@ export class Labels {
   /** Where the panels are, so names do not show through them. */
   private panels: DOMRect[] = [];
   private looked = 0;
+  /** Where each town's name went the last time: below, right, left, above, or further down. */
+  private spots: number[] = [];
   private desk: Desk;
   private camera: Camera;
   private ground: Ground;
@@ -76,28 +87,104 @@ export class Labels {
   }
 
   private put(key: string, kind: string, html: string, x: number, z: number, lift: number, down = 0) {
+    const tag = this.tag(key, kind, html);
+    const [px, py, front] = this.camera.screen(x, this.ground.height(x, z) + lift, z);
+    this.show(tag, px, py + down, front);
+  }
+  /** The tag of this name, made if need be, with its text and look. */
+  private tag(key: string, kind: string, html: string) {
     let tag = this.tags.get(key);
     if (!tag) {
       const el = document.createElement("div");
       const [what, id] = key.split(":");
       if (what === "dump" || what === "town" || what === "fight" || what === "flight") el.dataset[what] = id;
       this.root.append(el);
-      this.tags.set(key, (tag = { el, html: "", kind: "", used: true }));
+      this.tags.set(key, (tag = { el, html: "", kind: "", used: true, wide: 0, high: 0 }));
     }
     tag.used = true;
     if (tag.html !== html) {
       tag.el.innerHTML = tag.html = html;
+      tag.wide = 0;
     }
-    if (tag.kind !== kind) tag.el.className = tag.kind = kind;
-    const [px, py, front] = this.camera.screen(x, this.ground.height(x, z) + lift, z);
+    if (tag.kind !== kind) {
+      tag.el.className = tag.kind = kind;
+      tag.wide = 0;
+    }
+    return tag;
+  }
+  /** Puts the middle of the lower edge of a tag there. */
+  private show(tag: Tag, px: number, py: number, front: boolean, hide = false) {
     const on = front && px > -90 && py > -40 && px < innerWidth + 90 && py < innerHeight + 60;
     tag.el.style.visibility = on ? "visible" : "hidden";
-    tag.el.style.transform = `translate(${px.toFixed(1)}px, ${(py + down).toFixed(1)}px) translate(-50%, -100%)`;
-    const [tx, ty] = [px, py + down];
+    tag.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`;
     const under = this.panels.some(
-      (r) => tx > r.left - 34 && tx < r.right + 34 && ty > r.top - 2 && ty < r.bottom + 26,
+      (r) => px > r.left - 34 && px < r.right + 34 && py > r.top - 2 && py < r.bottom + 26,
     );
-    tag.el.classList.toggle("under", under);
+    tag.el.classList.toggle("under", under || hide);
+  }
+
+  /** Names of towns, the big ones first. Each takes the first place around its town that nothing else covers. */
+  private towns(far: number) {
+    const { session, menu } = this.desk;
+    const { towns } = session.catalog;
+    const taken = this.pieces(far);
+    const order = towns.map((_, i) => i).sort((a, b) => towns[b].size - towns[a].size);
+    for (const i of order) {
+      const [t, kind] = [session.towns[i], towns[i]];
+      if (kind.size < 2 && far > SMALL_TOWNS) continue;
+      const port =
+        kind.port > 0 && far < 60
+          ? `<i>${"▪".repeat(Math.ceil(t.level))}${"▫".repeat(Math.max(0, kind.levels - Math.ceil(t.level)))}</i>`
+          : "";
+      const due = far < 60 ? this.due(t) : "";
+      const look = `town s${kind.size} ${t.side ? "cw" : "ax"}`;
+      const tag = this.tag(`town:${i}`, look, `<span>${kind.name}</span>${port}${due}`);
+      // Read once for each new text, or the page would lay itself out again in every frame.
+      if (!tag.wide) [tag.wide, tag.high] = [tag.el.offsetWidth, tag.el.offsetHeight];
+      const { wide, high } = tag;
+      const [x, y, front] = this.camera.screen(t.x, this.ground.height(t.x, t.z), t.z);
+      const [, low] = this.camera.screen(t.x, 0, this.clear(t.x, t.z + 0.55));
+      const [edge] = this.camera.screen(t.x + 1, this.ground.height(t.x, t.z), t.z);
+      const [under, off] = [UNDER, BESIDE].map(([least, far_]) => Math.max(least, (edge - x) * far_));
+      const beside = y + high / 2 - (port ? 4 : 0);
+      const spots = [
+        [x, y + under + high],
+        [x + off + wide / 2, beside],
+        [x - off - wide / 2, beside],
+        [x, low + high],
+      ];
+      const box = ([px, py]: number[]): Box => [px - wide / 2, py - high, px + wide / 2, py];
+      const free = (at: number[], room = 0) => {
+        const [l, top, r, b] = box(at);
+        return !taken.some((o) => l - room < o[2] && r + room > o[0] && top - room < o[3] && b + room > o[1]);
+      };
+      // It stays where it was for as long as it can, so that names do not hop about.
+      const was = this.spots[i] ?? 0;
+      let spot = !menu && free(spots[was]) ? was : spots.findIndex((at) => free(at));
+      if (free(spots[0], ROOM)) spot = 0;
+      const lost = spot < 0;
+      if (lost) spot = spots.length - 1;
+      this.spots[i] = spot;
+      const [px, py] = spots[spot];
+      const hide = lost && kind.size < 3;
+      this.show(tag, px, py, front, hide);
+      if (!hide) taken.push(box(spots[spot]));
+    }
+  }
+  /** The counters as they stand on the screen, with what is written above them. */
+  private pieces(far: number): Box[] {
+    const { placed, size, group } = this.counters;
+    if (!group.visible || this.desk.menu) return [];
+    const above = this.desk.settings.info && far < FAR ? 19 : 0;
+    return [...placed.values()]
+      .filter((p) => p.mesh.visible)
+      .map((p) => {
+        const { x, y, z } = p.mesh.position;
+        const [px, py] = this.camera.screen(x, y + 0.1, z);
+        const [edge] = this.camera.screen(x + size / 2, y + 0.1, z);
+        const half = edge - px;
+        return [px - half, py - half - above, px + half, py + half];
+      });
   }
 
   update() {
@@ -111,27 +198,8 @@ export class Labels {
     }
     for (const t of this.tags.values()) t.used = false;
 
-    session.towns.forEach((t, i) => {
-      const kind = catalog.towns[i];
-      if (kind.size < 1 && far > 55) return;
-      if (kind.size < 2 && far > 78) return;
-      const port =
-        kind.port > 0 && far < 60
-          ? `<i>${"▪".repeat(Math.ceil(t.level))}${"▫".repeat(Math.max(0, kind.levels - Math.ceil(t.level)))}</i>`
-          : "";
-      const due = far < 60 ? this.due(t) : "";
-      // More lines hang down from the name, never up over a counter.
-      const below = 16 + (port ? 10 : 0) + (due ? 15 : 0);
-      this.put(
-        `town:${i}`,
-        `town s${kind.size} ${t.side ? "cw" : "ax"}`,
-        `${kind.name}${port}${due}`,
-        t.x,
-        this.clear(t.x, t.z + 0.55),
-        0,
-        below,
-      );
-    });
+    this.root.classList.toggle("paper", desk.settings.paper && !desk.menu);
+    this.towns(far);
 
     if (desk.menu) {
       this.sweep();
@@ -169,7 +237,8 @@ export class Labels {
       const kind = `dump${large ? "" : " small"}${thin ? " thin" : ""}${desk.dump === d.id ? " picked" : ""}${d.priority === 0 ? " off" : ""}`;
       const first = d.priority === 2 ? "<em>1st</em>" : "";
       // Under the name of a town, and what is written with it.
-      const below = d.town >= 0 ? (large ? 102 : 92) : large ? 38 : 28;
+      const named = d.town >= 0 && this.spots[d.town] !== 1 && this.spots[d.town] !== 2;
+      const below = named ? (large ? 84 : 74) : large ? 38 : 28;
       this.put(`dump:${d.id}`, kind, `${goods}${first}`, d.x, large ? d.z : this.clear(d.x, d.z), 0, below);
     }
   }

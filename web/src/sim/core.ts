@@ -19,9 +19,38 @@ export type TownKind = {
   oasis: boolean;
   hex: number;
 };
+/** How a name is lettered: water in sloped capitals, land in upright ones, and so on. */
+export type NameKind = "sea" | "region" | "sand" | "hills" | "place" | "well";
+export type NameRow = {
+  text: string;
+  kind: NameKind;
+  /** The height of its letters, in hexes. */
+  size: number;
+  /** The line it is written along. A single point is its middle. */
+  points: [x: number, z: number][];
+};
+/** The margin of the printed map. */
+export type SheetRow = {
+  title: string;
+  under: string;
+  scale: string;
+  corners: [string, string];
+  notes: string[];
+  /** Degrees at the north-west corner, and hexes in one degree. */
+  west: number;
+  north: number;
+  lon: number;
+  lat: number;
+  /** Kilometres in a hex. */
+  km: number;
+};
 export type Catalog = {
   units: UnitKind[];
   towns: TownKind[];
+  names: NameRow[];
+  /** Frontiers, as lines. */
+  borders: [x: number, z: number][][];
+  sheet: SheetRow;
   tanks: string[];
   /** What each kind of tank is worth, in the same order. */
   tankRules: ({ name: string } & Record<"gun" | "armour" | "attack" | "defence" | "fuel" | "wear", number>)[];

@@ -47,22 +47,63 @@ body {
   pointer-events: auto;
   cursor: pointer;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 15px;
   text-align: center;
   color: #fffaf0;
+  transition: opacity 0.2s;
   text-shadow:
-    0 0 3px #2a1a12,
+    0 0 2px #2a1a12,
     0 1px 2px #2a1a12,
-    0 0 6px #2a1a1299;
+    0 0 7px #2a1a12b0;
+}
+.town.s2 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.town.s3,
+.town.s4 {
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.town.s4 span {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* On the printed map they are ink. */
+.paper .town {
+  font-family: var(--map);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #1d1916;
+  text-shadow:
+    0 0 2px #f3ead2,
+    0 0 3px #f3ead2,
+    0 0 5px #f3ead2,
+    0 0 9px #f3ead2;
+}
+.paper .town.s2 {
+  font-size: 14.5px;
+}
+.paper .town.s3,
+.paper .town.s4 {
+  font-size: 16px;
+}
+.paper .town.s3 span {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.paper .town::before {
+  box-shadow: 0 0 0 1px #1d1916b0;
+}
+.paper .town em {
+  color: #1f5f7c;
 }
 /* Names step aside for what is written over the map. */
 #labels > .under {
   opacity: 0;
   pointer-events: none;
-}
-.town.s3,
-.town.s4 {
-  font-size: 15px;
 }
 .town::before {
   content: "";

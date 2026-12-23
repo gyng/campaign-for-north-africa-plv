@@ -3,8 +3,8 @@ import * as THREE from "three";
 import type { Core } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
 import { rough } from "../noise.ts";
-import { chains, cliffs, WADI } from "./chains.ts";
-import { COARSE, EDGE, Field, FINE, type Frame, TILE } from "./frame.ts";
+import { chains, CLIFF, cliffs, WADI } from "./chains.ts";
+import { COARSE, EDGE, Field, FINE, type Frame, type Point, TILE } from "./frame.ts";
 import { BARE, CARVED, PACKED, SHADED } from "./shape.glsl.ts";
 import { type Bed, shoreDistance, wadis } from "./water.ts";
 import { WAY_REACH, type Ways } from "./ways.ts";
@@ -16,6 +16,8 @@ export const townReach = (size: number) => 0.3 + size * 0.16;
 /** The wadis that the sim knows wind a little, or they would run dead straight. */
 const wander = (x: number, z: number) => (rough(x * 0.8, z * 0.8, 3) - 0.5) * 1.1;
 const OASIS_REACH = 1.25;
+/** Coarse points each way that a height is evened out over. */
+const CALM = 2;
 
 type Uniforms = Record<string, { value: unknown }>;
 
@@ -100,10 +102,14 @@ export type Land = {
   /** Wadi beds, town ground, and green ground. */
   marks: THREE.Texture;
   marksFine: number;
-  /** Hexes to the shore, on the coarse grid. Below zero at sea. */
+  /** Hexes to the shore, on the coarse grid, below zero at sea. Then the even height, for contours. */
   shore: THREE.Texture;
   /** The same shares for the page, four at a time, on the coarse grid. */
   coarse: { nx: number; nz: number; kindA: Float32Array; kindB: Float32Array; shore: Field };
+  /** For the printed map: the height without the small stuff, the beds of wadis, and the brows of cliffs. */
+  smooth: Field;
+  beds: Bed[];
+  scarps: Point[][];
   /** The distance to the nearest way, in hexes. */
   wayOff(x: number, z: number): number;
   mark(x: number, z: number, which: 0 | 1 | 2): number;
@@ -171,6 +177,7 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
   const row = packed.width * 4;
   for (let j = 0; j < nz; j++) height.data.set(rows.subarray(j * row, j * row + nx), j * nx);
 
+  const smooth = calmed(height, frame);
   const relief = target(nx, nz, THREE.HalfFloatType);
   relief.texture.generateMipmaps = true;
   relief.texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -193,7 +200,15 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
     ways: wayPicture,
     marks: markPicture,
     marksFine: MARKS,
-    shore: picture(shore.data, shore.nx, shore.nz, THREE.RedFormat),
+    shore: picture(
+      Float32Array.from({ length: shore.data.length * 2 }, (_, i) => (i & 1 ? smooth : shore).data[i >> 1]),
+      shore.nx,
+      shore.nz,
+      THREE.RGFormat,
+    ),
+    smooth,
+    beds,
+    scarps: chains(grid, terrain, CLIFF, 3),
     coarse: { nx: coarseSize[0], nz: coarseSize[1], kindA, kindB, shore },
     wayOff(x, z) {
       const at = near(x, z, FINE, nx, nz) * 4;
@@ -202,6 +217,31 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
     },
     mark: (x, z, which) => marks.data[near(x, z, MARKS, marks.nx, marks.nz) * 4 + which],
   };
+}
+
+/** The height on the coarse grid with all small shapes rubbed out, for contours that a hand could have drawn. */
+function calmed(height: Field, frame: Frame) {
+  const field = new Field(frame, COARSE);
+  const { nx, nz, data } = field;
+  const step = FINE / COARSE;
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++) data[j * nx + i] = Math.max(height.data[j * step * height.nx + i * step], 0);
+  // Three passes of a plain mean are close to a soft lens.
+  const row = new Float32Array(Math.max(nx, nz));
+  for (let pass = 0; pass < 3; pass++)
+    for (const [lines, n, by, on] of [
+      [nz, nx, nx, 1],
+      [nx, nz, 1, nx],
+    ])
+      for (let l = 0; l < lines; l++) {
+        for (let i = 0; i < n; i++) row[i] = data[l * by + i * on];
+        for (let i = 0; i < n; i++) {
+          let sum = 0;
+          for (let k = -CALM; k <= CALM; k++) sum += row[Math.min(Math.max(i + k, 0), n - 1)];
+          data[l * by + i * on] = sum / (CALM * 2 + 1);
+        }
+      }
+  return field;
 }
 
 /** Wadi beds, town ground, and green ground, for each point. */

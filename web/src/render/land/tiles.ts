@@ -77,6 +77,8 @@ export function tiles(frame: Frame, tall: THREE.Texture, material: THREE.Materia
         const mesh = new THREE.Mesh(g, material);
         mesh.customDepthMaterial = shade;
         mesh.castShadow = mesh.receiveShadow = true;
+        // Before all else, so that what is printed on it comes next and is covered by the rest.
+        mesh.renderOrder = -3;
         lod.addLevel(mesh, LEVELS[k].from, 0.04);
       });
       group.add(lod);

@@ -19,6 +19,7 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/geist-serif": "^5.2.2",
+    "@fontsource/libre-caslon-text": "^5.3.1",
     "lucide-react": "^1.94.0",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",

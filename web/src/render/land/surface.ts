@@ -1,6 +1,6 @@
 // How the ground looks: soil, stones, rock, salt, fields, roads, sea, and the paper it is all printed on.
 import * as THREE from "three";
-import { LAND, WATER } from "../../data/look.ts";
+import { BRIGHT, LAND, PRINT, WATER } from "../../data/look.ts";
 import type { Land } from "./bake.ts";
 import { COARSE, EDGE, FINE } from "./frame.ts";
 import type { grain } from "./grain.ts";
@@ -13,7 +13,9 @@ varying vec3 spot;
 uniform vec3 deep, shallow, foam;
 uniform vec3 plainA, plainB, stonyA, stonyB, hillA, hillB, duneA, duneB, saltA, saltB, fieldA, fieldB, fieldC,
   rockA, rockB, beachA, scrubA, greenA, roadA, trackA, streetA;
-uniform float time, clear, painted, flatmap;
+uniform float time, clear, painted, flatmap, squares;
+uniform vec3 printPage, printBlack, printBrown, printWater, printGrid, printSea, printCoast, printHills, printSand, printMarsh;
+uniform vec4 degrees;
 uniform sampler2D paint, fog, tints, slopes, dots, relief, bare, kindA, kindB, ways, marks, shore;
 uniform vec2 size;
 uniform vec3 storm, shower; uniform sampler2D falls; uniform vec2 dawn;
@@ -22,6 +24,18 @@ vec2 tilt = vec2(0.0);
 float gloss = 0.96;
 float grain(vec2 p) { return texture2D(dots, p / 64.0).r; }
 vec2 within(vec2 p, float fine, vec2 points) { return ((p + ${EDGE}.0) * fine + 0.5) / points; }
+/** The height with the small stuff rubbed out, between sixteen points, so that contours have no corners. */
+float calm(vec2 p) {
+  vec2 points = vec2(textureSize(shore, 0));
+  vec2 q = (p + ${EDGE}.0) * COARSE;
+  vec2 i = floor(q), f = q - i;
+  vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w3 = f * f * f / 6.0;
+  vec2 w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w2 = 1.0 - w0 - w1 - w3;
+  vec2 low = w0 + w1, high_ = w2 + w3;
+  vec2 A = (i - 0.5 + w1 / low) / points, B = (i + 1.5 + w3 / high_) / points;
+  return low.y * (low.x * textureLod(shore, A, 0.0).g + high_.x * textureLod(shore, vec2(B.x, A.y), 0.0).g) +
+    high_.y * (low.x * textureLod(shore, vec2(A.x, B.y), 0.0).g + high_.x * textureLod(shore, B, 0.0).g);
+}
 /** One if x is above a, with an edge as soft as a pixel. */
 float over(float a, float x) { float w = max(fwidth(x), 1e-4); return smoothstep(a - w, a + w, x); }
 `;
@@ -202,45 +216,57 @@ if (wet > 0.0) {
 }
 diffuseColor.rgb = land;
 
-// The same ground as a printed staff map: flat tints, contours, and signs for what stands there.
+// The same ground as a printed staff map, in the manner of the War Office sheets: cream paper, brown contours, a
+// pale sea with blue sprayed along the coast. Its lines and letters are drawn over it (render/print).
 if (flatmap > 0.0) {
-  float ink = max(pixel * 0.8, 0.012);
-  vec3 page = vec3(0.79, 0.69, 0.48) * (0.95 + 0.08 * tiny.r);
-  page = mix(page, vec3(0.7, 0.53, 0.32), 0.55 * high + 0.2 * hills);
-  page = mix(page, vec3(0.42, 0.5, 0.22), 0.55 * rain * hills);
-  page = mix(page, vec3(0.4, 0.52, 0.24), farm * 0.65);
-  // Contours, every fifth one heavier. They crowd together where it is steep.
-  float level = height * 9.0, step_ = fwidth(level) + 1e-4;
-  float thinLine = 1.0 - smoothstep(0.6, 1.5, abs(fract(level + 0.5) - 0.5) / step_);
-  float thickLine = 1.0 - smoothstep(1.0, 2.2, abs(fract(level * 0.2 + 0.5) - 0.5) * 5.0 / step_);
-  page = mix(page, vec3(0.3, 0.13, 0.05), max(thinLine * 0.4, thickLine * 0.7) * smoothstep(0.9, 0.35, step_));
-  // Dunes are stippled, and salt marsh has short blue dashes.
-  vec2 dotted = fract(at * 5.0 + vec2(0.0, 0.5 * mod(floor(at.x * 5.0), 2.0))) - 0.5;
-  page = mix(page, vec3(0.45, 0.25, 0.08), sand * 0.65 * (1.0 - smoothstep(0.1, 0.17, length(dotted))) * (1.0 - smoothstep(0.03, 0.08, pixel)));
-  page = mix(page, vec3(0.84, 0.6, 0.28), sand * 0.35);
-  vec2 dash = vec2(at.x * 2.2 + 0.5 * mod(floor(at.y * 5.0), 2.0), at.y * 5.0);
-  page = mix(page, vec3(0.1, 0.27, 0.42), salt * 0.75 * step(fract(dash.x), 0.62) * (1.0 - smoothstep(0.08, 0.16, abs(fract(dash.y) - 0.5))));
-  page = mix(page, vec3(0.16, 0.36, 0.48), 0.7 * smoothstep(0.62, 0.8, mark.r) * step(0.35, fract((at.x + at.y) * 1.6)) * (1.0 - sand));
-  // Rails, tracks as dashes, and roads in red with a dark edge.
-  float run = fract((at.x + at.y * 0.6) * 2.4);
-  page = mix(page, vec3(0.07, 0.05, 0.04), 0.85 * step(0.38, run) * (1.0 - smoothstep(ink, ink * 1.8, way.b)));
-  page = mix(page, vec3(0.05, 0.04, 0.03), 1.0 - smoothstep(ink, ink * 1.7, way.a));
-  page = mix(page, vec3(0.12, 0.05, 0.03), 1.0 - smoothstep(ink * 2.2, ink * 2.9, way.r));
-  page = mix(page, vec3(0.62, 0.1, 0.05), 1.0 - smoothstep(ink * 1.2, ink * 1.9, way.r));
-  page = mix(page, vec3(0.1, 0.07, 0.05), 0.75 * smoothstep(0.4, 0.55, mark.g) * step(0.3, fract((at.x - at.y) * 5.0)));
-  // The sea is a flat blue, with lines that follow the coast.
-  float out_ = max(-shoreOff, 0.0);
-  vec3 water = mix(vec3(0.42, 0.58, 0.6), vec3(0.3, 0.48, 0.54), smoothstep(0.0, 4.0, out_));
-  float follow = (1.0 - smoothstep(0.0, ink * 3.0, abs(fract(out_ * 2.6) - 0.5) / 2.6)) * (1.0 - smoothstep(0.2, 2.4, out_));
-  water = mix(water, vec3(0.06, 0.2, 0.28), follow * 0.4);
-  page = mix(page, water, wet);
-  page = mix(page, vec3(0.04, 0.1, 0.14), 1.0 - smoothstep(ink * 0.8, ink * 2.0, abs(edge)));
-  // The grid that map references are read from.
-  vec2 square = abs(fract(at / 10.0 + 0.5) - 0.5) * 10.0;
-  page = mix(page, vec3(0.1, 0.12, 0.2), 0.28 * (1.0 - smoothstep(ink * 0.5, ink * 1.1, min(square.x, square.y))));
+  vec3 page = printPage;
+  float level = calm(at);
+  // Layers of height, each with an even tint. High ground is buff, and the pans below the sea are green.
+  float buff = smoothstep(0.42, 0.44, level) * 0.38 + smoothstep(0.66, 0.68, level) * 0.42;
+  page = mix(page, printHills, buff * (1.0 - sand));
+  page = mix(page, printMarsh, salt * 0.72);
+  page = mix(page, printMarsh, farm * 0.5);
+  page = mix(page, printSand, smoothstep(0.45, 0.5, a.b) * 0.62);
+  // Dunes are rows of small bows, and salt marsh is short blue dashes.
+  float hair = max(pixel * 0.9, 0.012);
+  float open_ = 1.0 - smoothstep(0.05, 0.09, pixel);
+  vec2 dune = at * vec2(1.15, 1.7) + vec2(0.5 * mod(floor(at.y * 1.7), 2.0), 0.0);
+  vec2 bow = (fract(dune) - vec2(0.5, 0.32)) / vec2(1.15, 1.7);
+  float arc = (1.0 - smoothstep(hair * 0.6, hair * 1.5, abs(length(bow) - 0.17))) * step(0.03, bow.y);
+  page = mix(page, printBrown, arc * smoothstep(0.5, 0.6, a.b) * 0.55 * open_);
+  vec2 dash = vec2(at.x * 1.5 + 0.5 * mod(floor(at.y * 3.2), 2.0), at.y * 3.2);
+  float wetland = step(fract(dash.x), 0.58) * (1.0 - smoothstep(hair * 1.9, hair * 4.2, abs(fract(dash.y) - 0.5)));
+  page = mix(page, printWater, wetland * salt * 0.6 * open_);
+  // Contours, every fourth one heavier. Where they would run together only the heavy ones are left.
+  // The first is above the desert, which is flat but for small swells.
+  float rise = (level - 0.23) * 10.5, step_ = fwidth(rise) + 1e-4;
+  float thinLine = 1.0 - smoothstep(0.45, 1.25, abs(fract(rise + 0.5) - 0.5) / step_);
+  float thickLine = 1.0 - smoothstep(0.8, 1.7, abs(fract(rise * 0.25 + 0.5) - 0.5) * 4.0 / step_);
+  float drawn = max(thinLine * 0.5 * smoothstep(0.42, 0.2, step_), thickLine * 0.72 * smoothstep(1.6, 0.8, step_));
+  page = mix(page, printBrown, drawn * step(-0.5, rise) * (1.0 - sand * 0.6));
+  // The sea: a pale tint, and a spray of blue that thins out from the coast.
+  float out_ = max(-shoreOff, 0.0) + (small.r - 0.5) * 0.3;
+  float spray = exp(-out_ * 0.42);
+  float speck = grain(at * 27.0 + 3.0) * 0.6 + grain(at * 12.0) * 0.4;
+  spray = mix(spray, smoothstep(0.62, 0.38, speck - spray * 0.55 + 0.27), 0.45 * open_);
+  page = mix(page, mix(printSea, printCoast, clamp(spray, 0.0, 1.0) * 0.92), wet);
+  float shoreline = 1.0 - smoothstep(pixel * 0.7, pixel * 1.7, abs(edge) / max(length(vec2(dFdx(edge), dFdy(edge))) / pixel, 0.3));
+  page = mix(page, printWater, shoreline * 0.9);
+  // The purple grid of 100 kilometres, with tens close up. Whole degrees meet in small crosses.
+  vec2 hundred = abs(fract(at / squares + 0.5) - 0.5) * squares;
+  vec2 ten = abs(fract(at / squares * 10.0 + 0.5) - 0.5) * squares * 0.1;
+  float ruled = (1.0 - smoothstep(pixel * 0.5, pixel * 1.2, min(hundred.x, hundred.y))) * 0.42;
+  ruled = max(ruled, (1.0 - smoothstep(pixel * 0.4, pixel * 1.1, min(ten.x, ten.y))) * 0.2 * (1.0 - smoothstep(0.014, 0.024, pixel)));
+  page = mix(page, printGrid, ruled);
+  vec2 whole = vec2(at.x / degrees.z + degrees.x, at.y / degrees.w - degrees.y);
+  vec2 cross_ = abs(fract(whole + 0.5) - 0.5) * degrees.zw;
+  float arms = step(max(cross_.x, cross_.y), 0.34) * (1.0 - smoothstep(pixel * 0.5, pixel * 1.2, min(cross_.x, cross_.y)));
+  page = mix(page, printBlack, arms * 0.55);
+  // The paper itself is a little uneven.
+  page *= (0.975 + 0.05 * mix(tiny.r, broad.a, 0.5)) * LAMP;
   diffuseColor.rgb = mix(diffuseColor.rgb, page, flatmap);
   tilt *= 1.0 - flatmap;
-  gloss = mix(gloss, 0.92, flatmap);
+  gloss = mix(gloss, 0.96, flatmap);
 }
 
 // What nobody sees now is darker and greyer.
@@ -253,6 +279,8 @@ for (int i = 0; i < 6; i++) {
 }
 lit = max(smoothstep(0.1, 0.9, lit), clear);
 vec3 dim = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.35) * vec3(0.66, 0.67, 0.7);
+// On paper it is only a thin wash of grey.
+dim = mix(dim, diffuseColor.rgb * vec3(0.86, 0.87, 0.89), flatmap);
 diffuseColor.rgb = mix(dim, diffuseColor.rgb, lit);
 
 // A layer painted over the map, with a brush's uneven edge.
@@ -294,7 +322,7 @@ if (soaked > 0.0) {
   diffuseColor.rgb += (1.0 - smoothstep(0.0, 0.05, ring)) * (1.0 - beat) * soaked * 0.1 * (1.0 - smoothstep(0.012, 0.022, pixel));
 }
 float cloud = grain(at * 0.16 - vec2(time * 0.05, time * 0.012)) * 0.65 + grain(at * 0.45 - vec2(time * 0.07, 0.0)) * 0.35;
-diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.58, 0.74, cloud);
+diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.58, 0.74, cloud) * (1.0 - flatmap);
 diffuseColor.rgb *= mix(dawn.x, dawn.y, clamp(at.x / size.x, 0.0, 1.0));
 
 // It is a map on a table: folds, a neat line and a margin.
@@ -310,6 +338,8 @@ vec3 card = vec3(0.79, 0.7, 0.52) * (0.93 + 0.1 * tiny.r);
 float neat = max(1.0 - smoothstep(0.02, 0.04, abs(rim + 0.05)), 1.0 - smoothstep(0.05, 0.07, abs(rim + 0.3)));
 float ruler = step(-0.28, rim) * step(rim, -0.05) * step(0.5, fract((rims.x < rims.y ? at.y : at.x) / 5.0));
 card = mix(card, vec3(0.05, 0.04, 0.03), max(neat, ruler * 0.85));
+// The printed sheet has its own frame, and runs on past this.
+card = mix(card, printPage * LAMP, flatmap);
 float printed = smoothstep(-0.02, 0.0, rim);
 diffuseColor.rgb = mix(card, diffuseColor.rgb, printed);
 tilt *= printed;
@@ -324,12 +354,19 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
     COARSE: `${COARSE}.0`,
     MARKS: `${land.marksFine}.0`,
     REACH: WAY_REACH,
+    LAMP: BRIGHT,
   };
   const colours = Object.fromEntries(
     Object.entries({ ...LAND, ...WATER }).map(([name, c]) => [name, { value: new THREE.Color(c) }]),
   );
+  const inks = Object.fromEntries(
+    Object.entries(PRINT).map(([name, c]) => [
+      `print${name[0].toUpperCase()}${name.slice(1)}`,
+      { value: new THREE.Color(c) },
+    ]),
+  );
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, colours, uniforms, {
+    Object.assign(s.uniforms, colours, inks, uniforms, {
       tints: { value: small.tints },
       slopes: { value: small.slopes },
       dots: { value: small.dots },

@@ -8,6 +8,7 @@ import { grain } from "./land/grain.ts";
 import { surface } from "./land/surface.ts";
 import { Rainfall } from "./rainfall.ts";
 import { tiles } from "./land/tiles.ts";
+import { SQUARE } from "./print/sheet.ts";
 import { Ways } from "./land/ways.ts";
 
 /** How fast the fog of war follows what we see. */
@@ -39,6 +40,9 @@ export class Ground {
     painted: { value: 0 },
     /** 1 for a printed map. */
     flatmap: { value: 0 },
+    /** Hexes in a square of its grid, and its degrees: at the west and north edge, then hexes in one. */
+    squares: { value: 12.5 },
+    degrees: { value: new THREE.Vector4() },
     /** Hides the fog, for the menu. */
     clear: { value: 0 },
     /** How strong the storm is, and the band of the map it covers. */
@@ -77,6 +81,9 @@ export class Ground {
     this.paint.needsUpdate = true;
     this.uniforms.paint.value = this.paint;
     this.uniforms.size.value.set(this.width, this.depth);
+    const { sheet } = core.catalog;
+    this.uniforms.squares.value = SQUARE / sheet.km;
+    this.uniforms.degrees.value.set(sheet.west, sheet.north, sheet.lon, sheet.lat);
     this.rainfall = new Rainfall(core, grid);
     this.uniforms.falls.value = this.rainfall.map;
     const small = grain(renderer);
