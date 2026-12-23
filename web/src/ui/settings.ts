@@ -2,6 +2,7 @@
 export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american"] as const;
+export const MAPS = ["land", "both", "paper"] as const;
 export type Signs = (typeof SIGNS)[number];
 export type Settings = {
   /** What stands for a unit on the map. */
@@ -25,8 +26,8 @@ export type Settings = {
   /** The map moves when the mouse is at the edge of the screen. */
   edge: boolean;
   weather: boolean;
-  /** The land as a printed map. */
-  paper: boolean;
+  /** The land, the printed map laid over it, or the paper alone. */
+  map: (typeof MAPS)[number];
   /** Whether the light changes through the day. */
   day: boolean;
   /** Draws at the screen's full resolution. */
@@ -46,7 +47,7 @@ const FIRST: Settings = {
   classic: false,
   edge: false,
   weather: true,
-  paper: false,
+  map: "both",
   day: true,
   sharp: true,
   shadows: true,

@@ -133,6 +133,23 @@ row!(TownRow {
     worth: f32,
 });
 row!(WayRow { kind: String, stops: Vec<String> });
+row!(NameRow {
+    text: String,
+    kind: String,
+    size: f32,
+    points: Vec<[f32; 2]>
+});
+row!(BorderRow {
+    kind: String,
+    points: Vec<[f32; 2]>
+});
+row!(SheetRow {
+    title: String,
+    under: String,
+    scale: String,
+    corners: [String; 2],
+    notes: Vec<String>,
+});
 row!(Time {
     stage_secs: f32,
     week: u32
@@ -357,6 +374,10 @@ pub struct Rules {
     pub rivers: Vec<Shape>,
     pub towns: Vec<(String, TownRow)>,
     pub ways: Vec<WayRow>,
+    /// Only for the page: what is written on the map, and the margin of the printed one.
+    pub names: Vec<NameRow>,
+    pub borders: Vec<BorderRow>,
+    pub sheet: SheetRow,
     pub time: Time,
     /// In the order of `map::Terrain`.
     pub terrain: Vec<TerrainRow>,
@@ -504,6 +525,15 @@ impl Rules {
                 .iter()
                 .map(|(_, t)| WayRow::read(&one(t)?))
                 .collect::<Result<_, _>>()?,
+            names: all("name")
+                .iter()
+                .map(|(_, t)| NameRow::read(&doc.table(&["name", t])?))
+                .collect::<Result<_, _>>()?,
+            borders: all("border")
+                .iter()
+                .map(|(_, t)| BorderRow::read(&one(t)?))
+                .collect::<Result<_, _>>()?,
+            sheet: SheetRow::read(&one("sheet")?)?,
             time: Time::read(&one("time")?)?,
             terrain: TERRAINS
                 .iter()

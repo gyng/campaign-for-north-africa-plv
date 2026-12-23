@@ -58,6 +58,8 @@ export class Desk {
   supply = false;
   /** What is painted over the map. */
   layer: Layer | null = null;
+  /** Only the land: no units, names or panels. */
+  bare = false;
   /** Its colours, a pixel for each hex. */
   paint: Uint8Array | null = null;
   panel: Panel = null;
@@ -131,7 +133,9 @@ export class Desk {
     for (const f of this.watchers) f();
   };
   set(
-    change: Partial<Pick<Desk, "supply" | "layer" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">>,
+    change: Partial<
+      Pick<Desk, "supply" | "layer" | "bare" | "panel" | "menu" | "hood" | "hover" | "dump" | "box">
+    >,
   ) {
     Object.assign(this, change);
     if (change.supply) this.learn("supply");

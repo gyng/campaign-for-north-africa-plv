@@ -1,5 +1,6 @@
 // Mouse, touch and keys. Orders go through the desk.
 import { ORDER } from "../data/layers.ts";
+import { MAPS } from "../ui/settings.ts";
 import type { World } from "../render/world.ts";
 import { SPEEDS, type Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
@@ -285,7 +286,8 @@ export class Controls {
       NumpadSubtract: () => faster(-1),
       Digit0: () => desk.direct(!desk.directed),
       KeyF: () => desk.set({ supply: !desk.supply }),
-      KeyP: () => desk.choose({ paper: !desk.settings.paper }),
+      F9: () => desk.set({ bare: !desk.bare }),
+      KeyP: () => desk.choose({ map: MAPS[(MAPS.indexOf(desk.settings.map) + 1) % MAPS.length] }),
       KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
       KeyV: () => session.side === 0 && session.theatre.fleet && desk.open("ships"),
       KeyB: () => !session.watching && desk.open("air"),
@@ -318,7 +320,8 @@ export class Controls {
       },
       Tab: () => this.next(e.shiftKey),
       Escape: () => {
-        if (desk.aiming) desk.aim(false);
+        if (desk.bare) desk.set({ bare: false });
+        else if (desk.aiming) desk.aim(false);
         else if (desk.panel) desk.set({ panel: null });
         else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();
         else desk.openMenu();

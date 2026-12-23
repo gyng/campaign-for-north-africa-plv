@@ -189,6 +189,31 @@ try {
     `${both} sides, ${await page.locator(".stats figure").count()} graphs, ${await page.evaluate(() => window.cna.desk.panel)}`,
   );
 
+  // Each campaign, those on other maps last, because the page loads again for them.
+  const campaigns = await page.evaluate(() =>
+    window.cna.session.catalog.scenarios.flatMap((s, scenario) =>
+      s.kind === "draft" ? [] : [{ key: s.key, scenario, theatre: s.theatre }],
+    ),
+  );
+  for (const { key, scenario, theatre } of campaigns) {
+    const before = errors.length;
+    const away = await page.evaluate((s) => !window.cna.session.core.here(s), scenario);
+    const there = away ? page.waitForEvent("load") : null;
+    await page.evaluate((scenario) => window.cna.start({ side: 2, strict: false, scenario }), scenario);
+    await there;
+    await page.waitForFunction(
+      (key) => window.cna?.session.scene.key === key && !window.cna.session.demo,
+      key,
+    );
+    await page.waitForTimeout(700);
+    const units = await page.evaluate(() => window.cna.session.units.size);
+    check(
+      `${key} can be watched`,
+      units > 0 && errors.length === before,
+      `theatre ${theatre}, ${units} units`,
+    );
+  }
+
   check("nothing went wrong in the console", errors.length === 0, errors.join("\n"));
 } finally {
   await browser.close();

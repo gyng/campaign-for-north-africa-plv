@@ -60,6 +60,8 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
     <Menu start={start} />
   ) : desk.session.over ? (
     <Ending again={demo} />
+  ) : desk.bare ? (
+    <Layers />
   ) : (
     <>
       {desk.session.lesson && <Lesson key={`l${desk.wars}`} start={start} />}
@@ -87,11 +89,12 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
   // Gears stand still while the clock does.
   document.body.classList.toggle("still", desk.session.paused);
   document.body.classList.toggle("duel", desk.duel.on);
+  document.body.classList.toggle("bare", desk.bare && !desk.menu);
   return (
     <Tooltip.Provider delayDuration={350}>
       {page}
       {!(desk.menu && !desk.duel.on) && <Chat />}
-      {!desk.menu && <Beta />}
+      {!desk.menu && !desk.bare && <Beta />}
       {desk.hood && <Hood />}
     </Tooltip.Provider>
   );

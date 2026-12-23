@@ -157,7 +157,7 @@ export class Counters {
         placed.set(u.id, (p = this.make()));
         // Somebody puts it on the table. At the start of a war that goes from left to right.
         if (!calm.matches)
-          [p.high, p.wait] = [3, this.war < 0 ? 0 : (at.x % 40) * 0.012 + Math.random() * 0.15];
+          [p.high, p.wait] = [1.8, this.war < 0 ? 0 : (at.x % 40) * 0.012 + Math.random() * 0.15];
       }
       const [hx, hz] = [at.x, at.z - back];
       // The push fades, so counters come home when there is room again.
@@ -182,6 +182,8 @@ export class Counters {
       const under = [-r, r].flatMap((a) => [-r, r].map((b) => this.ground.height(p.x + a, p.z + b)));
       const y = Math.max(0, ...under, this.ground.height(p.x, p.z));
       p.mesh.position.set(p.x, y + p.lift + p.high * size + 0.01, p.z);
+      // High up, a low sun would throw its shadow far from where it lands.
+      p.mesh.castShadow = p.high < 0.3;
       const wide = size * (1 + p.pop.at);
       p.mesh.scale.set(wide, size * p.thick * (1 - p.pop.at * 0.8), wide);
       p.mesh.rotation.z = p.tilt.at;

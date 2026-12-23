@@ -28,3 +28,19 @@ worth = 10
 [road.main]
 kind = "road"
 stops = ["brest", "moscow"]
+
+# What is written on the map, and the margin of the printed one. See the same tables for Africa.
+[name]
+kind = "place"
+size = 0.18
+[name.n0]
+text = "BELORUSSIA"
+kind = "region"
+size = 1.6
+points = [[26.5, 53.4], [29.5, 53.6]]
+[sheet]
+title = "SMOLENSK AND MOSCOW"
+under = "AND THE ROAD FROM BREST"
+scale = "SCALE 1:3,000,000"
+corners = ["EASTERN FRONT", "FIRST EDITION"]
+notes = []

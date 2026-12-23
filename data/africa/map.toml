@@ -291,3 +291,174 @@ stops = ["alamein", "@28.75,30.62"]
 [road.railway]
 kind = "rail"
 stops = ["alexandria", "@29.4,30.8", "alamein", "@28.4,30.95", "fuka", "matruh"]
+
+# What is written on the map beside the towns. The sim does not use any of this.
+# points: the line that the name follows, spread out over all of it. One point is the middle of a short name.
+# size: the height of the letters in hexes. They grow and fade with the zoom: the big ones are for the whole map.
+# kind: sea, region, sand (and pans), hills, place (a pass, a ridge, a track), well.
+[name]
+kind = "place"
+size = 0.18
+[name.mediterranean]
+text = "MEDITERRANEAN SEA"
+kind = "sea"
+size = 1.8
+points = [[24.3, 32.62], [26.2, 32.3], [28.2, 32.16], [30.4, 32.2]]
+[name.sirte]
+text = "GULF OF SIRTE"
+kind = "sea"
+size = 1.15
+points = [[17.95, 31.95], [18.6, 31.6], [19.1, 31.1], [19.42, 30.62]]
+[name.bomba]
+text = "Gulf of Bomba"
+kind = "sea"
+size = 0.5
+points = [[23.34, 32.44], [23.8, 32.36], [24.2, 32.24]]
+[name.sollum]
+text = "Gulf of Sollum"
+kind = "sea"
+size = 0.5
+points = [[25.32, 31.78], [25.6, 31.7], [26.0, 31.7]]
+[name.arabs]
+text = "Arabs Gulf"
+kind = "sea"
+size = 0.55
+points = [[28.75, 31.12], [29.3, 31.12]]
+[name.libya]
+text = "LIBYA (ITALIAN)"
+kind = "region"
+size = 1.7
+points = [[18.6, 29.3], [21.0, 29.2]]
+[name.egypt]
+text = "EGYPT"
+kind = "region"
+size = 1.9
+points = [[28.0, 28.75], [30.6, 28.95]]
+[name.cyrenaica]
+text = "CYRENAICA"
+kind = "region"
+size = 1.5
+points = [[20.75, 31.2], [21.9, 31.32], [23.1, 31.2]]
+[name.marmarica]
+text = "MARMARICA"
+kind = "region"
+size = 0.95
+points = [[23.8, 31.2], [24.8, 31.12], [25.9, 30.98]]
+[name.western_desert]
+text = "WESTERN DESERT"
+kind = "region"
+size = 1.3
+points = [[25.75, 30.62], [27.0, 30.72], [28.3, 30.74]]
+[name.sirtica]
+text = "SIRTICA"
+kind = "region"
+size = 1.0
+points = [[18.2, 29.95], [19.6, 29.72]]
+[name.delta]
+text = "NILE DELTA"
+kind = "region"
+size = 0.8
+points = [[30.2, 30.82], [31.25, 30.75]]
+[name.libyan_desert]
+text = "LIBYAN DESERT"
+kind = "region"
+size = 1.2
+points = [[22.0, 30.15], [23.3, 30.35], [24.6, 30.25]]
+[name.calanscio]
+text = "Calanscio Sand Sea"
+kind = "sand"
+size = 0.8
+points = [[21.95, 29.6], [23.0, 29.55], [24.0, 29.3]]
+[name.qattara]
+text = "Qattara Depression"
+kind = "sand"
+size = 0.9
+points = [[26.75, 29.62], [27.7, 29.85], [28.55, 30.2]]
+[name.akhdar]
+text = "JEBEL AKHDAR"
+kind = "hills"
+size = 0.75
+points = [[21.0, 32.38], [21.65, 32.55], [22.4, 32.52]]
+[name.tin]
+text = "Ras el Tin"
+kind = "sea"
+size = 0.2
+points = [[23.32, 32.62]]
+[name.faregh]
+text = "Wadi el Faregh"
+kind = "well"
+points = [[19.75, 30.02], [20.2, 30.17], [20.6, 30.2]]
+[name.halfaya]
+text = "Halfaya Pass"
+points = [[25.4, 31.42]]
+[name.rezegh]
+text = "Sidi Rezegh"
+points = [[24.2, 31.8]]
+[name.knightsbridge]
+text = "Knightsbridge"
+points = [[23.7, 31.79]]
+[name.sidi_omar]
+text = "Sidi Omar"
+points = [[24.72, 31.36]]
+[name.sofafi]
+text = "Sofafi"
+points = [[25.75, 31.2]]
+[name.buq]
+text = "Buq Buq"
+points = [[25.56, 31.42]]
+[name.ruweisat]
+text = "Ruweisat Ridge"
+points = [[28.62, 30.72]]
+[name.halfa]
+text = "Alam el Halfa"
+points = [[29.15, 30.62]]
+[name.himeimat]
+text = "Himeimat"
+points = [[28.85, 30.48]]
+[name.trigh_capuzzo]
+text = "Trigh Capuzzo"
+size = 0.17
+points = [[24.32, 31.71], [24.75, 31.62]]
+[name.trigh_abd]
+text = "Trigh el Abd"
+size = 0.17
+points = [[22.45, 31.56], [22.95, 31.55]]
+[name.harmat]
+text = "Bir el Harmat"
+kind = "well"
+points = [[23.72, 31.66]]
+[name.tengeder]
+text = "Bir Tengeder"
+kind = "well"
+points = [[22.85, 31.42]]
+[name.gueret]
+text = "Giof el Matar"
+kind = "well"
+points = [[20.55, 30.45]]
+
+# Only drawn on the printed map.
+# kind: frontier, or rail for a line that brings nothing in the rules.
+[border.frontier]
+# Agreed by Egypt and Italy in 1925. The bends in the north are from memory.
+kind = "frontier"
+points = [[25.15, 31.62], [25.02, 31.45], [25.0, 30.9], [24.86, 30.3], [24.98, 29.8], [25.0, 29.0]]
+
+# The Italian narrow gauge, built from 1914 to 1927.
+[border.barce_line]
+kind = "rail"
+points = [[20.08, 32.12], [20.3, 32.1], [20.6, 32.19], [20.72, 32.35], [20.9, 32.5]]
+[border.soluch_line]
+kind = "rail"
+points = [[20.08, 32.12], [20.14, 31.98], [20.2, 31.8], [20.25, 31.67]]
+
+# The margin of the printed map: its title, the two corners beside that, and the small print below.
+[sheet]
+title = "CYRENAICA"
+under = "AND THE WESTERN DESERT OF EGYPT"
+scale = "SCALE 1:2,000,000"
+corners = ["NORTH AFRICA", "SECOND EDITION"]
+notes = [
+  "Compiled and drawn at General Headquarters, Middle East.",
+  "Libya from captured Italian sheets. Egypt from the Survey of Egypt.",
+  "Tracks from air photographs and patrol reports. Reliability varies.",
+]

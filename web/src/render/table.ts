@@ -5,9 +5,16 @@ import { drink } from "./models/wine.ts";
 
 const [BRASS, CHINA] = ["#b8893a", "#f0e8d6"];
 const DOWN = -0.06;
+/** The board game's map is some three metres long, and ours is 164 hexes: 55 to a metre. So a plate of 27 cm is 15
+ * hexes wide, and a mug of 8.5 cm nearly 5. */
+const [PLATE, MUG] = [1.95, 1.75];
+/** How far the printed sheet goes on below the map. */
+const MARGIN = 9;
 
 export class Table {
   readonly group = new THREE.Group();
+  /** What lies just below the map. */
+  private front: THREE.Object3D[] = [];
 
   constructor(width: number, depth: number) {
     const [cx, cz] = [width / 2, depth / 2];
@@ -16,16 +23,32 @@ export class Table {
     top.position.set(cx, DOWN, cz);
     top.receiveShadow = true;
     this.group.add(top);
+    const before = this.group.children.length;
     this.pencil(width * 0.32, depth + 4.6, 0.12, "#a3271a");
     this.pencil(width * 0.36, depth + 5.6, -0.22, "#1f4e79");
     this.ruler(width * 0.62, depth + 5);
+    this.front = this.group.children.slice(before);
     // The Italians have wine with it. The mug of tea is across the map, with the British.
     for (const part of [lunch(), drink()]) {
-      part.position.set(-8.5, DOWN, depth * 0.55);
+      part.scale.setScalar(PLATE);
+      part.position.set(-17, DOWN, depth * 0.55);
       this.group.add(part);
     }
-    this.mug(width + 7.5, depth * 0.4);
-    this.compass(width + 6.5, depth * 0.78);
+    const cup = this.group.children.length;
+    this.mug(0, 0);
+    const mug = new THREE.Group().add(...this.group.children.slice(cup));
+    mug.scale.setScalar(MUG);
+    mug.position.set(width + 12, DOWN * (1 - MUG), depth * 0.4);
+    this.group.add(mug);
+    this.compass(width + 9, depth * 0.78);
+  }
+  /** Moves things off the wide margin of the printed sheet, or back. */
+  clear(paper: boolean) {
+    const to = paper ? MARGIN : 0;
+    for (const o of this.front) {
+      o.position.z += to - (o.userData.moved ?? 0);
+      o.userData.moved = to;
+    }
   }
   private add(
     g: THREE.BufferGeometry,

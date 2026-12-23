@@ -3,7 +3,7 @@ import { frozen } from "./frozen.mjs";
 
 /** Milliseconds: the middle frame, and the slowest 5%. */
 const [MIDDLE, SLOW] = [9, 17];
-const { url, stop } = await frozen(4290);
+const { url, stop } = await frozen(Number(process.env.PORT ?? 4290));
 process.env.CNA_URL = url;
 const { open } = await import("./browser.mjs");
 let bad = 0;

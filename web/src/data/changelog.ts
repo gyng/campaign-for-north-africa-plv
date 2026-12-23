@@ -15,17 +15,25 @@ export type Change = {
 export const CHANGES: Change[] = [
   {
     version: "0.5",
-    date: "2026-12-24",
+    date: "2026-12-23",
     title: "Dogfights and Deadlines",
-    summary: "",
+    summary:
+      "The land now has a staff map of the time printed over it, with contours, a grid and the names of seas and regions. Press P for the paper alone. Planes fight each other when they meet, and a calendar shows the war week by week. You can also play the same campaigns by stricter or looser rules, and give the counters the signs that armies drew in the war.",
     kinds: {
       New: [
         "Planes that meet break off, chase each other and fight",
         "A calendar of the war, week by week. Click the date, or press F4",
+        "The seas, regions and passes have their names on the map, lettered as map makers do it",
+        "A staff map of the time is printed over the land. P goes on to the paper alone, or to the land alone",
+        "F9 hides everything but the land",
         "Other rules for the same campaigns: by the book, or loose reins",
         "Counters can wear the signs that armies drew in the war: each its own, or all German, British, Japanese or American",
       ],
-      Art: ["Nights, towns and rivers have a sound of their own", "More guns, bombs and radio messages"],
+      Art: [
+        "The paper map is now a War Office sheet of the time, with contours, a grid and a margin",
+        "Nights, towns and rivers have a sound of their own",
+        "More guns, bombs and radio messages",
+      ],
     },
   },
   {

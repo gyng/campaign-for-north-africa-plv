@@ -23,6 +23,22 @@ export const COUNTER = {
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
 export const TABLE = { paper: "#e9dcbc", ink: "#3a2f22" } as const;
+/** Inks of the paper map, after the War Office sheets of 1938 to 1943. */
+export const PRINT = {
+  page: "#f7e6bc",
+  black: "#26211c",
+  brown: "#9a5a30",
+  road: "#b5321f",
+  water: "#2a6f8f",
+  grid: "#5f3f78",
+  sea: "#c2d3cd",
+  coast: "#4f9fb4",
+  hills: "#ecbd78",
+  sand: "#dcae8c",
+  marsh: "#a9bf94",
+} as const;
+/** The lamp over the paper map. */
+export const BRIGHT = 1.3;
 /** Vehicle paint, before the light tint of the side. The patterns are in render/crowd.ts. */
 export const PAINT: Record<Nation, string> = {
   german: "#757f86",

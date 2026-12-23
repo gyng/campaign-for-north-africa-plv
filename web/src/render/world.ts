@@ -17,6 +17,9 @@ import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
 import { Roads } from "./roads.ts";
+import { Glyphs } from "./print/glyphs.ts";
+import { HAND, Names } from "./print/names.ts";
+import { Sheet, wording } from "./print/sheet.ts";
 import { Table } from "./table.ts";
 import { Clouds, puffs } from "./clouds.ts";
 import { Convoys } from "./convoys.ts";
@@ -64,6 +67,9 @@ export class World {
   private plants: Plants;
   private overlay: Overlay;
   private labels: Labels;
+  private table: Table;
+  private names: Names | null = null;
+  private sheet: Sheet | null = null;
   private desk: Desk;
   private time = 0;
   private air: Air = { sand: 0.06, rain: 0, heat: 0 };
@@ -111,6 +117,8 @@ export class World {
       this.convoys,
     );
     this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
+    this.table = new Table(this.ground.width, this.ground.depth);
+    void this.print();
     this.scene.add(
       this.ground.mesh,
       roads.group,
@@ -124,7 +132,7 @@ export class World {
       this.fx.points,
       this.fx.trails.mesh,
       this.counters.group,
-      new Table(this.ground.width, this.ground.depth).group,
+      this.table.group,
       this.weather.group,
       this.high,
       this.sun,
@@ -145,6 +153,15 @@ export class World {
     this.sun.shadow.mapSize.set(2048, 2048);
     addEventListener("resize", this.resize);
     this.resize();
+  }
+  /** Letters the map, once the faces are there. The printed sheet is made when it is first asked for. */
+  private async print() {
+    const { catalog } = this.desk.session;
+    const names = catalog.names.map((n) => [HAND[n.kind], n.text] as [(typeof HAND)[typeof n.kind], string]);
+    const glyphs = await Glyphs.of([...names, ...wording(catalog)]);
+    this.names = new Names(glyphs, this.ground, catalog.names);
+    this.sheet = new Sheet(glyphs, this.ground, this.grid, catalog);
+    this.scene.add(this.names.mesh, this.sheet.group);
   }
   private resize = () => {
     this.renderer.setSize(innerWidth, innerHeight, false);
@@ -260,12 +277,31 @@ export class World {
   /** Follows the settings. */
   private suit() {
     const { settings } = this.desk;
+    const bare = this.desk.bare && !this.desk.menu;
+    for (const o of [
+      this.army.crowd.group,
+      this.convoys.group,
+      this.flights.group,
+      this.flags.group,
+      this.overlay.strokes.mesh,
+      this.fx.points,
+      this.fx.trails.mesh,
+    ])
+      o.visible = !bare;
     // Behind the menu it is always the land itself.
-    const paper = settings.paper && !this.desk.menu;
+    const paper = settings.map === "paper" && !this.desk.menu;
+    const printed = settings.map !== "land" && !this.desk.menu;
     this.army.pieces = paper ? "counters" : settings.pieces;
-    this.counters.group.visible = paper || settings.pieces !== "models";
-    this.weather.group.visible = this.high.visible = settings.weather && !paper;
+    this.counters.group.visible = !bare && (paper || settings.pieces !== "models");
+    this.weather.group.visible = this.high.visible = settings.weather && !paper && !bare;
     this.places.group.visible = this.plants.group.visible = !paper;
+    if (this.sheet) this.sheet.group.visible = printed && !bare;
+    // Nothing is written on the land behind the menu.
+    if (this.names) this.names.mesh.visible = !this.desk.menu && !bare;
+    this.names?.update(this.desk.menu ? "land" : settings.map, this.day.night);
+    this.sheet?.update(paper);
+    this.table.clear(printed);
+    this.ground.uniforms.overprint.value = +(printed && !bare);
     const { flatmap } = this.ground.uniforms;
     if (flatmap.value !== +paper) {
       flatmap.value = +paper;
@@ -282,7 +318,7 @@ export class World {
   /** The layer in view, worked out again a few times a second, for the ground and for the small map. */
   private repaint(dt: number) {
     const { desk } = this;
-    const layer = desk.menu ? null : desk.layer;
+    const layer = desk.menu || desk.bare ? null : desk.layer;
     this.stale += dt;
     const due = !!layer && (layer !== this.painted || this.stale > REPAINT);
     if (due) {
@@ -301,7 +337,7 @@ export class World {
     this.time += dt;
     this.camera.update(dt);
     this.ground.uniforms.time.value = this.time;
-    this.ground.uniforms.clear.value = this.desk.menu ? 1 : 0;
+    this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare ? 1 : 0;
     this.ground.see(session.sight, dt);
     this.repaint(dt);
     this.light(dt);

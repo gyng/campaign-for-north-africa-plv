@@ -28,3 +28,19 @@ worth = 10
 [road.main]
 kind = "road"
 stops = ["singora", "singapore"]
+
+# What is written on the map, and the margin of the printed one. See the same tables for Africa.
+[name]
+kind = "place"
+size = 0.18
+[name.n0]
+text = "SOUTH CHINA SEA"
+kind = "sea"
+size = 1.2
+points = [[103.7, 6.2], [104.0, 5.2]]
+[sheet]
+title = "MALAYA"
+under = "AND THE ISLAND OF SINGAPORE"
+scale = "SCALE 1:1,000,000"
+corners = ["FAR EAST", "FIRST EDITION"]
+notes = []

@@ -258,7 +258,7 @@ impl Default for Map {
     }
 }
 
-fn point(r: &Rules, [lon, lat]: [f32; 2]) -> (f32, f32) {
+pub fn point(r: &Rules, [lon, lat]: [f32; 2]) -> (f32, f32) {
     let m = &r.map;
     (
         (lon - m.west) * m.km_lon / m.hex_km,
