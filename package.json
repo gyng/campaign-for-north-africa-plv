@@ -12,6 +12,7 @@
     "fmt": "oxfmt web/src worker tools && cargo fmt",
     "sweep": "cargo run -q --release --bin cna -- sweep",
     "release": "npm run build && node tools/release.mjs",
+    "pictures": "npm run core && node tools/frozen.mjs 4298 tools/pictures.mjs",
     "deploy": "npm run release && wrangler deploy"
   },
   "dependencies": {

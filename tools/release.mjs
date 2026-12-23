@@ -4,6 +4,14 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { CHANGES, dayOf, kindsOf } from "../web/src/data/changelog.ts";
 
+const shown = JSON.parse(readFileSync("docs/pictures.json", "utf8")).version;
+if (shown !== CHANGES[0].version) {
+  console.error(
+    `The pictures in docs/ show ${shown}. Run \`npm run pictures\`, look at them and commit them.`,
+  );
+  process.exit(1);
+}
+
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const entry = (c) => {
   const kinds = kindsOf(c);
