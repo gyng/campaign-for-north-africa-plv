@@ -28,8 +28,17 @@ export class Grid {
     }
     return found.sort((a, b) => a[1] - b[1]);
   }
+  /** The hex that a point is in. Asked for every point of the map, so it makes no lists as `near` does. */
   at(x: number, z: number) {
-    const [first] = this.near(x, z);
-    return first && first[1] < 0.75 ? first[0] : -1;
+    const r0 = Math.round(z / this.row);
+    let [best, hex] = [0.75 * 0.75, -1];
+    for (let r = r0 - 1; r <= r0 + 1; r++) {
+      const c = Math.min(Math.max(Math.round(x - 0.5 * (r & 1)), 0), this.cols - 1);
+      const [dx, dz] = [c + 0.5 * (r & 1) - x, r * this.row - z];
+      const far = dx * dx + dz * dz;
+      const here = far < best ? this.hex(c, r) : -1;
+      if (here >= 0) [best, hex] = [far, here];
+    }
+    return hex;
   }
 }

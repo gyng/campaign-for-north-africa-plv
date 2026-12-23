@@ -26,6 +26,36 @@ const CALM = 2;
 
 type Uniforms = Record<string, { value: unknown }>;
 
+const painter = (fragmentShader: string, uniforms: Uniforms = {}) =>
+  new THREE.RawShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader,
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+  });
+/**
+ * Has the graphics card make these shaders side by side, while the page goes on. An easel that uses one later finds it
+ * ready. Without this each is waited for before the next begins. Call what it gives back when all are used.
+ */
+export function prepare(renderer: THREE.WebGLRenderer, shaders: string[]) {
+  const scene = new THREE.Scene();
+  const sheet = new THREE.PlaneGeometry(2, 2);
+  const materials = shaders.map((s) => painter(s));
+  scene.add(...materials.map((m) => new THREE.Mesh(sheet, m)));
+  renderer.compile(scene, new THREE.OrthographicCamera());
+  return () => materials.forEach((m) => m.dispose());
+}
+/** The shaders that `bake` uses. */
+export const baking = (green: boolean) => [
+  bareOf(green),
+  carvedOf(green),
+  PACKED,
+  SHADED,
+  ...(green ? [SHORES] : []),
+];
+
 /** Draws one picture with a shader. */
 export class Easel {
   private renderer: THREE.WebGLRenderer;
@@ -40,14 +70,7 @@ export class Easel {
   }
   /** `layer` is for a target with several. */
   paint<T extends THREE.WebGLRenderTarget>(onto: T, fragmentShader: string, uniforms: Uniforms, layer = 0) {
-    const m = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      fragmentShader,
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-    });
+    const m = painter(fragmentShader, uniforms);
     this.sheet.material = m;
     const was = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(onto, layer);

@@ -1,10 +1,11 @@
 // The land and sea on the table, worked out from the sim's hexes. What we cannot see is darker.
 import * as THREE from "three";
+import { COUNTRY } from "../data/look.ts";
 import type { Core } from "../sim/core.ts";
 import type { Grid } from "../sim/hex.ts";
-import { bake, type Land } from "./land/bake.ts";
+import { bake, baking, type Land, prepare } from "./land/bake.ts";
 import { frameOf } from "./land/frame.ts";
-import { grain } from "./land/grain.ts";
+import { grain, graining } from "./land/grain.ts";
 import { surface } from "./land/surface.ts";
 import { Rainfall } from "./rainfall.ts";
 import { tiles } from "./land/tiles.ts";
@@ -65,6 +66,8 @@ export class Ground {
     this.width = grid.cols;
     this.depth = grid.rows * grid.row;
     this.cols = grid.cols;
+    const { green } = COUNTRY[core.catalog.theatres[core.catalog.theatre].look];
+    const prepared = prepare(renderer, [...baking(!!green), ...graining(!!green)]);
     this.ways = new Ways(core, grid);
     const frame = frameOf(grid);
     this.land = bake(renderer, core, grid, frame, this.ways);
@@ -92,7 +95,8 @@ export class Ground {
     this.uniforms.degrees.value.set(sheet.west, sheet.north, sheet.lon, sheet.lat);
     this.rainfall = new Rainfall(core, grid);
     this.uniforms.falls.value = this.rainfall.map;
-    const small = grain(renderer, this.land.country.green);
+    const small = grain(renderer, green);
+    prepared();
     this.dots = small.dots;
     this.mesh = tiles(frame, this.land.tall, surface(this.land, small, this.uniforms));
   }

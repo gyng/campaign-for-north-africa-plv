@@ -3,7 +3,7 @@
 import { settle } from "../data/words.ts";
 import { Territory } from "./territory.ts";
 import type { Lockstep } from "../net/lockstep.ts";
-import { type Order, PAUSE, SPEED, TURN } from "../net/protocol.ts";
+import { type Order, PAUSE, type Setup, SPEED, TURN } from "../net/protocol.ts";
 import { EACH, Tracks } from "./tracks.ts";
 import { Core, type Catalog, type ViewName, type Why } from "./core.ts";
 
@@ -459,6 +459,13 @@ export class Session {
     this.read(false);
     this.territory.keep();
     this.touch();
+  }
+
+  /** Begins a war between two people. It stands still until one of them starts the clock. */
+  meet({ strict, scenario, ruleset }: Setup, seed: number, side: number) {
+    this.begin(seed, side, { strict, scenario, ruleset });
+    for (const s of [0, 1]) this.core.computer(s, false);
+    this.paused = !strict;
   }
 
   /** The sides that the computer runs. */
