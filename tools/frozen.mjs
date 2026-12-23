@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
 import { createServer } from "node:http";
+import { createServer as plug } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 
@@ -15,6 +16,14 @@ const TYPES = {
   ".webp": "image/webp",
 };
 
+/** A port that nobody has. Other copies of the game may have the usual ones. */
+export const freePort = () =>
+  new Promise((done) => {
+    const s = plug().listen(0, "127.0.0.1", () => {
+      const { port } = s.address();
+      s.close(() => done(port));
+    });
+  });
 /** Builds the page and serves it. Gives back its address and a way to stop it. */
 export async function frozen(port) {
   const out = join(tmpdir(), `africa-${port}`);

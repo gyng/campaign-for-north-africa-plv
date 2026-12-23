@@ -8,7 +8,8 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 
     npm install
     npm run dev      # http://127.0.0.1:4280
-    npm test         # rules, types, lint, and a war played in a real browser
+    npm run quick    # everything that needs no browser, at once: rules, page, rooms, AI tools, types, lint
+    npm test         # that, then the browser: the controls, every campaign drawn, two players, frame times
     npm run build    # to dist/
     npm run sweep -- 24   # 24 wars, computer against computer
 
@@ -20,6 +21,17 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
 - `GENERAL=1:5 npm run sweep -- 24` gives side 1 another sort of general: its temper (steady, bold, careful) plus four times its skill (easy, normal, hard).
 
+## Tests
+
+Put a check in the first of these that can hold it. Each one is slower than the one before.
+
+- `cargo test` has the rules, in `crates/sim/tests/war`. `cargo test supply::` runs those on one subject, `cargo test drop` those with "drop" in the name. `every_campaign_plays_to_its_end` plays each campaign once and looks at everything on the way: something that must hold in every war goes there, not in one more war of its own.
+- `node --test "tools/tests/*.test.mjs"` has the page and the rooms without a browser: the real `Session`, `Duel` and worker with the sim built for the page. `tools/tests/rooms.mjs` has a clock, sockets and storage that are made up, so minutes over a bad line take no time. Build the sim first with `node tools/core.mjs watch`.
+- `node tools/smoke.mjs` has what only a browser can get wrong. Name parts to run fewer: `node tools/smoke.mjs opening`. The parts share one browser, each on a page of its own. `opening` and `ending` open the page with `?plain`, where nothing is drawn. `looks` and `drawn` draw everything and fail when a shader does.
+- `node tools/duel.mjs` plays two pages against each other through a real room server, and starts what it needs.
+
+Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of a second go by at once, and `soon` in `smoke.mjs` waits until something is so. A second copy of the code can run its own server on another port: `CNA_URL=http://127.0.0.1:4281/ npm run dev`.
+
 ## Two players
 
 - `worker/index.ts` is the room server, a Cloudflare Durable Object for each room. `web/src/net` is the page's half.
@@ -30,7 +42,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - Somebody who drops out gets every order since, and catches up. The clock waits for them.
 - A page knows the whole war, so somebody who changes their page can see through the fog. Play with people you trust.
 - [SECURITY.md](SECURITY.md) has the limits of the rooms, what they keep, and what to do when something goes wrong. Change it together with the numbers in `worker/index.ts` and `wrangler.jsonc`.
-- `VITE_ROOMS=http://127.0.0.1:8787 node tools/frozen.mjs 4297 tools/duel.mjs` plays two real browsers against each other through a local room, and breaks things on purpose. In development, run `npx wrangler dev --port 8787 --var ORIGINS:http://127.0.0.1:4280` beside the dev server. If it crashes when a room opens ("overflowed its stack"), its saved rooms are damaged: add `--persist-to` with an empty folder.
+- `node tools/duel.mjs` plays two real browsers against each other through a local room. In development, run `npx wrangler dev --port 8787 --var ORIGINS:http://127.0.0.1:4280` beside the dev server. If it crashes when a room opens ("overflowed its stack"), its saved rooms are damaged: add `--persist-to` with an empty folder.
 
 ## AI players
 
@@ -52,7 +64,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - `[scenario]` in `rules.toml` has what only a war of many months needs: units that are sent away, new tanks, lost divisions that are formed again, and a computer that stops to build up. It is all off unless a campaign turns it on, as `africa/full.toml` does. `cna front 8 scenario=full` shows how far east the front is as such a war goes on.
 - A page is built for one theatre. `web/src/sim/travel.ts` loads the page again for a war in another one.
 - `lines.rs` keeps the searches behind the supply lines and mends them, because a long war needs them tens of thousands of times. Its test compares them with new ones.
-- `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
+- `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `catalog.rs` the names and numbers that never change, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.
 - `look` in a theatre's `theatre.toml` picks a row of `COUNTRY` in `web/src/data/look.ts`: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees.

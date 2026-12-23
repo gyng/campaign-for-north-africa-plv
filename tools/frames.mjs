@@ -1,10 +1,10 @@
 // Frame times on the built game, as players get it: `node tools/frames.mjs`. The dev build of React is much slower.
 // Name a campaign to measure another map: `node tools/frames.mjs singapore`.
-import { frozen } from "./frozen.mjs";
+import { freePort, frozen } from "./frozen.mjs";
 
 /** Milliseconds: the middle frame, and the slowest 5%. */
 const [MIDDLE, SLOW] = [9, 17];
-const { url, stop } = await frozen(Number(process.env.PORT ?? 4290));
+const { url, stop } = await frozen(await freePort());
 process.env.CNA_URL = url;
 const { open } = await import("./browser.mjs");
 let bad = 0;

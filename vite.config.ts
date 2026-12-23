@@ -40,6 +40,11 @@ export default defineConfig({
   root: "web",
   base: "./",
   plugins: [hotCore],
-  server: { host: "127.0.0.1", port: 4280, strictPort: true },
+  // Another copy of the code can have a port of its own.
+  server: {
+    host: "127.0.0.1",
+    port: Number(new URL(process.env.CNA_URL ?? "http://127.0.0.1:4280/").port),
+    strictPort: true,
+  },
   build: { outDir: "../dist", emptyOutDir: true, target: "esnext", chunkSizeWarningLimit: 900 },
 });
