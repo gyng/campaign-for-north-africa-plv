@@ -1306,10 +1306,6 @@ a.link {
 .week .entries .wiki {
   margin-left: 5px;
 }
-.factors dt {
-  text-transform: capitalize;
-}
-
 /* --- A fight on the map: a burst, and under it who has the better of it --- */
 .clash {
   display: grid;

@@ -88,7 +88,7 @@ export function Stats() {
       {sides.length < 2 && <p className="dim">Theirs show when the war is over</p>}
       <p className="dim">
         {Math.round(hud.lost)} points lost with whole units
-        {session.watching ? ` by the Axis, ${Math.round(hud.killed)} by the Commonwealth` : ""}
+        {session.watching ? ` by ${SIDES[0]}, ${Math.round(hud.killed)} by ${SIDES[1]}` : ""}
       </p>
     </div>
   );

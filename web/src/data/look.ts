@@ -22,7 +22,6 @@ export const COUNTER = {
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
-export const TABLE = { paper: "#e9dcbc", ink: "#3a2f22" } as const;
 /** Inks of the paper map, after the War Office sheets of 1938 to 1943. */
 export const PRINT = {
   page: "#f7e6bc",

@@ -242,6 +242,12 @@ export class Core {
 
   /** Whether a campaign is on the map that the catalog is about. */
   here = (scenario: number) => this.catalog.scenarios[scenario]?.theatre === this.catalog.theatre;
+  /** Goes to the map of another campaign. A page cannot follow, because its land is built once. */
+  visit(scenario: number) {
+    this.x.start(1, 0, scenario, 0);
+    this.ruleset = 0;
+    this.catalog = this.read();
+  }
   start(seed: number, side: number, scenario = 0, ruleset = 0) {
     if (!this.here(scenario)) throw new Error(`Campaign ${scenario} is on another map.`);
     this.x.start(seed, side, scenario, ruleset);

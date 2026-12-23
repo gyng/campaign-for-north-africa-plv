@@ -3,7 +3,7 @@ import { offerTools } from "./agent/webmcp.ts";
 import { Barks, type Spoken } from "./audio/barks.ts";
 import { Sound } from "./audio/sound.ts";
 import { Traffic } from "./audio/traffic.ts";
-import { news, settle } from "./data/words.ts";
+import { news } from "./data/words.ts";
 import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
 import { World } from "./render/world.ts";
@@ -42,7 +42,6 @@ const core = await first(
   () => Core.load(whereTo(trip)),
   "The game did not load. Check your connection and load the page again.",
 );
-settle(core.catalog);
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
@@ -237,9 +236,7 @@ Object.assign(window, {
 if (import.meta.hot) {
   import.meta.hot.on("core", async () => {
     try {
-      const next = await Core.load(session.scenario);
-      settle(next.catalog);
-      session.swap(next);
+      session.swap(await Core.load(session.scenario));
       document.querySelector(".crash")?.remove();
     } catch (e) {
       crash(e);

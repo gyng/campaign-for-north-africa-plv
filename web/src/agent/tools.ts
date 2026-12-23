@@ -178,8 +178,8 @@ export function toolsFor(host: Host): Tool[] {
           .filter((_, i) => session.towns[i].side === side)
           .map((t) => t.name + (t.port ? " (port)" : ""));
       return [
-        `TOWNS held by the Axis: ${held(0).join(", ") || "none"}.`,
-        `Held by the Commonwealth: ${held(1).join(", ") || "none"}.`,
+        `TOWNS held by ${SIDES[0]}: ${held(0).join(", ") || "none"}.`,
+        `Held by ${SIDES[1]}: ${held(1).join(", ") || "none"}.`,
       ];
     },
     supply: () => {
@@ -415,29 +415,35 @@ export function toolsFor(host: Host): Tool[] {
       drastic: true,
       inputSchema: object({
         scenario: text("Name or key of a campaign or skirmish"),
-        side: { type: "string", enum: ["axis", "commonwealth"] },
+        side: text("Name of the side, as the list gives it"),
       }),
       run: ({ scenario, side }) => {
         const all = session.catalog.scenarios;
         const list = all
-          .filter((s) => s.kind !== "lesson")
-          .map((s) => `- ${s.key} (${s.kind}): ${s.name}. ${s.about} ${s.goal[0]} / ${s.goal[1]}.`)
+          .filter((s) => s.kind === "campaign" || s.kind === "skirmish")
+          .map((s) => {
+            const [first, second] = session.catalog.theatres[s.theatre].sides;
+            return `- ${s.key} (${s.kind}): ${s.name}. ${s.about} ${first}: ${s.goal[0]}. ${second}: ${s.goal[1]}.`;
+          })
           .join("\n");
         if (!scenario) return `Call new_war again with one of these and a side:\n${list}`;
         if (session.link) playing();
         const want = plain(String(scenario));
         const i = all.findIndex((s) => plain(s.key) === want || plain(s.name) === want);
         if (i < 0) throw new Wrong(`There is no "${scenario}". There are:\n${list}`);
-        const s = SIDES.findIndex((n) => n.toLowerCase() === String(side).toLowerCase());
-        if (s < 0) throw new Wrong("Say which side: axis or commonwealth.");
+        const { sides } = session.catalog.theatres[all[i].theatre];
+        const s = sides.findIndex((n) => plain(n) === plain(String(side)));
+        if (s < 0) throw new Wrong(`Say which side: ${sides.join(" or ")}.`);
         host.start(i, s);
+        if (session.scenario !== i || session.demo)
+          return "The page loads the map of that country. The tools come back with it. Call look then.";
         return ["The war has begun.", ...top().out, "", ...parts.units()].join("\n");
       },
     },
   ];
 }
 
-export const GUIDE = `You command one side in the desert war of 1940 to 1942, against the computer.
+export const GUIDE = `You command one side in a war of 1938 to 1944, most often in the desert, against the computer.
 1. look, then forecast an attack before you order it. 2. order several units at once. 3. advance a day or two. Repeat.
 Supply decides it: units without a dump in reach run dry and stop. Pause and rest near a dump before the next leap.
 Attack with two or three units together. Never attack a dug-in unit or a fortress alone. Units under the breaking point need days of rest away from the enemy.

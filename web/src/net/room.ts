@@ -10,7 +10,7 @@ const KEY = "africa.room";
 const TRIES = 12;
 /** Milliseconds between two pings, and of silence after which the line is dead. */
 const [EVERY, DEAD] = [3000, 8000];
-export const WHY: Record<number, string> = {
+const WHY: Record<number, string> = {
   [SHUT.full]: "Two people are playing there already.",
   [SHUT.gone]: "That room is closed.",
   [SHUT.rude]: "The room stopped listening to this page.",
@@ -19,7 +19,7 @@ export const WHY: Record<number, string> = {
 
 export type Seat = { code: string; token: string };
 export const seat = (): Seat | null => JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-export const leaveSeat = () => sessionStorage.removeItem(KEY);
+const leaveSeat = () => sessionStorage.removeItem(KEY);
 
 /** Opens a new room and gives its code. */
 export async function openRoom(setup: Setup): Promise<string> {

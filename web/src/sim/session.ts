@@ -1,5 +1,6 @@
 // One war. Everything the player does goes through `send`, which logs it, so the seed and the log
 // rebuild the war after a hot swap or from a save.
+import { settle } from "../data/words.ts";
 import { Territory } from "./territory.ts";
 import type { Lockstep } from "../net/lockstep.ts";
 import { type Order, PAUSE, SPEED, TURN } from "../net/protocol.ts";
@@ -227,6 +228,7 @@ export class Session {
 
   constructor(core: Core) {
     this.core = core;
+    settle(core.catalog);
     this.territory = new Territory(this);
   }
 
@@ -302,7 +304,9 @@ export class Session {
 
   /** How units, dumps and fights have gone lately. */
   readonly tracks = new Tracks();
-  readonly territory: Territory;
+  territory: Territory;
+  /** Without a page there is no land to build, so one session can go from map to map. */
+  roams = false;
 
   watch = (f: () => void) => {
     this.watchers.add(f);
@@ -326,6 +330,11 @@ export class Session {
       speed: 1,
     });
     Object.assign(this, { link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
+    if (this.roams && !this.core.here(scenario)) {
+      this.core.visit(scenario);
+      settle(this.catalog);
+      this.territory = new Territory(this);
+    }
     this.names.clear();
     this.tracks.clear();
     this.territory.clear();
@@ -494,6 +503,7 @@ export class Session {
   swap(core: Core) {
     const { save, paused, speed, demo } = this;
     this.core = core;
+    settle(core.catalog);
     if (demo) this.begin(save.seed, save.side, { demo, scenario: save.scenario });
     else this.load(save);
     this.paused = paused;
