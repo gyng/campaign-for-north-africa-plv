@@ -1,0 +1,205 @@
+/* A unit, several units, and the sums behind them. */
+/* --- A unit's panel --- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-align: left;
+}
+.status small {
+  margin-left: auto;
+  color: var(--dim);
+  font-weight: 400;
+}
+button.status:hover {
+  color: var(--amber);
+}
+.view {
+  position: relative;
+  display: block;
+}
+.view span {
+  position: absolute;
+  left: 11px;
+  bottom: 9px;
+}
+.orders h3,
+.recent h3 {
+  margin: 6px 0 0;
+}
+.recent .unit-name {
+  white-space: normal;
+}
+.orders .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin: 5px 0 3px;
+}
+.orders .choice {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+  gap: 3px;
+}
+.orders h4 {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: var(--dim);
+  font-size: inherit;
+  font-weight: 400;
+}
+.orders h4 + .choice {
+  grid-column: 1 / -1;
+}
+.card .choice button,
+.card .big {
+  --button: #4a4636;
+  --button-hot: #655e47;
+}
+.orders .choice button,
+.orders .big {
+  border-radius: 4px;
+}
+.orders .big {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: inherit;
+  font-weight: 400;
+  text-align: center;
+}
+.switch kbd {
+  margin-left: 7px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #fff4dc44;
+}
+
+/* --- What a unit says --- */
+.subtitle {
+  position: absolute;
+  bottom: 118px;
+  left: 50%;
+  display: grid;
+  max-width: 440px;
+  padding: 6px 12px 7px;
+  border-radius: 4px;
+  background: #1b1a15c4;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.subtitle b {
+  color: var(--dim);
+  font-size: 12px;
+}
+.subtitle i {
+  color: var(--dim);
+  font-size: 12px;
+}
+.toast {
+  bottom: 196px;
+}
+
+/* --- Several units --- */
+.members {
+  max-height: 236px;
+  margin: 4px -4px 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4dc44 transparent;
+  list-style: none;
+}
+.members li {
+  position: relative;
+}
+.one {
+  display: grid;
+  grid-template-columns: 72px 1fr auto 24px 22px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  text-align: left;
+}
+.one .num {
+  grid-column: 4;
+  text-align: right;
+}
+.one:hover {
+  background: #fff4dc1c;
+}
+.carried {
+  display: flex;
+  grid-column: 5;
+  gap: 2px;
+}
+.carried b {
+  width: 4px;
+  height: 13px;
+  border-radius: 1px;
+  background: linear-gradient(0deg, var(--tone) var(--v), #ffffff2b var(--v));
+}
+.leave {
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  display: grid;
+  padding: 1px;
+  border-radius: 3px;
+  background: #4a4636;
+  opacity: 0;
+}
+.members li:hover .leave,
+.leave:focus-visible {
+  opacity: 1;
+}
+
+/* --- Sums: how a number comes about, step by step --- */
+.sums {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 3px 9px;
+  margin: 4px 0;
+}
+.sums > div {
+  display: contents;
+}
+.sums b {
+  position: relative;
+  height: 9px;
+  background: linear-gradient(90deg, #fff4dc40 1px, #0000 0) var(--zero) 0 / 100% 100% no-repeat;
+}
+.sums b::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--from);
+  width: max(var(--wide), 1px);
+  border-radius: 1px;
+  background: var(--tone, var(--ivory));
+}
+.sums .side0 b {
+  --tone: var(--german);
+}
+.sums .side1 b {
+  --tone: var(--commonwealth);
+}
+.sums span:last-child,
+.hood td.n,
+.hood th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sums .total > * {
+  padding-top: 5px;
+  border-top: 1px solid #fff4dc44;
+  font-weight: 600;
+}
+.sums .total b {
+  border: 0;
+}

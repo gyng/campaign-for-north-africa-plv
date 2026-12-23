@@ -1,0 +1,193 @@
+/* Fights, flights, flags and layers. */
+/* The fight, in a unit's own panel. */
+.brief {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 9px;
+  border-left: 3px solid #ff7a55;
+  background: #a3271a2e;
+  text-align: left;
+}
+.brief:hover {
+  background: #a3271a52;
+}
+.brief .who {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+}
+.brief .who > svg {
+  flex: none;
+  margin-top: 2px;
+  color: #ff7a55;
+}
+.brief small {
+  color: var(--dim);
+}
+.lean {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6f93ad var(--v), #d4603f var(--v));
+}
+.lean.side1 {
+  background: linear-gradient(90deg, #d4603f var(--v), #6f93ad var(--v));
+}
+.status small {
+  white-space: nowrap;
+}
+.drape {
+  position: absolute;
+  z-index: -1;
+  top: -4px;
+  left: -14px;
+  width: 218px;
+  max-width: none;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    105deg,
+    #000 0,
+    #000000e8 26%,
+    #000000a0 37%,
+    #0000005c 48%,
+    #00000030 60%,
+    #00000012 74%,
+    transparent 88%
+  );
+}
+.leader h2,
+.leader p {
+  text-shadow: 0 1px 3px #000c;
+}
+/* What a flight is up to. */
+.flight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: #1b1a15c4;
+  font: 600 11px/18px var(--sans);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.flight.foe {
+  background: #a3271ad9;
+  cursor: default;
+}
+.flight svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+.town em {
+  display: block;
+  font: 500 11px/15px var(--sans);
+  color: #a9d6e6;
+}
+/* The flag hangs down behind what comes next. */
+.leader ~ * {
+  position: relative;
+}
+#todo .count {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #a3271a;
+  color: #fff4dc;
+  font: 600 11px/16px var(--sans);
+  display: inline-block;
+}
+#todo .issue > span {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dump.small {
+  height: 17px;
+  padding: 2px 3px;
+  gap: 1px;
+  box-shadow: none;
+}
+.dump.small b {
+  width: 4px;
+  height: 13px;
+}
+.dump.small em {
+  font-size: 10px;
+  line-height: 13px;
+}
+.dump.thin {
+  background: #a3271a;
+}
+/* Where a unit was lost. */
+.grave {
+  display: grid;
+  justify-items: center;
+  font: 600 12px/16px var(--sans);
+  text-align: center;
+  color: #fffaf0;
+  text-shadow:
+    0 0 3px #2a1a12,
+    0 1px 2px #2a1a12,
+    0 0 6px #2a1a12;
+}
+.grave svg {
+  order: 1;
+  width: 30px;
+  height: 34px;
+  margin-top: 2px;
+  fill: none;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+.grave .pole {
+  stroke: #4a3826;
+  stroke-width: 2.6;
+}
+.grave .cloth {
+  fill: #f7f2e6;
+  stroke: #8d836e;
+}
+/* Layers, above the small map. */
+#layers {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--mini, 83px) + 24px);
+  width: 246px;
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+#layers nav {
+  display: flex;
+  gap: 2px;
+}
+#layers ul b {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#layers ul {
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #14130fb0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 2px 10px;
+  margin: 0;
+  list-style: none;
+  font-size: 12px;
+  text-shadow:
+    0 0 3px #14110a,
+    0 1px 2px #14110a;
+}
+#layers li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#layers i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}

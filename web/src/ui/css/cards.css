@@ -1,0 +1,253 @@
+/* What is open or picked, on the right, and graphs. */
+/* --- What is open or picked, right --- */
+.card {
+  position: absolute;
+  top: 60px;
+  right: calc(var(--edge) - 12px);
+  box-sizing: border-box;
+  width: 292px;
+  max-height: calc(100vh - 226px);
+  padding: 10px 12px 12px;
+  border-radius: 4px;
+  background: #1b1a15b0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4dc44 transparent;
+  display: grid;
+  gap: 5px;
+}
+.goods {
+  margin: 4px 0;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 84px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+.meter > b {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--tone, var(--ivory)) calc(var(--v) * 100%),
+    #14110a99 calc(var(--v) * 100%)
+  );
+}
+.meter > b.mid::after {
+  content: "";
+  position: absolute;
+  inset: -3px auto -3px calc(var(--zero) * 100%);
+  width: 2px;
+  background: var(--ivory);
+}
+.meter > span:last-child {
+  text-align: right;
+}
+.choice {
+  display: flex;
+  gap: 2px;
+}
+.choice > span {
+  flex: 1 1 0;
+}
+.choice button,
+.big {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: var(--button);
+  text-shadow: none;
+  transition: background 0.4s;
+}
+.choice > :first-child button {
+  border-radius: 4px 0 0 4px;
+}
+.choice > :last-child button {
+  border-radius: 0 4px 4px 0;
+}
+.choice button:hover,
+.big:hover {
+  background: var(--button-hot);
+  transition-duration: 0.05s;
+}
+.choice button[data-state="on"],
+.big.main {
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 600;
+}
+.icons {
+  display: flex;
+  margin-left: -7px;
+}
+.switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 30px;
+  cursor: pointer;
+}
+.switch > button {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--button);
+  box-shadow: 0 0 0 1px #fff4dc55;
+}
+.switch > button span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--ivory);
+  transition: transform 0.12s;
+}
+.switch > button[data-state="checked"] {
+  background: var(--amber);
+}
+.switch > button[data-state="checked"] span {
+  transform: translateX(14px);
+  background: var(--ink);
+}
+.slide {
+  display: grid;
+  grid-template-columns: 88px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.slide > span:last-child {
+  text-align: right;
+}
+.slide [data-orientation] {
+  position: relative;
+}
+.slide > [data-orientation] {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  touch-action: none;
+}
+.slide > [data-orientation] > span:first-child {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #14110a99;
+}
+.slide > [data-orientation] > span:first-child > span {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.slide [role="slider"] {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ivory);
+  cursor: grab;
+}
+.job {
+  display: grid;
+  grid-template-columns: 1fr 34px 20px 34px;
+  align-items: center;
+  text-align: center;
+}
+.job > span {
+  text-align: left;
+}
+.settings {
+  display: grid;
+  gap: 6px;
+}
+.pieces {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.keys {
+  display: grid;
+  gap: 7px;
+  margin: 4px 0;
+}
+.keys div {
+  display: grid;
+  grid-template-columns: 122px 1fr;
+  gap: 8px;
+}
+.keys dt {
+  color: var(--dim);
+}
+.keys dd {
+  margin: 0;
+}
+
+/* --- Graphs --- */
+.stats {
+  display: grid;
+  gap: 8px;
+}
+.legend {
+  display: flex;
+  gap: 14px;
+}
+.legend span::before,
+figcaption b::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.side0 {
+  --line: var(--axis-line);
+}
+.side1 {
+  --line: var(--cw-line);
+}
+.stats figure {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: #1b1a15d9;
+  text-shadow: none;
+}
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+figcaption b {
+  margin-left: 10px;
+  font-weight: 500;
+}
+.stats svg {
+  width: 100%;
+  overflow: visible;
+}
+.stats polyline {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.stats circle {
+  fill: var(--line);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.stats .base {
+  stroke: #fff4dc33;
+}
+.stats .cross {
+  stroke: #fff4dc55;
+}

@@ -1,0 +1,267 @@
+/* What the staff do, the log, the calendar and fights. */
+/* --- Work the staff do --- */
+.gear {
+  color: var(--dim);
+}
+.gear.turns {
+  color: var(--good);
+  animation: turn 5s linear infinite;
+}
+.still .gear.turns {
+  animation-play-state: paused;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.auto {
+  display: grid;
+  grid-template-columns: 15px 1fr;
+  align-items: center;
+  gap: 7px;
+}
+.icon {
+  position: relative;
+}
+.icon > .gear {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 12px;
+  height: 12px;
+}
+.icon.on > .gear {
+  color: var(--ink);
+}
+#strip .gear {
+  position: absolute;
+  bottom: 1px;
+  right: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gear.turns {
+    animation: none;
+  }
+}
+
+/* A unit named in a sentence. */
+.unit-icon {
+  display: inline;
+  width: 20px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: -1.5px;
+  stroke: #1d1a14;
+  stroke-width: 1.5;
+}
+.unit-icon.period {
+  width: 18px;
+  height: 17px;
+  vertical-align: -4px;
+  stroke-width: 7;
+}
+.signs .unit-icon {
+  width: 26px;
+  height: auto;
+}
+.unit-name {
+  white-space: nowrap;
+}
+
+/* --- The log --- */
+.card.log {
+  width: 340px;
+  background: #1b1a15e0;
+}
+.card > .link {
+  justify-self: start;
+}
+.entries,
+.units {
+  display: grid;
+  gap: 7px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.units button {
+  text-align: left;
+}
+.units button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.entries li {
+  padding-left: 9px;
+  border-left: 2px solid #ffffff26;
+}
+.entries li.bad {
+  border-color: var(--bad);
+}
+.entries li.good {
+  border-color: var(--good);
+}
+/* --- Calendar: a row for each week, and under it what the picked week holds --- */
+.weeks {
+  position: relative;
+  max-height: 264px;
+  margin-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.weeks button {
+  display: grid;
+  grid-template-columns: 34px repeat(7, 1fr);
+  width: 100%;
+  padding: 3px 0 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: center;
+}
+.weeks button:hover {
+  background: #fff4dc14;
+}
+.weeks button[aria-pressed="true"] {
+  background: #fff4dc24;
+}
+.weeks span {
+  position: relative;
+}
+.weeks .past,
+.weeks .none {
+  color: var(--dim);
+}
+.weeks .none {
+  opacity: 0.35;
+}
+.weeks b {
+  color: var(--amber);
+}
+.weeks .today {
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 3px;
+  text-shadow: none;
+}
+.weeks i {
+  position: absolute;
+  bottom: -4px;
+  left: calc(50% - 7px);
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  width: 14px;
+}
+.weeks u {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.weeks .plan {
+  background: var(--amber);
+}
+.weeks .good {
+  background: var(--good);
+}
+.weeks .bad {
+  background: var(--bad);
+}
+.week .entries li.plan {
+  border-color: var(--amber);
+}
+.week .entries .wiki {
+  margin-left: 5px;
+}
+/* --- A fight on the map: a burst, and under it who has the better of it --- */
+.clash {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.clash:hover .star {
+  fill: #e8402c;
+}
+.clash i {
+  --a: var(--german);
+  --b: var(--commonwealth);
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #1b1a15;
+  background: linear-gradient(
+    90deg,
+    var(--a) calc(var(--v) - 1px),
+    #3a2f22 0 calc(var(--v) + 1px),
+    var(--b) 0
+  );
+}
+.clash i.cw {
+  --a: var(--commonwealth);
+  --b: var(--german);
+}
+.burst {
+  width: 34px;
+  height: 34px;
+  animation: clash 0.9s ease-in-out infinite;
+}
+.burst .star {
+  fill: #c8200f;
+  stroke: #7d1409;
+}
+.burst .swords {
+  fill: none;
+  stroke: #fff4dc;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.still .burst {
+  animation-play-state: paused;
+}
+@keyframes clash {
+  50% {
+    transform: scale(1.12) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    animation: none;
+  }
+}
+
+.entries button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.goto {
+  flex: none;
+  margin-top: 2px;
+  color: var(--amber);
+  opacity: 0;
+}
+.entries button:hover .goto,
+.entries button:focus-visible .goto {
+  opacity: 1;
+}
+
+.credits {
+  max-height: 60vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.credits ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.credits small {
+  display: block;
+  color: var(--dim);
+}

@@ -1,0 +1,123 @@
+/* Your units along the bottom, and things that float. */
+/* --- Units, bottom --- */
+#strip {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  max-width: calc(100vw - 480px);
+}
+#strip button {
+  position: relative;
+  flex: 0 1 66px;
+  min-width: 30px;
+  padding: 0 3px;
+}
+#strip .apart {
+  margin-left: 22px;
+}
+#strip img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow:
+    0 2px 0 #8a6a41,
+    0 5px 9px #000a;
+  transition: transform 0.12s;
+}
+#strip button:hover img,
+#strip .on img {
+  transform: translateY(-6px);
+}
+#strip .on img {
+  outline: 3px solid var(--amber);
+}
+#strip kbd {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+}
+.german {
+  --tone: var(--german);
+}
+.italian {
+  --tone: var(--italian);
+}
+.commonwealth {
+  --tone: var(--commonwealth);
+}
+#mini {
+  position: absolute;
+  right: var(--edge);
+  bottom: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* --- Things that float --- */
+.tip,
+.drop,
+.forecast,
+.toast {
+  z-index: 20;
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: #1b1a15f2;
+  color: var(--ivory);
+  font-size: 13px;
+}
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #fff4dc26;
+}
+#strip kbd {
+  background: none;
+}
+.tip kbd {
+  margin-left: 8px;
+}
+.drop button,
+.drop [role="menuitem"] {
+  padding: 5px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  outline: none;
+}
+.drop [data-highlighted] {
+  background: var(--button-hot);
+}
+#ui > .forecast,
+#ui > .box {
+  position: fixed;
+  display: grid;
+  pointer-events: none;
+}
+.toast {
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--bad);
+  font-weight: 600;
+  animation: fade 2.6s forwards;
+}
+@keyframes fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  80% {
+    opacity: 1;
+  }
+}
+.box {
+  border: 1px solid var(--amber);
+  background: #ffcf5c1f;
+}

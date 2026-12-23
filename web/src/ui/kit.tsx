@@ -1,4 +1,4 @@
-// The controls every panel is made from. Behaviour and accessibility come from Radix, looks from ui.css.
+// The controls every panel is made from. Behaviour and accessibility come from Radix, looks from the files in css.
 import { Settings as Cog } from "lucide-react";
 import { Slider as Slide, Switch as Flip, ToggleGroup, Tooltip } from "radix-ui";
 import type { CSSProperties, ReactElement, ReactNode } from "react";

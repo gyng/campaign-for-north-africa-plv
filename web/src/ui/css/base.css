@@ -1,0 +1,41 @@
+/* Boxes, words and buttons that everything shares. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 400 14px/1.35 var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#map {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+#shade,
+#labels,
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#labels {
+  overflow: hidden;
+  isolation: isolate;
+}
+#labels > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  will-change: transform;
+}

@@ -1,0 +1,247 @@
+/* Two players, about, starting a war, and the tutorial. */
+/* --- The corner, two players, about --- */
+#beta {
+  position: fixed;
+  left: var(--edge);
+  bottom: 3px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+#beta > * {
+  padding: 0;
+  color: var(--dim);
+  font: 500 10px/12px var(--sans);
+  opacity: 0.6;
+  text-decoration: none;
+}
+.menu ~ #beta {
+  bottom: 12px;
+  gap: 4px 18px;
+}
+.menu ~ #beta > * {
+  font: 500 12px/16px var(--sans);
+  opacity: 0.85;
+}
+#beta > :hover {
+  color: var(--amber);
+  opacity: 1;
+}
+.credits a {
+  color: var(--ivory);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #ffcf5c77;
+  text-underline-offset: 3px;
+}
+.credits a:hover {
+  color: var(--amber);
+  text-decoration-color: currentColor;
+}
+#chat {
+  position: absolute;
+  left: var(--edge);
+  bottom: 20px;
+  z-index: 6;
+  width: 290px;
+  font-size: 13px;
+  text-shadow:
+    0 0 3px #14110a,
+    0 1px 2px #14110a;
+}
+#chat ul {
+  margin: 0 0 5px;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+#chat.open ul {
+  max-height: 230px;
+  overflow: hidden;
+}
+#chat li b {
+  color: #9db7cc;
+}
+#chat li.side1 b {
+  color: #f0a184;
+}
+#chat form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#chat input,
+.join input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #14130fa8;
+  color: var(--ivory);
+  font: inherit;
+}
+#chat input:focus-visible,
+.join input:focus-visible {
+  outline: 2px solid var(--amber);
+}
+body.duel #news {
+  bottom: 146px;
+}
+#line {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #14130fd0;
+}
+.join {
+  display: flex;
+  gap: 8px;
+}
+.join .big {
+  width: auto;
+  min-height: 40px;
+}
+.join input {
+  height: auto;
+  letter-spacing: 0.14em;
+}
+.code {
+  font: 600 34px/1.3 var(--mono, monospace);
+  letter-spacing: 0.16em;
+  user-select: all;
+}
+.campaigns,
+.sides,
+.terms {
+  display: grid;
+  gap: 2px;
+}
+.campaigns section > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 3px 0;
+  font-size: 15px;
+  text-align: left;
+}
+.campaigns h3 {
+  margin: 9px 0 1px;
+  color: var(--dim);
+  font-size: 13px;
+  transition: color 0.2s;
+}
+.campaigns section {
+  margin-left: -12px;
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.campaigns .here {
+  border-color: var(--amber);
+}
+.campaigns .here h3 {
+  color: var(--ivory);
+}
+.campaigns small {
+  color: var(--dim);
+  font-size: 13px;
+}
+.campaigns button:hover {
+  color: var(--amber);
+}
+.menu p > small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+}
+.menu .sides p,
+.menu .terms p {
+  margin: 0 0 8px;
+  color: var(--dim);
+}
+.sides {
+  margin-top: 10px;
+}
+.sides > div {
+  display: flex;
+  gap: 18px;
+}
+.sides button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  opacity: 0.65;
+}
+.sides button:hover {
+  opacity: 1;
+}
+.sides button[aria-checked="true"] {
+  border-color: var(--amber);
+  font-weight: 600;
+  opacity: 1;
+}
+.sides img {
+  width: 27px;
+  height: 18px;
+  object-fit: cover;
+}
+button.terms {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: start;
+  margin-bottom: 8px;
+  color: var(--dim);
+}
+button.terms:hover {
+  color: var(--amber);
+}
+.busy dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 18px;
+  margin: 4px 0 8px;
+}
+.busy dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.busy dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.about p {
+  margin: 0 0 10px;
+}
+/* The tutorial, where the to-do list would be. */
+#lesson {
+  position: absolute;
+  top: 18px;
+  left: var(--edge);
+  width: 300px;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: #14130fc8;
+}
+#lesson p {
+  margin: 4px 0 0;
+}
+#lesson .choices {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

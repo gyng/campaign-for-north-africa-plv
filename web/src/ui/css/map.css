@@ -1,0 +1,268 @@
+/* Names and signs on the map. */
+/* --- On the map --- */
+
+.town {
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+  text-align: center;
+  color: #fffaf0;
+  transition: opacity 0.2s;
+  text-shadow:
+    0 0 2px #2a1a12,
+    0 1px 2px #2a1a12,
+    0 0 7px #2a1a12b0;
+}
+.town.s2 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.town.s3,
+.town.s4 {
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.town.s4 span {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* On the printed map they are ink. */
+.paper .town {
+  font-family: var(--map);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #1d1916;
+  text-shadow:
+    0 0 2px #f3ead2,
+    0 0 3px #f3ead2,
+    0 0 5px #f3ead2,
+    0 0 9px #f3ead2;
+}
+.paper .town.s2 {
+  font-size: 14.5px;
+}
+.paper .town.s3,
+.paper .town.s4 {
+  font-size: 16px;
+}
+.paper .town.s3 span {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.paper .town::before {
+  box-shadow: 0 0 0 1px #1d1916b0;
+}
+.paper .town em {
+  color: #1f5f7c;
+}
+/* Names step aside for what is written over the map. */
+#labels > .under {
+  opacity: 0;
+  pointer-events: none;
+}
+.town::before {
+  content: "";
+  display: inline-block;
+  width: 17px;
+  height: 11px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border-radius: 1.5px;
+  /* The Soviet emblem stands by the pole. */
+  background: var(--flag0) left center / cover;
+  box-shadow: 0 0 0 1px #fffaf0cc;
+}
+.town.cw::before {
+  background-image: var(--flag1);
+}
+.town i {
+  display: block;
+  font: 400 9px/1 var(--sans);
+  letter-spacing: 1px;
+}
+.name {
+  padding: 1px 6px;
+  border-bottom: 3px solid var(--tone);
+  background: #1b1a15d9;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Above each of your units. */
+.info {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #1b1a15e0;
+  font: 600 11px/17px var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.info b {
+  width: 4px;
+  height: 11px;
+  border-radius: 1px;
+  background: linear-gradient(0deg, var(--tone) var(--v), #ffffff2b var(--v));
+}
+.does {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.info .does:not(:last-child) {
+  margin-right: 2px;
+}
+.info.moving .does {
+  color: #ffd98a;
+}
+.info.attacking:not(.bad) .does,
+.info.defending:not(.bad) .does {
+  color: #ff7a55;
+}
+.info.flees {
+  background: #fff4dc;
+  color: #8a1f12;
+}
+.info b:first-of-type {
+  margin-left: 3px;
+}
+.info.bad {
+  background: #a3271a;
+  color: #fff4dc;
+}
+.dump {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 24px;
+  padding: 3px 4px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #ffbe3d88;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.dump.picked {
+  box-shadow: 0 0 0 2px var(--amber);
+}
+.dump.off {
+  opacity: 0.6;
+}
+.dump b {
+  width: 6px;
+  height: 18px;
+  border-radius: 1px;
+  background: linear-gradient(0deg, var(--tone) var(--v), #ffffff22 var(--v));
+}
+.dump em {
+  margin-left: 3px;
+  color: var(--amber);
+  font: 600 11px/18px var(--sans);
+}
+.fuel {
+  --tone: #ffbe3d;
+}
+.ammo {
+  --tone: #ff7f5c;
+}
+.stores {
+  --tone: #a3cf77;
+}
+.water {
+  --tone: #7cc4d8;
+}
+
+/* --- Words on the map --- */
+/* Type sits on the world. The corners are dimmed enough to read it on pale sand. */
+#shade {
+  background:
+    radial-gradient(560px 400px at 0 0, #14110acc 15%, #14110a00),
+    radial-gradient(620px 760px at 100% 0, #14110ad9 20%, #14110a00),
+    radial-gradient(330px 64px at 50% 0, #14110ab0 20%, #14110a00),
+    radial-gradient(380px 260px at 0 100%, #14110ab0, #14110a00),
+    linear-gradient(0deg, #14110ab0, #14110a00 150px);
+}
+#ui {
+  text-shadow: var(--lift);
+}
+#ui > * {
+  pointer-events: auto;
+}
+h1 {
+  margin: 0;
+  font: 400 62px/0.98 var(--serif);
+}
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+h4 {
+  margin: 10px 0 0;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+h3 {
+  margin: 14px 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+}
+small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+}
+button {
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+button:disabled {
+  cursor: default;
+}
+svg {
+  display: block;
+  flex: none;
+}
+kbd {
+  font: 500 12px/1 var(--sans);
+  color: var(--dim);
+}
+.dim {
+  color: var(--dim);
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

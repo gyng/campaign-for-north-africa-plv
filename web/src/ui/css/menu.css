@@ -1,0 +1,176 @@
+/* The menu and the ending. */
+/* --- Menu and ending --- */
+.veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow-y: auto;
+  background: linear-gradient(90deg, #14110ae6 0, #14110ab3 380px, #14110a00 820px);
+}
+.menu {
+  display: grid;
+  gap: 8px;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  margin: auto auto auto clamp(20px, 7vw, 120px);
+}
+.menu h1 {
+  text-wrap: balance;
+}
+.item {
+  justify-self: start;
+  padding: 3px 0;
+  font-size: 20px;
+  font-weight: 500;
+  text-align: left;
+}
+.item:hover {
+  color: var(--amber);
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  margin-bottom: 8px;
+}
+.back:hover {
+  color: var(--amber);
+}
+.version {
+  margin-top: 30px;
+  font-size: 13px;
+  color: var(--dim);
+}
+a.link {
+  color: inherit;
+}
+.link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link:hover {
+  color: var(--ivory);
+}
+.menu ul {
+  margin: 4px 0 14px;
+  padding-left: 18px;
+}
+.menu li {
+  margin-bottom: 4px;
+}
+/* The promise on the box of 1979, in its olive. */
+.menu .boast {
+  width: 461px;
+  margin: 0 0 10px;
+  color: #c9bd5c;
+  font: 700 21px/1.05 var(--poster);
+  text-align: center;
+}
+/* Lines of one width, as on the box. */
+.menu .title {
+  display: grid;
+  justify-items: start;
+  width: max-content;
+  margin-bottom: 26px;
+  padding-top: 12px;
+  border-top: 7px double var(--ivory);
+  color: #f4552b;
+  font: 1000 57px/0.86 var(--poster);
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.022em currentColor;
+}
+.title span + span {
+  font-size: 73.5px;
+}
+.title small {
+  margin-top: 9px;
+  color: var(--amber);
+  font-size: 34px;
+  font-weight: 1000;
+}
+.menu > .dim {
+  margin-bottom: 10px;
+}
+.big {
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  text-align: left;
+  font-weight: 600;
+}
+.big.main:hover {
+  background: #ffdc85;
+}
+.big.main small {
+  color: #4a4020;
+}
+.end .menu h1 {
+  font-size: 44px;
+}
+.crash {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 99;
+  padding: 10px 14px;
+  background: #7a1f12;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1100px) {
+  #mini,
+  #layers {
+    display: none;
+  }
+  #strip {
+    max-width: calc(100vw - 30px);
+  }
+}
+@media (max-width: 760px) {
+  #news {
+    display: none;
+  }
+  #left {
+    top: 60px;
+    width: 230px;
+  }
+  .standard {
+    width: 68px;
+  }
+  .flag {
+    display: none;
+  }
+  .card {
+    top: auto;
+    bottom: 110px;
+    right: 0;
+    width: 100%;
+    max-height: 45vh;
+    padding: 12px 16px;
+    background: #14110ab3;
+  }
+  #strip {
+    left: 0;
+    right: 0;
+    transform: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #strip button {
+    flex: 0 0 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit {
+    animation: none;
+    color: var(--ink);
+    background: var(--amber);
+  }
+}
+/* The menu has its own shade. */
+#shade:has(~ #ui .veil) {
+  display: none;
+}

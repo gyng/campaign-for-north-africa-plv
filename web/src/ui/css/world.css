@@ -1,0 +1,89 @@
+/* The bare land, and the map of the world. */
+/* Only the land. */
+body.bare #labels {
+  display: none;
+}
+body.bare #layers:not(:hover) {
+  opacity: 0.35;
+}
+
+/* The world on the campaign page, printed like the map of the war. */
+.world {
+  position: fixed;
+  top: 50%;
+  right: clamp(16px, 3vw, 56px);
+  /* What is left beside the menu, with a wide gap between them. */
+  width: min(calc(100vw - clamp(20px, 7vw, 120px) - 380px - 64px - clamp(16px, 3vw, 56px)), 128vh);
+  translate: 0 -50%;
+  border: 1px solid #26211c;
+  outline: 5px solid #e6d9b6;
+  background: #cfdcd4;
+  box-shadow: 0 14px 50px #000a;
+  color: #26211c;
+  overflow: hidden;
+}
+.world svg {
+  display: block;
+  width: 100%;
+}
+.world .land {
+  fill: #f0e4c2;
+  stroke: #2a6f8f;
+  stroke-width: 1.4;
+}
+.world .coast {
+  fill: none;
+  stroke: #4f9fb455;
+  stroke-width: 9;
+}
+.world .coast.wide {
+  stroke: #4f9fb430;
+  stroke-width: 22;
+}
+.world .net {
+  stroke: #5f3f7840;
+  stroke-width: 1;
+}
+.world button {
+  position: absolute;
+  border: 2px solid #b5321f;
+  border-radius: 1px;
+  background: #b5321f1c;
+}
+.world button:hover {
+  background: #b5321f38;
+}
+.world button[aria-checked="true"] {
+  border-width: 3px;
+  background: #ffcf5c70;
+}
+.world button span {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  color: #26211c;
+  font-family: var(--map);
+  text-shadow:
+    0 0 3px #f3ead2,
+    0 0 3px #f3ead2,
+    0 0 6px #f3ead2;
+}
+.world button b {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.world button small {
+  color: #5a3413;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .world {
+    display: none;
+  }
+}

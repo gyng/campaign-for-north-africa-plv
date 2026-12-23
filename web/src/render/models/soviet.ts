@@ -267,66 +267,6 @@ function ba10() {
   return k;
 }
 
-/** The Soviet Ford: a small square cab and an open wooden bed, with a load under canvas. */
-function gazAa() {
-  const k = new Kit(PLAIN);
-  const axle = (x: number, twin: boolean) => {
-    for (const s of both) k.wheel(x, 0.42, s * 0.76, 0.42, twin ? 0.4 : 0.2, s, 0.36, 0.8);
-  };
-  axle(1.75, false);
-  axle(-1.55, true);
-  k.box(5.0, 0.16, 0.7, -0.1, 0.66, 0, RUBBER);
-  k.hull([
-    [2.34, 0.66, 0.32],
-    [2.32, 1.32, 0.34],
-    [1.2, 1.42, 0.5],
-    [1.2, 0.66, 0.5],
-  ]);
-  k.box(0.05, 0.56, 0.52, 2.35, 1.0, 0, STEEL).box(0.08, 0.12, 1.6, 2.6, 0.62, 0, 0.8);
-  for (const s of both) {
-    k.side(
-      [
-        [2.3, 0.62],
-        [2.1, 0.92],
-        [1.7, 0.98],
-        [1.1, 0.62],
-        [0.4, 0.56],
-        [0.4, 0.5],
-        [1.2, 0.54],
-        [1.7, 0.9],
-        [2.05, 0.84],
-        [2.2, 0.6],
-      ],
-      s * 0.78 - 0.17,
-      s * 0.78 + 0.17,
-      0.88,
-    );
-    k.rod([2.2, 1.12, s * 0.56], [2.34, 1.12, s * 0.56], 0.1, 0.13, 7, "#d8d2b8", true);
-  }
-  k.hull([
-    [1.22, 0.66, 0.68],
-    [1.2, 1.44, 0.68],
-    [1.1, 1.96, 0.66],
-    [0.2, 1.98, 0.66],
-    [0.16, 0.66, 0.68],
-  ]);
-  k.box(0.05, 0.4, 1.08, 1.17, 1.66, 0, GLASS).box(0.5, 0.36, 1.38, 0.72, 1.66, 0, GLASS);
-  // The bed is bare wood.
-  k.box(2.75, 0.12, 1.9, -1.35, 0.98, 0, "#8a7350");
-  for (const s of both) k.box(2.75, 0.4, 0.06, -1.35, 1.22, s * 0.95, "#957c56");
-  for (const x of [-2.72, 0.02]) k.box(0.06, 0.4, 1.9, x, 1.22, 0, "#957c56");
-  k.hull(
-    [
-      [-0.2, 1.2, 0.84],
-      [-0.4, 1.66, 0.62],
-      [-2.2, 1.6, 0.66],
-      [-2.55, 1.2, 0.84],
-    ],
-    "#8b8867",
-  );
-  return k;
-}
-
 function legs(k: Kit, long: number, spread: number, y: number) {
   for (const s of both) {
     k.rod([0, y, s * 0.26], [-long, 0.14, s * spread], 0.09, 0.06, 6, 0.85);
@@ -487,7 +427,6 @@ export const SOVIET = {
   bt7Turret: gun45Turret(0.8),
   ba10: ba10(),
   ba10Turret: gun45Turret(0.94, 0.92),
-  gazAa: gazAa(),
   f22: f22(),
   gun45: gun45(),
   wagon: wagon(),

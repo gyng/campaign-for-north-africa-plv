@@ -1,0 +1,142 @@
+/* Under the hood. */
+/* --- Under the hood --- */
+.hood {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: #17160ffd;
+}
+.hood > header {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 16px 32px 0;
+}
+.hood [role="tablist"] {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hood [role="tab"] {
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: var(--dim);
+}
+.hood [role="tab"]:hover {
+  color: var(--ivory);
+}
+.hood [role="tab"][data-state="active"] {
+  background: #4a4636;
+  color: var(--ivory);
+}
+.hood [role="tabpanel"] {
+  padding: 18px 32px 40px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4dc44 transparent;
+}
+.hood .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  align-items: start;
+  gap: 26px 44px;
+}
+.hood h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.hood p {
+  max-width: 68ch;
+}
+.hood table {
+  border-collapse: collapse;
+}
+.hood th {
+  position: sticky;
+  z-index: 1;
+  top: -18px;
+  padding: 6px 12px 6px 0;
+  background: #17160f;
+  color: var(--dim);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.hood td {
+  padding: 5px 12px 5px 0;
+  border-top: 1px solid #fff4dc1a;
+  white-space: nowrap;
+}
+.hood td .dim {
+  display: inline-block;
+  min-width: 62px;
+}
+.hood td button:hover {
+  color: var(--amber);
+}
+.hood .stats {
+  max-width: 560px;
+}
+.hood .wrap {
+  white-space: normal;
+}
+.spark {
+  display: inline-block;
+  width: 56px;
+  height: 18px;
+  fill: none;
+  stroke: #cfc6ae;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.spark line {
+  stroke: #fff4dc33;
+  stroke-width: 1;
+}
+.spark circle {
+  fill: var(--amber);
+  stroke: none;
+}
+.went {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 7px;
+}
+.went > span:last-child {
+  min-width: 38px;
+  text-align: right;
+}
+.led {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.led .face {
+  width: 24px;
+  height: 30px;
+}
+.portrait.tiny {
+  width: 24px;
+  height: 30px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #e9dcbc99;
+}
+.hood .sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 8px 0 12px;
+}
+.hood .sides > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.hood .course {
+  display: flex;
+  justify-content: space-between;
+}

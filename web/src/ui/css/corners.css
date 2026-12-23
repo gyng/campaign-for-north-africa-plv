@@ -1,0 +1,271 @@
+/* To do, date, news and buttons, in the corners of the screen. */
+/* --- To do, top left --- */
+#left {
+  position: absolute;
+  top: 18px;
+  left: var(--edge);
+  width: 340px;
+  display: grid;
+  gap: 18px;
+}
+/* Room for the longest advice, so the list under it never moves. */
+#advisor {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 12px;
+  height: 128px;
+}
+/* The flag flies from behind the picture. */
+.standard {
+  position: relative;
+  width: 72px;
+  height: 104px;
+}
+/* It hangs over the corner of the screen, whatever the margin is. */
+.flag {
+  position: absolute;
+  top: -18px;
+  left: calc(var(--edge) * -1);
+  width: 290px;
+  height: 190px;
+  pointer-events: none;
+  /* Eased by hand, so no edge shows where it starts or ends. */
+  mask-image: linear-gradient(
+    105deg,
+    #000 0,
+    #000 22%,
+    #000000e0 29%,
+    #000000a0 38%,
+    #00000068 48%,
+    #0000003a 60%,
+    #00000018 74%,
+    transparent 90%
+  );
+}
+.standard .portrait {
+  position: absolute;
+  top: 4px;
+  left: 2px;
+}
+/* The words lie over the flag, where it fades out. */
+.words {
+  position: relative;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 5px #000e;
+}
+#advisor .link {
+  margin-top: 4px;
+  font-weight: 600;
+}
+.portrait {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px #e9dcbc,
+    0 3px 8px #000a;
+}
+.portrait.small {
+  width: 48px;
+  height: 60px;
+}
+.leader {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 11px;
+  padding: 2px 0 2px 2px;
+}
+#todo header {
+  display: flex;
+  gap: 14px;
+  color: var(--dim);
+}
+#todo header button:hover {
+  color: var(--ivory);
+}
+#todo header button[aria-pressed="true"] {
+  color: var(--ivory);
+}
+#todo header .other {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#todo .ask,
+#todo .offer {
+  display: block;
+}
+#todo .ask {
+  font-weight: 600;
+}
+#todo .offer span {
+  display: block;
+}
+#todo .offer button:hover b {
+  color: var(--amber);
+}
+#todo ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#todo li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+#todo li svg {
+  width: 16px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 3px #14110a);
+}
+#todo li button {
+  text-align: left;
+}
+#todo li button:hover:enabled b {
+  color: var(--amber);
+}
+#todo li b {
+  font-weight: 600;
+}
+#todo li p {
+  margin-top: 2px;
+  color: var(--dim);
+}
+#todo .urgent b,
+#todo .urgent svg {
+  color: var(--bad);
+  stroke: var(--bad);
+}
+#todo .done b {
+  color: var(--good);
+  text-decoration: line-through;
+}
+#todo .done svg {
+  stroke: var(--good);
+}
+
+/* --- Date, top middle --- */
+#when {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#when button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#when button:hover {
+  color: var(--amber);
+}
+
+/* --- News, bottom left --- */
+#news {
+  position: absolute;
+  left: var(--edge);
+  bottom: 18px;
+  width: 210px;
+}
+.news {
+  display: block;
+  text-align: left;
+  animation: news 7s forwards;
+}
+#news .news kbd {
+  margin-left: 7px;
+}
+/* The frame is clear: the map draws the small view behind it. */
+.pip.live {
+  width: 264px;
+  height: 96px;
+  margin: 2px;
+  border-radius: 4px;
+  outline: 2px solid var(--tone, #e9dcbc);
+}
+#news .pip {
+  display: block;
+  width: 208px;
+  height: 117px;
+  margin: 2px 0 7px;
+  border-radius: 4px;
+  outline: 2px solid var(--tone);
+}
+#news .news.good {
+  --tone: var(--good);
+}
+#news .news.bad {
+  --tone: var(--bad);
+}
+#news .news.good,
+#news .news.bad {
+  color: inherit;
+}
+#news .news:hover {
+  color: var(--amber);
+}
+@keyframes news {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  88% {
+    opacity: 1;
+  }
+}
+
+/* --- Buttons, top right --- */
+#tools {
+  position: absolute;
+  top: 14px;
+  right: calc(var(--edge) - 7px);
+  display: flex;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+}
+.icon svg {
+  width: 19px;
+  height: 19px;
+  filter: drop-shadow(0 0 3px #14110a);
+}
+.icon:hover:enabled {
+  color: var(--amber);
+}
+.icon.on {
+  color: var(--ink);
+  background: var(--amber);
+  text-shadow: none;
+}
+.icon.on svg {
+  filter: none;
+}
+.icon:disabled {
+  opacity: 0.35;
+}
+.icon.speed {
+  font-weight: 600;
+}
+/* The button the to-do list is asking for. */
+.lit {
+  animation: lit 1.4s ease-in-out infinite alternate;
+}
+@keyframes lit {
+  to {
+    color: var(--ink);
+    background: var(--amber);
+  }
+}
