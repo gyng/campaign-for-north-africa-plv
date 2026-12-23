@@ -90,6 +90,15 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ["2nd Support Group", "It has no article of its own. The link goes to its division."],
   ["201st Guards Brigade", "The 22nd Guards Brigade under its later number. The link goes to that one."],
   ["4th Light Armoured Brigade", "The 4th Armoured Brigade under its later name. The link goes to that one."],
+  [
+    "5th Light, later 21st Panzer Division",
+    "The 5th Light Division became the 21st Panzer Division in August 1941. Here it keeps both names from the start.",
+  ],
+  [
+    "The Desert War",
+    "Who arrives, who leaves and in which week follow the board game of 1979. Its strengths are counted in battalions, so those here are our own, and so are the tons, the trucks and the aircraft. On our calendar its first week starts on 25 September 1940. The real attack on Egypt began on 13 September.",
+  ],
+  ["4th New Zealand Brigade", "The link goes to its division."],
   ["5th Light Division", "It became the 21st Panzer Division in 1941. The link goes to that one."],
   ["1st Free French Brigade", "The link goes to the division that it grew into."],
   ["Panzer III and IV", "Two tanks in one rating. The link goes to the Panzer III."],

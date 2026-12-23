@@ -1,7 +1,7 @@
 // The war week by week: what has happened, what is on its way, and what history did. Nothing of the enemy's to come.
 import { useEffect, useRef, useState } from "react";
 import { past, weeks } from "../data/calendar.ts";
-import type { Entry } from "../data/log.ts";
+import { type Entry, LASTING } from "../data/log.ts";
 import { unitPage } from "../data/wiki.ts";
 import { SKIES, dayName, dayOf, percent, tons } from "../data/words.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
@@ -10,8 +10,6 @@ import { Entries } from "./Entries.tsx";
 import { Tip } from "./kit.tsx";
 import { Wiki } from "./Wiki.tsx";
 
-/** What of the log is worth a line here. */
-const KEPT = new Set(["town", "arrived", "destroyed", "surrendered", "ships", "over"]);
 type Line = { day: number; text: string; page?: string; tone: "plan" | "plain" };
 
 /** What this side knows is coming. */
@@ -20,13 +18,15 @@ function plans(s: Session, last: number): Line[] {
   const lines: Line[] = [];
   for (const u of catalog.units) {
     const own = side === WATCHER || u.side === side;
-    if (u.scenario !== scenario || !own || u.stage <= hud.stage || u.stage >= s.scene.stages) continue;
-    lines.push({
-      day: dayOf(u.stage),
-      text: `${u.name} arrives.`,
-      page: unitPage(s.theatre.key, u.name),
-      tone: "plan",
-    });
+    if (u.scenario !== scenario || !own) continue;
+    const page = unitPage(s.theatre.key, u.name);
+    const plan = (stage: number, text: string) => {
+      if (stage > hud.stage && stage < s.scene.stages)
+        lines.push({ day: dayOf(stage), text, page, tone: "plan" });
+    };
+    plan(u.stage, `${u.name} arrives.`);
+    plan(u.leaves, `${u.name} leaves for another front.`);
+    for (const [stage, tank] of u.rearm) plan(stage, `${u.name} gets new tanks: ${catalog.tanks[tank]}.`);
   }
   const port = dayOf(hud.stage, hud.part + hud.toShips);
   if (side !== 1 && hud.atSea > 0 && port < last)
@@ -53,7 +53,7 @@ export function CalendarPanel() {
 
   const history = past(session.theatre.key, scene);
   const coming = plans(session, last);
-  const entries = desk.log.entries.filter((e) => e.type && KEPT.has(e.type));
+  const entries = desk.log.entries.filter((e) => e.type && LASTING.has(e.type));
   const dayOfEntry = (e: Entry) => dayOf(e.stage, e.part);
   const marks = new Map<number, Set<string>>();
   const mark = (day: number, tone: string) => marks.set(day, (marks.get(day) ?? new Set()).add(tone));

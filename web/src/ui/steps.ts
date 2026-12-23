@@ -1,6 +1,6 @@
 // What the player could do next, as chains of single actions. The first chain teaches the basics. After it
 // the player picks which to follow. It reads the war, so nothing done early is ever asked for.
-import { CHAINS, PLANS, type Plan, TODO, TOWNS, TROUBLE } from "../data/todo.ts";
+import { CHAINS, PHASES, PLANS, type Plan, TODO, TOWNS, TROUBLE } from "../data/todo.ts";
 import { date, mention, nearest } from "../data/words.ts";
 import type { Session, Unit } from "../sim/session.ts";
 import type { Desk } from "./desk.ts";
@@ -34,8 +34,11 @@ const FRESH = 5;
 const AHEAD = 8;
 
 /** What the player's side is asked to do here, if anything. */
-export const planOf = (s: Session): Plan | undefined =>
-  PLANS[s.catalog.scenarios[s.scenario].key]?.[s.side === 1 ? 1 : 0];
+export function planOf(s: Session): Plan | undefined {
+  const { key } = s.catalog.scenarios[s.scenario];
+  const side = s.side === 1 ? 1 : 0;
+  return PHASES[key]?.[side].findLast((p) => p.from <= s.hud.stage) ?? PLANS[key]?.[side];
+}
 const put = (text: string, ...words: string[]) => words.reduce((t, w) => t.replaceAll("{}", w), text);
 
 export function steps(desk: Desk): Todo {
@@ -43,6 +46,8 @@ export function steps(desk: Desk): Todo {
   const { catalog, towns, hud, mine } = session;
   const axis = session.side === 0;
   const plan = planOf(session);
+  /** What was done in one phase of a long war can be asked again in the next. */
+  const phase = plan && "from" in plan ? `@${plan.from}` : "";
   const at = (key: string) => catalog.towns.findIndex((t) => t.key === key);
   const town = (key: string) => towns[at(key)];
   const name = (key: string) => catalog.towns[at(key)].name;
@@ -68,7 +73,7 @@ export function steps(desk: Desk): Todo {
     lights?: string,
   ): Step => ({
     ...step(id, have, want, { where: town(key), lights }),
-    id: `${id}-${key}`,
+    id: `${id}-${key}${phase}`,
     title: put(TODO[id][0], name(key)),
     how: put((id === "take" && TOWNS[key]) || TODO[id][1], name(key)),
   });

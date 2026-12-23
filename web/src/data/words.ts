@@ -116,6 +116,9 @@ export function date(stage: number, part: number, from: string, days = DAYS) {
 }
 /** Whole days since the campaign began. */
 export const dayOf = (stage: number, part = 0, days = DAYS) => Math.floor((stage + part) * days);
+/** The date in a war, as 1941-03-24. */
+export const today = ({ scene, hud }: Session) =>
+  new Date(Date.parse(scene.from) + dayOf(hud.stage, hud.part) * 86400000).toISOString().slice(0, 10);
 export function dayName(from: string, day: number, how: Intl.DateTimeFormatOptions) {
   const at = new Date(Date.parse(from) + day * 86400000);
   return at.toLocaleDateString("en-GB", { ...how, timeZone: "UTC" });
@@ -203,6 +206,8 @@ export function news(s: Session, e: GameEvent): News | null {
       arrived: () => `${who()} arrives at ${near()}.`,
       destroyed: () => `${who()} is destroyed near ${near()}.`,
       surrendered: () => `${who()} surrenders near ${near()}.`,
+      left: () => `${who()} leaves for another front.`,
+      rearmed: () => `${who()} gets new tanks: ${catalog.tanks[e.b]}.`,
       ships: () => `Axis ships land ${tons(e.a)}. ${tons(e.b)} sunk.`,
       weather: () => (e.a === 1 ? "A heatwave." : `${weatherNow(e.a, e.b)}.`),
     };
@@ -215,6 +220,10 @@ export function news(s: Session, e: GameEvent): News | null {
         : say(`You lose ${catalog.towns[e.a].name}.`, "bad");
     case "arrived":
       return say(`${who()} arrives at ${near()}.`, "good");
+    case "left":
+      return say(`${who()} leaves for another front.`);
+    case "rearmed":
+      return say(`${who()} gets new tanks: ${catalog.tanks[e.b]}.`, "good");
     case "retreat":
       return say(`${who()} retreats near ${near()}.`, mine ? "bad" : "good");
     case "destroyed":

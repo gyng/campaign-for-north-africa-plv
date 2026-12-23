@@ -31,6 +31,8 @@ type Entry = [tick: number, op: number, a: number, b: number];
 export type Save = {
   /** A row of `catalog.scenarios`. */
   scenario?: number;
+  /** Its key. Older saves have none. */
+  key?: string;
   /** A row of `catalog.rulesets`. */
   ruleset?: number;
   seed: number;
@@ -477,7 +479,7 @@ export class Session {
 
   get save(): Save {
     const { seed, side, strict, log, scenario, ruleset } = this;
-    return { scenario, ruleset, seed, side, strict, log, tick: this.hud.tick };
+    return { scenario, key: this.scene.key, ruleset, seed, side, strict, log, tick: this.hud.tick };
   }
   /** Rebuilds a war from its save. */
   load({ scenario = 0, ruleset = 0, seed, side, strict, log, tick }: Save) {

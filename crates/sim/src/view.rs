@@ -506,7 +506,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}]}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}],"leaves":{},"rearm":{}}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -516,14 +516,19 @@ pub fn catalog(g: &Game) -> String {
             u.nation,
             u.stage,
             u.stride,
-            u.force.map(|f| f.to_string()).join(",")
+            u.force.map(|f| f.to_string()).join(","),
+            u.leaves,
+            list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]")))
         )
     });
-    let scenarios = theatres().flat_map(|t| t.scenarios.iter().map(|s| (t.theatre, s)));
-    let scenarios = scenarios.map(|(theatre, s)| {
+    let scenarios = theatres().flat_map(|t| t.scenarios.iter().enumerate().map(move |s| (t, s)));
+    let scenarios = scenarios.map(|(t, (i, s))| {
+        let theatre = t.theatre;
         let (key, s) = (&s.key, &s.row);
+        // The stage in which the leader comes.
+        let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{},"weather":{},"seasons":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
             s.kind,
             s.name,
             s.about,
@@ -533,6 +538,7 @@ pub fn catalog(g: &Game) -> String {
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
             !s.rommel.is_empty(),
+            leader.map_or(0, |u| u.stage),
             list(s.weather.iter().map(f32::to_string)),
             list(
                 s.seasons

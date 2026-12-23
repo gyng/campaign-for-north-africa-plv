@@ -321,6 +321,7 @@ impl Game {
                 continue;
             }
             self.units.push(Unit::new(row, hex));
+            self.bring_leader(self.units.len() - 1);
             self.arrived[r.side] += r.force.iter().sum::<f32>();
             if r.lift {
                 // They may have come down in a town.

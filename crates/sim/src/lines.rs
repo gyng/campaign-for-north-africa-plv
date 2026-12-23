@@ -2,25 +2,21 @@
 //! months works out its supply lines tens of thousands of times, and hardly anything changes from one to the next.
 //! The numbers are the same to the last bit as those of a new search: every hex has the lowest sum of steps from the
 //! dump, whichever way it is found.
-use std::cmp::Ordering;
+use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-/// The lowest first.
-struct Open(f32, usize);
-impl PartialEq for Open {
-    fn eq(&self, o: &Self) -> bool {
-        self.cmp(o) == Ordering::Equal
+/// Hexes still to look at, the nearest first. Effort is never below zero, so its bits sort as the number does, and
+/// one whole number holds both the effort and the hex. That is about twice as fast as comparing the two.
+#[derive(Default)]
+struct Open(BinaryHeap<Reverse<u64>>);
+impl Open {
+    fn push(&mut self, far: f32, hex: usize) {
+        self.0
+            .push(Reverse(u64::from(far.to_bits()) << 32 | hex as u64));
     }
-}
-impl Eq for Open {}
-impl PartialOrd for Open {
-    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
-        Some(self.cmp(o))
-    }
-}
-impl Ord for Open {
-    fn cmp(&self, o: &Self) -> Ordering {
-        o.0.total_cmp(&self.0).then(o.1.cmp(&self.1))
+    fn pop(&mut self) -> Option<(f32, usize)> {
+        let Reverse(both) = self.0.pop()?;
+        Some((f32::from_bits((both >> 32) as u32), both as u32 as usize))
     }
 }
 
@@ -112,6 +108,10 @@ impl Lines {
             *kept = Kept::default();
         }
     }
+    /// For a dump that nobody fills. What was known of its way is gone with the way.
+    pub fn lose_way(&mut self, d: usize) {
+        self.of[d].way = None;
+    }
     pub fn far(&self, d: usize) -> &[f32] {
         &self.of[d].far
     }
@@ -128,14 +128,15 @@ impl Lines {
 fn search(roads: &Roads, start: usize, most: f32) -> Vec<f32> {
     let mut far = vec![f32::MAX; roads.shut.len()];
     far[start] = 0.0;
-    let mut open = BinaryHeap::from([Open(0.0, start)]);
+    let mut open = Open::default();
+    open.push(0.0, start);
     spread(roads, most, &mut far, &mut open);
     far
 }
 /// Goes on from the hexes in `open` for as long as that is shorter. Says whether there was anything to do.
-fn spread(roads: &Roads, most: f32, far: &mut [f32], open: &mut BinaryHeap<Open>) -> bool {
+fn spread(roads: &Roads, most: f32, far: &mut [f32], open: &mut Open) -> bool {
     let mut any = false;
-    while let Some(Open(d, h)) = open.pop() {
+    while let Some((d, h)) = open.pop() {
         if d > far[h] {
             continue;
         }
@@ -147,7 +148,7 @@ fn spread(roads: &Roads, most: f32, far: &mut [f32], open: &mut BinaryHeap<Open>
             let d = d + c;
             if d <= most && d < far[n] {
                 far[n] = d;
-                open.push(Open(d, n));
+                open.push(d, n);
             }
         }
     }
@@ -156,15 +157,15 @@ fn spread(roads: &Roads, most: f32, far: &mut [f32], open: &mut BinaryHeap<Open>
 
 /// Mends `far` after the hexes in `changed` opened or closed. Says whether anything is different now.
 fn mend(roads: &Roads, start: usize, most: f32, far: &mut [f32], changed: &[usize]) -> bool {
-    let mut open = BinaryHeap::new();
+    let mut open = Open::default();
     let mut lost: Vec<usize> = vec![];
     // First whatever was reached through a hex that is closed now, the nearest first.
     for &h in changed {
         if roads.shut[h] && h != start && far[h] < f32::MAX {
-            open.push(Open(far[h], h));
+            open.push(far[h], h);
         }
     }
-    while let Some(Open(d, h)) = open.pop() {
+    while let Some((d, h)) = open.pop() {
         if far[h] != d {
             continue;
         }
@@ -181,7 +182,7 @@ fn mend(roads: &Roads, start: usize, most: f32, far: &mut [f32], changed: &[usiz
             // Only what was reached from here.
             let from_here = far[n] < f32::MAX && far[n] == d + roads.steps[h * 6 + side];
             if n != start && from_here {
-                open.push(Open(far[n], n));
+                open.push(far[n], n);
             }
         }
     }
@@ -198,7 +199,7 @@ fn mend(roads: &Roads, start: usize, most: f32, far: &mut [f32], changed: &[usiz
             let d = far[n] + c;
             if d <= most && d < far[h] {
                 far[h] = d;
-                open.push(Open(d, h));
+                open.push(d, h);
             }
         }
     }

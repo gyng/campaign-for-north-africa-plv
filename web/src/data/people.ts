@@ -11,6 +11,8 @@ export type Person = {
   photo?: Photo;
   /** Whose orders he follows, where that is worth telling. */
   under?: string;
+  /** Who leads the army in the field for him. */
+  field?: string;
 };
 export type Photo = { file: string; credit: string; licence: string; source: string };
 
@@ -491,6 +493,62 @@ const AFTER: Record<string, Record<string, { from: string; who: Person }[]>> = {
     ],
   },
 };
+/** The whole desert war. Dates after Wikipedia's articles on each man and on the Eighth Army, December 2026. */
+AFTER.full = {
+  axis: [
+    // Graziani was dismissed that day.
+    { from: "1941-02-11", who: { name: "Italo Gariboldi", rank: "General" } },
+    { from: "1941-07-19", who: { name: "Ettore Bastico", rank: "General" } },
+    // The Panzer Army Africa gets its name. On paper he still came under Bastico.
+    { from: "1942-01-30", who: { ...as("axis", "Colonel General"), under: "Ettore Bastico" } },
+    { from: "1942-06-22", who: { ...as("axis", "Field Marshal"), under: "Ettore Bastico" } },
+  ],
+  commonwealth: [
+    { from: "1941-04-14", who: { ...PEOPLE.commonwealth, field: "Noel Beresford-Peirse" } },
+    {
+      from: "1941-07-05",
+      who: { name: "Claude Auchinleck", rank: "General", field: "Noel Beresford-Peirse" },
+    },
+    { from: "1941-09-26", who: { name: "Claude Auchinleck", rank: "General", field: "Alan Cunningham" } },
+    { from: "1941-11-26", who: { name: "Claude Auchinleck", rank: "General", field: "Neil Ritchie" } },
+    // He took the army over himself.
+    { from: "1942-06-25", who: { name: "Claude Auchinleck", rank: "General" } },
+    { from: "1942-08-15", who: { name: "Harold Alexander", rank: "General", field: "Bernard Montgomery" } },
+  ],
+};
+/** Who led each unit in the whole war: whoever did in the last campaign above that had begun by then. */
+const CAMPAIGNS = [
+  ["1940-09-25", "compass"],
+  ["1941-03-24", "race"],
+  ["1941-11-18", "crusader"],
+  ["1942-05-26", "gazala"],
+  ["1942-10-23", "alamein"],
+] as const;
+/** Units that go by another key there, or whose key means a brigade in one campaign and a division in another. */
+const SAME: Record<string, { as?: string; only?: readonly string[] }> = {
+  indian5: { only: ["compass"] },
+  indian5b: { as: "indian5", only: ["gazala"] },
+  indian4b: { as: "indian4", only: ["alamein"] },
+  nz2b: { as: "nz2" },
+  british150b: { as: "british150" },
+  south1: { only: ["crusader", "gazala", "alamein"] },
+};
+const FULL: Record<string, Person> = {
+  axis: { name: "Rodolfo Graziani", rank: "Marshal" },
+  commonwealth: { ...PEOPLE.commonwealth, field: "Richard O'Connor" },
+  leader: PEOPLE.axis,
+};
+function overall(key: string, date: string): Person | undefined {
+  const { as: other = key, only } = SAME[key] ?? {};
+  const found = CAMPAIGNS.flatMap(([from, war]) => {
+    const who = (war === "race" ? PEOPLE : LATER[war])[
+      key === "panzer21" && war === "race" ? "light5" : other
+    ];
+    return who && (!only || only.includes(war)) ? [{ from, who }] : [];
+  });
+  // Before that nobody is known, so it is the first who is.
+  return (found.findLast((f) => f.from <= date) ?? found[0])?.who;
+}
 /** Holland, September 1944. SS ranks are given as those of the army that they matched. */
 const HOLLAND: Record<string, Person> = {
   axis: { name: "Walter Model", rank: "Field Marshal" },
@@ -564,7 +622,14 @@ export const KNOWN: Record<string, Photo> = {
 export function personIn(scenario: string, key: string, date = ""): Person | undefined {
   const small = SMALL[scenario];
   const later = AFTER[scenario]?.[key]?.findLast((a) => a.from <= date)?.who;
-  const first = LATER[scenario] ? LATER[scenario][key] : small && key in small ? small[key] : PEOPLE[key];
+  const first =
+    scenario === "full"
+      ? (FULL[key] ?? overall(key, date))
+      : LATER[scenario]
+        ? LATER[scenario][key]
+        : small && key in small
+          ? small[key]
+          : PEOPLE[key];
   const who = later ?? first;
   return who && { photo: KNOWN[who.name], ...who };
 }

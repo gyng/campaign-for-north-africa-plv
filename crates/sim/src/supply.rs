@@ -630,6 +630,7 @@ impl Game {
             self.dumps[d].stale = start.is_some_and(|a| !lines.known(d, a));
             if from.is_none() {
                 self.dumps[d].way = vec![];
+                lines.lose_way(d);
             }
             let dump = &mut self.dumps[d];
             dump.source = from;

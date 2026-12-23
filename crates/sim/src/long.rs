@@ -19,6 +19,24 @@ impl Game {
         self.count_wings();
     }
 
+    /// Whether there is somebody who can be sent to lead a unit, and he is in the country by now.
+    pub(crate) fn has_leader(&self) -> bool {
+        self.leader_from().is_some_and(|s| s <= self.stage())
+    }
+    /// The stage in which he comes, or none in a campaign without him.
+    pub fn leader_from(&self) -> Option<u32> {
+        let mut rows = rules().units.iter().filter(|r| r.scenario == self.scenario);
+        rows.find(|r| r.key == self.scene().rommel).map(|r| r.stage)
+    }
+
+    /// The leader comes with his unit, if that arrives after the start or is formed again.
+    pub(crate) fn bring_leader(&mut self, u: usize) {
+        let key = &rules().units[self.units[u].row].key;
+        if self.rommel.is_none() && self.stage() > 0 && *key == self.scene().rommel {
+            self.rommel = Some(u);
+        }
+    }
+
     /// Aircraft and new trucks by the calendar: the last line that has begun, or what the campaign starts with.
     pub fn wings_of(&self, side: usize) -> usize {
         let s = self.scene();
@@ -130,6 +148,7 @@ impl Game {
             self.units.push(unit);
             let u = self.units.len() - 1;
             self.rearm(u, stage, true);
+            self.bring_leader(u);
             self.tell(What::Arrived, r.side, hex, u as f32, 0.0);
         }
     }

@@ -22,6 +22,17 @@ type Name = [id: number, row: number, group: number, arm: number];
 export type Kept = { entries: Entry[]; names: Name[] };
 
 const MOST = 600;
+/** What the calendar tells of the weeks gone by. A long war has far more of the rest, and these must not go with it. */
+export const LASTING = new Set([
+  "town",
+  "arrived",
+  "left",
+  "rearmed",
+  "destroyed",
+  "surrendered",
+  "ships",
+  "over",
+]);
 /** Ticks without a round after which a fight is over. */
 const OVER = 150;
 const KINDS: Record<string, Kind> = {
@@ -66,7 +77,14 @@ export class Log {
   private add(s: Session, e: Omit<Entry, "id" | "stage" | "part">) {
     const id = (this.entries.at(-1)?.id ?? 0) + 1;
     this.entries.push({ ...e, id, stage: s.hud.stage, part: s.hud.part });
-    if (this.entries.length > MOST) this.entries.shift();
+    this.count();
+  }
+  private static passes = (e: Entry) => !e.type || !LASTING.has(e.type);
+  /** Lets the oldest go. Called for every new entry, so there is never more than one too many. */
+  private count() {
+    if (this.entries.length <= MOST) return;
+    if (this.entries.filter(Log.passes).length > MOST)
+      this.entries.splice(this.entries.findIndex(Log.passes), 1);
   }
   private round(s: Session, e: GameEvent) {
     const { tick } = s.hud;

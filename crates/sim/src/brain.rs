@@ -62,7 +62,7 @@ impl Game {
                 self.direct(side, u, post, &foes);
             }
         }
-        if side == 0 && whole && !self.scene().rommel.is_empty() {
+        if side == 0 && whole && self.has_leader() {
             // Rommel goes where the strongest attack is.
             let best = mine.iter().copied().max_by(|&a, &b| {
                 let worth = |u: usize| {

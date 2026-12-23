@@ -14,6 +14,10 @@ export type UnitKind = {
   stride: number;
   scenario: number;
   force: number[];
+  /** The stage in which it is sent to another front, or 0. */
+  leaves: number;
+  /** New tanks: from which stage, and a row of `tankRules`. */
+  rearm: [stage: number, tank: number][];
 };
 export type TownKind = {
   key: string;
@@ -126,6 +130,8 @@ export type Catalog = {
     endings: string[];
     /** Whether the leader is there. */
     rommel: boolean;
+    /** The stage in which he comes. */
+    leaderFrom: number;
     /** Chance of each kind of weather in a stage. */
     weather: number[];
     /** Other chances later on: the first stage, then the same four. */

@@ -5,12 +5,12 @@ import type { Unit } from "../sim/session.ts";
 import { Tip } from "./kit.tsx";
 
 /** Who leads a unit. A battlegroup has only an officer nobody wrote down. */
-export const leaderOf = (scenario: string, kind: UnitKind, u: Unit) =>
+export const leaderOf = (scenario: string, kind: UnitKind, u: Unit, date: string) =>
   u.led > 0
     ? (personIn(scenario, "leader") ?? personIn(scenario, "axis"))
     : u.group
       ? undefined
-      : personIn(scenario, kind.key);
+      : personIn(scenario, kind.key, date);
 
 /** An officer whose face is lost in the shadow of the cap, lit and grained like the old photographs. */
 function Nobody({ size }: { size: string }) {
@@ -61,6 +61,7 @@ export function Portrait({ of, size = "" }: { of?: Person; size?: "" | "small" |
         <>
           <b>{of.name}</b>, {of.rank}
           {of.under && <small>Under {of.under}</small>}
+          {of.field && <small>In the field: {of.field}</small>}
           <small>
             {of.photo ? `Photo: ${of.photo.credit}, ${of.photo.licence}` : "No free photograph found"}
           </small>

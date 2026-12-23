@@ -266,7 +266,7 @@ impl Game {
             }
             Lead { unit } => {
                 self.mine(side, unit)?;
-                if side != 0 || self.scene().rommel.is_empty() {
+                if side != 0 || !self.has_leader() {
                     return Err(Refusal::NotYours);
                 }
                 self.rommel = Some(unit);

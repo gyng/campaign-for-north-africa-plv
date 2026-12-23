@@ -113,6 +113,7 @@ export type Plan = {
   hurry?: string;
   calm: string;
 };
+export type Phase = Plan & { from: number };
 const PAIRS = "Keep units in pairs. Two that attack together do far more than one after the other.";
 const TOBRUK = { title: "Hold Tobruk", why: "Its forts are worth a division" };
 /** Both sides want the same place. */
@@ -308,6 +309,105 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       hold: { title: "Hold Singapore", why: "It decides the war here", watch: "kampar" },
       calm: "Your brigades need the road. Do not let anybody get behind them. Fall back a town at a time, and gain days.",
     },
+  ],
+};
+const PORTS = "Port by port along the coast";
+/** Plans that change with the war, by scenario as above: the stage from which each one holds. */
+export const PHASES: Partial<Record<string, readonly [Phase[], Phase[]]>> = {
+  full: [
+    [
+      {
+        from: 0,
+        key: "tobruk",
+        first: ["take", "sollum"],
+        advance: {
+          title: "Into Egypt",
+          why: "The enemy has few men there yet",
+          towns: ["sollum", "barrani", "matruh"],
+        },
+        hold: { ...TOBRUK, watch: "bardia" },
+        hurry: "This is the weakest the enemy will ever be. Go, but stop where your trucks can still follow.",
+        calm: "Most of your divisions walk. Do not leave them in camps where tanks can drive round them.",
+      },
+      {
+        from: 32,
+        key: "tobruk",
+        hold: { ...TOBRUK, watch: "sollum" },
+        calm: "Rommel lands in February 1941. Until then, keep the ports and keep the army in one piece.",
+      },
+      {
+        from: 63,
+        key: "tobruk",
+        advance: {
+          title: "Back to Tobruk",
+          why: PORTS,
+          towns: ["agedabia", "benghazi", "mechili", "tobruk", "bardia"],
+        },
+        hold: { ...TOBRUK, watch: "sollum" },
+        calm: "German divisions come until June. When the drive runs dry, stop and let the ships catch up.",
+      },
+      {
+        from: 200,
+        key: "tobruk",
+        advance: {
+          title: "Bardia, and into Egypt",
+          why: "Before the Americans' tanks are there in numbers",
+          towns: ["gazala", "tobruk", "bardia", "matruh"],
+        },
+        hold: { ...TOBRUK, watch: "sollum" },
+        calm: "Long guns arrive in the spring of 1942, and Shermans on the other side in the summer. The time between is yours.",
+      },
+      {
+        from: 285,
+        key: "tobruk",
+        hold: { title: "Hold Tobruk and Bardia", why: "Both on the last day is a victory", watch: "sollum" },
+        calm: "The enemy grows faster than you now. Only the last day counts, so spend ground slowly.",
+      },
+    ],
+    [
+      {
+        from: 0,
+        key: "tobruk",
+        first: ["back", "matruh"],
+        hold: { ...TOBRUK, watch: "matruh" },
+        calm: "You have two good divisions and a railway. Let the enemy come to you, away from his ports.",
+      },
+      {
+        from: 24,
+        key: "tobruk",
+        advance: { title: "Drive on Tobruk", why: PORTS, towns: ["barrani", "bardia", "tobruk", "benghazi"] },
+        hold: { ...TOBRUK, watch: "sollum" },
+        calm: "Greece will take half your army in March 1941. What you want from Libya, take before that.",
+      },
+      {
+        from: 63,
+        key: "tobruk",
+        hold: { ...TOBRUK, watch: "sollum" },
+        calm: "Germans are landing at Tripoli and your best divisions are leaving. Trade ground for time, but keep Tobruk.",
+      },
+      {
+        from: 140,
+        key: "tobruk",
+        advance: {
+          title: "Take Cyrenaica back",
+          why: "Keep the armoured brigades together",
+          towns: ["bardia", "tobruk", "gazala", "benghazi"],
+        },
+        hold: { ...TOBRUK, watch: "gazala" },
+        calm: "Some brigades leave for the Far East in the new year. The calendar shows which, and when.",
+      },
+      {
+        from: 270,
+        key: "tobruk",
+        advance: {
+          title: "The last push",
+          why: "Tobruk on the last day is a victory",
+          towns: ["matruh", "barrani", "bardia", "tobruk", "derna", "benghazi"],
+        },
+        hold: { ...TOBRUK, watch: "gazala" },
+        calm: "You have more of everything now. Refill, strike along the whole coast, and do not stop at Tobruk.",
+      },
+    ],
   ],
 };
 export const NEXT = "What next?";

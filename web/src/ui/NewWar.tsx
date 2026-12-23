@@ -26,6 +26,10 @@ const day = (iso: string) =>
     timeZone: "UTC",
   });
 
+/** How long a war takes at normal speed. */
+const length = (minutes: number) =>
+  minutes < 120 ? `${Math.round(minutes)} min` : `${Math.round(minutes / 30) / 2} hours`;
+
 /** The first step: every campaign by country, and a map of the world that shows where each one is. */
 export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (scenario: number) => void }) {
   const { catalog } = useDesk().session;
@@ -68,7 +72,7 @@ export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (
             <button key={s.key} onClick={() => onPick(i)}>
               {s.name}
               <small>
-                {day(s.from)}, {Math.round((s.stages * catalog.stageSecs) / 60)} min
+                {day(s.from)}, {length((s.stages * catalog.stageSecs) / 60)}
               </small>
             </button>
           ))}

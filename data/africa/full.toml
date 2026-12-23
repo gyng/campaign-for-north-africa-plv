@@ -19,7 +19,7 @@ axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", 
   "maddalena", "jarabub", "jalo"]
 results = [["tobruk", "bardia", "1 of alexandria cairo"], ["tobruk", "bardia", "matruh"], ["tobruk", "bardia"],
   ["benghazi", "derna"], ["benghazi"]]
-endings = ["Tobruk and Bardia are in Axis hands, and so is a city on the Nile.",
+endings = ["The Axis stands on the Nile.",
   "The Axis holds Tobruk, Bardia and Mersa Matruh.",
   "The Axis holds Tobruk and Bardia.",
   "Tobruk or Bardia is lost to the Axis, but it holds Benghazi and Derna.",
@@ -45,8 +45,10 @@ rebuild = [45, 40]
 gives_up = 4
 one_kind = 0.3
 small_port = 1000
-build = [18, 18]
-drive = [9, 9]
+# Six weeks to build up at least, and a little more for the Commonwealth. Then three weeks forward at
+# most. Without this one side is ruined in the first winter.
+build = [18, 22]
+drive = [9, 7]
 fit = [0.8, 0.6]
 beaten = [["nofilia", "agheila", "brega", "agedabia", "benghazi", "derna", "mechili", "tobruk", "bardia"],
   ["alexandria", "cairo"]]
@@ -381,7 +383,7 @@ morale = 0
 stage = 185
 at = "nofilia"
 [unit.full.ramcke]
-name = "Ramcke Brigade"
+name = "Ramcke Parachute Brigade"
 short = "Ram"
 side = 0
 nation = "german"

@@ -88,15 +88,19 @@ export function Orders({ units }: { units: Unit[] }) {
             <Tent />
           </Icon>
         )}
-        {alone && side === 0 && desk.session.scene.rommel && hud.rommel !== u.id && (
-          <Icon
-            name={`Send ${desk.session.theatre.leader} here. Better morale, and orders arrive at once`}
-            keys="L"
-            onClick={() => desk.send("lead", u.id)}
-          >
-            <Star />
-          </Icon>
-        )}
+        {alone &&
+          side === 0 &&
+          desk.session.scene.rommel &&
+          hud.stage >= desk.session.scene.leaderFrom &&
+          hud.rommel !== u.id && (
+            <Icon
+              name={`Send ${desk.session.theatre.leader} here. Better morale, and orders arrive at once`}
+              keys="L"
+              onClick={() => desk.send("lead", u.id)}
+            >
+              <Star />
+            </Icon>
+          )}
         {units.some((v) => v.parent >= 0) && (
           <Icon mark="join" name="Rejoin the division" keys="J" onClick={() => desk.rejoin()}>
             <Undo2 />
