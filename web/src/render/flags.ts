@@ -13,6 +13,7 @@ const HOIST = 0.8;
 
 const VERTEX = /* glsl */ `
 // Each cloth is two rows: where its points are, and which way they face.
+#include <fog_pars_vertex>
 uniform sampler2D cloths; uniform vec3 sun;
 varying vec2 on; varying vec4 lean; varying vec3 toEye, toSun;
 void main() {
@@ -28,9 +29,12 @@ void main() {
   lean = vec4(normalize(turn * vec3(face.x, -face.y, face.z)), face.w);
   toEye = cameraPosition - world.xyz;
   toSun = sun;
-  gl_Position = projectionMatrix * viewMatrix * world;
+  vec4 mvPosition = viewMatrix * world;
+  gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
 }`;
 const FRAGMENT = /* glsl */ `
+#include <fog_pars_fragment>
 uniform sampler2D map; uniform vec3 sunlight, skylight;
 varying vec2 on; varying vec4 lean; varying vec3 toEye, toSun;
 ${BUNTING}
@@ -41,6 +45,7 @@ void main() {
   vec3 colour = bunting(dye, on, lean, eye, toSun, sunlight, skylight * (0.75 + 0.25 * up), 0.0);
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
+  #include <fog_fragment>
 }`;
 
 export class Flags {
@@ -70,7 +75,9 @@ export class Flags {
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
         side: THREE.DoubleSide,
+        fog: true,
         uniforms: {
+          ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
           map: { value: null },
           cloths: { value: this.shapes },
           sun: { value: this.light.from },

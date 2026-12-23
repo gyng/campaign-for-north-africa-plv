@@ -37,7 +37,8 @@ export type Press = {
   /** Clear, hot, storm, rain. */
   skies: [string, string, string, string];
   map: (place: string) => string;
-  photo: (place: string, own: boolean) => string;
+  /** `who`: the unit in it. */
+  photo: (place: string, by: "reader" | "air" | "ground", who?: string) => string;
   early: string;
   foot: string;
 };

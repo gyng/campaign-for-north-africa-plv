@@ -1,9 +1,9 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
 import type { Layer } from "../data/layers.ts";
-import { type Film, Album, detail, develop } from "./album.ts";
+import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
 import { latest, perIssue } from "../data/paper.ts";
-import type { Shot } from "../render/photo.ts";
-import { nearest } from "../data/words.ts";
+import type { Shot, View } from "../render/photo.ts";
+import { fullName, nearest } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
 import type { Situation } from "../data/barks.ts";
@@ -38,6 +38,9 @@ const LEARNT = "africa.learnt";
 
 /** Milliseconds between two updates of the panels while the war runs. */
 const REFRESH = 240;
+/** Hexes from an event to somebody who can stand for it in a picture. */
+const SUBJECT = 2.5;
+const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
 
 export class Desk {
   readonly session: Session;
@@ -94,11 +97,11 @@ export class Desk {
     this.hold(this.photo ? { yaw: (turn - 0.5) * 2 * Math.PI, pitch: 0.12 + lift * 1.3 } : null);
     this.touch();
   }
-  private async take(shot: Shot, film: Film, at: Spot, own: boolean) {
+  private async take(shot: Shot, film: Film, at: Spot, own: boolean, more: Pick<Print, "view" | "who"> = {}) {
     const { stage, part } = { ...this.session.hud, ...at };
     const where = nearest(this.session, at).name;
     const picture = develop(await this.photograph(shot), film);
-    const facts = { stage, part, x: at.x, z: at.z, where, own, detail: detail(picture) };
+    const facts = { stage, part, x: at.x, z: at.z, where, own, detail: detail(picture), ...more };
     const print = await this.album.add(picture, facts);
     this.touch();
     return print;
@@ -115,8 +118,28 @@ export class Desk {
     );
   };
   /** The newspaper's photographer goes to a place. The paper map has nothing to take a picture of. */
-  press = async (aim: Spot) =>
-    this.settings.map === "paper" ? null : this.take({ wide: 720, high: 420, aim }, "colour", aim, false);
+  private press = async (aim: Spot, view: View) => {
+    if (this.settings.map === "paper") return null;
+    // A picture from close by is of somebody.
+    const unit = view === "close" ? this.session.near(aim, SUBJECT) : undefined;
+    if (view === "close" && !unit) return null;
+    const who = unit && fullName(this.session, unit.id);
+    return this.take({ wide: 720, high: 420, aim, view, unit: unit?.id }, "colour", aim, false, {
+      view,
+      who,
+    });
+  };
+  /** An event in pictures: from close by if somebody is there, from the air, and from a rise if those show little. */
+  cover = async (aim: Spot) => {
+    const close = await this.press(aim, "close");
+    await pause(1900);
+    const air = await this.press(aim, "air");
+    // Often dust hides everything. Once it has settled there may be more to see.
+    if (Math.max(close?.detail ?? 0, air?.detail ?? 0) < DULL || !close) {
+      await pause(1200);
+      await this.press(aim, "rise");
+    }
+  };
   /** The war that is over, being looked at again. */
   reel: Reel | null = null;
   /** Its colours, a pixel for each hex. */

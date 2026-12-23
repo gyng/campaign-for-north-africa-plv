@@ -21,7 +21,7 @@ import { smalls } from "../data/goods.ts";
 import { LANG, type Notice, dateline, fixed, notices } from "../data/tongues.ts";
 import { Advert, InEnglish, Say, SmallPrint } from "./Advert.tsx";
 import type { Press } from "../lang/press/press.ts";
-import type { Print } from "./album.ts";
+import { DULL, type Print } from "./album.ts";
 import { useDesk } from "./desk.ts";
 import { Icon } from "./kit.tsx";
 import { PRESSED } from "./settings.ts";
@@ -103,13 +103,18 @@ const TONGUES = ["News in English", "All in its own language", "All in English"]
 /** What the vertical strip says: "Headquarters announces", and "telegram from the front". */
 const STRIPS: Partial<Record<Style, string>> = { japanese: "大本營發表", chinese: "前線電訊" };
 
-function pictureFor(prints: Print[], page: Issue, weekOf: (p: Print) => number) {
+/** The large picture and a small one, which shows something else or the same from elsewhere. */
+function picturesFor(prints: Print[], page: Issue, weekOf: (p: Print) => number): [Print?, Print?] {
   const week = prints.filter((p) => weekOf(p) === page.number);
-  const own = week.findLast((p) => p.own);
-  if (own) return own;
   const entry = page.lead?.entry;
-  const there = week.filter((p) => entry && Math.hypot(p.x - entry.x, p.z - entry.z) < CLOSE);
-  return there.toSorted((a, b) => b.detail - a.detail)[0];
+  const near = (p: Print) => !!entry && Math.hypot(p.x - entry.x, p.z - entry.z) < CLOSE;
+  // A town is best seen from the air, and a fight from among the men. A picture with nothing in it helps nobody.
+  const best = entry?.type === "town" ? "air" : "close";
+  const worth = (p: Print) => p.detail * (p.view === best ? 1.4 : 1);
+  const press = week.filter((p) => !p.own).toSorted((a, b) => worth(b) - worth(a));
+  const first = week.findLast((p) => p.own) ?? press.find(near);
+  const second = press.find((p) => p !== first && p.view !== first?.view && p.detail > DULL);
+  return [first, second];
 }
 
 /** Dots to a picture's width, and the angle of the screen that makes them. */
@@ -172,6 +177,18 @@ function FrontMap({
     <figure>
       <canvas ref={canvas} className="map" role="img" aria-label={`Map of the front near ${name}`} />
       <figcaption>{text}</figcaption>
+    </figure>
+  );
+}
+
+function Picture({ print, press }: { print: Print; press: Press }) {
+  const { own, view, who, where, url } = print;
+  const by = own ? "reader" : view === "air" ? "air" : "ground";
+  const caption = press.photo(press.town(where), by, who && press.unit(who));
+  return (
+    <figure>
+      <Halftone src={url} alt={caption} />
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }
@@ -316,10 +333,10 @@ export function Paper() {
     [session, at, desk.log.entries.length, newest, ready, press],
   );
   const { lead } = page;
-  const print = pictureFor(album.prints, page, desk.issueOf);
+  const [print, small] = picturesFor(album.prints, page, desk.issueOf);
   // After a reload there are no pictures, so the photographer goes back to the place.
   useEffect(() => {
-    if (!print && lead?.entry?.at) void desk.press(lead.entry);
+    if (!print && lead?.entry?.at) void desk.cover(lead.entry);
   }, [desk, print, lead]);
   useEffect(() => desk.readPaper(newest), [desk, newest]);
   useEffect(() => {
@@ -337,7 +354,7 @@ export function Paper() {
   const { banner } = PLANS[style];
   const own = fixed(style);
   const day = dateline(style, new Date(Date.parse(session.scene.from) + page.days[1] * 86400000));
-  const [ear, other, ...small] = notices(style, at);
+  const [ear, other, ...little] = notices(style, at);
   // They answer to the war as it stands, but do not change while the page is read.
   // oxlint-disable-next-line react/exhaustive-deps
   const ads = useMemo(() => adverts(session, style, at, press), [session, style, at, press]);
@@ -420,14 +437,7 @@ export function Paper() {
           </section>
         )
       );
-    return (
-      print && (
-        <figure>
-          <Halftone src={print.url} alt={`Near ${print.where}`} />
-          <figcaption>{press.photo(press.town(print.where), print.own)}</figcaption>
-        </figure>
-      )
-    );
+    return print && <Picture print={print} press={press} />;
   };
   const used = PLANS[style].groups.some((g) => g.top.includes("feature"));
   const pieces = [
@@ -439,6 +449,7 @@ export function Paper() {
         <Body story={s} />
       </article>
     )),
+    ...(small ? [<Picture key="small" print={small} press={press} />] : []),
     <article key="sums" data-face={0}>
       <h3>
         <Say>{own.figures}</Say>
@@ -474,8 +485,8 @@ export function Paper() {
       </article>
     )),
     ...ads.map((ad) => <Advert key={String(ad.firm)} ad={ad} />),
-    <SmallPrint key="small" title={own.small} lines={smalls(style, at)} />,
-    ...small.map(([title, text]) => (
+    <SmallPrint key="lines" title={own.small} lines={smalls(style, at)} />,
+    ...little.map(([title, text]) => (
       <div className="notice" key={String(title)}>
         <strong>
           <Say>{title}</Say>

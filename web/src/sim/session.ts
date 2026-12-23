@@ -358,6 +358,13 @@ export class Session {
     return [...this.units.values()].filter((u) => this.watching || u.side === this.side);
   }
 
+  /** The unit nearest to a place that can be seen, no further off than `reach` hexes. */
+  near(at: { x: number; z: number }, reach: number) {
+    const off = (u: Unit) => Math.hypot(u.x - at.x, u.z - at.z);
+    const all = [...this.units.values()].filter((u) => off(u) < reach);
+    return all.toSorted((a, b) => off(a) - off(b))[0] as Unit | undefined;
+  }
+
   /** Who attacks a hex. Where the enemy is going is hidden, so those of theirs who fight next to it count. */
   attackers(b: { hex: number; x: number; z: number }) {
     const attacking = this.catalog.states.indexOf("attacking");

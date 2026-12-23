@@ -15,7 +15,7 @@ import type { Reel } from "../ui/reel.ts";
 import { Labels } from "./labels.ts";
 import { Replay } from "./replay.ts";
 import { Overlay } from "./overlay.ts";
-import { type Job, type Shot, expose, stand } from "./photo.ts";
+import { type Job, type Shot, VIEWS, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
@@ -49,6 +49,11 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
   "interleavedGradientNoise( gl_FragCoord.xy ) * PI2",
   "0.7",
 );
+
+/** Haze on a clear day, for each hex of distance. */
+const CLEAR = 0.03;
+/** The room behind the table, and the haze at the horizon of a photograph. */
+const [ROOM, HAZE, HEAVEN] = [new THREE.Color("#1a120b"), new THREE.Color("#e6dcc6"), new THREE.Color()];
 
 export class World {
   private paint: Paint;
@@ -165,7 +170,9 @@ export class World {
       // At night a blast lights the ground around it.
       if (this.day.night > 0.3) this.fx.add("glow", x, this.ground.height(x, z) + 0.12, z, power * near);
     };
-    this.scene.background = new THREE.Color("#1a120b");
+    this.scene.background = ROOM;
+    // Always there, and as a rule without effect: to add it later would build every shader again.
+    this.scene.fog = this.mist;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(SHADOWS, SHADOWS);
     this.sun.shadow.radius = SOFT;
@@ -458,16 +465,44 @@ export class World {
     }
   }
 
+  /** Draws all that grows with the camera's distance as it looks from `far` hexes away. */
+  private size(far: number, view: { x: number; y: number; z: number }) {
+    const { sun, fill } = this;
+    this.army.update(0, far, false, view);
+    this.places.update(far);
+    this.flags.update(0, far, this.day.from, sun.color, sun.intensity, fill.color);
+  }
+  private built = false;
+  private mist = new THREE.FogExp2(0, 0);
+  /**
+   * A sky in place of the dark room round the table, and haze that hides more the further one looks. The table itself
+   * stays on purpose, as an easter egg: near the edge of the map a photograph can show a giant plate of spaghetti on
+   * the horizon.
+   */
+  private outdoors(yes: boolean) {
+    const { scene, mist, sun, fill, day, now } = this;
+    scene.background = yes ? HEAVEN : ROOM;
+    if (!yes) return void (mist.density = 0);
+    HEAVEN.copy(fill.color)
+      .lerp(HAZE, 0.6)
+      .multiplyScalar(Math.min(0.12 + sun.intensity * 0.3, 0.95));
+    if (now === STORM) HEAVEN.lerp(sun.color, 0.4);
+    mist.color.copy(HEAVEN);
+    // Thicker in bad weather, and early and late in the day.
+    const low = 1 - Math.min(Math.max(day.from.y, 0) / 0.5, 1);
+    mist.density = CLEAR + 0.02 * low + (now === STORM ? 0.07 : now === RAIN ? 0.045 : 0);
+  }
   /** Pictures to take with the next frame. */
   private jobs: Job[] = [];
   private eye = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
   photograph = (shot: Shot) => new Promise<HTMLCanvasElement>((done) => this.jobs.push({ ...shot, done }));
   private expose(job: Job) {
-    const { counters, overlay, names, sheet, ground, eye, camera } = this;
+    const { counters, overlay, names, sheet, ground, eye, camera, army } = this;
+    const { pieces } = army;
     const { overprint, thin, clear } = ground.uniforms;
     // Where only counters are drawn, a picture without them would show nobody.
     const writing = [
-      this.army.pieces === "counters" ? null : counters.group,
+      !job.aim && pieces === "counters" ? null : counters.group,
       overlay.strokes.mesh,
       names?.mesh,
       sheet?.group,
@@ -477,15 +512,26 @@ export class World {
     for (const o of writing) o.visible = false;
     [overprint.value, thin.value, clear.value] = [0, 1, 1];
     if (job.aim) {
-      const { x, z } = job.aim;
+      const view = job.view ?? "rise";
+      const mid = (job.unit !== undefined && army.middle(job.unit)) || job.aim;
+      // From far off there are no miniatures on the map, but the photographer sees them.
+      army.pieces = pieces === "counters" ? "both" : pieces;
+      this.size(VIEWS[view].far, { x: mid.x, y: 0, z: mid.z });
+      const { x, z } = (job.unit !== undefined && army.sitter(job.unit)) || mid;
+      this.outdoors(true);
       eye.fov = camera.lens.fov;
-      stand(eye, x, z, Math.max(ground.height(x, z), 0));
-      this.shine(x, z, 7);
+      stand(eye, view, x, z, (px, pz) => ground.height(px, pz));
+      this.shine(x, z, view === "close" ? 3 : 7);
     } else {
       eye.copy(camera.lens);
       this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     }
     job.done(expose(this.renderer, this.scene, eye, job));
+    if (job.aim) {
+      army.pieces = pieces;
+      this.size(camera.distance, camera.target);
+      this.outdoors(false);
+    }
     writing.forEach((o, i) => (o.visible = seen[i]));
     [overprint.value, thin.value, clear.value] = were;
   }
@@ -537,6 +583,13 @@ export class World {
       dt,
     );
     for (const job of this.jobs.splice(0)) this.expose(job);
+    // Who holds the camera in hand sees what the picture will show.
+    this.outdoors(this.desk.photo && !this.desk.menu);
+    // Shaders that nothing has needed yet are built in the background, or the first look from close by would stop the game.
+    if (!this.built) {
+      this.built = true;
+      void this.renderer.compileAsync(this.scene, this.camera.lens);
+    }
     // A small view may have moved the sun.
     this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     // Shadows are half the triangles. Every other frame is enough for them.

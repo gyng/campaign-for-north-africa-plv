@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.20",
+    date: "2026-12-24",
+    title: "Our Man at the Front",
+    summary: "The newspaper's photographer gets close, and gets a seat in an aircraft.",
+    kinds: {
+      New: [
+        "Press photographs from among the men and from the air. The paper prints a large one and a small one, and says who is in them",
+      ],
+      Art: [
+        "Photographs have a sky, and haze over the distance: more of it in rain and dust storms, and early and late in the day",
+        "Press photographs look round hills, and show the troops also when you play with counters only",
+      ],
+    },
+  },
+  {
     version: "0.19",
     date: "2026-12-24",
     title: "Read All About It",

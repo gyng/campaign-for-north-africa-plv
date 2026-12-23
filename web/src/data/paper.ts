@@ -226,7 +226,8 @@ export const ENGLISH: Press = {
   },
   skies: ["Fair, says the man who is not walking.", "", "", ""],
   map: (p) => `The front near ${p}. The enemy holds the shaded ground.`,
-  photo: (p, own) => `Near ${p}. ${own ? "Photograph by a reader." : "Photograph by our own man."}`,
+  photo: (p, by, who) =>
+    `${who ? `${capital(who)}, near` : "Near"} ${p}. ${{ reader: "Photograph by a reader.", air: "Photograph from the air.", ground: "Photograph by our own man." }[by]}`,
   early: "early edition",
   foot: "What comes from abroad really happened in those days.",
 };

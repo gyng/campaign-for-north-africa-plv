@@ -77,8 +77,6 @@ desk.middle = () => world.camera.target;
 /** What the press takes pictures of, and how long it waits between two, in milliseconds. */
 const PRESS = new Set(["town", "destroyed", "surrendered", "fleet", "raid", "round"]);
 const REST = 9000;
-/** A picture with less in it than this is taken again. See `detail` in ui/album.ts. */
-const DULL = 8;
 let pressed = 0;
 const press = (e: GameEvent) => {
   const now = performance.now();
@@ -87,11 +85,7 @@ const press = (e: GameEvent) => {
     return;
   pressed = now;
   // Shells take a moment to land.
-  setTimeout(async () => {
-    const print = await desk.press({ x: e.x, z: e.z });
-    // Often the dust hides everything. Once it has settled there may be more to see.
-    if (print && print.detail < DULL) setTimeout(() => void desk.press({ x: e.x, z: e.z }), 2600);
-  }, 700);
+  setTimeout(() => void desk.cover({ x: e.x, z: e.z }), 700);
 };
 desk.pip = (name, frame, aim) => world.pip.show(name, frame, aim);
 desk.frame = () =>

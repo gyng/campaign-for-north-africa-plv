@@ -1,6 +1,8 @@
 // The photographs of a war: the player's own, and those that the newspaper's photographer takes of what happens.
 // They last as long as the page is open.
 
+import type { View } from "../render/photo.ts";
+
 export const FILMS = {
   colour: { name: "Colour", css: "none", old: false },
   grey: { name: "Black and white", css: "grayscale(1) contrast(1.18) brightness(1.04)", old: true },
@@ -17,6 +19,9 @@ export type Print = {
   z: number;
   /** The town nearest to it. */
   where: string;
+  /** From where the press took it, and whom it shows: the English name of a unit. */
+  view?: View;
+  who?: string;
   /** The player took it. */
   own: boolean;
   /** How much there is to see in it, from `detail`. */
@@ -59,6 +64,8 @@ export function develop(picture: HTMLCanvasElement, film: Film) {
   return out;
 }
 
+/** A picture with less in it than this is dull. */
+export const DULL = 8;
 /** How much there is to see in a picture. Dust and an empty sky give little: about 3, where a busy scene has 10. */
 export function detail(picture: HTMLCanvasElement) {
   const [w, h] = [96, 56];

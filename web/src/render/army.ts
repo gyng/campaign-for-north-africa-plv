@@ -128,6 +128,14 @@ export class Army {
     const sum = items.reduce((s, i) => ({ x: s.x + i.x, z: s.z + i.z }), { x: 0, z: 0 });
     return { x: sum.x / items.length, z: sum.z / items.length };
   }
+  /** The vehicle or man nearest to the middle of a unit. The middle itself may be empty ground. */
+  sitter(id: number): { x: number; z: number } | undefined {
+    const mid = this.middle(id);
+    if (!mid) return undefined;
+    const off = (i: { x: number; z: number }) => Math.hypot(i.x - mid.x, i.z - mid.z);
+    const items = this.squads.get(id)?.items.filter((i) => i.size > 0.3) ?? [];
+    return items.toSorted((a, b) => off(a) - off(b))[0] ?? mid;
+  }
   level(x: number, z: number) {
     return this.ground.height(x, z);
   }
