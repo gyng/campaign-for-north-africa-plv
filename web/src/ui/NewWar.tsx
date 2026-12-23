@@ -7,6 +7,7 @@ import { readSave } from "../sim/save.ts";
 import type { Catalog } from "../sim/core.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
+import { WorldMap } from "./WorldMap.tsx";
 import { Choice } from "./kit.tsx";
 
 export type Start = (o: { side: number; strict: boolean; scenario: number; ruleset?: number }) => void;
@@ -26,10 +27,13 @@ const day = (iso: string) =>
 /** One line for each campaign, and what the picked one is about. */
 export function Campaigns({
   kinds,
+  only,
   value,
   onPick,
 }: {
   kinds: readonly Kind[];
+  /** Those of one theatre, when a map shows the others. */
+  only?: number;
   value: number;
   onPick: (i: number) => void;
 }) {
@@ -38,7 +42,7 @@ export function Campaigns({
     <div className="campaigns" role="radiogroup" aria-label="Campaign">
       {catalog.theatres.map((theatre, t) => {
         const own = catalog.scenarios.flatMap((s, i) =>
-          s.theatre === t && kinds.includes(s.kind) ? [{ s, i }] : [],
+          s.theatre === t && kinds.includes(s.kind) && (only ?? t) === t ? [{ s, i }] : [],
         );
         return (
           own.length > 0 && (
@@ -71,9 +75,25 @@ export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
   const { scenarios, theatres, rulesets } = session.catalog;
   const { goal, key, name, theatre } = scenarios[scenario];
   const { sides, source } = theatres[theatre];
+  const shown = theatres.flatMap((_, t) =>
+    scenarios.some((s) => s.theatre === t && s.kind === kind) ? [t] : [],
+  );
   return (
     <>
-      <Campaigns kinds={[kind]} value={scenario} onPick={setScenario} />
+      {shown.length > 1 && (
+        <WorldMap
+          catalog={session.catalog}
+          shown={shown}
+          value={theatre}
+          onPick={(t) => setScenario(scenarios.findIndex((s) => s.theatre === t && s.kind === kind))}
+        />
+      )}
+      <Campaigns
+        kinds={[kind]}
+        only={shown.length > 1 ? theatre : undefined}
+        value={scenario}
+        onPick={setScenario}
+      />
       {WAR_PAGES[key] && (
         <p className="dim">
           What really happened: {WAR_PAGES[key]} <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />

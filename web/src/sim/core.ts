@@ -42,6 +42,8 @@ export type Theatre = {
   regions: [string, string, string];
   look: "desert" | "jungle" | "polder" | "river" | "steppe";
   source: string;
+  /** Its map in degrees: west, south, east, north. */
+  frame: [number, number, number, number];
 };
 /** How a name is lettered: water in sloped capitals, land in upright ones, and so on. */
 export type NameKind = "sea" | "region" | "sand" | "hills" | "place" | "well";

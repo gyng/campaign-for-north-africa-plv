@@ -546,9 +546,9 @@ pub fn catalog(g: &Game) -> String {
     put("units", list(units));
     put("scenarios", list(scenarios));
     let theatres = theatres().map(|t| {
-        let p = &t.place;
+        let (p, m) = (&t.place, &t.map);
         format!(
-            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"look":"{}","source":"{}"}}"#,
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"look":"{}","source":"{}","frame":[{},{},{},{}]}}"#,
             t.key,
             p.name,
             words(p.sides.iter().map(String::as_str)),
@@ -560,7 +560,11 @@ pub fn catalog(g: &Game) -> String {
             p.leader,
             words(p.regions.iter().map(String::as_str)),
             p.look,
-            p.source
+            p.source,
+            m.west,
+            m.north - m.rows as f32 * ROW * m.hex_km / m.km_lat,
+            m.west + m.cols as f32 * m.hex_km / m.km_lon,
+            m.north
         )
     });
     put("theatres", list(theatres));
