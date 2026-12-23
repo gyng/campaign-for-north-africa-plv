@@ -2,26 +2,32 @@
 // The sim only counts wings, so these are for the eye. Aircraft over a battle seen close up are in raid.ts.
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
+import { calm } from "./spring.ts";
+import type { Point } from "./trails.ts";
 import { PAINT } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
+import { Dogfight, type Plane, type Pose, type Spot, glide, wrap } from "./dogfight.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 
 export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as const;
 type Job = (typeof JOBS)[number];
-type Spot = { x: number; z: number };
-/** Where the leader was a moment ago. */
-type Pose = { x: number; z: number; way: number; bank: number; size: number };
 /** Seconds between two points of a trail, and how many it has. */
 const [STEP, POINTS] = [0.07, 16];
 /** Half the span, in metres. */
 const TIP = 6.4;
-type Flight = Pose & {
-  past: Pose[];
-  age: number;
+type Flight = Spot & {
+  way: number;
+  bank: number;
+  size: number;
+  planes: Wing[];
+  /** Hit, and on their own way home. */
+  lost: number;
+  /** Seconds until it looks for a fight again. */
+  shy: number;
   side: number;
   job: Job;
   /** On the ground until this runs out. */
@@ -32,6 +38,8 @@ type Flight = Pose & {
   stay: number;
   bombs: number;
 };
+/** An aircraft, and how far it still is from its place in the formation after a fight. */
+type Wing = Plane & { loose: Omit<Pose, "size"> | null };
 /** Hexes a second, and radians a second in a turn. */
 const SPEED = 1.7;
 const TURN = 0.75;
@@ -40,6 +48,10 @@ const HIGH = 2.3;
 /** Hexes for a metre, before it grows with distance. */
 const METRE = 0.042;
 const CIRCLE = 1.6;
+/** Hexes at which two sides see each other, and the seconds they leave each other alone afterwards. */
+const [MEET, SHY] = [3, 30];
+/** Seconds that a damaged aircraft stays in sight. */
+const LIMP = 7;
 const pick = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -53,6 +65,16 @@ export class Flights {
   private fx: Fx;
   private convoys: Convoys;
   private grid: Grid;
+  private own: number;
+  private tick = 0;
+  private age = 0;
+  private fight: { a: Flight; b: Flight; air: Dogfight } | null = null;
+  private limping: { plane: Plane; side: number; home: Spot; left: number; puff: number }[] = [];
+
+  /** Where aircraft are fighting now. */
+  get dogfight(): Spot | null {
+    return this.fight?.air.at ?? null;
+  }
 
   /** Those in the air now. */
   get aloft() {
@@ -78,7 +100,18 @@ export class Flights {
     this.grid = new Grid(session.catalog);
     this.group = this.crowd.group;
     this.at.rotation.order = "YZX";
-    const own = session.side === WATCHER ? 0 : session.side;
+    this.own = this.ours();
+    this.reset();
+  }
+  private ours() {
+    return this.session.side === WATCHER ? 0 : this.session.side;
+  }
+  /** Everybody is on the ground. */
+  private reset() {
+    const { own } = this;
+    this.flights = [];
+    this.limping = [];
+    this.fight = null;
     for (const job of JOBS) this.flights.push(grounded(own, job));
     // How the enemy uses their wings is hidden, so only their strikes on what we hold show.
     this.flights.push(grounded(1 - own, "strike"));
@@ -88,7 +121,11 @@ export class Flights {
     const { session, convoys } = this;
     const units = [...session.units.values()];
     const theirs = session.towns.filter((t) => t.side !== side);
-    if (job === "cover") return pick(units.filter((u) => u.side === side));
+    // Cover goes for the enemy's aircraft, when there are any.
+    if (job === "cover") {
+      const foe = this.flights.find((f) => f.side !== side && f.goal && f.stay > 0);
+      return foe?.goal ?? pick(units.filter((u) => u.side === side));
+    }
     if (job === "strike")
       return pick(session.battles) ?? pick(units.filter((u) => u.side !== side && u.seen));
     if (job === "sea") {
@@ -109,18 +146,38 @@ export class Flights {
     const { crowd, session } = this;
     const { hud } = session;
     crowd.clear();
+    // Another war, or the other side.
+    if (this.ours() !== this.own || hud.tick < this.tick) {
+      this.own = this.ours();
+      this.reset();
+    }
+    this.tick = hud.tick;
+    const scale = METRE * magnify(far);
+    this.age += dt;
+    const mark = this.age > STEP;
+    if (mark) this.age = 0;
     for (const f of this.flights) {
-      const own = session.side === WATCHER ? f.side === 0 : f.side === session.side;
-      const wings = own ? hud[f.job] : 1;
+      const own = f.side === this.own;
+      // Theirs are always two: how many there really are is hidden.
+      const wings = own ? hud[f.job] : 2;
       if (!f.goal) {
         // Storms and rain keep them down.
         if ((f.rest -= dt) > 0 || wings < 1 || hud.sky > 1) continue;
         this.launch(f);
         continue;
       }
+      if (this.fight?.a === f || this.fight?.b === f) continue;
+      f.shy -= dt;
       this.steer(f, dt, hud.sky > 1);
-      if (f.goal) this.draw(f, f.job === "recon" ? 1 : Math.min(wings, 3), far);
+      if (f.goal) this.form(f, (f.job === "recon" ? 1 : Math.min(wings, 3)) - f.lost, scale, dt);
     }
+    if (dt > 0) {
+      if (!this.fight) this.meet(far);
+      this.brawl(dt, far, scale);
+      this.limp(dt);
+    }
+    for (const f of this.flights) if (f.goal) for (const p of f.planes) this.draw(p, f.side, scale, mark);
+    for (const l of this.limping) this.draw(l.plane, l.side, scale, mark);
     crowd.done();
   }
   private launch(f: Flight) {
@@ -136,8 +193,9 @@ export class Flights {
       z: home.z,
     });
     Object.assign(f, {
-      past: [],
-      age: 0,
+      planes: [],
+      lost: 0,
+      shy: 0,
       way,
       size: 0.01,
       bank: 0,
@@ -163,11 +221,6 @@ export class Flights {
     f.bank += (-turn * 0.8 - f.bank) * (1 - Math.exp(-dt * 3));
     f.x += Math.cos(f.way) * SPEED * dt;
     f.z -= Math.sin(f.way) * SPEED * dt;
-    if ((f.age += dt) > STEP) {
-      f.age = 0;
-      f.past.unshift({ x: f.x, z: f.z, way: f.way, bank: f.bank, size: f.size });
-      f.past.length = Math.min(f.past.length, POINTS);
-    }
     if (f.bombs > 0 && near < CIRCLE * 1.2 && Math.random() < dt * 0.7) this.bomb(f, f.goal);
     const landing = back && off(f, f.home) < 2;
     f.size = THREE.MathUtils.clamp(f.size + (landing ? -dt : dt) * 0.9, 0, 1);
@@ -181,41 +234,137 @@ export class Flights {
     this.fx.add(y > 0.001 ? "earth" : "splash", x, y + 0.05, z, 1.5);
     for (let i = 0; i < 3; i++) this.fx.add("smoke", x, y + 0.1, z, 1.4);
   }
-  private draw(f: Flight, planes: number, far: number) {
-    const { at, crowd } = this;
-    const scale = METRE * magnify(far);
-    const poses = [f, ...f.past];
-    for (let i = 0; i < planes; i++) {
-      at.position.set(...place(f, i, scale));
-      at.rotation.set(f.bank, f.way, 0);
-      at.scale.setScalar(scale * f.size);
-      at.updateMatrix();
-      crowd.put(f.side ? "hurricane" : "stuka", at.matrix, PAINT[f.side ? "commonwealth" : "german"]);
-      // The air twists off the tips, the more so in a turn.
-      for (const tip of [-TIP, TIP])
-        this.fx.trails.add(
-          poses.map((p) => place(p, i, scale, tip)),
-          scale * 0.22,
-          (0.28 + Math.min(Math.abs(f.bank), 0.5) * 0.8) * f.size,
-        );
+  /** Puts everybody in their place behind the leader. */
+  private form(f: Flight, count: number, scale: number, dt: number) {
+    if (count < 1) {
+      [f.goal, f.rest] = [null, 6 + Math.random() * 14];
+      return;
+    }
+    f.planes.length = Math.min(f.planes.length, count);
+    for (let i = 0; i < count; i++) {
+      const y = HIGH * (0.35 + 0.65 * f.size);
+      const slot: Pose = { ...place(f, i, scale), y, way: f.way, bank: f.bank, pitch: 0, size: f.size };
+      const p = (f.planes[i] ??= { ...slot, past: [], loose: null });
+      Object.assign(p, slot);
+      if (!p.loose) continue;
+      let most = 0;
+      for (const k of ["x", "y", "z", "way", "bank", "pitch"] as const) {
+        p.loose[k] *= Math.exp(-dt * 0.9);
+        p[k] += p.loose[k];
+        most = Math.max(most, Math.abs(p.loose[k]));
+      }
+      if (most < 0.005) p.loose = null;
     }
   }
+  /** Starts a fight between two flights that see each other, where the player sees them too. */
+  private meet(far: number) {
+    if (calm.matches) return;
+    const ready = this.flights.filter((f) => f.goal && f.stay > 0 && f.shy <= 0 && f.size === 1);
+    const near = MEET * spread(far);
+    for (const a of ready)
+      for (const b of ready) {
+        if (a.side !== 0 || b.side !== 1 || off(a, b) > near) continue;
+        if (!a.planes.length || !b.planes.length || !this.session.sight[this.hex(a)]) continue;
+        // The side that has more wings on cover comes off better. Of the enemy's we know nothing.
+        const luck = Math.min(0.35 + this.session.hud.cover * 0.08, 0.8);
+        const odds = this.own === 0 ? 1 - luck : luck;
+        const air = new Dogfight([a.planes, b.planes], HIGH, odds, this.fx, (p, side) => {
+          const f = side ? b : a;
+          f.lost++;
+          f.planes = f.planes.filter((o) => o !== p);
+          this.limping.push({ plane: p, side, home: f.home, left: LIMP, puff: 0 });
+        });
+        this.fight = { a, b, air };
+        return;
+      }
+  }
+  private brawl(dt: number, far: number, scale: number) {
+    if (!this.fight) return;
+    const { a, b, air } = this.fight;
+    air.update(dt, spread(far), (leader, i) => place(leader, i, scale));
+    for (const f of [a, b]) {
+      const [leader] = f.planes;
+      if (!leader) continue;
+      Object.assign(f, { x: leader.x, z: leader.z, way: leader.way, bank: leader.bank });
+    }
+    if (!air.over) return;
+    this.fight = null;
+    // Back to the job, from wherever each of them is.
+    for (const f of [a, b]) {
+      f.shy = SHY;
+      f.planes.forEach((p, i) => {
+        const slot = place(f, i, scale);
+        p.loose = {
+          x: p.x - slot.x,
+          y: p.y - HIGH,
+          z: p.z - slot.z,
+          way: wrap(p.way - f.way),
+          bank: p.bank - f.bank,
+          pitch: p.pitch,
+        };
+      });
+    }
+  }
+  /** Home on a smoking engine, lower and lower. */
+  private limp(dt: number) {
+    for (const l of this.limping) {
+      const { plane: p } = l;
+      l.left -= dt;
+      p.size = THREE.MathUtils.clamp(l.left / 1.5, 0, 1);
+      glide(p, Math.atan2(p.z - l.home.z, l.home.x - p.x), HIGH * 0.45, 0.8, SPEED * 0.9, dt);
+      if ((l.puff -= dt) > 0) continue;
+      l.puff = 0.06;
+      this.fx.add("soot", p.x, p.y, p.z, 0.8 * p.size);
+      if (Math.random() < 0.4) this.fx.add("fire", p.x, p.y, p.z, 0.8 * p.size);
+    }
+    this.limping = this.limping.filter((l) => l.left > 0);
+  }
+  private draw(p: Plane, side: number, scale: number, mark: boolean) {
+    const { at, crowd } = this;
+    if (mark) {
+      const { x, y, z, way, bank, pitch, size } = p;
+      p.past.unshift({ x, y, z, way, bank, pitch, size });
+      p.past.length = Math.min(p.past.length, POINTS);
+    }
+    at.position.set(p.x, p.y, p.z);
+    at.rotation.set(p.bank, p.way, p.pitch);
+    at.scale.setScalar(scale * p.size);
+    at.updateMatrix();
+    crowd.put(side ? "hurricane" : "stuka", at.matrix, PAINT[side ? "commonwealth" : "german"]);
+    // The air twists off the tips, the more so in a turn.
+    const poses = [p, ...p.past];
+    for (const out of [-TIP, TIP])
+      this.fx.trails.add(
+        poses.map((o) => tip(o, out * scale)),
+        scale * 0.22,
+        (0.28 + Math.min(Math.abs(p.bank), 0.5) * 0.8) * p.size,
+      );
+  }
 }
-/** Where plane `i` of an arrowhead is, or a point `tip` metres out on its wing. */
-function place(p: Pose, i: number, scale: number, tip = 0): [number, number, number] {
+/** How much wider a fight is, as aircraft are drawn bigger from far away. */
+const spread = (far: number) => 1 + (magnify(far) - 1) * 0.7;
+/** Where plane `i` of an arrowhead flies. */
+function place(p: Spot & { way: number }, i: number, scale: number): Spot {
+  if (!i) return { x: p.x, z: p.z };
   const [c, s] = [Math.cos(p.way), -Math.sin(p.way)];
   const gap = scale * 15;
-  const out = tip * scale * p.size;
-  const [back, side] = [i ? gap : 0, (i ? (i % 2 ? gap : -gap) : 0) + out * Math.cos(p.bank)];
-  const high = HIGH * (0.35 + 0.65 * p.size) - out * Math.sin(p.bank);
-  return [p.x - c * back - s * side, high, p.z - s * back + c * side];
+  const side = i % 2 ? gap : -gap;
+  return { x: p.x - c * gap - s * side, z: p.z - s * gap + c * side };
+}
+/** A point `far` out on the wing. */
+function tip(p: Pose, far: number): Point {
+  const [c, s] = [Math.cos(p.way), -Math.sin(p.way)];
+  const out = far * p.size;
+  const side = out * Math.cos(p.bank);
+  return [p.x - s * side, p.y - out * Math.sin(p.bank), p.z + c * side];
 }
 function grounded(side: number, job: Job): Flight {
   const spot = { x: 0, z: 0 };
   const rest = 1 + Math.random() * 8;
   return {
-    past: [],
-    age: 0,
+    planes: [],
+    lost: 0,
+    shy: 0,
     side,
     job,
     rest,

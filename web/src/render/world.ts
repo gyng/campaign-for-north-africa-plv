@@ -60,7 +60,7 @@ export class World {
   private calm = matchMedia("(prefers-reduced-motion: reduce)");
   private places: Places;
   private convoys: Convoys;
-  private flights: Flights;
+  readonly flights: Flights;
   private plants: Plants;
   private overlay: Overlay;
   private labels: Labels;

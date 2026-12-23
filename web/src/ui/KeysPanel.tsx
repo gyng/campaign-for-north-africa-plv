@@ -32,6 +32,7 @@ const KEYS = {
     ["0", "The camera follows the action by itself"],
     ["F, V, B", "Supply, ships, aircraft"],
     ["E, N, I", "Log, numbers, under the hood"],
+    ["F4", "Calendar"],
     ["Space, + and \u2212", "Pause and speed"],
     ["Enter", "Talk, with two players"],
   ],

@@ -9,6 +9,7 @@ export class Trails {
   private at = new THREE.BufferAttribute(new Float32Array(MOST * 3), 3);
   private tint = new THREE.BufferAttribute(new Float32Array(MOST * 4), 4);
   private used = 0;
+  private paint = new THREE.Color();
 
   constructor() {
     const shape = new THREE.BufferGeometry();
@@ -26,9 +27,10 @@ export class Trails {
     this.mesh.renderOrder = 6;
   }
   /** One ribbon, newest point first. It thins out and widens towards its end. */
-  add(points: Point[], width: number, alpha: number) {
+  add(points: Point[], width: number, alpha: number, colour = "#fffcf5") {
     const n = points.length - 1;
     if (n < 1 || this.used + n * 6 > MOST) return;
+    const { r, g, b } = this.paint.set(colour);
     const edges = points.map(([x, y, z], i) => {
       const [a, b] = [points[Math.max(i - 1, 0)], points[Math.min(i + 1, n)]];
       const [dx, dz] = [a[0] - b[0], a[2] - b[2]];
@@ -50,7 +52,7 @@ export class Trails {
         [q.r, q.a],
       ] as [number[], number][]) {
         this.at.setXYZ(this.used, x, y, z);
-        this.tint.setXYZW(this.used++, 1, 0.99, 0.96, a);
+        this.tint.setXYZW(this.used++, r, g, b, a);
       }
     }
   }

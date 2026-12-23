@@ -22,7 +22,7 @@ export type Hover = {
   plan: { way: number[]; effort: number } | null;
   odds: Odds | null;
 };
-export type Panel = "air" | "ships" | "stats" | "keys" | "log" | null;
+export type Panel = "air" | "ships" | "stats" | "keys" | "log" | "calendar" | null;
 export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 

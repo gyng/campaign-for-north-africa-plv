@@ -1,4 +1,5 @@
 // Asks Wikipedia whether every article in web/src/data/wiki.ts is there, and prints what each is about.
+import { HISTORY } from "../web/src/data/calendar.ts";
 import * as pages from "../web/src/data/wiki.ts";
 
 const titles = [
@@ -6,6 +7,7 @@ const titles = [
     ...[pages.UNIT_PAGES, pages.PERSON_PAGES, pages.TANK_PAGES, pages.WAR_PAGES, pages.TOWN_PAGES].flatMap(
       (p) => Object.values(p),
     ),
+    ...Object.values(HISTORY).flatMap((h) => h.flatMap((p) => p.page ?? [])),
     ...Object.values(pages.KIT).flatMap((k) => Object.values(k).map(([, title]) => title)),
   ]),
 ];

@@ -307,6 +307,7 @@ export class Controls {
       F1: () => this.next(e.shiftKey),
       F2: () => desk.pickAll(session.mine.map((v) => v.id)),
       F3: () => this.fight(),
+      F4: () => desk.open("calendar"),
       Enter: () => desk.talk(),
       KeyO: () => u && desk.send("found", u.id),
       KeyL: () => u && session.side === 0 && desk.send("lead", u.id),

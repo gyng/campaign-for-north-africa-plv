@@ -57,6 +57,8 @@ export type Catalog = {
     goal: [axis: string, commonwealth: string];
     /** Whether Rommel is there to lead. */
     rommel: boolean;
+    /** Chance of each kind of weather in a stage. */
+    weather: number[];
   }[];
   week: number;
   brokenAt: number;

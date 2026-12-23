@@ -24,11 +24,13 @@ import { Icon, Tip } from "./kit.tsx";
 
 const SKY_ICONS = [CloudSun, Sun, Wind, CloudRain];
 export function When() {
-  const { session } = useDesk();
+  const desk = useDesk();
+  const { session } = desk;
   const { hud } = session;
   const Sky = SKY_ICONS[hud.sky] ?? CloudSun;
   return (
     <Tip
+      keys="F4"
       text={
         <>
           {days(session.scene.stages - hud.stage - hud.part)} left.
@@ -38,9 +40,11 @@ export function When() {
         </>
       }
     >
-      <h2 id="when" tabIndex={0}>
-        {date(hud.stage, hud.part, session.scene.from)}
-        {hud.sky > 0 && <Sky size={18} aria-label={SKIES[hud.sky]} />}
+      <h2 id="when">
+        <button aria-expanded={desk.panel === "calendar"} onClick={() => desk.open("calendar")}>
+          {date(hud.stage, hud.part, session.scene.from)}
+          {hud.sky > 0 && <Sky size={18} aria-label={SKIES[hud.sky]} />}
+        </button>
       </h2>
     </Tip>
   );

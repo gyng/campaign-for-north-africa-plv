@@ -2,6 +2,7 @@ import { Tooltip } from "radix-ui";
 import { Advisor } from "./Advisor.tsx";
 import { AirPanel } from "./AirPanel.tsx";
 import { Tools, When } from "./Bar.tsx";
+import { CalendarPanel } from "./CalendarPanel.tsx";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { DumpCard } from "./DumpCard.tsx";
@@ -27,7 +28,14 @@ import { Subtitle } from "./Subtitle.tsx";
 import { Todo } from "./Todo.tsx";
 import { UnitCard } from "./UnitCard.tsx";
 
-const PANELS = { air: AirPanel, ships: ShipsPanel, stats: StatsPanel, keys: KeysPanel, log: LogPanel };
+const PANELS = {
+  air: AirPanel,
+  ships: ShipsPanel,
+  stats: StatsPanel,
+  keys: KeysPanel,
+  log: LogPanel,
+  calendar: CalendarPanel,
+};
 
 /** One thing at a time on the right: an open panel, a dump, or the unit picked. */
 function Right() {

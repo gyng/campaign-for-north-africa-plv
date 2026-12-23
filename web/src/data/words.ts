@@ -105,8 +105,13 @@ export function ending(s: Session) {
 const DAYS = 7 / 3;
 /** The day a stage falls on. `from` is the first day of the campaign. */
 export function date(stage: number, part = 0, from = "1941-03-24") {
-  const day = new Date(Date.parse(from) + Math.floor((stage + part) * DAYS) * 86400000);
-  return day.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return dayName(from, dayOf(stage, part), { day: "numeric", month: "long", year: "numeric" });
+}
+/** Whole days since the campaign began. */
+export const dayOf = (stage: number, part = 0) => Math.floor((stage + part) * DAYS);
+export function dayName(from: string, day: number, how: Intl.DateTimeFormatOptions) {
+  const at = new Date(Date.parse(from) + day * 86400000);
+  return at.toLocaleDateString("en-GB", { ...how, timeZone: "UTC" });
 }
 export const tons = (v: number) =>
   v >= 9950 ? `${Math.round(v / 1000)}k t` : `${(Math.round(v / 10) * 10).toLocaleString("en-GB")} t`;
