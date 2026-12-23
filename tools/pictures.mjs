@@ -27,8 +27,18 @@ async function shot(file, width = 1600) {
   console.log(`docs/${file}`);
 }
 /** The same war on every run, played by the computer for some stages and then stopped. */
-const war = (key, stages) =>
-  page.evaluate(
+async function war(key, stages) {
+  // A war in another country loads the page again.
+  const away = await page.evaluate((key) => {
+    const { core, catalog } = window.cna.session;
+    const scenario = catalog.scenarios.findIndex((s) => s.key === key);
+    if (core.here(scenario)) return false;
+    window.cna.start({ side: 2, strict: false, scenario });
+    return true;
+  }, key);
+  if (away) await page.waitForEvent("load");
+  await page.waitForFunction((away) => window.cna && !(away && window.cna.session.demo), away);
+  await page.evaluate(
     ([key, stages]) => {
       const { session, start, desk } = window.cna;
       const { scenarios, stageSecs, tickHz } = session.catalog;
@@ -41,6 +51,7 @@ const war = (key, stages) =>
     },
     [key, stages],
   );
+}
 const look = (x, z, far) =>
   page.evaluate(
     ([x, z, far]) => (window.cna.desk.goTo(x, z, far), window.cna.world.camera.jump()),
@@ -70,6 +81,18 @@ await shot("battle.webp");
 await page.evaluate(() => window.cna.desk.set({ layer: "plan" }));
 await over("gazala", 0, 1, 34);
 await shot("layers.webp");
+
+await war("singapore", 8);
+// Wherever they fight, with some of the road behind them.
+await look(
+  ...(await page.evaluate(() => {
+    const { battles, mine } = window.cna.session;
+    const { x, z } = battles[0] ?? mine[0];
+    return [x, z + 1, 14];
+  })),
+);
+await page.evaluate(() => window.cna.desk.set({ layer: null }));
+await shot("jungle.webp");
 
 // What a link to the repository or the game shows: the title over the battle.
 await page.setViewportSize({ width: 1280, height: 640 });

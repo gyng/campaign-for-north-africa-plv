@@ -10,6 +10,7 @@ import {
   ScrollText,
   Play,
   Ship,
+  Snowflake,
   Sun,
   Truck,
   Video,
@@ -27,7 +28,8 @@ export function When() {
   const desk = useDesk();
   const { session } = desk;
   const { hud } = session;
-  const Sky = SKY_ICONS[hud.sky] ?? CloudSun;
+  const frost = hud.sky === 2 && session.theatre.look === "steppe";
+  const Sky = frost ? Snowflake : (SKY_ICONS[hud.sky] ?? CloudSun);
   return (
     <Tip
       keys="F4"

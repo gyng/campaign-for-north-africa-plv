@@ -25,8 +25,24 @@ export const lookFrom = (at: THREE.Vector3) => void eye.value.copy(at);
 /** Copies differ this much in where they change over. */
 const SPREAD = 0.24;
 
+/** What plants in a wet country do. */
+export type Habit = {
+  /** Autumn and snow, as the ground has them. */
+  season: { value: THREE.Vector2 };
+  /** Above 1, they are left out nearer to the camera. */
+  thin: { value: number };
+  /** Where units stand, so that the trees there make room: a picture with this many points to a hex. */
+  trodden: { value: THREE.Texture | null };
+  fine: number;
+  edge: number;
+  /** The colour that the leaves turn to, for trees that lose them. */
+  turned: string | null;
+  snow: string;
+};
 /** The last level sinks as it fades. The others give way to the next at once. */
-function faded(m: THREE.Material, from: number, to: number, last: boolean) {
+function faded(m: THREE.Material, from: number, to: number, last: boolean, habit?: Habit) {
+  // Two shaders that differ only in what they are given here would otherwise be taken for one.
+  m.customProgramCacheKey = () => `plants ${!!habit} ${!!habit?.turned}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { eye, span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) } });
     s.vertexShader = s.vertexShader
@@ -40,6 +56,7 @@ function faded(m: THREE.Material, from: number, to: number, last: boolean) {
         grown *= 1.0 - smoothstep(span.y * span.z, span.y + 0.001, away) * step(span.z, 0.99);
         vec3 transformed = position * grown;`,
       );
+    if (habit) dress(s, habit);
     // Leaves are lit by the way their plant bulges there, whichever side of them is seen.
     s.fragmentShader = s.fragmentShader.replace(
       "#include <normal_fragment_begin>",
@@ -49,20 +66,66 @@ function faded(m: THREE.Material, from: number, to: number, last: boolean) {
   return m;
 }
 
+/** Trees sink where a unit stands, and follow the season. */
+function dress(s: { uniforms: object; vertexShader: string; fragmentShader: string }, habit: Habit) {
+  const { season, thin, trodden, fine, edge, turned, snow } = habit;
+  Object.assign(s.uniforms, {
+    season,
+    thin,
+    trodden,
+    turned: { value: new THREE.Color(turned ?? "#ffffff") },
+    snow: { value: new THREE.Color(snow) },
+  });
+  s.vertexShader = s.vertexShader
+    .replace(
+      "#include <common>",
+      "#include <common>\nuniform sampler2D trodden;\nuniform vec2 season;\nuniform float thin;\nvarying vec2 dressed;",
+    )
+    .replace("distance(root, eye)", "distance(root, eye) * thin")
+    .replace(
+      "vec3 transformed = position * grown;",
+      `vec2 square = ((root.xz + ${edge}.0) * ${fine}.0 + 0.5) / vec2(textureSize(trodden, 0));
+      grown *= 1.0 - texture2D(trodden, square).r;
+      dressed = vec2(${turned ? "season.x * step(0.36, position.y) * (0.55 + 0.45 * luck)" : "0.0"},
+        season.y * smoothstep(0.1, 0.8, normal.y) * ${turned ? "0.45" : "0.8"});
+      vec3 transformed = position * grown;`,
+    );
+  s.fragmentShader = s.fragmentShader
+    .replace(
+      "#include <common>",
+      "#include <common>\nuniform vec3 turned, snow;\nuniform vec2 season;\nvarying vec2 dressed;",
+    )
+    .replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+      float leaf = dot(diffuseColor.rgb, vec3(0.33));
+      // Late in the year the leaves are down, and only grey twigs are left.
+      vec3 autumn = mix(turned * (0.4 + leaf * 2.2), vec3(0.2, 0.17, 0.14) * (0.5 + leaf * 2.0), season.y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, autumn, dressed.x);
+      diffuseColor.rgb = mix(diffuseColor.rgb, snow, dressed.y);`,
+    );
+}
+
 export class Stand {
   readonly group = new THREE.Group();
   private patches: (Omit<Level, "shape"> & { mesh: THREE.InstancedMesh; x: number; z: number })[] = [];
   private half: number;
+  private thin: { value: number };
 
   /** Copies are kept in squares `patch` wide, so that those out of view cost nothing. */
-  constructor(levels: Level[], copies: Copy[], patch: number) {
+  constructor(levels: Level[], copies: Copy[], patch: number, habit?: Habit) {
     this.half = patch * 0.72;
+    this.thin = habit?.thin ?? { value: 1 };
     const looks = levels.map((l, i) => {
       const last = i === levels.length - 1;
       const side = THREE.DoubleSide;
       const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side });
       const dark = new THREE.MeshDepthMaterial({ side });
-      return { ...l, look: faded(plain, l.from, l.to, last), shade: faded(dark, l.from, l.to, last) };
+      return {
+        ...l,
+        look: faded(plain, l.from, l.to, last, habit),
+        shade: faded(dark, l.from, l.to, last, habit),
+      };
     });
     const squares = new Map<string, Copy[]>();
     for (const c of copies) {
@@ -102,8 +165,8 @@ export class Stand {
     const at = eye.value;
     for (const p of this.patches) {
       const far = Math.hypot(p.x - at.x, at.y, p.z - at.z);
-      const slack = 1 + SPREAD / 2;
-      p.mesh.visible = (far + this.half) * slack > p.from && (far - this.half) / slack < p.to;
+      const [slack, thin] = [1 + SPREAD / 2, this.thin.value];
+      p.mesh.visible = (far + this.half) * slack * thin > p.from && ((far - this.half) * thin) / slack < p.to;
       p.mesh.castShadow = p.shadow && far - this.half < SHADE_REACH;
     }
   }

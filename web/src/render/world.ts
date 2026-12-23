@@ -2,7 +2,7 @@
 import type { Layer } from "../data/layers.ts";
 import { Paint } from "../sim/paint.ts";
 import * as THREE from "three";
-import { SKY } from "../data/look.ts";
+import { FROST, SKY } from "../data/look.ts";
 import { DAYS } from "../data/words.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Desk } from "../ui/desk.ts";
@@ -34,6 +34,8 @@ const [HOT, STORM, RAIN] = [1, 2, 3];
 
 /** Seconds between looks at who holds what. */
 const REPAINT = 0.5;
+/** Woods are seen as models only this much nearer when the map is printed over them. */
+const THIN = 1.8;
 
 export class World {
   private paint: Paint;
@@ -181,16 +183,20 @@ export class World {
   }
 
   private light(dt: number) {
-    const { hud } = this.desk.session;
-    // A storm or rain covers a third of the map, so the light follows what is under the camera.
+    const { hud, theatre } = this.desk.session;
+    /** Frost: no wind and no dust, only the light. */
+    const cold = theatre.look === "steppe" && hud.sky === STORM;
+    // A storm or rain covers a third of the map, or all of it, so the light follows what is under the camera.
     const third = this.ground.width / 3;
     const { target, distance } = this.camera;
     const local = hud.sky === STORM || hud.sky === RAIN;
-    const [from, to] = [hud.region * third, (hud.region + 1) * third];
+    const [from, to] = theatre.wide
+      ? [-9, this.ground.width + 9]
+      : [hud.region * third, (hud.region + 1) * third];
     const step = THREE.MathUtils.smoothstep;
     const under = step(target.x, from - 4, from + 4) * (1 - step(target.x, to - 4, to + 4));
     const near = target.x > from - distance && target.x < to + distance;
-    const sky = SKY[(hud.sky ?? 0) as keyof typeof SKY];
+    const sky = cold ? FROST : SKY[(hud.sky ?? 0) as keyof typeof SKY];
     const share = hud.sky ? (local ? under : 1) : 0;
     const k = 1 - Math.exp(-dt * 1.5);
     this.share += (share - this.share) * k;
@@ -213,7 +219,7 @@ export class World {
       (1 + (sky.power / 3.1 - 1) * this.share) *
       (1 + this.lightning(dt, hud.sky === RAIN && near) * 1.6);
     // What the ground throws back is sunlight too, so it goes with the sun.
-    fill.groundColor.set("#8c6f45").multiplyScalar(0.55 + 0.17 * day.power);
+    fill.groundColor.set(this.ground.land.country.bounce).multiplyScalar(0.55 + 0.17 * day.power);
     fill.intensity = day.low;
     for (const { mesh } of [this.clouds, this.front]) {
       const { light, glow, low } = mesh.material.uniforms;
@@ -226,14 +232,15 @@ export class World {
       [storm.value, STORM],
       [shower.value, RAIN],
     ] as const) {
-      zone.x += ((hud.sky === kind ? 1 : 0) - zone.x) * k;
+      zone.x += ((hud.sky === kind && !cold ? 1 : 0) - zone.x) * k;
       // It moves to another third only once the old one has cleared.
       if (hud.sky === kind && (zone.x < 0.1 || zone.z === 0)) [zone.y, zone.z] = [from, to];
       if (hud.sky === kind && zone.y !== from) zone.x = Math.max(0, zone.x - k * 2);
     }
 
     this.air = {
-      sand: hud.sky === STORM && near ? 1 : 0.06,
+      // Only a dry country has dust in the air.
+      sand: hud.sky === STORM && near && !cold ? 1 : theatre.look === "desert" ? 0.06 : 0,
       rain: hud.sky === RAIN && near ? 0.8 : 0,
       heat: hud.sky === HOT ? 1 : 0,
     };
@@ -301,6 +308,7 @@ export class World {
     this.names?.update(this.desk.menu ? "land" : settings.map, this.day.night);
     this.sheet?.update(paper);
     this.table.clear(printed);
+    this.ground.uniforms.thin.value = printed ? THIN : 1;
     this.ground.uniforms.overprint.value = +(printed && !bare);
     const { flatmap } = this.ground.uniforms;
     if (flatmap.value !== +paper) {
@@ -339,13 +347,14 @@ export class World {
     this.ground.uniforms.time.value = this.time;
     this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare ? 1 : 0;
     this.ground.see(session.sight, dt);
+    this.ground.date(this.today);
     this.repaint(dt);
     this.light(dt);
     const far = this.camera.distance;
     this.army.focus = this.pip.followed;
     this.army.update(dt, far, running, this.camera.target);
     this.ground.rainfall.update(dt, session.hud.sky === RAIN, this.army.units.values());
-    this.plants.update(this.camera.lens.position);
+    this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
     this.convoys.update(running ? dt : 0, this.time, far);
     this.flights.update(running ? dt : 0, far);

@@ -14,6 +14,33 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.6",
+    date: "2026-12-23",
+    title: "Four New Fronts",
+    summary:
+      "The war is no longer only in Africa. You can now fight for Singapore, on the road to Arnhem, up the Yangtze to Wuhan and on the road to Moscow. Each has its own map, armies, commanders, tanks and countryside. Pick one on a map of the world, then choose your side. These campaigns are ours and not from the board game, so their strengths are estimates.",
+    kinds: {
+      New: [
+        "Fall of Singapore: Japan comes down Malaya through jungle and rubber, partly on bicycles",
+        "Market Garden: airborne troops live on air drops until the tanks reach them",
+        "Battle of Wuhan: ships follow Japan up the Yangtze from port to port, and stop at the first town that China holds",
+        "The road to Moscow: railways are relaid behind the front, units that are shut in give up, and mud and frost come late in the year",
+        "A map of the world to pick a campaign on. The side, the clock and the rules come after it",
+        "Counters can wear Soviet signs",
+      ],
+      Fixed: [
+        "Counters that are put down no longer throw their shadow far away",
+        "The code box for two players is wide enough to type in",
+      ],
+      Art: [
+        "Jungle, rubber, paddy fields, polders, birch woods and rivers with bridges, with snow in November",
+        "Messerschmitts fly over Africa, and Stukas leave the dogfights to them",
+        "Soviet units have a voice",
+      ],
+      "Under the hood": ["AI players can pick any campaign"],
+    },
+  },
+  {
     version: "0.5",
     date: "2026-12-23",
     title: "Dogfights and Deadlines",

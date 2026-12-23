@@ -1,6 +1,6 @@
 // Buttons above the small map that paint the whole map, with the key to the colours.
 import { EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
-import { KINDS, LAYERS, type Layer, ORDER } from "../data/layers.ts";
+import { LAYERS, type Layer, ORDER, soils } from "../data/layers.ts";
 import { SIDES } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -9,21 +9,20 @@ import { MAPS } from "./settings.ts";
 
 const SIGNS = { plan: Swords, held: Flag, ground: Mountain, going: Truck, fed: Fuel };
 
-const LINES =
-  "Red is a road, dashed red a track, and black with ticks a railway. Dashed blue is a dry river bed.";
+const LINES = "Red is a road, dashed red a track, and black with ticks a railway.";
 /** What the button says for the map in view. */
-const PRINTED = {
+const printed = (blue: string) => ({
   land: ["Printed map", "Lays a staff map of the time over the land. Once more for the paper alone."],
-  both: ["Printed over the land", `${LINES} Once more for the paper alone.`],
-  paper: ["Paper map", `${LINES} Once more for the land itself.`],
-} as const;
+  both: ["Printed over the land", `${LINES} ${blue} Once more for the paper alone.`],
+  paper: ["Paper map", `${LINES} ${blue} Once more for the land itself.`],
+});
 
 /** The key to a layer, with this theatre's sides and its kinds of ground. */
 function keyOf(session: Session, layer: Layer): [colour: string, name: string][] {
   const { catalog } = session;
   if (layer === "ground") {
-    const there = new Set(session.core.layer("terrain"));
-    return catalog.terrain.flatMap(({ name }, i) => (i && there.has(i) ? [[KINDS[i], name]] : []));
+    const names = catalog.terrain.map((t) => t.name);
+    return soils(session.theatre.look, session.core.layer("terrain"), names).map(([c, n]) => [c, n]);
   }
   const own = (name: string) =>
     name.replace(/(the )?Axis/, SIDES[0]).replace(/(the )?Commonwealth/, SIDES[1]);
@@ -33,6 +32,8 @@ function keyOf(session: Session, layer: Layer): [colour: string, name: string][]
 export function Layers() {
   const desk = useDesk();
   const { map } = desk.settings;
+  const { theatre } = desk.session;
+  const PRINTED = printed(theatre.look === "desert" ? "Dashed blue is a dry river bed." : "Blue is water.");
   // What changed hands in the last week, to the nearest hundred.
   const area = (side: number) =>
     `${(Math.round(desk.session.territory.area(side) / 100) * 100).toLocaleString("en")} km²`;

@@ -1,5 +1,5 @@
 // The wasm sim, its catalog, and windows onto its rows. The only file that knows the exports.
-import type { Nation } from "../data/look.ts";
+import type { Look, Nation } from "../data/look.ts";
 export type UnitKind = {
   key: string;
   name: string;
@@ -44,7 +44,7 @@ export type Theatre = {
   regions: [string, string, string];
   /** Rain and storms cover the whole map. */
   wide: boolean;
-  look: "desert" | "jungle" | "polder" | "river" | "steppe";
+  look: Look;
   source: string;
   /** Its map in degrees: west, south, east, north. */
   frame: [number, number, number, number];

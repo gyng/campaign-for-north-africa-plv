@@ -52,6 +52,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.
+- `look` in a theatre's `theatre.toml` picks a row of `COUNTRY` in `web/src/data/look.ts`: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees.
 - `web/src/data` has the words, the colours, the sound cues and the changelog.
 - `web/src/data/wiki.ts` has the Wikipedia articles. `node tools/wiki.mjs` asks Wikipedia whether they are all still there.
 - `art/sfx/cues.json` says how each sound was made. `node tools/sfx.mjs` lists missing ones. Rendering needs `ELEVENLABS_API_KEY`.

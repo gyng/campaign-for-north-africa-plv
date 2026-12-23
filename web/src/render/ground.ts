@@ -55,6 +55,10 @@ export class Ground {
     dawn: { value: new THREE.Vector2(1, 1) },
     /** The same for rain. */
     shower: { value: new THREE.Vector3(0, 0, 0) },
+    /** Above 1, woods give way to painted ones nearer to the camera, so that they hide less of the print. */
+    thin: { value: 1 },
+    /** How far the leaves have turned, and how much snow lies. */
+    season: { value: new THREE.Vector2() },
   };
 
   constructor(core: Core, grid: Grid, renderer: THREE.WebGLRenderer) {
@@ -88,13 +92,22 @@ export class Ground {
     this.uniforms.degrees.value.set(sheet.west, sheet.north, sheet.lon, sheet.lat);
     this.rainfall = new Rainfall(core, grid);
     this.uniforms.falls.value = this.rainfall.map;
-    const small = grain(renderer);
+    const small = grain(renderer, this.land.country.green);
     this.dots = small.dots;
     this.mesh = tiles(frame, this.land.tall, surface(this.land, small, this.uniforms));
   }
 
   height(x: number, z: number) {
     return this.land.height.at(x, z);
+  }
+
+  /** Autumn and snow, where there are any. The first snow of 1941 fell in October, and the frost came in November. */
+  date(today: Date) {
+    if (!this.land.country.green?.seasons) return;
+    const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;
+    const { smoothstep } = THREE.MathUtils;
+    const winter = Math.max(smoothstep(day, 300, 335), 1 - smoothstep(day, 70, 100));
+    this.uniforms.season.value.set(smoothstep(day, 235, 285) * (day > 200 ? 1 : 0), winter);
   }
 
   /** Paints the hexes, or lets the paint fade when there is none. */

@@ -1,7 +1,7 @@
 // The whole theatre in a corner. Click or drag on it to look there.
 import { isThin } from "../data/stock.ts";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { GROUND, SIDE } from "../data/look.ts";
+import { COUNTRY, SIDE } from "../data/look.ts";
 import { useDesk } from "./desk.ts";
 
 /** The most room that it takes, in pixels. */
@@ -26,12 +26,13 @@ export function MiniMap() {
   useEffect(() => {
     const terrain = session.core.layer("terrain");
     const road = session.core.layer("road");
+    const { ground } = COUNTRY[session.theatre.look];
     const flat = new OffscreenCanvas(cols * 2, rows);
     const g = flat.getContext("2d") as OffscreenCanvasRenderingContext2D;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
-        g.fillStyle = road[i] ? "#5c4a35" : terrain[i] ? GROUND[terrain[i]] : "#17323c";
+        g.fillStyle = road[i] ? "#5c4a35" : terrain[i] ? ground[terrain[i]] : "#17323c";
         g.fillRect(c * 2 + (r & 1), r, 2, 1);
       }
     land.current = flat.transferToImageBitmap();
@@ -63,17 +64,19 @@ export function MiniMap() {
     }
     // A storm or rain over its third, in slanted lines.
     const { sky, region } = session.hud;
-    if (sky > 1) {
+    // Weather over the whole map needs no mark.
+    if (sky > 1 && !session.theatre.wide) {
       const wide = w / 3;
       g.save();
       g.beginPath();
       if (sky === 2) g.rect(region * wide, 0, wide, h);
       else {
-        // Rain does not get far from the sea.
+        // Rain does not get far from the sea, but in a wet country it falls everywhere.
+        const reach = session.theatre.look === "desert" ? RAIN_REACH : 255;
         const far = session.core.layer("fromSea");
         for (let c = Math.floor((region * cols) / 3); c < ((region + 1) * cols) / 3; c++) {
           let r = 0;
-          while (r < rows && far[r * cols + c] <= RAIN_REACH) r++;
+          while (r < rows && far[r * cols + c] <= reach) r++;
           g.rect(c * K, 0, K + 0.5, r * row * K);
         }
       }

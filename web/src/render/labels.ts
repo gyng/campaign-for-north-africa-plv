@@ -10,7 +10,18 @@ import type { Town } from "../sim/session.ts";
 import type { Camera } from "./camera.ts";
 import type { Ground } from "./ground.ts";
 
-type Tag = { el: HTMLElement; html: string; kind: string; used: boolean; wide: number; high: number };
+type Tag = {
+  el: HTMLElement;
+  html: string;
+  kind: string;
+  used: boolean;
+  wide: number;
+  high: number;
+  /** What the page has of it now, so that only what changed is written. */
+  at: string;
+  on: boolean;
+  under: boolean;
+};
 /** On the screen: left, top, right, bottom. */
 type Box = [number, number, number, number];
 const HUD = "#left, #when, #news .news, #tools, .card, #strip, #mini, .menu";
@@ -99,7 +110,10 @@ export class Labels {
       const [what, id] = key.split(":");
       if (what === "dump" || what === "town" || what === "fight" || what === "flight") el.dataset[what] = id;
       this.root.append(el);
-      this.tags.set(key, (tag = { el, html: "", kind: "", used: true, wide: 0, high: 0 }));
+      this.tags.set(
+        key,
+        (tag = { el, html: "", kind: "", used: true, wide: 0, high: 0, at: "", on: true, under: false }),
+      );
     }
     tag.used = true;
     if (tag.html !== html) {
@@ -109,18 +123,23 @@ export class Labels {
     if (tag.kind !== kind) {
       tag.el.className = tag.kind = kind;
       tag.wide = 0;
+      tag.under = false;
     }
     return tag;
   }
   /** Puts the middle of the lower edge of a tag there. */
   private show(tag: Tag, px: number, py: number, front: boolean, hide = false) {
     const on = front && px > -90 && py > -40 && px < innerWidth + 90 && py < innerHeight + 60;
-    tag.el.style.visibility = on ? "visible" : "hidden";
-    tag.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`;
-    const under = this.panels.some(
-      (r) => px > r.left - 34 && px < r.right + 34 && py > r.top - 2 && py < r.bottom + 26,
-    );
-    tag.el.classList.toggle("under", under || hide);
+    if (on !== tag.on) tag.el.style.visibility = on ? "visible" : "hidden";
+    tag.on = on;
+    if (!on) return;
+    const at = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`;
+    if (at !== tag.at) tag.el.style.transform = tag.at = at;
+    const under =
+      hide ||
+      this.panels.some((r) => px > r.left - 34 && px < r.right + 34 && py > r.top - 2 && py < r.bottom + 26);
+    if (under !== tag.under) tag.el.classList.toggle("under", under);
+    tag.under = under;
   }
 
   /** Names of towns, the big ones first. Each takes the first place around its town that nothing else covers. */
@@ -132,6 +151,9 @@ export class Labels {
     for (const i of order) {
       const [t, kind] = [session.towns[i], towns[i]];
       if (kind.size < 2 && far > SMALL_TOWNS) continue;
+      const [x, y, front] = this.camera.screen(t.x, this.ground.height(t.x, t.z), t.z);
+      // Far outside the view it needs no place. A tag that was not asked for is taken away.
+      if (!front || x < -300 || y < -200 || x > innerWidth + 300 || y > innerHeight + 200) continue;
       const port =
         kind.port > 0 && far < 60
           ? `<i>${"▪".repeat(Math.ceil(t.level))}${"▫".repeat(Math.max(0, kind.levels - Math.ceil(t.level)))}</i>`
@@ -142,7 +164,6 @@ export class Labels {
       // Read once for each new text, or the page would lay itself out again in every frame.
       if (!tag.wide) [tag.wide, tag.high] = [tag.el.offsetWidth, tag.el.offsetHeight];
       const { wide, high } = tag;
-      const [x, y, front] = this.camera.screen(t.x, this.ground.height(t.x, t.z), t.z);
       const [, low] = this.camera.screen(t.x, 0, this.clear(t.x, t.z + 0.55));
       const [edge] = this.camera.screen(t.x + 1, this.ground.height(t.x, t.z), t.z);
       const [under, off] = [UNDER, BESIDE].map(([least, far_]) => Math.max(least, (edge - x) * far_));
@@ -198,10 +219,6 @@ export class Labels {
     }
     for (const t of this.tags.values()) t.used = false;
 
-    // Whole addresses, or the style sheet would look for them beside itself.
-    session.theatre.flags.forEach((f, i) =>
-      this.root.style.setProperty(`--flag${i}`, `url("${new URL(`./flags/${f}.webp`, document.baseURI)}")`),
-    );
     this.root.classList.toggle("paper", desk.settings.map !== "land" && !desk.menu);
     this.towns(far);
 

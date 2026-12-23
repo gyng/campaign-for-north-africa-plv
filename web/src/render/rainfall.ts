@@ -1,5 +1,6 @@
 // Where rain is drawn. By the rules it reaches a hundred kilometres inland. Rain over empty desert only looks wrong,
 // so it is drawn over the sea and the green hills, and over desert just around the units that stand in it.
+// In a wet country it falls everywhere.
 import * as THREE from "three";
 import type { Core } from "../sim/core.ts";
 import type { Grid } from "../sim/hex.ts";
@@ -37,7 +38,8 @@ export class Rainfall {
       terrain[h] === MOUNTAIN ||
       terrain[h] === DELTA ||
       (terrain[h] === ROUGH && foot(h));
-    this.always = Float32Array.from(terrain, (_, h) => (green(h) && far[h] <= REACH ? 1 : 0));
+    const wet = core.catalog.theatres[core.catalog.theatre].look !== "desert";
+    this.always = Float32Array.from(terrain, (_, h) => (wet || (green(h) && far[h] <= REACH) ? 1 : 0));
     this.near = Float32Array.from(far, (d) => THREE.MathUtils.clamp((REACH + 1.5 - d) / 3, 0, 1));
     this.now = this.always.slice();
     this.map = new THREE.DataTexture(new Uint8Array(cols * rows), cols, rows, THREE.RedFormat);

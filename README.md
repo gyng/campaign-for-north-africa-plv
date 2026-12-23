@@ -1,6 +1,6 @@
 # The Campaign for North Africa: Pasta la Vista Edition
 
-A real-time strategy game about supply in the North African desert, 1940 to 1942. It is free and runs in the browser, and a war takes an evening. It is a fan project after [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa), the famously unfinishable board game of 1979.
+A real-time strategy game about supply in the Second World War, from the North African desert to Malaya, Holland, China and Russia. It is free and runs in the browser, and a campaign takes about half an hour. It is a fan project after [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa), the famously unfinishable board game of 1979.
 
 **[Play it now](https://gyng.github.io/campaign-for-north-africa-plv/)** · [Changelog](https://gyng.github.io/campaign-for-north-africa-plv/changelog.html) · [More games](https://games.awoo.party/)
 
@@ -10,14 +10,18 @@ It is a beta, for a computer with a mouse and a reasonable graphics card.
 
 ## The game
 
-Command the Axis or the Commonwealth on a table with NATO counters and miniature armies. Fuel, water, ammunition and food decide the war, and trucks have to bring them. The further you advance, the less arrives.
+Command either side on a table with NATO counters and miniature armies. Fuel, water, ammunition and food decide the war, and trucks have to bring them. The further you advance, the less arrives.
 
-- Five campaigns, from Operation Compass to El Alamein, three skirmishes and a four-minute tutorial.
+- Five campaigns in North Africa, from Operation Compass to El Alamein.
+- Four more on other fronts: the fall of Singapore, Market Garden, the battle of Wuhan and the road to Moscow. They are ours, not from the board game.
+- Three skirmishes and a four-minute tutorial.
 - Your staff run the dumps, ships and aircraft until you want to. Units can be handed to their commanders too.
 - Every fight shows its sums, and "Under the hood" has every number in the war.
 - Two players with a link, no account needed. Both computers know the whole war, so play with people you trust.
 
 ![The battle plan: fronts, trenches and arrows](docs/layers.webp)
+
+![Japanese tanks reach Kuala Lumpur between rubber estates and jungle](docs/jungle.webp)
 
 ## How to start
 

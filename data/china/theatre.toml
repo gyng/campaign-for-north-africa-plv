@@ -13,5 +13,5 @@ fleet = false
 leader = ""
 regions = ["the west", "the middle", "the east"]
 look = "river"
-source = "Our own map and order of battle, after Hsu Long-hsuen and Chang Ming-kai's history and Wikipedia, on the rules of the 1979 game"
+source = "Our own map and order of battle, after Wikipedia's, which follows the history by Hsu Long-hsuen and Chang Ming-kai, on the rules of the 1979 game"
 river = ["shanghai", "chinkiang", "nanking", "wuhu", "anking", "matang", "hukow", "kiukiang", "wusueh", "tienkiachen", "hwangshihkang", "hankow"]

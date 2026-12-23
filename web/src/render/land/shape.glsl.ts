@@ -1,6 +1,7 @@
 // Three steps that make the land, each a picture worked out by the graphics card.
 // 1 what is where, and the bare height. 2 gullies, wadis, dunes and roadbeds. 3 slopes and shade.
 import { NOISE } from "./noise.glsl.ts";
+import { BANK } from "./rivers.ts";
 
 const HEAD = /* glsl */ `
 precision highp float;
@@ -13,11 +14,13 @@ vec2 here() { return floor(gl_FragCoord.xy) / fine - edge; }
 vec2 within(sampler2D t, float density, vec2 p) { return ((p + edge) * density + 0.5) / vec2(textureSize(t, 0)); }
 `;
 
-export const BARE = /* glsl */ `
+/** A wet country has more kinds of ground, and lower plains. `lie` is how high plains and hills stand. */
+export const bareOf = (green: boolean) => /* glsl */ `
 ${HEAD}
 layout(location = 0) out vec4 ground;
 layout(location = 1) out vec4 kindA;
 layout(location = 2) out vec4 kindB;
+${green ? "#define GREEN\nlayout(location = 3) out vec4 kindC;\nuniform vec2 lie;" : ""}
 uniform sampler2D hexes, cliffs;
 uniform float coarse;
 ${NOISE}
@@ -31,8 +34,9 @@ void main() {
   vec2 q = clamp(p + bend * 0.5 + fray * 0.14, vec2(0.0), map - vec2(0.6, 0.9));
   ivec2 size = textureSize(hexes, 0);
   int r0 = int(round(q.y / ROW));
-  float w[10];
-  for (int i = 0; i < 10; i++) w[i] = 0.0;
+  float w[15];
+  for (int i = 0; i < 15; i++) w[i] = 0.0;
+  float low = 1.0;
   float land = 0.0, all = 0.0, dry = 0.0, middle = -1.0;
   for (int j = -2; j <= 2; j++) {
     int r = r0 + j;
@@ -48,7 +52,10 @@ void main() {
       float d2 = dot(d, d), a = exp(-d2 * 1.7), b = exp(-d2 * 1.8);
       all += a;
       land += a * (t == 0 ? -0.42 : 0.32);
-      if (t == 0) continue;
+      if (t == 0) {
+        low = min(low, -0.2 * (1.0 - length(heart - p) / 0.55));
+        continue;
+      }
       dry += b;
       w[t] += b;
       // The heart of a land hex is always land, because units stand there.
@@ -56,8 +63,12 @@ void main() {
     }
   }
   land = land / all + fbm(p * 0.8 + 25.0, 2) * 0.1 + fbm(p * 2.6 + 5.0, 4) * 0.12;
+#ifdef GREEN
+  // A lake of one hex is still a lake.
+  land = min(land, low);
+#endif
   land = max(land, middle);
-  for (int i = 0; i < 10; i++) w[i] /= max(dry, 1e-4);
+  for (int i = 0; i < 15; i++) w[i] /= max(dry, 1e-4);
   float gravel = w[2], rough = w[3], mountain = w[4], sand = w[5], marsh = w[6], delta = w[7], cliff = w[8], wadi = w[9];
 
   float swell = fbm(p * 0.16 + 9.0, 3);
@@ -65,12 +76,21 @@ void main() {
   float fold = ridges(p * 0.62 + bend * 0.7 + 5.0, 4);
   float even = 1.0 - max(marsh, delta);
   float plain = 0.12 + swell * 0.1 + knoll * 0.05 + gravel * (0.02 + 0.06 * max(knoll, 0.0));
+#ifdef GREEN
+  float jungle = w[10], wood = w[11], paddy = w[12];
+  plain = plain * lie.x + (jungle * 0.05 + wood * 0.02) * (0.5 + max(fold, 0.0));
+  even = min(even, 1.0 - paddy * 0.85);
+#endif
   float h = mix(0.035, plain, even);
   // Hills rise from a sharp foot.
   float hills = smoothstep(0.22, 0.62, rough + mountain + cliff * 0.4) * (1.0 - cliff * 0.5);
   float top = smoothstep(0.25, 0.7, mountain);
   h += hills * (0.12 + 0.3 * fold) + top * (0.2 + 0.24 * fold);
   float calm = plain * even + hills * 0.22 + top * 0.3;
+#ifdef GREEN
+  h = mix(0.035, plain, even) + (h - mix(0.035, plain, even)) * lie.y;
+  calm = plain * even + (calm - plain * even) * lie.y;
+#endif
 
   // A cliff: steps down on one side, and a long slow fall on the other. Gullies eat into its edge.
   vec4 near = texture(cliffs, within(cliffs, coarse, p));
@@ -91,10 +111,16 @@ void main() {
   ground = vec4(h, land, calm, near.g * smoothstep(-0.9, -0.2, d) * smoothstep(0.7, 0.0, d));
   kindA = vec4(rough, mountain, sand, marsh);
   kindB = vec4(delta, gravel, cliff, near.b);
+#ifdef GREEN
+  // Rain falls everywhere here, so there is room for the rice.
+  kindB.a = paddy;
+  kindC = vec4(jungle, wood, paddy, w[13] + w[14]);
+#endif
 }`;
 
-export const CARVED = /* glsl */ `
+export const carvedOf = (green: boolean) => /* glsl */ `
 ${HEAD}
+${green ? "#define GREEN\nuniform sampler2D water;\nuniform float waters;" : ""}
 layout(location = 0) out vec4 tall;
 uniform sampler2D ground, kindA, kindB, ways, marks;
 uniform float wayReach, marksFine;
@@ -165,7 +191,11 @@ void main() {
   h += fbm(p * 5.1, 3) * (0.012 + 0.02 * rock) * (1.0 - a.w) * (1.0 - b.x) * (1.0 - a.z * 0.7);
 
   // Beds of dry rivers cut to a share of what stands above the sea.
+#ifdef GREEN
+  float bed = smoothstep(0.0, 1.0, mark.r) * 0.35;
+#else
   float bed = smoothstep(0.0, 1.0, mark.r);
+#endif
   h = mix(h, min(h, 0.02 + (h - 0.02) * 0.24), bed * (1.0 - a.z));
 
   vec2 across = vec2(CREST.y, -CREST.x);
@@ -180,6 +210,12 @@ void main() {
   // Roads, tracks and towns lie on ground that has been smoothed.
   float on = 1.0 - smoothstep(0.05, 0.3, off);
   h = mix(h, max(g.b * (1.0 - 0.5 * bed), 0.02), max(on * 0.92, smoothstep(0.0, 1.0, mark.g) * 0.8));
+#ifdef GREEN
+  // A river lies as low as the sea, and its valley opens out from the banks.
+  float bank = mix(${BANK[0].toFixed(2)}, ${BANK[1].toFixed(2)}, texture(water, within(water, waters, p)).g);
+  if (bank <= 0.0) { tall = vec4(0.0, g.g, 0.0, 0.0); return; }
+  h = min(h, 0.016 + 0.02 * smoothstep(0.0, 0.05, bank) + bank * 0.55 + smoothstep(0.3, 0.9, bank) * 0.9);
+#endif
   tall = vec4(max(h, 0.016), g.g, 0.0, 0.0);
 }`;
 
@@ -201,6 +237,17 @@ void main() {
     mean += up;
   }
   relief = vec4(slope, 1.0 - min(shut / 24.0 * 1.5, 0.85), mean / 24.0);
+}`;
+
+/** For a wet country: how far any water is, and how far the rivers, then land above zero, and the faces of cliffs. */
+export const SHORES = /* glsl */ `
+${HEAD}
+layout(location = 0) out vec4 shores;
+uniform sampler2D ground, water;
+uniform float grounds;
+void main() {
+  vec4 g = texture(ground, within(ground, grounds, here()));
+  shores = vec4(texelFetch(water, ivec2(gl_FragCoord.xy), 0).rg, g.g, g.a);
 }`;
 
 /** Four heights side by side in each point, so that reading them back is quick. */

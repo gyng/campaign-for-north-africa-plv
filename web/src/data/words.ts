@@ -6,7 +6,7 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  ["Japan", "China"].includes(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
+  ["Japan", "China", "Germany"].includes(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
 export const REGIONS: [string, string, string] = ["", "", ""];
 export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone"];
 /** Days in a stage, and kilometres across a hex. */
@@ -198,7 +198,7 @@ export function news(s: Session, e: GameEvent): News | null {
     const lines: Record<string, () => string> = {
       town: () => {
         const who = sideName(e.b);
-        return `${who[0].toUpperCase()}${who.slice(1)} takes ${catalog.towns[e.a].name}.`;
+        return `${who[0].toUpperCase()}${who.slice(1)} ${SIDES[e.b] === "Allies" ? "take" : "takes"} ${catalog.towns[e.a].name}.`;
       },
       arrived: () => `${who()} arrives at ${near()}.`,
       destroyed: () => `${who()} is destroyed near ${near()}.`,

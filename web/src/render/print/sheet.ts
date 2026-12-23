@@ -14,8 +14,6 @@ import { joined, Lines, type Pen } from "./lines.ts";
 const [SIDE, TOP, FOOT] = [5.5, 6.5, 11];
 /** The ground itself goes on this far beyond the map. */
 const RIM = 1.5;
-/** Below this many hexes across, the margin holds only the key, the scale and the notes. */
-const NARROW = 110;
 /** The frame, outwards from the map: a thin line, the ladder of degrees, a thick line. */
 const [LADDER, OUTER] = [0.95, 1.25];
 const [BLACK, GRID, BLUE] = [0, 1, 2];
@@ -28,6 +26,9 @@ const PENS = {
   road: { colour: PRINT.road, wide: 0.075, least: 2.6, stroke: "road" },
   track: { colour: PRINT.road, wide: 0.03, least: 1.25, stroke: "track" },
   rail: { colour: PRINT.black, wide: 0.13, least: 6, stroke: "rail" },
+  brook: { colour: PRINT.water, wide: 0.022, least: 0.9, strong: 0.75 },
+  sign: { colour: PRINT.leaf, wide: 0.05, least: 0.8 },
+  bridge: { colour: PRINT.black, wide: 0.022, least: 1.1 },
   wadi: { colour: PRINT.water, wide: 0.02, least: 0.9, stroke: "dash", strong: 0.6 },
   scarp: { colour: PRINT.brown, wide: 0.36, least: 6.5, stroke: "scarp", strong: 0.75 },
   frontier: { colour: PRINT.black, wide: 0.05, least: 2, stroke: "frontier", strong: 0.75 },
@@ -42,7 +43,9 @@ const SQUARES = "ABCDEFGHJKLMNOPQRSTUVWXYZ";
 /** Kilometres in a mile, and in a square of the grid. */
 export const [MILE, SQUARE] = [1.609344, 100];
 /** The key, in columns. */
-const KEY: [string, keyof typeof PENS | "town" | "well" | "sand" | "marsh" | "hills"][][] = [
+type Wash = "sand" | "marsh" | "hills" | "water" | "wood" | "jungle" | "rice" | "rows";
+type Key = [text: string, what: keyof typeof PENS | Wash][][];
+const KEY: Key = [
   [
     ["Main road", "road"],
     ["Track", "track"],
@@ -59,9 +62,42 @@ const KEY: [string, keyof typeof PENS | "town" | "well" | "sand" | "marsh" | "hi
   ],
 ];
 
+/** For a wet country, each with the kinds of ground that it is for. Without one it is on every map. */
+const WET_KEY: [text: string, what: keyof typeof PENS | Wash, kinds?: number[]][] = [
+  ["Main road", "road"],
+  ["Track", "track"],
+  ["Railway", "rail"],
+  ["Frontier", "frontier"],
+  ["River or lake", "water", [13]],
+  ["Stream", "brook"],
+  ["Contour", "contour"],
+  ["High ground", "hills", [3, 4]],
+  ["Escarpment", "scarp", [8]],
+  ["Jungle", "jungle", [10]],
+  ["Wood", "wood", [11]],
+  ["Plantation", "rows"],
+  ["Rice fields", "rice", [12]],
+  ["Marsh", "marsh", [6]],
+  ["Sand", "sand", [5]],
+];
+const WASH: Record<Wash, string> = {
+  sand: PRINT.sand,
+  marsh: PRINT.marsh,
+  hills: PRINT.hills,
+  water: PRINT.coast,
+  wood: PRINT.wood,
+  jungle: PRINT.wood,
+  rice: PRINT.rice,
+  rows: PRINT.page,
+};
+/** A map less wide than this, in hexes, has less in its margin, and the bars of its scale are at most so long. */
+const [NARROW, LONGEST] = [100, 24];
+/** Rows of the key that there is room for. */
+const ROWS = 7;
+
 /** Everything that the sheet writes, so that the letters can be made first. */
 export function wording({ sheet }: Catalog): [Face, string][] {
-  const small = `${KEY.flat().map(([t]) => t)}${sheet.notes}Kilometres kilometres Miles Purple squares are wide. Good Fair Poor`;
+  const small = `${[...KEY.flat(), ...WET_KEY].map(([t]) => t)}${sheet.notes}Kilometres kilometres Miles Purple squares are wide. Good Fair Poor`;
   const heads = `${sheet.title}${sheet.under}${sheet.corners}${sheet.scale}REFERENCE RELIABILITY`;
   return [["roman", `${small}${heads}0123456789:,°${SQUARES}${TOWN}${WELL}`]];
 }
@@ -90,14 +126,17 @@ export class Sheet {
     }
     this.squares(catalog);
     this.frame(catalog);
-    this.foot(catalog);
+    this.foot(catalog, this.key(ground, catalog));
     this.group.add(this.card(), this.lines.finish(), this.letters.finish());
   }
 
   /** What stands on the land: water first, then ways, so that roads cross over wadis. */
   private land({ land, ways }: Ground) {
+    const bed = land.look === "desert" ? PENS.wadi : PENS.brook;
     for (const { points, size } of land.beds)
-      if (points.length > 6 && Math.max(...size) > 0.16) this.lines.draw(points, PENS.wadi);
+      if (points.length > 6 && Math.max(...size) > 0.16)
+        for (const part of land.look === "desert" ? [points] : this.inside(points))
+          this.lines.draw(part, bed);
     for (const points of land.scarps) {
       // The ticks point down the slope.
       const [[ax, az], [bx, bz]] = [points[(points.length / 2) | 0], points[((points.length / 2) | 0) + 1]];
@@ -110,6 +149,17 @@ export class Sheet {
       const parts = ways.lines.filter((l) => l.kind === kind).map((l) => l.points);
       for (const line of joined(parts)) this.lines.draw(line, PENS[kind]);
     }
+    // A bridge is a stroke on each side of the way, bent out at its ends.
+    for (const { x, z, turn, long } of land.bridges)
+      for (const side of [-1, 1]) {
+        const [cos, sin, half] = [Math.cos(turn), -Math.sin(turn), long / 2];
+        const at = (u: number, v: number): Point => [
+          x + cos * u - sin * v * side,
+          z + sin * u + cos * v * side,
+        ];
+        const strokes = [at(-half - 0.05, 0.15), at(-half, 0.09), at(half, 0.09), at(half + 0.05, 0.15)];
+        this.lines.draw(strokes, PENS.bridge);
+      }
   }
 
   /** A pale letter in the corner of each square of the grid. */
@@ -178,28 +228,30 @@ export class Sheet {
   }
 
   /** Below the map: the key, the scale, and how far the sheet can be trusted. */
-  private foot({ sheet }: Catalog) {
+  private foot({ sheet }: Catalog, key: Key) {
     const { width: w, depth: d } = this;
     const top = d - 0.5 + OUTER;
     const roman = { face: "roman", ink: BLACK } as const;
     const plain = { face: "roman", ink: BLACK, gap: 0.03 } as const;
     this.letters.line("REFERENCE", 9, top + 1.4, 0.6, { ...roman, gap: 0.1 }, 0.5);
-    KEY.forEach((rows, i) =>
+    key.forEach((rows, i) =>
       rows.forEach(([text, what], j) => {
-        const [x, z] = [0.5 + i * 11, top + 2.8 + j * 1.15];
+        const [x, z] = [0.5 + i * 11, top + 2.8 + j * (rows.length > 5 ? 1 : 1.15)];
         this.letters.line(text, x + 3.6, z, 0.48, plain);
         if (what in PENS) this.ruled([x, z], [x + 2.6, z], PENS[what as keyof typeof PENS]);
         else {
-          const colour = PRINT[what as "sand" | "marsh" | "hills"];
-          this.ruled([x, z], [x + 2.6, z], { colour, wide: 0.75, least: 1 });
+          this.ruled([x, z], [x + 2.6, z], { colour: WASH[what as Wash], wide: 0.75, least: 1 });
+          this.signs(what as Wash, x, z);
           for (const s of [-0.375, 0.375]) this.ruled([x, z + s], [x + 2.6, z + s], PENS.rule);
         }
       }),
     );
     this.scale(sheet.scale, w / 2, top + 1.5, sheet.km);
 
-    // A tall map has no room for this below it.
-    if (w < NARROW) return this.notes(sheet, w, top);
+    const lines = [...sheet.notes, `Purple squares are ${SQUARE} kilometres wide.`];
+    lines.forEach((t, i) => this.letters.line(t, w - 0.5 + OUTER, top + 1.4 + i * 1.05, 0.48, plain, 1));
+    // There is no room for more under a narrow map.
+    if (w < NARROW) return;
     // Three patches: good along the coast, fair behind it, and poor in the desert.
     const [x, z] = [w - 38, top + 2.2];
     this.letters.line("RELIABILITY", x + 5.5, top + 1.2, 0.42, { ...roman, gap: 0.08 }, 0.5);
@@ -211,22 +263,77 @@ export class Sheet {
     });
     this.ruled([x, z + 4.5], [x + 11, z + 4.5], PENS.rule);
     for (const e of [x, x + 11]) this.ruled([e, z], [e, z + 4.5], PENS.rule);
-    this.notes(sheet, w, top);
   }
-  private notes(sheet: Catalog["sheet"], w: number, top: number) {
-    const plain = { face: "roman", ink: BLACK, gap: 0.03 } as const;
-    const lines = [...sheet.notes, `Purple squares are ${SQUARE} kilometres wide.`];
-    lines.forEach((t, i) => this.letters.line(t, w - 0.5 + OUTER, top + 1.4 + i * 1.05, 0.48, plain, 1));
+  /** The stretches of a line that are on the map, because the ground goes on under the margin. */
+  private inside(points: Point[]) {
+    const parts: Point[][] = [[]];
+    for (const p of points) {
+      const on = p[0] > -0.5 && p[1] > -0.5 && p[0] < this.width - 0.5 && p[1] < this.depth - 0.5;
+      if (on) parts[parts.length - 1].push(p);
+      else if (parts[parts.length - 1].length) parts.push([]);
+    }
+    return parts.filter((p) => p.length > 1);
   }
+
+  /** Only what is on this map. */
+  private key({ land, ways }: Ground, { borders }: Catalog): Key {
+    if (land.look === "desert") return KEY;
+    const { green } = land.country;
+    const missing = new Set<string>();
+    for (const kind of ["road", "track", "rail"])
+      if (!ways.lines.some((l) => l.kind === kind)) missing.add(kind);
+    if (!borders.some((b) => b.kind === "frontier")) missing.add("frontier");
+    if (!land.beds.length) missing.add("brook");
+    missing.add(green?.groves.rows ? "wood" : "rows");
+    const all = WET_KEY.filter(
+      ([, what, kinds]) => !missing.has(what) && (!kinds || kinds.some((k) => land.kinds.has(k))),
+    ).map(([text, what]): Key[number][number] => [text, what]);
+    return [all.slice(0, ROWS), all.slice(ROWS, ROWS * 2)];
+  }
+  /** The small signs in a box of the key, as the map has them. */
+  private signs(what: Wash, x: number, z: number) {
+    const tree = (cx: number, cz: number) => {
+      const ring = Array.from({ length: 9 }, (_, i): Point => {
+        const turn = (i / 8) * Math.PI * 2;
+        return [cx + Math.sin(turn) * 0.13, cz - 0.05 - Math.cos(turn) * 0.13];
+      });
+      this.lines.draw(ring, PENS.sign);
+      this.ruled([cx, cz + 0.08], [cx, cz + 0.22], PENS.sign);
+    };
+    if (what === "wood")
+      for (const [u, v] of [
+        [0.5, 0.05],
+        [1.4, -0.08],
+        [2.2, 0.1],
+      ])
+        tree(x + u, z + v);
+    if (what === "jungle") for (let i = 0; i < 6; i++) tree(x + 0.25 + i * 0.42, z + (i % 2 ? -0.1 : 0.1));
+    if (what === "rows")
+      for (let i = 0; i < 24; i++) {
+        const [cx, cz] = [x + 0.2 + (i % 8) * 0.31, z - 0.22 + Math.floor(i / 8) * 0.22];
+        this.ruled([cx, cz], [cx + 0.09, cz], { ...PENS.sign, wide: 0.09 });
+      }
+    if (what === "rice")
+      for (let i = 0; i < 12; i++) {
+        const [cx, cz] = [
+          x + 0.15 + (i % 4) * 0.62 + (Math.floor(i / 4) % 2) * 0.28,
+          z - 0.2 + Math.floor(i / 4) * 0.2,
+        ];
+        this.ruled([cx, cz], [cx + 0.26, cz], { ...PENS.brook, wide: 0.04 });
+      }
+  }
+
   /** Two bars, for miles and for kilometres, true to the map. */
   private scale(name: string, x: number, z: number, km: number) {
     const roman = { face: "roman", ink: BLACK } as const;
     const plain = { face: "roman", ink: BLACK, gap: 0.03 } as const;
     this.letters.line(name, x, z, 0.6, { ...roman, gap: 0.06 }, 0.5);
-    for (const [unit, one, step, down] of [
+    for (const [unit, one, most, down] of [
       ["Miles", MILE / km, 20, 2.4],
       ["Kilometres", 1 / km, 40, 4.8],
-    ] as const) {
+    ] as [string, number, number, number][]) {
+      let step = most;
+      while (step * one * 5 > LONGEST) step /= 2;
       const long = step * one;
       const from = x - long * 2.5;
       const y = z + down;

@@ -286,7 +286,8 @@ export class Sound {
     const { sky, region } = session.hud;
     const third = session.catalog.cols / 3;
     // It fades with the distance to the edge of the storm.
-    const off = Math.max(region * third - camera.target.x, camera.target.x - (region + 1) * third, 0);
+    const past = Math.max(region * third - camera.target.x, camera.target.x - (region + 1) * third, 0);
+    const off = session.theatre.wide ? 0 : past;
     const here = 0.08 + 0.92 * Math.exp(-off / 5);
     if (running) this.meet(session, camera, near, menu, dt);
     let [tanks, trucks, battle] = [0, 0, 0];
