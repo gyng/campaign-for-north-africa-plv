@@ -101,8 +101,9 @@ export class Log {
     const fight = entry.fight as NonNullable<Entry["fight"]>;
     fight.tick = tick;
     fight.rounds++;
-    fight.hurt[0] += e.a;
-    fight.hurt[1] += e.b;
+    // Each round takes its share of what the one before has left.
+    fight.hurt[0] = 100 - (100 - fight.hurt[0]) * (1 - e.a / 100);
+    fight.hurt[1] = 100 - (100 - fight.hurt[1]) * (1 - e.b / 100);
     fight.from = [...new Set([...fight.from, ...from])];
     fight.to = [...new Set([...fight.to, ...to])];
     const [a, d] = fight.hurt.map((v) => Math.round(v));

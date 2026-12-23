@@ -2,6 +2,7 @@
 import { SIDES, dayOf, ending, nearest, percent } from "../data/words.ts";
 import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
+import { Colours } from "./Colours.tsx";
 import { useDesk } from "./desk.ts";
 import { Busy, Stats } from "./StatsPanel.tsx";
 
@@ -70,6 +71,7 @@ export function Ending({ again }: { again: () => void }) {
   );
   return (
     <div className="veil end">
+      <Colours session={session} />
       <div className="menu">
         <h1>{end.title}</h1>
         <p className={won ? "good" : "bad"}>{end.about}</p>
