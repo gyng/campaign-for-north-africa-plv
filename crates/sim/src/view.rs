@@ -108,7 +108,7 @@ pub const BATTLE: [&str; 18] = [
     "rawDefence",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
-pub const HUD: [&str; 34] = [
+pub const HUD: [&str; 42] = [
     "tick",
     "stage",
     "part",
@@ -143,6 +143,15 @@ pub const HUD: [&str; 34] = [
     "killed",
     "rommel",
     "autoAir",
+    // The tally of both sides. Below zero is what a side does not know.
+    "towns0",
+    "beaten0",
+    "retreats0",
+    "trucksLost0",
+    "towns1",
+    "beaten1",
+    "retreats1",
+    "trucksLost1",
 ];
 
 /// Two sides of these at each moment.
@@ -309,6 +318,10 @@ impl Views {
         self.sight
             .extend((0..g.map.grid.len()).map(|h| sees(h) as u8));
         self.hud(g, if all { 0 } else { side });
+        for (s, tally) in g.tally.iter().enumerate() {
+            let known = all || s == side || g.over.is_some();
+            self.hud.extend(tally.map(|n| if known { n } else { -1.0 }));
+        }
         self.events.clear();
         for e in &g.events {
             if all || e.side == side || (e.side == 2 && self.heard(g, side, e)) {

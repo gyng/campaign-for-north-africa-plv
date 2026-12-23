@@ -116,7 +116,9 @@ export function ending(s: Session) {
   const winner = over > 0 ? 0 : 1;
   const degree = endings.length ? DEGREES[Math.abs(over) - 1] : "";
   const title = `${degree}${ADJECTIVES[SIDES[winner]] ?? SIDES[winner]} victory`;
-  const about = endings[RESULTS.indexOf(over)] ?? `The goal was: ${goal[winner].toLowerCase()}.`;
+  const about =
+    endings[RESULTS.indexOf(over)] ??
+    `The goal was: ${goal[winner][0].toLowerCase()}${goal[winner].slice(1)}.`;
   return { title: title[0].toUpperCase() + title.slice(1), about };
 }
 /** The day a stage falls on. `from` is the first day of the campaign. */

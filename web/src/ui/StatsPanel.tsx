@@ -93,10 +93,13 @@ export function Stats() {
         );
       })}
       {sides.length < 2 && <p className="dim">Theirs show when the war is over</p>}
-      <p className="dim">
-        {Math.round(hud.lost)} points lost with whole units
-        {session.watching ? ` by ${sideName(0)}, ${Math.round(hud.killed)} by ${sideName(1)}` : ""}
-      </p>
+      {/* The end of the war has a table that says it for both. */}
+      {!hud.over && (
+        <p className="dim">
+          {Math.round(hud.lost)} points lost with whole units
+          {session.watching ? ` by ${sideName(0)}, ${Math.round(hud.killed)} by ${sideName(1)}` : ""}
+        </p>
+      )}
     </div>
   );
 }

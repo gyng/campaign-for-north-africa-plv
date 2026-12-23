@@ -150,6 +150,8 @@ export type Battle = Row<
   | "rawDefence"
 >;
 export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships">;
+/** What is counted for each side: towns taken, whole units lost, retreats, and truck points lost. */
+export type Tally = "towns" | "beaten" | "retreats" | "trucksLost";
 export type Hud = Row<
   | "tick"
   | "stage"
@@ -185,6 +187,7 @@ export type Hud = Row<
   | "killed"
   | "rommel"
   | "autoAir"
+  | `${Tally}${0 | 1}`
 >;
 export type GameEvent = { type: string; x: number; z: number; a: number; b: number; hex: number };
 

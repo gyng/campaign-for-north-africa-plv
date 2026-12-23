@@ -1049,3 +1049,37 @@ fn a_broken_unit_that_nobody_feeds_does_not_stand_in_the_desert_for_ever() {
     run(&mut g, 240.0);
     assert!(g.units[u].gone);
 }
+
+#[test]
+fn the_tally_counts_for_the_side_it_happened_to() {
+    let mut g = Game::of(3, 0, 0);
+    g.computer = [true, true];
+    let (mut towns, mut lost, mut trucks) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+    let mut v = cna_sim::view::Views::default();
+    let at = |name: &str| cna_sim::view::HUD.iter().position(|n| *n == name).unwrap();
+    while g.over.is_none() {
+        g.step();
+        for e in &g.events {
+            match e.what {
+                What::TownTaken => towns[e.b as usize] += 1.0,
+                What::Destroyed | What::Surrendered => lost[g.units[e.a as usize].side] += 1.0,
+                What::ColumnLost => trucks[e.b as usize] += e.a,
+                _ => {}
+            }
+        }
+        if g.tick == 3000 {
+            v.write(&g, AXIS);
+            assert!(v.hud[at("towns0")] >= 0.0);
+            assert_eq!(v.hud[at("towns1")], -1.0, "theirs are not known yet");
+        }
+        g.events.clear();
+    }
+    assert!(towns[0] > 0.0 && lost[0] + lost[1] > 0.0);
+    for s in 0..2 {
+        assert_eq!(g.tally[s][0], towns[s]);
+        assert_eq!(g.tally[s][1], lost[s]);
+        assert!((g.tally[s][3] - trucks[s]).abs() < 0.1);
+    }
+    v.write(&g, AXIS);
+    assert_eq!(v.hud[at("towns1")], towns[1]);
+}

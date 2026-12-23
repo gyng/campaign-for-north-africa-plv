@@ -119,7 +119,8 @@ export class Desk {
     };
     // The sim moves on ten times a second and more. Panels need far less, but an order shows at once.
     session.watch(() => {
-      if (session.paused || performance.now() - this.told > REFRESH) this.touch();
+      // Nothing comes after the end of a war, so that must not be skipped.
+      if (session.paused || session.over || performance.now() - this.told > REFRESH) this.touch();
     });
   }
   watch = (f: () => void) => {

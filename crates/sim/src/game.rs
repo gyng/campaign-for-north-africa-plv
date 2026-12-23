@@ -69,6 +69,8 @@ pub struct Game {
     arrived: [f32; 2],
     /// Points of strength each side has lost with whole units.
     pub fallen: [f32; 2],
+    /// For the end of the war, by side: towns taken, whole units lost, retreats, and truck points lost.
+    pub tally: [[f32; 4]; 2],
     /// Hexes each side can see now.
     pub sight: [Vec<bool>; 2],
     /// Hexes where each side sees an enemy, and the hexes round them.
@@ -165,6 +167,7 @@ impl Game {
             without: [0; 2],
             arrived: [0.0; 2],
             fallen: [0.0; 2],
+            tally: [[0.0; 4]; 2],
             sight: [vec![false; n], vec![false; n]],
             known: [vec![false; n], vec![false; n]],
             near_known: [vec![false; n], vec![false; n]],
@@ -432,6 +435,17 @@ impl Game {
     }
 
     pub(crate) fn tell(&mut self, what: What, side: usize, hex: usize, a: f32, b: f32) {
+        // In all of these `b` is the side that it happened to.
+        let counts = match what {
+            What::TownTaken => Some((0, 1.0)),
+            What::Destroyed | What::Surrendered => Some((1, 1.0)),
+            What::Retreat => Some((2, 1.0)),
+            What::ColumnLost => Some((3, a)),
+            _ => None,
+        };
+        if let Some((what, n)) = counts {
+            self.tally[b as usize][what] += n;
+        }
         self.events.push(Event {
             what,
             side,

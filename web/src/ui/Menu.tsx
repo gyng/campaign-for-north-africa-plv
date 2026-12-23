@@ -2,7 +2,7 @@
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, createContext, useContext, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
-import { date, ending, percent } from "../data/words.ts";
+import { date } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
 import { WATCHER, placeOf } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -14,7 +14,6 @@ import { DuelPage, invited } from "./DuelPage.tsx";
 import { NewWar, type Start } from "./NewWar.tsx";
 import { GAMES } from "../data/links.ts";
 import { SettingsList } from "./SettingsList.tsx";
-import { Busy, Stats } from "./StatsPanel.tsx";
 
 type Page = "home" | "new" | "skirmish" | "duel" | "about" | "settings" | "keys" | "changes" | "credits";
 const TITLES = {
@@ -158,28 +157,4 @@ function Changes() {
       ))}
     </section>
   ));
-}
-
-export function Ending({ again }: { again: () => void }) {
-  const { session } = useDesk();
-  const { hud } = session;
-  const end = ending(session);
-  const won = session.watching || hud.over > 0 === (session.side === 0);
-  const left = session.mine.reduce((sum, u) => sum + u.strength, 0) / Math.max(session.mine.length, 1);
-  return (
-    <div className="veil end">
-      <div className="menu">
-        <h1>{end.title}</h1>
-        <p className={won ? "good" : "bad"}>{end.about}</p>
-        <p className="dim">
-          {session.mine.length} {session.watching ? "" : "of your "}units left, at {percent(left)} strength
-        </p>
-        <Stats />
-        <Busy />
-        <button className="big main" onClick={again}>
-          Back to the menu
-        </button>
-      </div>
-    </div>
-  );
 }

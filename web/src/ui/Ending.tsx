@@ -1,0 +1,94 @@
+// The end of a war: who won and why, what it cost both sides, and how it went.
+import { SIDES, dayOf, ending, nearest, percent } from "../data/words.ts";
+import type { Entry } from "../data/log.ts";
+import type { Session, Tally } from "../sim/session.ts";
+import { useDesk } from "./desk.ts";
+import { Busy, Stats } from "./StatsPanel.tsx";
+
+const COUNTED: [Tally, string][] = [
+  ["towns", "Towns taken"],
+  ["beaten", "Whole units lost"],
+  ["retreats", "Retreats"],
+  ["trucksLost", "Truck points lost"],
+];
+
+/** Both sides next to each other. */
+function Table() {
+  const { session } = useDesk();
+  const { hud, theatre } = session;
+  // Points of whole units that were lost. A watcher sees the first side as "ours".
+  const own = session.side === 1 ? 1 : 0;
+  const points = own ? [hud.killed, hud.lost] : [hud.lost, hud.killed];
+  const rows = COUNTED.map(([key, name]): [string, number, number] => [name, hud[`${key}0`], hud[`${key}1`]]);
+  rows.splice(2, 0, ["Strength points lost with them", points[0], points[1]]);
+  return (
+    <table className="tally">
+      <thead>
+        <tr>
+          <td />
+          {SIDES.map((name, s) => (
+            <th key={name} scope="col">
+              <img src={`./flags/${theatre.flags[s]}.webp`} alt="" />
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([name, ...values]) => (
+          <tr key={name}>
+            <th scope="row">{name}</th>
+            {values.map((v, s) => (
+              <td key={SIDES[s]}>{Math.round(v).toLocaleString("en-GB")}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** The fight that went on longest, in a line. */
+function fought(session: Session, { fight, x, z }: Entry) {
+  if (!fight) return "";
+  const units = (n: number) => `${n} unit${n > 1 ? "s" : ""}`;
+  const [a, d] = fight.hurt.map((v) => Math.round(v));
+  return `The longest fight was near ${nearest(session, { x, z }).name}: ${units(Math.max(fight.from.length, 1))} against ${Math.max(fight.to.length, 1)}, for ${fight.rounds} rounds. The attackers lost ${a}%, the defenders ${d}%.`;
+}
+
+export function Ending({ again }: { again: () => void }) {
+  const { session, log } = useDesk();
+  const { hud, mine, watching } = session;
+  const end = ending(session);
+  const won = watching || hud.over > 0 === (session.side === 0);
+  const left = mine.reduce((sum, u) => sum + u.strength, 0) / Math.max(mine.length, 1);
+  const days = dayOf(hud.stage, hud.part);
+  // The fight with the most rounds, if there was one worth the name.
+  const longest = log.entries.reduce<(typeof log.entries)[number] | null>(
+    (best, e) => ((e.fight?.rounds ?? 0) > (best?.fight?.rounds ?? 2) ? e : best),
+    null,
+  );
+  return (
+    <div className="veil end">
+      <div className="menu">
+        <h1>{end.title}</h1>
+        <p className={won ? "good" : "bad"}>{end.about}</p>
+        <p>
+          {days} days.{" "}
+          {mine.length
+            ? `${mine.length} ${watching ? "" : "of your "}units left, at ${percent(left)} strength.`
+            : "None of your units are left."}
+        </p>
+        {longest && <p className="dim">{fought(session, longest)}</p>}
+        <button className="big main" onClick={again}>
+          Back to the menu
+        </button>
+        <Busy />
+      </div>
+      <div className="result">
+        <Table />
+        <Stats />
+      </div>
+    </div>
+  );
+}

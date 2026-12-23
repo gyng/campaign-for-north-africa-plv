@@ -190,6 +190,30 @@ try {
     `${both} sides, ${await page.locator(".stats figure").count()} graphs, ${await page.evaluate(() => window.cna.desk.panel)}`,
   );
 
+  // The last tick comes right after another one, when the page would otherwise skip a refresh.
+  const told = await page.evaluate(() => {
+    const { session, desk, start } = window.cna;
+    start({
+      side: 0,
+      strict: false,
+      scenario: session.catalog.scenarios.findIndex((s) => s.key === "derna"),
+    });
+    session.core.computer(0, true);
+    for (;;) {
+      desk.touch();
+      const before = desk.now();
+      session.run(1);
+      if (session.over) return desk.now() > before;
+    }
+  });
+  check("the page hears of the end of a war", told);
+  const result = page.locator(".end .tally tbody tr");
+  await result
+    .first()
+    .waitFor({ timeout: 4000 })
+    .catch(() => {});
+  check("the end of a war shows what it cost", (await result.count()) === 5, `${await result.count()} rows`);
+
   // Each campaign, those on other maps last, because the page loads again for them.
   const campaigns = await page.evaluate(() =>
     window.cna.session.catalog.scenarios.flatMap((s, scenario) =>

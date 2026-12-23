@@ -111,6 +111,79 @@ a.link {
 .end .menu h1 {
   font-size: 44px;
 }
+/* The verdict on the left, and what it cost on the right. */
+.veil.end {
+  gap: clamp(28px, 5vw, 80px);
+  padding: 28px clamp(20px, 5vw, 90px);
+  background: linear-gradient(90deg, #14110af0 0, #14110ad9 55%, #14110ab8);
+}
+.end .menu {
+  flex: 0 1 380px;
+  margin: auto 0;
+}
+.result {
+  flex: 1 1 0;
+  max-width: 760px;
+  margin: auto 0;
+  display: grid;
+  gap: 18px;
+}
+.result .stats {
+  grid-template-columns: 1fr 1fr;
+}
+.result .stats > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.tally {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tally th,
+.tally td {
+  padding: 5px 0;
+  font-weight: 400;
+  text-align: right;
+}
+.tally thead th {
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+.tally tbody tr {
+  border-top: 1px solid #fff4dc22;
+}
+.tally tbody th {
+  color: var(--dim);
+  text-align: left;
+}
+.tally tbody td {
+  width: 28%;
+  font-size: 16px;
+}
+.tally img {
+  width: 24px;
+  height: 16px;
+  margin-right: 8px;
+  object-fit: cover;
+  vertical-align: -2px;
+}
+@media (max-width: 900px) {
+  .veil.end {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .end .menu {
+    flex: none;
+    max-width: none;
+    width: auto;
+    margin: 0;
+  }
+  .result {
+    flex: none;
+    margin: 0;
+  }
+}
 .crash {
   position: fixed;
   inset: auto 0 0;

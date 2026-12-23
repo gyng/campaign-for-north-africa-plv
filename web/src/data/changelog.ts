@@ -23,7 +23,12 @@ export const CHANGES: Change[] = [
       New: [
         "The Desert War: the whole campaign, which either side can also win early by taking the other's base",
         "Rommel, Montgomery and the others take over on their own dates",
+        "The end of a war shows what it cost both sides, next to the graphs",
         "The calendar and the unit cards say when a unit leaves and when it gets new tanks",
+      ],
+      Fixed: [
+        "The end of a war always shows. Now and then it stayed away until you clicked something",
+        "The loading screen stands in the middle again",
       ],
       Faster: [
         "Supply lines are mended and not worked out again, so wars run and saves load about three times as fast",
