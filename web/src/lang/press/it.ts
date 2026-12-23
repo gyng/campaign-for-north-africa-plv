@@ -192,7 +192,7 @@ const PRESS: Press = {
   skies: ["Sereno, dice chi non cammina.", "Caldo torrido.", "Tempesta di sabbia.", "Pioggia."],
   map: (p) => `Il fronte presso ${p}. Il tratteggio indica il terreno in mano al nemico.`,
   photo: (p, by, who) =>
-    `${who ? `${who}, presso` : "Presso"} ${p}. ${{ reader: "Fotografia di un lettore.", air: "Fotografia aerea.", ground: "Fotografia del nostro inviato." }[by]}`,
+    `${who ? `${who}, presso` : "Presso"} ${p}. ${{ reader: "Fotografia di un lettore.", air: "Fotografia aerea.", map: "La carta al quartier generale.", ground: "Fotografia del nostro inviato." }[by]}`,
   early: "prima edizione",
   foot: "Le notizie dall'estero sono autentiche, di quei giorni.",
 };

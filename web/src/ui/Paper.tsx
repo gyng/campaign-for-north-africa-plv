@@ -5,6 +5,7 @@ import { Fragment, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, 
 import { adverts } from "../data/adverts.ts";
 import type { Entry } from "../data/log.ts";
 import {
+  capital,
   type Issue,
   type Story,
   type Style,
@@ -112,8 +113,13 @@ function picturesFor(prints: Print[], page: Issue, weekOf: (p: Print) => number)
   const best = entry?.type === "town" ? "air" : "close";
   const worth = (p: Print) => p.detail * (p.view === best ? 1.4 : 1);
   const press = week.filter((p) => !p.own).toSorted((a, b) => worth(b) - worth(a));
-  const first = week.findLast((p) => p.own) ?? press.find(near);
-  const second = press.find((p) => p !== first && p.view !== first?.view && p.detail > DULL);
+  // One week in four the map at headquarters leads, and in another it is the small picture.
+  const [maps, scenes] = [press.filter((p) => p.view === "map"), press.filter((p) => p.view !== "map")];
+  const first =
+    week.findLast((p) => p.own) ??
+    (page.number % 4 === 2 ? [...maps, ...scenes] : [...scenes, ...maps]).find(near);
+  const order = page.number % 4 === 0 ? [...maps, ...scenes] : scenes;
+  const second = order.find((p) => p !== first && p.view !== first?.view && p.detail > DULL);
   return [first, second];
 }
 
@@ -183,8 +189,8 @@ function FrontMap({
 
 function Picture({ print, press }: { print: Print; press: Press }) {
   const { own, view, who, where, url } = print;
-  const by = own ? "reader" : view === "air" ? "air" : "ground";
-  const caption = press.photo(press.town(where), by, who && press.unit(who));
+  const by = own ? "reader" : view === "air" || view === "map" ? view : "ground";
+  const caption = capital(press.photo(press.town(where), by, who && press.unit(who)));
   return (
     <figure>
       <Halftone src={url} alt={caption} />
@@ -199,7 +205,7 @@ function Head({ story: { entry, head }, go }: { story: Story; go: Go }) {
 }
 const Body = ({ story }: { story: Story }) => (
   <p>
-    <b>{story.line}</b> {story.text} <Wiki page={story.page} />
+    <b>{story.line}</b> <span title={story.plain}>{story.text}</span> <Wiki page={story.page} />
   </p>
 );
 
@@ -480,7 +486,7 @@ export function Paper() {
           <Say>{own.history}</Say>
         </h3>
         <p>
-          {h.text} <Wiki page={h.page} />
+          <span title={h.plain}>{h.text}</span> <Wiki page={h.page} />
         </p>
       </article>
     )),

@@ -178,7 +178,7 @@ const PRESS: Press = {
   skies: ["Heiter, sagt, wer nicht laufen muß.", "Hitze und Staub.", "Strenger Frost.", "Regen und Schlamm."],
   map: (p) => `Die Front bei ${p}. Schraffiert: vom Feind besetzt.`,
   photo: (p, by, who) =>
-    `${who ? `${who} bei` : "Bei"} ${p}. ${{ reader: "Aufnahme eines Lesers.", air: "Luftaufnahme.", ground: "Aufnahme unseres Berichterstatters." }[by]}`,
+    `${who ? `${who} bei` : "Bei"} ${p}. ${{ reader: "Aufnahme eines Lesers.", air: "Luftaufnahme.", map: "Die Karte im Hauptquartier.", ground: "Aufnahme unseres Berichterstatters." }[by]}`,
   early: "Frühausgabe",
   foot: "Die Meldungen aus aller Welt sind echt und stammen aus jenen Tagen.",
 };

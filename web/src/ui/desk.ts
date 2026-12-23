@@ -117,9 +117,9 @@ export class Desk {
       true,
     );
   };
-  /** The newspaper's photographer goes to a place. The paper map has nothing to take a picture of. */
+  /** The newspaper's photographer goes to a place. On the paper map there is nothing to see but the map. */
   private press = async (aim: Spot, view: View) => {
-    if (this.settings.map === "paper") return null;
+    if (this.settings.map === "paper" && view !== "map") return null;
     // A picture from close by is of somebody.
     const unit = view === "close" ? this.session.near(aim, SUBJECT) : undefined;
     if (view === "close" && !unit) return null;
@@ -134,6 +134,8 @@ export class Desk {
     const close = await this.press(aim, "close");
     await pause(1900);
     const air = await this.press(aim, "air");
+    await pause(1900);
+    await this.press(aim, "map");
     // Often dust hides everything. Once it has settled there may be more to see.
     if (Math.max(close?.detail ?? 0, air?.detail ?? 0) < DULL || !close) {
       await pause(1200);

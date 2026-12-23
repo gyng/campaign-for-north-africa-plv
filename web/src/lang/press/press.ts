@@ -38,10 +38,14 @@ export type Press = {
   skies: [string, string, string, string];
   map: (place: string) => string;
   /** `who`: the unit in it. */
-  photo: (place: string, by: "reader" | "air" | "ground", who?: string) => string;
+  photo: (place: string, by: "reader" | "air" | "ground" | "map", who?: string) => string;
   early: string;
   foot: string;
+  /** The news from abroad and the notes from the history books: see `lang/world/`. English has none. */
+  abroad?: Abroad;
 };
+/** Headline and text of a piece of real news, or only the text of a note, by its day and its English words. */
+export type Abroad = Record<string, [head: string, text: string] | [note: string]>;
 
 type Names = Record<string, string>;
 const DIGITS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };

@@ -538,7 +538,7 @@ export const WORLD: World[] = [
   {
     date: "1938-10-22",
     head: "Pictures copied without ink",
-    text: "A patent lawyer named Chester Carlson has copied a few written words in a room in Astoria, New York, by means of static electricity and a dry powder. He used no wet chemicals and no camera plate. He is looking for a firm to take it up.",
+    text: "Chester Carlson, who runs the patent department of a firm in New York, has copied a few written words in a room in Astoria, New York, by means of static electricity and a dry powder. He used no wet chemicals and no camera plate. He is looking for a firm to take it up.",
     page: "Chester Carlson",
   },
   {
@@ -1451,9 +1451,9 @@ export const WORLD: World[] = [
     page: "Rudolf Hess",
   },
   {
-    date: "1941-05-12",
-    head: "Commons meet in the House of Lords",
-    text: "Members of the House of Commons have met in the chamber of the House of Lords, since bombs burned out their own two nights earlier. The peers have moved to another room. The government asks the press not to say where Parliament now sits.",
+    date: "1941-05-13",
+    head: "Commons meet in another building",
+    text: "Bombs have burned out the chamber of the House of Commons, and its members have met in another building not far away. Mr Churchill told them that he thinks the old chamber is damaged beyond repair. The Lords have moved as well. Where Parliament now sits is being kept secret.",
     page: "May 1941",
   },
   {
@@ -1627,7 +1627,7 @@ export const WORLD: World[] = [
   {
     date: "1941-06-29",
     head: "Paderewski dies in New York",
-    text: "Ignacy Paderewski, the pianist who became the first Premier of free Poland in 1919, has died in New York at the age of 80. He was still raising money for his country. President Roosevelt offers a grave at Arlington until Poland is free.",
+    text: "Ignacy Paderewski, the pianist who became Premier of free Poland in 1919, has died in New York at the age of 80. He was still raising money for his country. President Roosevelt offers a grave at Arlington until Poland is free.",
     page: "Ignacy Jan Paderewski",
   },
   {
@@ -1693,7 +1693,7 @@ export const WORLD: World[] = [
   {
     date: "1941-07-14",
     head: "Fighting ends in Syria",
-    text: "The Vichy commander in Syria has signed an armistice with General Wilson at Acre. His men may go home to France or join General de Gaulle, and most have chosen to go home. Australian troops had reached the edge of Beirut.",
+    text: "The Vichy forces in Syria have signed an armistice with General Wilson at Acre. The men may go home to France or join General de Gaulle, and most have chosen to go home. Australian troops had reached the edge of Beirut.",
     page: "Syria–Lebanon campaign",
   },
   {
@@ -1812,8 +1812,8 @@ export const WORLD: World[] = [
   },
   {
     date: "1941-08-21",
-    head: "German officer cadet shot in Metro",
-    text: "A German naval cadet was shot dead at the Barbes station of the Paris underground. The men who did it got away. It is the first such attack in the capital, and the Germans say that Frenchmen in their hands will answer for the next one.",
+    head: "German navy man shot in Metro",
+    text: "A German navy clerk was shot dead at the Barbes station of the Paris underground. The men who did it got away. It is the first such attack in the capital, and the Germans say that Frenchmen in their hands will answer for the next one.",
     page: "Pierre Georges",
   },
   {
@@ -1891,7 +1891,7 @@ export const WORLD: World[] = [
   {
     date: "1941-09-12",
     head: "Ship of refugees reaches New York",
-    text: "The Spanish cargo ship Navemar has come to New York with some hundreds of refugees from Europe, most of them Jews. She was built for 28 passengers. People slept in lifeboats and in the hold for five weeks, and six of them died on the way.",
+    text: "The Spanish cargo ship Navemar has come to New York with more than a thousand refugees from Europe, most of them Jews. She was built for 28 passengers. People slept in lifeboats and in the hold for five weeks, and six of them died on the way.",
     page: "SS Navemar",
   },
   {
@@ -2131,7 +2131,7 @@ export const WORLD: World[] = [
   {
     date: "1941-11-19",
     head: "New chief for the British Army",
-    text: "Sir Alan Brooke is to be Chief of the Imperial General Staff in place of Sir John Dill, who has reached the age of 60. Sir Alan has commanded the forces at home. He made his name during the retreat to Dunkirk.",
+    text: "Sir Alan Brooke is to be Chief of the Imperial General Staff in place of Sir John Dill, who will be 60 at Christmas. Sir Alan has commanded the forces at home. He made his name during the retreat to Dunkirk.",
     page: "November 1941",
   },
   {
@@ -2385,7 +2385,7 @@ export const WORLD: World[] = [
   {
     date: "1942-01-29",
     head: "Peru and Ecuador agree on a border",
-    text: "Peru and Ecuador have signed a treaty in Rio de Janeiro that ends last year's war. Peru will withdraw its troops, but Ecuador gives up its claim to a very large tract near the Amazon. Four other American states stand as witnesses.",
+    text: "Peru and Ecuador have signed a treaty in Rio de Janeiro that ends last year's war. Peru will withdraw its troops, but Ecuador gives up its claim to a very large tract near the Amazon. Four other American states are to see that it is kept.",
     page: "Rio Protocol",
   },
   {
@@ -2409,7 +2409,7 @@ export const WORLD: World[] = [
   {
     date: "1942-02-07",
     head: "Uruguay win at home",
-    text: "Uruguay beat Argentina by one goal to nil at Montevideo and are football champions of South America. They won every match in the tournament. It was the first time that Ecuador, Peru and Chile had all played there since the war spread.",
+    text: "Uruguay beat Argentina by one goal to nil at Montevideo and are football champions of South America. They won every match in the tournament. Seven countries took part, more than ever before.",
     page: "1942 South American Championship",
   },
   {
@@ -2987,7 +2987,7 @@ export const WORLD: World[] = [
   {
     date: "1942-07-05",
     head: "Iceland goes to the polls",
-    text: "Iceland has elected a new parliament. The Independence party had the most votes, but the chief question was a change in the way that seats are shared out, which favours the farms. There must be a second election in the autumn to settle it.",
+    text: "Iceland has elected a new parliament. The Independence party had the most votes, but the Progressives won more seats, for the way they are shared out favours them. That is now to be reformed, and a new election is expected in the autumn.",
     page: "July 1942",
   },
   {
@@ -3385,7 +3385,7 @@ export const WORLD: World[] = [
   {
     date: "1942-10-21",
     head: "Millions more Americans to pay tax",
-    text: "President Roosevelt has signed the heaviest tax law in the history of the United States. Some 13 million people will pay income tax now, against four million before the war. There is also a special victory tax of five per cent.",
+    text: "President Roosevelt has signed the heaviest tax law in the history of the United States. About seven million more people will have to pay income tax. Most of those who work will also pay a special victory tax of five per cent.",
     page: "Revenue Act of 1942",
   },
   {
@@ -3611,7 +3611,7 @@ export const WORLD: World[] = [
   {
     date: "1942-12-25",
     head: "Pope speaks at Christmas",
-    text: "The Pope spoke on the wireless of the hundreds of thousands who, through no fault of their own, are marked for death only because of their nation or race. He called for a new order based on law. He named no country.",
+    text: "The Pope spoke on the wireless of the hundreds of thousands who, through no fault of their own, and sometimes only because of their nation or race, are marked for death or a slow decline. He called for a new order based on law. He named no country.",
     page: "December 1942",
   },
   {

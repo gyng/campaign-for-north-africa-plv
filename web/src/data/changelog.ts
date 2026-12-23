@@ -14,6 +14,26 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.21",
+    date: "2026-12-24",
+    title: "The World in Five Languages",
+    summary: "The news from abroad and the notes from the history books, in the language of the paper.",
+    kinds: {
+      New: [
+        "The Italian, German, Soviet, Japanese and Chinese papers can print all their real news in their own language: almost 1300 translations. The button with the two signs, above the paper, switches to it. Hold the pointer over a piece to read the English",
+      ],
+      Art: [
+        "In some weeks the newspaper prints a photograph of the staff map at headquarters, with the counters on it",
+      ],
+      Fixed: [
+        "Eleven pieces of real news that were wrong or not exact in English. The House of Commons, for one, did not move straight into the House of Lords in May 1941, but met elsewhere in secret first",
+      ],
+      "Under the hood": [
+        "`tools/langs.mjs` also finds news that a paper could not print in its own language",
+      ],
+    },
+  },
+  {
     version: "0.20",
     date: "2026-12-24",
     title: "Our Man at the Front",

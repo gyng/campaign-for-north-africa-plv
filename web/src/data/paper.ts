@@ -1,5 +1,5 @@
 // A newspaper for each week of a war, made from the log. The facts are the log's, the tone is that of the paper.
-import type { NewsKind, Press, Tone } from "../lang/press/press.ts";
+import type { Abroad, NewsKind, Press, Tone } from "../lang/press/press.ts";
 import type { Session } from "../sim/session.ts";
 import { past } from "./calendar.ts";
 import type { Entry } from "./log.ts";
@@ -8,8 +8,16 @@ import type { Words } from "./tongues.ts";
 import type { World } from "./world.ts";
 
 /** From the war itself, with its `entry`, or real news of those days from elsewhere, with its `page`. */
-/** `line` is the dateline: where and when. */
-export type Story = { key: string; head: string; text: string; line: string; entry?: Entry; page?: string };
+/** `line` is the dateline: where and when. `plain`: the English of a piece from abroad in another language. */
+export type Story = {
+  key: string;
+  head: string;
+  text: string;
+  line: string;
+  entry?: Entry;
+  page?: string;
+  plain?: string;
+};
 export type Issue = {
   number: number;
   /** Its first day and its last, counted from the start of the war. */
@@ -20,7 +28,7 @@ export type Issue = {
   stories: Story[];
   briefs: string[];
   sums: [name: string, count: number][];
-  history: { day: number; text: string; page?: string }[];
+  history: { day: number; text: string; page?: string; plain?: string }[];
   weather: string;
 };
 /** How a page is set. Each goes by front pages of its country from those years. */
@@ -203,7 +211,7 @@ export const perIssue = () => Math.max(1, Math.round(7 / DAYS));
 export const latest = (s: Session) => Math.floor(s.hud.stage / perIssue());
 
 const amount = (n: number) => ["", "one", "two", "three", "four", "five", "six"][n] ?? `${n}`;
-const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+export const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 const hurtBy = (v: number) => (v < 1 ? "hardly a man" : `${v}%`);
 export const ENGLISH: Press = {
   heads: HEADS,
@@ -227,19 +235,23 @@ export const ENGLISH: Press = {
   skies: ["Fair, says the man who is not walking.", "", "", ""],
   map: (p) => `The front near ${p}. The enemy holds the shaded ground.`,
   photo: (p, by, who) =>
-    `${who ? `${capital(who)}, near` : "Near"} ${p}. ${{ reader: "Photograph by a reader.", air: "Photograph from the air.", ground: "Photograph by our own man." }[by]}`,
+    `${who ? `${who}, near` : "Near"} ${p}. ${{ reader: "Photograph by a reader.", air: "Photograph from the air.", map: "The map at headquarters.", ground: "Photograph by our own man." }[by]}`,
   early: "early edition",
   foot: "What comes from abroad really happened in those days.",
 };
 /** The other languages come with the first paper that wants them. */
-const PRESSES: Partial<Record<Style, () => Promise<{ default: Press }>>> = {
-  italian: () => import("../lang/press/it.ts"),
-  german: () => import("../lang/press/de.ts"),
-  soviet: () => import("../lang/press/ru.ts"),
-  japanese: () => import("../lang/press/ja.ts"),
-  chinese: () => import("../lang/press/zh.ts"),
+const PRESSES: Partial<Record<Style, () => Promise<Press>>> = {
+  italian: () => both(import("../lang/press/it.ts"), import("../lang/world/it.ts")),
+  german: () => both(import("../lang/press/de.ts"), import("../lang/world/de.ts")),
+  soviet: () => both(import("../lang/press/ru.ts"), import("../lang/world/ru.ts")),
+  japanese: () => both(import("../lang/press/ja.ts"), import("../lang/world/ja.ts")),
+  chinese: () => both(import("../lang/press/zh.ts"), import("../lang/world/zh.ts")),
 };
-export const pressOf = async (style: Style) => (await PRESSES[style]?.())?.default ?? ENGLISH;
+async function both(press: Promise<{ default: Press }>, world: Promise<{ default: Abroad }>): Promise<Press> {
+  const [p, w] = await Promise.all([press, world]);
+  return { ...p.default, abroad: w.default };
+}
+export const pressOf = async (style: Style) => (await PRESSES[style]?.()) ?? ENGLISH;
 
 /** How long a fight of so many rounds was: 0 to 2. */
 const lengthOf = (rounds: number) => (rounds > 6 ? 2 : rounds > 2 ? 1 : 0);
@@ -300,7 +312,7 @@ export async function fetchNews() {
 }
 /** Real news of the week from elsewhere. When a week has too little, older news fills it. */
 const LATE = 14;
-function abroad(s: Session, [from, to]: Issue["days"]): Story[] {
+function abroad(s: Session, press: Press, [from, to]: Issue["days"]): Story[] {
   const start = Date.parse(s.scene.from);
   const dated = news
     .filter((w) => w.theatre !== s.theatre.key)
@@ -310,13 +322,19 @@ function abroad(s: Session, [from, to]: Issue["days"]): Story[] {
     }));
   const fresh = dated.filter(({ day }) => day >= from && day <= to);
   const old = dated.filter(({ day }) => day < from && day >= from - LATE).toReversed();
-  return [...fresh, ...old].map(({ w, day }) => ({
-    key: w.date + w.head,
-    head: w.head,
-    line: short(s, ENGLISH, day),
-    text: w.text,
-    page: w.page,
-  }));
+  return [...fresh, ...old].map(({ w, day }) => {
+    const key = `${w.date} ${w.head}`;
+    const [head, text] = press.abroad?.[key] ?? [];
+    const own = head && text;
+    return {
+      key,
+      head: own ? head : w.head,
+      line: short(s, own ? press : ENGLISH, day),
+      text: own ? text : w.text,
+      page: w.page,
+      plain: own ? `${w.head}. ${w.text}` : undefined,
+    };
+  });
 }
 
 /** The log has the weather as text. "A heatwave." stands for the hot sky. */
@@ -351,7 +369,7 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
   }
   const days: Issue["days"] = [Math.round(from * DAYS), Math.round(to * DAYS) - 1];
   // Two items from abroad always have their place. The rest only fills the page.
-  const world = abroad(s, days);
+  const world = abroad(s, press, days);
   const own = ranked.slice(0, FULL - 1);
   const [lead = null, ...rest] = [...own, ...world.slice(0, Math.max(FULL + 4 - own.length, 4))];
   const count = (type: string, tone?: Tone) =>
@@ -381,7 +399,12 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
       .slice(0, 5)
       .map((t) => t.text),
     sums: [...sums, [press.sums.fights, week.filter((e) => e.fight).length]],
-    history: past(s.theatre.key, s.scene).filter((h) => h.day >= days[0] && h.day <= days[1]),
+    history: past(s.theatre.key, s.scene)
+      .filter((h) => h.day >= days[0] && h.day <= days[1])
+      .map(({ day, date, text, page }) => {
+        const [own] = press.abroad?.[`${date} ${text}`] ?? [];
+        return { day, page, text: own ?? text, plain: own && text };
+      }),
     weather: sky ? skyOf(press, told(s, sky.text)) : press.skies[0],
   };
 }

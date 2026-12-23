@@ -1,6 +1,9 @@
-// Finds towns and units that a newspaper in another language would print in English. It reads the data as it is.
+// Finds towns, units and news from abroad that a newspaper in another language would print in English. It reads the data
+// as it is.
 // Usage: node tools/langs.mjs
 import { readFileSync, readdirSync } from "node:fs";
+import { HISTORY } from "../web/src/data/calendar.ts";
+import { WORLD } from "../web/src/data/world.ts";
 import { LANGUAGES } from "../web/src/lang/index.ts";
 import { UI } from "../web/src/lang/ui.ts";
 
@@ -45,5 +48,37 @@ for (const [theatre, papers] of Object.entries(PAPERS)) {
     seen += towns.length + units.length;
   }
 }
-console.log(bad ? `${bad} missing` : `ok: ${seen} names and ${Object.keys(UI).length} texts`);
+// News that a campaign's paper can print: from its days, and from the three weeks before, which fill a thin page.
+const DAY = 86400000;
+let items = 0;
+const needed = {};
+for (const [theatre, papers] of Object.entries(PAPERS)) {
+  const texts = readdirSync(`data/${theatre}`).map((f) => readFileSync(`data/${theatre}/${f}`, "utf8"));
+  const dates = (word) =>
+    texts
+      .flatMap((t) => [...t.matchAll(new RegExp(`^${word} = "(\\d{4}-\\d\\d-\\d\\d)"`, "gm"))])
+      .map((m) => Date.parse(m[1]));
+  const [from, to] = [Math.min(...dates("from")) - 21 * DAY, Math.max(...dates("to")) + 7 * DAY];
+  const during = ({ date }) => Date.parse(date) >= from && Date.parse(date) <= to;
+  const news = WORLD.filter((w) => w.theatre !== theatre && during(w)).map((w) => [`${w.date} ${w.head}`, 2]);
+  const notes = (HISTORY[theatre] ?? []).filter(during).map((h) => [`${h.date} ${h.text}`, 1]);
+  if (!news.length) fail(`${theatre}: no news from abroad`);
+  for (const lang of papers) needed[lang] = new Map([...(needed[lang] ?? []), ...news, ...notes]);
+}
+for (const [lang, keys] of Object.entries(needed)) {
+  const { default: abroad } = await import(`../web/src/lang/world/${lang}.ts`);
+  for (const [key, parts] of keys) {
+    const own = abroad[key];
+    if (own?.length !== parts || own.some((t) => !t.trim())) fail(`${lang}: news ${key}`);
+  }
+  const known = new Set([
+    ...WORLD.map((w) => `${w.date} ${w.head}`),
+    ...Object.values(HISTORY).flatMap((all) => all.map((h) => `${h.date} ${h.text}`)),
+  ]);
+  for (const key of Object.keys(abroad)) if (!known.has(key)) fail(`${lang}: nothing in English for ${key}`);
+  items += keys.size;
+}
+console.log(
+  bad ? `${bad} missing` : `ok: ${seen} names, ${items} news items and ${Object.keys(UI).length} texts`,
+);
 process.exit(bad ? 1 : 0);

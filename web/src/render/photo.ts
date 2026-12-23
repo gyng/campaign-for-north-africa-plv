@@ -1,8 +1,8 @@
 // Photographs of the war: the scene as it stands, without counters, names or lines, on a canvas of their own.
 import * as THREE from "three";
 
-/** From a rise nearby, from among the men, or out of an aircraft. */
-export type View = "rise" | "close" | "air";
+/** From a rise nearby, from among the men, out of an aircraft, or of the map on the table at headquarters. */
+export type View = "rise" | "close" | "air" | "map";
 /** Where to stand. Without `aim` it is the main camera's own view. `unit`: who the picture is of. */
 export type Shot = {
   wide: number;
@@ -21,6 +21,8 @@ export const VIEWS: Record<View, { back: number; steep: number; turn: number; fa
   rise: { back: 4.6, steep: 0.46, turn: 0.7, far: 14 },
   close: { back: 1.5, steep: 0.2, turn: 1, far: 5 },
   air: { back: 7.5, steep: 1.25, turn: 3, far: 14 },
+  // Turned only a little, so that the names can be read.
+  map: { back: 12.5, steep: 0.72, turn: 0.35, far: 17 },
 };
 /** The lens is never nearer to the ground than this. */
 const LOW = 0.16;

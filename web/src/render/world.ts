@@ -331,9 +331,10 @@ export class World {
   private suit() {
     const { settings } = this.desk;
     const reel = !!this.desk.reel;
-    const bare = this.desk.bare && !this.desk.menu;
-    const photo = this.desk.photo && !this.desk.menu;
-    const map = photo ? "land" : settings.map;
+    const { posed } = this;
+    const bare = this.desk.bare && !this.desk.menu && !posed;
+    const photo = this.desk.photo && !this.desk.menu && !posed;
+    const map = posed ? "paper" : photo ? "land" : settings.map;
     for (const o of [
       this.army.crowd.group,
       this.convoys.group,
@@ -492,11 +493,22 @@ export class World {
     const low = 1 - Math.min(Math.max(day.from.y, 0) / 0.5, 1);
     mist.density = CLEAR + 0.02 * low + (now === STORM ? 0.07 : now === RAIN ? 0.045 : 0);
   }
+  /** The paper map is out for one picture, whatever map the player has. */
+  private posed = false;
+  /** Lays out the paper map with its counters, or puts everything back. */
+  private pose(yes: boolean, far: number, at: { x: number; z: number }) {
+    this.posed = yes;
+    this.suit();
+    this.light(0);
+    this.size(far, { x: at.x, y: 0, z: at.z });
+    this.counters.update(0, far, this.army.units);
+  }
   /** Pictures to take with the next frame. */
   private jobs: Job[] = [];
   private eye = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
   photograph = (shot: Shot) => new Promise<HTMLCanvasElement>((done) => this.jobs.push({ ...shot, done }));
   private expose(job: Job) {
+    if (job.view === "map" && job.aim) return this.exposeMap(job, job.aim);
     const { counters, overlay, names, sheet, ground, eye, camera, army } = this;
     const { pieces } = army;
     const { overprint, thin, clear } = ground.uniforms;
@@ -534,6 +546,26 @@ export class World {
     }
     writing.forEach((o, i) => (o.visible = seen[i]));
     [overprint.value, thin.value, clear.value] = were;
+  }
+
+  /** The map on the table, with nobody's lines on it and no room for a sky. */
+  private exposeMap(job: Job, { x, z }: { x: number; z: number }) {
+    const { eye, camera, ground, overlay } = this;
+    // Nor does anything fly or burn on a table.
+    const away = [overlay.strokes.mesh, this.flights.group, this.fx.points, this.fx.trails.mesh];
+    const seen = away.map((o) => o.visible);
+    const clear = ground.uniforms.clear.value;
+    this.pose(true, VIEWS.map.far, { x, z });
+    this.outdoors(false);
+    for (const o of away) o.visible = false;
+    ground.uniforms.clear.value = 1;
+    eye.fov = camera.lens.fov;
+    stand(eye, "map", x, z, () => 0);
+    this.shine(x, z, 14);
+    job.done(expose(this.renderer, this.scene, eye, job));
+    this.pose(false, camera.distance, camera.target);
+    away.forEach((o, i) => (o.visible = seen[i]));
+    ground.uniforms.clear.value = clear;
   }
 
   frame(dt: number) {
