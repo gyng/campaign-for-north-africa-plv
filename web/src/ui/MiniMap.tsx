@@ -4,7 +4,8 @@ import { type PointerEvent, useEffect, useRef } from "react";
 import { GROUND, SIDE } from "../data/look.ts";
 import { useDesk } from "./desk.ts";
 
-const K = 1.5;
+/** The most room that it takes, in pixels. */
+const [MOST_WIDE, MOST_TALL] = [246, 170];
 
 /** As in the rules, `rain_reach`. */
 const RAIN_REACH = 12;
@@ -16,7 +17,11 @@ export function MiniMap() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const land = useRef<ImageBitmap | null>(null);
   const wash = useRef<OffscreenCanvas | null>(null);
-  const [w, h] = [cols * K, Math.round(rows * row * K)];
+  /** Pixels to a hex. */
+  const K = Math.min(MOST_WIDE / cols, MOST_TALL / (rows * row));
+  const [w, h] = [Math.round(cols * K), Math.round(rows * row * K)];
+  // The buttons stand on top of it.
+  useEffect(() => document.documentElement.style.setProperty("--mini", `${h}px`), [h]);
 
   useEffect(() => {
     const terrain = session.core.layer("terrain");

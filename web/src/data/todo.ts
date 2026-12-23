@@ -70,6 +70,15 @@ export const TOWNS: Partial<Record<string, string>> = {
   gambut: "It lies on the enemy's supply road.",
   fuka: "Take it, and the enemy must leave the road.",
   matruh: "The railway ends here. It brings far more than trucks can.",
+  jitra: "Two brigades dug in across the road. Come at them from both sides.",
+  alorstar: "Its dumps feed whoever takes them.",
+  kampar: "Hills beside the road make this the best place to defend in the north.",
+  slim: "The road narrows between jungle and rubber. Tanks have to stay on it.",
+  lumpur: "The largest stores in the country lie here, on the railway.",
+  muar: "The coast road goes round the main line here.",
+  johore: "From here one causeway leads to the island.",
+  singapore: "Vehicles need the causeway. Infantry can cross the strait beside it.",
+  kuantan: "The only road between the two coasts ends here.",
 };
 
 /** What one side is asked to do. Towns are keys of the map. */
@@ -199,6 +208,25 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
   mechili: both("mechili", "Mechili"),
   passes: both("capuzzo", "Fort Capuzzo"),
   derna: both("derna", "Derna"),
+  singapore: [
+    {
+      key: "singapore",
+      first: ["take", "jitra"],
+      advance: {
+        title: "Down the west coast",
+        why: "One road, and little time",
+        towns: ["jitra", "alorstar", "ipoh", "kampar", "slim", "lumpur", "muar", "johore", "singapore"],
+      },
+      hurry: "The enemy's convoys are at sea. Every week brings another brigade to Singapore.",
+      calm: "Your infantry rides bicycles and can walk through jungle. Hold them on the road, and go round.",
+    },
+    {
+      key: "singapore",
+      first: ["back", "kampar"],
+      hold: { title: "Hold Singapore", why: "It decides the war here", watch: "kampar" },
+      calm: "Your brigades need the road. Do not let anybody get behind them. Fall back a town at a time, and gain days.",
+    },
+  ],
 };
 export const NEXT = "What next?";
 export const OTHER = "Other";

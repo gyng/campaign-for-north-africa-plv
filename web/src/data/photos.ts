@@ -140,4 +140,28 @@ export const PHOTOS: Record<string, Photo> = {
     "CC BY-SA 4.0",
     "Mario_Balotta_in_alta_uniforme.jpg",
   ),
+  "Tomoyuki Yamashita": photo(
+    "yamashita",
+    "Unknown Japanese Army photographer",
+    PD,
+    "Yamashita_Tomoyuki.jpg",
+  ),
+  "Arthur Percival": photo(
+    "percival",
+    "Official photographer / Imperial War Museums, K 652",
+    PD,
+    "Lieutenant_General_Arthur_Percival_(cropped).jpg",
+  ),
+  "Hideo Iwakuro": photo(
+    "iwakuro",
+    "Unknown photographer, by way of Wikimedia Commons",
+    PD,
+    "Iwakuro_Hideo.jpg",
+  ),
+  "Harold Taylor": photo(
+    "taylor",
+    "Unknown photographer / Australian War Memorial, 005512",
+    PD,
+    "BrigHBTaylor_1941-005512.jpg",
+  ),
 };

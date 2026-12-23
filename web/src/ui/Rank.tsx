@@ -6,8 +6,9 @@ import { Tip } from "./kit.tsx";
 type Mark = "star" | "pip" | "crown" | "sword" | "batons";
 type Army = Nation | "polish" | "french";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
-const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
+const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
   german: "braid",
+  japanese: "tab",
   italian: "zigzag",
   polish: "zigzag",
 };
@@ -15,7 +16,14 @@ const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
 const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
 const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
 const MARKS: Record<Army, Record<string, Mark[]>> = {
-  japanese: {},
+  // As on the collar from 1938: one star to three in each class. Generals wore them on gold, field officers on red and gold.
+  japanese: {
+    "Lieutenant Colonel": stars(2),
+    Colonel: stars(3),
+    "Major General": stars(1),
+    "Lieutenant General": stars(2),
+    General: stars(3),
+  },
   american: {},
   chinese: {},
   soviet: {},
@@ -82,6 +90,12 @@ export function Rank({ rank, nation, flag }: { rank: string; nation: Army; flag?
               className="cord"
               d={`M0 6${Array.from({ length: Math.ceil(wide / 6) }, () => "q1.5-7 3 0t3 0").join("")}`}
             />
+          </>
+        )}
+        {ground === "tab" && (
+          <>
+            <rect className="board" width={wide} height="12" rx="1" />
+            <path className="cord" d={`M0 1.4H${wide}M0 10.6H${wide}`} />
           </>
         )}
         {ground === "zigzag" && <path className="cord" d={`M-1 9.5${steps.join("")}`} />}

@@ -3,6 +3,7 @@ import { offerTools } from "./agent/webmcp.ts";
 import { Barks, type Spoken } from "./audio/barks.ts";
 import { Sound } from "./audio/sound.ts";
 import { Traffic } from "./audio/traffic.ts";
+import { dress } from "./data/look.ts";
 import { news } from "./data/words.ts";
 import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
@@ -42,16 +43,16 @@ const core = await first(
   () => Core.load(whereTo(trip)),
   "The game did not load. Check your connection and load the page again.",
 );
+const place = core.catalog.theatres[core.catalog.theatre];
+dress(place.look);
+place.flags.forEach((flag, side) => {
+  const file = new URL(`./flags/${flag}.webp`, document.baseURI);
+  document.documentElement.style.setProperty(`--flag${side}`, `url("${file}")`);
+});
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
 const desk = openDesk(session);
-session.theatre.flags.forEach((flag, side) =>
-  document.documentElement.style.setProperty(
-    `--flag${side}`,
-    `url("${new URL(`flags/${flag}.webp`, location.href)}")`,
-  ),
-);
 const demo = () => {
   desk.duel.leave();
   session.begin((Math.random() * 1e9) | 0, 0, { demo: true, scenario: backdrop });

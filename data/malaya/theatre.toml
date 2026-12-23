@@ -1,4 +1,4 @@
-# Malaya. Not in the 1979 board game. A skeleton for now.
+# Malaya, December 1941 to February 1942. Not in the 1979 board game: its map, units and numbers are ours. new
 [theatre]
 name = "Malaya"
 sides = ["Japan", "Commonwealth"]
@@ -6,9 +6,55 @@ flags = ["japanese", "commonwealth"]
 nations = ["japanese", "commonwealth"]
 ends = ["singora", "singapore"]
 days = 2.33333333
-edge = "Thai railway"
+edge = "Landing beach"
 fleet = false
 leader = ""
 regions = ["the west coast", "the hills", "the east coast"]
 look = "jungle"
-source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"
+source = "Units, commanders and dates after Wikipedia. Coasts by Natural Earth. Strengths and ratings are our estimates"
+
+# What is different here from the common rules. All of it is new.
+[terrain.clear]
+name = "Open ground"
+[terrain.gravel]
+name = "Tin workings"
+[terrain.rough]
+name = "Jungle hills"
+foot = 4
+motor = 0
+shift = 2
+[terrain.mountain]
+name = "Mountain jungle"
+foot = 6
+motor = 0
+shift = 3
+[terrain.marsh]
+name = "Swamp"
+foot = 5
+[terrain.jungle]
+name = "Jungle"
+[terrain.wood]
+name = "Rubber estates"
+foot = 2
+motor = 5
+[terrain.paddy]
+name = "Paddy fields"
+
+# The north-east monsoon rains on all of it, from one coast to the other.
+[weather]
+rain_reach = 255
+
+[supply]
+# There is water everywhere, so nobody has to carry much of it.
+water = 0.02
+carry = [1.6, 8, 4, 40]
+# Both sides ate the rice of the country as well.
+stores = 0.6
+# Good metalled roads, on which columns get further.
+convoy_effort = 45
+# Yamashita's men ate and drove on what the British left behind, and called it Churchill supplies.
+capture = [1, 0.5, 1, 1]
+# Japan's railway regiments had trains running behind the front within days.
+trains = [0.3, 0.6]
+# Few replacements reached either army.
+refit = 0.012

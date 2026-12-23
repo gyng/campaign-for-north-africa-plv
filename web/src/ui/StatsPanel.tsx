@@ -1,6 +1,6 @@
 // How the war has gone, as four small graphs that share one pointer.
 import { useMemo, useState } from "react";
-import { SIDES, date } from "../data/words.ts";
+import { SIDES, date, sideName } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 
 const GRAPHS = [
@@ -88,7 +88,7 @@ export function Stats() {
       {sides.length < 2 && <p className="dim">Theirs show when the war is over</p>}
       <p className="dim">
         {Math.round(hud.lost)} points lost with whole units
-        {session.watching ? ` by ${SIDES[0]}, ${Math.round(hud.killed)} by ${SIDES[1]}` : ""}
+        {session.watching ? ` by ${sideName(0)}, ${Math.round(hud.killed)} by ${sideName(1)}` : ""}
       </p>
     </div>
   );

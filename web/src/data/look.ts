@@ -57,7 +57,21 @@ export const UNIFORM: Record<Nation, string> = {
   chinese: "#8a93a0",
   soviet: "#9a8f66",
 };
-export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c" } as const;
+export const CAMO = {
+  slate: "#5d6a66",
+  silver: "#94a496",
+  green: "#5f6b41",
+  sand: "#c4a26c",
+  earth: "#6a5236",
+  stripe: "#c9a94e",
+};
+/** Colours for a country that is green: no desert paint, and mud where there was sand. */
+export function dress(look: string) {
+  if (look === "desert") return;
+  Object.assign(PAINT, { commonwealth: "#6b7048" });
+  Object.assign(UNIFORM, { commonwealth: "#a8945f" });
+  Object.assign(CAMO, { slate: "#3f4632", silver: "#5a4e38", sand: "#8d7350" });
+}
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {
   tracer: ["#8dff9a", "#ff8a52"],

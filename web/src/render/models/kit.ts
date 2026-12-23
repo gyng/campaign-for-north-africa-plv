@@ -6,11 +6,12 @@ import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 type V = [x: number, y: number, z: number];
 /** A colour of its own, or how light the vehicle's paint is there. */
 export type Coat = string | number;
-/** What pattern is painted on: plain, British Caunter, Italian blotches, or German sand over grey. */
+/** What pattern is painted on: plain, British Caunter, Italian blotches, German sand over grey, or Japanese waves. */
 export const PLAIN = 1;
 export const CAUNTER = 2;
 export const BLOTCH = 3;
 export const DUSTED = 4;
+export const WAVES = 5;
 
 export const TRACK = "#3d3830";
 export const RUBBER = "#2b2926";

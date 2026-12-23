@@ -31,7 +31,8 @@ export class Table {
     // The Italians have wine with it. The mug of tea is across the map, with the British.
     for (const part of [lunch(), drink()]) {
       part.scale.setScalar(PLATE);
-      part.position.set(-17, DOWN, depth * 0.55);
+      // Beside a narrow map it would lie under the to-do list, so there it stands lower.
+      part.position.set(-17, DOWN, depth * (width < depth ? 0.8 : 0.55));
       this.group.add(part);
     }
     const cup = this.group.children.length;

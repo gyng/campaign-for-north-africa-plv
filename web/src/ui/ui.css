@@ -1897,7 +1897,7 @@ button.status:hover {
 #layers {
   position: absolute;
   right: var(--edge);
-  bottom: 106px;
+  bottom: calc(var(--mini, 83px) + 24px);
   width: 246px;
   display: grid;
   gap: 4px;
@@ -2308,6 +2308,21 @@ button.terms:hover {
 }
 .rank.german.field .cord {
   stroke: #c9cac6;
+}
+.rank.japanese {
+  fill: #fff8e0;
+}
+.rank.japanese .board {
+  fill: #a97c22;
+}
+.rank.japanese .cord {
+  stroke: #8e2a22;
+}
+.rank.japanese.field .board {
+  fill: #8e2a22;
+}
+.rank.japanese.field .cord {
+  stroke: #d9ab45;
 }
 .rank.french,
 .rank.polish {

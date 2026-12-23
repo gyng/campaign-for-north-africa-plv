@@ -41,6 +41,46 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     { date: "1942-11-08", text: "The Allies land in Morocco and Algeria.", page: "Operation Torch" },
     { date: "1942-11-13", text: "Eighth Army is back in Tobruk." },
   ],
+  malaya: [
+    {
+      date: "1941-12-08",
+      text: "Japan lands at Singora, Patani and Kota Bharu.",
+      page: "Battle of Kota Bharu",
+    },
+    {
+      date: "1941-12-10",
+      text: "Aircraft sink the Prince of Wales and the Repulse.",
+      page: "Sinking of Prince of Wales and Repulse",
+    },
+    { date: "1941-12-12", text: "The line at Jitra breaks.", page: "Battle of Jitra" },
+    { date: "1941-12-17", text: "The British leave Penang.", page: "Penang" },
+    { date: "1941-12-30", text: "The 11th Indian Division stands at Kampar.", page: "Battle of Kampar" },
+    {
+      date: "1942-01-07",
+      text: "Tanks break through two brigades at Slim River.",
+      page: "Battle of Slim River",
+    },
+    { date: "1942-01-11", text: "Kuala Lumpur falls.", page: "Battle of Kuala Lumpur" },
+    { date: "1942-01-14", text: "Australians ambush the road near Gemas.", page: "Battle of Gemas" },
+    { date: "1942-01-15", text: "The Guards cross the Muar river.", page: "Battle of Muar" },
+    {
+      date: "1942-01-22",
+      text: "At Parit Sulong, Japanese soldiers kill about 150 wounded prisoners.",
+      page: "Parit Sulong Massacre",
+    },
+    {
+      date: "1942-01-31",
+      text: "The last troops cross to Singapore, and blow a gap in the causeway.",
+      page: "Johor–Singapore Causeway",
+    },
+    { date: "1942-02-08", text: "Japan lands on Singapore island.", page: "Battle of Sarimbun Beach" },
+    { date: "1942-02-15", text: "Singapore surrenders.", page: "Fall of Singapore" },
+    {
+      date: "1942-02-15",
+      text: "From 18 February the Japanese army kills many thousands of civilians in Singapore, most of them Chinese.",
+      page: "Sook Ching",
+    },
+  ],
 };
 const DAY = 86400000;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);

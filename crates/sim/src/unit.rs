@@ -160,12 +160,13 @@ impl Unit {
     /// Effort it can spend in a stage without harm. [6.1]
     pub fn allowance(&self) -> f32 {
         let e = &rules().effort;
-        match self.arm {
+        let arm = match self.arm {
             Arm::Foot => e.foot,
             Arm::Motor => e.motor,
             Arm::Armour => e.armour,
             Arm::Recon => e.recon,
-        }
+        };
+        arm * rules().units[self.row].stride
     }
     pub fn wheels(&self) -> bool {
         self.arm != Arm::Foot

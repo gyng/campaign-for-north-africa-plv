@@ -14,7 +14,7 @@ const TRUCK: Kit = {
   german: "opel",
   italian: "lancia",
   commonwealth: "cmp",
-  japanese: "opel",
+  japanese: "type94",
   american: "cmp",
   chinese: "opel",
   soviet: "cmp",
@@ -23,7 +23,7 @@ const GUN: Kit = {
   german: "lefh18",
   italian: "lefh18Italian",
   commonwealth: "pounder25",
-  japanese: "lefh18",
+  japanese: "type38",
   american: "pounder25",
   chinese: "lefh18",
   soviet: "pounder25",
@@ -32,7 +32,7 @@ const AT: Kit = {
   german: "pak38",
   italian: "gun47",
   commonwealth: "pounder2",
-  japanese: "gun47",
+  japanese: "type94Gun",
   american: "pak38",
   chinese: "gun47",
   soviet: "gun47",
@@ -41,7 +41,7 @@ const CAR: Kit = {
   german: "sdkfz222",
   italian: "sdkfz222",
   commonwealth: "marmon",
-  japanese: "sdkfz222",
+  japanese: "tankette",
   american: "marmon",
   chinese: "sdkfz222",
   soviet: "marmon",
@@ -53,6 +53,9 @@ const RECON = 3;
 function tankOf(name: string, n: number): ModelName {
   if (/panzer/i.test(name)) return n % 4 === 3 ? "panzer4" : "panzer3";
   if (/m13/i.test(name)) return "m13";
+  // A company of light tanks went ahead of the mediums.
+  if (/chi-ha/i.test(name)) return n % 4 === 3 ? "hago" : "chiha";
+  if (/ha-go/i.test(name)) return "hago";
   if (/crusader/i.test(name)) return "crusader";
   if (/matilda/i.test(name)) return "matilda";
   if (/valentine/i.test(name)) return "valentine";
@@ -61,7 +64,18 @@ function tankOf(name: string, n: number): ModelName {
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
   return n % 3 === 2 ? "a10" : "a13";
 }
-export const truckOf = (side: number, id: number): ModelName => (side ? "cmp" : id % 2 ? "lancia" : "opel");
+/** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
+export const truckOf = (nation: Nation, id: number): ModelName =>
+  nation === "german" && id % 2 ? "lancia" : TRUCK[nation];
+/** Its aircraft: one that fights and one that comes down on a battle. Over Malaya the RAF had no Hurricanes until January. */
+export const planeOf = (nation: Nation, theatre: string): ModelName =>
+  nation === "japanese"
+    ? "ki43"
+    : nation !== "commonwealth"
+      ? "stuka"
+      : theatre === "malaya"
+        ? "buffalo"
+        : "hurricane";
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
 export function roster(u: Unit, nation: Nation, tank: string): Post[] {
@@ -86,8 +100,9 @@ export function roster(u: Unit, nation: Nation, tank: string): Post[] {
     for (const [kind, many, model] of count) if (n < many) list.push({ kind, n, model: model(n) });
   return list;
 }
-export function manOf(nation: Nation, n: number, fights: boolean): ModelName {
-  const who = nation === "commonwealth" ? "allied" : "axis";
+export function manOf(nation: Nation, n: number, fights: boolean, rides = false): ModelName {
+  if (rides && !fights) return "japaneseRider";
+  const who = nation === "commonwealth" ? "allied" : nation === "japanese" ? "japanese" : "axis";
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;
 }
 

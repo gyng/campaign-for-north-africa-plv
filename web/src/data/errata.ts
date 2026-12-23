@@ -41,4 +41,22 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
   ],
   ["Gazala", "The strengths at the start are our estimates."],
+  // Malaya. Commanders and dates are from the lists on Wikipedia, the rest is said in data/malaya.
+  [
+    "Fall of Singapore",
+    "The map, the order of battle and all strengths are ours, not the board game's. The causeway cannot be blown, and there are no landings from the sea behind the front.",
+  ],
+  ...["Type 97 Chi-Ha", "Type 95 Ha-Go"].map((name) => [
+    name,
+    "This rating is our estimate, set beside those of the board game.",
+  ]),
+  ["1st Tank Regiment", "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."],
+  ["6th Tank Regiment", "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."],
+  ...["3rd Guards Regiment", "4th Guards Regiment", "5th Guards Regiment"].map((name) => [
+    name,
+    "The Guards came by land through Siam. The day on which each regiment arrives is our estimate.",
+  ]),
+  ["Hideo Iwakuro", "Some lists call him Takeo Iwaguro."],
+  ["18th Division", "Without its 53rd Brigade, which came two weeks earlier and is a unit of its own."],
+  ["Penang Garrison", "In the war it left the island without a fight on 17 December."],
 ]);

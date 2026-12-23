@@ -27,6 +27,8 @@ void main() {
   // Ways are what an army needs to see, so over the land they get more of the pen than the rest.
   bool way = stroke > 4.5 && stroke < 5.5 || stroke > 6.5;
   half_ *= way ? mix(1.0, 2.0, press) : stroke > 0.5 && stroke < 1.5 ? 1.0 : mix(1.0, 1.35, press);
+  // Close up a line is still a line, but for the ticks of a cliff.
+  if (stroke < 3.5 || stroke > 4.5) half_ = min(half_, way ? 5.5 : 3.2);
   across = sign_ * (half_ + 1.0);
   colour = vec4(dye.rgb, way ? 1.0 : min(dye.a * mix(1.0, stroke > 0.5 && stroke < 1.5 ? 0.8 : 1.4, press), 1.0));
   // A line thinner than it wants to be is paler instead.

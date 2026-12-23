@@ -10,6 +10,8 @@ export type UnitKind = {
   /** Where its men are from. */
   people: string;
   stage: number;
+  /** Its effort against others of its kind. More than 1 is men on bicycles. */
+  stride: number;
   scenario: number;
   force: number[];
 };
@@ -82,7 +84,7 @@ export type Catalog = {
   towns: TownKind[];
   names: NameRow[];
   /** Lines that only the printed map has. */
-  borders: { kind: "frontier" | "rail"; points: [x: number, z: number][] }[];
+  borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
   sheet: SheetRow;
   tanks: string[];
   /** What each kind of tank is worth, in the same order. */
