@@ -193,8 +193,8 @@ const ABROAD = {
 export const flagOf = ({ key, nation }: UnitKind) =>
   nation === "german"
     ? "axis"
-    : nation === "italian"
-      ? "italian"
+    : ["italian", "japanese", "chinese"].includes(nation)
+      ? nation
       : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 
 /** Pictures of flags that have come to rest. Each is laid out once. */

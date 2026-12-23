@@ -1,53 +1,536 @@
+# The Battle of Wuhan, 11 June to 27 October 1938. Strengths and places are our estimates from the order of battle in
+# Hsu Long-hsuen and Chang Ming-kai, History of the Sino-Japanese War, as Wikipedia gives it. A Chinese army had two or
+# three divisions, most of them well below strength, and few guns.
 [scenario]
-kind = "draft"
+kind = "campaign"
 endings = []
-trucks_new = [4, 4]
-weather = [0.7, 0, 0, 0.3]
-dug = [0, 0]
-sit = [0, 0]
+trucks_new = [4, 3]
+weather = [0.52, 0.22, 0, 0.26]
+dug = [0, 2]
+sit = [0, 28]
 towns = []
 rout = 0
 computer = true
 turns = [0]
 fixed = [0]
 roll = [0]
-wings = [4, 2]
 rommel = ""
+
 [scenario.wuhan]
 name = "Battle of Wuhan"
-about = "To come."
+about = "Wuhan is the capital that China fights from. Japan comes for it up the Yangtze and round the Tapieh mountains."
 from = "1938-06-11"
 to = "1938-10-27"
 stages = 28
-goal = ["Take Wuhan", "Still hold Wuhan"]
-axis = ["anqing"]
-results = [["wuhan"]]
-trucks = [200, 200]
-[stock.wuhan.anqing]
+goal = ["Take Hankow and hold it at the end", "Still hold Hankow at the end"]
+axis = ["shanghai", "nantung", "kiangyin", "soochow", "wusih", "changchow", "chinkiang", "yangchow", "nanking", "pukow",
+  "chuhsien", "wuhu", "kashing", "huchow", "hangchow", "hofei", "anking"]
+results = [["hankow", "wuchang"], ["hankow", "2 of kiukiang tienkiachen sinyang"], ["hankow"], ["kiukiang", "tienkiachen"], ["kiukiang"]]
+endings = ["Hankow and Wuchang are both in Japanese hands, as they were in 1938.",
+  "Hankow fell, and Japan holds the way there. Wuchang holds out across the river.",
+  "Hankow fell, but Japan's way there is not safe.",
+  "Hankow held. Japan has Kiukiang and the fortress at Tienkiachen.",
+  "Hankow held. Japan has Kiukiang, but the fortress at Tienkiachen shuts the river.",
+  "Hankow held, and Kiukiang is in Chinese hands."]
+trucks = [420, 300]
+wings = [9, 5]
+
+# Quiet places behind the Japanese front.
+[worth.wuhan]
+shanghai = 0
+soochow = 0
+wusih = 0
+chinkiang = 0
+nanking = 0
+wuhu = 0
+hofei = 1
+kashing = 0
+huchow = 0
+hangchow = 0
+ningpo = 0
+kinhwa = 0
+
+[stock.wuhan.shanghai]
 side = 0
 base = "edge"
-at = "anqing"
-goods = [1500, 1500, 1500, 400]
-[stock.wuhan.wuhan]
+at = "shanghai"
+goods = [6000, 6000, 6000, 600]
+[stock.wuhan.nanking]
+side = 0
+base = "railhead"
+at = "nanking"
+goods = [3000, 3000, 3000, 600]
+[stock.wuhan.wuhu]
+side = 0
+base = "port"
+at = "wuhu"
+goods = [1500, 2000, 2000, 400]
+[stock.wuhan.hofei]
+side = 0
+base = "railhead"
+at = "hofei"
+goods = [1500, 3500, 3000, 400]
+[stock.wuhan.anking]
+side = 0
+base = "port"
+at = "anking"
+goods = [1000, 1500, 1500, 400]
+[stock.wuhan.changsha]
 side = 1
-base = "edge"
-at = "wuhan"
-goods = [1500, 1500, 1500, 400]
-[unit.wuhan.first0]
-name = "1st Division"
-short = "1"
+base = "depot"
+at = "changsha"
+goods = [9000, 9000, 9000, 1500]
+[stock.wuhan.hankow]
+side = 1
+base = "railhead"
+at = "hankow"
+goods = [2000, 4000, 4000, 600]
+[stock.wuhan.sinyang]
+side = 1
+base = "railhead"
+at = "sinyang"
+goods = [1000, 2500, 2500, 600]
+[stock.wuhan.kiukiang]
+side = 1
+base = "railhead"
+at = "kiukiang"
+goods = [600, 2000, 2000, 400]
+[stock.wuhan.nanchang]
+side = 1
+base = "railhead"
+at = "nanchang"
+goods = [800, 2000, 2000, 400]
+[stock.wuhan.tienkiachen]
+side = 1
+base = "field"
+at = "tienkiachen"
+goods = [200, 2500, 1500, 400]
+[stock.wuhan.kwangtsi]
+side = 1
+base = "field"
+at = "kwangtsi"
+goods = [200, 1000, 1000, 300]
+[stock.wuhan.taihu]
+side = 1
+base = "field"
+at = "taihu"
+goods = [100, 900, 900, 300]
+[stock.wuhan.luan]
+side = 1
+base = "field"
+at = "luan"
+goods = [200, 1200, 1200, 300]
+[stock.wuhan.macheng]
+side = 1
+base = "field"
+at = "macheng"
+goods = [300, 1000, 1000, 300]
+
+# Two regiments and a battalion of mountain guns from Formosa. It landed by Anking on the night of 12 June, and the war starts with that done.
+[unit.wuhan.hada]
+name = "Hada Detachment"
+short = "Hada"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [25, 0, 4, 2, 1]
+morale = 2
+size = 3
+at = "anking"
+[unit.wuhan.div6]
+name = "6th Division"
+short = "6 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [60, 0, 12, 5, 3]
+morale = 2
+at = "hofei"
+# It guarded the river behind the front.
+[unit.wuhan.div116]
+name = "116th Division"
+short = "116 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [48, 0, 9, 3, 0]
+morale = 0
+stage = 3
+at = "anking"
+# Reservists, raised in May 1938.
+[unit.wuhan.div106]
+name = "106th Division"
+short = "106 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [54, 0, 9, 4, 1]
+morale = 0
+stage = 6
+at = "anking"
+[unit.wuhan.heavy6]
+name = "6th Field Heavy Artillery Brigade"
+short = "6 Hvy"
 side = 0
 nation = "japanese"
 kind = "motor"
-force = [36, 0, 12, 6, 0]
+force = [4, 0, 12, 0, 0]
 morale = 1
-at = "anqing"
-[unit.wuhan.first1]
-name = "1st Division"
-short = "1"
+size = 3
+stage = 7
+at = "anking"
+# Which army it was with is our guess.
+[unit.wuhan.tank5]
+name = "5th Tank Battalion"
+short = "5 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "type89"
+force = [4, 9, 1, 0, 1]
+morale = 2
+size = 2
+stage = 7
+at = "anking"
+# Reservists, raised in September 1937.
+[unit.wuhan.div101]
+name = "101st Division"
+short = "101 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [54, 0, 9, 4, 1]
+morale = 0
+stage = 10
+at = "anking"
+# Joined the 11th Army on 22 August.
+[unit.wuhan.div9]
+name = "9th Division"
+short = "9 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [60, 0, 12, 5, 2]
+morale = 2
+stage = 12
+at = "anking"
+# Three regiments.
+[unit.wuhan.div27]
+name = "27th Division"
+short = "27 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [45, 0, 9, 5, 3]
+morale = 2
+stage = 13
+at = "anking"
+# The infantry brigade of the 17th Division.
+[unit.wuhan.suzuki]
+name = "Suzuki Detachment"
+short = "Suz"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [26, 0, 4, 2, 0]
+morale = 1
+size = 3
+stage = 12
+at = "anking"
+# The 2nd Army set out from Hofei on 27 August.
+[unit.wuhan.div10]
+name = "10th Division"
+short = "10 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [60, 0, 12, 5, 2]
+morale = 2
+stage = 14
+at = "hofei"
+[unit.wuhan.div13]
+name = "13th Division"
+short = "13 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [58, 0, 12, 5, 2]
+morale = 2
+stage = 14
+at = "hofei"
+# Which army it was with is our guess.
+[unit.wuhan.tank7]
+name = "7th Tank Battalion"
+short = "7 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "type89"
+force = [4, 9, 1, 0, 1]
+morale = 2
+size = 2
+stage = 14
+at = "hofei"
+[unit.wuhan.div3]
+name = "3rd Division"
+short = "3 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [60, 0, 12, 5, 2]
+morale = 2
+stage = 15
+at = "hofei"
+[unit.wuhan.div16]
+name = "16th Division"
+short = "16 Div"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [58, 0, 12, 5, 2]
+morale = 2
+stage = 15
+at = "hofei"
+# Two weak divisions from Szechwan.
+[unit.wuhan.yang27]
+name = "27th Army Group"
+short = "27 AG"
 side = 1
 nation = "chinese"
 kind = "foot"
-force = [36, 0, 12, 6, 0]
+force = [20, 0, 1, 1, 0]
+morale = -1
+size = 4
+at = "tsienshan"
+[unit.wuhan.xu26]
+name = "26th Army Group"
+short = "26 AG"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 2, 1, 0]
+morale = -1
+at = "tungcheng"
+# Marines and one regiment of the 53rd Division. Many officers were away at a ceremony when the attack came.
+[unit.wuhan.matang]
+name = "Matang Garrison"
+short = "Mat"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [10, 0, 4, 1, 0]
+morale = -1
+size = 3
+at = "matang"
+[unit.wuhan.div26]
+name = "26th Division"
+short = "26 Div"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [14, 0, 1, 1, 0]
 morale = 0
-at = "wuhan"
+size = 3
+at = "hukow"
+[unit.wuhan.army8]
+name = "8th Army"
+short = "8 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 2, 2, 0]
+morale = 0
+at = "kiukiang"
+[unit.wuhan.army25]
+name = "25th Army"
+short = "25 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 2, 2, 0]
+morale = 0
+at = "sintze"
+[unit.wuhan.army31]
+name = "31st Army"
+short = "31 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 2, 1, 0]
+morale = 0
+at = "taihu"
+[unit.wuhan.army7]
+name = "7th Army"
+short = "7 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 2, 1, 0]
+morale = 1
+at = "hwoshan"
+[unit.wuhan.army51]
+name = "51st Army"
+short = "51 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [21, 0, 2, 1, 0]
+morale = 0
+at = "luan"
+# It held the river fortress until 29 September.
+[unit.wuhan.army2]
+name = "2nd Army"
+short = "2 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 8, 4, 0]
+morale = 2
+at = "tienkiachen"
+# The garrison of Wuhan.
+[unit.wuhan.army94]
+name = "94th Army"
+short = "94 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = 0
+at = "wuchang"
+[unit.wuhan.army4]
+name = "4th Army"
+short = "4 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 2, 2, 0]
+morale = 2
+stage = 3
+at = "nanchang"
+[unit.wuhan.army68]
+name = "68th Army"
+short = "68 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [24, 0, 2, 1, 0]
+morale = 0
+stage = 4
+at = "kwangtsi"
+# Four new divisions from Szechwan.
+[unit.wuhan.wang30]
+name = "30th Army Group"
+short = "30 AG"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [27, 0, 1, 1, 0]
+morale = -1
+stage = 4
+at = "wuning"
+# About half of its tanks fought at Wuhan. We bring them in earlier than October.
+[unit.wuhan.div200]
+name = "200th Division"
+short = "200 Div"
+side = 1
+nation = "chinese"
+kind = "armour"
+tank = "t26"
+force = [8, 10, 3, 2, 5]
+morale = 1
+size = 4
+stage = 5
+at = "sinyang"
+[unit.wuhan.army48]
+name = "48th Army"
+short = "48 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [27, 0, 2, 1, 0]
+morale = 1
+stage = 5
+at = "kwangtsi"
+# Two of the divisions that German officers had helped to train.
+[unit.wuhan.army74]
+name = "74th Army"
+short = "74 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 5, 4, 0]
+morale = 2
+stage = 6
+at = "nanchang"
+# Its 25th and 2nd Divisions were among the best armed.
+[unit.wuhan.army52]
+name = "52nd Army"
+short = "52 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 5, 4, 0]
+morale = 2
+stage = 7
+at = "yangsin"
+[unit.wuhan.sun2]
+name = "2nd Army Group"
+short = "2 AG"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [28, 0, 2, 1, 0]
+morale = 1
+stage = 7
+at = "shangcheng"
+[unit.wuhan.army66]
+name = "66th Army"
+short = "66 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 2, 1, 0]
+morale = 1
+stage = 8
+at = "teian"
+[unit.wuhan.army59]
+name = "59th Army"
+short = "59 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [22, 0, 2, 1, 0]
+morale = 1
+stage = 8
+at = "hwangchwan"
+# The 36th and 88th Divisions, German-trained, and the 61st.
+[unit.wuhan.army71]
+name = "71st Army"
+short = "71 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [30, 0, 6, 5, 0]
+morale = 2
+stage = 9
+at = "kushih"
+[unit.wuhan.army18]
+name = "18th Army"
+short = "18 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [27, 0, 5, 4, 0]
+morale = 2
+stage = 10
+at = "yangsin"
+[unit.wuhan.army1]
+name = "1st Army"
+short = "1 A"
+side = 1
+nation = "chinese"
+kind = "foot"
+force = [26, 0, 5, 3, 0]
+morale = 1
+stage = 12
+at = "sinyang"

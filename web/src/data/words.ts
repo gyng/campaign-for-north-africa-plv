@@ -109,6 +109,8 @@ export function echelon(name: string, group: number) {
   if (group) return "III";
   if (name.includes("Division")) return "XX";
   if (/Brigade|Support Group/.test(name)) return "X";
+  if (/Army|Corps/.test(name)) return name.includes("Group") ? "XXXX" : "XXX";
+  if (name.includes("Detachment")) return "X";
   return name.includes("Regiment") ? "III" : "II";
 }
 

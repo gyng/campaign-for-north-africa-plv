@@ -1,6 +1,11 @@
 # Rules. Numbers in [brackets] name the case in the 1979 board game that they come from.
 # `new` marks a number that is ours.
 
+# Towns along a river that ships use, from the first side's end to the second's. A side's ships stop at the first
+# one that the enemy holds. None is for a theatre by the sea. new
+[theatre]
+river = []
+
 [time]
 # Seconds in one Operations Stage at normal speed. new
 stage_secs = 60

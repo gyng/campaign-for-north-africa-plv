@@ -1,7 +1,33 @@
-[unit]
-tank = "none"
-size = 5
-stage = 0
+# What is different about war on the Yangtze, and who fights there. None of it is from the board game. new
+# Strength is in points, as in Africa: about a company of men, five tanks, or a battery of guns.
+
+# Names for wetter ground.
+[terrain.clear]
+name = "Wheat fields"
+[terrain.gravel]
+name = "Stony ground"
+[terrain.sand]
+name = "Sand"
+[terrain.rough]
+name = "Hills"
+[terrain.marsh]
+name = "Marsh"
+[terrain.cliff]
+name = "Cliff"
+[terrain.paddy]
+name = "Rice fields"
+
+# There is water everywhere. A unit carries weeks of it, and only bad planning runs it dry.
+[supply]
+water = 0.03
+carry = [1.6, 8, 4, 60]
+
+# Rain comes from the monsoon, not from the sea, so it falls anywhere. 255 is no limit.
+[weather]
+rain_reach = 255
+
+# Ratings beside those of Africa, from guns and armour. The Type 89 has a short 57 mm gun and 17 mm of plate, the
+# T-26 a long 45 mm gun and 15 mm.
 [tank.none]
 name = "None"
 gun = 0
@@ -10,3 +36,24 @@ attack = 0
 defence = 0
 fuel = 1
 wear = 1
+[tank.type89]
+name = "Type 89 I-Go"
+gun = 2
+armour = 2
+attack = 3
+defence = 2.6
+fuel = 2
+wear = 1.2
+[tank.t26]
+name = "T-26"
+gun = 4
+armour = 2
+attack = 3
+defence = 3
+fuel = 2
+wear = 1.4
+
+[unit]
+tank = "none"
+size = 5
+stage = 0

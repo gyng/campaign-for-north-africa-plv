@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
-type Mark = "star" | "pip" | "crown" | "sword" | "batons";
+type Mark = "star" | "corner" | "pip" | "crown" | "sword" | "batons";
 type Army = Nation | "polish" | "french";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
@@ -13,11 +13,22 @@ const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
 };
 
 const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
+const corners = (n: number): Mark[] => Array<Mark>(n).fill("corner");
 const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
 const MARKS: Record<Army, Record<string, Mark[]>> = {
-  japanese: {},
+  // Five-pointed stars on gold, between two red edges.
+  japanese: {
+    "Major General": stars(1),
+    "Lieutenant General": stars(2),
+    General: stars(3),
+  },
   american: {},
-  chinese: {},
+  // Three-pointed stars. A "General" here has the rank or its title: both wore three.
+  chinese: {
+    "Major General": corners(1),
+    "Lieutenant General": corners(2),
+    General: corners(3),
+  },
   soviet: {},
   commonwealth: {
     "Lieutenant Colonel": ["crown", ...pips(1)],
@@ -50,6 +61,7 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
 
 const SHAPES: Record<Mark, ReactNode> = {
   star: <path d="M5 1.6l1.1 2.4 2.6.3-1.9 1.8.5 2.6L5 7.4 2.7 8.7l.5-2.6L1.3 4.3 3.9 4z" />,
+  corner: <path d="M5 .8 6.5 4.6 9.2 8.4 5 7.4.8 8.4 3.5 4.6z" />,
   pip: <path d="M5 1l1.2 2.8L9 5 6.2 6.2 5 9 3.8 6.2 1 5l2.8-1.2z" />,
   crown: <path d="M1.4 8.8 1 4l2 1.4L5 2l2 3.4L9 4l-.4 4.8zM4.3 1.2h1.4v1H4.3z" />,
   sword: <path d="M1.2 1.9 2 1.2l6.8 6.9-.7.7zM7.6.9l1.6 1.5-6.7 6.8L.9 7.6z" />,

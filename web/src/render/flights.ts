@@ -4,12 +4,12 @@ import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
-import { PAINT } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
 import { Dogfight, type Plane, type Pose, type Spot, glide, wrap } from "./dogfight.ts";
+import { planeOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 
@@ -57,7 +57,7 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, ["stuka", "hurricane"]);
+  private crowd = new Crowd(40, ["stuka", "hurricane", "a5m", "i16"]);
   private flights: Flight[] = [];
   private at = new THREE.Object3D();
   private session: Session;
@@ -330,7 +330,8 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    crowd.put(side ? "hurricane" : "stuka", at.matrix, PAINT[side ? "commonwealth" : "german"]);
+    const { model, paint } = planeOf(this.session.theatre.nations[side]);
+    crowd.put(model, at.matrix, paint);
     // The air twists off the tips, the more so in a turn.
     const poses = [p, ...p.past];
     for (const out of [-TIP, TIP])

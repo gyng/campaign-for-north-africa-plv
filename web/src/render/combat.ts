@@ -1,12 +1,13 @@
 // What a fight looks like: shells and tracers in the air, bursts, scorched ground, wrecks and aircraft.
 // It only shows what the sim decided. Where a shell lands here changes nothing.
 import * as THREE from "three";
-import { PAINT, SHOT } from "../data/look.ts";
+import { SHOT } from "../data/look.ts";
 import type { Battle, Session } from "../sim/session.ts";
 import type { Crowd } from "./crowd.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 import type { ModelName } from "./models.ts";
+import { planeOf } from "./forces.ts";
 import { Raid } from "./raid.ts";
 
 export type Spot = { x: number; y: number; z: number };
@@ -283,7 +284,7 @@ export class Combat {
       (u) => u.side !== side && u.seen && Math.hypot(u.x - b.x, u.z - b.z) < 1.4,
     );
     const at = foe[Math.floor(Math.random() * foe.length)] ?? b;
-    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[side ? "commonwealth" : "german"]);
+    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), planeOf(this.session.theatre.nations[side]));
   }
 
   /** Dust that hangs over a fight, and rounds from guns further off. */

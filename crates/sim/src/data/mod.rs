@@ -105,6 +105,7 @@ row!(TheatreRow {
     regions: [String; 3],
     look: String,
     source: String,
+    river: Vec<String>,
 });
 row!(RulesetRow {
     name: String,

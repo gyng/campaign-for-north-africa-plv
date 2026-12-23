@@ -1,7 +1,22 @@
 // Which miniatures stand for a unit, and where each of them belongs in its formation.
-import type { Nation } from "../data/look.ts";
+import { PAINT, type Nation } from "../data/look.ts";
 import type { Unit } from "../sim/session.ts";
 import type { ModelName } from "./models.ts";
+
+/** The aircraft of each nation, and its paint where that is not the paint of its tanks. */
+const PLANE: Record<Nation, readonly [ModelName, string?]> = {
+  german: ["stuka"],
+  italian: ["stuka"],
+  commonwealth: ["hurricane"],
+  japanese: ["a5m", "#c3c7c2"],
+  american: ["hurricane"],
+  chinese: ["i16", "#66745a"],
+  soviet: ["i16"],
+};
+export const planeOf = (nation: Nation) => {
+  const [model, paint = PAINT[nation]] = PLANE[nation];
+  return { model, paint };
+};
 
 export type Kind = "tank" | "car" | "men" | "truck" | "gun" | "at";
 export type Post = { kind: Kind; n: number; model: ModelName };
@@ -14,34 +29,34 @@ const TRUCK: Kit = {
   german: "opel",
   italian: "lancia",
   commonwealth: "cmp",
-  japanese: "opel",
+  japanese: "type94truck",
   american: "cmp",
-  chinese: "opel",
+  chinese: "gaz",
   soviet: "cmp",
 };
 const GUN: Kit = {
   german: "lefh18",
   italian: "lefh18Italian",
   commonwealth: "pounder25",
-  japanese: "lefh18",
+  japanese: "mountain75",
   american: "pounder25",
-  chinese: "lefh18",
+  chinese: "mountain75",
   soviet: "pounder25",
 };
 const AT: Kit = {
   german: "pak38",
   italian: "gun47",
   commonwealth: "pounder2",
-  japanese: "gun47",
+  japanese: "pak36",
   american: "pak38",
-  chinese: "gun47",
+  chinese: "pak36",
   soviet: "gun47",
 };
 const CAR: Kit = {
   german: "sdkfz222",
   italian: "sdkfz222",
   commonwealth: "marmon",
-  japanese: "sdkfz222",
+  japanese: "type94tk",
   american: "marmon",
   chinese: "sdkfz222",
   soviet: "marmon",
@@ -58,10 +73,14 @@ function tankOf(name: string, n: number): ModelName {
   if (/valentine/i.test(name)) return "valentine";
   if (/stuart/i.test(name)) return "stuart";
   if (/grant/i.test(name)) return n % 3 === 2 ? "stuart" : "grant";
+  if (/type89/i.test(name)) return n % 4 === 3 ? "type94tk" : "type89";
+  if (/t26/i.test(name)) return "t26";
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
   return n % 3 === 2 ? "a10" : "a13";
 }
-export const truckOf = (side: number, id: number): ModelName => (side ? "cmp" : id % 2 ? "lancia" : "opel");
+/** Axis columns in Africa have both German and Italian lorries. */
+export const truckOf = (nation: Nation, id: number): ModelName =>
+  nation === "german" && id % 2 ? "lancia" : TRUCK[nation];
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
 export function roster(u: Unit, nation: Nation, tank: string): Post[] {
@@ -86,8 +105,13 @@ export function roster(u: Unit, nation: Nation, tank: string): Post[] {
     for (const [kind, many, model] of count) if (n < many) list.push({ kind, n, model: model(n) });
   return list;
 }
-export function manOf(nation: Nation, n: number, fights: boolean): ModelName {
-  const who = nation === "commonwealth" ? "allied" : "axis";
+/** Only the divisions that Germans had trained wore the German helmet in China. */
+const HELMETS = /^(army(2|18|52|71|74)|div200)$/;
+export function manOf(nation: Nation, n: number, fights: boolean, unit: string): ModelName {
+  const plain = { japanese: "japanese", chinese: "chinese", commonwealth: "allied" } as Partial<
+    Record<Nation, string>
+  >;
+  const who = nation === "chinese" && HELMETS.test(unit) ? "axis" : (plain[nation] ?? "axis");
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;
 }
 

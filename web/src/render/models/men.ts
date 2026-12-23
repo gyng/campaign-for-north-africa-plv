@@ -1,7 +1,8 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
-type Helmet = "steel" | "bowl";
+/** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932 with its star. */
+type Helmet = "steel" | "bowl" | "cap" | "round";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -22,6 +23,34 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.85,
       [x, z],
     );
+  } else if (helmet === "round") {
+    // A plain dome, a little wider at the rim, and a cloth down the neck.
+    k.loft(
+      circle(0.15, 9),
+      [
+        [y + 0.14, 1.12],
+        [y + 0.18, 1.02],
+        [y + 0.28, 0.76],
+        [y + 0.32, 0.3],
+      ],
+      0.72,
+      [x, z],
+    );
+    k.box(0.03, 0.05, 0.05, x + 0.14, y + 0.22, z, "#c9a23c");
+    k.box(0.05, 0.16, 0.22, x - 0.14, y + 0.06, z, 0.9);
+  } else if (helmet === "cap") {
+    // Soft and high, with a short peak and two buttons over it.
+    k.loft(
+      circle(0.12, 8),
+      [
+        [y + 0.15, 1.02],
+        [y + 0.24, 1.06, -0.01],
+        [y + 0.27, 0.8, -0.02],
+      ],
+      0.82,
+      [x, z],
+    );
+    k.box(0.1, 0.02, 0.18, x + 0.15, y + 0.16, z, 0.62).box(0.02, 0.05, 0.05, x + 0.125, y + 0.21, z, "#e8e6da");
   } else {
     // Deep at the neck and ears.
     k.loft(
@@ -154,4 +183,10 @@ export const MEN = {
   alliedWalker: walker("bowl", true),
   alliedKneeler: kneeler("bowl", true),
   alliedTeam: team("bowl", true),
+  japaneseWalker: walker("round", false),
+  japaneseKneeler: kneeler("round", false),
+  japaneseTeam: team("round", false),
+  chineseWalker: walker("cap", false),
+  chineseKneeler: kneeler("cap", false),
+  chineseTeam: team("cap", false),
 };
