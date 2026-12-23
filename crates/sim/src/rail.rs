@@ -154,17 +154,14 @@ impl Game {
             if r.supply.ringed <= 0.0 {
                 continue;
             }
-            let home = self.map.place(&r.place.ends[side]);
-            let fed = |b: Base| matches!(b, Base::Edge | Base::Depot | Base::Port);
+            let home = r.place.ends[side].split(' ').map(|e| self.map.place(e));
+            let fed = |b: Base| matches!(b, Base::Edge | Base::Depot | Base::Port | Base::Beach);
             let bases = self
                 .dumps
                 .iter()
                 .filter(|d| !d.gone && d.side == side && fed(d.base))
                 .map(|d| d.hex);
-            let mut open: Vec<usize> = bases
-                .chain([home])
-                .filter(|&h| !self.shut(h, side))
-                .collect();
+            let mut open: Vec<usize> = bases.chain(home).filter(|&h| !self.shut(h, side)).collect();
             let mut free = vec![false; self.map.grid.len()];
             for &h in &open {
                 free[h] = true;

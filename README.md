@@ -14,6 +14,7 @@ Command either side on a table with NATO counters and miniature armies. Fuel, wa
 
 - Five campaigns in North Africa, from Operation Compass to El Alamein.
 - Four more on other fronts: the fall of Singapore, Market Garden, the battle of Wuhan and the road to Moscow. They are ours, not from the board game.
+- One that never happened: Operation Olympic, the landing on Kyushu that was planned for November 1945.
 - Three skirmishes and a four-minute tutorial.
 - Your staff run the dumps, ships and aircraft until you want to. Units can be handed to their commanders too.
 - Every fight shows its sums, and "Under the hood" has every number in the war.

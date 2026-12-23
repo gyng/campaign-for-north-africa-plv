@@ -1,0 +1,503 @@
+# Operation Olympic, 1 November 1945 to the end of January 1946. It never took place: Japan surrendered in August 1945.
+# The American plan and corps: https://www.ibiblio.org/hyperwar/USA/RptsMacA/I/RptsI-13.html (Reports of General MacArthur,
+# volume I, chapter 13), and https://en.wikipedia.org/wiki/Operation_Downfall_order_of_battle. The Japanese plan, Ketsu-Go
+# No. 6, and the change of the 4th Marine Division for the 2nd: M. D. Arens, V Amphibious Corps Planning for Operation
+# Olympic, https://irp.fas.org/eprint/arens/chap4.htm. Where each Japanese division lay in August 1945: its article on
+# Wikipedia, and those of the 16th Area Army and the 40th, 56th and 57th Armies.
+# A point is two companies of men, ten tanks or two batteries of guns. All strengths and all morale are our estimates, and
+# so is every date after the first days.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [10, 2]
+weather = [0.74, 0, 0.06, 0.2]
+seasons = []
+dug = [0, 3]
+# The coastal divisions hold on where they are for the first week, and then the counter-attack comes.
+sit = [0, 3]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+
+[scenario.olympic]
+name = "Operation Olympic"
+about = "A what-if: Japan surrendered in August 1945, before this could happen. Three American corps land on Kyushu, and live off the beaches until they take a port."
+from = "1945-11-01"
+to = "1946-01-30"
+stages = 36
+goal = ["Take Kagoshima and the airfields of the south, up to the line from Tsuno to Sendai", "Still hold Kagoshima at the end"]
+axis = []
+results = [["kagoshima", "miyazaki", "shibushi", "kanoya", "miyakonojo", "kokubu", "sendai", "tsuno"],
+  ["kagoshima", "6 of miyazaki shibushi kanoya miyakonojo kokubu sendai tsuno"],
+  ["kagoshima"],
+  ["sendai", "tsuno", "5 of miyazaki shibushi kanoya miyakonojo kokubu tsuma"],
+  ["4 of miyazaki shibushi kanoya miyakonojo kokubu sendai"]]
+endings = ["The Americans have all that the plan asked for: Kagoshima, the airfields, and the line from Tsuno to Sendai.",
+  "The Americans have Kagoshima and most of the airfields, but not the whole line.",
+  "The Americans have Kagoshima, and only a part of the south around it.",
+  "Kagoshima held, but the Americans have airfields, and the line from Tsuno to Sendai.",
+  "Kagoshima held, and the way north is open. The Americans have some of the airfields.",
+  "Kagoshima held, and the Americans are still close to their beaches."]
+trucks = [420, 200]
+wings = [12, 6]
+
+# The first days' stores of each corps on its beach. The Japanese armies had theirs in caves, enough shells for about six
+# weeks. How they were shared out is a guess.
+[stock.olympic.kushikino_beach]
+side = 0
+base = "beach"
+at = "@130.28,31.68"
+goods = [1600, 3200, 1800, 400]
+[stock.olympic.ariake_beach]
+side = 0
+base = "beach"
+at = "@131.06,31.42"
+goods = [1600, 3200, 1800, 400]
+[stock.olympic.miyazaki_beach]
+side = 0
+base = "beach"
+at = "@131.47,31.97"
+goods = [1600, 3200, 1800, 400]
+[stock.olympic.fukuoka]
+side = 1
+base = "edge"
+at = "fukuoka"
+goods = [1500, 4000, 4000, 600]
+[stock.olympic.kokura]
+side = 1
+base = "edge"
+at = "kokura"
+goods = [1500, 4000, 4000, 600]
+[stock.olympic.kumamoto]
+side = 1
+base = "railhead"
+at = "kumamoto"
+goods = [700, 2500, 2500, 400]
+[stock.olympic.hitoyoshi]
+side = 1
+base = "railhead"
+at = "hitoyoshi"
+goods = [500, 2000, 2000, 300]
+[stock.olympic.sendai]
+side = 1
+base = "railhead"
+at = "sendai"
+goods = [300, 2000, 1500, 300]
+[stock.olympic.ijuin]
+side = 1
+base = "field"
+at = "ijuin"
+goods = [300, 1800, 1200, 300]
+[stock.olympic.kaseda]
+side = 1
+base = "field"
+at = "kaseda"
+goods = [200, 1600, 1200, 300]
+[stock.olympic.kagoshima]
+side = 1
+base = "railhead"
+at = "kagoshima"
+goods = [500, 2500, 2000, 400]
+[stock.olympic.kokubu]
+side = 1
+base = "railhead"
+at = "kokubu"
+goods = [700, 3000, 2500, 400]
+[stock.olympic.miyakonojo]
+side = 1
+base = "railhead"
+at = "miyakonojo"
+goods = [700, 3000, 2500, 400]
+[stock.olympic.shibushi]
+side = 1
+base = "railhead"
+at = "shibushi"
+goods = [200, 1600, 1200, 300]
+[stock.olympic.kanoya]
+side = 1
+base = "field"
+at = "kanoya"
+goods = [300, 1600, 1200, 300]
+[stock.olympic.honjo]
+side = 1
+base = "field"
+at = "honjo"
+goods = [400, 2400, 1600, 300]
+[stock.olympic.tsuma]
+side = 1
+base = "field"
+at = "tsuma"
+goods = [200, 1600, 1200, 300]
+[stock.olympic.tsuno]
+side = 1
+base = "field"
+at = "tsuno"
+goods = [200, 1500, 1200, 300]
+[stock.olympic.nobeoka]
+side = 1
+base = "railhead"
+at = "nobeoka"
+goods = [300, 1500, 1500, 300]
+
+# --- V Amphibious Corps: Schmidt. The west coast, south of Kushikino. ---
+# It took the place of the 4th in June 1945.
+[unit.olympic.mar2]
+name = "2nd Marine Division"
+short = "2 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [24, 6, 6, 4, 0]
+morale = 3
+at = "@130.28,31.68"
+[unit.olympic.mar3]
+name = "3rd Marine Division"
+short = "3 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [24, 6, 6, 4, 0]
+morale = 2
+at = "@130.28,31.68"
+# In reserve afloat. Whoever comes later comes over the beaches, and waits for a calm sea.
+[unit.olympic.mar5]
+name = "5th Marine Division"
+short = "5 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [24, 6, 6, 4, 0]
+morale = 2
+stage = 1
+lift = true
+at = "@130.28,31.68"
+
+# --- XI Corps: Hall. Ariake Bay. ---
+# It fought on foot.
+[unit.olympic.cav1]
+name = "1st Cavalry Division"
+short = "1 Cav"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 5, 7, 4, 2]
+morale = 3
+at = "@131.06,31.42"
+[unit.olympic.us43]
+name = "43rd Infantry Division"
+short = "43 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 2
+at = "@131.06,31.42"
+[unit.olympic.americal]
+name = "Americal Division"
+short = "Amer"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 2
+stage = 1
+lift = true
+at = "@131.06,31.42"
+
+# --- I Corps: Swift. Miyazaki. ---
+[unit.olympic.us25]
+name = "25th Infantry Division"
+short = "25 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 2
+at = "@131.47,31.97"
+[unit.olympic.us33]
+name = "33rd Infantry Division"
+short = "33 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 1
+at = "@131.47,31.97"
+[unit.olympic.us41]
+name = "41st Infantry Division"
+short = "41 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 2
+stage = 1
+lift = true
+at = "@131.47,31.97"
+
+# --- IX Corps: Ryder. In reserve, off Shikoku in the first days. The beaches it lands on here are our choice. ---
+[unit.olympic.us81]
+name = "81st Infantry Division"
+short = "81 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 1
+stage = 3
+lift = true
+at = "@130.28,31.68"
+# It had never been in a fight.
+[unit.olympic.us98]
+name = "98th Infantry Division"
+short = "98 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 0
+stage = 4
+lift = true
+at = "@131.06,31.42"
+
+# --- Those who follow. The 40th Division and the 158th Regiment first took the small islands. Their dates are ours. ---
+[unit.olympic.us40]
+name = "40th Infantry Division"
+short = "40 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 1
+stage = 7
+lift = true
+at = "@130.28,31.68"
+[unit.olympic.rct158]
+name = "158th Regimental Combat Team"
+short = "158 RCT"
+side = 0
+nation = "american"
+kind = "motor"
+force = [8, 0, 2, 1, 0]
+morale = 2
+size = 2
+stage = 8
+lift = true
+at = "@131.06,31.42"
+[unit.olympic.us77]
+name = "77th Infantry Division"
+short = "77 Inf"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [22, 6, 7, 4, 1]
+morale = 2
+stage = 9
+lift = true
+at = "@131.47,31.97"
+# By sea, as our guess: we found no plan for a drop.
+[unit.olympic.abn11]
+name = "11th Airborne Division"
+short = "11 Abn"
+side = 0
+nation = "american"
+kind = "foot"
+force = [17, 0, 4, 2, 0]
+morale = 3
+size = 4
+stage = 10
+lift = true
+at = "@131.06,31.42"
+
+# --- 57th Army: Nishihara. The south-east. The coastal divisions had four regiments each, and little to move them. ---
+[unit.olympic.jp154]
+name = "154th Division"
+short = "154 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [25, 0, 3, 2, 0]
+morale = 0
+at = "tsuma"
+[unit.olympic.jp156]
+name = "156th Division"
+short = "156 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [25, 0, 3, 2, 0]
+morale = 0
+at = "@131.36,31.93"
+[unit.olympic.jp212]
+name = "212th Division"
+short = "212 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [20, 0, 3, 2, 0]
+morale = 0
+at = "tsuno"
+[unit.olympic.jp86]
+name = "86th Division"
+short = "86 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [22, 0, 4, 2, 0]
+morale = 1
+at = "shibushi"
+[unit.olympic.imb98]
+name = "98th Independent Mixed Brigade"
+short = "98 Bde"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 3, 1, 0]
+morale = 0
+size = 3
+at = "koyama"
+# From Manchuria. The army's reserve for the counter-attack.
+[unit.olympic.jp25]
+name = "25th Division"
+short = "25 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [24, 0, 5, 4, 1]
+morale = 3
+at = "kobayashi"
+[unit.olympic.tank5]
+name = "5th Independent Tank Brigade"
+short = "5 Tk"
+side = 1
+nation = "japanese"
+kind = "armour"
+tank = "chinu"
+force = [4, 9, 1, 1, 0]
+morale = 2
+size = 2
+at = "honjo"
+[unit.olympic.tank6]
+name = "6th Independent Tank Brigade"
+short = "6 Tk"
+side = 1
+nation = "japanese"
+kind = "armour"
+tank = "chinu"
+force = [4, 9, 1, 1, 0]
+morale = 2
+size = 2
+at = "@130.74,31.88"
+# Heavy guns in the hills behind Miyazaki.
+[unit.olympic.art1]
+name = "1st Artillery Command"
+short = "1 Art"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [3, 0, 8, 0, 0]
+morale = 1
+size = 2
+at = "@131.3,31.93"
+
+# --- 40th Army: Nakazawa. The south-west. ---
+# Raised in May 1945: 12,000 men, short of training.
+[unit.olympic.jp303]
+name = "303rd Division"
+short = "303 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [17, 0, 1, 1, 0]
+morale = -1
+size = 4
+at = "sendai"
+# Behind the beach of Fukiage, where the army expected a landing.
+[unit.olympic.jp206]
+name = "206th Division"
+short = "206 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [20, 0, 3, 2, 0]
+morale = 0
+at = "izaku"
+[unit.olympic.jp146]
+name = "146th Division"
+short = "146 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [25, 0, 3, 2, 0]
+morale = 0
+at = "chiran"
+[unit.olympic.imb125]
+name = "125th Independent Mixed Brigade"
+short = "125 Bde"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 3, 1, 0]
+morale = 0
+size = 3
+at = "ibusuki"
+# From Hokkaido, rated among the best on the island.
+[unit.olympic.jp77]
+name = "77th Division"
+short = "77 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [23, 0, 5, 3, 1]
+morale = 2
+at = "kajiki"
+
+# --- From the north, on foot and by night. ---
+# At Uto. The plan gave it a week to reach the Kirishima hills.
+[unit.olympic.jp216]
+name = "216th Division"
+short = "216 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [20, 0, 3, 2, 0]
+morale = 0
+at = "@130.68,32.68"
+# 56th Army: Shichida. This division and the tanks were to go south. The others stayed on the northern coast.
+[unit.olympic.jp57]
+name = "57th Division"
+short = "57 Div"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [24, 0, 5, 4, 1]
+morale = 2
+at = "@130.48,33.5"
+[unit.olympic.tank4]
+name = "4th Independent Tank Brigade"
+short = "4 Tk"
+side = 1
+nation = "japanese"
+kind = "armour"
+tank = "chinu"
+force = [4, 9, 1, 1, 0]
+morale = 2
+size = 2
+at = "@130.6,33.7"

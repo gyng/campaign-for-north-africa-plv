@@ -55,6 +55,14 @@ const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Par
   // Scouts of the armoured divisions had light tanks beside their cars.
   car: { commonwealth: "stuart", american: "jeep" },
 };
+/** The same for Kyushu in 1945. What came over the beaches came in lorries that swim. */
+const PACIFIC: typeof WEST = {
+  truck: { american: "dukw" },
+  gun: { american: "howitzer" },
+  at: { american: "gun57" },
+  car: { american: "stuart" },
+};
+const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC };
 /** Came from the sky, with a jeep for a lorry. */
 const airborne = (name: string) => /Parachute|Glider|Airlanding/.test(name);
 const FOOT = 2;
@@ -64,6 +72,8 @@ const RECON = 3;
 function tankOf(name: string, n: number): ModelName {
   if (/panther/i.test(name)) return "panther";
   if (/tiger/i.test(name)) return "tiger";
+  if (/pershing/i.test(name)) return n % 4 === 3 ? "pershing" : "sherman";
+  if (/chi-nu/i.test(name)) return n % 3 === 2 ? "chiha" : "chinu";
   if (/firefly/i.test(name)) return n % 4 === 3 ? "firefly" : "sherman";
   if (/^stug/i.test(name)) return "stug";
   if (/stug/i.test(name)) return n % 3 === 2 ? "stug" : "panzer4";
@@ -86,13 +96,18 @@ function tankOf(name: string, n: number): ModelName {
 }
 /** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
 export const truckOf = (nation: Nation, id: number, look: string): ModelName =>
-  nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
+  nation === "german" && id % 2 && look === "desert"
+    ? "lancia"
+    : look === "island" && nation === "american"
+      ? "dukw"
+      : TRUCK[nation];
 /** What guards, and what attacks what is on the ground. */
 type Air = { fighter: ModelName; bomber: ModelName };
 const alone = (model: ModelName): Air => ({ fighter: model, bomber: model });
 /** The aircraft of a side. Over Malaya the RAF had no Hurricanes until January. The Japanese Navy did much of the fighting
  * over the Yangtze, and Soviet pilots flew for China. */
 export function airOf(nation: Nation, { key, look }: Theatre): Air {
+  if (look === "island") return alone(nation === "japanese" ? "ki84" : "corsair");
   if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
   if (nation === "chinese") return alone("i16");
   if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
@@ -104,9 +119,9 @@ export function airOf(nation: Nation, { key, look }: Theatre): Air {
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
 export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: string): Post[] {
-  const west = look === "polder" ? WEST : undefined;
-  const light = !!west && u.side === 1 && airborne(name);
-  const tracks = !!west && nation === "german" && u.arm === ARMOUR;
+  const west = LATE[look];
+  const light = look === "polder" && u.side === 1 && airborne(name);
+  const tracks = look === "polder" && nation === "german" && u.arm === ARMOUR;
   const some = (v: number, each: number, most: number) => (v > 0.5 ? Math.min(Math.ceil(v / each), most) : 0);
   // On foot in Russia, the German army had horses for most of its wagons and guns.
   const drawn = nation === "german" && u.arm === FOOT && look === "steppe";
@@ -156,7 +171,11 @@ export function manOf(
     soviet: "soviet",
     chinese: HELMETS.test(key) ? "axis" : "chinese",
   };
-  const who = west && airborne(name) ? "para" : (own[nation] ?? "axis");
+  // The infantry of 1945 looked like the paratroops of the year before.
+  const who =
+    (west && airborne(name)) || (look === "island" && nation === "american")
+      ? "para"
+      : (own[nation] ?? "axis");
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;
 }
 

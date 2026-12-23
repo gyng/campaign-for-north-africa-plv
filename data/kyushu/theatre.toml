@@ -1,0 +1,105 @@
+# Kyushu, November 1945 to January 1946. A war that never happened: Japan surrendered in August. The plans of both sides are
+# real, and everything after 1 November is ours. Not in the 1979 board game. new
+[theatre]
+name = "Kyushu"
+sides = ["United States", "Japan"]
+flags = ["american", "japanese"]
+nations = ["american", "japanese"]
+# The three beaches: a beaten American unit goes to the nearest. The other side falls back to the north.
+ends = ["@130.28,31.68 @131.06,31.42 @131.47,31.97", "fukuoka"]
+# 36 stages are 90 days.
+days = 2.5
+edge = "Railway from Honshu"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "island"
+source = "A what-if. The plans and the order of battle after Wikipedia, the Reports of General MacArthur and a study by M. D. Arens. Coasts by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Upland fields"
+[terrain.gravel]
+name = "Lava"
+foot = 4
+motor = 0
+shift = 2
+# Steep, wooded and full of caves that the defenders had dug.
+[terrain.rough]
+name = "Wooded hills"
+foot = 3
+motor = 5
+shift = 2
+[terrain.mountain]
+name = "Mountains"
+foot = 5
+motor = 0
+shift = 3
+[terrain.sand]
+name = "Dunes"
+[terrain.paddy]
+name = "Rice fields"
+motor = 4
+# Short, quick rivers. Engineers get vehicles over in a day or two.
+[terrain.river]
+foot = 5
+motor = 9
+wear = 4
+shift = 2
+
+# The best road on the island was of gravel, with two lanes, and wore out under the traffic.
+[way]
+road_motor = 0.7
+road_wear = 0.8
+
+[weather]
+# Depressions and the last typhoons cover the whole island.
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+
+[supply]
+# Wells and streams are everywhere.
+water = 0.03
+carry = [1.6, 8, 4, 12]
+stores = 0.7
+# Whole divisions with ships' guns and heavy mortars behind them fire more than a brigade in the desert.
+ammo = 1.5
+# What three open beaches could land. The planners wanted Kagoshima and Shibushi as ports as soon as they could have them.
+beach = 420
+beach_bad = 0.35
+# Japan had almost no fuel left. The stores in the caves of Kyushu are what there is.
+fuel_in = [1, 0.35]
+# Stores in caves were hard to destroy, and of little use to the other army.
+capture = [0.8, 0.1, 0.4, 1]
+trains = [0, 1]
+# What follows the first wave lands on the first fair day.
+lift_wait = 1
+rail = 900
+dumps = 12
+dump_gap = 4
+refit = 0.012
+
+[rail]
+# The Japanese railway mends its own line, and carries nothing by day, so it moves little.
+relay = [0, 3]
+trains = [0, 2200]
+
+[ships]
+# What comes from Honshu through the tunnel at Moji in three stages.
+tripoli = 5400
+# A captured port full of wrecks and mines works at this share of what it could do.
+relief = 0.6
+# Weeks of work, with mines to sweep and quays to clear.
+mend = 0.2
+
+[air]
+# Special attack aircraft over the anchorages: the share of a beach's goods that one wing keeps from landing.
+ships = 0.14
+# American aircraft hunt lorries by day all over the island.
+interdict = 0.06
+
+[command]
+garrison = 45
+nerve = [0.6, 0.9]

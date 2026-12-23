@@ -10,6 +10,7 @@ import { type Mount, TANKS, TANK_MOUNTS } from "./models/tanks.ts";
 import { JAPAN, JAPAN_MOUNTS } from "./models/japan.ts";
 import { CHINA, CHINA_MOUNTS } from "./models/china.ts";
 import { LATER, LATER_MOUNTS } from "./models/later.ts";
+import { OLYMPIC, OLYMPIC_MOUNTS } from "./models/olympic.ts";
 import { SOVIET, SOVIET_MOUNTS } from "./models/soviet.ts";
 import { WEST, WEST_MOUNTS } from "./models/west.ts";
 import { CAR_MOUNTS, WHEELS } from "./models/wheels.ts";
@@ -25,6 +26,7 @@ const FIGHTERS = {
   ...PLANES,
   ...JAPAN,
   ...CHINA,
+  ...OLYMPIC,
 };
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;
@@ -47,6 +49,7 @@ export const MOUNTS: Partial<Record<ModelName, Mount>> = {
   ...GUN_MOUNTS,
   ...JAPAN_MOUNTS,
   ...CHINA_MOUNTS,
+  ...OLYMPIC_MOUNTS,
 };
 export const turretOf = (name: ModelName) => {
   const turret = `${name}Turret` as ModelName;

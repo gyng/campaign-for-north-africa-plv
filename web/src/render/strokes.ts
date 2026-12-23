@@ -31,6 +31,8 @@ export class Strokes {
   private n = 0;
   private view = { x: 0, z: 0, reach: Infinity };
   private c = new THREE.Color();
+  /** Colours read before. There are few, and each is asked for in every frame. */
+  private inks = new Map<string, THREE.Color>();
   private ground: Ground;
 
   constructor(ground: Ground) {
@@ -56,12 +58,27 @@ export class Strokes {
     this.n = 0;
     this.view = { x, z, reach };
   }
-  private corner(p: readonly number[], alpha: number) {
+  private dip(colour: string) {
+    let ink = this.inks.get(colour);
+    if (!ink) this.inks.set(colour, (ink = new THREE.Color(colour)));
+    this.c = ink;
+  }
+  /** One corner. Thousands a frame, so it takes numbers and makes nothing. */
+  private put(x: number, y: number, z: number, alpha: number) {
     if ((this.n + 1) * 3 > this.at.length) this.grow();
-    const { at, tint, c, n } = this;
-    [at[n * 3], at[n * 3 + 1], at[n * 3 + 2]] = [p[0], p[1], p[2]];
-    [tint[n * 4], tint[n * 4 + 1], tint[n * 4 + 2], tint[n * 4 + 3]] = [c.r, c.g, c.b, alpha];
+    const { at, tint, c } = this;
+    const [i, k] = [this.n * 3, this.n * 4];
+    at[i] = x;
+    at[i + 1] = y;
+    at[i + 2] = z;
+    tint[k] = c.r;
+    tint[k + 1] = c.g;
+    tint[k + 2] = c.b;
+    tint[k + 3] = alpha;
     this.n++;
+  }
+  private corner(p: readonly number[], alpha: number) {
+    this.put(p[0], p[1], p[2], alpha);
   }
   private grow() {
     const twice = (old: Float32Array) => {
@@ -94,7 +111,7 @@ export class Strokes {
   }
   /** A solid line. With `pulse`, bright beats run along it, `gap` apart, and `move` is how far they have come. */
   line(points: Spot[], width: number, colour: string, alpha = 1, pulse?: { gap: number; move: number }) {
-    this.c.set(colour);
+    this.dip(colour);
     let gone = 0;
     for (let i = 1; i < points.length; i++) {
       const [ax, az, al = 0] = points[i - 1];
@@ -106,34 +123,42 @@ export class Strokes {
         continue;
       }
       const [nx, nz] = [(-(bz - az) / long) * width * 0.5, ((bx - ax) / long) * width * 0.5];
-      const pieces = Math.max(1, Math.ceil(long / (pulse ? Math.min(pulse.gap / 9, 0.3) : 0.4)));
-      const start = gone;
-      const edge = (t: number) => {
-        const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
-        const turn = pulse ? ((start + long * t - pulse.move) / pulse.gap) * Math.PI * 2 : 0;
-        const beat = pulse ? Math.max(0, Math.cos(turn)) ** 6 : 0;
-        const lift = al + (bl - al) * t;
-        const wide = 1 + beat * 0.9;
-        const side = (s: number) => [x + nx * s * wide, this.y(x, z, lift), z + nz * s * wide];
-        return { a: side(-1), b: side(1), alpha: pulse ? alpha * (0.55 + 0.45 * beat) : alpha };
-      };
-      let from = edge(0);
-      for (let k = 1; k <= pieces; k++) {
-        const to = edge(k / pieces);
-        this.corner(from.a, from.alpha);
-        this.corner(from.b, from.alpha);
-        this.corner(to.a, to.alpha);
-        this.corner(to.a, to.alpha);
-        this.corner(from.b, from.alpha);
-        this.corner(to.b, to.alpha);
-        from = to;
+      // As fine as the eye can tell from here: lines are drawn wider, the further away the camera is.
+      const fine = pulse ? pulse.gap / 6 : Math.max(0.4, width * 4);
+      const pieces = Math.max(1, Math.ceil(long / fine));
+      let [fx, fy, fz, fw, fa] = [0, 0, 0, 0, 0];
+      for (let k = 0; k <= pieces; k++) {
+        const t = k / pieces;
+        const x = ax + (bx - ax) * t;
+        const z = az + (bz - az) * t;
+        const y = this.y(x, z, al + (bl - al) * t);
+        let wide = 1;
+        let a = alpha;
+        if (pulse) {
+          const beat = Math.max(0, Math.cos(((gone + long * t - pulse.move) / pulse.gap) * Math.PI * 2)) ** 6;
+          wide += beat * 0.9;
+          a *= 0.55 + 0.45 * beat;
+        }
+        if (k) {
+          this.put(fx - nx * fw, fy, fz - nz * fw, fa);
+          this.put(fx + nx * fw, fy, fz + nz * fw, fa);
+          this.put(x - nx * wide, y, z - nz * wide, a);
+          this.put(x - nx * wide, y, z - nz * wide, a);
+          this.put(fx + nx * fw, fy, fz + nz * fw, fa);
+          this.put(x + nx * wide, y, z + nz * wide, a);
+        }
+        fx = x;
+        fy = y;
+        fz = z;
+        fw = wide;
+        fa = a;
       }
       gone += long;
     }
   }
   ring(x: number, z: number, radius: number, width: number, colour: string, alpha = 1, part = 1) {
     if (!this.near(x, z, x, z)) return;
-    this.c.set(colour);
+    this.dip(colour);
     const n = 32;
     const spot = (i: number, r: number) => {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2;
@@ -150,7 +175,7 @@ export class Strokes {
   /** A staff officer's arrow: thin where it starts, broad behind the head. */
   sweep(path: Spot[], width: number, colour: string, alpha = 1) {
     if (path.length < 2) return;
-    this.c.set(colour);
+    this.dip(colour);
     const long = [0];
     for (let i = 1; i < path.length; i++)
       long.push(long[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
@@ -184,7 +209,7 @@ export class Strokes {
   }
   /** Small arrowheads that run along a way, `gap` apart, and fade at both ends. */
   chevrons(path: Spot[], size: number, gap: number, move: number, colour: string, alpha = 1) {
-    this.c.set(colour);
+    this.dip(colour);
     const long = [0];
     for (let i = 1; i < path.length; i++)
       long.push(long[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
@@ -229,7 +254,7 @@ export class Strokes {
       );
   }
   arrow(from: Spot, to: Spot, size: number, colour: string, alpha = 1) {
-    this.c.set(colour);
+    this.dip(colour);
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
     const [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
     const y = this.y(to[0], to[1], to[2]);

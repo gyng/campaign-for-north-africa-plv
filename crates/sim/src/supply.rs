@@ -23,6 +23,8 @@ pub enum Base {
     Railhead,
     /// Filled from the air, a little, and by trucks as soon as they can reach it. new
     Air,
+    /// Filled by ships over an open beach, when the sea and the enemy's aircraft let them. new
+    Beach,
 }
 
 #[derive(Clone, Debug)]
@@ -127,6 +129,7 @@ impl Game {
                 "depot" => Base::Depot,
                 "railhead" => Base::Railhead,
                 "air" => Base::Air,
+                "beach" => Base::Beach,
                 _ => Base::Field,
             };
             let mut dump = Dump::new(hex, row.side, base, self.map.town(hex));

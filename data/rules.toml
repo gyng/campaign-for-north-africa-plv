@@ -250,6 +250,12 @@ trains = [0, 1]
 drop = 120
 drop_bad = 0.3
 lift_wait = 3
+# Tons a stage that ships land on a dump of the kind `beach` in fair weather, and the share of it in the rain. In a storm
+# nothing lands. new
+beach = 900
+beach_bad = 0.35
+# The share of the fuel it asks for that each side's ships and trains bring. new
+fuel_in = [1, 1]
 # Share of men and tanks a resting unit near a dump gets back in a stage. new
 refit = 0.025
 workshop = 0.3
@@ -275,6 +281,8 @@ tripoli = 6500
 risk = [0.08, 0.16, 0.24]
 # Tons a stage by sea to a besieged Commonwealth port. new
 relief = 0.55
+# Port levels that are mended in a stage. new
+mend = 0.8
 
 [air]
 # Steps added to a battle for each wing on it. new

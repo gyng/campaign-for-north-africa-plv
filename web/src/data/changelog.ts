@@ -14,6 +14,20 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.7",
+    date: "2026-12-23",
+    title: "The Landing That Never Was",
+    summary:
+      "Operation Olympic is the first campaign about something that did not happen. It follows the plans of both sides for an American landing on Kyushu in November 1945. Japan surrendered in August, so nobody ever had to find out how it would have gone.",
+    kinds: {
+      New: [
+        "Operation Olympic: three American corps live off the beaches until they take a port, and a storm stops the ships",
+        "Corsairs, Pershings and landing ships, and for Japan the Ki-84 and the Chi-Nu tank",
+      ],
+      Faster: ["Arrows and orders on the map take less than half the time to draw"],
+    },
+  },
+  {
     version: "0.6.1",
     date: "2026-12-23",
     title: "Lines of Supply",

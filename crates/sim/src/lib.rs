@@ -30,3 +30,4 @@ pub use game::{Game, Outcome};
 pub use map::{Map, Terrain};
 pub use supply::{Base, Dump};
 pub use unit::{Pace, Stance, State, Unit};
+pub use weather::Sky;

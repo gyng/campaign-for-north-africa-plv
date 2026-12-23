@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 5] = [
+const THEATRES: [(&str, &str); 6] = [
     (
         "africa",
         files!(
@@ -63,6 +63,15 @@ const THEATRES: [(&str, &str); 5] = [
             "russia/map",
             "russia/units",
             "russia/campaign"
+        ),
+    ),
+    (
+        "kyushu",
+        files!(
+            "kyushu/theatre",
+            "kyushu/map",
+            "kyushu/units",
+            "kyushu/campaign"
         ),
     ),
 ];
@@ -258,6 +267,9 @@ row!(Supply {
     drop: f32,
     drop_bad: f32,
     lift_wait: u32,
+    beach: f32,
+    beach_bad: f32,
+    fuel_in: [f32; 2],
     refit: f32,
     workshop: f32,
     workshop_field: f32,
@@ -273,6 +285,7 @@ row!(Ships {
     tripoli: f32,
     risk: [f32; 3],
     relief: f32,
+    mend: f32,
 });
 row!(Air {
     strike: f32,

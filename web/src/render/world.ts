@@ -182,22 +182,28 @@ export class World {
     return Math.min(wet / 5, 1);
   }
 
-  private light(dt: number) {
+  /** The sky as it is drawn. A storm by the sea is rain, not dust. */
+  private get now() {
     const { hud, theatre } = this.desk.session;
+    return theatre.look === "island" && hud.sky === STORM ? RAIN : hud.sky;
+  }
+  private light(dt: number) {
+    const { theatre } = this.desk.session;
+    const now = this.now;
     /** Frost: no wind and no dust, only the light. */
-    const cold = theatre.look === "steppe" && hud.sky === STORM;
+    const cold = theatre.look === "steppe" && now === STORM;
     // A storm or rain covers a third of the map, or all of it, so the light follows what is under the camera.
     const third = this.ground.width / 3;
     const { target, distance } = this.camera;
-    const local = hud.sky === STORM || hud.sky === RAIN;
+    const local = now === STORM || now === RAIN;
     const [from, to] = theatre.wide
       ? [-9, this.ground.width + 9]
-      : [hud.region * third, (hud.region + 1) * third];
+      : [this.desk.session.hud.region * third, (this.desk.session.hud.region + 1) * third];
     const step = THREE.MathUtils.smoothstep;
     const under = step(target.x, from - 4, from + 4) * (1 - step(target.x, to - 4, to + 4));
     const near = target.x > from - distance && target.x < to + distance;
-    const sky = cold ? FROST : SKY[(hud.sky ?? 0) as keyof typeof SKY];
-    const share = hud.sky ? (local ? under : 1) : 0;
+    const sky = cold ? FROST : SKY[(now ?? 0) as keyof typeof SKY];
+    const share = now ? (local ? under : 1) : 0;
     const k = 1 - Math.exp(-dt * 1.5);
     this.share += (share - this.share) * k;
     const { day, sun, fill, look } = this;
@@ -217,7 +223,7 @@ export class World {
     sun.intensity =
       day.power *
       (1 + (sky.power / 3.1 - 1) * this.share) *
-      (1 + this.lightning(dt, hud.sky === RAIN && near) * 1.6);
+      (1 + this.lightning(dt, now === RAIN && near) * 1.6);
     // What the ground throws back is sunlight too, so it goes with the sun.
     fill.groundColor.set(this.ground.land.country.bounce).multiplyScalar(0.55 + 0.17 * day.power);
     fill.intensity = day.low;
@@ -232,17 +238,17 @@ export class World {
       [storm.value, STORM],
       [shower.value, RAIN],
     ] as const) {
-      zone.x += ((hud.sky === kind && !cold ? 1 : 0) - zone.x) * k;
+      zone.x += ((now === kind && !cold ? 1 : 0) - zone.x) * k;
       // It moves to another third only once the old one has cleared.
-      if (hud.sky === kind && (zone.x < 0.1 || zone.z === 0)) [zone.y, zone.z] = [from, to];
-      if (hud.sky === kind && zone.y !== from) zone.x = Math.max(0, zone.x - k * 2);
+      if (now === kind && (zone.x < 0.1 || zone.z === 0)) [zone.y, zone.z] = [from, to];
+      if (now === kind && zone.y !== from) zone.x = Math.max(0, zone.x - k * 2);
     }
 
     this.air = {
       // Only a dry country has dust in the air.
-      sand: hud.sky === STORM && near && !cold ? 1 : theatre.look === "desert" ? 0.06 : 0,
-      rain: hud.sky === RAIN && near ? 0.8 : 0,
-      heat: hud.sky === HOT ? 1 : 0,
+      sand: now === STORM && near && !cold ? 1 : theatre.look === "desert" ? 0.06 : 0,
+      rain: now === RAIN && near ? 0.8 : 0,
+      heat: now === HOT ? 1 : 0,
     };
     this.shine(target.x, target.z, 5 + distance * 0.62);
   }
@@ -353,7 +359,7 @@ export class World {
     const far = this.camera.distance;
     this.army.focus = this.pip.followed;
     this.army.update(dt, far, running, this.camera.target);
-    this.ground.rainfall.update(dt, session.hud.sky === RAIN, this.army.units.values());
+    this.ground.rainfall.update(dt, this.now === RAIN, this.army.units.values());
     this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
     this.convoys.update(running ? dt : 0, this.time, far);

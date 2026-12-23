@@ -1,6 +1,6 @@
 //! Whole wars and small scenes, played through the same door the client uses.
 use cna_sim::data::{rules, theatres, Arm, AMMO, FUEL, STORES, WATER};
-use cna_sim::{Base, Command, Game, Pace, Refusal, Stance, State, What};
+use cna_sim::{Base, Command, Game, Pace, Refusal, Sky, Stance, State, What};
 
 const AXIS: usize = 0;
 const CW: usize = 1;
@@ -818,4 +818,46 @@ fn nobody_learns_more_of_an_enemy_out_of_sight() {
         last = now;
     }
     assert!(compared > 100, "nobody went out of sight");
+}
+
+#[test]
+fn a_beach_fills_from_the_sea_in_fair_weather_only() {
+    let landed = |sky: Sky, foe: bool| {
+        let mut g = quiet("olympic");
+        g.auto_air = [false, false];
+        g.air = [[0; 6]; 2];
+        let d = g.dumps.iter().position(|d| d.base == Base::Beach).unwrap();
+        let hex = g.dumps[d].hex;
+        let far = place(&g, "fukuoka");
+        for u in g.units.iter_mut() {
+            (u.hex, u.from) = (far, far);
+        }
+        if foe {
+            let beside = g.map.grid.around(hex).into_iter().flatten();
+            let land = beside.into_iter().find(|&h| g.map.is_land(h)).unwrap();
+            let u = g.units.iter().position(|u| u.side == 1).unwrap();
+            put(&mut g, u, land);
+        }
+        g.sky = sky;
+        g.dumps[d].goods = [0.0; 4];
+        run(&mut g, 10.0);
+        g.dumps[d].goods[STORES]
+    };
+    let [fair, rain, storm] = [Sky::Normal, Sky::Rain, Sky::Storm].map(|s| landed(s, false));
+    assert!(fair > rain && rain > 0.0, "{fair} {rain}");
+    assert_eq!(storm, 0.0);
+    assert_eq!(landed(Sky::Normal, true), 0.0);
+}
+
+#[test]
+fn a_side_can_have_more_than_one_way_home() {
+    let g = quiet("olympic");
+    let near = |at: &str| {
+        g.units
+            .iter()
+            .any(|u| u.side == 0 && u.hex == g.map.place(at))
+    };
+    let ends = rules().place.ends[0].split(' ');
+    assert_eq!(ends.clone().count(), 3);
+    assert!(ends.clone().all(near), "each corps starts on its own beach");
 }

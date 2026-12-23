@@ -1,0 +1,33 @@
+# Who would have fought on Kyushu. A point is twice what it is in Africa, because the units are whole divisions: about two
+# companies of men, ten tanks or two batteries of guns. The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside the desert ones: a Sherman there has 7, 6, 5 and 5. A few M26 Pershings had
+# reached Okinawa by August 1945.
+[tank.sherman]
+name = "Sherman and Pershing"
+gun = 8
+armour = 7
+attack = 5.4
+defence = 5
+fuel = 3.5
+wear = 0.7
+# The long 47 mm gun, and the 75 mm of the Type 3, which was kept for the defence of Japan and never saw a fight.
+[tank.chinu]
+name = "Type 97 Kai and Type 3 Chi-Nu"
+gun = 5
+armour = 4
+attack = 4
+defence = 3.8
+fuel = 2.2
+wear = 1.4

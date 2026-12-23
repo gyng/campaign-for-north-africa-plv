@@ -2,6 +2,7 @@
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
+use crate::supply::Base;
 use crate::weather::Sky;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -59,7 +60,11 @@ impl Game {
             0.5 + raids * 0.5,
             if ports(foe) { 0.7 } else { 0.0 },
             // Where nobody ships anything there is nothing to do over the sea.
-            if rules().place.fleet { 1.6 } else { 0.0 },
+            if rules().place.fleet || self.on_beaches() {
+                1.6
+            } else {
+                0.0
+            },
             0.8,
         ];
         let all: f32 = want.iter().sum();
@@ -74,6 +79,11 @@ impl Game {
             plan[job] += 1;
         }
         self.air[side] = plan;
+    }
+
+    /// Whether anybody still lands goods over an open beach.
+    fn on_beaches(&self) -> bool {
+        self.dumps.iter().any(|d| !d.gone && d.base == Base::Beach)
     }
 
     /// Raids on roads and ports, once a second.
