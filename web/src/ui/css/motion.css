@@ -121,3 +121,18 @@
     scale: 0.98;
   }
 }
+/* A mark left for a moment where the pointer gave an order. */
+.splash {
+  position: fixed;
+  z-index: 30;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+/* While the map is dragged, whatever the pointer crosses does not change it. */
+[data-drag="grab"] * {
+  cursor: var(--cursor-grab, grabbing) !important;
+}
+[data-drag="box"] * {
+  cursor: var(--cursor-box, crosshair) !important;
+}

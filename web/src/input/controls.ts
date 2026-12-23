@@ -1,10 +1,12 @@
 // Mouse, touch and keys. Orders go through the desk.
 import { ORDER } from "../data/layers.ts";
+import { chance } from "../ui/odds.ts";
 import { MAPS } from "../ui/settings.ts";
 import type { World } from "../render/world.ts";
 import { SPEEDS, type Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
 import { worry } from "../ui/worry.ts";
+import { type Kind, Pointer } from "./pointer.ts";
 
 const PAN: Record<string, [number, number]> = {
   KeyW: [0, -1],
@@ -33,10 +35,16 @@ export class Controls {
   private mouse = { x: 0, y: 0, on: false, seen: false };
   private fingers = new Map<number, { x: number; y: number }>();
   private hovered = "";
+  /** Held down, so an order comes after the others. */
+  private shift = false;
+  private pointer: Pointer;
   private map: HTMLElement;
 
   constructor(map: HTMLElement, tags: HTMLElement, desk: Desk, world: World) {
-    [this.map, this.desk, this.world] = [map, desk, world];
+    [this.desk, this.world] = [desk, world];
+    this.pointer = new Pointer(map);
+    this.map = map;
+    this.wear();
     for (const el of [map, tags]) {
       el.addEventListener("pointerdown", this.down);
       el.addEventListener("dblclick", (e) => this.alike(e.clientX, e.clientY));
@@ -51,11 +59,17 @@ export class Controls {
       desk.set({ box: null });
     });
     addEventListener("keydown", this.key);
+    for (const kind of ["keydown", "keyup", "pointermove"] as const)
+      addEventListener(kind, (e) => (this.shift = e.shiftKey));
     addEventListener("keyup", (e) => this.keys.delete(e.code));
     document.documentElement.addEventListener("pointerleave", () => (this.mouse.seen = false));
     addEventListener("blur", () => this.keys.clear());
   }
 
+  private wear() {
+    const { pointers } = this.desk.settings;
+    if (pointers !== this.pointer.on) this.pointer.wear(pointers);
+  }
   private hex(x: number, y: number) {
     const p = this.world.camera.ground(x, y);
     return p ? this.world.grid.at(p.x, p.z) : -1;
@@ -123,10 +137,12 @@ export class Controls {
     const there = desk.session.units.get(id);
     if (desk.aiming) {
       const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
+      if (drag.button === LEFT && hex >= 0) this.pointer.splash(e.clientX, e.clientY);
       return drag.button === LEFT && hex >= 0 ? desk.attack(hex, e.shiftKey) : desk.aim(false);
     }
     if (drag.button === RIGHT) {
       const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
+      if (hex >= 0 && desk.units.length) this.pointer.splash(e.clientX, e.clientY);
       return hex >= 0 ? desk.move(hex, e.shiftKey) : undefined;
     }
     if (drag.button !== LEFT) return;
@@ -139,7 +155,10 @@ export class Controls {
     const fight = (e.target as HTMLElement).closest?.<HTMLElement>("[data-fight]");
     if (fight) return desk.inspect("fight", Number(fight.dataset.fight));
     if (there && (e.ctrlKey || e.metaKey)) return this.alike(e.clientX, e.clientY);
-    if (there) return desk.pick(id, e.shiftKey);
+    if (there) {
+      if (e.pointerType === "mouse") this.pointer.splash(e.clientX, e.clientY);
+      return desk.pick(id, e.shiftKey);
+    }
     // With a finger there is no right button, so a tap on open ground is the order.
     if (e.pointerType === "touch" && desk.units.length) return desk.move(this.hex(e.clientX, e.clientY));
     if (this.look(e.clientX, e.clientY)) return;
@@ -148,15 +167,21 @@ export class Controls {
   /** Opens the card of a fight or a truck column at a point on the screen. */
   private look(px: number, py: number) {
     const { desk } = this;
-    const { camera } = this.world;
-    const p = camera.ground(px, py);
-    if (!p) return false;
-    const near = (s: { x: number; z: number }) => Math.hypot(s.x - p.x, s.z - p.z);
-    const fight = desk.session.battles.find((b) => near(b) < Math.max(0.8, camera.distance * 0.02));
+    const { fight, trucks } = this.beside(px, py);
     if (fight) desk.inspect("fight", fight.hex);
-    const trucks = desk.session.columns.find((c) => near(c) < Math.max(0.35, camera.distance * 0.012));
     if (!fight && trucks) desk.inspect("column", trucks.id);
     return !!(fight || trucks);
+  }
+  /** The fight or the truck column at a point on the screen. */
+  private beside(px: number, py: number) {
+    const { battles, columns } = this.desk.session;
+    const { camera } = this.world;
+    const p = camera.ground(px, py);
+    if (!p) return {};
+    const near = (s: { x: number; z: number }) => Math.hypot(s.x - p.x, s.z - p.z);
+    const fight = battles.find((b) => near(b) < Math.max(0.8, camera.distance * 0.02));
+    const trucks = columns.find((c) => near(c) < Math.max(0.35, camera.distance * 0.012));
+    return { fight, trucks };
   }
   /** The counter at a point on the screen, or else the nearest group of vehicles. */
   private under(px: number, py: number) {
@@ -343,6 +368,30 @@ export class Controls {
     run();
   };
 
+  /** What a click here would do, for the pointer to show. */
+  private meant(foe?: Unit): Kind {
+    const { desk, mouse, drag } = this;
+    document.documentElement.dataset.drag = !drag?.moved ? "" : drag.pans ? "grab" : "box";
+    if (drag?.moved) return drag.pans ? "grab" : "box";
+    if (!mouse.on || !mouse.seen || desk.menu) return "arrow";
+    const food = this.world.table.touch(this.world.camera.through(mouse.x, mouse.y), false);
+    if (food) return food === "pasta" ? "fork" : "stir";
+    const [unit] = desk.units;
+    if (foe || desk.aiming) {
+      const tone = desk.hover?.odds && chance(desk.hover.odds.total)[1];
+      return tone === "good" ? "strong" : tone === "bad" ? "risky" : "attack";
+    }
+    const over = desk.session.units.get(this.under(mouse.x, mouse.y));
+    if (over) return over.side === desk.session.side ? "select" : "look";
+    const { fight, trucks } = this.beside(mouse.x, mouse.y);
+    if (fight || trucks) return "look";
+    if (!unit || !desk.hover) return "arrow";
+    const { plan } = desk.hover;
+    if (!plan) return "no";
+    if (this.shift) return "queue";
+    return plan.effort > unit.allowance - unit.effort ? "far" : "move";
+  }
+
   /** Moves the camera and works out what the pointer is over. */
   update(dt: number) {
     const { desk, world, mouse } = this;
@@ -365,8 +414,8 @@ export class Controls {
     const over = looking ? desk.session.units.get(this.under(mouse.x, mouse.y)) : undefined;
     const foe = over && over.side !== desk.session.side ? over : undefined;
     const hex = !looking ? -1 : foe ? foe.hex : this.hex(mouse.x, mouse.y);
-    const food = mouse.on && !desk.menu && world.table.touch(world.camera.through(mouse.x, mouse.y), false);
-    this.map.style.cursor = foe || desk.aiming ? "crosshair" : over || food ? "pointer" : "";
+    this.wear();
+    this.pointer.show(this.meant(foe));
     const key = hex < 0 ? "" : `${hex}:${unit.id}:${unit.hex}:${Math.floor(desk.session.hud.tick / 10)}`;
     if (key === this.hovered) {
       if (desk.hover) Object.assign(desk.hover, { px: mouse.x, py: mouse.y });

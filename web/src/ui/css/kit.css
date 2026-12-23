@@ -164,7 +164,7 @@
   color: #ffc93c;
   opacity: 0.75;
   vertical-align: -1px;
-  cursor: help;
+  cursor: var(--cursor-arrow, help);
 }
 .errata:hover,
 .errata:focus-visible {

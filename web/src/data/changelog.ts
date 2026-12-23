@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.14",
+    date: "2026-12-23",
+    title: "Point Taken",
+    summary:
+      "The pointer now tells you what a click would do: send, queue, attack, or no way through. And at lunch it is a fork.",
+    kinds: {
+      New: [
+        "Pointers of our own: thin marks for picking, sending, queueing, dragging and reading",
+        "The sight over an enemy shows whether the odds are with you or against you",
+        "A mark flashes where you give an order",
+        "Settings, Controls: turn the drawn pointers off to have your system's own",
+      ],
+    },
+  },
+  {
     version: "0.13",
     date: "2026-12-23",
     title: "First Things First",

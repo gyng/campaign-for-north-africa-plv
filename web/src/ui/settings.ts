@@ -28,6 +28,8 @@ export type Settings = {
   classic: boolean;
   /** The map moves when the mouse is at the edge of the screen. */
   edge: boolean;
+  /** Our own pointers in place of the system's. */
+  pointers: boolean;
   weather: boolean;
   /** The land, the printed map laid over it, or the paper alone. */
   map: (typeof MAPS)[number];
@@ -51,6 +53,7 @@ const FIRST: Settings = {
   info: true,
   classic: false,
   edge: false,
+  pointers: true,
   weather: true,
   map: "both",
   day: true,

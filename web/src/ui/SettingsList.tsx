@@ -48,6 +48,11 @@ const HANDS: Row[] = [
     "Classic RTS keys",
     "A attacks, S halts and D holds. The arrow keys move the map instead of W A S D.",
   ],
+  [
+    "pointers",
+    "Drawn pointers",
+    "The pointer shows what a click would do. Turn off for your system's own, at the size you set there.",
+  ],
   ["edge", "Scroll at the screen's edge", "Put the mouse against a side of the screen to move the map."],
 ];
 const GRAPHICS: Row[] = [

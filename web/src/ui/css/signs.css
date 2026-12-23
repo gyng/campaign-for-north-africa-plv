@@ -70,11 +70,11 @@
   font: 600 11px/18px var(--sans);
   white-space: nowrap;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-point, pointer);
 }
 .flight.foe {
   background: #a3271ad9;
-  cursor: default;
+  cursor: var(--cursor-arrow, default);
 }
 .flight svg {
   width: 11px;

@@ -88,7 +88,7 @@
   justify-content: space-between;
   align-items: center;
   min-height: 30px;
-  cursor: pointer;
+  cursor: var(--cursor-point, pointer);
 }
 .switch > button {
   flex: none;
@@ -151,7 +151,7 @@
   height: 14px;
   border-radius: 50%;
   background: var(--ivory);
-  cursor: grab;
+  cursor: var(--cursor-grab, grab);
 }
 .job {
   display: grid;

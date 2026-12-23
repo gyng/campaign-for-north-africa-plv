@@ -10,6 +10,7 @@ body {
   background: var(--ink);
   color: var(--ivory);
   font: 400 14px/1.35 var(--sans);
+  cursor: var(--cursor-arrow, default);
   user-select: none;
   -webkit-user-select: none;
 }
