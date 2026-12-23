@@ -252,7 +252,8 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
         towns: ["valkenswaard", "eindhoven", "son", "veghel", "grave", "nijmegen", "elst", "arnhem"],
       },
       hold: { title: "Hold the road", why: "One gap in it stops everybody in front", watch: "veghel" },
-      hurry: "The men at Arnhem have food and shells for two or three days.",
+      hurry:
+        "Start up the road by way of Valkenswaard: the men at Arnhem have food and shells for two or three days.",
       calm: "Leave somebody in every town behind you. The enemy comes at the road from both sides.",
     },
   ],

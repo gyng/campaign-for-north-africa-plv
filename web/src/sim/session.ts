@@ -354,6 +354,9 @@ export class Session {
       settle(this.catalog);
       this.territory = new Territory(this);
     }
+    // Else units of the last war keep their places in the order, and the first is no longer the lead.
+    this.units.clear();
+    this.dumps.clear();
     this.names.clear();
     this.tracks.clear();
     this.territory.clear();

@@ -47,6 +47,12 @@ export function advice(desk: Desk): Advice {
   const plan = planOf(session);
   const at = catalog.towns.findIndex((t) => t.key === plan?.key);
   const [key, place] = [towns[at], catalog.towns[at]];
+  /** Somewhere else comes first, even if a few men already stand outside the last town. */
+  const [way, start] = plan?.first ?? [];
+  const early =
+    way === "take" &&
+    start !== plan?.key &&
+    towns[catalog.towns.findIndex((t) => t.key === start)]?.side !== session.side;
   const led = mine.filter((u) => !u.delegated);
 
   const broken = led.find((u) => state(u) === "broken" && u.goal < 0);
@@ -80,7 +86,7 @@ export function advice(desk: Desk): Advice {
     const near = mine.filter((u) => gap(u, key) < CLOSE);
     const act = open(`Show ${place.name}`, () => desk.goTo(key.x, key.z, 24));
     if (key.side !== session.side) {
-      if (place.fort && plan?.advance && near.length && near.length < ENOUGH)
+      if (place.fort && plan?.advance && !early && near.length && near.length < ENOUGH)
         return {
           id: "key",
           text: `The forts of ${place.name} will wear one unit down. Wait until three stand outside, rested and full, and go in together.`,

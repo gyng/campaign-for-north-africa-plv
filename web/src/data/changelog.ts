@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.13",
+    date: "2026-12-23",
+    title: "First Things First",
+    summary:
+      "Wars open where they should, and your staff starts at the start of the road. On a laptop, a large army is easier to read.",
+    kinds: {
+      Fixed: [
+        "A second war in a row opens at your leading unit, and no longer far away from it",
+        "In Market Garden, the first advice is about the road north, and not about storming Arnhem",
+        "On a laptop screen, a large army has two rows of cards in place of one row of tiny ones",
+        "Cards without a number stand level with the others",
+        "The empty margin of the map no longer fills the opening view of Derna",
+      ],
+      Art: [
+        "The radio, the answers of your units and the camera's captions share one small line, without a box",
+      ],
+    },
+  },
+  {
     version: "0.12",
     date: "2026-12-23",
     title: "Where the Food Went",

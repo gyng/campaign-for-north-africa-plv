@@ -6,7 +6,32 @@
   bottom: 12px;
   transform: translateX(-50%);
   display: flex;
+  align-items: start;
   max-width: calc(100vw - 480px);
+}
+/* On a laptop, a long row goes on in a second one, so that its cards stay large. */
+@media (min-width: 1101px) and (max-width: 1640px) {
+  #strip.many {
+    width: max-content;
+    max-width: calc(100vw - 560px);
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+    pointer-events: none;
+  }
+  #strip.many button {
+    flex: 0 0 58px;
+    pointer-events: auto;
+  }
+  #strip.crowd button {
+    flex-basis: 46px;
+  }
+  #ui:has(#strip.many) .subtitle {
+    bottom: 182px;
+  }
+  #ui:has(#strip.many) .toast {
+    bottom: 212px;
+  }
 }
 #strip button {
   position: relative;

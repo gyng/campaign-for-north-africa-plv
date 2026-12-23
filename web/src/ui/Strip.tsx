@@ -21,7 +21,11 @@ export function Strip() {
     return was.hits;
   };
   return (
-    <nav id="strip" aria-label="Units" className={all.length > 16 ? "many" : ""}>
+    <nav
+      id="strip"
+      aria-label="Units"
+      className={all.length > 26 ? "many crowd" : all.length > 15 ? "many" : ""}
+    >
       {all.map((u, i) => {
         const bad = worry(u, catalog.states, catalog.brokenAt);
         const key = desk.groups.findIndex((g) => g?.includes(u.id));
