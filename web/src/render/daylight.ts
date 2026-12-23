@@ -7,7 +7,7 @@ const RAD = Math.PI / 180;
 /** How many degrees of longitude the map is wide. */
 const WIDE = 13.75 * RAD;
 /** Seconds for a day and a night. The clock stands still with the war, and does not race at high speed. */
-const ROUND = 150;
+const ROUND = 240;
 /** Nights pass this much faster than days. */
 const HASTE = 2.6;
 /** It starts in the middle of the morning, as a share of the time from sunrise to sunset. */

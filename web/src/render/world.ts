@@ -37,6 +37,15 @@ const REPAINT = 0.5;
 /** Woods are seen as models only this much nearer when the map is printed over them. */
 const THIN = 1.8;
 
+/** Texels across the shadow map, and how many of them the edge of a shadow is soft for. */
+const [SHADOWS, SOFT] = [2048, 2.2];
+// Three.js breaks up soft edges with noise that stands still on the screen, so it crawls over the ground when anything
+// moves. The edges are soft enough without it.
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll(
+  "interleavedGradientNoise( gl_FragCoord.xy ) * PI2",
+  "0.7",
+);
+
 export class World {
   private paint: Paint;
   private painted: Layer | null = null;
@@ -152,7 +161,8 @@ export class World {
     };
     this.scene.background = new THREE.Color("#1a120b");
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(SHADOWS, SHADOWS);
+    this.sun.shadow.radius = SOFT;
     addEventListener("resize", this.resize);
     this.resize();
   }
@@ -250,7 +260,7 @@ export class World {
       rain: now === RAIN && near ? 0.8 : 0,
       heat: now === HOT ? 1 : 0,
     };
-    this.shine(target.x, target.z, 5 + distance * 0.62);
+    this.shine(target.x, target.z, 5 + distance * 0.62, this.pins.main);
   }
   /** How deep in the night it is, 0 to 1. */
   get night() {
@@ -272,20 +282,35 @@ export class World {
     return this.flash;
   }
   /** Points the sun and its shadows at a part of the map. */
-  private shine = (x: number, z: number, reach: number) => {
-    const { shadow } = this.sun;
+  private shine = (x: number, z: number, reach: number, pin = this.pins.small) => {
+    const { shadow, target } = this.sun;
+    const { from } = this.day;
     const cam = shadow.camera;
-    [cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far] = [-reach, reach, reach, -reach, 1, 160];
+    // In steps, or every shadow would crawl while the camera zooms.
+    const wide = 1.12 ** Math.ceil(Math.log(reach) / Math.log(1.12));
+    [cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far] = [-wide, wide, wide, -wide, 1, 160];
     cam.updateProjectionMatrix();
-    // Steps of a shadow texel, so shadows do not shimmer when the camera moves.
-    const step = (reach * 2) / 2048;
+    const step = (wide * 2) / SHADOWS;
     // No more than a texel or two of slack. With more, shadows come loose and vehicles seem to float.
     shadow.normalBias = step * 0.8;
     shadow.bias = (-step * 0.6) / (cam.far - cam.near);
-    const snap = (v: number) => Math.round(v / step) * step;
-    this.sun.target.position.set(snap(x), 0, snap(z));
-    this.sun.position.copy(this.day.from).multiplyScalar(68).add(this.sun.target.position);
+    // It moves by whole texels, as the sun sees them, from a pin in the ground. So a shadow falls on the same texels
+    // wherever the camera goes. The pin has to be near: the sun turns the whole grid around it.
+    const { across, down } = this.grain;
+    if (Math.hypot(pin.x - x, pin.z - z) > wide * 0.5) pin.set(x, 0, z);
+    across.set(from.z, 0, -from.x).normalize();
+    down.crossVectors(from, across);
+    target.position.copy(pin);
+    for (const way of [across, down]) {
+      const far = (x - pin.x) * way.x + (z - pin.z) * way.z;
+      target.position.addScaledVector(way, Math.round(far / step) * step);
+    }
+    this.sun.position.copy(from).multiplyScalar(68).add(target.position);
   };
+  /** Two ways across the sunlight, along the rows and columns of the shadow map. */
+  private grain = { across: new THREE.Vector3(), down: new THREE.Vector3() };
+  /** Where the shadow map is pinned to the ground, for the main view and for the small ones. */
+  private pins = { main: new THREE.Vector3(), small: new THREE.Vector3() };
 
   /** Follows the settings. */
   private suit() {
@@ -386,7 +411,7 @@ export class World {
       dt,
     );
     // A small view may have moved the sun.
-    this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62);
+    this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     // Shadows are half the triangles. Every other frame is enough for them.
     this.even = !this.even;
     if (this.even) renderer.shadowMap.needsUpdate = true;
