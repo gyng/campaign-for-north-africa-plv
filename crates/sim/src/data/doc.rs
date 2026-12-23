@@ -19,7 +19,7 @@ pub struct Table<'a> {
     used: RefCell<BTreeSet<&'a str>>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Doc {
     /// Table names in the order they were written.
     order: Vec<String>,

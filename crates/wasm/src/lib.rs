@@ -1,6 +1,7 @@
 //! The browser's door into the sim. Numbers in, pointers out. No rules live here.
+use cna_sim::catalog::catalog;
 use cna_sim::data::load;
-use cna_sim::view::{catalog, Views};
+use cna_sim::view::Views;
 use cna_sim::{Command, Game};
 use std::cell::RefCell;
 
@@ -249,11 +250,14 @@ mod tests {
 
     #[test]
     fn the_war_is_the_same_for_every_client() {
-        for computers in [[1, 1], [0, 0], [1, 0]] {
-            let first = play(0, computers);
+        // Each thread is a client of its own.
+        let client = |side, computers| std::thread::spawn(move || play(side, computers));
+        let wars = [[1, 1], [0, 0], [1, 0]].map(|c| [0, 1, 2].map(|side| client(side, c)));
+        for war in wars {
+            let [first, second, third] = war.map(|t| t.join().unwrap());
             assert!(first.windows(2).all(|d| d[0] != d[1]));
-            assert_eq!(first, play(1, computers));
-            assert_eq!(first, play(2, computers));
+            assert_eq!(first, second);
+            assert_eq!(first, third);
         }
     }
 

@@ -167,7 +167,7 @@ impl Game {
                 free[h] = true;
             }
             while let Some(h) = open.pop() {
-                for n in self.map.grid.around(h).into_iter().flatten() {
+                for n in self.joined(h) {
                     if !free[n] && self.map.is_land(n) && !self.shut(n, side) {
                         free[n] = true;
                         open.push(n);

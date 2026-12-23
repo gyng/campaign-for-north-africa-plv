@@ -70,6 +70,21 @@ impl Grid {
     pub fn side(&self, a: usize, b: usize) -> Option<usize> {
         self.around(a).iter().position(|&n| n == Some(b))
     }
+    /// Every hex within `far` of this one, a stretch of each row. The same hexes as those with that `distance`.
+    pub fn disc(&self, h: usize, far: i32) -> impl Iterator<Item = std::ops::Range<usize>> {
+        let (cols, rows) = (self.cols as i32, self.rows as i32);
+        let (c, r) = (h as i32 % cols, h as i32 / cols);
+        let slant = |r: i32| (r - (r & 1)) / 2;
+        let q = c - slant(r);
+        let near = (r - far).max(0)..(r + far + 1).min(rows);
+        near.map(move |row| {
+            let dr = row - r;
+            let first = q + (-far).max(-far - dr) + slant(row);
+            let last = q + far.min(far - dr) + slant(row);
+            let (first, end) = (first.clamp(0, cols), (last + 1).clamp(0, cols));
+            (row * cols + first) as usize..(row * cols + end) as usize
+        })
+    }
     pub fn distance(&self, a: usize, b: usize) -> i32 {
         let cube = |h: usize| {
             let (c, r) = ((h % self.cols) as i32, (h / self.cols) as i32);
@@ -79,5 +94,22 @@ impl Grid {
         let ((q1, r1), (q2, r2)) = (cube(a), cube(b));
         let (dq, dr) = (q1 - q2, r1 - r2);
         (dq.abs() + dr.abs() + (dq + dr).abs()) / 2
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_disc_is_every_hex_within_that_distance() {
+        let grid = Grid { cols: 13, rows: 11 };
+        for h in 0..grid.len() {
+            for far in 0..7 {
+                let disc: Vec<usize> = grid.disc(h, far).flatten().collect();
+                let near = (0..grid.len()).filter(|&o| grid.distance(h, o) <= far);
+                assert_eq!(disc, near.collect::<Vec<_>>(), "{far} from {h}");
+            }
+        }
     }
 }

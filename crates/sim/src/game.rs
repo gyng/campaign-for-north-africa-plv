@@ -569,14 +569,29 @@ impl Game {
             && self.held[hex] & (1 << side) == 0
     }
 
+    /// The neighbours of a hex, for what asks about much of the map. Quicker than `Grid::around`.
+    pub(crate) fn joined(&self, hex: usize) -> impl Iterator<Item = usize> + '_ {
+        let all = self.near[hex * 6..hex * 6 + 6].iter();
+        all.filter(|&&n| n != u32::MAX).map(|&n| n as usize)
+    }
+    /// `shut` for every hex.
+    pub(crate) fn all_shut(&self, side: usize) -> Vec<bool> {
+        let (own, foe) = (1 << side, 1 << (1 - side));
+        let both = self.held.iter().zip(&self.beside);
+        both.map(|(held, beside)| (held | beside) & foe != 0 && held & own == 0)
+            .collect()
+    }
+
     fn look_who(&mut self) {
         self.held.fill(0);
         self.beside.fill(0);
         for u in self.units.iter().filter(|u| !u.gone) {
             let bit = 1 << u.side;
             self.held[u.hex] |= bit;
-            for n in self.map.grid.around(u.hex).into_iter().flatten() {
-                self.beside[n] |= bit;
+            for &n in &self.near[u.hex * 6..u.hex * 6 + 6] {
+                if n != u32::MAX {
+                    self.beside[n as usize] |= bit;
+                }
             }
         }
     }
@@ -609,25 +624,8 @@ impl Game {
                 .filter(|(_, &o)| o == side)
                 .map(|(t, _)| (t.hex, 1));
             for (hex, far) in eyes.chain(watch) {
-                let (c, r) = (
-                    (hex % self.map.grid.cols) as i32,
-                    (hex / self.map.grid.cols) as i32,
-                );
-                for dr in -far..=far {
-                    for dc in -far - 1..=far + 1 {
-                        let (c, r) = (c + dc, r + dr);
-                        if c < 0
-                            || r < 0
-                            || c >= self.map.grid.cols as i32
-                            || r >= self.map.grid.rows as i32
-                        {
-                            continue;
-                        }
-                        let h = r as usize * self.map.grid.cols + c as usize;
-                        if self.map.grid.distance(hex, h) <= far {
-                            sight[h] = true;
-                        }
-                    }
+                for row in self.map.grid.disc(hex, far) {
+                    sight[row].fill(true);
                 }
             }
             let (known, near) = (&mut self.known[side], &mut self.near_known[side]);

@@ -14,7 +14,7 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
-# Save-to-reload builds.
+# Builds for work: seconds after a change, where a release takes a minute. Wars run about a quarter slower.
 [profile.watch]
 inherits = "release"
 opt-level = 2

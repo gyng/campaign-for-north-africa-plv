@@ -4,6 +4,7 @@
 #![allow(clippy::needless_range_loop)]
 mod air;
 pub mod brain;
+pub mod catalog;
 mod command;
 pub mod data;
 mod digest;

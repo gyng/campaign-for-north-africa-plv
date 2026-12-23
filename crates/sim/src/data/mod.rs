@@ -783,15 +783,14 @@ pub fn load(text: Option<&str>, changes: &[String]) -> Result<(), String> {
     let mut first = 0;
     // A change can be about one theatre only, but it has to be about something.
     let mut unused: Vec<&String> = changes.iter().collect();
+    // Reading the text is most of the work, so it is done once and not for every ruleset.
+    let shared = Doc::read(common)?;
     for (theatre, (key, own)) in theatres.into_iter().enumerate() {
         let key = key.trim();
-        let doc = || -> Result<Doc, String> {
-            let mut doc = Doc::read(common)?;
-            doc.lay(Doc::read(own)?);
-            Ok(doc)
-        };
+        let mut known = shared.clone();
+        known.lay(Doc::read(own).map_err(|e| format!("{key}: {e}"))?);
         let read = |ruleset: &[String]| -> Result<Rules, String> {
-            let mut doc = doc()?;
+            let mut doc = known.clone();
             for c in ruleset {
                 doc.set(c)?;
             }
@@ -805,12 +804,17 @@ pub fn load(text: Option<&str>, changes: &[String]) -> Result<(), String> {
             }
             Rules::read(&doc)
         };
-        let known = doc().map_err(|e| format!("{key}: {e}"))?;
         unused.retain(|c| !doc_has(&known, c));
-        let names = read(&[]).map_err(|e| format!("{key}: {e}"))?.rulesets;
+        let plain = read(&[]).map_err(|e| format!("{key}: {e}"))?;
+        let names = plain.rulesets.clone();
+        // The standard rules change nothing, so they are what was read just now.
+        let mut plain = Some(plain);
         let mut sets: Vec<&'static Rules> = vec![];
         for (ruleset, row) in names.iter().enumerate() {
-            let rules = read(&row.changes).map_err(|e| format!("{key}, {}: {e}", row.name))?;
+            let rules = match plain.take_if(|_| row.changes.is_empty()) {
+                Some(rules) => rules,
+                None => read(&row.changes).map_err(|e| format!("{key}, {}: {e}", row.name))?,
+            };
             sets.push(Box::leak(Box::new(Rules {
                 key: key.into(),
                 theatre,

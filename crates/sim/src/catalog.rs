@@ -1,0 +1,263 @@
+//! Names and numbers that do not change in a war, as JSON for the page.
+use crate::air::MISSIONS;
+use crate::data::*;
+use crate::events::EVENTS;
+use crate::game::Game;
+use crate::hex::ROW;
+use crate::unit::*;
+use crate::view::*;
+use std::fmt::Write;
+
+fn list(items: impl Iterator<Item = String>) -> String {
+    format!("[{}]", items.collect::<Vec<_>>().join(","))
+}
+fn words<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
+    list(items.into_iter().map(|s| format!("\"{s}\"")))
+}
+
+/// Whose look, tools and flag a people shares.
+pub fn camp(nation: &str) -> &str {
+    match nation {
+        // The Indian National Army fought beside the Japanese.
+        "ina" => "japanese",
+        "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" => nation,
+        _ => "commonwealth",
+    }
+}
+pub fn catalog(g: &Game) -> String {
+    let r = rules();
+    let units = r.units.iter().map(|u| {
+        format!(
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}],"leaves":{},"rearm":{}}}"#,
+            u.key,
+            r.first + u.scenario,
+            u.name,
+            u.short,
+            u.side,
+            camp(&u.nation),
+            u.nation,
+            u.stage,
+            u.stride,
+            u.force.map(|f| f.to_string()).join(","),
+            u.leaves,
+            list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]")))
+        )
+    });
+    let scenarios = theatres().flat_map(|t| t.scenarios.iter().enumerate().map(move |s| (t, s)));
+    let scenarios = scenarios.map(|(t, (i, s))| {
+        let theatre = t.theatre;
+        let (key, s) = (&s.key, &s.row);
+        // The stage in which the leader comes.
+        let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
+        format!(
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
+            s.kind,
+            s.name,
+            s.about,
+            s.from,
+            s.to,
+            s.stages,
+            words(s.goal.iter().map(String::as_str)),
+            words(s.endings.iter().map(String::as_str)),
+            s.origin,
+            !s.rommel.is_empty(),
+            leader.map_or(0, |u| u.stage),
+            list(s.weather.iter().map(f32::to_string)),
+            list(
+                s.seasons
+                    .iter()
+                    .map(|s| list(s.iter().map(f32::to_string)))
+            )
+        )
+    });
+    let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
+        format!(
+            r#"{{"key":"{key}","name":"{}","size":{},"port":{},"levels":{},"fort":{},"oasis":{},"hex":{}}}"#,
+            t.name, t.size, t.port, t.levels, t.fort, t.oasis, m.hex
+        )
+    });
+    let mut out = String::from("{");
+    let mut put = |k: &str, v: String| {
+        let _ = write!(out, "{}\"{k}\":{v}", if out.len() > 1 { "," } else { "" });
+    };
+    put("units", list(units));
+    put("scenarios", list(scenarios));
+    let theatres = theatres().map(|t| {
+        let (p, m) = (&t.place, &t.map);
+        format!(
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","source":"{}","frame":[{},{},{},{}]}}"#,
+            t.key,
+            p.name,
+            words(p.sides.iter().map(String::as_str)),
+            words(p.flags.iter().map(String::as_str)),
+            words(p.nations.iter().map(String::as_str)),
+            p.days,
+            p.edge,
+            p.fleet,
+            p.leader,
+            words(p.regions.iter().map(String::as_str)),
+            t.weather.wide,
+            p.look,
+            p.source,
+            m.west,
+            m.north - m.rows as f32 * ROW * m.hex_km / m.km_lat,
+            m.west + m.cols as f32 * m.hex_km / m.km_lon,
+            m.north
+        )
+    });
+    put("theatres", list(theatres));
+    let rulesets = r.rulesets.iter().map(|s| {
+        format!(
+            r#"{{"name":"{}","about":"{}","changes":{}}}"#,
+            s.name,
+            s.about,
+            words(s.changes.iter().map(String::as_str))
+        )
+    });
+    put("rulesets", list(rulesets));
+    put("towns", list(towns));
+    let line = |points: &[[f32; 2]]| {
+        list(points.iter().map(|p| {
+            let (x, z) = crate::map::point(r, *p);
+            format!("[{x:.3},{z:.3}]")
+        }))
+    };
+    put(
+        "names",
+        list(r.names.iter().map(|n| {
+            format!(
+                r#"{{"text":"{}","kind":"{}","size":{},"points":{}}}"#,
+                n.text,
+                n.kind,
+                n.size,
+                line(&n.points)
+            )
+        })),
+    );
+    let borders = r.borders.iter();
+    let borders =
+        borders.map(|b| format!(r#"{{"kind":"{}","points":{}}}"#, b.kind, line(&b.points)));
+    put("borders", list(borders));
+    let quoted = |all: &[String]| words(all.iter().map(String::as_str));
+    put(
+        "sheet",
+        format!(
+            r#"{{"title":"{}","under":"{}","scale":"{}","corners":{},"notes":{},"west":{},"north":{},"lon":{},"lat":{},"km":{}}}"#,
+            r.sheet.title,
+            r.sheet.under,
+            r.sheet.scale,
+            quoted(&r.sheet.corners),
+            quoted(&r.sheet.notes),
+            r.map.west,
+            r.map.north,
+            r.map.km_lon / r.map.hex_km,
+            r.map.km_lat / r.map.hex_km,
+            r.map.hex_km
+        ),
+    );
+    put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
+    put(
+        "tankRules",
+        list(r.tanks.iter().map(|t| {
+            format!(
+                r#"{{"name":"{}","gun":{},"armour":{},"attack":{},"defence":{},"fuel":{},"wear":{}}}"#,
+                t.name, t.gun, t.armour, t.attack, t.defence, t.fuel, t.wear
+            )
+        })),
+    );
+    put(
+        "terrain",
+        list(r.terrain.iter().map(|t| {
+            format!(
+                r#"{{"name":"{}","foot":{},"motor":{},"wear":{},"shift":{}}}"#,
+                t.name, t.foot, t.motor, t.wear, t.shift
+            )
+        })),
+    );
+    put("groups", words(GROUPS.map(|g| g.0)));
+    put("missions", words(MISSIONS));
+    put("works", words(crate::works::WORKS));
+    // Stages, tons of ammunition and tons of stores for each.
+    put(
+        "workCosts",
+        list(crate::works::ALL.iter().map(|&w| {
+            let cost = Game::work_cost(w);
+            let stages = Game::work_secs(w) / r.time.stage_secs;
+            format!("[{stages},{},{}]", cost[AMMO], cost[STORES])
+        })),
+    );
+    put("thing", words(THING));
+    put("things", words(THINGS));
+    put("goods", words(r.supply.goods.iter().map(String::as_str)));
+    put("refusals", words(r.refusals.iter().map(String::as_str)));
+    put("events", words(EVENTS));
+    put("states", words(STATES));
+    put("whys", words(crate::brain::WHYS));
+    put("unit", words(UNIT));
+    put("dump", words(DUMP));
+    put("column", words(COLUMN));
+    put("battle", words(BATTLE));
+    put("town", words(TOWN));
+    put("hud", words(HUD));
+    put("mark", words(MARK));
+    let nums = |v: &[f32]| list(v.iter().map(f32::to_string));
+    put(
+        "rules",
+        format!(
+            r#"{{"steps":{},"attacker":{},"defender":{},"retreat":{},"foot":{},"motor":{},"armour":{},"recon":{},"carry":{}}}"#,
+            nums(&r.fight.steps),
+            nums(&r.fight.attacker),
+            nums(&r.fight.defender),
+            nums(&r.fight.retreat),
+            r.effort.foot,
+            r.effort.motor,
+            r.effort.armour,
+            r.effort.recon,
+            nums(&r.supply.carry),
+        ),
+    );
+    for (k, v) in [
+        ("cols", g.map.grid.cols as f32),
+        ("rows", g.map.grid.rows as f32),
+        ("row", ROW),
+        ("theatre", r.theatre as f32),
+        ("hexKm", r.map.hex_km),
+        (
+            "latitude",
+            r.map.north - r.map.rows as f32 * ROW * r.map.hex_km / r.map.km_lat / 2.0,
+        ),
+        ("tickHz", TICK_HZ),
+        ("stageSecs", r.time.stage_secs),
+        ("stages", r.scenarios[0].row.stages as f32),
+        ("week", r.time.week as f32),
+        ("brokenAt", r.effort.broken),
+        ("scale", r.fight.scale),
+        ("best", r.effort.best),
+        ("push", r.effort.push),
+        ("reach", r.supply.reach),
+        ("lift", r.supply.lift),
+        ("columnTrucks", r.supply.column),
+        ("roundSecs", r.fight.round_secs),
+        ("tripoli", r.ships.tripoli),
+        ("pace", r.fight.pace),
+        ("double", r.fight.double),
+        ("barrage", r.fight.barrage_most),
+        ("holdLoss", r.fight.hold_loss),
+        ("attackEffort", r.effort.attack),
+        ("defendEffort", r.effort.defend),
+        ("rest", r.effort.rest),
+        ("win", r.effort.win),
+        ("rommel", r.command.rommel_morale),
+        ("airCover", r.air.cover),
+        ("airStrike", r.air.strike),
+        ("airHunt", r.air.interdict),
+        ("airWreck", r.air.wreck),
+        ("airPort", r.air.port),
+        ("airSea", r.air.ships),
+        ("airRecon", r.air.recon as f32),
+    ] {
+        put(k, v.to_string());
+    }
+    out.push('}');
+    out
+}

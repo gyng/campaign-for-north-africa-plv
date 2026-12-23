@@ -626,9 +626,7 @@ impl Game {
     /// Works out how far each dump delivers, and which dump each one loads at.
     pub(crate) fn link(&mut self, side: usize) {
         // Most of the time nothing that matters has moved.
-        let shut: Vec<bool> = (0..self.map.grid.len())
-            .map(|h| self.shut(h, side))
-            .collect();
+        let shut = self.all_shut(side);
         let mark = self.supply_mark(side, &shut);
         if self.linked[side] == mark {
             return;
