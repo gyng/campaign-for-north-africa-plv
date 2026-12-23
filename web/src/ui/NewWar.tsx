@@ -26,33 +26,54 @@ const day = (iso: string) =>
     timeZone: "UTC",
   });
 
-/** The first step: a map of the world once there are several theatres, and the campaigns of the one picked. */
+/** The first step: every campaign by country, and a map of the world that shows where each one is. */
 export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (scenario: number) => void }) {
   const { catalog } = useDesk().session;
-  const { scenarios, theatres } = catalog;
-  const [theatre, setTheatre] = useState(catalog.theatre);
-  const fits = (s: Catalog["scenarios"][number], t: number) => kinds.includes(s.kind) && s.theatre === t;
-  const shown = theatres.map((_, t) => t).filter((t) => scenarios.some((s) => fits(s, t)));
-  const here = shown.includes(theatre) ? theatre : shown[0];
+  /** The country in hand, on the map and in the list. */
+  const [here, setHere] = useState<number | null>(null);
+  const countries = catalog.theatres
+    .map(({ name }, t) => ({
+      name,
+      t,
+      wars: catalog.scenarios.flatMap((s, i) =>
+        s.theatre === t && kinds.includes(s.kind) ? [{ s, i }] : [],
+      ),
+    }))
+    .filter((c) => c.wars.length);
+  const many = countries.length > 1;
   return (
     <div className="campaigns">
-      {shown.length > 1 && (
-        <>
-          <WorldMap catalog={catalog} shown={shown} value={here} onPick={setTheatre} />
-          <h3>{theatres[here].name}</h3>
-        </>
+      {many && (
+        <WorldMap
+          catalog={catalog}
+          shown={countries.map((c) => c.t)}
+          value={here}
+          onHover={setHere}
+          onPick={(t) => {
+            setHere(t);
+            const wars = countries.find((c) => c.t === t)?.wars ?? [];
+            if (wars.length === 1) onPick(wars[0].i);
+          }}
+        />
       )}
-      {scenarios.map(
-        (s, i) =>
-          fits(s, here) && (
+      {countries.map(({ name, t, wars }) => (
+        <section
+          key={name}
+          className={here === t ? "here" : ""}
+          onPointerEnter={() => setHere(t)}
+          onFocus={() => setHere(t)}
+        >
+          {many && <h3>{name}</h3>}
+          {wars.map(({ s, i }) => (
             <button key={s.key} onClick={() => onPick(i)}>
               {s.name}
               <small>
                 {day(s.from)}, {Math.round((s.stages * catalog.stageSecs) / 60)} min
               </small>
             </button>
-          ),
-      )}
+          ))}
+        </section>
+      ))}
     </div>
   );
 }

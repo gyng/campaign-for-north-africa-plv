@@ -2063,21 +2063,39 @@ body.duel #news {
   display: grid;
   gap: 2px;
 }
-.campaigns > button {
+.campaigns section > button {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
   width: 100%;
-  padding: 5px 0;
-  font-size: 16px;
+  padding: 3px 0;
+  font-size: 15px;
   text-align: left;
+}
+.campaigns h3 {
+  margin: 9px 0 1px;
+  color: var(--dim);
+  font-size: 13px;
+  transition: color 0.2s;
+}
+.campaigns section {
+  margin-left: -12px;
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.campaigns .here {
+  border-color: var(--amber);
+}
+.campaigns .here h3 {
+  color: var(--ivory);
 }
 .campaigns small {
   color: var(--dim);
   font-size: 13px;
 }
-.campaigns > button:hover {
+.campaigns button:hover {
   color: var(--amber);
 }
 .menu p > small {

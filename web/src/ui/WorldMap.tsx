@@ -18,12 +18,14 @@ export function WorldMap({
   shown,
   value,
   onPick,
+  onHover,
 }: {
   catalog: Catalog;
   /** Theatres with something to play. */
   shown: number[];
-  value: number;
+  value: number | null;
   onPick: (theatre: number) => void;
+  onHover: (theatre: number) => void;
 }) {
   return (
     <div className="world" role="radiogroup" aria-label="Where">
@@ -54,6 +56,8 @@ export function WorldMap({
             role="radio"
             aria-checked={t === value}
             onClick={() => onPick(t)}
+            onPointerEnter={() => onHover(t)}
+            onFocus={() => onHover(t)}
             style={{
               left: `${(((left + right) / 2 - wide / 2) / WIDE) * 100}%`,
               top: `${(((top + bottom) / 2 - tall / 2) / TALL) * 100}%`,
