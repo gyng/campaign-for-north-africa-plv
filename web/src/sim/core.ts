@@ -80,7 +80,7 @@ export type Catalog = {
   towns: TownKind[];
   names: NameRow[];
   /** Lines that only the printed map has. */
-  borders: { kind: "frontier" | "rail"; points: [x: number, z: number][] }[];
+  borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
   sheet: SheetRow;
   tanks: string[];
   /** What each kind of tank is worth, in the same order. */

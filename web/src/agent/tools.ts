@@ -7,6 +7,7 @@ import {
   KM,
   REGIONS,
   SIDES,
+  sideName,
   SKIES,
   STATES,
   date,
@@ -151,7 +152,7 @@ export function toolsFor(host: Host): Tool[] {
       `${scene.name}, ${date(hud.stage, hud.part, scene.from)}. ${Math.ceil(left)} days left. ${sky}.`,
       session.watching
         ? "You are watching both sides."
-        : `You are the ${SIDES[side]}. Goal: ${scene.goal[side]}.`,
+        : `You are ${sideName(side)}. Goal: ${scene.goal[side]}.`,
     ];
     if (session.over) {
       const { title, about } = ending(session);

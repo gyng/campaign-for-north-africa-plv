@@ -255,7 +255,7 @@ function a5m() {
     0.04,
     "#b5321f",
   );
-  return k;
+  return k.own("#c3c7c2");
 }
 /** Short and stout. Soviet and Chinese pilots flew it with the white sun on its wings. */
 function i16() {
@@ -310,8 +310,7 @@ function i16() {
     -0.05,
     0.05,
   );
-  for (let i = 0; i < 6; i++)
-    k.box(0.4, 0.16, 0.08, -3.1, 0.2 + i * 0.16, 0, i % 2 ? "#f1efe4" : "#24477f");
-  return k;
+  for (let i = 0; i < 6; i++) k.box(0.4, 0.16, 0.08, -3.1, 0.2 + i * 0.16, 0, i % 2 ? "#f1efe4" : "#24477f");
+  return k.own("#66745a");
 }
 export const PLANES = { stuka: stuka(), hurricane: hurricane(), bomb: bomb(), a5m: a5m(), i16: i16() };

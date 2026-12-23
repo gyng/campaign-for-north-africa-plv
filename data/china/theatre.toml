@@ -6,7 +6,8 @@ flags = ["japanese", "chinese"]
 nations = ["japanese", "chinese"]
 # Beaten Chinese armies went west and south, away from the river.
 ends = ["shanghai", "changsha"]
-days = 5
+# 28 stages are the 138 days of the battle.
+days = 4.92857143
 edge = "Ships from Japan"
 fleet = false
 leader = ""

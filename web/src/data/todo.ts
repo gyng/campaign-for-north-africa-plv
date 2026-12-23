@@ -69,6 +69,12 @@ export const TOWNS: Partial<Record<string, string>> = {
   adem: "The tracks to Tobruk meet here.",
   gambut: "It lies on the enemy's supply road.",
   fuka: "Take it, and the enemy must leave the road.",
+  matang: "Its guns close the river. Nothing sails past until it falls.",
+  hukow: "It stands where Lake Poyang meets the river.",
+  kiukiang: "The best port on the way. Whole divisions can live from it.",
+  tienkiachen: "The river is only 600 metres wide here, and forts look down on it.",
+  hankow: "Come from the river and from the north at once.",
+  wuchang: "It lies across the river from Hankow. A ferry joins them.",
   matruh: "The railway ends here. It brings far more than trucks can.",
 };
 
@@ -194,6 +200,25 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       },
       hurry: "Mass your guns and tanks on one part of the line. Once it breaks, all of it goes.",
       calm: "Every day you wait lets more of the enemy get away.",
+    },
+  ],
+  wuhan: [
+    {
+      key: "hankow",
+      first: ["take", "matang"],
+      advance: {
+        title: "Up the river to Hankow",
+        why: "Ships follow you from port to port",
+        towns: ["matang", "hukow", "kiukiang", "tienkiachen", "hankow", "wuchang"],
+      },
+      hurry: "The rest of your army is still on its way, but the river forts are weakest now.",
+      calm: "Ships stop at the first river town that the enemy holds. Clear the banks before you go on.",
+    },
+    {
+      key: "hankow",
+      first: ["back", "taihu"],
+      hold: { title: "Hold Hankow", why: "The capital in all but name", watch: "sinyang" },
+      calm: "You have many armies and few guns. Fight in the hills and the river forts, not in the open.",
     },
   ],
   mechili: both("mechili", "Mechili"),

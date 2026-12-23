@@ -1,6 +1,8 @@
 // Buttons above the small map that paint the whole map, with the key to the colours.
 import { EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
-import { LAYERS, ORDER } from "../data/layers.ts";
+import { KINDS, LAYERS, type Layer, ORDER } from "../data/layers.ts";
+import { SIDES } from "../data/words.ts";
+import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Icon } from "./kit.tsx";
 import { MAPS } from "./settings.ts";
@@ -15,6 +17,18 @@ const PRINTED = {
   both: ["Printed over the land", `${LINES} Once more for the paper alone.`],
   paper: ["Paper map", `${LINES} Once more for the land itself.`],
 } as const;
+
+/** The key to a layer, with this theatre's sides and its kinds of ground. */
+function keyOf(session: Session, layer: Layer): [colour: string, name: string][] {
+  const { catalog } = session;
+  if (layer === "ground") {
+    const there = new Set(session.core.layer("terrain"));
+    return catalog.terrain.flatMap(({ name }, i) => (i && there.has(i) ? [[KINDS[i], name]] : []));
+  }
+  const own = (name: string) =>
+    name.replace(/(the )?Axis/, SIDES[0]).replace(/(the )?Commonwealth/, SIDES[1]);
+  return LAYERS[layer].key.map(([colour, name]) => [colour, own(name)]);
+}
 
 export function Layers() {
   const desk = useDesk();
@@ -44,7 +58,7 @@ export function Layers() {
     <section id="layers" aria-label="Map layers">
       {desk.layer && (
         <ul>
-          {LAYERS[desk.layer].key.map(([colour, name], i) => (
+          {keyOf(desk.session, desk.layer).map(([colour, name], i) => (
             <li key={name}>
               <i style={{ background: colour }} />
               {name}

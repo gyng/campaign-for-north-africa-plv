@@ -14,6 +14,8 @@ import { joined, Lines, type Pen } from "./lines.ts";
 const [SIDE, TOP, FOOT] = [5.5, 6.5, 11];
 /** The ground itself goes on this far beyond the map. */
 const RIM = 1.5;
+/** Below this many hexes across, the margin holds only the key, the scale and the notes. */
+const NARROW = 110;
 /** The frame, outwards from the map: a thin line, the ladder of degrees, a thick line. */
 const [LADDER, OUTER] = [0.95, 1.25];
 const [BLACK, GRID, BLUE] = [0, 1, 2];
@@ -29,6 +31,7 @@ const PENS = {
   wadi: { colour: PRINT.water, wide: 0.02, least: 0.9, stroke: "dash", strong: 0.6 },
   scarp: { colour: PRINT.brown, wide: 0.36, least: 6.5, stroke: "scarp", strong: 0.75 },
   frontier: { colour: PRINT.black, wide: 0.05, least: 2, stroke: "frontier", strong: 0.75 },
+  state: { colour: PRINT.black, wide: 0.03, least: 1.2, stroke: "dash", strong: 0.4 },
   contour: { colour: PRINT.brown, wide: 0.02, least: 1, strong: 0.8 },
   rule: { colour: PRINT.black, wide: 0.03, least: 1 },
   thick: { colour: PRINT.black, wide: 0.13, least: 1.6 },
@@ -195,6 +198,8 @@ export class Sheet {
     );
     this.scale(sheet.scale, w / 2, top + 1.5, sheet.km);
 
+    // A tall map has no room for this below it.
+    if (w < NARROW) return this.notes(sheet, w, top);
     // Three patches: good along the coast, fair behind it, and poor in the desert.
     const [x, z] = [w - 38, top + 2.2];
     this.letters.line("RELIABILITY", x + 5.5, top + 1.2, 0.42, { ...roman, gap: 0.08 }, 0.5);
@@ -206,6 +211,10 @@ export class Sheet {
     });
     this.ruled([x, z + 4.5], [x + 11, z + 4.5], PENS.rule);
     for (const e of [x, x + 11]) this.ruled([e, z], [e, z + 4.5], PENS.rule);
+    this.notes(sheet, w, top);
+  }
+  private notes(sheet: Catalog["sheet"], w: number, top: number) {
+    const plain = { face: "roman", ink: BLACK, gap: 0.03 } as const;
     const lines = [...sheet.notes, `Purple squares are ${SQUARE} kilometres wide.`];
     lines.forEach((t, i) => this.letters.line(t, w - 0.5 + OUTER, top + 1.4 + i * 1.05, 0.48, plain, 1));
   }

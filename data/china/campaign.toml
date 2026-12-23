@@ -4,7 +4,7 @@
 [scenario]
 kind = "campaign"
 endings = []
-trucks_new = [4, 3]
+trucks_new = [8, 2]
 weather = [0.52, 0.22, 0, 0.26]
 dug = [0, 2]
 sit = [0, 28]
@@ -32,7 +32,7 @@ endings = ["Hankow and Wuchang are both in Japanese hands, as they were in 1938.
   "Hankow held. Japan has Kiukiang and the fortress at Tienkiachen.",
   "Hankow held. Japan has Kiukiang, but the fortress at Tienkiachen shuts the river.",
   "Hankow held, and Kiukiang is in Chinese hands."]
-trucks = [420, 300]
+trucks = [500, 260]
 wings = [9, 5]
 
 # Quiet places behind the Japanese front.
@@ -57,7 +57,7 @@ at = "shanghai"
 goods = [6000, 6000, 6000, 600]
 [stock.wuhan.nanking]
 side = 0
-base = "railhead"
+base = "port"
 at = "nanking"
 goods = [3000, 3000, 3000, 600]
 [stock.wuhan.wuhu]
@@ -67,7 +67,7 @@ at = "wuhu"
 goods = [1500, 2000, 2000, 400]
 [stock.wuhan.hofei]
 side = 0
-base = "railhead"
+base = "port"
 at = "hofei"
 goods = [1500, 3500, 3000, 400]
 [stock.wuhan.anking]
@@ -165,7 +165,7 @@ side = 0
 nation = "japanese"
 kind = "foot"
 force = [54, 0, 9, 4, 1]
-morale = 0
+morale = 1
 stage = 6
 at = "anking"
 [unit.wuhan.heavy6]
@@ -200,7 +200,7 @@ side = 0
 nation = "japanese"
 kind = "foot"
 force = [54, 0, 9, 4, 1]
-morale = 0
+morale = 1
 stage = 10
 at = "anking"
 # Joined the 11th Army on 22 August.

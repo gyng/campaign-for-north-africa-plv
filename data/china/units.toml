@@ -20,7 +20,7 @@ name = "Rice fields"
 # There is water everywhere. A unit carries weeks of it, and only bad planning runs it dry.
 [supply]
 water = 0.03
-carry = [1.6, 8, 4, 60]
+carry = [1.6, 8, 4, 12]
 
 # Rain comes from the monsoon, not from the sea, so it falls anywhere. 255 is no limit.
 [weather]

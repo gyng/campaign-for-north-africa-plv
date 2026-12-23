@@ -1,10 +1,10 @@
-// One aircraft over a battle: one side's dives and bombs, as a Stuka does, and the other's comes in low and strafes.
+// One aircraft over a battle: one of the first side that dives and bombs, or one of the second that comes in low and strafes.
 import * as THREE from "three";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
-import { planeOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
+import type { ModelName } from "./models.ts";
 import type { Point } from "./trails.ts";
 
 /** Hexes for a metre, bigger than the tanks' so that it reads from above. */
@@ -23,7 +23,8 @@ export class Raid {
   private s = 0;
   private bomb = 1;
   private next = 0;
-  private plane = planeOf("german");
+  private paint = "";
+  private model: ModelName = "stuka";
   private at = new THREE.Object3D();
   private combat: Combat;
   private fx: Fx;
@@ -36,8 +37,8 @@ export class Raid {
   end() {
     this.busy = false;
   }
-  begin(side: number, x: number, z: number, plane: ReturnType<typeof planeOf>) {
-    Object.assign(this, { busy: true, side, x, z, plane, s: -RUN, bomb: 1, next: -2.2 });
+  begin(side: number, x: number, z: number, paint: string, model: ModelName) {
+    Object.assign(this, { busy: true, side, x, z, paint, model, s: -RUN, bomb: 1, next: -2.2 });
     // Axis aircraft come from the west, the others from the east.
     this.way = (side ? Math.PI : 0) + (Math.random() - 0.5) * 1.4;
   }
@@ -65,7 +66,7 @@ export class Raid {
     at.rotation.set(Math.sin(s * 1.3) * 0.12, this.way, Math.atan(climb));
     at.scale.setScalar(METRE * grown);
     at.updateMatrix();
-    crowd.put(this.plane.model, at.matrix, this.plane.paint);
+    crowd.put(this.model, at.matrix, this.paint);
     const roll = Math.sin(s * 1.3) * 0.12;
     for (const tip of [-6.2, 6.2])
       this.fx.trails.add(
@@ -100,7 +101,7 @@ export class Raid {
       this.at.rotation.set(0, this.way, -0.5 - t * 0.8);
       this.at.scale.setScalar(METRE * 1.3);
       this.at.updateMatrix();
-      crowd.put("bomb", this.at.matrix, this.plane.paint);
+      crowd.put("bomb", this.at.matrix, this.paint);
     }
   }
   private strafe(s: number, x: number, y: number, z: number) {

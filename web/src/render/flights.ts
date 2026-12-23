@@ -5,6 +5,7 @@ import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
 import { Grid } from "../sim/hex.ts";
+import { PAINT } from "../data/look.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
@@ -330,8 +331,8 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    const { model, paint } = planeOf(this.session.theatre.nations[side]);
-    crowd.put(model, at.matrix, paint);
+    const { nations, key } = this.session.theatre;
+    crowd.put(planeOf(nations[side], key), at.matrix, PAINT[nations[side]]);
     // The air twists off the tips, the more so in a turn.
     const poses = [p, ...p.past];
     for (const out of [-TIP, TIP])

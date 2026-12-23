@@ -179,7 +179,8 @@ function t26() {
       0.28,
     );
     // Four pairs of wheels on leaf springs, as on the Vickers that it was copied from.
-    for (const x of [1.36, 1.0, 0.5, 0.14, -0.38, -0.74, -1.12, -1.48]) k.wheel(x, 0.25, z, 0.16, 0.24, s, 0.2);
+    for (const x of [1.36, 1.0, 0.5, 0.14, -0.38, -0.74, -1.12, -1.48])
+      k.wheel(x, 0.25, z, 0.16, 0.24, s, 0.2);
     for (const x of [0.76, -0.94])
       k.side(
         [
@@ -274,7 +275,8 @@ function spokes(k: Kit, r: number, z: number) {
         4,
         TRACK,
       );
-      if (i % 2) k.rod([0, r, s * z], [Math.cos(a) * r * 0.9, r + Math.sin(a) * r * 0.9, s * z], 0.03, 0.03, 4, WOOD);
+      if (i % 2)
+        k.rod([0, r, s * z], [Math.cos(a) * r * 0.9, r + Math.sin(a) * r * 0.9, s * z], 0.03, 0.03, 4, WOOD);
     }
     k.rod([0, r, s * (z - 0.1)], [0, r, s * (z + 0.12)], 0.1, 0.08, 7, STEEL);
   }

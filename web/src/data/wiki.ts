@@ -98,13 +98,6 @@ export const UNIT_PAGES: Record<string, string> = {
   "116th Division": "116th Division (Imperial Japanese Army)",
   "Suzuki Detachment": "17th Division (Imperial Japanese Army)",
   "200th Division": "200th Division (National Revolutionary Army)",
-  "2nd Army Group": "2nd Army Group (National Revolutionary Army)",
-  "4th Army": "4th Army (National Revolutionary Army)",
-  "18th Army": "18th Army (National Revolutionary Army)",
-  "74th Army": "74th Army (National Revolutionary Army)",
-  "52nd Army": "52nd Army (National Revolutionary Army)",
-  "1st Army": "1st Army (National Revolutionary Army)",
-  "2nd Army": "2nd Army (National Revolutionary Army)",
 };
 /** By name. These articles go by the name that the game uses, those below by another. */
 const SAME = [
@@ -256,7 +249,7 @@ export const KIT: Record<Nation, Tools> = {
     cars: ["M8 Greyhound", "M8 Greyhound"],
   },
   chinese: {
-    guns: ["Field guns", "7.5 cm Gebirgskanone 13"],
+    guns: ["Mountain guns", "Type 41 75 mm mountain gun"],
     at: ["3.7 cm Pak 36", "3.7 cm Pak 36"],
     cars: ["Armoured cars", "Leichter Panzerspähwagen"],
   },
@@ -355,7 +348,6 @@ export const TOWN_PAGES: Record<string, string> = {
   Siaokan: "Xiaogan",
   Hwangkang: "Huanggang",
   Kichun: "Qichun County",
-  Tienkiachen: "Tianjiazhen",
   Wusueh: "Wuxue",
   Kwangtsi: "Wuxue",
   Hwangmei: "Huangmei County",

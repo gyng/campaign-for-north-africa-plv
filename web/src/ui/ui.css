@@ -113,11 +113,11 @@ body {
   margin-right: 5px;
   vertical-align: -1px;
   border-radius: 1.5px;
-  background: url("/flags/axis.webp") center / cover;
+  background: var(--flag0) center / cover;
   box-shadow: 0 0 0 1px #fffaf0cc;
 }
 .town.cw::before {
-  background-image: url("/flags/commonwealth.webp");
+  background-image: var(--flag1);
 }
 .town i {
   display: block;
@@ -2240,6 +2240,30 @@ body.duel #news {
 }
 .rank.german.field .cord {
   stroke: #c9cac6;
+}
+.rank.japanese {
+  fill: #fff8e0;
+}
+.rank.japanese .board {
+  fill: #a97c22;
+}
+.rank.japanese .cord {
+  stroke: #8e2a22;
+}
+.rank.japanese.field .board {
+  fill: #8e2a22;
+}
+.rank.japanese.field .cord {
+  stroke: #d9ab45;
+}
+.rank.chinese {
+  fill: #5d3f0c;
+}
+.rank.chinese .board {
+  fill: #d8b04a;
+}
+.rank.chinese .cord {
+  stroke: none;
 }
 .rank.french,
 .rank.polish {

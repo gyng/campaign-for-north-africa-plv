@@ -15,6 +15,10 @@ export const KINDS = [
   "#58ad45",
   "#5f3226",
   "#7f8f9c",
+  "#1f6b3c",
+  "#7a8a2f",
+  "#9cc76a",
+  "#2f6fa8",
 ] as const;
 export const GOING = ["#5f9a4c", "#d9b23c", "#d97a2b", "#a3271a"] as const;
 export const FED = ["#c46a2a", "#ffcf5c"] as const;

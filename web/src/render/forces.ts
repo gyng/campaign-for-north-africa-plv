@@ -1,22 +1,7 @@
 // Which miniatures stand for a unit, and where each of them belongs in its formation.
-import { PAINT, type Nation } from "../data/look.ts";
+import type { Nation } from "../data/look.ts";
 import type { Unit } from "../sim/session.ts";
 import type { ModelName } from "./models.ts";
-
-/** The aircraft of each nation, and its paint where that is not the paint of its tanks. */
-const PLANE: Record<Nation, readonly [ModelName, string?]> = {
-  german: ["stuka"],
-  italian: ["stuka"],
-  commonwealth: ["hurricane"],
-  japanese: ["a5m", "#c3c7c2"],
-  american: ["hurricane"],
-  chinese: ["i16", "#66745a"],
-  soviet: ["i16"],
-};
-export const planeOf = (nation: Nation) => {
-  const [model, paint = PAINT[nation]] = PLANE[nation];
-  return { model, paint };
-};
 
 export type Kind = "tank" | "car" | "men" | "truck" | "gun" | "at";
 export type Post = { kind: Kind; n: number; model: ModelName };
@@ -81,6 +66,16 @@ function tankOf(name: string, n: number): ModelName {
 /** Axis columns in Africa have both German and Italian lorries. */
 export const truckOf = (nation: Nation, id: number): ModelName =>
   nation === "german" && id % 2 ? "lancia" : TRUCK[nation];
+
+/** Its aircraft. The Japanese Navy did much of the fighting over the Yangtze, and Soviet pilots flew for China. */
+export const planeOf = (nation: Nation, theatre: string): ModelName =>
+  nation === "japanese" && theatre === "china"
+    ? "a5m"
+    : nation === "chinese" || nation === "soviet"
+      ? "i16"
+      : nation === "commonwealth" || nation === "american"
+        ? "hurricane"
+        : "stuka";
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
 export function roster(u: Unit, nation: Nation, tank: string): Post[] {

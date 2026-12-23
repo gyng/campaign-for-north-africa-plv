@@ -221,6 +221,16 @@ export class Kit {
       [x, z],
     );
   }
+  /** Fixes the paint, for what wears the same in every army. */
+  own(colour: string) {
+    this.c.set(colour);
+    for (let i = 0; i < this.at.length / 3; i++) {
+      if (!this.paint[i * 2]) continue;
+      this.paint[i * 2] = 0;
+      [this.c.r, this.c.g, this.c.b].forEach((v, k) => (this.tint[i * 3 + k] *= v));
+    }
+    return this;
+  }
   get triangles() {
     return this.at.length / 9;
   }

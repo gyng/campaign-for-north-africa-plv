@@ -50,7 +50,15 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.82,
       [x, z],
     );
-    k.box(0.1, 0.02, 0.18, x + 0.15, y + 0.16, z, 0.62).box(0.02, 0.05, 0.05, x + 0.125, y + 0.21, z, "#e8e6da");
+    k.box(0.1, 0.02, 0.18, x + 0.15, y + 0.16, z, 0.62).box(
+      0.02,
+      0.05,
+      0.05,
+      x + 0.125,
+      y + 0.21,
+      z,
+      "#e8e6da",
+    );
   } else {
     // Deep at the neck and ears.
     k.loft(
