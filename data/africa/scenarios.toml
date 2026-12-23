@@ -12,6 +12,7 @@
 # turns: the week in which each of those starts.
 # weather: chance of normal, hot, sandstorm and rain in each stage, by the season. Spring has the hot winds and
 #   sandstorms, summer the heat, and rain comes from late autumn to early spring. new, from [29.6]
+# seasons: other chances later on: the first stage, then the same four. None listed is one season. new
 # dug: stages each side has already sat where it starts, for the digging. new
 # sit: stages each side holds what it has before it goes for towns, when the computer runs it. new
 # towns: the only ones the computer wants or goes back to. None listed is all of them. new
@@ -24,6 +25,7 @@ endings = []
 kind = "campaign"
 trucks_new = [4, 5]
 weather = [0.62, 0.2, 0.15, 0.03]
+seasons = []
 dug = [0, 0]
 sit = [0, 0]
 towns = []

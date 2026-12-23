@@ -50,7 +50,27 @@ const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish
 export const voicesOf = ({ key, nation, people }: Pick<UnitKind, "key" | "nation" | "people">) =>
   ABROAD[key.replace(/\d+$/, "")] ?? VOICES[people as keyof typeof VOICES] ?? VOICES[nation];
 
+const SILENT: Script = {
+  picked: [],
+  again: [],
+  move: [],
+  attack: [],
+  delegate: [],
+  contact: [],
+  fight: [],
+  winning: [],
+  losses: [],
+  retreat: [],
+  broken: [],
+  noFuel: [],
+  noWater: [],
+  noAmmo: [],
+  rest: [],
+  arrive: [],
+  town: [],
+};
 export const BARKS: Record<string, Script> = {
+  none: SILENT,
   // A tank officer, dry and tired.
   de1: {
     picked: [

@@ -11,7 +11,7 @@ import { Spring, calm } from "./spring.ts";
 import type { Strokes } from "./strokes.ts";
 
 /** How thick a block is, by the marks for its size: a division is a bigger piece than a battalion. */
-const THICK: Record<string, number> = { XX: 0.24, X: 0.17, III: 0.17 };
+const THICK: Record<string, number> = { XXXX: 0.24, XXX: 0.24, XX: 0.24, X: 0.17, III: 0.17 };
 const THIN = 0.12;
 
 /** A block with round corners and a chamfer, one unit wide and high, standing on its base. */

@@ -37,6 +37,7 @@ async function sheet() {
     scene.background = scene.background ?? world.scene.background.clone().set("#d9c08d");
     const crowd = new Crowd(4, FIGHTER_NAMES);
     scene.add(crowd.group);
+    const soviet = /^(t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
       /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75/;
     const japanese = /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|a5m/;
@@ -48,21 +49,23 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = british.test(name)
-        ? "commonwealth"
-        : japanese.test(name)
-          ? "japanese"
-          : italian.test(name)
-            ? "italian"
-            : chinese.test(name)
-              ? "chinese"
-              : "german";
+      const nation = soviet.test(name)
+        ? "soviet"
+        : british.test(name)
+          ? "commonwealth"
+          : japanese.test(name)
+            ? "japanese"
+            : italian.test(name)
+              ? "italian"
+              : chinese.test(name)
+                ? "chinese"
+                : "german";
       const colour = /Walker|Kneeler|Team|Rider/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider/.test(name)
         ? 3
         : name === "dakota"
           ? 0.3
-          : /stuka|hurricane|ki43|a5m|i16|buffalo|typhoon|fw190|chute/.test(name)
+          : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|chute/.test(name)
             ? 0.55
             : 1.1;
       o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 14);

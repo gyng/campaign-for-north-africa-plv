@@ -33,6 +33,8 @@ async function ask(tongue, names) {
       ppprop: "disambiguation",
       titles: names.slice(i, i + 40).join("|"),
     });
+    // Wikipedia turns away whoever asks too fast.
+    await new Promise((done) => setTimeout(done, 4000));
     const reply = await fetch(`https://${tongue}.wikipedia.org/w/api.php?${query}`, {
       headers: { "User-Agent": "link-check/1.0" },
     });

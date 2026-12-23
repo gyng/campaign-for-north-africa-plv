@@ -1,5 +1,5 @@
 // Everything the client says, apart from names and refusals, which come from the sim.
-import type { Catalog } from "../sim/core.ts";
+import type { Catalog, Theatre } from "../sim/core.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
 
 /** These follow the theatre: see `settle`. */
@@ -12,16 +12,18 @@ export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone"];
 /** Days in a stage, and kilometres across a hex. */
 export let DAYS = 1;
 export let KM = 1;
+/** Whether rain and storms cover the whole map, and not a third of it. */
+let wide = false;
 /** Takes the names and measures of the theatre that the war is in. */
 export function settle({ theatres, theatre, hexKm }: Catalog) {
   const t = theatres[theatre];
   SIDES.splice(0, 2, ...t.sides);
   REGIONS.splice(0, 3, ...t.regions);
   BASES[2] = t.edge;
-  // There the rain falls far from any coast, and nobody has a wadi.
-  if (t.look === "polder")
-    SKY_ABOUT[3] = "Roads are slow there. Everywhere, two in five aircraft stay down, and transports wait.";
-  [DAYS, KM] = [t.days, hexKm];
+  const sky = SKY_IN[t.look] ?? DRY;
+  SKIES.splice(0, 4, ...sky.names);
+  SKY_ABOUT.splice(0, 4, ...sky.about);
+  [DAYS, KM, wide] = [t.days, hexKm, t.wide];
 }
 export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"];
 export const STANCES = [
@@ -49,13 +51,37 @@ export const STATES: Record<string, string> = {
   noWater: "Out of water",
   broken: "Broken",
 };
-export const SKIES = ["Clear", "Hot", "Sandstorm", "Rain"] as const;
-export const SKY_ABOUT = [
-  "Normal supply and movement.",
-  "Units drink twice as much, and tanks break down more.",
-  "Movement costs double there. Everywhere, two in five aircraft stay down.",
-  "Roads are slow there, and dry river beds flood. Everywhere, two in five aircraft stay down.",
-];
+type Sky = { names: string[]; about: string[] };
+const DRY: Sky = {
+  names: ["Clear", "Hot", "Sandstorm", "Rain"],
+  about: [
+    "Normal supply and movement.",
+    "Units drink twice as much, and tanks break down more.",
+    "Movement costs double there. Everywhere, two in five aircraft stay down.",
+    "Near the coast there, roads are slow and wadis flood. Everywhere, two in five aircraft stay down.",
+  ],
+};
+const WET = "Roads are slow there. Everywhere, two in five aircraft stay down.";
+/** The four skies of the rules mean other things in another country. */
+const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
+  jungle: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
+  river: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
+  polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
+  steppe: {
+    names: ["Clear", "Heat and dust", "Hard frost", "Mud"],
+    about: [
+      "Normal supply and movement. In winter the ground is frozen hard.",
+      "Units drink twice as much, and tanks break down more.",
+      "Movement is slow, tanks break down more, and units outside a town lose cohesion, the Axis most. Two in five aircraft stay down.",
+      "Every road is a track, and every step costs more than double. Trains still run. Two in five aircraft stay down.",
+    ],
+  },
+};
+export const SKIES = [...DRY.names];
+export const SKY_ABOUT = [...DRY.about];
+/** The weather and where it is, as part of a sentence. */
+export const weatherNow = (sky: number, region: number) =>
+  sky > 1 && !wide ? `${SKIES[sky]} in ${REGIONS[region]}` : SKIES[sky];
 export const PRIORITIES = [{ name: "Off" }, { name: "Normal" }, { name: "First" }] as const;
 export const MISSIONS = [
   "Spoils the work of enemy wings.",
@@ -120,6 +146,8 @@ export function shortName(s: Session, u: Pick<Unit, "row" | "group">) {
 /** Marks for how big a unit is, as on staff maps. */
 export function echelon(name: string, group: number) {
   if (group) return "III";
+  if (/ Army(,|$)/.test(name)) return "XXXX";
+  if (name.endsWith(" Corps")) return "XXX";
   if (name.includes("Division")) return "XX";
   if (/Brigade|Support Group/.test(name)) return "X";
   if (/Army|Corps/.test(name)) return name.includes("Group") ? "XXXX" : "XXX";
@@ -176,7 +204,7 @@ export function news(s: Session, e: GameEvent): News | null {
       destroyed: () => `${who()} is destroyed near ${near()}.`,
       surrendered: () => `${who()} surrenders near ${near()}.`,
       ships: () => `Axis ships land ${tons(e.a)}. ${tons(e.b)} sunk.`,
-      weather: () => (e.a === 1 ? "A heatwave." : `${SKIES[e.a]} in ${REGIONS[e.b]}.`),
+      weather: () => (e.a === 1 ? "A heatwave." : `${weatherNow(e.a, e.b)}.`),
     };
     return e.type in lines ? say(lines[e.type](), "plain", !["ships", "weather"].includes(e.type)) : null;
   }
@@ -208,9 +236,7 @@ export function news(s: Session, e: GameEvent): News | null {
     case "ships":
       return say(`Ships land ${tons(e.a)}. ${tons(e.b)} sunk.`, e.b > e.a * 0.3 ? "bad" : "good", false);
     case "weather":
-      return e.a === 1
-        ? say("A heatwave.", "plain", false)
-        : say(`${SKIES[e.a]} in ${REGIONS[e.b]}.`, "plain", false);
+      return e.a === 1 ? say("A heatwave.", "plain", false) : say(`${weatherNow(e.a, e.b)}.`, "plain", false);
     case "noFuel":
       return say(`${who()} is out of fuel.`, "bad");
     case "noAmmo":

@@ -1,4 +1,5 @@
 // Aircraft that pass over a battle. Ju 87 B: 11 m long, 13.8 m span. Hurricane I: 9.6 m long, 12.2 m span.
+// Bf 109 F: 8.9 and 9.9. Il-2: 11.6 and 14.6.
 // A5M4: 7.56 m long, 11 m span. I-16: 6.07 m long, 9 m span.
 import { DUSTED, GLASS, Kit, PLAIN, RUBBER, STEEL, both, circle } from "./kit.ts";
 
@@ -171,6 +172,184 @@ function hurricane() {
     ],
     -0.05,
     0.05,
+  );
+  return k;
+}
+/** Black and white crosses, or red stars, on top of both wings. */
+function emblems(k: Kit, x: number, y: number, z: number, big: number, star: boolean) {
+  for (const s of both) {
+    if (star) {
+      const point = (i: number): [number, number, number] => {
+        const r = i % 2 ? big * 0.2 : big * 0.52;
+        const a = (i / 10) * Math.PI * 2;
+        return [x + Math.cos(a) * r, y, s * z + Math.sin(a) * r];
+      };
+      for (let i = 0; i < 10; i++) k.tri([x, y, s * z], point(i + 1), point(i), "#b3261c");
+      continue;
+    }
+    k.box(big, 0.03, big, x, y, s * z, "#e9e4d2");
+    k.box(big * 1.05, 0.05, big * 0.34, x, y, s * z, "#1e1d1b").box(
+      big * 0.34,
+      0.05,
+      big * 1.05,
+      x,
+      y,
+      s * z,
+      "#1e1d1b",
+    );
+  }
+}
+/** The Friedrich of 1941, with round wing tips and a round nose. */
+function bf109() {
+  const k = new Kit(DUSTED);
+  k.tube([
+    [3.35, 0.0, 0.34, 0.32],
+    [2.6, 0.02, 0.5, 0.42],
+    [1.1, 0.1, 0.64, 0.42],
+    [-0.4, 0.16, 0.66, 0.4],
+    [-2.4, 0.2, 0.36, 0.24],
+    [-4.7, 0.3, 0.1, 0.06],
+  ]);
+  k.rod([3.35, 0, 0], [4.05, 0, 0], 0.33, 0.06, 8, "#4c5a3c");
+  blades(k, 3.55, 0, 1.45);
+  // The yellow under the engine and round the tail, so that the troops below knew them.
+  k.hull(
+    [
+      [3.2, -0.18, 0.28],
+      [2.4, -0.5, 0.24],
+      [1.4, -0.56, 0.22],
+      [1.4, -0.3, 0.36],
+    ],
+    "#d0a531",
+  );
+  k.box(0.5, 0.62, 0.44, -2.6, 0.2, 0, "#d0a531");
+  k.hull(
+    [
+      [0.9, 0.7, 0.3],
+      [0.4, 1.1, 0.22],
+      [-0.6, 1.14, 0.22],
+      [-1.5, 0.66, 0.24],
+    ],
+    GLASS,
+  );
+  panel(k, [1.5, -0.55, -0.38, 0.3, 0.3], [1.42, -0.42, -0.28, 1.6, 0.26]);
+  panel(k, [1.42, -0.42, -0.28, 1.6, 0.26], [1.05, -0.12, 0.0, 4.4, 0.12]);
+  panel(k, [1.05, -0.12, 0.0, 4.4, 0.12], [0.62, 0.2, 0.04, 4.92, 0.05]);
+  emblems(k, 0.5, 0.07, 3.3, 0.9, false);
+  panel(k, [-3.7, -4.6, 0.5, 0.08, 0.1], [-3.95, -4.55, 0.5, 1.5, 0.05]);
+  k.side(
+    [
+      [-3.5, 0.42],
+      [-4.2, 1.36],
+      [-4.7, 1.36],
+      [-4.95, 0.3],
+    ],
+    -0.05,
+    0.05,
+  );
+  return k;
+}
+/** Short, stubby and round: the Soviet fighter of the first summer. */
+function polikarpov() {
+  const k = new Kit(PLAIN);
+  k.tube(
+    [
+      [2.5, 0, 0.5, 0.5],
+      [2.3, 0, 0.66, 0.66],
+      [1.1, 0, 0.7, 0.68],
+      [0.0, 0.08, 0.66, 0.56],
+      [-1.6, 0.12, 0.42, 0.32],
+      [-3.4, 0.16, 0.12, 0.08],
+    ],
+    10,
+  );
+  k.rod([2.5, 0, 0], [2.95, 0, 0], 0.22, 0.05, 8, 0.8);
+  for (const a of [0.6, 0.6 + Math.PI])
+    k.rod([2.68, 0, 0], [2.66, Math.cos(a) * 1.4, Math.sin(a) * 1.4], 0.1, 0.05, 4, RUBBER);
+  // An open cockpit behind a small windscreen.
+  k.hull(
+    [
+      [0.35, 0.6, 0.26],
+      [0.05, 0.96, 0.16],
+      [-0.1, 0.96, 0.16],
+      [-0.1, 0.6, 0.26],
+    ],
+    GLASS,
+  );
+  k.box(0.6, 0.04, 0.36, -0.42, 0.68, 0, RUBBER).ball(-0.4, 0.82, 0, 0.14, "#5a4a3a");
+  k.hull([
+    [-0.72, 0.6, 0.2],
+    [-0.76, 0.94, 0.12],
+    [-2.4, 0.46, 0.1],
+  ]);
+  panel(k, [1.35, -0.75, -0.32, 0.4, 0.34], [1.2, -0.72, -0.24, 1.5, 0.28]);
+  panel(k, [1.2, -0.72, -0.24, 1.5, 0.28], [0.82, -0.5, 0.0, 4.0, 0.1]);
+  panel(k, [0.82, -0.5, 0.0, 4.0, 0.1], [0.35, -0.2, 0.04, 4.5, 0.04]);
+  emblems(k, 0.2, 0.05, 2.9, 1.1, true);
+  panel(k, [-2.4, -3.3, 0.24, 0.08, 0.1], [-2.65, -3.2, 0.24, 1.6, 0.05]);
+  k.side(
+    [
+      [-2.3, 0.3],
+      [-2.85, 1.2],
+      [-3.3, 1.2],
+      [-3.6, 0.1],
+    ],
+    -0.05,
+    0.05,
+  );
+  return k;
+}
+/** The armoured attack aircraft, still with one seat in 1941. */
+function il2() {
+  const k = new Kit(PLAIN);
+  k.tube([
+    [5.0, 0.0, 0.42, 0.38],
+    [4.1, 0.0, 0.66, 0.5],
+    [1.8, 0.08, 0.84, 0.58],
+    [-0.3, 0.1, 0.8, 0.54],
+    [-3.2, 0.16, 0.46, 0.32],
+    [-6.1, 0.24, 0.13, 0.08],
+  ]);
+  k.rod([5.0, 0, 0], [5.6, 0, 0], 0.36, 0.06, 8, 0.8);
+  blades(k, 5.2, 0, 1.6);
+  k.box(0.9, 0.24, 0.42, 2.7, 0.72, 0, 0.9);
+  k.hull(
+    [
+      [1.5, 0.82, 0.34],
+      [0.95, 1.28, 0.24],
+      [0.0, 1.3, 0.24],
+      [-1.7, 0.72, 0.26],
+    ],
+    GLASS,
+  );
+  panel(k, [2.3, -0.6, -0.5, 0.4, 0.42], [2.15, -0.5, -0.46, 2.3, 0.38]);
+  panel(k, [2.15, -0.5, -0.46, 2.3, 0.38], [1.2, -0.45, 0.02, 7.0, 0.14]);
+  for (const s of both) {
+    // Pods for the wheels, and the barrels of two guns.
+    k.tube(
+      [
+        [2.8, -0.72, 0.12, 0.1],
+        [2.1, -0.72, 0.34, 0.24],
+        [0.2, -0.7, 0.3, 0.22],
+        [-0.7, -0.62, 0.06, 0.05],
+      ],
+      7,
+      0.92,
+      s * 2.3,
+    );
+    k.rod([1.9, -0.36, s * 2.95], [3.1, -0.36, s * 2.95], 0.05, 0.04, 5, STEEL);
+  }
+  emblems(k, 0.6, 0.06, 4.7, 1.35, true);
+  panel(k, [-4.5, -5.8, 0.4, 0.1, 0.14], [-4.8, -5.7, 0.4, 2.4, 0.07]);
+  k.side(
+    [
+      [-4.4, 0.4],
+      [-5.2, 1.6],
+      [-5.9, 1.55],
+      [-6.25, 0.2],
+    ],
+    -0.06,
+    0.06,
   );
   return k;
 }
@@ -538,4 +717,7 @@ export const PLANES = {
   chute: chute(),
   a5m: a5m(),
   i16: i16(),
+  bf109: bf109(),
+  polikarpov: polikarpov(),
+  il2: il2(),
 };

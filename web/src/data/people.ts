@@ -9,6 +9,8 @@ export type Person = {
   name: string;
   rank: string;
   photo?: Photo;
+  /** Whose orders he follows, where that is worth telling. */
+  under?: string;
 };
 export type Photo = { file: string; credit: string; licence: string; source: string };
 
@@ -182,6 +184,12 @@ export const PEOPLE: Record<string, Person> = {
 const as = (known: string, rank: string): Person => ({ ...PEOPLE[known], rank });
 const all = (rank: string, names: Record<string, string>): Record<string, Person> =>
   Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { name, rank }]));
+
+/** German corps commanders, with the army or panzer group they came under. */
+const under = (chief: string, names: Record<string, string>): Record<string, Person> =>
+  Object.fromEntries(
+    Object.entries(names).map(([key, name]) => [key, { name, rank: "General", under: chief }]),
+  );
 
 /** The other campaigns, by key. A unit left out there has nobody, even if it is known in the first campaign. */
 const LATER: Record<string, Record<string, Person>> = {
@@ -410,6 +418,78 @@ const LATER: Record<string, Record<string, Person>> = {
     }),
     ...all("Major General", { suzuki: "Harumatsu Suzuki", army18: "Huang Wei" }),
   },
+  // Ranks after generals.dk and Wikipedia, December 2026. Every German corps commander here was a full general (General der
+  // Infanterie and so on), but for Schaal, who became one on 1 October.
+  barbarossa: {
+    axis: { name: "Fedor von Bock", rank: "Field Marshal" },
+    leader: { name: "Heinz Guderian", rank: "Colonel General" },
+    ...under("Heinz Guderian, Panzer Group 2", {
+      pz24: "Leo Geyr von Schweppenburg",
+      pz46: "Heinrich von Vietinghoff",
+      pz47: "Joachim Lemelsen",
+      corps12: "Walther Schroth",
+    }),
+    ...under("Hermann Hoth, Panzer Group 3", { pz39: "Rudolf Schmidt", pz57: "Adolf-Friedrich Kuntzen" }),
+    ...under("Günther von Kluge, 4th Army", {
+      corps7: "Wilhelm Fahrmbacher",
+      corps9: "Hermann Geyer",
+      corps13: "Hans Felber",
+      corps43: "Gotthard Heinrici",
+    }),
+    ...under("Adolf Strauss, 9th Army", {
+      corps5: "Richard Ruoff",
+      corps6: "Otto-Wilhelm Förster",
+      corps8: "Walter Heitz",
+      corps20: "Friedrich Materna",
+      corps42: "Walter Kuntze",
+    }),
+    ...under("Fedor von Bock, Army Group Centre", { corps53: "Karl Weisenberger" }),
+    ...under("Erich Hoepner, Panzer Group 4", { pz40: "Georg Stumme" }),
+    ...under("Hermann Hoth, Panzer Group 3", { pz41: "Georg-Hans Reinhardt" }),
+    pz56: { name: "Ferdinand Schaal", rank: "Lieutenant General", under: "Hermann Hoth, Panzer Group 3" },
+    commonwealth: { name: "Dmitry Pavlov", rank: "Army General" },
+    ...all("Lieutenant General", {
+      army3: "Vasily Kuznetsov",
+      army11: "Vasily Morozov",
+      army13: "Pyotr Filatov",
+      army22: "Filipp Yershakov",
+      army21: "Vasily Gerasimenko",
+      army20: "Pavel Kurochkin",
+      army19: "Ivan Konev",
+      army16: "Mikhail Lukin",
+      army24: "Stepan Kalinin",
+      army49: "Ivan Zakharkin",
+      army33: "Mikhail Yefremov",
+      army10b: "Filipp Golikov",
+      shock1: "Vasily Kuznetsov",
+    }),
+    ...all("Major General", {
+      army10: "Konstantin Golubev",
+      army4: "Aleksandr Korobkov",
+      mech6: "Mikhail Khatskilevich",
+      mech14: "Stepan Oborin",
+      rifle21: "Vladimir Borisov",
+      mech7: "Vasily Vinogradov",
+      mech5: "Ilya Alekseyenko",
+      yartsevo: "Konstantin Rokossovsky",
+      army30: "Vasily Khomenko",
+      army43: "Pyotr Sobennikov",
+      army50: "Mikhail Petrov",
+      guards1: "Dmitry Lelyushenko",
+      army5: "Leonid Govorov",
+    }),
+    rifle78: { name: "Afanasy Beloborodov", rank: "Colonel" },
+  },
+};
+/** Who took over from the player's commander, and from what day of the real war. */
+const AFTER: Record<string, Record<string, { from: string; who: Person }[]>> = {
+  barbarossa: {
+    commonwealth: [
+      { from: "1941-07-02", who: { name: "Semyon Timoshenko", rank: "Marshal of the Soviet Union" } },
+      { from: "1941-09-12", who: { name: "Ivan Konev", rank: "Colonel General" } },
+      { from: "1941-10-10", who: { name: "Georgy Zhukov", rank: "Army General" } },
+    ],
+  },
 };
 /** Holland, September 1944. SS ranks are given as those of the army that they matched. */
 const HOLLAND: Record<string, Person> = {
@@ -480,9 +560,11 @@ export const KNOWN: Record<string, Photo> = {
   ...Object.fromEntries(Object.values(PEOPLE).flatMap((p) => (p.photo ? [[p.name, p.photo]] : []))),
 };
 
-/** Who a key stands for in one scenario, by the scenario's key. */
-export function personIn(scenario: string, key: string): Person | undefined {
+/** Who a key stands for in one scenario, by the scenario's key. With a date, whoever had taken over by then. */
+export function personIn(scenario: string, key: string, date = ""): Person | undefined {
   const small = SMALL[scenario];
-  const who = LATER[scenario] ? LATER[scenario][key] : small && key in small ? small[key] : PEOPLE[key];
+  const later = AFTER[scenario]?.[key]?.findLast((a) => a.from <= date)?.who;
+  const first = LATER[scenario] ? LATER[scenario][key] : small && key in small ? small[key] : PEOPLE[key];
+  const who = later ?? first;
   return who && { photo: KNOWN[who.name], ...who };
 }

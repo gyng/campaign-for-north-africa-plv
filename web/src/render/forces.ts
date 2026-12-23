@@ -18,7 +18,7 @@ const TRUCK: Kit = {
   japanese: "type94",
   american: "cmp",
   chinese: "gaz",
-  soviet: "cmp",
+  soviet: "gaz",
 };
 const GUN: Kit = {
   german: "lefh18",
@@ -27,7 +27,7 @@ const GUN: Kit = {
   japanese: "type38",
   american: "pounder25",
   chinese: "mountain75",
-  soviet: "pounder25",
+  soviet: "f22",
 };
 const AT: Kit = {
   german: "pak38",
@@ -36,7 +36,7 @@ const AT: Kit = {
   japanese: "type94Gun",
   american: "pak38",
   chinese: "pak36",
-  soviet: "gun47",
+  soviet: "gun45",
 };
 const CAR: Kit = {
   german: "sdkfz222",
@@ -45,7 +45,7 @@ const CAR: Kit = {
   japanese: "tankette",
   american: "marmon",
   chinese: "sdkfz222",
-  soviet: "marmon",
+  soviet: "ba10",
 };
 /** What they had in Holland in 1944, where it differs. */
 const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Partial<Kit> } = {
@@ -80,19 +80,26 @@ function tankOf(name: string, n: number): ModelName {
   if (/type 89/i.test(name)) return n % 4 === 3 ? "tankette" : "type89";
   if (/t-26/i.test(name)) return "t26";
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
+  if (/t-34/i.test(name)) return n % 3 === 2 ? "kv1" : "t34";
+  if (/bt-7/i.test(name)) return "bt7";
   return n % 3 === 2 ? "a10" : "a13";
 }
 /** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
 export const truckOf = (nation: Nation, id: number, look: string): ModelName =>
   nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
-/** Its aircraft. Over Malaya the RAF had no Hurricanes until January. The Japanese Navy did much of the fighting over the
- * Yangtze, and Soviet pilots flew for China. */
-export function planeOf(nation: Nation, { key, look }: Theatre): ModelName {
-  if (nation === "japanese") return key === "china" ? "a5m" : "ki43";
-  if (nation === "chinese" || nation === "soviet") return "i16";
-  const own = nation === "commonwealth" || nation === "american";
-  if (look === "polder") return own ? "typhoon" : "fw190";
-  return !own ? "stuka" : key === "malaya" ? "buffalo" : "hurricane";
+/** What guards, and what attacks what is on the ground. */
+type Air = { fighter: ModelName; bomber: ModelName };
+const alone = (model: ModelName): Air => ({ fighter: model, bomber: model });
+/** The aircraft of a side. Over Malaya the RAF had no Hurricanes until January. The Japanese Navy did much of the fighting
+ * over the Yangtze, and Soviet pilots flew for China. */
+export function airOf(nation: Nation, { key, look }: Theatre): Air {
+  if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
+  if (nation === "chinese") return alone("i16");
+  if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
+  const allied = nation === "commonwealth" || nation === "american";
+  if (look === "polder") return alone(allied ? "typhoon" : "fw190");
+  if (allied) return alone(key === "malaya" ? "buffalo" : "hurricane");
+  return { fighter: "bf109", bomber: "stuka" };
 }
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
@@ -101,6 +108,9 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: 
   const light = !!west && u.side === 1 && airborne(name);
   const tracks = !!west && nation === "german" && u.arm === ARMOUR;
   const some = (v: number, each: number, most: number) => (v > 0.5 ? Math.min(Math.ceil(v / each), most) : 0);
+  // On foot in Russia, the German army had horses for most of its wagons and guns.
+  const drawn = nation === "german" && u.arm === FOOT && look === "steppe";
+  const cart: ModelName = drawn ? "wagon" : TRUCK[nation];
   const count: [Kind, number, (n: number) => ModelName][] = [
     ["tank", some(u.tanks, 5, 6), (n) => tankOf(tank, n)],
     [
@@ -111,8 +121,8 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: 
     ["car", some(u.cars, 2, 2), () => (light ? "jeep" : (west?.car[nation] ?? CAR[nation]))],
     [
       "truck",
-      u.arm === FOOT ? 1 : some(u.men, 8, 2),
-      () => (light ? "jeep" : tracks ? "sdkfz251" : (west?.truck[nation] ?? TRUCK[nation])),
+      drawn ? 2 : u.arm === FOOT ? 1 : some(u.men, 8, 2),
+      () => (light ? "jeep" : tracks ? "sdkfz251" : (west?.truck[nation] ?? cart)),
     ],
     ["gun", some(u.guns, 3, 2), () => (light ? "pack75" : (west?.gun[nation] ?? GUN[nation]))],
     [
@@ -143,6 +153,7 @@ export function manOf(
   const own: Partial<Record<Nation, string>> = {
     commonwealth: west ? "tommy" : "allied",
     japanese: "japanese",
+    soviet: "soviet",
     chinese: HELMETS.test(key) ? "axis" : "chinese",
   };
   const who = west && airborne(name) ? "para" : (own[nation] ?? "axis");

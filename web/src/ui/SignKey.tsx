@@ -1,4 +1,5 @@
 // What the signs on the counters mean, for the armies of this campaign.
+import { echelon } from "../data/words.ts";
 import type { Face } from "../render/face.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
@@ -12,6 +13,8 @@ const ARMS: [Face["symbol"], string][] = [
   ["guns", "Guns"],
 ];
 const SIZES = [
+  ["XXXX", "Army"],
+  ["XXX", "Corps"],
   ["XX", "Division"],
   ["X", "Brigade"],
   ["III", "Regiment"],
@@ -21,6 +24,11 @@ export function SignKey() {
   const { settings, session } = useDesk();
   const { signs } = settings;
   const all = [...new Set(session.catalog.units.map((u) => u.nation))];
+  // Armies and corps only where there are some.
+  const big = session.catalog.units.some(
+    (u) => echelon(u.name, 0).length > 2 && echelon(u.name, 0) !== "III",
+  );
+  const sizes = big ? SIZES : SIZES.slice(2);
   // The rest are the same for everyone.
   const nations = signs === "period" ? all : all.slice(0, 1);
   const boxes = signs === "nato" || signs === "american";
@@ -39,12 +47,12 @@ export function SignKey() {
     <section>
       <h3>Signs on the counters {signs !== "nato" && <Errata of="Period signs" />}</h3>
       <dl className="keys signs">
-        {ARMS.map(([symbol, name]) => row(name, symbol, "XX"))}
-        {!boxes && SIZES.map(([size, name]) => row(name, "foot", size))}
+        {ARMS.map(([symbol, name]) => row(name, symbol, big ? "XXX" : "XX"))}
+        {!boxes && sizes.map(([size, name]) => row(name, "foot", size))}
         {boxes && (
           <div>
-            <dt>XX, X, III, II</dt>
-            <dd>Division, brigade, regiment, battalion</dd>
+            <dt>{sizes.map(([size]) => size).join(", ")}</dt>
+            <dd>{sizes.map(([, name], i) => (i ? name.toLowerCase() : name)).join(", ")}</dd>
           </div>
         )}
       </dl>

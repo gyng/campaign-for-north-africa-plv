@@ -74,7 +74,8 @@ const WEST: Record<"paint" | "cloth", Partial<Record<Nation, string>>> = {
 export function dress(look: string) {
   if (look === "desert") return;
   Object.assign(PAINT, { commonwealth: "#6b7048" });
-  Object.assign(UNIFORM, { commonwealth: "#a8945f" });
+  // Field grey, and battledress.
+  Object.assign(UNIFORM, { commonwealth: "#a8945f", german: "#6f776a" });
   Object.assign(CAMO, { slate: "#3f4632", silver: "#5a4e38", sand: "#8d7350" });
   if (look !== "polder") return;
   Object.assign(PAINT, WEST.paint);

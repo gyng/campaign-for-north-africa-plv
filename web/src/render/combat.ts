@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { PAINT, SHOT } from "../data/look.ts";
 import type { Battle, Session } from "../sim/session.ts";
 import type { Crowd } from "./crowd.ts";
-import { planeOf } from "./forces.ts";
+import { airOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 import type { ModelName } from "./models.ts";
@@ -286,7 +286,7 @@ export class Combat {
     const at = foe[Math.floor(Math.random() * foe.length)] ?? b;
     const { theatre } = this.session;
     const nation = theatre.nations[side];
-    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[nation], planeOf(nation, theatre));
+    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[nation], airOf(nation, theatre).bomber);
   }
 
   /** Dust that hangs over a fight, and rounds from guns further off. */

@@ -14,6 +14,7 @@ mod hex;
 mod map;
 mod march;
 mod path;
+mod rail;
 mod rng;
 mod ships;
 mod staff;

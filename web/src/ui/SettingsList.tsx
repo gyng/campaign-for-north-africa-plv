@@ -15,6 +15,7 @@ const DRAWN = [
   { name: "British", about: "The flags of the British manual of 1943, for everybody." },
   { name: "Japanese", about: "The circles and stars of the Japanese army, for everybody." },
   { name: "American", about: "The American boxes of 1943, which NATO took over, for everybody." },
+  { name: "Soviet", about: "The headquarters flags of the Red Army, for everybody." },
 ];
 const SWITCHES: [keyof Settings, string, string][] = [
   ["voices", "Unit voices", "Your units answer and report by radio in their own language, with subtitles."],

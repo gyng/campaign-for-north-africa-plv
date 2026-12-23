@@ -10,6 +10,8 @@ export type Pose = Spot & { y: number; way: number; bank: number; pitch: number;
 export type Plane = Pose & {
   /** Where it was, the latest first. */
   past: Pose[];
+  /** A fighter hunts and fires. A dive bomber only tries to get away. */
+  hunts: boolean;
 };
 type Pilot = {
   plane: Plane;
@@ -159,14 +161,16 @@ export class Dogfight {
       ({ plane: o }) => off(o, plane) < 1.7 * wide && Math.abs(wrap(toward(o, plane) - o.way)) < 0.6,
     );
     const ahead = { x: prey.x + Math.cos(prey.way) * 0.4, z: prey.z - Math.sin(prey.way) * 0.4 };
-    let want = hunted && far > 0.5 ? plane.way + p.jink : toward(plane, ahead);
+    const flees = hunted || !plane.hunts;
+    let want = flees && far > 0.5 ? plane.way + p.jink : toward(plane, ahead);
     if (off(plane, this.at) > 2.2 * wide) want = toward(plane, this.at);
     const wave = Math.sin(this.time * 0.9 + p.odd) * 0.5;
     const height = Math.max(this.high + p.tier + wave + (hunted ? 0.4 : 0), 1.3);
     glide(plane, want, height, TURN / wide, SPEED * (0.7 + wide * 0.3), dt);
 
     const aimed = far < REACH * wide && Math.abs(wrap(toward(plane, prey) - plane.way)) < 0.3;
-    if ((p.cool -= dt) < 0 && aimed) [p.cool, p.burst, p.gap] = [1.5 + Math.random() * 1.7, ROUNDS, 0];
+    if ((p.cool -= dt) < 0 && aimed && plane.hunts)
+      [p.cool, p.burst, p.gap] = [1.5 + Math.random() * 1.7, ROUNDS, 0];
     if (p.burst > 0 && (p.gap -= dt) <= 0) {
       p.burst--;
       p.gap = GAP;

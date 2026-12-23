@@ -92,6 +92,12 @@ export const TOWNS: Partial<Record<string, string>> = {
   johore: "From here one causeway leads to the island.",
   singapore: "Vehicles need the causeway. Infantry can cross the strait beside it.",
   kuantan: "The only road between the two coasts ends here.",
+  minsk: "Go round it from both sides. Whoever is shut in gives up after two or three stages.",
+  smolensk: "It stands between two rivers, on the road and the railway to Moscow.",
+  vyazma: "Two roads and two railways meet here, half way from Smolensk to Moscow.",
+  moscow: "Everybody at once, and before the mud or after it.",
+  tula: "It guards Moscow from the south.",
+  kalinin: "It lies on the Volga, north-west of Moscow.",
 };
 
 /** What one side is asked to do. Towns are keys of the map. */
@@ -260,6 +266,25 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       first: ["back", "taihu"],
       hold: { title: "Hold Hankow", why: "The capital in all but name", watch: "sinyang" },
       calm: "You have many armies and few guns. Fight in the hills and the river forts, not in the open.",
+    },
+  ],
+  barbarossa: [
+    {
+      key: "moscow",
+      first: ["take", "brest"],
+      advance: {
+        title: "Drive on Moscow",
+        why: "One leap to each railway town, then let the trains catch up",
+        towns: ["minsk", "vitebsk", "smolensk", "vyazma", "tula", "moscow"],
+      },
+      hurry: "The armies in the west have orders to stand. Go round them now, before they march away.",
+      calm: "Trains run only on the railway that has been relaid behind you. Do not go far beyond it.",
+    },
+    {
+      key: "moscow",
+      first: ["back", "minsk"],
+      hold: { title: "Hold Moscow", why: "All the railways of the country meet there", watch: "smolensk" },
+      calm: "A new army arrives almost every week. Give up ground before you let one be surrounded.",
     },
   ],
   mechili: both("mechili", "Mechili"),

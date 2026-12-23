@@ -42,6 +42,8 @@ export type Theatre = {
   /** Who can be sent to lead a unit, or nobody. */
   leader: string;
   regions: [string, string, string];
+  /** Rain and storms cover the whole map. */
+  wide: boolean;
   look: "desert" | "jungle" | "polder" | "river" | "steppe";
   source: string;
   /** Its map in degrees: west, south, east, north. */
@@ -126,6 +128,8 @@ export type Catalog = {
     rommel: boolean;
     /** Chance of each kind of weather in a stage. */
     weather: number[];
+    /** Other chances later on: the first stage, then the same four. */
+    seasons: [from: number, ...chances: number[]][];
   }[];
   week: number;
   brokenAt: number;

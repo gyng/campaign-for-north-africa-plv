@@ -104,7 +104,7 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ]),
   [
     "Period signs",
-    "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
+    "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. Soviet signs are from a US handbook of 1946, TM 30-430, chapter XII, and British and Japanese staffs get no flags of their own for corps and armies here. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
   ],
   ...people(UNSURE, ["Fritz Henke", "Karl-Heinz Becker", "Sepp Krafft", "Eberhard Lange", "William Ekman"]),
   [
@@ -189,4 +189,41 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     name,
     "This rating is our estimate, set beside those of the board game.",
   ]),
+  [
+    "The road to Moscow",
+    "The strengths are our estimates. In August 1941 Hitler sent Guderian's tanks to Kiev and some of Hoth's to Leningrad. Here nobody takes them away. Corps keep the divisions of 22 June, though in the real war divisions changed corps often.",
+  ],
+  [
+    "Panzer 38(t) and IV",
+    "Panzer Group 3 had Czech tanks for the most part. They are drawn as Panzer III here, and the rating is our estimate.",
+  ],
+  ["BT-7 and T-26", "Two light tanks in one rating, which is our estimate. The link goes to the BT."],
+  [
+    "T-34 and KV-1",
+    "Two tanks in one rating, which is our estimate. In June 1941 the 6th Mechanized Corps had 352 or more of them, and older tanks besides.",
+  ],
+  ["6th Mechanized Corps", "The link goes to the division that it grew into."],
+  ["XXIV Panzer Corps", "Until 1942 the corps with tanks were called motorized army corps."],
+  ["11th Army", "It belonged to the Northwestern Front, beside this one."],
+  ["Yartsevo Group", "It has no article of its own. The link goes to the battle."],
+  [
+    "Konstantin Rokossovsky",
+    "Sources differ on when he became a lieutenant general, in July or in September 1941. Here he still is a major general.",
+  ],
+  [
+    "Leonid Govorov",
+    "Dmitry Lelyushenko led this army first, until he was wounded on 18 October. His rank was Major General of Artillery.",
+  ],
+  [
+    "Pavel Kurochkin",
+    "He took this army over on 6 July 1941. Fyodor Remezov led it for the ten days before that.",
+  ],
+  [
+    "Pyotr Sobennikov",
+    "This army had five commanders in its first three months. He led it from September to 10 October.",
+  ],
+  ["Mikhail Yefremov", "He led this army from 25 October 1941. Dmitry Onuprienko had raised it."],
+  ["Ferdinand Schaal", "He became a general of panzer troops on 1 October 1941."],
+  ["Ivan Konev", "He led the 19th Army until September, and the whole front after that."],
+  ["Georg-Hans Reinhardt", "He led this corps until 5 October, and Panzer Group 3 after that."],
 ]);

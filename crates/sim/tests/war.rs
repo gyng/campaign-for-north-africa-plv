@@ -664,3 +664,68 @@ fn ships_on_a_river_stop_at_the_first_town_the_enemy_holds() {
     g.owner[town("wuhu")] = CW;
     assert_eq!(landed(&mut g), 0.0);
 }
+
+/// A campaign of any theatre by its key, where nobody moves unless told to.
+fn quiet(key: &str) -> Game {
+    let mut all = theatres().flat_map(|t| &t.scenarios);
+    let mut g = Game::of(1, all.position(|s| s.key == key).unwrap(), 0);
+    g.computer = [false, false];
+    g
+}
+
+#[test]
+fn a_campaign_can_have_seasons() {
+    let g = quiet("barbarossa");
+    let [summer, autumn] = [2, 26].map(|stage| g.chances(stage));
+    assert!(summer[3] < 0.2 && autumn[3] > 0.5, "{summer:?} {autumn:?}");
+    let g = still();
+    assert_eq!(g.chances(0), g.chances(30));
+}
+
+#[test]
+fn a_railway_is_relaid_behind_the_front() {
+    let mut g = quiet("barbarossa");
+    let baranovichi = place(&g, "baranovichi");
+    let t = g.map.town(baranovichi).unwrap();
+    for d in g.dumps.iter_mut().filter(|d| d.hex == baranovichi) {
+        d.gone = true;
+    }
+    let moscow = place(&g, "moscow");
+    for u in g.units.iter_mut().filter(|u| u.side == 1) {
+        (u.hex, u.from) = (moscow, moscow);
+    }
+    g.owner[t] = 0;
+    let railhead = |g: &Game| {
+        let mut here = g.dumps.iter().filter(|d| !d.gone && d.hex == baranovichi);
+        here.any(|d| d.side == 0 && d.base == Base::Railhead)
+    };
+    run(&mut g, 30.0);
+    assert!(!railhead(&g), "the line is not ready at once");
+    run(&mut g, 300.0);
+    assert_eq!(g.gauge[baranovichi], 0);
+    assert!(railhead(&g));
+}
+
+#[test]
+fn a_unit_that_is_shut_in_falls_apart() {
+    let mut g = quiet("barbarossa");
+    let hex = g.map.place("@27.0,53.2");
+    let side = |g: &Game, s: usize| -> Vec<usize> {
+        let all = 0..g.units.len();
+        all.filter(|&u| g.units[u].side == s).collect()
+    };
+    let (axis, soviet) = (side(&g, 0), side(&g, 1));
+    for &u in &soviet[1..] {
+        g.units[u].gone = u != soviet[7];
+    }
+    put(&mut g, soviet[0], hex);
+    run(&mut g, 3.0);
+    assert!(!g.units[soviet[0]].ringed);
+    let around = g.map.grid.around(hex);
+    for (&u, h) in axis.iter().zip(around.into_iter().flatten()) {
+        put(&mut g, u, h);
+    }
+    run(&mut g, 60.0);
+    assert!(g.units[soviet[0]].ringed);
+    assert!(g.units[soviet[0]].cohesion < -5.0);
+}

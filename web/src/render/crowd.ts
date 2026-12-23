@@ -62,9 +62,8 @@ function coated() {
           float level = abs(own.y - 1.15 + 0.18 * sin(own.x * 2.1 + own.z));
           coat = mix(coat, stripe, 0.75 * (1.0 - smoothstep(0.045, 0.075, min(wind, level))));
         } else if (pattern > 3.5) {
-          if (dry > 0.5)
           // Sand brushed thinly over grey.
-          coat = mix(hue, sand, 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
+          coat = mix(hue, sand, dry * 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
         } else if (pattern > 2.5) {
           coat = mix(hue, green, 0.8 * smoothstep(0.5, 0.58, blot(own * vec3(1.5, 2.4, 1.8) + 5.0)));
         } else if (pattern > 1.5 && dry > 0.5) {

@@ -79,6 +79,10 @@ pub struct Game {
     pub(crate) steps: [Vec<f32>; 2],
     /// What each side's supply lines were last worked out from.
     pub(crate) linked: [u64; 2],
+    /// Whose trains can run on each hex of railway: a side, or 2 for nobody's.
+    pub gauge: Vec<u8>,
+    /// Part of the next hex of railway that each side has relaid.
+    pub(crate) relaid: [f32; 2],
     pub(crate) rng: Rng,
     pub(crate) plans: crate::brain::Plans,
 }
@@ -151,6 +155,8 @@ impl Game {
             home,
             steps: Default::default(),
             linked: [0; 2],
+            gauge: vec![],
+            relaid: [0.0; 2],
             rng: Rng::new(seed),
             plans: Default::default(),
             map,
@@ -167,6 +173,7 @@ impl Game {
         g.set_up_supply();
         g.sail();
         g.look();
+        g.lay_rails();
         g.staff(0);
         g.staff(1);
         g.eat(0.0);
@@ -208,6 +215,8 @@ impl Game {
         }
         if self.tick.is_multiple_of(10) {
             self.eat(1.0);
+            self.trains(1.0);
+            self.ring(1.0);
             self.unload(1.0);
             self.raid();
         }

@@ -6,6 +6,7 @@
 endings = []
 trucks_new = [4, 6]
 weather = [0.6, 0, 0, 0.4]
+seasons = []
 dug = [0, 0]
 sit = [0, 0]
 towns = []

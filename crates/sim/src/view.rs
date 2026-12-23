@@ -8,7 +8,7 @@ use crate::supply::Leg;
 use crate::unit::*;
 use std::fmt::Write;
 
-pub const UNIT: [&str; 52] = [
+pub const UNIT: [&str; 53] = [
     "id",
     "row",
     "group",
@@ -61,6 +61,7 @@ pub const UNIT: [&str; 52] = [
     "burns",
     "eats",
     "drinks",
+    "ringed",
 ];
 pub const DUMP: [&str; 21] = [
     "id",
@@ -422,6 +423,7 @@ impl Views {
             ]
             .map(hide),
         );
+        self.units.push(hide(u.ringed as u8 as f32));
     }
 
     fn hud(&mut self, g: &Game, side: usize) {
@@ -521,7 +523,7 @@ pub fn catalog(g: &Game) -> String {
     let scenarios = scenarios.map(|(theatre, s)| {
         let (key, s) = (&s.key, &s.row);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{},"weather":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"rommel":{},"weather":{},"seasons":{}}}"#,
             s.kind,
             s.name,
             s.about,
@@ -531,7 +533,12 @@ pub fn catalog(g: &Game) -> String {
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
             !s.rommel.is_empty(),
-            list(s.weather.iter().map(f32::to_string))
+            list(s.weather.iter().map(f32::to_string)),
+            list(
+                s.seasons
+                    .iter()
+                    .map(|s| list(s.iter().map(f32::to_string)))
+            )
         )
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
@@ -549,7 +556,7 @@ pub fn catalog(g: &Game) -> String {
     let theatres = theatres().map(|t| {
         let (p, m) = (&t.place, &t.map);
         format!(
-            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"look":"{}","source":"{}","frame":[{},{},{},{}]}}"#,
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","source":"{}","frame":[{},{},{},{}]}}"#,
             t.key,
             p.name,
             words(p.sides.iter().map(String::as_str)),
@@ -560,6 +567,7 @@ pub fn catalog(g: &Game) -> String {
             p.fleet,
             p.leader,
             words(p.regions.iter().map(String::as_str)),
+            t.weather.wide,
             p.look,
             p.source,
             m.west,

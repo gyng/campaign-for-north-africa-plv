@@ -186,7 +186,7 @@ impl Game {
         }
         // Too weak to go on: stand at the most forward town of our own.
         let known: f32 = foes.iter().map(|f| f.attack).sum();
-        if free < known * 0.8 {
+        if free < known * rules().command.nerve[side] {
             let line = towns
                 .iter()
                 .filter(|&&t| self.owner[t] == side)

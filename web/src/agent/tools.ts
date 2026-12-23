@@ -5,10 +5,9 @@ import {
   fullName,
   DAYS,
   KM,
-  REGIONS,
   SIDES,
   sideName,
-  SKIES,
+  weatherNow,
   STATES,
   date,
   ending,
@@ -146,7 +145,7 @@ export function toolsFor(host: Host): Tool[] {
 
   const top = () => {
     const { hud, scene, side, catalog } = session;
-    const sky = hud.sky > 1 ? `${SKIES[hud.sky]} in ${REGIONS[hud.region]}` : SKIES[hud.sky];
+    const sky = weatherNow(hud.sky, hud.region);
     const left = Math.max(0, (scene.stages - hud.stage - hud.part) * DAYS);
     const out = [
       `${scene.name}, ${date(hud.stage, hud.part, scene.from)}. ${Math.ceil(left)} days left. ${sky}.`,

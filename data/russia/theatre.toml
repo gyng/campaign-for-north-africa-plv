@@ -1,14 +1,89 @@
-# Russia. Not in the 1979 board game. A skeleton for now.
+# Army Group Centre's road to Moscow, 22 June to 5 December 1941. None of it is from the 1979 board game. new
 [theatre]
 name = "Russia"
 sides = ["Axis", "Soviet Union"]
 flags = ["axis", "soviet"]
 nations = ["german", "soviet"]
-ends = ["brest", "moscow"]
-days = 4
-edge = "Reich railway"
+ends = ["siedlce", "vladimir"]
+# So that 37 stages are the 166 days of the campaign. new
+days = 4.5
+edge = "Railway from home"
 fleet = false
-leader = ""
+leader = "Guderian"
 regions = ["the west", "the middle", "the east"]
 look = "steppe"
-source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"
+source = "Our own map and order of battle, on the rules of the 1979 game"
+
+# --- What is different here. The numbers in rules.toml are for 8 km hexes and stages of 56 hours. ---
+
+[terrain.clear]
+name = "Fields"
+[terrain.rough]
+name = "Hills"
+motor = 3
+shift = 1
+[terrain.wood]
+name = "Forest"
+foot = 2
+motor = 5
+[terrain.marsh]
+name = "Swamp"
+foot = 4
+shift = 1
+# Pioneers bridge a river in a day or two, so vehicles get over without a road, but slowly. new
+[terrain.river]
+foot = 4
+motor = 9
+wear = 4
+shift = 2
+
+# 30 km a day on foot along a road, 60 for trucks. new
+[way]
+road_motor = 1
+track_foot = 1.2
+track_motor = 1.5
+
+# 75 km a day for tanks on a road, at most. Manstein drove 300 km to Dvinsk in four days. new
+[effort]
+armour = 28
+
+[supply]
+# Corps and armies carry less for their size than a brigade in the desert, and fire for more days in a stage. new
+carry = [1.8, 9, 3, 3]
+# There are rivers and wells everywhere, so water hardly counts. new
+water = 0.05
+stores = 0.7
+ammo = 0.55
+# Fuel for one battalion's trucks or 15 tanks. new
+fuel = 0.05
+dumps = 12
+dump_gap = 4
+# Losses were made good slowly: the replacements of a whole summer were gone by August. new
+refit = 0.012
+# Units that are shut in give up after two or three stages. new
+ringed = 13
+
+# The Axis computer goes on against twice its number, as its staff never knew how many armies there were. The other side
+# wants a little more than it sees before it attacks. new
+[command]
+nerve = [0.5, 1.2]
+
+[rail]
+# Hexes in a stage: 6 are 16 km a day. The Germans ran captured trains on the Soviet gauge to Minsk in early July, and had
+# standard gauge at Smolensk, 680 km from Brest, by 28 August, or 10 km a day. This is between the two, for both kinds
+# together. The other side has its own gauge and only has to mend the line. new
+relay = [6, 12]
+# Trains were the limit of the whole campaign on one side, and on the other they had the shortest way. new
+trains = [6500, 5200]
+
+[ships]
+# What comes in by rail at the edge of the map in three stages.
+tripoli = 9000
+
+[weather]
+rain_reach = 255
+wide = true
+# The mud of October, and the frost of late November and December. new
+rain_cost = 2.2
+storm_cost = 1.5
+frost = [6, 1.5]

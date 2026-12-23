@@ -109,6 +109,8 @@ pub struct Unit {
     /// Where the other side last saw it, and when.
     pub seen: Option<(usize, u32)>,
     pub gone: bool,
+    /// The enemy stands on every way back to its own country.
+    pub ringed: bool,
     /// Warnings already given, one bit each, so they are said once.
     pub warned: u8,
 }
@@ -151,6 +153,7 @@ impl Unit {
             dump: None,
             seen: None,
             gone: false,
+            ringed: false,
             warned: 0,
         };
         u.stock = u.carries();

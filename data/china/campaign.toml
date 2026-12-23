@@ -8,6 +8,7 @@ trucks_new = [8, 2]
 weather = [0.52, 0.22, 0, 0.26]
 dug = [0, 2]
 sit = [0, 28]
+seasons = []
 towns = []
 rout = 0
 computer = true

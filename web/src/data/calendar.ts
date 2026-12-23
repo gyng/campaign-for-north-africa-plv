@@ -177,6 +177,106 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Battle of Wuhan",
     },
   ],
+  // Dates after the Wikipedia articles that each line links to, read in December 2026.
+  russia: [
+    {
+      date: "1941-06-22",
+      text: "Germany invades the Soviet Union. Its leaders planned this as a war of annihilation, and millions of civilians and prisoners were murdered or starved in it.",
+      page: "Operation Barbarossa",
+    },
+    {
+      date: "1941-06-22",
+      text: "German orders for this war, given on 6 June, say that captured political officers are to be shot.",
+      page: "Commissar Order",
+    },
+    {
+      date: "1941-06-27",
+      text: "In Bialystok, German police murder about 2,000 Jews. They burn some 700 or more alive in the Great Synagogue.",
+      page: "Great Synagogue (Białystok)",
+    },
+    { date: "1941-06-28", text: "German tanks take Minsk.", page: "Battle of Białystok–Minsk" },
+    {
+      date: "1941-06-29",
+      text: "Bombers end the defence of the East Fort at Brest.",
+      page: "Defense of Brest Fortress",
+    },
+    {
+      date: "1941-07-03",
+      text: "In these days the SS murder 2,000 educated Jews of Minsk. Behind the whole front the Einsatzgruppen shoot Jews, first men and soon women and children.",
+      page: "Einsatzgruppen",
+    },
+    {
+      date: "1941-07-06",
+      text: "Two Soviet tank corps attack near Lepel, and are broken.",
+      page: "Battle of Smolensk (1941)",
+    },
+    {
+      date: "1941-07-09",
+      text: "The pockets west of Minsk are gone. The Soviet side has lost over 400,000 men in 18 days.",
+      page: "Battle of Białystok–Minsk",
+    },
+    { date: "1941-07-16", text: "Germans break into Smolensk.", page: "Battle of Smolensk (1941)" },
+    {
+      date: "1941-07-20",
+      text: "The Germans shut the Jews of Minsk into a ghetto. Nearly all of them are murdered in the end.",
+      page: "Minsk Ghetto",
+    },
+    {
+      date: "1941-07-22",
+      text: "Dmitry Pavlov, who led the Western Front, is shot on Stalin's orders.",
+      page: "Dmitry Pavlov (general)",
+    },
+    {
+      date: "1941-08-05",
+      text: "The fight in the pocket at Smolensk ends.",
+      page: "Battle of Smolensk (1941)",
+    },
+    {
+      date: "1941-08-21",
+      text: "Hitler turns Guderian's tanks south towards Kiev. In this game they may go on.",
+      page: "Battle of Kiev (1941)",
+    },
+    { date: "1941-09-06", text: "The Red Army takes Yelnya back.", page: "Yelnya offensive" },
+    { date: "1941-09-30", text: "Guderian opens the attack on Moscow.", page: "Battle of Moscow" },
+    {
+      date: "1941-10-07",
+      text: "Four Soviet armies are cut off at Vyazma, and the first snow falls. It melts and turns the roads to mud.",
+      page: "Battle of Moscow",
+    },
+    { date: "1941-10-10", text: "Zhukov takes command before Moscow.", page: "Georgy Zhukov" },
+    {
+      date: "1941-10-15",
+      text: "Soviet prisoners are starving in open camps. From October to January, 300,000 to 500,000 die each month in German hands. By the end of the war it is about three million.",
+      page: "German atrocities committed against Soviet prisoners of war",
+    },
+    { date: "1941-10-18", text: "Mozhaisk falls.", page: "Battle of Moscow" },
+    {
+      date: "1941-11-07",
+      text: "In Minsk the Germans murder at least 12,000 Jews of the ghetto.",
+      page: "Minsk Ghetto",
+    },
+    {
+      date: "1941-11-07",
+      text: "Soldiers parade on Red Square, and march on to the front.",
+      page: "1941 October Revolution Parade",
+    },
+    {
+      date: "1941-11-15",
+      text: "The ground is frozen, and the Germans attack again.",
+      page: "Battle of Moscow",
+    },
+    { date: "1941-11-23", text: "Klin falls.", page: "Battle of Moscow" },
+    {
+      date: "1941-11-27",
+      text: "German tanks cross the Moscow-Volga Canal, about 35 km from the Kremlin.",
+      page: "Battle of Moscow",
+    },
+    {
+      date: "1941-12-05",
+      text: "The Red Army goes over to the attack, in great cold.",
+      page: "Battle of Moscow",
+    },
+  ],
 };
 const DAY = 86400000;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);

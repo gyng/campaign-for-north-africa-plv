@@ -1,8 +1,9 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
-/** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, and `dome` that of the paratroops. */
-type Helmet = "steel" | "bowl" | "round" | "dome" | "cap";
+/** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
+ * the paratroops, and `pot` the Soviet one of 1940. */
+type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -72,6 +73,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       z,
       "#e8e6da",
     );
+  } else if (helmet === "pot") {
+    // The round Soviet helmet of 1940.
+    k.loft(
+      circle(0.155, 9),
+      [
+        [y + 0.12, 1.14],
+        [y + 0.17, 1.02],
+        [y + 0.27, 0.84],
+        [y + 0.33, 0.4],
+      ],
+      0.75,
+      [x, z],
+    );
   } else {
     // Deep at the neck and ears.
     k.loft(
@@ -137,8 +151,17 @@ function arm(
   k.rod(from, elbow, 0.062, 0.052, 5, 0.95).rod(elbow, hand, 0.048, 0.042, 5, SKIN);
 }
 
-function walker(helmet: Helmet, bare: boolean) {
+/** The greatcoat, rolled and worn over the left shoulder. */
+function blanket(k: Kit, x: number, y: number, z: number) {
+  const at = (i: number): [number, number, number] => {
+    const a = (i / 8) * Math.PI * 2;
+    return [x + Math.sin(a) * 0.19, y + 0.24 + Math.cos(a) * 0.3, z - Math.cos(a) * 0.17];
+  };
+  for (let i = 0; i < 8; i++) k.rod(at(i), at(i + 1), 0.06, 0.06, 5, "#7d735c");
+}
+function walker(helmet: Helmet, bare: boolean, roll = false) {
   const k = new Kit(PLAIN);
+  if (roll) blanket(k, 0.03, 0.9, 0);
   leg(k, [0, 0.88, 0.1], [0.2, 0.52, 0.11], [0.24, 0.06, 0.11], bare);
   leg(k, [0, 0.88, -0.1], [-0.04, 0.48, -0.11], [-0.3, 0.1, -0.11], bare);
   trunk(k, 0, 0.84, 0, 0.06);
@@ -156,8 +179,9 @@ function walker(helmet: Helmet, bare: boolean) {
   );
   return k;
 }
-function kneeler(helmet: Helmet, bare: boolean) {
+function kneeler(helmet: Helmet, bare: boolean, roll = false) {
   const k = new Kit(PLAIN);
+  if (roll) blanket(k, -0.05, 0.5, 0);
   leg(k, [-0.1, 0.5, -0.1], [0.3, 0.5, -0.12], [0.3, 0.06, -0.12], bare);
   leg(k, [-0.1, 0.5, 0.1], [0.02, 0.08, 0.14], [-0.4, 0.07, 0.14], bare);
   trunk(k, -0.1, 0.44, 0, 0.1);
@@ -186,6 +210,8 @@ function team(helmet: Helmet, bare: boolean) {
   head(k, -0.14, 0.26, 0, helmet);
   arm(k, [-0.34, 0.26, 0.18], [-0.12, 0.1, 0.26], [0.12, 0.3, 0.05]);
   arm(k, [-0.34, 0.26, -0.18], [-0.1, 0.1, -0.24], [0.1, 0.28, -0.04]);
+  // The flat pan of a Degtyaryov lies on top.
+  if (helmet === "dome") k.rod([0.28, 0.41, 0], [0.28, 0.46, 0], 0.16, 0.16, 9, "#2f302c", true);
   k.box(0.5, 0.1, 0.08, 0.2, 0.36, 0, STEEL).rod([0.4, 0.37, 0], [1.15, 0.4, 0], 0.035, 0.03, 5, STEEL);
   for (const s of [0.16, -0.16]) k.rod([0.72, 0.38, 0], [0.8, 0.03, s], 0.02, 0.02, 4, STEEL);
   // The mate.
@@ -287,4 +313,7 @@ export const MEN = {
   chineseWalker: walker("cap", false),
   chineseKneeler: kneeler("cap", false),
   chineseTeam: team("cap", false),
+  sovietWalker: walker("pot", false, true),
+  sovietKneeler: kneeler("pot", false, true),
+  sovietTeam: team("pot", false),
 };

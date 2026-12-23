@@ -94,6 +94,7 @@ export type Unit = Row<
   | "burns"
   | "eats"
   | "drinks"
+  | "ringed"
 >;
 export type Dump = Row<
   | "id"

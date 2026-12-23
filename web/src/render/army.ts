@@ -590,7 +590,8 @@ export class Army {
       m.follow(x, z, dt, haste);
       const { nations, look } = session.theatre;
       const nation = nations[c.side];
-      this.tint.set(PAINT[nation === "german" && c.id % 2 && look === "desert" ? "italian" : nation]);
+      const truck = truckOf(nation, c.id, look);
+      this.tint.set(PAINT[truck === "lancia" ? "italian" : nation]);
       this.tint.lerp(this.grey.clone().set(SIDE[c.side]), 0.2);
       const many = far > 40 ? 2 : 3;
       for (let k = 0; k < many; k++) {
@@ -604,7 +605,7 @@ export class Army {
           Math.atan2(ground.height(px + cos, pz - sin) - ground.height(px - cos, pz + sin), 0.2),
         );
         at.updateMatrix();
-        this.crowd.put(truckOf(nation, c.id, look), at.matrix, this.tint);
+        this.crowd.put(truck, at.matrix, this.tint);
         if (running && m.speed > 0.05 && far < 50 && Math.random() < dt * 3)
           fx.add("trail", px - cos * 1.2, y + 0.02, pz + sin * 1.2, big);
       }

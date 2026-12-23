@@ -194,7 +194,7 @@ const ABROAD = {
 export const flagOf = ({ key, nation }: UnitKind) =>
   nation === "german"
     ? "axis"
-    : ["italian", "japanese", "american", "chinese"].includes(nation)
+    : ["italian", "japanese", "american", "chinese", "soviet"].includes(nation)
       ? nation
       : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 

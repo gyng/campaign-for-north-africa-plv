@@ -21,10 +21,10 @@ pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32
     let road = map.road[a] & bit != 0;
     let track = map.track[a] & bit != 0 || (road && sky == Sky::Rain);
     let cliff = t == Terrain::Cliff && map.terrain[a] != Terrain::Cliff;
-    let storm = if sky == Sky::Storm {
-        r.weather.storm_cost
-    } else {
-        1.0
+    let storm = match sky {
+        Sky::Storm => r.weather.storm_cost,
+        Sky::Rain => r.weather.rain_cost,
+        _ => 1.0,
     };
     let extra = if cliff { way.cliff_extra } else { 0.0 };
     let (cost, wear) = if road && !track {

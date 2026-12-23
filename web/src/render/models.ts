@@ -10,6 +10,7 @@ import { type Mount, TANKS, TANK_MOUNTS } from "./models/tanks.ts";
 import { JAPAN, JAPAN_MOUNTS } from "./models/japan.ts";
 import { CHINA, CHINA_MOUNTS } from "./models/china.ts";
 import { LATER, LATER_MOUNTS } from "./models/later.ts";
+import { SOVIET, SOVIET_MOUNTS } from "./models/soviet.ts";
 import { WEST, WEST_MOUNTS } from "./models/west.ts";
 import { CAR_MOUNTS, WHEELS } from "./models/wheels.ts";
 
@@ -17,6 +18,7 @@ const FIGHTERS = {
   ...TANKS,
   ...LATER,
   ...WEST,
+  ...SOVIET,
   ...WHEELS,
   ...GUNS,
   ...MEN,
@@ -40,6 +42,7 @@ export const MOUNTS: Partial<Record<ModelName, Mount>> = {
   ...TANK_MOUNTS,
   ...LATER_MOUNTS,
   ...WEST_MOUNTS,
+  ...SOVIET_MOUNTS,
   ...CAR_MOUNTS,
   ...GUN_MOUNTS,
   ...JAPAN_MOUNTS,

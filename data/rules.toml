@@ -154,6 +154,8 @@ groups = 3
 think_secs = 3
 # Defence points it always keeps in a town that decides the war. new
 garrison = 60
+# It goes on attacking while what it can send is at least this share of the enemy it knows of, for each side. new
+nerve = [0.8, 0.8]
 
 [fight]
 # Seconds between rounds. Five effort is a fifth of a tank unit's stage. new
@@ -250,6 +252,17 @@ lift_wait = 3
 refit = 0.025
 workshop = 0.3
 workshop_field = 0.1
+# Cohesion that a unit loses in a stage while the enemy stands on every way back to its own country. 0 is no such rule. new
+ringed = 0
+
+[rail]
+# Hexes of railway that each side relays to its own gauge in a stage, on every line at once. At 0 for both the railway
+# does nothing by itself, and a railhead is only where a campaign puts one. new
+relay = [0, 0]
+# Tons that all the trains of a side move in a stage, where lines are relaid. Never more than supply.rail to one place. new
+trains = [0, 0]
+# How big a town has to be for trains to unload there. new
+station = 2
 
 [ships]
 # Share left for the ground army once the air force and the garrisons have theirs. new, from [58.3]
@@ -282,6 +295,12 @@ rain_reach = 12
 storm_cost = 2
 hot_water = 2
 hot_wear = 1.4
+# How much more a step costs in the rain, beside a road being no better than a track. new
+rain_cost = 1
+# Cohesion each side loses in a stage of storm out of doors. For a country where that is frost. new
+frost = [0, 0]
+# Rain and storms cover the whole map, not a third of it. new
+wide = false
 
 [wear]
 # Share of its tanks a unit loses for each point of wear. Fitted to the breakdown table. [21.38]
