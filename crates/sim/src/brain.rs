@@ -22,6 +22,8 @@ const NEAR: i32 = 3;
 /// Edge, in steps, that makes an attack worth it, and the one that calls it off.
 const GOOD: f32 = 1.0;
 const POOR: f32 = -2.5;
+/// Hexes further off that a unit counts as, for a town that its orders do not name.
+const ORDERS: f32 = 40.0;
 
 impl Game {
     pub(crate) fn think(&mut self, side: usize) {
@@ -74,6 +76,11 @@ impl Game {
                 let _ = self.command(side, Command::Lead { unit });
             }
         }
+    }
+
+    /// The town that a unit's orders name, if it has any.
+    fn aim(&self, u: usize) -> Option<usize> {
+        rules().units[self.units[u].row].aim
     }
 
     /// Where each unit should be when there is nothing more urgent: a town to hold or a town to take.
@@ -134,8 +141,17 @@ impl Game {
                     18.0
                 }
             };
+            // Whoever has orders for another town is not called away from them.
+            order.retain(|&i| self.aim(mine[i]).is_none_or(|a| a == t));
+            let sent = |i: usize| {
+                if self.aim(mine[i]) == Some(t) {
+                    0.0
+                } else {
+                    ORDERS
+                }
+            };
             order.sort_by(|&a, &b| {
-                let cost = |i: usize| far(self.units[mine[i]].hex, hex) + slow(i);
+                let cost = |i: usize| far(self.units[mine[i]].hex, hex) + slow(i) + sent(i);
                 cost(a).total_cmp(&cost(b)).then(a.cmp(&b))
             });
             for i in order {
@@ -176,9 +192,14 @@ impl Game {
                         .map(|f| f.defence)
                         .sum();
                     let safe = if free > guard * 1.3 { 1.0 } else { 0.25 };
+                    let sent = if self.aim(mine[i]) == Some(t) {
+                        4.0
+                    } else {
+                        1.0
+                    };
                     (
                         at,
-                        (self.map.towns[t].worth + 1.0) * safe / (8.0 + far(hex, at)),
+                        (self.map.towns[t].worth + 1.0) * safe * sent / (8.0 + far(hex, at)),
                     )
                 })
                 .max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)));

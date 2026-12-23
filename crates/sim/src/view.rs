@@ -498,6 +498,8 @@ fn words<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
 /// Whose look, tools and flag a people shares.
 pub fn camp(nation: &str) -> &str {
     match nation {
+        // The Indian National Army fought beside the Japanese.
+        "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" => nation,
         _ => "commonwealth",
     }

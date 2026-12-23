@@ -74,12 +74,17 @@ const WEST: Record<"paint" | "cloth", Partial<Record<Nation, string>>> = {
   cloth: { german: "#7d8473", commonwealth: "#8c7650", american: "#80795a" },
 };
 /** Colours for the country of the war. Out of the desert there is no sand paint, but mud. */
-export function dress(look: string) {
+export function dress(look: string, key = "") {
   if (look === "desert") return;
   Object.assign(PAINT, { commonwealth: "#6b7048" });
   // Field grey, and battledress.
   Object.assign(UNIFORM, { commonwealth: "#a8945f", german: "#6f776a" });
   Object.assign(CAMO, { slate: "#3f4632", silver: "#5a4e38", sand: "#8d7350" });
+  // Jungle green, dyed in India, for men and lorries.
+  if (key === "burma") {
+    Object.assign(PAINT, { commonwealth: "#59623f" });
+    Object.assign(UNIFORM, { commonwealth: "#69734a" });
+  }
   if (look !== "polder") return;
   Object.assign(PAINT, WEST.paint);
   Object.assign(UNIFORM, WEST.cloth);

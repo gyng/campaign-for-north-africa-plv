@@ -44,7 +44,7 @@ const core = await first(
   "The game did not load. Check your connection and load the page again.",
 );
 const place = core.catalog.theatres[core.catalog.theatre];
-dress(place.look);
+dress(place.look, place.key);
 place.flags.forEach((flag, side) => {
   const file = new URL(`./flags/${flag}.webp`, document.baseURI);
   document.documentElement.style.setProperty(`--flag${side}`, `url("${file}")`);

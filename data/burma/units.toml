@@ -1,0 +1,41 @@
+# Tanks, rated to fit beside the African and Malayan ones. All of these are our estimates. new
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# The British turret on the Grant, the American one on the Lee, and otherwise the same tank: a 75 mm gun in the hull.
+# Its armour stopped nearly all that the Japanese had, and it climbed slopes nobody thought a tank could.
+[tank.lee]
+name = "Lee"
+gun = 6
+armour = 5
+attack = 4.8
+defence = 4.6
+fuel = 3.5
+wear = 1
+[tank.stuart]
+name = "Stuart"
+gun = 3
+armour = 3
+attack = 3.6
+defence = 4
+fuel = 3
+wear = 0.8
+# 7.4 tons, 12 mm, a 37 mm gun. The 14th Tank Regiment had these, some captured Stuarts and a few others.
+[tank.hago]
+name = "Type 95 Ha-Go"
+gun = 2
+armour = 2
+attack = 2.8
+defence = 2.4
+fuel = 1.5
+wear = 0.8

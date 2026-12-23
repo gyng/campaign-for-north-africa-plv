@@ -55,6 +55,11 @@ const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Par
   // Scouts of the armoured divisions had light tanks beside their cars.
   car: { commonwealth: "stuart", american: "jeep" },
 };
+/** What they had in the hills round Imphal, where it differs: guns that mules could carry, and the 6-pounder. */
+const HILLS: { gun: Partial<Kit>; at: Partial<Kit> } = {
+  gun: { commonwealth: "howitzer37", japanese: "mountain75" },
+  at: { commonwealth: "gun57" },
+};
 /** Came from the sky, with a jeep for a lorry. */
 const airborne = (name: string) => /Parachute|Glider|Airlanding/.test(name);
 const FOOT = 2;
@@ -76,6 +81,7 @@ function tankOf(name: string, n: number): ModelName {
   if (/matilda/i.test(name)) return "matilda";
   if (/valentine/i.test(name)) return "valentine";
   if (/stuart/i.test(name)) return "stuart";
+  if (/^lee$/i.test(name)) return "lee";
   if (/grant/i.test(name)) return n % 3 === 2 ? "stuart" : "grant";
   if (/type 89/i.test(name)) return n % 4 === 3 ? "tankette" : "type89";
   if (/t-26/i.test(name)) return "t26";
@@ -84,9 +90,12 @@ function tankOf(name: string, n: number): ModelName {
   if (/bt-7/i.test(name)) return "bt7";
   return n % 3 === 2 ? "a10" : "a13";
 }
-/** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
-export const truckOf = (nation: Nation, id: number, look: string): ModelName =>
-  nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
+/** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. On the tracks to Imphal
+ * most of Japan's supply went by mule and ox, and some of the other side's by mule. */
+export const truckOf = (nation: Nation, id: number, { key, look }: Theatre): ModelName => {
+  if (key === "burma" && (nation === "japanese" ? id % 3 : id % 3 === 2)) return "mules";
+  return nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
+};
 /** What guards, and what attacks what is on the ground. */
 type Air = { fighter: ModelName; bomber: ModelName };
 const alone = (model: ModelName): Air => ({ fighter: model, bomber: model });
@@ -98,19 +107,22 @@ export function airOf(nation: Nation, { key, look }: Theatre): Air {
   if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
   const allied = nation === "commonwealth" || nation === "american";
   if (look === "polder") return alone(allied ? "typhoon" : "fw190");
+  // Vengeances bombed, and Hurricanes did everything else.
+  if (allied && key === "burma") return { fighter: "hurricane", bomber: "vengeance" };
   if (allied) return alone(key === "malaya" ? "buffalo" : "hurricane");
   return { fighter: "bf109", bomber: "stuka" };
 }
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
-export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: string): Post[] {
+export function roster(u: Unit, { nation, name }: UnitKind, tank: string, { key, look }: Theatre): Post[] {
   const west = look === "polder" ? WEST : undefined;
+  const hills = key === "burma" ? HILLS : undefined;
   const light = !!west && u.side === 1 && airborne(name);
   const tracks = !!west && nation === "german" && u.arm === ARMOUR;
   const some = (v: number, each: number, most: number) => (v > 0.5 ? Math.min(Math.ceil(v / each), most) : 0);
   // On foot in Russia, the German army had horses for most of its wagons and guns.
   const drawn = nation === "german" && u.arm === FOOT && look === "steppe";
-  const cart: ModelName = drawn ? "wagon" : TRUCK[nation];
+  const cart: ModelName = drawn ? "wagon" : hills && u.arm === FOOT ? "mules" : TRUCK[nation];
   const count: [Kind, number, (n: number) => ModelName][] = [
     ["tank", some(u.tanks, 5, 6), (n) => tankOf(tank, n)],
     [
@@ -124,11 +136,21 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: 
       drawn ? 2 : u.arm === FOOT ? 1 : some(u.men, 8, 2),
       () => (light ? "jeep" : tracks ? "sdkfz251" : (west?.truck[nation] ?? cart)),
     ],
-    ["gun", some(u.guns, 3, 2), () => (light ? "pack75" : (west?.gun[nation] ?? GUN[nation]))],
+    [
+      "gun",
+      some(u.guns, 3, 2),
+      () =>
+        light
+          ? "pack75"
+          : (west?.gun[nation] ?? (u.arm === FOOT ? hills?.gun[nation] : undefined) ?? GUN[nation]),
+    ],
     [
       "at",
       some(u.at, 3, 2),
-      (n) => (west && nation === "german" && n % 2 ? "flak88" : (west?.at[nation] ?? AT[nation])),
+      (n) =>
+        west && nation === "german" && n % 2
+          ? "flak88"
+          : (west?.at[nation] ?? hills?.at[nation] ?? AT[nation]),
     ],
   ];
   // One of its own sort leads: a lorry for men in lorries, an armoured car for scouts.
@@ -145,13 +167,15 @@ export function manOf(
   { nation, name, side, key }: UnitKind,
   n: number,
   fights: boolean,
-  look: string,
+  { key: country, look }: Theatre,
   rides = false,
 ): ModelName {
   if (rides && !fights) return "japaneseRider";
   const west = look === "polder" && side === 1;
+  // Long trousers against mosquitoes and leeches. One battalion in three was Gurkha, and Chindits wore their hat too.
+  const felt = country === "burma" && (/^chindit/.test(key) || (/^indian/.test(key) && n % 3 === 0));
   const own: Partial<Record<Nation, string>> = {
-    commonwealth: west ? "tommy" : "allied",
+    commonwealth: felt ? "slouch" : west || country === "burma" ? "tommy" : "allied",
     japanese: "japanese",
     soviet: "soviet",
     chinese: HELMETS.test(key) ? "axis" : "chinese",

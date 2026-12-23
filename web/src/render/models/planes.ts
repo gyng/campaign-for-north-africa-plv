@@ -497,7 +497,8 @@ function fw190() {
   return k;
 }
 // Douglas C-47: 19.4 m long, 29.0 span. The British called it the Dakota.
-function dakota() {
+/** `striped` is for Normandy and after. Nobody painted bands in Burma, or red on anything that flew there. */
+function dakota(striped: boolean) {
   const k = new Kit(PLAIN);
   k.tube(
     [
@@ -548,8 +549,14 @@ function dakota() {
       );
     }
   }
-  marks(k, 1.1, 0.0, 10.2, 0.95, false);
-  bands(k, 1.3, 3.4, -0.42, 5.2, 0.55);
+  if (striped) {
+    marks(k, 1.1, 0.0, 10.2, 0.95, false);
+    bands(k, 1.3, 3.4, -0.42, 5.2, 0.55);
+  } else
+    for (const s of both) {
+      k.rod([1.1, -0.06, s * 10.2], [1.1, 0.03, s * 10.2], 0.95, 0.95, 12, "#26406e");
+      k.rod([1.1, 0.03, s * 10.2], [1.1, 0.06, s * 10.2], 0.45, 0.45, 9, "#9dc0d8");
+    }
   panel(k, [-7.6, -9.6, 0.75, 0.1, 0.2], [-8.4, -9.5, 0.75, 4.0, 0.1]);
   k.side(
     [
@@ -713,7 +720,8 @@ export const PLANES = {
   bomb: bomb(),
   typhoon: typhoon(),
   fw190: fw190(),
-  dakota: dakota(),
+  dakota: dakota(true),
+  dakotaEast: dakota(false),
   chute: chute(),
   a5m: a5m(),
   i16: i16(),

@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 5] = [
+const THEATRES: [(&str, &str); 6] = [
     (
         "africa",
         files!(
@@ -63,6 +63,15 @@ const THEATRES: [(&str, &str); 5] = [
             "russia/map",
             "russia/units",
             "russia/campaign"
+        ),
+    ),
+    (
+        "burma",
+        files!(
+            "burma/theatre",
+            "burma/map",
+            "burma/units",
+            "burma/campaign"
         ),
     ),
 ];
@@ -221,6 +230,7 @@ row!(Fight {
     retreat_cost: f32,
     hold_loss: f32,
     shell: f32,
+    front: f32,
     thirsty: f32,
     sight: i32,
     sight_recon: i32,
@@ -261,6 +271,9 @@ row!(Supply {
     workshop: f32,
     workshop_field: f32,
     ringed: f32,
+    pack: [f32; 2],
+    starve: [f32; 2],
+    parachute: [f32; 2],
 });
 row!(RailRow {
     relay: [f32; 2],
@@ -376,6 +389,8 @@ pub struct UnitRow {
     /// It comes by air, and waits for the weather.
     pub lift: bool,
     pub at: String,
+    /// The town its orders name, a row of `towns`. Only the computer looks at it.
+    pub aim: Option<usize>,
 }
 
 pub struct Rules {
@@ -430,6 +445,14 @@ impl Rules {
         let all = |group: &str| doc.group(group);
         let tanks = all("tank");
         let scenes = all("scenario");
+        let towns: Vec<(String, TownRow)> = all("town")
+            .into_iter()
+            .map(|(k, t)| Ok((k, TownRow::read(&doc.table(&["town", &t])?)?)))
+            .collect::<Result<_, String>>()?;
+        let row = |table: &str, town: &str| {
+            let at = towns.iter().position(|(k, _)| k == town);
+            at.ok_or(format!("[{table}] there is no {town}"))
+        };
         let units = scenes.iter().enumerate().flat_map(|(i, (scene, _))| {
             let rows = all(&format!("unit.{scene}")).into_iter();
             rows.map(move |(key, table)| (i, key, table))
@@ -462,18 +485,15 @@ impl Rules {
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
                 at: t.get("at")?,
+                aim: match t.get::<String>("aim")?.as_str() {
+                    "" => None,
+                    town => Some(row(&table, town)?),
+                },
             };
             t.done()?;
             Ok(row)
         });
-        let towns: Vec<(String, TownRow)> = all("town")
-            .into_iter()
-            .map(|(k, t)| Ok((k, TownRow::read(&doc.table(&["town", &t])?)?)))
-            .collect::<Result<_, String>>()?;
-        let row = |table: &str, town: &str| {
-            let at = towns.iter().position(|(k, _)| k == town);
-            at.ok_or(format!("[{table}] there is no {town}"))
-        };
+        let units = units.collect::<Result<Vec<_>, String>>()?;
         let changes = |table: String| -> Result<Vec<(usize, f32)>, String> {
             if !doc.has(&table) {
                 return Ok(vec![]);
@@ -573,7 +593,7 @@ impl Rules {
             air: Air::read(&one("air")?)?,
             weather: WeatherRow::read(&one("weather")?)?,
             wear: Wear::read(&one("wear")?)?,
-            units: units.collect::<Result<_, String>>()?,
+            units,
             tanks: tanks
                 .iter()
                 .map(|(_, t)| TankRow::read(&one(t)?))

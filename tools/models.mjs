@@ -39,7 +39,7 @@ async function sheet() {
     scene.add(crowd.group);
     const soviet = /^(t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
-      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75/;
+      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules/;
     const japanese = /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|a5m/;
     const italian = /m13|lancia|gun47|Italian/;
     const chinese = /t26|gaz|i16|chinese/;
@@ -63,9 +63,9 @@ async function sheet() {
       const colour = /Walker|Kneeler|Team|Rider/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider/.test(name)
         ? 3
-        : name === "dakota"
+        : /dakota/.test(name)
           ? 0.3
-          : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|chute/.test(name)
+          : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|chute|vengeance/.test(name)
             ? 0.55
             : 1.1;
       o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 14);

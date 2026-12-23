@@ -211,7 +211,7 @@ impl Unit {
         [
             self.thirst() * self.allowance() * s.carry[0],
             self.salvo() * s.carry[1],
-            day[STORES] * s.carry[2],
+            day[STORES] * s.carry[2] * s.pack[self.side],
             day[WATER] * s.carry[3],
         ]
     }
