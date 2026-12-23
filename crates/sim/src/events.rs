@@ -30,8 +30,12 @@ pub enum What {
     Wavering,
     PortHit,
     Over,
+    /// `a` is the unit: it has been sent to another front.
+    Left,
+    /// `a` is the unit: it has other tanks now.
+    Rearmed,
 }
-pub const EVENTS: [&str; 19] = [
+pub const EVENTS: [&str; 21] = [
     "town",
     "arrived",
     "round",
@@ -51,6 +55,8 @@ pub const EVENTS: [&str; 19] = [
     "wavering",
     "portHit",
     "over",
+    "left",
+    "rearmed",
 ];
 
 #[derive(Clone, Copy, Debug)]

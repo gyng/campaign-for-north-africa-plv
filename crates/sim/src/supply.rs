@@ -3,6 +3,7 @@ use crate::command::Refusal;
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
+use crate::lines::Roads;
 use crate::march::step_cost;
 use crate::path;
 use crate::unit::*;
@@ -39,6 +40,8 @@ pub struct Dump {
     /// The dump its trucks load at, and the way from there.
     pub source: Option<usize>,
     pub way: Vec<usize>,
+    /// The way has to be looked for again before anybody drives it.
+    pub(crate) stale: bool,
     /// Truck effort for one trip.
     pub far: f32,
     /// Truck effort from here to each hex, as far as it can deliver.
@@ -106,6 +109,7 @@ impl Dump {
             goods: [0.0; 4],
             source: None,
             way: vec![],
+            stale: false,
             far: 0.0,
             reach: vec![],
             need: [0.0; 4],
@@ -184,6 +188,9 @@ impl Game {
                 Base::Field => Base::Field,
                 base => self.base_at(hex, side, port, port || base == Base::Railhead),
             };
+            for lines in &mut self.lines {
+                lines.forget(d);
+            }
             let dump = &mut self.dumps[d];
             for (g, keep) in dump.goods.iter_mut().zip(s.capture) {
                 *g *= keep;
@@ -277,6 +284,7 @@ impl Game {
             self.columns[c].to,
             self.columns[c].side,
         );
+        self.find_way(to);
         let (a, b) = (&self.dumps[from], &self.dumps[to]);
         if a.gone
             || b.gone
@@ -458,6 +466,15 @@ impl Game {
                 unit.force[i] += (unit.full[i] * r.supply.refit * part).min(room);
             }
         }
+        let gives_up = r.scenarios[self.scenario].row.gives_up;
+        if unit.state == State::Broken && (hungry || dry) {
+            unit.adrift += part;
+        } else {
+            unit.adrift = 0.0;
+        }
+        if gives_up > 0.0 && unit.adrift >= gives_up {
+            return self.lose(u, What::Surrendered);
+        }
         let low = [
             (What::NoFuel, unit.wheels() && unit.has(FUEL) < 0.1),
             (What::NoAmmo, unit.has(AMMO) < 0.13),
@@ -517,20 +534,17 @@ impl Game {
         Ok(())
     }
 
-    /// Truck effort for a step, for a side that will not drive past the enemy.
-    fn haul(&self, side: usize, a: usize, b: usize, way: usize) -> Option<f32> {
-        if self.shut(b, side) {
-            return None;
-        }
-        self.price(true, a, way)
+    /// A port that cannot feed an army by itself, in a campaign where trucks help it out.
+    fn small_port(&self, town: Option<usize>) -> bool {
+        town.is_some_and(|t| self.map.towns[t].port < self.scene().small_port)
     }
 
     /// Changes when a dump, the weather or the ground trucks can use does.
-    fn supply_mark(&self, side: usize) -> u64 {
+    fn supply_mark(&self, side: usize, shut: &[bool]) -> u64 {
         let mut mark = 0xcbf2_9ce4_8422_2325_u64;
         let mut add = |v: usize| mark = (mark ^ v as u64).wrapping_mul(0x100_0000_01b3);
         add(self.sky as usize * 4 + self.sky_region);
-        for h in (0..self.map.grid.len()).filter(|&h| self.shut(h, side)) {
+        for h in (0..shut.len()).filter(|&h| shut[h]) {
             add(h);
         }
         for (i, d) in self
@@ -544,10 +558,41 @@ impl Game {
         mark
     }
 
+    /// Looks for the way to a dump over the ground as it was when the lines were last worked out, if that is still to do.
+    fn find_way(&mut self, d: usize) {
+        let dump = &self.dumps[d];
+        let Some(from) = dump.source.filter(|_| dump.stale && !dump.gone) else {
+            return;
+        };
+        let (start, end, side) = (self.dumps[from].hex, dump.hex, dump.side);
+        let asked = std::cell::RefCell::new(vec![false; self.map.grid.len()]);
+        let roads = Roads {
+            near: &self.near,
+            steps: &self.steps[1],
+            shut: &self.lines[side].shut,
+        };
+        let way = path::find(&self.map.grid, start, end, 0.5, |a, b, w| {
+            asked.borrow_mut()[b] = true;
+            roads.cost(a, b, w)
+        });
+        self.lines[side].keep(d, start, asked.into_inner());
+        self.dumps[d].way = way.unwrap_or_default();
+        self.dumps[d].stale = false;
+    }
+    /// Before the weather changes what the roads cost.
+    pub(crate) fn find_ways(&mut self) {
+        for d in 0..self.dumps.len() {
+            self.find_way(d);
+        }
+    }
+
     /// Works out how far each dump delivers, and which dump each one loads at.
     pub(crate) fn link(&mut self, side: usize) {
         // Most of the time nothing that matters has moved.
-        let mark = self.supply_mark(side);
+        let shut: Vec<bool> = (0..self.map.grid.len())
+            .map(|h| self.shut(h, side))
+            .collect();
+        let mark = self.supply_mark(side, &shut);
         if self.linked[side] == mark {
             return;
         }
@@ -556,17 +601,29 @@ impl Game {
             .filter(|&d| !self.dumps[d].gone && self.dumps[d].side == side)
             .collect();
         let s = &rules().supply;
+        let mut lines = std::mem::take(&mut self.lines[side]);
+        let changed = lines.turn(self.ground_mark(), shut, self.dumps.len());
+        let shut = lines.shut.clone();
+        let roads = Roads {
+            near: &self.near,
+            steps: &self.steps[1],
+            shut: &shut,
+        };
         let mut legs = vec![];
         for &d in &mine {
-            let far = path::field(&self.map.grid, self.dumps[d].hex, s.haul, |a, b, w| {
-                self.haul(side, a, b, w)
-            });
+            let moved = lines.field(d, &roads, self.dumps[d].hex, s.haul, changed.as_deref());
+            let far = lines.far(d);
             legs.push(
                 mine.iter()
                     .map(|&o| far[self.dumps[o].hex])
                     .collect::<Vec<f32>>(),
             );
-            self.dumps[d].reach = far;
+            if moved || self.dumps[d].reach.is_empty() {
+                let near = |&v: &f32| if v > s.reach { f32::MAX } else { v };
+                let reach = &mut self.dumps[d].reach;
+                reach.clear();
+                reach.extend(far.iter().map(near));
+            }
         }
         // Many short hops beat one long one, so a leg counts as its square.
         let mut total: Vec<f32> = mine
@@ -576,11 +633,13 @@ impl Game {
                 Base::Port if self.closed(&self.dumps[d]) => f32::MAX,
                 // Any road is better than aircraft.
                 Base::Air => 1e6,
+                Base::Port if self.small_port(self.dumps[d].town) => 1e6,
                 _ => 0.0,
             })
             .collect();
         let mut source = vec![None; mine.len()];
         for _ in 0..mine.len() {
+            let mut better = false;
             for b in 0..mine.len() {
                 for a in 0..mine.len() {
                     if a == b || total[a] == f32::MAX || legs[a][b] == f32::MAX {
@@ -589,30 +648,27 @@ impl Game {
                     let t = total[a] + legs[a][b] * legs[a][b] + 1.0;
                     if t < total[b] {
                         (total[b], source[b]) = (t, Some(a));
+                        better = true;
                     }
                 }
+            }
+            if !better {
+                break;
             }
         }
         for (i, &d) in mine.iter().enumerate() {
             let from = source[i].map(|a| mine[a]);
-            let way = from.and_then(|a| {
-                path::find(
-                    &self.map.grid,
-                    self.dumps[a].hex,
-                    self.dumps[d].hex,
-                    0.5,
-                    |x, y, w| self.haul(side, x, y, w),
-                )
-            });
-            let dump = &mut self.dumps[d];
-            dump.source = from.filter(|_| way.is_some());
-            dump.far = source[i].map_or(0.0, |a| legs[a][i]);
-            dump.way = way.unwrap_or_default();
-            for v in &mut dump.reach {
-                if *v > s.reach {
-                    *v = f32::MAX;
-                }
+            let start = from.map(|a| self.dumps[a].hex);
+            // The same search over the same ground finds the same way. Otherwise the next column looks for it.
+            self.dumps[d].stale = start.is_some_and(|a| !lines.known(d, a));
+            if from.is_none() {
+                self.dumps[d].way = vec![];
+                lines.lose_way(d);
             }
+            let dump = &mut self.dumps[d];
+            dump.source = from;
+            dump.far = source[i].map_or(0.0, |a| legs[a][i]);
         }
+        self.lines[side] = lines;
     }
 }

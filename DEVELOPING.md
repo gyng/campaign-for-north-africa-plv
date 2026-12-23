@@ -48,7 +48,9 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 
 - `data/` holds every number. `rules.toml`, `text.toml` and `rulesets.toml` are for all wars. Each folder is a theatre: a country with its own map, units and campaigns. Its files can change any common number by naming the same table.
 - `crates/sim/src/data/mod.rs` lists the theatres. New ones go last, because a save knows a campaign by its place. A campaign of the kind `draft` shows in no menu.
+- `[scenario]` in `rules.toml` has what only a war of many months needs: units that are sent away, new tanks, lost divisions that are formed again, and a computer that stops to build up. It is all off unless a campaign turns it on, as `africa/full.toml` does. `cna front 8 scenario=full` shows how far east the front is as such a war goes on.
 - A page is built for one theatre. `web/src/sim/travel.ts` loads the page again for a war in another one.
+- `lines.rs` keeps the searches behind the supply lines and mends them, because a long war needs them tens of thousands of times. Its test compares them with new ones.
 - `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.

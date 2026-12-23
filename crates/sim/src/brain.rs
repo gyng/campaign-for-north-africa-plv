@@ -8,6 +8,9 @@ use crate::unit::*;
 pub struct Plans {
     /// Tick before which each unit is left to get on with its last order.
     busy: Vec<u32>,
+    /// Whether each side is going forward now, and the stage in which it last changed its mind. See `build`.
+    ahead: [bool; 2],
+    since: [u32; 2],
 }
 
 /// An enemy as this side knows it.
@@ -51,6 +54,9 @@ impl Game {
                 })
             })
             .collect();
+        if whole {
+            self.make_up_mind(side);
+        }
         let posts = self.posts(side, &mine, &foes);
         self.strike(side, &mine, &posts, &foes);
         for (&u, post) in mine.iter().zip(posts) {
@@ -58,7 +64,7 @@ impl Game {
                 self.direct(side, u, post, &foes);
             }
         }
-        if side == 0 && whole && !self.scene().rommel.is_empty() {
+        if side == 0 && whole && self.has_leader() {
             // Rommel goes where the strongest attack is.
             let best = mine.iter().copied().max_by(|&a, &b| {
                 let worth = |u: usize| {
@@ -81,6 +87,34 @@ impl Game {
     /// The town that a unit's orders name, if it has any.
     fn aim(&self, u: usize) -> Option<usize> {
         rules().units[self.units[u].row].aim
+    }
+
+    /// In a long war a side builds up, goes forward until it is worn out or out of breath, and builds up again.
+    fn make_up_mind(&mut self, side: usize) {
+        let s = self.scene();
+        if s.build[side] == 0 {
+            return;
+        }
+        let (mut have, mut full) = (0.0, 0.0);
+        for u in self.units.iter().filter(|u| !u.gone && u.side == side) {
+            have += u.points();
+            full += u.full_points();
+        }
+        let fit = have / full.max(0.1);
+        let ahead = self.plans.ahead[side];
+        let stages = self.stage() - self.plans.since[side];
+        let turn = if ahead {
+            stages >= s.drive[side] || fit < s.fit[1]
+        } else {
+            stages >= s.build[side] && fit >= s.fit[0]
+        };
+        if turn {
+            self.plans.ahead[side] = !ahead;
+            self.plans.since[side] = self.stage();
+        }
+    }
+    fn builds_up(&self, side: usize) -> bool {
+        self.scene().build[side] > 0 && self.computer[side] && !self.plans.ahead[side]
     }
 
     /// Where each unit should be when there is nothing more urgent: a town to hold or a town to take.
@@ -207,7 +241,7 @@ impl Game {
         }
         // Too weak to go on: stand at the most forward town of our own.
         let known: f32 = foes.iter().map(|f| f.attack).sum();
-        if free < known * rules().command.nerve[side] {
+        if self.builds_up(side) || free < known * rules().command.nerve[side] {
             let line = towns
                 .iter()
                 .filter(|&&t| self.owner[t] == side)

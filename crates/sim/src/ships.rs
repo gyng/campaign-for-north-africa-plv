@@ -184,11 +184,20 @@ impl Game {
             let tons = (tons * part).min(room.max(0.0));
             if side == 0 && r.place.fleet {
                 let Some(q) = quay else { continue };
-                let there: f32 = self.quay[q].iter().sum();
+                // In a long war one kind of goods must not take all the room.
+                let most = self.scene().one_kind;
+                let fits: [f32; 4] = std::array::from_fn(|i| {
+                    if most < 1.0 {
+                        (self.dumps[d].room(self) * most - self.dumps[d].goods[i]).max(0.0)
+                    } else {
+                        f32::MAX
+                    }
+                });
+                let there: f32 = (0..4).map(|i| self.quay[q][i].min(fits[i])).sum();
                 if there > 0.0 {
                     let share = (tons / there).min(1.0);
                     for i in 0..4 {
-                        let got = self.quay[q][i] * share;
+                        let got = self.quay[q][i].min(fits[i]) * share;
                         self.quay[q][i] -= got;
                         self.dumps[d].goods[i] += got;
                     }

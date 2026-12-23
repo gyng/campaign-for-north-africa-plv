@@ -463,9 +463,11 @@ fn every_scenario_is_the_same_war_for_the_same_seed() {
 fn nobody_leads_where_rommel_is_not() {
     for (i, s) in campaigns() {
         let mut g = Game::of(1, i, 0);
-        assert_eq!(g.rommel.is_some(), !s.row.rommel.is_empty(), "{}", s.key);
+        // He may come later.
+        let here = g.leader_from() == Some(0);
+        assert_eq!(g.rommel.is_some(), here, "{}", s.key);
         let lead = g.command(AXIS, Command::Lead { unit: 0 });
-        assert_eq!(lead.is_ok(), !s.row.rommel.is_empty());
+        assert_eq!(lead.is_ok(), here);
     }
 }
 
@@ -929,4 +931,121 @@ fn a_unit_goes_where_its_orders_say() {
     let hex = place(&g, "kohima");
     let u = named(&g, "138 Inf").unwrap();
     assert!(g.map.grid.distance(g.units[u].hex, hex) <= 2);
+}
+
+/// The whole desert war, where nobody moves unless told to, run on to a stage.
+fn desert(stage: u32) -> Game {
+    let mut g = quiet("full");
+    while g.stage() < stage && g.over.is_none() {
+        g.step();
+    }
+    g
+}
+fn unit_of(g: &Game, key: &str) -> Option<usize> {
+    let is = |u: &cna_sim::Unit| !u.gone && u.group == 0 && rules().units[u.row].key == key;
+    g.units.iter().position(is)
+}
+
+#[test]
+fn a_unit_is_sent_to_another_front_and_not_out_of_a_fight() {
+    let mut g = desert(37);
+    let u = unit_of(&g, "indian5").unwrap();
+    // An Italian division stands beside it, so it cannot go yet.
+    let foe = unit_of(&g, "sirte").unwrap();
+    let hex = place(&g, "siwa");
+    put(&mut g, u, hex);
+    let beside = g.map.grid.around(hex).into_iter().flatten().next().unwrap();
+    put(&mut g, foe, beside);
+    run(&mut g, 90.0);
+    assert!(!g.units[u].gone && g.stage() == 38);
+    let nofilia = place(&g, "nofilia");
+    put(&mut g, foe, nofilia);
+    let lost = g.fallen[CW];
+    let news = run(&mut g, 90.0);
+    assert!(g.units[u].gone);
+    assert!(news.iter().any(|e| e.what == What::Left && e.a == u as f32));
+    assert_eq!(g.fallen[CW], lost, "it is not a loss");
+    assert!(unit_of(&g, "indian11").is_some(), "the others stay");
+}
+
+#[test]
+fn new_tanks_come_at_their_date_and_a_battlegroup_gets_its_share() {
+    let mut g = desert(107);
+    let u = unit_of(&g, "armd4").unwrap();
+    let name = |g: &Game, u: usize| rules().tanks[g.units[u].tank].name.clone();
+    assert_eq!(name(&g, u), "Cruiser");
+    g.command(CW, Command::Detach { unit: u, group: 0 })
+        .unwrap();
+    let part = g.units.len() - 1;
+    run(&mut g, 70.0);
+    assert_eq!([name(&g, u), name(&g, part)], ["Stuart", "Stuart"]);
+    let tanks = g.units[u].full[1] + g.units[part].full[1];
+    assert!((tanks - 26.0).abs() < 0.01, "{tanks}");
+    assert!(g.units[part].full[1] > g.units[u].full[1]);
+}
+
+#[test]
+fn a_lost_division_is_formed_again_with_half_its_strength() {
+    let mut g = desert(2);
+    let u = unit_of(&g, "cirene").unwrap();
+    let foe = unit_of(&g, "armd7").unwrap();
+    let beside = g.map.grid.around(g.units[u].hex).into_iter().flatten();
+    let hex = beside.into_iter().find(|&h| g.map.is_land(h)).unwrap();
+    put(&mut g, foe, hex);
+    (g.units[u].cohesion, g.units[u].state) = (-90.0, State::Broken);
+    let news = run(&mut g, 5.0);
+    assert!(news.iter().any(|e| e.what == What::Surrendered));
+    assert!(unit_of(&g, "cirene").is_none());
+    while g.stage() < 48 {
+        g.step();
+    }
+    let new = unit_of(&g, "cirene").unwrap();
+    let share = g.units[new].points() / g.units[new].full_points();
+    assert!((0.45..0.8).contains(&share), "{share}");
+}
+
+#[test]
+fn a_long_war_can_end_before_its_last_day() {
+    let town = |key: &str| rules().towns.iter().position(|(k, _)| k == key).unwrap();
+    let mut g = desert(1);
+    g.owner[town("alexandria")] = AXIS;
+    run(&mut g, 300.0);
+    assert_eq!(g.over, None, "Cairo is enough to go on");
+    g.owner[town("cairo")] = AXIS;
+    run(&mut g, 60.0);
+    assert_eq!(g.over, None, "it takes a week");
+    run(&mut g, 180.0);
+    assert_eq!(g.over, Some(3));
+}
+
+#[test]
+fn aircraft_and_the_leader_come_by_the_calendar() {
+    let mut g = desert(1);
+    let any = unit_of(&g, "cirene").unwrap();
+    assert_eq!(g.wings_of(CW), 4);
+    assert!(g.command(AXIS, Command::Lead { unit: any }).is_err());
+    assert_eq!(g.rommel, None);
+    while g.stage() < 64 {
+        g.step();
+    }
+    assert_eq!(g.wings_of(CW), 6);
+    assert_eq!(g.rommel, unit_of(&g, "panzer21"));
+    // The short campaigns have none of this.
+    let g = still();
+    assert_eq!(g.wings_of(AXIS), rules().scenarios[0].row.wings[AXIS]);
+}
+
+#[test]
+fn a_broken_unit_that_nobody_feeds_does_not_stand_in_the_desert_for_ever() {
+    let mut g = desert(1);
+    let u = unit_of(&g, "maletti").unwrap();
+    let hex = place(&g, "@23.0,29.6");
+    put(&mut g, u, hex);
+    (g.units[u].cohesion, g.units[u].state) = (-90.0, State::Broken);
+    g.units[u].stock = [0.0; 4];
+    g.auto_dumps = [false; 2];
+    run(&mut g, 120.0);
+    assert!(!g.units[u].gone);
+    run(&mut g, 240.0);
+    assert!(g.units[u].gone);
 }

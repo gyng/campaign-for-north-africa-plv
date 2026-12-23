@@ -4,7 +4,18 @@ import { seenBy } from "../data/log.ts";
 import { Grid } from "../sim/hex.ts";
 import type { UnitKind } from "../sim/core.ts";
 import { Portrait, leaderOf } from "./Portrait.tsx";
-import { STATES, days, fullName, mention, percent, tons, whereabouts } from "../data/words.ts";
+import {
+  STATES,
+  dayName,
+  dayOf,
+  days,
+  fullName,
+  mention,
+  percent,
+  today,
+  tons,
+  whereabouts,
+} from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { Delegate } from "./Delegate.tsx";
 import { FightBrief } from "./FightBrief.tsx";
@@ -199,6 +210,28 @@ function Status({ u }: { u: Unit }) {
   );
 }
 
+/** Days ahead that a unit is told of what is coming for it. */
+const AHEAD = 28;
+/** New tanks, or orders for another front, once they are near. */
+function Coming({ kind }: { kind: UnitKind }) {
+  const { catalog, scene, hud } = useDesk().session;
+  const near = (stage: number) => stage > hud.stage && dayOf(stage) - dayOf(hud.stage) <= AHEAD;
+  const on = (stage: number) => dayName(scene.from, dayOf(stage), { day: "numeric", month: "long" });
+  const tanks = kind.rearm.find(([stage]) => near(stage));
+  return (
+    <>
+      {near(kind.leaves) && (
+        <p className="dim">Leaves for another front on {on(kind.leaves)}, or when it is out of the fight.</p>
+      )}
+      {tanks && (
+        <p className="dim">
+          New tanks on {on(tanks[0])}: {catalog.tanks[tanks[1]]}.
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The last few things that happened to it. */
 function Recent({ id }: { id: number }) {
   const desk = useDesk();
@@ -214,8 +247,9 @@ function Recent({ id }: { id: number }) {
 
 /** Who leads it, beside its name. A battlegroup has only an officer nobody wrote down. */
 function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: ReactNode }) {
-  const { scene, catalog } = useDesk().session;
-  const who = leaderOf(scene.key, kind, u);
+  const { session } = useDesk();
+  const { scene, catalog } = session;
+  const who = leaderOf(scene.key, kind, u, today(session));
   return (
     <header className="leader">
       <Drape kind={kind} />
@@ -329,6 +363,7 @@ export function UnitCard() {
       />
       <Goods u={u} />
       <Source u={u} />
+      <Coming kind={kind} />
       {!session.watching && <Orders units={units} />}
       <Recent id={u.id} />
     </section>

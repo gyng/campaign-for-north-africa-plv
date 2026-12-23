@@ -237,7 +237,7 @@ impl Game {
                     .filter(|&j| j != job)
                     .map(|j| self.air[side][j])
                     .sum();
-                if others + wings > self.scene().wings[side] {
+                if others + wings > self.wings_of(side) {
                     return Err(Refusal::NoWings);
                 }
                 self.air[side][job] = wings;
@@ -266,7 +266,7 @@ impl Game {
             }
             Lead { unit } => {
                 self.mine(side, unit)?;
-                if side != 0 || self.scene().rommel.is_empty() {
+                if side != 0 || !self.has_leader() {
                     return Err(Refusal::NotYours);
                 }
                 self.rommel = Some(unit);

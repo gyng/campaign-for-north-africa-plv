@@ -10,6 +10,8 @@ const GRAPHS = [
   { name: "Towns held", unit: "" },
 ] as const;
 const [W, H] = [250, 62];
+/** Points in a line. A graph is no wider than this, however long the war. */
+const POINTS = 400;
 /** Moments kept in each stage. */
 const EACH = 10;
 
@@ -28,6 +30,9 @@ export function Stats() {
   const value = (i: number, side: number, g: number) => data[i * wide + side * GRAPHS.length + g];
   const sides = [0, 1].filter((s) => value(0, s, 0) >= 0);
   const span = Math.max(count - 1, 1);
+  const every = Math.max(1, Math.ceil(count / POINTS));
+  const shown = Array.from({ length: Math.ceil(count / every) }, (_, i) => i * every);
+  if (shown.at(-1) !== count - 1) shown.push(count - 1);
   return (
     <div
       className="stats"
@@ -50,11 +55,13 @@ export function Stats() {
         for (let i = 0; i < count; i++) for (const s of sides) most = Math.max(most, value(i, s, g));
         const spot = (i: number, s: number) => [(i / span) * W, H - 3 - (value(i, s, g) / most) * (H - 8)];
         const line = (s: number) =>
-          Array.from({ length: count }, (_, i) =>
-            spot(i, s)
-              .map((v) => v.toFixed(1))
-              .join(","),
-          ).join(" ");
+          shown
+            .map((i) =>
+              spot(i, s)
+                .map((v) => v.toFixed(1))
+                .join(","),
+            )
+            .join(" ");
         const text = sides.map(
           (s) => `${SIDES[s]} ${Math.round(value(now, s, g)).toLocaleString("en-GB")}${unit}`,
         );

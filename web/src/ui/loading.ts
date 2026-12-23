@@ -9,9 +9,16 @@ export function loading(share: number, what: string) {
   // Hidden pages draw no frames, so it does not wait for one.
   return new Promise((go) => setTimeout(go, 30));
 }
+let gone = 0;
 export function loaded() {
   el.classList.add("gone");
-  setTimeout(() => el.remove(), 700);
+  gone = window.setTimeout(() => el.remove(), 700);
+}
+/** Puts the page back in front of the map. */
+export function cover() {
+  clearTimeout(gone);
+  el.classList.remove("gone");
+  document.body.append(el);
 }
 /** The game cannot start. Says why, and stays. */
 export function stuck(why: string, e: unknown) {

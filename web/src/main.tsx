@@ -214,6 +214,8 @@ function frame(now: number) {
   // The first frame can be stamped earlier than `last`.
   const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
   last = now;
+  // Nobody sees the map while a save is played again, and that goes faster without it.
+  if (session.loading) return void requestAnimationFrame(frame);
   session.advance(dt);
   // The war behind the menu never ends.
   if (session.demo && session.over) demo();
@@ -228,7 +230,14 @@ function frame(now: number) {
   barks.update(nearness, desk.muted, desk.menu, dt);
   traffic.update(air, desk.muted, desk.menu, dt);
   const tick = Math.floor(session.hud.tick / 100);
-  if (tick !== saved && !session.demo && !session.over && !session.link && !session.lesson) {
+  if (
+    tick !== saved &&
+    !session.loading &&
+    !session.demo &&
+    !session.over &&
+    !session.link &&
+    !session.lesson
+  ) {
     saved = tick;
     writeSave(session.save);
     writeLog(desk.log.keep(session));
@@ -237,7 +246,7 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame);
 if (trip?.start) start(trip.start);
-else if (trip?.resume) resume(desk);
+else if (trip?.resume) await resume(desk);
 loaded();
 
 Object.assign(window, {

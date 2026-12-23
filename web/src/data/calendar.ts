@@ -15,6 +15,11 @@ export type Past = { date: string; text: string; page?: string };
 export const HISTORY: Partial<Record<string, Past[]>> = {
   africa: [
     {
+      date: "1940-10-28",
+      text: "Italy invades Greece. The war there will take troops from both sides in Africa.",
+      page: "Greco-Italian War",
+    },
+    {
       date: "1940-12-09",
       text: "The British attack the camps round Sidi Barrani.",
       page: "Operation Compass",
@@ -22,6 +27,9 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     { date: "1941-01-05", text: "Bardia falls to the Australians.", page: "Battle of Bardia" },
     { date: "1941-01-22", text: "Tobruk falls.", page: "British capture of Tobruk" },
     { date: "1941-02-07", text: "The Italian Tenth Army surrenders.", page: "Battle of Beda Fomm" },
+    { date: "1941-02-11", text: "Mussolini dismisses Marshal Graziani.", page: "Rodolfo Graziani" },
+    { date: "1941-02-12", text: "Rommel lands at Tripoli.", page: "Erwin Rommel" },
+    { date: "1941-03-21", text: "The oasis of Jarabub falls to the Australians.", page: "Siege of Giarabub" },
     { date: "1941-03-24", text: "Rommel takes El Agheila.", page: "Operation Sonnenblume" },
     { date: "1941-04-06", text: "Germany invades Greece and Yugoslavia.", page: "Battle of Greece" },
     { date: "1941-04-08", text: "Mechili surrenders to the Axis.", page: "Operation Sonnenblume" },
@@ -30,13 +38,34 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     { date: "1941-05-20", text: "German paratroops land on Crete.", page: "Battle of Crete" },
     { date: "1941-06-15", text: "The British try to relieve Tobruk, and fail.", page: "Operation Battleaxe" },
     { date: "1941-06-22", text: "Germany invades the Soviet Union.", page: "Operation Barbarossa" },
+    {
+      date: "1941-07-05",
+      text: "Auchinleck takes over from Wavell in the Middle East.",
+      page: "Claude Auchinleck",
+    },
     { date: "1941-11-18", text: "Eighth Army crosses the frontier.", page: "Operation Crusader" },
     { date: "1941-12-07", text: "Japan attacks Pearl Harbor.", page: "Attack on Pearl Harbor" },
     { date: "1942-01-02", text: "Bardia surrenders to the South Africans.", page: "Operation Crusader" },
+    { date: "1942-01-21", text: "Rommel attacks again from El Agheila.", page: "Battle of Gazala" },
+    {
+      date: "1942-02-07",
+      text: "Mussolini orders the Jews of Cyrenaica to be interned. Of about 2,600 who were sent to the camp at Giado, 562 died, most of them of hunger and typhus.",
+      page: "Giado concentration camp",
+    },
     { date: "1942-05-26", text: "Rommel drives round the Gazala line.", page: "Battle of Gazala" },
     { date: "1942-06-10", text: "The Free French leave Bir Hakeim.", page: "Battle of Bir Hakeim" },
     { date: "1942-06-21", text: "Tobruk falls to the Axis.", page: "Axis capture of Tobruk" },
     { date: "1942-07-01", text: "The Axis is stopped at El Alamein.", page: "First Battle of El Alamein" },
+    {
+      date: "1942-08-15",
+      text: "Alexander takes over from Auchinleck, and Montgomery leads Eighth Army.",
+      page: "Harold Alexander, 1st Earl Alexander of Tunis",
+    },
+    {
+      date: "1942-08-30",
+      text: "Rommel's last attack in Egypt is stopped.",
+      page: "Battle of Alam el Halfa",
+    },
     { date: "1942-10-23", text: "Eighth Army attacks at El Alamein.", page: "Second Battle of El Alamein" },
     { date: "1942-11-08", text: "The Allies land in Morocco and Algeria.", page: "Operation Torch" },
     { date: "1942-11-13", text: "Eighth Army is back in Tobruk." },

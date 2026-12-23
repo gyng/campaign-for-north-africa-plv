@@ -160,6 +160,15 @@ export const UNIT_PAGES: Record<string, string> = {
   "116th Division": "116th Division (Imperial Japanese Army)",
   "Suzuki Detachment": "17th Division (Imperial Japanese Army)",
   "200th Division": "200th Division (National Revolutionary Army)",
+  // The whole desert war
+  "5th Light, later 21st Panzer Division": "21st Panzer Division",
+  "Pistoia Division": '16th Infantry Division "Pistoia"',
+  "Young Fascists Division": '136th Armored Division "Giovani Fascisti"',
+  "Tobruk Garrison": "Tobruk",
+  "Matruh Garrison": "Mersa Matruh",
+  "1st Armoured Brigade": "1st Armoured Brigade (United Kingdom)",
+  "23rd Armoured Brigade": "23rd Armoured Brigade (United Kingdom)",
+  "4th New Zealand Brigade": "2nd New Zealand Division",
   // Russia
   "XXIV Panzer Corps": "XXIV Army Corps (Wehrmacht)",
   "XLVII Panzer Corps": "XXXXVII Panzer Corps",
@@ -406,9 +415,12 @@ const SAME = [
   "Frederick Loftus-Tottenham",
   "Lancelot Perowne",
   "Walter Lentaigne",
+  "Italo Gariboldi",
+  "Ettore Bastico",
 ];
 export const PERSON_PAGES: Record<string, string> = {
   ...Object.fromEntries(SAME.map((name) => [name, name])),
+  "Harold Alexander": "Harold Alexander, 1st Earl Alexander of Tunis",
   "Harold Taylor": "Harold Burfield Taylor",
   "Yang Sen": "Yang Sen (1884–1977)",
   "Junrokuro Matsuura": "Junrokurō Matsuura",
@@ -619,6 +631,7 @@ export const WAR_PAGES: Record<string, string> = {
   barbarossa: "Operation Barbarossa",
   olympic: "Operation Downfall",
   imphal: "Operation U-Go",
+  full: "Western Desert campaign",
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {

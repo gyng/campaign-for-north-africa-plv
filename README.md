@@ -13,6 +13,7 @@ It is a beta, for a computer with a mouse and a reasonable graphics card.
 Command either side on a table with NATO counters and miniature armies. Fuel, water, ammunition and food decide the war, and trucks have to bring them. The further you advance, the less arrives.
 
 - Five campaigns in North Africa, from Operation Compass to El Alamein.
+- The whole desert war in one go: all 111 weeks, in about five and a half hours. It saves itself.
 - Five more on other fronts: the fall of Singapore, Market Garden, the battle of Wuhan, the road to Moscow, and Imphal and Kohima. They are ours, not from the board game.
 - One that never happened: Operation Olympic, the landing on Kyushu that was planned for November 1945.
 - Three skirmishes and a four-minute tutorial.

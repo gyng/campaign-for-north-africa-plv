@@ -61,6 +61,10 @@ pub struct Game {
     /// Sides the computer runs.
     pub computer: [bool; 2],
     pub over: Option<Outcome>,
+    /// Units that were lost and are formed again: the stage, the row, and the share of its strength.
+    pub(crate) forming: Vec<(u32, usize, f32)>,
+    /// Stages in a row that each side has held none of the towns it cannot do without.
+    pub(crate) without: [u32; 2],
     /// Points of strength each side has been given so far.
     arrived: [f32; 2],
     /// Points of strength each side has lost with whole units.
@@ -77,8 +81,13 @@ pub struct Game {
     pub(crate) home: [Vec<f32>; 2],
     /// Effort for each step in this weather, six to a hex: on foot, then on wheels.
     pub(crate) steps: [Vec<f32>; 2],
+    /// The `ground_mark` that `steps` is for.
+    pub(crate) priced: Option<usize>,
     /// What each side's supply lines were last worked out from.
     pub(crate) linked: [u64; 2],
+    pub(crate) lines: [crate::lines::Lines; 2],
+    /// Six to a hex. See `Grid::neighbours`.
+    pub(crate) near: Vec<u32>,
     /// Whose trains can run on each hex of railway: a side, or 2 for nobody's.
     pub gauge: Vec<u8>,
     /// Part of the next hex of railway that each side has relaid.
@@ -152,6 +161,8 @@ impl Game {
             history: vec![],
             computer: [false, true],
             over: None,
+            forming: vec![],
+            without: [0; 2],
             arrived: [0.0; 2],
             fallen: [0.0; 2],
             sight: [vec![false; n], vec![false; n]],
@@ -161,7 +172,10 @@ impl Game {
             beside: vec![0; n],
             home,
             steps: Default::default(),
+            priced: None,
             linked: [0; 2],
+            lines: Default::default(),
+            near: map.grid.neighbours(),
             gauge: vec![],
             relaid: [0.0; 2],
             rng: Rng::new(seed),
@@ -268,11 +282,17 @@ impl Game {
         if stage >= self.scene().stages {
             return self.finish(self.standing());
         }
+        // Columns take the way that was worked out in the old weather until the staff look again.
+        self.find_ways();
         self.roll_weather();
         self.price_steps();
         self.reinforce(stage);
+        self.long_war(stage);
+        if self.over.is_some() {
+            return;
+        }
         for side in 0..2 {
-            self.trucks[side] += self.scene().trucks_new[side];
+            self.trucks[side] += self.trucks_new(side);
         }
         if stage.is_multiple_of(rules().time.week) {
             self.spoil();
@@ -301,9 +321,14 @@ impl Game {
                 hex = self.safe_end(r.side);
             }
             if self.enemy_on(hex, r.side) {
+                // In a long war it waits for a way in.
+                if self.scene().rebuild[r.side] > 0 {
+                    self.forming.push((stage + 1, row, 1.0));
+                }
                 continue;
             }
             self.units.push(Unit::new(row, hex));
+            self.bring_leader(self.units.len() - 1);
             self.arrived[r.side] += r.force.iter().sum::<f32>();
             if r.lift {
                 // They may have come down in a town.
@@ -373,7 +398,8 @@ impl Game {
                 .iter()
                 .any(|u| !u.gone && u.side == side && u.size > 1.0)
         };
-        if !alive(0) || !alive(1) {
+        let hopeless = |side: usize| !alive(side) && self.scene().rebuild[side] == 0;
+        if hopeless(0) || hopeless(1) {
             self.finish(self.standing());
         }
     }
@@ -400,7 +426,7 @@ impl Game {
         line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied())
             .unwrap_or(-3)
     }
-    fn finish(&mut self, end: Outcome) {
+    pub(crate) fn finish(&mut self, end: Outcome) {
         self.over = Some(end);
         self.tell(What::Over, 2, 0, end as f32, 0.0);
     }

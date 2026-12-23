@@ -119,6 +119,10 @@ impl Game {
             self.gauge.iter().for_each(|&g| h.num(g as usize));
             h.all(&self.relaid);
         }
+        for f in &self.forming {
+            h.num(f.0 as usize);
+            h.num(f.1);
+        }
         for b in &self.battles {
             h.num(b.hex);
             h.num(b.side);

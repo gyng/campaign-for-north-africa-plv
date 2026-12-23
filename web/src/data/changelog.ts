@@ -14,6 +14,23 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.9",
+    date: "2026-12-23",
+    title: "All 111 Weeks",
+    summary:
+      "The board game is famous for a campaign that takes 111 turns and more than a thousand hours. Here it is in about five and a half. The Desert War runs from September 1940 to November 1942 in one go, with units that arrive, leave for other fronts and come back with new tanks. It saves itself, so you do not have to play it in one sitting.",
+    kinds: {
+      New: [
+        "The Desert War: the whole campaign, which either side can also win early by taking the other's base",
+        "Rommel, Montgomery and the others take over on their own dates",
+        "The calendar and the unit cards say when a unit leaves and when it gets new tanks",
+      ],
+      Faster: [
+        "Supply lines are mended and not worked out again, so wars run and saves load about three times as fast",
+      ],
+    },
+  },
+  {
     version: "0.8",
     date: "2026-12-23",
     title: "The Road to Dimapur",

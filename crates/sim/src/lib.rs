@@ -11,6 +11,8 @@ mod events;
 mod fight;
 mod game;
 mod hex;
+mod lines;
+mod long;
 mod map;
 mod march;
 mod path;

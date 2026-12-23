@@ -69,10 +69,10 @@ impl Game {
         ];
         let all: f32 = want.iter().sum();
         let mut plan = [0usize; 6];
-        for _ in 0..self.scene().wings[side] {
+        let have = self.wings_of(side);
+        for _ in 0..have {
             // Each wing goes where the share is furthest behind.
-            let behind =
-                |j: usize| want[j] / all - plan[j] as f32 / self.scene().wings[side] as f32;
+            let behind = |j: usize| want[j] / all - plan[j] as f32 / have as f32;
             let job = (0..6)
                 .max_by(|&a, &b| behind(a).total_cmp(&behind(b)).then(b.cmp(&a)))
                 .unwrap_or(0);
