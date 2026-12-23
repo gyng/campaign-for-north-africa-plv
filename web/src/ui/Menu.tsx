@@ -5,7 +5,7 @@ import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { date, ending, percent } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
 import { readSave } from "../sim/save.ts";
-import { WATCHER } from "../sim/session.ts";
+import { WATCHER, placeOf } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { resume } from "./resume.ts";
 import { Keys } from "./KeysPanel.tsx";
@@ -92,7 +92,7 @@ function Home({ start }: { start: Start }) {
   const { tickHz, stageSecs } = session.catalog;
   const side = save?.side ?? session.side;
   const { scenarios, theatres } = session.catalog;
-  const scene = save ? scenarios[save.scenario ?? 0] : session.scene;
+  const scene = save ? scenarios[placeOf(save, session.catalog)] : session.scene;
   const { sides, days } = theatres[scene.theatre];
   const stage = save ? save.tick / tickHz / stageSecs : session.hud.stage + session.hud.part;
   return (

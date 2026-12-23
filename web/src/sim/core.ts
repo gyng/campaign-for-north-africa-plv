@@ -220,7 +220,7 @@ export class Core {
   }
 
   /** With the catalog of the theatre that this campaign is in. */
-  static async load(scenario = 0): Promise<Core> {
+  static async load({ scenario = 0, key }: { scenario?: number; key?: string } = {}): Promise<Core> {
     const file = await fetch(`./africa.wasm?${Date.now()}`);
     if (!file.ok) throw new Error(`The sim did not load (${file.status}).`);
     const { instance } = await WebAssembly.instantiate(await file.arrayBuffer());
@@ -235,7 +235,11 @@ export class Core {
       if (wrong)
         throw new Error(new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.text_ptr(), wrong)));
     }
-    return new Core(x, scenario);
+    const core = new Core(x, scenario);
+    // A save knows its campaign by name, and that may have moved.
+    const at = core.catalog.scenarios.findIndex((s) => s.key === key);
+    if (at >= 0 && !core.here(at)) core.visit(at);
+    return core;
   }
 
   /** From the bytes of the sim, outside a page. */

@@ -31,6 +31,8 @@ type Entry = [tick: number, op: number, a: number, b: number];
 export type Save = {
   /** A row of `catalog.scenarios`. */
   scenario?: number;
+  /** Its key, because a new version may have more campaigns before it. Old saves have none. */
+  key?: string;
   /** A row of `catalog.rulesets`. */
   ruleset?: number;
   seed: number;
@@ -39,6 +41,12 @@ export type Save = {
   strict: boolean;
   log: Entry[];
 };
+
+/** The campaign of a save, as a row of `catalog.scenarios`. */
+export function placeOf({ key, scenario = 0 }: Pick<Save, "key" | "scenario">, { scenarios }: Catalog) {
+  const at = scenarios.findIndex((s) => s.key === key);
+  return at < 0 ? Math.min(scenario, scenarios.length - 1) : at;
+}
 
 type Row<K extends string> = Record<K, number>;
 export type Unit = Row<
@@ -477,10 +485,12 @@ export class Session {
 
   get save(): Save {
     const { seed, side, strict, log, scenario, ruleset } = this;
-    return { scenario, ruleset, seed, side, strict, log, tick: this.hud.tick };
+    return { scenario, key: this.scene.key, ruleset, seed, side, strict, log, tick: this.hud.tick };
   }
   /** Rebuilds a war from its save. */
-  load({ scenario = 0, ruleset = 0, seed, side, strict, log, tick }: Save) {
+  load(save: Save) {
+    const { ruleset = 0, seed, side, strict, log, tick } = save;
+    const scenario = placeOf(save, this.catalog);
     this.begin(seed, side, { strict, scenario, ruleset });
     this.log = log;
     let now = 0;

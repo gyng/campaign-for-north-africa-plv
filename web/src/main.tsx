@@ -243,7 +243,7 @@ Object.assign(window, {
 if (import.meta.hot) {
   import.meta.hot.on("core", async () => {
     try {
-      session.swap(await Core.load(session.scenario));
+      session.swap(await Core.load({ scenario: session.scenario }));
       document.querySelector(".crash")?.remove();
     } catch (e) {
       crash(e);
