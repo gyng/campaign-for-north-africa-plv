@@ -14,7 +14,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 
 ## Quick changes
 
-- Edit `data/*.toml` while the game runs. The new numbers are in the war you are playing in under a second.
+- Edit the files in `data/` while the game runs. The new numbers are in the war you are playing in under a second.
 - Edit `crates/sim`. It rebuilds and swaps in the same way, by playing your orders again from the start.
 - `node tools/shots.mjs [name…]` takes pictures of the whole game into `.shots/`. `node tools/frozen.mjs` serves a built copy that no edit reloads, and `node tools/frames.mjs` measures frame times on one.
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
@@ -40,11 +40,15 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 
 ## Release
 
+`npm run pictures` retakes the pictures in `docs/` from a fixed war. Look at them and commit them with every new version: `npm run release` stops when they show an older one.
+
 `npm run release` builds `dist/` with its changelog page, `meta.json` and preview. Pushing to `main` publishes it to GitHub Pages. `npm run deploy` publishes the copy on games.awoo.party and the rooms with it. Do both, because two players need the same rules.
 
 ## Where things are
 
-- `data/` holds every number: units, map, rules.
+- `data/` holds every number. `rules.toml`, `text.toml` and `rulesets.toml` are for all wars. Each folder is a theatre: a country with its own map, units and campaigns. Its files can change any common number by naming the same table.
+- `crates/sim/src/data/mod.rs` lists the theatres. New ones go last, because a save knows a campaign by its place. A campaign of the kind `draft` shows in no menu.
+- A page is built for one theatre. `web/src/sim/travel.ts` loads the page again for a war in another one.
 - `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.

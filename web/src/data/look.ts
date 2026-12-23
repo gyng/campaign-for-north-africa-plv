@@ -45,7 +45,7 @@ export const UNIFORM: Record<Nation, string> = {
 export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c" } as const;
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {
-  tracer: ["#fff0a8", "#ff8a52"],
+  tracer: ["#8dff9a", "#ff8a52"],
   bullet: "#ffe2a0",
   shell: "#2a2622",
   scorch: "#3a2c1e",
