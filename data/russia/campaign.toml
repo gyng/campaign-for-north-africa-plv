@@ -283,7 +283,8 @@ force = [19, 0, 8, 4, 0]
 morale = 1
 stage = 1
 at = "siedlce"
-# From the Balkans for the drive on Moscow, with fresh tanks.
+# Its staff was with the army group from the summer. The 2nd Panzer Division came to it from the Balkans, with fresh
+# tanks, for the drive on Moscow.
 [unit.barbarossa.pz40]
 name = "XL Panzer Corps"
 short = "XL"
@@ -342,7 +343,7 @@ kind = "foot"
 force = [42, 0, 18, 5, 1]
 morale = -2
 at = "bialystok"
-# 1,131 tanks, 352 or more of them T-34 and KV.
+# 1,131 tanks, about 450 of them T-34 and KV: 352 on 1 June, and a hundred T-34 came before the 22nd.
 [unit.barbarossa.mech6]
 name = "6th Mechanized Corps"
 short = "6 MK"
@@ -519,7 +520,7 @@ force = [20, 0, 8, 3, 1]
 morale = -1
 stage = 5
 at = "rzhev"
-# Formed in August.
+# Formed on 1 August.
 [unit.barbarossa.army43]
 name = "43rd Army"
 short = "43 A"

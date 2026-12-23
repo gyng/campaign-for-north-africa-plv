@@ -453,7 +453,7 @@ force = [27, 0, 2, 1, 0]
 morale = 1
 stage = 5
 at = "kwangtsi"
-# Two of the divisions that German officers had helped to train.
+# The 51st and 58th Divisions. It had been refitting at Teian since June.
 [unit.wuhan.army74]
 name = "74th Army"
 short = "74 A"
@@ -463,7 +463,7 @@ kind = "foot"
 force = [26, 0, 5, 4, 0]
 morale = 2
 stage = 6
-at = "nanchang"
+at = "teian"
 # Its 25th and 2nd Divisions were among the best armed.
 [unit.wuhan.army52]
 name = "52nd Army"
@@ -526,6 +526,7 @@ force = [27, 0, 5, 4, 0]
 morale = 2
 stage = 10
 at = "yangsin"
+# Of the 17th Corps under Hu Zongnan.
 [unit.wuhan.army1]
 name = "1st Army"
 short = "1 A"

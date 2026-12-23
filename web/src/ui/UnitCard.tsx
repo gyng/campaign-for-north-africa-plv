@@ -45,8 +45,9 @@ const FORCE = [
 
 /** What it has, line by line: the make, and for tanks what the rules think of it. */
 function Force({ u, exact }: { u: Unit; exact: boolean }) {
-  const { catalog, theatre } = useDesk().session;
-  const kit = kitOf(catalog.units[u.row].nation, theatre);
+  const { session } = useDesk();
+  const { catalog, theatre } = session;
+  const kit = kitOf(catalog.units[u.row].nation, theatre, today(session));
   const tank = catalog.tankRules[u.tank];
   const rows = FORCE.filter(([k]) => u[k] >= 0.5).map(([k, name]) => {
     const n = Math.round(u[k]);

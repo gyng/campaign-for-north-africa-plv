@@ -172,6 +172,81 @@ function stuartTurret() {
   return k;
 }
 
+/** The Czech tank of half the German armour before Smolensk: four large wheels on leaf springs, and rivets everywhere. */
+function panzer38() {
+  const k = new Kit(DUSTED);
+  for (const s of both) {
+    const z = s * 0.92;
+    k.track(
+      [
+        [1.95, 0.72, 0.32],
+        [-1.95, 0.62, 0.28],
+        [1.2, 0.4, 0.36],
+        [-1.3, 0.4, 0.36],
+        [0, 0.98, 0.08],
+      ],
+      z,
+      0.3,
+    );
+    for (const x of [1.22, 0.4, -0.45, -1.27]) k.wheel(x, 0.42, z, 0.375, 0.2, s, 0.16);
+    k.wheel(1.95, 0.72, z, 0.3, 0.2, s, 0.1).wheel(-1.95, 0.62, z, 0.27, 0.2, s, 0.12);
+    for (const x of [0.7, -0.4]) k.wheel(x, 0.96, z, 0.1, 0.16, s, 0.3);
+  }
+  k.hull([
+    [2.2, 0.8, 0.74],
+    [2.0, 0.42, 0.74],
+    [-2.0, 0.42, 0.74],
+    [-2.3, 0.8, 0.74],
+    [-2.25, 1.1, 0.74],
+    [1.1, 1.16, 0.74],
+    [2.1, 0.98, 0.74],
+  ]);
+  shelf(k, -2.25, 2.2, 1.08, 0.74, 1.07);
+  k.hull([
+    [1.1, 1.1, 0.95],
+    [1.05, 1.52, 0.92],
+    [-0.7, 1.52, 0.92],
+    [-0.85, 1.42, 0.8],
+    [-2.0, 1.36, 0.72],
+    [-2.25, 1.08, 0.74],
+  ]);
+  k.box(0.05, 0.12, 0.32, 1.09, 1.38, 0.35, GLASS).ball(1.08, 1.34, -0.42, 0.14);
+  k.rod([1.12, 1.34, -0.42], [1.45, 1.34, -0.42], 0.035, 0.035, 5, STEEL);
+  k.box(0.7, 0.05, 1.0, -1.45, 1.42, 0, 0.75);
+  k.rod([-2.3, 0.98, -0.45], [-2.3, 0.98, 0.45], 0.13, 0.13, 7, "#5b4a3c", true);
+  k.box(0.7, 0.2, 0.24, -0.3, 1.2, 1.0, 0.86).box(0.4, 0.3, 0.8, -1.95, 1.5, 0, "#6e6a4a");
+  return k;
+}
+function panzer38Turret() {
+  const k = new Kit(DUSTED);
+  k.loft(
+    mirror([
+      [0.72, 0.5],
+      [0.2, 0.72],
+      [-0.45, 0.68],
+      [-0.9, 0.4],
+    ]),
+    [
+      [0, 1],
+      [0.52, 0.9],
+    ],
+  );
+  k.loft(
+    circle(0.27, 9),
+    [
+      [0.52, 1],
+      [0.74, 0.94],
+    ],
+    0.92,
+    [-0.2, -0.28],
+  );
+  k.box(0.14, 0.3, 0.4, 0.74, 0.27, 0, 0.9).ball(0.72, 0.28, 0.32, 0.11);
+  k.rod([0.76, 0.28, 0.32], [1.1, 0.28, 0.32], 0.035, 0.035, 5, STEEL);
+  k.slides = true;
+  k.rod([0.78, 0.29, 0], [2.0, 0.29, 0], 0.06, 0.042, 7, 0.75);
+  return k;
+}
+
 function american(k: Kit) {
   bogies(k, [1.42, 0, -1.42], 1.1, 0.4, 2.42, -2.35, false);
   k.hull([
@@ -323,6 +398,8 @@ export const LATER = {
   valentineTurret: valentineTurret(),
   stuart: stuart(),
   stuartTurret: stuartTurret(),
+  panzer38: panzer38(),
+  panzer38Turret: panzer38Turret(),
   grant: grant(),
   grantTurret: grantTurret(),
   sherman: shermanHull(DUSTED),
@@ -331,6 +408,7 @@ export const LATER = {
 export const LATER_MOUNTS: Record<string, Mount> = {
   valentine: { x: 0.25, y: 1.52, muzzle: 2.22, rise: 0.34 },
   stuart: { x: 0.1, y: 1.64, muzzle: 1.8, rise: 0.34 },
+  panzer38: { x: 0.3, y: 1.52, muzzle: 2.0, rise: 0.29 },
   grant: { x: 0.1, y: 1.96, muzzle: 1.95, rise: 0.34 },
   sherman: { x: 0.25, y: 1.88, muzzle: 3.05, rise: 0.36 },
 };

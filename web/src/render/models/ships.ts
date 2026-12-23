@@ -25,10 +25,30 @@ function plan(stern: number, bow: number, wide: number, low: number, high: numbe
   const g = new THREE.ExtrudeGeometry(s, { depth: high - low, bevelEnabled: false, curveSegments: 5 });
   return tinted(g.rotateX(-Math.PI / 2).translate(0, low, 0), colour);
 }
+const BOOT = "#24292c";
+/** A blunt bow and stern, as a junk has them, with the plan of the deck given for one side. */
+function hulk(half: [x: number, z: number][], low: number, high: number, colour: string) {
+  const s = new THREE.Shape();
+  [...half, ...half.toReversed().map(([x, z]): [number, number] => [x, -z])].forEach(([x, z], i) =>
+    i ? s.lineTo(x, z) : s.moveTo(x, z),
+  );
+  const g = new THREE.ExtrudeGeometry(s, { depth: high - low, bevelEnabled: false });
+  return tinted(g.rotateX(-Math.PI / 2).translate(0, low, 0), colour);
+}
+/** A patch of another paint on both sides, `z` from the middle. Corners run counter-clockwise, seen from the right. */
+const patch = (corners: [x: number, y: number][], z: number, colour: string) =>
+  [1, -1].map((side) => {
+    const s = new THREE.Shape(corners.map(([x, y]) => new THREE.Vector2(x * side, y)));
+    const g = new THREE.ShapeGeometry(s);
+    return tinted((side > 0 ? g : g.rotateY(Math.PI)).translate(0, 0, side * z), colour);
+  });
 const box = (size: [number, number, number], at: [number, number, number], colour: string) =>
   tinted(new THREE.BoxGeometry(...size).translate(...at), colour);
 const rod = (radius: number, tall: number, at: [number, number, number], colour: string, lean = 0) =>
   tinted(new THREE.CylinderGeometry(radius, radius, tall, 8).rotateZ(lean).translate(...at), colour);
+/** A thin one, for masts and guns that need no more than four sides. */
+const pole = (radius: number, tall: number, at: [number, number, number], lean = 0) =>
+  tinted(new THREE.CylinderGeometry(radius, radius, tall, 4).rotateZ(lean).translate(...at), "#4a5258");
 
 function freighter() {
   const parts = [
@@ -124,18 +144,18 @@ export const WARSHIPS = {
       [-0.98, 0.37, -1],
       [-1.34, 0.27, -1],
     ],
-    [0.08],
+    [0.18],
     8,
   ),
   carolina: armed(
     "tripleTurret",
     "tripleBarrels",
     [
-      [1.32, 0.29, 1],
-      [0.92, 0.4, 1],
-      [-1.08, 0.29, -1],
+      [0.86, 0.27, 1],
+      [0.45, 0.38, 1],
+      [-1.24, 0.27, -1],
     ],
-    [0.12, -0.24],
+    [-0.4, -0.64],
     9,
   ),
 };
@@ -162,26 +182,56 @@ const flak = (at: number[], y: number, z: number) =>
   );
 
 /** Queen Elizabeth class as rebuilt in the thirties, such as Warspite and Valiant at Alexandria: 196 m long and 32 m wide,
- * four twin 15-inch turrets, one funnel, a bridge like a block of flats, and a hangar behind it. */
+ * four twin 15-inch turrets, one funnel, a bridge like a block of flats, and a hangar behind it. The paint is Warspite's,
+ * two greys, after a photograph of July 1942. She wore it from the end of 1940. */
 function queen() {
-  const [hull, deck, house] = ["#7d878c", "#9a8a6c", "#8d979b"];
+  const [hull, deck, house, dark] = ["#9ba6a9", "#646c6f", "#a3adb0", "#6a787e"];
   const parts = [
-    plan(-1.9, 1.88, 0.3, -0.1, 0.03, "#5a2b24"),
-    plan(-1.9, 1.93, 0.28, 0.03, 0.2, hull),
+    plan(-1.9, 1.88, 0.3, -0.1, 0.02, BOOT),
+    plan(-1.9, 1.93, 0.28, 0.02, 0.2, hull),
     plan(-1.86, 1.86, 0.24, 0.2, 0.22, deck),
     // The bulges below the armour.
-    box([2.1, 0.07, 0.62], [0, 0, 0], hull),
+    box([2.1, 0.06, 0.62], [0, 0, 0], dark),
+    ...patch(
+      [
+        [-1.7, 0.03],
+        [-0.15, 0.03],
+        [-0.45, 0.12],
+        [-1.7, 0.14],
+      ],
+      0.283,
+      dark,
+    ),
+    ...patch(
+      [
+        [0.7, 0.03],
+        [1.32, 0.03],
+        [1.0, 0.14],
+      ],
+      0.283,
+      dark,
+    ),
+    ...patch(
+      [
+        [0.3, 0.32],
+        [0.62, 0.32],
+        [0.45, 0.63],
+        [0.3, 0.63],
+      ],
+      0.143,
+      dark,
+    ),
     box([1.35, 0.11, 0.42], [-0.02, 0.27, 0], house),
     box([0.34, 0.34, 0.28], [0.46, 0.48, 0], house),
     box([0.26, 0.1, 0.34], [0.48, 0.68, 0], house),
     box([0.27, 0.025, 0.35], [0.48, 0.69, 0], "#39424a"),
     rod(0.05, 0.05, [0.44, 0.76, 0], house),
     rod(0.012, 0.55, [0.32, 0.95, 0], "#4a5258"),
-    rod(0.1, 0.42, [0.08, 0.52, 0], hull),
-    rod(0.103, 0.05, [0.08, 0.72, 0], "#2d3236"),
+    rod(0.1, 0.42, [0.18, 0.52, 0], hull),
+    rod(0.103, 0.05, [0.18, 0.72, 0], "#2d3236"),
     box([0.3, 0.17, 0.36], [-0.2, 0.41, 0], house),
     box([0.2, 0.2, 0.18], [-0.56, 0.41, 0], house),
-    rod(0.012, 0.6, [-0.52, 0.8, 0], "#4a5258"),
+    rod(0.012, 0.46, [-0.52, 0.72, 0], "#4a5258"),
     // The barbettes that lift the inner turrets over the outer ones.
     rod(0.13, 0.12, [0.92, 0.28, 0], house),
     rod(0.13, 0.12, [-0.98, 0.28, 0], house),
@@ -202,66 +252,83 @@ function queen() {
   g.computeVertexNormals();
   return g;
 }
-/** North Carolina class: 222 m long and 33 m wide, three triple 16-inch turrets, two funnels and a slim tower, with
- * five double mounts of 5-inch guns on each side. */
+/** North Carolina class: 222 m long and 33 m wide, three triple 16-inch turrets, two slim funnels close behind a slim
+ * tower, and five double mounts of 5-inch guns on each side. Where things stand along her is measured from the Navy's
+ * photograph NH 105560 of the end of 1945: the tower is behind the middle, and half of the ship is bow. */
 function carolina() {
   const [hull, upper, house, deck] = ["#3e4d61", "#76838d", "#7f8b94", "#46566a"];
   const parts = [
-    plan(-2.15, 2.12, 0.31, -0.1, 0.03, "#5a2b24"),
-    // Dark blue up to the lowest point of the deck, and light grey above.
-    plan(-2.15, 2.18, 0.31, 0.03, 0.17, hull),
-    plan(-2.13, 2.16, 0.3, 0.17, 0.22, upper),
-    plan(-2.1, 2.1, 0.27, 0.22, 0.235, deck),
-    box([1.4, 0.13, 0.42], [-0.1, 0.29, 0], house),
-    box([0.9, 0.09, 0.3], [-0.1, 0.4, 0], house),
-    box([0.2, 0.24, 0.2], [0.5, 0.45, 0], house),
-    rod(0.075, 0.55, [0.4, 0.68, 0], house),
-    box([0.16, 0.05, 0.22], [0.4, 0.94, 0], "#4a5560"),
-    rod(0.012, 0.3, [0.38, 1.1, 0], "#4a5258"),
-    box([0.03, 0.12, 0.16], [0.38, 1.12, 0], "#4a5560"),
-    rod(0.085, 0.36, [0.12, 0.58, 0], house, 0.04),
-    rod(0.088, 0.05, [0.113, 0.75, 0], "#2d3236", 0.04),
-    rod(0.085, 0.36, [-0.24, 0.58, 0], house, 0.04),
-    rod(0.088, 0.05, [-0.247, 0.75, 0], "#2d3236", 0.04),
-    box([0.18, 0.22, 0.18], [-0.56, 0.46, 0], house),
-    rod(0.05, 0.16, [-0.56, 0.62, 0], house),
-    rod(0.13, 0.14, [0.92, 0.3, 0], house),
-    ...flak([0.66, 0.32, 0.08, -0.14, -0.36, -0.68, -1.5, -1.7], 0.26, 0.17),
-    ...flak([-0.05], 0.46, 0.12),
+    plan(-2.15, 2.12, 0.31, -0.1, 0.02, BOOT),
+    // Navy blue up to the lowest point of the deck, and haze grey above. The bow rises.
+    plan(-2.15, 2.18, 0.31, 0.02, 0.15, hull),
+    plan(-2.13, 2.16, 0.3, 0.15, 0.2, upper),
+    plan(-2.1, 2.1, 0.27, 0.2, 0.215, deck),
+    plan(1.2, 2.18, 0.22, 0.2, 0.25, upper),
+    plan(1.24, 2.13, 0.19, 0.25, 0.254, deck),
+    box([1.35, 0.12, 0.42], [-0.45, 0.27, 0], house),
+    box([0.95, 0.09, 0.3], [-0.45, 0.375, 0], house),
+    // The conning tower and the bridge round the foot of the tower.
+    box([0.2, 0.2, 0.2], [0.1, 0.42, 0], house),
+    box([0.22, 0.2, 0.24], [-0.07, 0.5, 0], house),
+    box([0.24, 0.03, 0.26], [-0.06, 0.58, 0], "#4a5560"),
+    rod(0.07, 0.42, [-0.09, 0.66, 0], house),
+    box([0.15, 0.05, 0.2], [-0.09, 0.86, 0], house),
+    box([0.07, 0.05, 0.14], [-0.07, 0.91, 0], "#4a5560"),
+    rod(0.012, 0.26, [-0.14, 1.0, 0], "#4a5258"),
+    box([0.03, 0.12, 0.14], [-0.08, 1.0, 0], "#4a5560"),
+    rod(0.075, 0.36, [-0.4, 0.54, 0], house, 0.04),
+    rod(0.078, 0.05, [-0.407, 0.71, 0], "#2d3236", 0.04),
+    rod(0.075, 0.36, [-0.64, 0.54, 0], house, 0.04),
+    rod(0.078, 0.05, [-0.647, 0.71, 0], "#2d3236", 0.04),
+    // The tall mainmast at the back of the second funnel.
+    rod(0.012, 0.56, [-0.73, 0.72, 0], "#4a5258"),
+    box([0.012, 0.012, 0.2], [-0.73, 0.94, 0], "#4a5258"),
+    box([0.16, 0.2, 0.18], [-0.97, 0.42, 0], house),
+    rod(0.05, 0.14, [-0.97, 0.58, 0], house),
+    rod(0.13, 0.14, [0.45, 0.28, 0], house),
+    ...flak([0.24, 0.04, -0.18, -0.4, -0.62, -0.84, -1.6, -1.78], 0.24, 0.17),
+    ...flak([-0.52], 0.44, 0.12),
     // Two catapults and a crane at the stern.
-    ...[-1, 1].map((s) => box([0.34, 0.03, 0.04], [-1.88, 0.26, s * 0.13], "#5d686f")),
-    rod(0.012, 0.2, [-2.08, 0.32, 0], "#4a5258"),
+    ...[-1, 1].map((s) => box([0.34, 0.03, 0.04], [-1.92, 0.24, s * 0.13], "#5d686f")),
+    rod(0.012, 0.24, [-2.08, 0.32, 0], "#4a5258"),
+    rod(0.009, 0.14, [-2.14, 0.43, 0], "#4a5258", 1.2),
   ];
   for (const side of [-1, 1])
-    for (const x of [0.42, 0.2, -0.02, -0.24, -0.46]) {
-      parts.push(box([0.1, 0.07, 0.08], [x, 0.38, side * 0.21], house));
-      parts.push(box([0.02, 0.02, 0.12], [x, 0.4, side * 0.28], "#3a4248"));
+    for (const x of [-0.08, -0.27, -0.46, -0.65, -0.84]) {
+      parts.push(box([0.1, 0.07, 0.08], [x, 0.36, side * 0.21], house));
+      parts.push(box([0.02, 0.02, 0.12], [x, 0.38, side * 0.28], "#3a4248"));
     }
   const g = mergeGeometries(parts);
   g.computeVertexNormals();
   return g;
 }
-/** Liberty ship: 134.6 m long and 17.3 wide, five holds, three masts, and one house in the middle, all in grey. */
+/** Liberty ship: 134.6 m long and 17.3 wide, all in grey: five holds, three masts with two of them before the house,
+ * and the funnel in the middle. After photographs of John W. Brown at sea and of Jeremiah O'Brien. */
 function liberty() {
   const [hull, house] = ["#5c676e", "#717c82"];
   const parts = [
-    plan(-1.3, 1.3, 0.18, -0.1, 0.04, "#5a2b24"),
-    plan(-1.3, 1.33, 0.18, 0.04, 0.22, hull),
+    plan(-1.3, 1.3, 0.18, -0.1, 0.03, BOOT),
+    plan(-1.3, 1.33, 0.18, 0.03, 0.22, hull),
     plan(-1.26, 1.26, 0.16, 0.22, 0.24, "#6d6a5e"),
-    plan(0.96, 1.36, 0.14, 0.22, 0.28, hull),
-    box([0.42, 0.2, 0.32], [0, 0.34, 0], house),
-    box([0.24, 0.1, 0.34], [0.07, 0.48, 0], house),
-    rod(0.055, 0.26, [-0.06, 0.6, 0], "#4b555b"),
-    ...boats([-0.12, 0.1], 0.45, 0.18, "#8a9296"),
+    plan(1.0, 1.36, 0.14, 0.22, 0.27, hull),
+    // Three decks and the wheelhouse forward, and one deck less behind the funnel.
+    box([0.26, 0.24, 0.32], [-0.02, 0.36, 0], house),
+    box([0.26, 0.14, 0.32], [-0.28, 0.31, 0], house),
+    box([0.14, 0.08, 0.34], [0.03, 0.51, 0], house),
+    rod(0.055, 0.28, [-0.12, 0.56, 0], "#4b555b"),
+    ...boats([-0.06, -0.32], 0.4, 0.18, "#8a9296"),
     box([0.18, 0.1, 0.22], [-1.14, 0.29, 0], house),
     // A gun at either end.
     rod(0.05, 0.05, [-1.16, 0.37, 0], hull),
-    rod(0.05, 0.05, [1.12, 0.31, 0], hull),
+    rod(0.05, 0.05, [1.12, 0.3, 0], hull),
+    rod(0.008, 0.16, [-1.25, 0.41, 0], "#3a4248", 1.4),
   ];
-  for (const x of [0.88, 0.58, 0.32, -0.4, -0.78])
+  for (const x of [0.88, 0.47, 0.19, -0.56, -0.9])
     parts.push(box([0.18, 0.04, 0.18], [x, 0.26, 0], "#5f6343"));
-  for (const x of [0.73, 0.44, -0.58]) {
-    parts.push(rod(0.014, 0.62, [x, 0.54, 0], "#4a5258"));
+  for (const x of [0.69, 0.32, -0.73]) {
+    // Two posts side by side, with a boom each way.
+    for (const s of [-1, 1]) parts.push(rod(0.012, 0.52, [x, 0.49, s * 0.045], "#4a5258"));
+    parts.push(box([0.02, 0.015, 0.12], [x, 0.72, 0], "#4a5258"));
     for (const way of [-1, 1])
       parts.push(rod(0.008, 0.34, [x + way * 0.11, 0.42, 0], "#4a5258", way * -0.75));
   }
@@ -269,39 +336,75 @@ function liberty() {
   g.computeVertexNormals();
   return g;
 }
-/** A gunboat of the Yangtze flotilla, after Ataka: 68 m long and 10 wide, low in the water, with awnings over the deck. */
+/** A gunboat of the Yangtze flotilla: Ataka, 67.7 m long and 9.75 wide, low in the water. Bridge, masts and funnel stand
+ * where the photograph of 1922 has them. She was white then. The grey of 1938 is our guess. */
 function gunboat() {
   const [hull, deck, house] = ["#8d979b", "#8b6f4e", "#9aa3a6"];
   const parts = [
-    plan(-1.1, 1.1, 0.2, -0.06, 0.12, hull),
-    plan(-1.07, 1.06, 0.18, 0.12, 0.135, deck),
-    box([1.1, 0.12, 0.3], [-0.1, 0.19, 0], house),
-    box([1.2, 0.015, 0.36], [-0.16, 0.265, 0], "#d6cfb8"),
-    box([0.2, 0.16, 0.24], [0.36, 0.33, 0], house),
-    box([0.22, 0.02, 0.28], [0.36, 0.42, 0], "#d6cfb8"),
-    rod(0.05, 0.3, [0.05, 0.42, 0], house),
-    rod(0.052, 0.04, [0.05, 0.56, 0], "#2d3236"),
-    rod(0.01, 0.55, [0.24, 0.6, 0], "#4a5258"),
-    rod(0.01, 0.4, [-0.5, 0.46, 0], "#4a5258"),
+    plan(-1.1, 1.1, 0.2, -0.06, 0.015, BOOT),
+    plan(-1.1, 1.1, 0.2, 0.015, 0.15, hull),
+    plan(-1.07, 1.06, 0.18, 0.15, 0.165, deck),
+    // A tall narrow bridge far forward, and the great mast close behind it.
+    box([0.16, 0.2, 0.22], [0.58, 0.26, 0], house),
+    box([0.2, 0.015, 0.27], [0.57, 0.27, 0], "#d6cfb8"),
+    box([0.18, 0.015, 0.25], [0.58, 0.37, 0], "#d6cfb8"),
+    pole(0.014, 0.6, [0.46, 0.46, 0]),
+    pole(0.008, 0.32, [0.46, 0.88, 0]),
+    box([0.08, 0.03, 0.08], [0.46, 0.4, 0], house),
+    pole(0.01, 0.42, [-0.51, 0.37, 0]),
+    // One thin funnel between low houses.
+    box([0.5, 0.06, 0.22], [0.04, 0.2, 0], house),
+    rod(0.035, 0.24, [0.06, 0.29, 0], house),
+    rod(0.037, 0.03, [0.06, 0.4, 0], "#2d3236"),
+    // Awnings over the after deck.
+    box([0.56, 0.05, 0.24], [-0.72, 0.19, 0], house),
+    box([0.62, 0.012, 0.34], [-0.72, 0.265, 0], "#d6cfb8"),
+    ...[-1, 1].map((side) => box([0.16, 0.035, 0.05], [-0.26, 0.23, side * 0.17], "#b9b39c")),
+    // The two guns against aircraft, before and behind the funnel.
+    pole(0.01, 0.13, [0.25, 0.27, 0], -0.5),
+    pole(0.01, 0.13, [-0.15, 0.27, 0], 0.5),
   ];
   for (const [x, way] of [
-    [0.7, 1],
-    [-0.84, -1],
+    [0.82, 1],
+    [-0.36, -1],
   ])
     parts.push(
-      box([0.1, 0.09, 0.13], [x, 0.18, 0], house),
-      rod(0.012, 0.22, [x + way * 0.14, 0.21, 0], "#3a4248", way * -1.4),
+      box([0.08, 0.08, 0.12], [x, 0.2, 0], house),
+      pole(0.011, 0.2, [x + way * 0.12, 0.22, 0], way * -1.45),
     );
   const g = mergeGeometries(parts);
   g.computeVertexNormals();
   return g;
 }
-/** A river junk with three battened sails, as they carried most of what China moved by water. */
+/** A river junk with three battened sails, as they carried most of what China moved by water: flat below, with a bluff,
+ * square bow and stern. */
 function junk() {
   const [wood, dark, sail] = ["#7a5636", "#4e3825", "#a9713f"];
   const parts = [
-    plan(-0.8, 0.8, 0.2, -0.06, 0.1, dark),
-    plan(-0.8, 0.84, 0.22, 0.1, 0.18, wood),
+    hulk(
+      [
+        [-0.78, 0.14],
+        [-0.5, 0.2],
+        [0.35, 0.2],
+        [0.76, 0.11],
+      ],
+      -0.06,
+      0.1,
+      dark,
+    ),
+    hulk(
+      [
+        [-0.82, 0.17],
+        [-0.5, 0.22],
+        [0.35, 0.22],
+        [0.84, 0.13],
+      ],
+      0.1,
+      0.18,
+      wood,
+    ),
+    // The beam across the bow, higher than the deck.
+    box([0.1, 0.07, 0.28], [0.8, 0.2, 0], dark),
     box([0.42, 0.14, 0.38], [-0.62, 0.24, 0], wood),
     box([0.3, 0.08, 0.36], [-0.7, 0.34, 0], dark),
     box([0.4, 0.08, 0.24], [0, 0.21, 0], "#8c7a55"),
@@ -331,7 +434,7 @@ export const SHIPS = {
   junk: junk(),
   queen: queen(),
   carolina: carolina(),
-  twinTurret: turret("#8d979b", 0.23),
+  twinTurret: turret("#a3adb0", 0.23),
   twinBarrels: barrels(2),
   tripleTurret: turret("#7f8b94", 0.29),
   tripleBarrels: barrels(3),

@@ -26,6 +26,9 @@ const RIGHT = 2;
 const SLIP = 5;
 type Drag = { x: number; y: number; x0: number; y0: number; moved: boolean; button: number; pans: boolean };
 
+/** Keys that work while the camera is in hand, besides those that move the map. */
+const CAMERA = new Set(["Escape", "Enter", "Space", "Equal", "Minus", "F7", "F8"]);
+
 export class Controls {
   private desk: Desk;
   private world: World;
@@ -83,7 +86,7 @@ export class Controls {
     if (this.desk.menu) return;
     this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // A finger moves the map. A mouse draws a box with the left button and moves the map with the others.
-    const pans = e.pointerType === "touch" || e.button !== LEFT;
+    const pans = e.pointerType === "touch" || e.button !== LEFT || this.desk.photo;
     const [x, y] = [e.clientX, e.clientY];
     this.drag = { x, y, x0: x, y0: y, moved: false, button: e.button, pans };
   };
@@ -128,7 +131,7 @@ export class Controls {
       const more = e.shiftKey || e.ctrlKey || e.metaKey;
       return desk.pickAll(more ? [...new Set([...desk.picked, ...ids])] : ids);
     }
-    if (drag.moved) return;
+    if (drag.moved || desk.photo) return;
     const { camera, table } = this.world;
     // The lunch lies beside the map, where there is nothing to order.
     const food = drag.button === LEFT && table.touch(camera.through(e.clientX, e.clientY), true);
@@ -288,7 +291,13 @@ export class Controls {
       if (e.code === "Escape" || e.code === "KeyI") desk.set({ hood: false });
       return;
     }
+    if (desk.paper) {
+      if (e.code === "Escape" || e.code === "F7") desk.set({ paper: false });
+      if (e.code === "F7") e.preventDefault();
+      return;
+    }
     if (desk.menu) return;
+    if (desk.photo && !PAN[e.code] && !CAMERA.has(e.code)) return;
     if (e.code === "KeyA" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       return desk.pickAll(session.mine.map((v) => v.id));
@@ -315,6 +324,8 @@ export class Controls {
       NumpadSubtract: () => faster(-1),
       Digit0: () => desk.direct(!desk.directed),
       KeyF: () => desk.set({ supply: !desk.supply }),
+      F7: () => !session.demo && desk.set({ paper: true, photo: false }),
+      F8: () => desk.set({ photo: !desk.photo }),
       F9: () => desk.set({ bare: !desk.bare }),
       KeyP: () => desk.choose({ map: MAPS[(MAPS.indexOf(desk.settings.map) + 1) % MAPS.length] }),
       KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
@@ -324,6 +335,7 @@ export class Controls {
       KeyN: () => desk.open("stats"),
       KeyE: () => desk.open("log"),
       KeyI: () => desk.set({ hood: true }),
+      Comma: () => desk.open("places"),
       Period: () => !session.watching && desk.open("staff"),
       Slash: () => desk.open("keys"),
       KeyM: () => desk.mute(),
@@ -348,9 +360,11 @@ export class Controls {
         const at = session.units.get(desk.picked[0] ?? -1);
         if (at) desk.goTo(at.x, at.z);
       },
+      ...(desk.photo && { Enter: () => void desk.shoot() }),
       Tab: () => this.next(e.shiftKey),
       Escape: () => {
-        if (desk.bare) desk.set({ bare: false });
+        if (desk.photo) desk.set({ photo: false });
+        else if (desk.bare) desk.set({ bare: false });
         else if (desk.aiming) desk.aim(false);
         else if (desk.panel) desk.set({ panel: null });
         else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();

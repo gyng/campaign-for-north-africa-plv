@@ -5,6 +5,7 @@ import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { date } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
 import { WATCHER, placeOf } from "../sim/session.ts";
+import { t } from "../lang/index.ts";
 import { useDesk } from "./desk.ts";
 import { resume, savedWar } from "./resume.ts";
 import { Keys } from "./KeysPanel.tsx";
@@ -57,7 +58,7 @@ export function Menu({ start }: { start: Start }) {
         ) : (
           <>
             <button className="back" onClick={back}>
-              <ArrowLeft size={18} /> <h2>{title}</h2>
+              <ArrowLeft size={18} /> <h2>{title && t(title)}</h2>
             </button>
             {page === "new" && <NewWar start={start} kind="campaign" {...steps} />}
             {page === "skirmish" && <NewWar start={start} kind="skirmish" {...steps} />}
@@ -71,12 +72,12 @@ export function Menu({ start }: { start: Start }) {
         )}
       </div>
       <Beta>
-        <button onClick={() => turn("changes")}>What changed</button>
-        <button onClick={() => desk.set({ hood: true })}>Under the hood</button>
-        <button onClick={() => turn("credits")}>Credits</button>
-        <button onClick={() => turn("about")}>About</button>
+        <button onClick={() => turn("changes")}>{t("What changed")}</button>
+        <button onClick={() => desk.set({ hood: true })}>{t("Under the hood")}</button>
+        <button onClick={() => turn("credits")}>{t("Credits")}</button>
+        <button onClick={() => turn("about")}>{t("About")}</button>
         <a href={GAMES} target="_blank" rel="noreferrer">
-          More games
+          {t("More games")}
         </a>
       </Beta>
     </div>
@@ -118,15 +119,15 @@ function Home({ start }: { start: Start }) {
       </h1>
       {(running || save) && (
         <button className="item" onClick={() => void resume(desk)}>
-          Continue
+          {t("Continue")}
           <small>
-            {side === WATCHER ? "Watching" : sides[side]}, {date(stage, 0, scene.from, days)}
+            {side === WATCHER ? t("Watching") : sides[side]}, {date(stage, 0, scene.from, days)}
           </small>
         </button>
       )}
-      <Item to="new">New campaign</Item>
-      <Item to="skirmish">Skirmish</Item>
-      <Item to="duel">Two players</Item>
+      <Item to="new">{t("New campaign")}</Item>
+      <Item to="skirmish">{t("Skirmish")}</Item>
+      <Item to="duel">{t("Two players")}</Item>
       <button
         className="item"
         onClick={() =>
@@ -137,11 +138,11 @@ function Home({ start }: { start: Start }) {
           })
         }
       >
-        Tutorial
-        <small>4 minutes</small>
+        {t("Tutorial")}
+        <small>{t("4 minutes")}</small>
       </button>
-      <Item to="settings">Settings</Item>
-      <Item to="keys">Keys</Item>
+      <Item to="settings">{t("Settings")}</Item>
+      <Item to="keys">{t("Keys")}</Item>
     </>
   );
 }

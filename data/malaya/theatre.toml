@@ -11,7 +11,7 @@ fleet = false
 leader = ""
 regions = ["the west coast", "the hills", "the east coast"]
 look = "jungle"
-source = "Units, commanders and dates after Wikipedia. Coasts by Natural Earth. Strengths and ratings are our estimates"
+source = "Units, commanders and dates after Kirby's official history and Wikipedia. Coasts by Natural Earth. Strengths and ratings are our estimates"
 
 # What is different here from the common rules. All of it is new.
 [terrain.clear]

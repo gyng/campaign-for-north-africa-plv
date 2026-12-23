@@ -85,9 +85,19 @@ export function dress(look: string, key = "") {
     Object.assign(PAINT, { commonwealth: "#59623f" });
     Object.assign(UNIFORM, { commonwealth: "#69734a" });
   }
+  // The yellow lines on Japanese tanks went out of use in 1942.
+  if (key === "burma" || look === "island") CAMO.stripe = PAINT.japanese;
+  // Dark grey was the only paint of the German army until 1943, but for the desert.
+  if (look === "steppe") PAINT.german = "#626b71";
   if (look !== "polder") return;
   Object.assign(PAINT, WEST.paint);
   Object.assign(UNIFORM, WEST.cloth);
+}
+/** The German army in Africa was told on 17 March 1941 to paint its dark grey vehicles yellow-brown. That took time, so
+ * they are grey under the dust in 1941, and brown from 1942. */
+const DESERT_COAT = [PAINT.german, "#9a8050"] as const;
+export function season(look: string, day: string) {
+  if (look === "desert") PAINT.german = DESERT_COAT[day < "1942" ? 0 : 1];
 }
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {

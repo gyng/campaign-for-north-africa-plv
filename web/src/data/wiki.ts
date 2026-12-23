@@ -87,6 +87,8 @@ export const UNIT_PAGES: Record<string, string> = {
   "1st South African Brigade": "1st South African Infantry Brigade",
   "Carpathian Brigade": "Polish Independent Carpathian Rifle Brigade",
   "1st Free French Brigade": "1st Free French Division",
+  "Schwerin Group": "Gerhard von Schwerin",
+  "King's Dragoon Guards": "1st King's Dragoon Guards",
   "62nd Trento Regiment": 'it:62º Reggimento fanteria "Sicilia"',
   "Bardia Garrison": "Bardia",
   "11th Infantry Regiment": "5th Division (Imperial Japanese Army)",
@@ -116,7 +118,8 @@ export const UNIT_PAGES: Record<string, string> = {
   "2nd Malaya Brigade": "2nd Malaya Infantry Brigade",
   "53rd Infantry Brigade": "53rd Brigade (United Kingdom)",
   "18th Division": "18th Infantry Division (United Kingdom)",
-  "7th Parachute Division": "7th Parachute Division",
+  "Division Erdmann": "7th Parachute Division",
+  "Kampfgruppe Knaust": "Battle of Arnhem",
   "85th Division": "85th Infantry Division (Wehrmacht)",
   "59th Division": "59th Infantry Division (Wehrmacht)",
   "245th Division": "245th Infantry Division (Wehrmacht)",
@@ -339,7 +342,6 @@ const SAME = [
   "Hans von Tettau",
   "Walter Harzer",
   "Heinz Harmel",
-  "Bernhard Klosterkemper",
   "Lashmer Whistler",
   "Colin Barber",
   "Norman Gwatkin",
@@ -366,7 +368,7 @@ const SAME = [
   "Ye Zhao",
   "Zhang Zizhong",
   "Song Xilian",
-  "Hu Zongnan",
+  "Tao Zhiyue",
   "Fedor von Bock",
   "Heinz Guderian",
   "Leo Geyr von Schweppenburg",
@@ -410,6 +412,23 @@ const SAME = [
   "Afanasy Beloborodov",
   "Semyon Timoshenko",
   "Georgy Zhukov",
+  "Semyon Budyonny",
+  "Fyodor Remezov",
+  "Fyodor Kuznetsov",
+  "Vasily Gordov",
+  "Vasily Yushkevich",
+  "Yakov Cherevichenko",
+  "Yakov Kreizer",
+  "Konstantin Rakutin",
+  "Ivan Boldin",
+  "Stepan Akimov",
+  "Arkady Yermakov",
+  "Dmitry Onuprienko",
+  "Leonid Sandalov",
+  "Hans-Jürgen von Arnim",
+  "Friedrich Kirchner",
+  "Otto-Ernst Ottenbacher",
+  "Walther Fischer von Weikersthal",
   "Renya Mutaguchi",
   "Stuart Greeves",
   "Frederick Loftus-Tottenham",
@@ -469,7 +488,6 @@ export const PERSON_PAGES: Record<string, string> = {
   "Ruggero Tracchia": "it:Ruggero Tracchia",
   "Mario Balotta": "it:Mario Balotta",
   "Alessandro Gloria": "it:Alessandro Gloria",
-  "Luigi Sibille": "it:Luigi Sibille",
   "Antonio Franceschini": "it:Antonio Franceschini",
   "Mario Marghinotti": "it:Mario Marghinotti",
   "Armando Pescatori": "it:Armando Pescatori",
@@ -480,9 +498,28 @@ export const PERSON_PAGES: Record<string, string> = {
   "Nazzareno Scattaglia": "it:Nazzareno Scattaglia",
   "Francesco La Ferla": "it:Francesco La Ferla",
   "Mario Soldarelli": "it:Mario Soldarelli",
+  "Arturo Torriano": "it:Arturo Torriano",
+  "Emilio Becuzzi": "it:Emilio Becuzzi",
+  "Ismaele Di Nisio": "it:Ismaele Di Nisio",
+  "Francesco Arena": "Francesco Antonio Arena",
+  "George Richards": "George Richards (British Army officer)",
+  "Arthur Fisher": "Arthur Fisher (British Army officer)",
+  "Giuseppe Amico": "Giuseppe Amico",
+  "Giuseppe Falugi": "Giuseppe Falugi",
+  "Giovanni Battista Oxilia": "Giovanni Battista Oxilia",
+  "Adolfo Infante": "Adolfo Infante",
+  "Carlo Ceriana-Mayneri": "Carlo Ceriana-Mayneri",
+  "Karl Böttcher": "Karl Böttcher",
+  "Erwin Menny": "Erwin Menny",
+  "Eduard Crasemann": "Eduard Crasemann",
+  "Heinrich Kirchheim": "Heinrich Kirchheim",
+  "Maximilian von Herff": "Maximilian von Herff",
+  "Edward Puttick": "Edward Puttick",
+  "Gerhard von Schwerin": "Gerhard von Schwerin",
   "Dmitry Pavlov": "Dmitry Pavlov (general)",
   "Vasily Kuznetsov": "Vasily Kuznetsov (general)",
   "Mikhail Petrov": "Mikhail Petrov (general)",
+  "Andrey Yeremenko": "Andrey Yeryomenko",
   "Mikhail Yefremov": "Mikhail Yefremov (military commander)",
   "Walter Krueger": "Walter Krueger",
   "Isamu Yokoyama": "Isamu Yokoyama",
@@ -502,6 +539,7 @@ export const PERSON_PAGES: Record<string, string> = {
   "Tokutaro Sakurai": "Tokutaro Sakurai",
   "Shah Nawaz Khan": "Shah Nawaz Khan (general)",
   "Shigesaburo Miyazaki": "Shigesaburō Miyazaki",
+  "Yoshihide Hayashi": "Yoshihide Hayashi",
   "William Slim": "William Slim, 1st Viscount Slim",
   "Geoffrey Evans": "Geoffrey Evans (British Army officer)",
   "Michael Calvert": "Mike Calvert",
@@ -612,9 +650,26 @@ export const KIT_HILLS: Partial<Record<Nation, Tools>> = {
     cars: ["Armoured cars and Stuarts", "M3 Stuart"],
   },
 };
-/** What a nation had in this theatre. */
-export const kitOf = (nation: Nation, { key, look }: { key: string; look: string }) =>
-  (key === "burma" ? KIT_HILLS : { polder: KIT_1944, island: KIT_1945 }[look])?.[nation] ?? KIT[nation];
+/** What changed in the desert: the last line that had come by then. After Wikipedia's articles on each weapon and regiment. */
+const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() => {
+  const { commonwealth } = KIT;
+  // The 11th Hussars crossed the frontier in cars of the 1920s and a few Morrises.
+  const first = {
+    ...commonwealth,
+    cars: ["Rolls-Royce and Morris cars", "Rolls-Royce armoured car"] as const,
+  };
+  const both = { ...commonwealth, at: ["2-pounder and 6-pounder", "Ordnance QF 6-pounder"] as const };
+  return [
+    { from: "1940-09-01", kit: { commonwealth: first } },
+    { from: "1941-03-01", kit: {} },
+    { from: "1942-05-01", kit: { commonwealth: both } },
+  ];
+})();
+/** What a nation had in this theatre, on this day of the war. */
+export const kitOf = (nation: Nation, { key, look }: { key: string; look: string }, date = "") =>
+  (key === "africa" ? KIT_DESERT.findLast((k) => k.from <= date)?.kit : undefined)?.[nation] ??
+  (key === "burma" ? KIT_HILLS : { polder: KIT_1944, island: KIT_1945 }[look])?.[nation] ??
+  KIT[nation];
 /** By the scenario's key. */
 export const WAR_PAGES: Record<string, string> = {
   race: "Operation Sonnenblume",

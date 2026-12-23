@@ -1,6 +1,8 @@
 // Where the game knowingly differs from the record, or where the record is not certain. A small mark beside the item
 // says so. Ranks were checked against the dated promotions on generals.dk and against Wikipedia, English and Italian, in December 2026.
 const UNSURE = "We found no dated source for this rank.";
+const RESERVE =
+  "The plan kept its corps in reserve, to help another corps or to land on the south coast. Where and when it lands here is our choice.";
 const people = (text: string, names: string[]) => names.map((name) => [name, text] as const);
 
 /** Names on the map of 1938, in the spelling of the Chinese Post Office, and what the places are called now. */
@@ -71,14 +73,19 @@ const NOW = {
 
 /** By the name of a person, unit, tank or campaign, as the game writes it. */
 export const ERRATA: Record<string, string> = Object.fromEntries([
-  ...people(UNSURE, [
+  ...people(UNSURE, ["Francesco Argentino", "Alessandro de Guidi"]),
+  [
     "Ettore Baldassarre",
-    "Pietro Maggiani",
-    "Antonio Antonelli",
-    "Francesco Argentino",
-    "Alessandro de Guidi",
-  ]),
-  ["Giorgio Masina", "We know that he was a general, but not which grade."],
+    "Two lists of commanders have him leave this division in July 1940. His biography has him lead it in the spring of 1941, as here.",
+  ],
+  [
+    "Bortolo Zambon",
+    "Sources differ on when he left this division, in October 1941 or at the end of that year. Here he stays until January 1942.",
+  ],
+  [
+    "Theodor von Sponeck",
+    "Sources differ on when he became a major general. One says on 1 November 1942, a week into the battle.",
+  ],
   [
     "Bernard Freyberg",
     "Sources differ. Some date his promotion to lieutenant general to March 1942, as here, and one to March 1943.",
@@ -115,11 +122,8 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "Period signs",
     "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. Soviet signs are from a US handbook of 1946, TM 30-430, chapter XII, and British and Japanese staffs get no flags of their own for corps and armies here. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
   ],
-  ...people(UNSURE, ["Fritz Henke", "Karl-Heinz Becker", "Sepp Krafft", "Eberhard Lange", "William Ekman"]),
-  [
-    "Walter Harzer",
-    "Sources differ. Some already make him a colonel here. SS ranks are given as those of the army.",
-  ],
+  ...people(UNSURE, ["Fritz Henke", "Karl-Heinz Becker", "Sepp Krafft", "Eberhard Lange"]),
+  ["Walter Harzer", "He became a colonel on 30 November 1944. SS ranks are given as those of the army."],
   ["Heinz Harmel", "SS ranks are given as those of the army."],
   [
     "Holland",
@@ -133,6 +137,28 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ["9th SS Reconnaissance Battalion", "It has no article of its own. The link goes to its division."],
   ["Hermann Göring Training Regiment", "It has no article of its own. The link goes to its division."],
   ["Eindhoven Garrison", "Our name for the flak and depot troops there."],
+  ["Division Erdmann", "It became the 7th Parachute Division in November 1944. The link goes to that one."],
+  ["180th Division", "In September 1944 it still was a training division, and was called Division No. 180."],
+  [
+    "Division von Tettau",
+    "Its tanks were 17 captured French ones, most of them with flamethrowers. They are shown as assault guns, and as fewer.",
+  ],
+  [
+    "Kampfgruppe Knaust",
+    "It has no article of its own. The link goes to the battle. Most of its tanks were old Panzer IIIs, and it had a few Tigers. All are rated as Panzer IV here.",
+  ],
+  [
+    "9th SS Panzer Division",
+    "It had given most of its heavy weapons to the 10th. Sources count two Panthers that could fight, and a few tank destroyers.",
+  ],
+  [
+    "10th SS Panzer Division",
+    "Sources differ on its tanks: 5 to 14 Panzer IVs that could fight, or 24 tanks and assault guns of all kinds. Here it has about 20.",
+  ],
+  [
+    "506th Heavy Panzer Battalion",
+    "It had 45 tanks. One of its three companies went to Aachen, so only two are here.",
+  ],
   [
     "Kampfgruppe Becker",
     "It stands for all that the II Parachute Corps sent to the Reichswald. The strength is our estimate.",
@@ -144,10 +170,24 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "This rating is our estimate, set beside those of the board game.",
   ]),
   ["Gazala", "The strengths at the start are our estimates."],
-  // Malaya. Commanders and dates are from the lists on Wikipedia, the rest is said in data/malaya.
+  [
+    "El Alamein",
+    "Rommel was ill in Austria when the battle began, and Georg Stumme led the army. Stumme died on 24 October, and Rommel was back on the 25th.",
+  ],
+  [
+    "The frontier passes",
+    "Operation Battleaxe lasted three days, from 15 to 17 June 1941. Here the fight goes on for three weeks.",
+  ],
+  [
+    "Mechili",
+    "A what-if. In April 1941 the 7th Armoured Brigade was in Egypt without tanks, and the 3rd had few left.",
+  ],
+  ["Dash for Derna", "A what-if. The strengths are our estimates."],
+  ["Schwerin Group", "Parts of the 5th Light Division under their commander's name. The link goes to him."],
+  // Malaya. The sources are named in data/malaya/campaign.toml.
   [
     "Fall of Singapore",
-    "The map, the order of battle and all strengths are ours, not the board game's. The causeway cannot be blown, and there are no landings from the sea behind the front.",
+    "The map, the order of battle and all strengths are ours, not the board game's. The causeway cannot be blown, and there are no landings from the sea behind the front. When the 6th and 14th Tank Regiments landed is our estimate.",
   ],
   ...["Type 97 Chi-Ha", "Type 95 Ha-Go"].map((name) => [
     name,
@@ -155,10 +195,22 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ]),
   ["1st Tank Regiment", "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."],
   ["6th Tank Regiment", "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."],
-  ...["3rd Guards Regiment", "4th Guards Regiment", "5th Guards Regiment"].map((name) => [
-    name,
-    "The Guards came by land through Siam. The day on which each regiment arrives is our estimate.",
-  ]),
+  [
+    "3rd Guards Regiment",
+    "The Guards came by land through Siam. The day on which this regiment arrives is our estimate.",
+  ],
+  [
+    "4th Guards Regiment",
+    "It came by land through Siam, and was at Taiping on 23 December. Kunishi took it over from Masaki on 2 January.",
+  ],
+  [
+    "5th Guards Regiment",
+    "It came by land through Siam, and was at Ipoh on 10 January. The day it arrives in Singora is worked out from that.",
+  ],
+  [
+    "21st Infantry Regiment",
+    "The British official history has it land on 27 December in one place and on 8 January in another. We take the first.",
+  ],
   ["Hideo Iwakuro", "Some lists call him Takeo Iwaguro."],
   ["18th Division", "Without its 53rd Brigade, which came two weeks earlier and is a unit of its own."],
   ["Penang Garrison", "In the war it left the island without a fight on 17 December."],
@@ -186,7 +238,15 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "One of its tank regiments fought at Wuhan, in October. Here half of the division comes, and earlier.",
   ],
   ["Matang Garrison", "Our name for the marines and the parts of the 53rd Division that held the fort."],
-  ["Masayoshi Ito", "He was wounded at the end of September, and Yaheita Saito took over the division."],
+  [
+    "Masayoshi Ito",
+    "He was wounded in September 1938 and went home. Yaheita Saito got the division on 9 November.",
+  ],
+  ["Guan Linzheng", "In September 1938 he went up to the 32nd Corps, and Zhang Yaoming took over this army."],
+  [
+    "Tao Zhiyue",
+    "He took this army over on 28 July 1938. Some lists still have Hu Zongnan here, who led the corps above it.",
+  ],
   [
     "Chen Cheng",
     "In 1938 he had the title of general, and the full rank from May 1939. Both wore three stars.",
@@ -209,32 +269,33 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ["BT-7 and T-26", "Two light tanks in one rating, which is our estimate. The link goes to the BT."],
   [
     "T-34 and KV-1",
-    "Two tanks in one rating, which is our estimate. In June 1941 the 6th Mechanized Corps had 352 or more of them, and older tanks besides.",
+    "Two tanks in one rating, which is our estimate. In June 1941 the 6th Mechanized Corps had about 450 of them, and 680 older tanks besides.",
   ],
   ["6th Mechanized Corps", "The link goes to the division that it grew into."],
   ["XXIV Panzer Corps", "Until 1942 the corps with tanks were called motorized army corps."],
   ["11th Army", "It belonged to the Northwestern Front, beside this one."],
-  ["Yartsevo Group", "It has no article of its own. The link goes to the battle."],
+  [
+    "Yartsevo Group",
+    "It has no article of its own. The link goes to the battle. In the real war it became the new 16th Army on 10 August, under the same general.",
+  ],
   [
     "Konstantin Rokossovsky",
-    "Sources differ on when he became a lieutenant general, in July or in September 1941. Here he still is a major general.",
+    "Sources differ on when he became a lieutenant general, in July or in September 1941. Here it is 11 September.",
+  ],
+  ["Leonid Govorov", "His full rank was Major General of Artillery."],
+  [
+    "Dmitry Onuprienko",
+    "Kombrig, or brigade commander, was an older rank. Most who held it became generals or colonels in 1940.",
   ],
   [
-    "Leonid Govorov",
-    "Dmitry Lelyushenko led this army first, until he was wounded on 18 October. His rank was Major General of Artillery.",
+    "Mikhail Khatskilevich",
+    "He was killed in the first days of the war. Most sources give 25 June 1941, others 27 June to 1 July.",
   ],
   [
-    "Pavel Kurochkin",
-    "He took this army over on 6 July 1941. Fyodor Remezov led it for the ten days before that.",
+    "Otto-Ernst Ottenbacher",
+    "He was badly burned when his aircraft was shot down in the middle of October 1941. We are not sure who led the corps until Model came.",
   ],
-  [
-    "Pyotr Sobennikov",
-    "This army had five commanders in its first three months. He led it from September to 10 October.",
-  ],
-  ["Mikhail Yefremov", "He led this army from 25 October 1941. Dmitry Onuprienko had raised it."],
-  ["Ferdinand Schaal", "He became a general of panzer troops on 1 October 1941."],
-  ["Ivan Konev", "He led the 19th Army until September, and the whole front after that."],
-  ["Georg-Hans Reinhardt", "He led this corps until 5 October, and Panzer Group 3 after that."],
+  ["Walter Model", "Sources differ on when he took over the XLI Corps, from 26 October to 14 November 1941."],
   [
     "Operation Olympic",
     "This never happened. Japan surrendered in August 1945, after the atomic bombs on Hiroshima and Nagasaki and the Soviet Union's declaration of war, and historians still debate what decided it. The plans and the units are real. Their strengths, and all dates after the first days, are ours. Civilians, gas and atomic weapons are left out. So are the islands off the coast, which were to be taken first, and the Japanese divisions that guarded the north.",
@@ -266,20 +327,28 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "In 1948 an American court sentenced him to death as the commander responsible for the killing of captured airmen in medical experiments at Kyushu Imperial University. The sentence became life in prison, where he died in 1952.",
   ],
   ["2nd Marine Division", "Many books still have the 4th here. The 2nd took its place in June 1945."],
-  ["81st Infantry Division", "The plan kept its corps in reserve. Where and when it lands is our choice."],
-  ["98th Infantry Division", "The plan kept its corps in reserve. Where and when it lands is our choice."],
+  ["81st Infantry Division", RESERVE],
+  ["98th Infantry Division", RESERVE],
   [
     "40th Infantry Division",
     "It was to take the small islands first. When it follows to Kyushu is our guess.",
   ],
   ["11th Airborne Division", "It comes by sea here. When it lands is our guess."],
+  [
+    "5th Independent Tank Brigade",
+    "It has the 37th Tank Regiment with it, on loan from the 6th Brigade. Sources differ on which tanks it had.",
+  ],
+  [
+    "6th Independent Tank Brigade",
+    "In July 1945 it went to the Satsuma peninsula, and one of its two tank regiments to the 5th Brigade.",
+  ],
   ["1st Artillery Command", "The heavy guns of the 57th Army, put together as one unit."],
   [
     "Masayasu Nakayama",
     "The Japanese list of commanders has the post empty from 17 July 1945. We found nobody after him.",
   ],
   ["Akisaburo Futami", "He led the division as acting commander from 16 July 1945."],
-  ["Eikuma Ishida", "We are not sure how his first name was read."],
+  ["Eiguma Ishida", "Some lists read his first name as Eikuma."],
   [
     "Sherman and Pershing",
     "Two tanks in one rating, which is our estimate. Twelve Pershings reached Okinawa in the summer of 1945, after the fighting there. Every tank unit here shows one in four.",

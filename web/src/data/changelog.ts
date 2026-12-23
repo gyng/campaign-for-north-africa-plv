@@ -14,6 +14,29 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.19",
+    date: "2026-12-24",
+    title: "Read All About It",
+    summary:
+      "A newspaper every week, set like the front pages of its country, with pictures from your own war. And every campaign checked against the history.",
+    kinds: {
+      New: [
+        "A newspaper for each week of the war. F7 opens it. Each side has its own, laid out like papers of its country in those years, with a map of the front, photographs of what happened, and advertisements that know how your supply is doing",
+        "What the papers print from abroad really happened in those days: almost 800 items, each with its source",
+        "Italian, German, Soviet, Japanese and Chinese papers print adverts and notices in their own language. One button puts the news of your war in that language too, or everything in English. News from abroad is in English for now",
+        "A camera. F8 takes the counters, names and lines away. Take pictures in colour or as an old print, and the paper prints them",
+        "Places: a list of towns, ports and landmarks to go to. The comma key opens it",
+        "The first steps to other languages: the menu, the settings and the buttons in Italian, German, Russian, Japanese and Chinese. The rest is still in English",
+      ],
+      Fixed: [
+        "Units, strengths, commanders and starting places in every campaign, after an audit. Commanders now change on the day they did",
+        "Tanks, aircraft and ships wear the colours and markings of their year",
+        "Portraits and photographs that showed the wrong time or place",
+      ],
+      "Under the hood": ["`tools/langs.mjs` finds names that a foreign paper could not print"],
+    },
+  },
+  {
     version: "0.18",
     date: "2026-12-24",
     title: "Behind the Lines",

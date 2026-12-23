@@ -10,7 +10,7 @@ import { Controls } from "./input/controls.ts";
 import { World } from "./render/world.ts";
 import { Core } from "./sim/core.ts";
 import { clearSave, writeLog, writeSave } from "./sim/save.ts";
-import { Session } from "./sim/session.ts";
+import { type GameEvent, Session } from "./sim/session.ts";
 import { arrive, travel, whereTo } from "./sim/travel.ts";
 import { App } from "./ui/App.tsx";
 import type { Start } from "./ui/NewWar.tsx";
@@ -45,10 +45,6 @@ const core = await first(
 );
 const place = core.catalog.theatres[core.catalog.theatre];
 dress(place.look, place.key);
-place.flags.forEach((flag, side) => {
-  const file = new URL(`./flags/${flag}.webp`, document.baseURI);
-  document.documentElement.style.setProperty(`--flag${side}`, `url("${file}")`);
-});
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
@@ -74,6 +70,28 @@ director.dogfight = () => world.flights.dogfight;
 desk.goTo = (x, z, far) => {
   desk.direct(false);
   world.camera.goTo(x, z, far);
+};
+desk.photograph = world.photograph;
+desk.hold = (hand) => world.camera.hold(hand);
+desk.middle = () => world.camera.target;
+/** What the press takes pictures of, and how long it waits between two, in milliseconds. */
+const PRESS = new Set(["town", "destroyed", "surrendered", "fleet", "raid", "round"]);
+const REST = 9000;
+/** A picture with less in it than this is taken again. See `detail` in ui/album.ts. */
+const DULL = 8;
+let pressed = 0;
+const press = (e: GameEvent) => {
+  const now = performance.now();
+  const quiet = session.demo || session.loading || desk.menu || desk.reel || document.hidden;
+  if (quiet || !PRESS.has(e.type) || now - pressed < REST || !(session.watching || session.sight[e.hex]))
+    return;
+  pressed = now;
+  // Shells take a moment to land.
+  setTimeout(async () => {
+    const print = await desk.press({ x: e.x, z: e.z });
+    // Often the dust hides everything. Once it has settled there may be more to see.
+    if (print && print.detail < DULL) setTimeout(() => void desk.press({ x: e.x, z: e.z }), 2600);
+  }, 700);
 };
 desk.pip = (name, frame, aim) => world.pip.show(name, frame, aim);
 desk.frame = () =>
@@ -179,6 +197,7 @@ session.onEvent = (e) => {
   director.hear(e);
   if (desk.menu) return;
   world.show(e);
+  press(e);
   if (e.type === "town") {
     const { name, size } = session.catalog.towns[e.a];
     const won = e.b === session.side;

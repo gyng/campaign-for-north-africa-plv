@@ -8,6 +8,8 @@ type Set_ = { mesh: THREE.InstancedMesh; state: THREE.InstancedBufferAttribute |
 
 /** One in the desert, where paint is sand coloured and patterned. Green countries set it to zero. */
 export const DRY = { value: 1 };
+/** One while the British painted their vehicles in the slanting bands of the Caunter scheme, up to the end of 1941. */
+export const BANDED = { value: 1 };
 
 /** Paint for vehicles: a pattern in the vehicle's own metres, dust on the low parts, and soot on a wreck. */
 function coated() {
@@ -20,6 +22,7 @@ function coated() {
     earth: { value: new THREE.Color(CAMO.earth) },
     stripe: { value: new THREE.Color(CAMO.stripe) },
     dry: DRY,
+    banded: BANDED,
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -42,7 +45,7 @@ function coated() {
       .replace(
         "#include <common>",
         `#include <common>
-        uniform vec3 slate, silver, green, sand, earth, stripe; uniform float dry;
+        uniform vec3 slate, silver, green, sand, earth, stripe; uniform float dry, banded;
         varying vec3 own; varying vec3 hue; varying float pattern; varying float soot;
         float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
         float blot(vec3 p) {
@@ -67,7 +70,7 @@ function coated() {
           coat = mix(hue, sand, dry * 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
         } else if (pattern > 2.5) {
           coat = mix(hue, green, 0.8 * smoothstep(0.5, 0.58, blot(own * vec3(1.5, 2.4, 1.8) + 5.0)));
-        } else if (pattern > 1.5 && dry > 0.5) {
+        } else if (pattern > 1.5 && dry * banded > 0.5) {
           // Caunter: straight-edged bands that run down the side.
           float band = fract((own.x * 0.8 + own.y * 0.95 + abs(own.z) * 0.35 + 1.1) / 4.4);
           coat = band < 0.2 ? mix(hue, silver, 0.85) : band < 0.45 ? mix(hue, slate, 0.8) : hue;

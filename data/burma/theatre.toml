@@ -12,7 +12,7 @@ fleet = false
 leader = ""
 regions = ["the west", "the middle", "the east"]
 look = "jungle"
-source = "Units, commanders and dates after Wikipedia in English and Japanese. Coasts and rivers by Natural Earth. Strengths and ratings are our estimates"
+source = "Units, commanders and dates after Kirby's official history and Wikipedia. Coasts and rivers by Natural Earth. Strengths and ratings are our estimates"
 
 # --- What is different here. All of it is new. ---
 

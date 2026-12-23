@@ -1,5 +1,5 @@
 // Buttons above the small map that paint the whole map, with the key to the colours.
-import { EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
+import { Camera, EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
 import { LAYERS, type Layer, ORDER, soils } from "../data/layers.ts";
 import { SIDES } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
@@ -94,6 +94,14 @@ export function Layers() {
             </Icon>
           );
         })}
+        <Icon
+          name="Camera"
+          about="Take photographs, without counters, names or panels."
+          keys="F8"
+          onClick={() => desk.set({ photo: true })}
+        >
+          <Camera size={16} />
+        </Icon>
         {bare}
       </nav>
     </section>

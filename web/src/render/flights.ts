@@ -7,6 +7,7 @@ import type { Point } from "./trails.ts";
 import type { ModelName } from "./models.ts";
 import { Grid } from "../sim/hex.ts";
 import { PAINT } from "../data/look.ts";
+import { today } from "../data/words.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
@@ -27,8 +28,12 @@ const FALL = 0.32;
 /** Half the span, in metres. */
 const TIP: Partial<Record<ModelName, number>> = {
   stuka: 6.6,
+  stukaEast: 6.6,
   hurricane: 6,
+  hurricaneEast: 6,
   bf109: 4.8,
+  bf109East: 4.8,
+  cr42: 4.8,
   fw190: 5.2,
   typhoon: 6.3,
   buffalo: 5.3,
@@ -277,7 +282,7 @@ export class Flights {
   /** What flies in place `i`. Fighters guard and scout, and one goes along with the bombers. */
   private kind({ side, job }: Flight, i: number, count: number) {
     const { theatre } = this.session;
-    const { fighter, bomber } = airOf(theatre.nations[side], theatre);
+    const { fighter, bomber } = airOf(theatre.nations[side], theatre, today(this.session));
     const guards = job === "cover" || job === "recon" || (i > 0 && i === count - 1);
     const model = guards ? fighter : bomber;
     return { model, hunts: guards || fighter === bomber };

@@ -22,6 +22,9 @@ import { Menu } from "./Menu.tsx";
 import { Layers } from "./Layers.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { News } from "./News.tsx";
+import { Paper } from "./Paper.tsx";
+import { PhotoMode } from "./PhotoMode.tsx";
+import { PlacesPanel } from "./PlacesPanel.tsx";
 import { ShipsPanel } from "./ShipsPanel.tsx";
 import { StaffPanel } from "./StaffPanel.tsx";
 import { StatsPanel } from "./StatsPanel.tsx";
@@ -34,6 +37,7 @@ const PANELS = {
   air: AirPanel,
   ships: ShipsPanel,
   staff: StaffPanel,
+  places: PlacesPanel,
   stats: StatsPanel,
   keys: KeysPanel,
   log: LogPanel,
@@ -63,6 +67,8 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
     <Menu start={start} />
   ) : desk.session.over ? (
     <Ending key={desk.wars} start={start} leave={demo} />
+  ) : desk.photo ? (
+    <PhotoMode />
   ) : desk.bare ? (
     <Layers />
   ) : (
@@ -94,12 +100,16 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
   document.body.classList.toggle("duel", desk.duel.on);
   document.body.classList.toggle("replaying", !!desk.reel);
   document.body.classList.toggle("bare", desk.bare && !desk.menu);
+  const camera = desk.photo && !desk.menu;
+  document.body.classList.toggle("photo", camera);
+  document.body.dataset.film = camera ? desk.film : "";
   return (
     <Tooltip.Provider delayDuration={350}>
       {page}
       {!(desk.menu && !desk.duel.on) && <Chat />}
-      {!desk.menu && !desk.bare && <Beta />}
+      {!desk.menu && !desk.bare && !camera && <Beta />}
       {desk.hood && <Hood />}
+      {desk.paper && <Paper />}
     </Tooltip.Provider>
   );
 }

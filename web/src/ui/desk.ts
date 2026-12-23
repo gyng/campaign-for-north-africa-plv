@@ -1,5 +1,9 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
 import type { Layer } from "../data/layers.ts";
+import { type Film, Album, detail, develop } from "./album.ts";
+import { latest, perIssue } from "../data/paper.ts";
+import type { Shot } from "../render/photo.ts";
+import { nearest } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
 import type { Situation } from "../data/barks.ts";
@@ -23,7 +27,9 @@ export type Hover = {
   plan: { way: number[]; effort: number } | null;
   odds: Odds | null;
 };
-export type Panel = "air" | "ships" | "staff" | "stats" | "keys" | "log" | "calendar" | null;
+/** Somewhere, and when something happened there. Without a time it is now. */
+type Spot = { x: number; z: number; stage?: number; part?: number };
+export type Panel = "air" | "ships" | "staff" | "places" | "stats" | "keys" | "log" | "calendar" | null;
 export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad" | "pasta" | "wine";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 
@@ -61,6 +67,56 @@ export class Desk {
   layer: Layer | null = null;
   /** Only the land: no units, names or panels. */
   bare = false;
+  /** The player has the camera in hand. */
+  photo = false;
+  film: Film = "old";
+  /** Which way it looks, and from how high, 0 to 1. */
+  view = { turn: 0.5, lift: 0.35 };
+  /** The newspaper is open. */
+  paper = false;
+  readonly album = new Album();
+  photograph: (shot: Shot) => Promise<HTMLCanvasElement> = () => Promise.reject(new Error("no camera yet"));
+  hold: (hand: { yaw: number; pitch: number } | null) => void = () => {};
+  /** What the main camera looks at. */
+  middle: () => { x: number; z: number } = () => ({ x: 0, z: 0 });
+  /** The last week whose paper was opened. */
+  private read = 0;
+  get unread() {
+    return latest(this.session) > this.read;
+  }
+  placeName = (at: { x: number; z: number }) => nearest(this.session, at).name;
+  readPaper = (week: number) => void (this.read = week);
+  issueOf = (p: { stage: number }) => Math.floor(p.stage / perIssue());
+
+  look3d(change: Partial<{ turn: number; lift: number }>) {
+    this.view = { ...this.view, ...change };
+    const { turn, lift } = this.view;
+    this.hold(this.photo ? { yaw: (turn - 0.5) * 2 * Math.PI, pitch: 0.12 + lift * 1.3 } : null);
+    this.touch();
+  }
+  private async take(shot: Shot, film: Film, at: Spot, own: boolean) {
+    const { stage, part } = { ...this.session.hud, ...at };
+    const where = nearest(this.session, at).name;
+    const picture = develop(await this.photograph(shot), film);
+    const facts = { stage, part, x: at.x, z: at.z, where, own, detail: detail(picture) };
+    const print = await this.album.add(picture, facts);
+    this.touch();
+    return print;
+  }
+  /** Takes what the player sees. */
+  shoot = () => {
+    const wide = 1920;
+    this.sound("pick");
+    return this.take(
+      { wide, high: Math.round((wide * innerHeight) / innerWidth) },
+      this.film,
+      this.middle(),
+      true,
+    );
+  };
+  /** The newspaper's photographer goes to a place. The paper map has nothing to take a picture of. */
+  press = async (aim: Spot) =>
+    this.settings.map === "paper" ? null : this.take({ wide: 720, high: 420, aim }, "colour", aim, false);
   /** The war that is over, being looked at again. */
   reel: Reel | null = null;
   /** Its colours, a pixel for each hex. */
@@ -173,6 +229,9 @@ export class Desk {
         | "supply"
         | "layer"
         | "bare"
+        | "photo"
+        | "film"
+        | "paper"
         | "spy"
         | "plans"
         | "reel"
@@ -187,6 +246,7 @@ export class Desk {
   ) {
     Object.assign(this, change);
     if (change.supply) this.learn("supply");
+    if (change.photo !== undefined) this.look3d({});
     this.touch();
   }
   /** What the player has done once is not taught again, in this war or the next. */
@@ -228,11 +288,23 @@ export class Desk {
     this.look = null;
     this.line = null;
     this.log.entries = [];
+    this.album.clear();
+    this.read = 0;
     this.groups = [];
     this.apm = new Apm();
     this.aiming = false;
     this.wars++;
-    Object.assign(this, { dump: null, hover: null, box: null, supply: false, panel: null, toast: null });
+    Object.assign(this, {
+      dump: null,
+      hover: null,
+      box: null,
+      supply: false,
+      panel: null,
+      toast: null,
+      paper: false,
+      photo: false,
+    });
+    this.hold(null);
     this.touch();
   }
 

@@ -1,4 +1,5 @@
 // What the player chose, kept in the browser.
+import { type Language, speak } from "../lang/index.ts";
 import type { Skill, Temper } from "../sim/session.ts";
 
 export const PIECES = ["models", "counters", "both"] as const;
@@ -6,7 +7,11 @@ export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american", "soviet"] as const;
 export const MAPS = ["land", "both", "paper"] as const;
 export type Signs = (typeof SIGNS)[number];
+/** How much of a foreign newspaper is in its own language: only what is not news, all of it, or nothing. */
+export const PRESSED = ["mixed", "own", "english"] as const;
 export type Settings = {
+  language: Language;
+  pressed: (typeof PRESSED)[number];
   /** The computer's generals in the next war. */
   skill: Skill;
   temper: Temper | "any";
@@ -46,6 +51,8 @@ export type Settings = {
 };
 const KEY = "africa.settings";
 const FIRST: Settings = {
+  language: "en",
+  pressed: "mixed",
   skill: "normal",
   temper: "any",
   pieces: "both",
@@ -69,12 +76,16 @@ const FIRST: Settings = {
 };
 
 export function readSettings(): Settings {
+  let kept = FIRST;
   try {
-    return { ...FIRST, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    kept = { ...FIRST, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
   } catch {
-    return FIRST;
+    // A broken store is as good as none.
   }
+  speak(kept.language);
+  return kept;
 }
 export function writeSettings(s: Settings) {
+  speak(s.language);
   localStorage.setItem(KEY, JSON.stringify(s));
 }

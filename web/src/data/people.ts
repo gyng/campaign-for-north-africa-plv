@@ -202,11 +202,10 @@ const LATER: Record<string, Record<string, Person>> = {
   compass: {
     ...all("Major General", {
       libyan2: "Armando Pescatori",
-      libyan1: "Luigi Sibille",
+      libyan1: "Giovanni Cerio",
       blackshirt4: "Fabio Merzari",
-      cirene: "Alessandro de Guidi",
       marmarica: "Ruggero Tracchia",
-      blackshirt1: "Antonio Antonelli",
+      blackshirt1: "Francesco Antonelli",
       blackshirt2: "Francesco Argentino",
       sirte: "Vincenzo della Mura",
       sabratha: "Guido della Bona",
@@ -214,6 +213,8 @@ const LATER: Record<string, Record<string, Person>> = {
     ...all("Brigadier General", {
       maletti: "Pietro Maletti",
       babini: "Valentino Babini",
+      cirene: "Alessandro de Guidi",
+      catanzaro: "Giuseppe Amico",
     }),
     ...all("Brigadier", {
       armd4: "John Caunter",
@@ -228,7 +229,7 @@ const LATER: Record<string, Record<string, Person>> = {
     }),
     ...all("Lieutenant Colonel", { hussars11: "John Combe", rtr7: "Roy Jerram" }),
     axis: { name: "Rodolfo Graziani", rank: "Marshal" },
-    commonwealth: PEOPLE.commonwealth,
+    commonwealth: { ...PEOPLE.commonwealth, field: "Richard O'Connor" },
     support7: PEOPLE.support7,
   },
   crusader: {
@@ -246,6 +247,7 @@ const LATER: Record<string, Record<string, Person>> = {
       nz2: "Bernard Freyberg",
       indian4: "Frank Messervy",
       trieste: "Alessandro Piazzoni",
+      trento: "Giuseppe de Stefanis",
     }),
     ...all("Brigadier General", {
       ariete: "Mario Balotta",
@@ -263,7 +265,7 @@ const LATER: Record<string, Record<string, Person>> = {
       armd2: "Raymond Briggs",
     }),
     axis: as("axis", "General"),
-    commonwealth: { name: "Claude Auchinleck", rank: "General" },
+    commonwealth: { name: "Claude Auchinleck", rank: "General", field: "Alan Cunningham" },
     recon3: PEOPLE.recon3,
     polish: PEOPLE.polish,
   },
@@ -283,6 +285,8 @@ const LATER: Record<string, Record<string, Person>> = {
     ...all("Brigadier General", {
       trieste: "Arnaldo Azzi",
       brescia: "Giacomo Lombardi",
+      trento: "Francesco Scotti",
+      pavia: "Arturo Torriano",
       french1: "Pierre Kœnig",
     }),
     ...all("Lieutenant General", { aus9: "Leslie Morshead", nz2: "Bernard Freyberg" }),
@@ -300,7 +304,7 @@ const LATER: Record<string, Record<string, Person>> = {
       indian11: "Andrew Anderson",
     }),
     axis: as("axis", "Colonel General"),
-    commonwealth: { name: "Claude Auchinleck", rank: "General" },
+    commonwealth: { name: "Claude Auchinleck", rank: "General", field: "Neil Ritchie" },
     south1: as("south1", "Major General"),
   },
   alamein: {
@@ -317,14 +321,15 @@ const LATER: Record<string, Record<string, Person>> = {
       ariete: "Francesco Arena",
       littorio: "Gervasio Bitossi",
       brescia: "Brunetto Brunetti",
+      bologna: "Alessandro Gloria",
       folgore: "Enrico Frattini",
     }),
     ...all("Brigadier General", {
       trieste: "Francesco La Ferla",
+      trento: "Giorgio Masina",
       pavia: "Nazzareno Scattaglia",
       french1: "Pierre Kœnig",
     }),
-    trento: { name: "Giorgio Masina", rank: "General" },
     ...all("Lieutenant General", {
       commonwealth: "Bernard Montgomery",
       aus9: "Leslie Morshead",
@@ -339,42 +344,55 @@ const LATER: Record<string, Record<string, Person>> = {
       armd8: "Edward Custance",
       armd24: "Arthur Kenchington",
     }),
-    axis: as("axis", "Field Marshal"),
+    // Rommel was ill in Austria when the battle began. Stumme died on its first day.
+    axis: { ...as("axis", "Field Marshal"), field: "Georg Stumme" },
     south1: as("south1", "Major General"),
   },
-  // Those in command when the campaign began, or when the unit arrived.
+  // Those in command when the campaign began, or when the unit arrived, after Kirby's official history, Palmer and Wikipedia
+  // in English and Japanese. Kunishi took the 4th Guards over on 2 January. Where we have only a surname, it stands alone.
   singapore: {
-    ...all("Colonel", {
+    ...led("Takuro Matsui, 5th Division", "Colonel", {
       inf11: "Tsunahiko Watanabe",
       inf41: "Kanichi Okabe",
       inf21: "Noriyoshi Harada",
       inf42: "Tadao Ando",
-      inf55: "Hiroshi Koba",
-      inf56: "Yoshio Nasu",
-      guards4: "Kentaro Kunishi",
+    }),
+    ...led("Takuro Matsui, 5th Division", "Lieutenant Colonel", { recon5: "Shizuo Saeki" }),
+    ...led("Takuma Nishimura, Imperial Guards Division", "Colonel", {
+      guards4: "Masaki",
       guards5: "Hideo Iwakuro",
     }),
-    ...all("Lieutenant Colonel", {
-      guns18: "Katsutoshi Takasu",
+    ...led("Renya Mutaguchi, 18th Division", "Colonel", { inf55: "Hiroshi Koba", inf114: "Kohisa" }),
+    ...led("Hiroshi Takumi, Takumi Detachment", "Colonel", { inf56: "Yoshio Nasu" }),
+    ...all("Colonel", { tank1: "Mukaida", tank6: "Kawamura", tank14: "Kita" }),
+    guns18: { name: "Katsutoshi Takasu", rank: "Lieutenant Colonel" },
+    ...led("David Murray-Lyon, 11th Indian Division", "Lieutenant Colonel", {
       krohcol: "Henry Moorhead",
       cavalry3: "Julian de Wilton",
     }),
-    ...all("Brigadier", {
+    ...led("David Murray-Lyon, 11th Indian Division", "Brigadier", {
       indian6: "William Lay",
       indian15: "Kenneth Garrett",
       indian28: "William Carpendale",
+    }),
+    ...led("Arthur Barstow, 9th Indian Division", "Brigadier", {
       indian8: "Billy Key",
       indian22: "Gordon Painter",
-      indian12: "Archibald Paris",
-      volunteers: "Robert Moir",
-      penang: "Cyril Lyon",
+    }),
+    ...led("Lewis Heath, III Indian Corps", "Brigadier", { volunteers: "Robert Moir", penang: "Cyril Lyon" }),
+    ...led("Gordon Bennett, 8th Australian Division", "Brigadier", {
       aus22: "Harold Taylor",
       aus27: "Duncan Maxwell",
+    }),
+    ...led("Keith Simmons, Singapore Fortress", "Brigadier", {
       malaya1: "George Williams",
       malaya2: "Francis Fraser",
+    }),
+    ...led("Merton Beckwith-Smith, 18th Division", "Brigadier", { british53: "Cecil Duke" }),
+    ...all("Brigadier", {
+      indian12: "Archibald Paris",
       indian45: "Herbert Duncan",
       indian44: "George Ballentine",
-      british53: "Cecil Duke",
     }),
     british18: { name: "Merton Beckwith-Smith", rank: "Major General" },
     axis: { name: "Tomoyuki Yamashita", rank: "Lieutenant General" },
@@ -412,8 +430,9 @@ const LATER: Record<string, Record<string, Person>> = {
       army66: "Ye Zhao",
       army59: "Zhang Zizhong",
       army71: "Song Xilian",
-      army1: "Hu Zongnan",
     }),
+    // Hu had given the army itself to others by then.
+    ...led("Hu Zongnan, 17th Corps", "Lieutenant General", { army1: "Tao Zhiyue" }),
     ...all("General", {
       axis: "Shunroku Hata",
       commonwealth: "Chen Cheng",
@@ -424,7 +443,8 @@ const LATER: Record<string, Record<string, Person>> = {
     }),
     ...all("Major General", { suzuki: "Harumatsu Suzuki", army18: "Huang Wei" }),
   },
-  // After Wikipedia in English and Japanese. Major generals led two of the columns that are regiments here.
+  // After Kirby's official history, vol. 3, and Wikipedia in English and Japanese. Major generals led two of the columns that
+  // are regiments here.
   imphal: {
     axis: { name: "Renya Mutaguchi", rank: "Lieutenant General" },
     ...led("Motoso Yanagida, 33rd Division", "Colonel", {
@@ -442,21 +462,26 @@ const LATER: Record<string, Record<string, Person>> = {
       inf67: "Kanji Yanagisawa",
     }),
     ...led("Kotoku Sato, 31st Division", "Major General", { inf58: "Shigesaburo Miyazaki" }),
+    ...led("Kotoku Sato, 31st Division", "Colonel", { inf124: "Miyamoto", inf138: "Torikai" }),
+    mixed24: { name: "Yoshihide Hayashi", rank: "Major General" },
     ...led("Mohammed Zaman Kiani, 1st Division", "Colonel", {
       subhas: "Shah Nawaz Khan",
       gandhi: "Inayat Kiani",
       azad: "Gulzara Singh",
     }),
     commonwealth: { name: "William Slim", rank: "Lieutenant General" },
-    ...led("Punch Cowan, 17th Indian Division", "Brigadier", { indian48: "Ronald Cameron" }),
+    ...led("Punch Cowan, 17th Indian Division", "Brigadier", {
+      indian48: "Ronald Cameron",
+      indian63: "G. W. S. Burton",
+    }),
     ...led("Douglas Gracey, 20th Indian Division", "Brigadier", {
       indian32: "David Mackenzie",
       indian80: "Stuart Greeves",
       indian100: "William James",
     }),
     ...led("Ouvry Roberts, 23rd Indian Division", "Brigadier", {
-      indian1: "A. King",
-      indian37: "P. C. Marindin",
+      indian1: "R. C. McCay",
+      indian37: "H. V. Collingridge",
       indian49: "F. Esse",
     }),
     ...led("Geoffry Scoones, IV Corps", "Brigadier", { para50: "Maxwell Hope-Thomson" }),
@@ -468,10 +493,12 @@ const LATER: Record<string, Record<string, Person>> = {
     ...led("John Grover, 2nd Division", "Brigadier", {
       british4: "William Goschen",
       british5: "Victor Hawkins",
+      british6: "J. D. Shapland",
     }),
     ...led("Frank Messervy, 7th Indian Division", "Brigadier", {
       indian33: "Frederick Loftus-Tottenham",
       indian89: "W. A. Crowther",
+      indian114: "M. R. Roberts",
     }),
     ...led("Orde Wingate, Special Force", "Brigadier", {
       chindit23: "Lancelot Perowne",
@@ -517,12 +544,12 @@ const LATER: Record<string, Record<string, Person>> = {
       army13: "Pyotr Filatov",
       army22: "Filipp Yershakov",
       army21: "Vasily Gerasimenko",
-      army20: "Pavel Kurochkin",
+      army20: "Fyodor Remezov",
       army19: "Ivan Konev",
       army16: "Mikhail Lukin",
       army24: "Stepan Kalinin",
+      army43: "Ivan Zakharkin",
       army49: "Ivan Zakharkin",
-      army33: "Mikhail Yefremov",
       army10b: "Filipp Golikov",
       shock1: "Vasily Kuznetsov",
     }),
@@ -536,25 +563,144 @@ const LATER: Record<string, Record<string, Person>> = {
       mech5: "Ilya Alekseyenko",
       yartsevo: "Konstantin Rokossovsky",
       army30: "Vasily Khomenko",
-      army43: "Pyotr Sobennikov",
       army50: "Mikhail Petrov",
       guards1: "Dmitry Lelyushenko",
-      army5: "Leonid Govorov",
+      army5: "Dmitry Lelyushenko",
     }),
+    army33: { name: "Dmitry Onuprienko", rank: "Kombrig" },
     rifle78: { name: "Afanasy Beloborodov", rank: "Colonel" },
   },
 };
-/** Who took over from the player's commander, and from what day of the real war. */
-const AFTER: Record<string, Record<string, { from: string; who: Person }[]>> = {
+type Next = { from: string; who: Person };
+const next = (from: string, name: string, rank: string, chief?: string): Next => ({
+  from,
+  who: { name, rank, ...(chief && { under: chief }) },
+});
+const MAJOR = "Major General";
+const LIEUTENANT = "Lieutenant General";
+/** Who took over from a commander, and from what day of the real war. */
+const AFTER: Record<string, Record<string, Next[]>> = {
+  // Soviet armies after the lists of commanders in the Russian and English articles on each, which mostly agree to the
+  // day. Whoever led an army for less than four days is left out. German corps after the lists in German and English.
   barbarossa: {
+    army3: [next("1941-08-25", "Yakov Kreizer", MAJOR)],
+    // Aleksandr Korobkov was arrested that day and shot on 22 July.
+    army4: [next("1941-07-08", "Leonid Sandalov", "Colonel")],
+    // Pyotr Filatov was mortally wounded.
+    army13: [
+      next("1941-07-08", "Fyodor Remezov", LIEUTENANT),
+      next("1941-07-14", "Vasily Gerasimenko", LIEUTENANT),
+      next("1941-07-27", "Konstantin Golubev", MAJOR),
+      next("1941-08-31", "Avksenty Gorodnyansky", MAJOR),
+    ],
+    army16: [
+      next("1941-08-10", "Konstantin Rokossovsky", MAJOR),
+      next("1941-09-11", "Konstantin Rokossovsky", LIEUTENANT),
+    ],
+    army19: [next("1941-09-12", "Mikhail Lukin", LIEUTENANT), next("1941-10-20", "Ivan Boldin", LIEUTENANT)],
+    army20: [
+      next("1941-07-06", "Pavel Kurochkin", LIEUTENANT),
+      next("1941-08-08", "Mikhail Lukin", LIEUTENANT),
+      next("1941-09-11", "Filipp Yershakov", LIEUTENANT),
+    ],
+    army21: [
+      next("1941-07-06", "Semyon Budyonny", "Marshal of the Soviet Union"),
+      next("1941-07-10", "Fyodor Kuznetsov", "Colonel General"),
+      next("1941-07-26", "Mikhail Yefremov", LIEUTENANT),
+      next("1941-08-07", "Vasily Gordov", MAJOR),
+      next("1941-08-25", "Vasily Kuznetsov", LIEUTENANT),
+      next("1941-09-26", "Yakov Cherevichenko", "Colonel General"),
+      next("1941-10-15", "Vasily Gordov", MAJOR),
+    ],
+    army22: [
+      next("1941-08-28", "Vasily Yushkevich", MAJOR),
+      next("1941-10-19", "Vladimir Vostrukhov", MAJOR),
+    ],
+    // Killed in October in the pocket at Vyazma.
+    army24: [next("1941-07-15", "Konstantin Rakutin", MAJOR)],
+    army30: [next("1941-11-18", "Dmitry Lelyushenko", MAJOR)],
+    army33: [next("1941-10-25", "Mikhail Yefremov", LIEUTENANT)],
+    army43: [
+      next("1941-08-08", "Pavel Kurochkin", LIEUTENANT),
+      next("1941-08-22", "Dmitry Seleznev", MAJOR),
+      next("1941-09-05", "Pyotr Sobennikov", MAJOR),
+      next("1941-10-10", "Stepan Akimov", LIEUTENANT),
+      next("1941-10-17", "Konstantin Golubev", MAJOR),
+    ],
+    army5: [next("1941-10-18", "Leonid Govorov", MAJOR)],
+    army50: [next("1941-10-13", "Arkady Yermakov", MAJOR), next("1941-11-22", "Ivan Boldin", LIEUTENANT)],
+    // The corps became the 26th Army.
+    guards1: [next("1941-10-10", "Aleksey Kurkin", MAJOR)],
+    pz39: [next("1941-11-11", "Hans-Jürgen von Arnim", LIEUTENANT)],
+    pz41: [
+      next("1941-10-05", "Otto-Ernst Ottenbacher", LIEUTENANT, "Georg-Hans Reinhardt, Panzer Group 3"),
+      next("1941-11-01", "Walter Model", "General", "Georg-Hans Reinhardt, Panzer Group 3"),
+    ],
+    pz56: [
+      next("1941-10-01", "Ferdinand Schaal", "General", "Hermann Hoth, Panzer Group 3"),
+      next("1941-10-05", "Ferdinand Schaal", "General", "Georg-Hans Reinhardt, Panzer Group 3"),
+    ],
+    pz57: [next("1941-11-15", "Friedrich Kirchner", LIEUTENANT)],
+    corps53: [next("1941-12-01", "Walther Fischer von Weikersthal", "General")],
     commonwealth: [
+      { from: "1941-06-30", who: { name: "Andrey Yeremenko", rank: "Lieutenant General" } },
       { from: "1941-07-02", who: { name: "Semyon Timoshenko", rank: "Marshal of the Soviet Union" } },
       { from: "1941-09-12", who: { name: "Ivan Konev", rank: "Colonel General" } },
       { from: "1941-10-10", who: { name: "Georgy Zhukov", rank: "Army General" } },
     ],
   },
 };
-/** The whole desert war. After Wikipedia's articles on each man and on the Eighth Army, read in December 2026. */
+/**
+ * The desert. Dates after the lists of commanders in Wikipedia's articles on each division and brigade (for the Italians
+ * from the army's historical office, for the British from Joslen) and after generals.dk, read in December 2026. Whoever only
+ * filled in for some days is left out, and so is everybody whose first day we do not know.
+ */
+AFTER.race = {
+  light5: [
+    next("1941-05-16", "Heinrich Kirchheim", "Major General"),
+    next("1941-05-31", "Johann von Ravenstein", "Major General"),
+  ],
+  panzer15: [
+    next("1941-05-13", "Maximilian von Herff", "Colonel"),
+    next("1941-05-26", "Walter Neumann-Silkow", "Major General"),
+  ],
+  pavia: [
+    next("1941-04-21", "Umberto Marchesi", "Brigadier General"),
+    next("1941-05-18", "Antonio Franceschini", "Brigadier General"),
+  ],
+  armd3: [
+    next("1941-04-08", "Henry Drew", "Lieutenant Colonel"),
+    next("1941-06-02", "George Davy", "Colonel"),
+  ],
+};
+AFTER.crusader = {
+  // Ravenstein was captured on 29 November, Neumann-Silkow mortally wounded on 6 December, Sümmermann killed on the 10th.
+  panzer21: [next("1941-12-01", "Karl Böttcher", "Major General")],
+  panzer15: [
+    next("1941-12-06", "Erwin Menny", "Colonel"),
+    next("1941-12-09", "Gustav von Vaerst", "Major General"),
+  ],
+  light90: [next("1941-12-10", "Richard Veith", "Major General")],
+  trieste: [next("1941-12-11", "Arnaldo Azzi", "Brigadier General")],
+  brescia: [next("1942-01-02", "Giacomo Lombardi", "Brigadier General")],
+  commonwealth: [
+    { from: "1941-11-26", who: { name: "Claude Auchinleck", rank: "General", field: "Neil Ritchie" } },
+  ],
+};
+AFTER.gazala = {
+  panzer15: [next("1942-05-28", "Eduard Crasemann", "Colonel")],
+  ariete: [next("1942-06-28", "Francesco Arena", "Brigadier General")],
+  littorio: [next("1942-07-08", "Emilio Becuzzi", "Brigadier General")],
+  guards201: [next("1942-06-17", "George Johnson", "Brigadier")],
+  armd22: [next("1942-07-07", "Arthur Fisher", "Brigadier")],
+  axis: [{ from: "1942-06-22", who: as("axis", "Field Marshal") }],
+  // He took the army over himself.
+  commonwealth: [{ from: "1942-06-25", who: { name: "Claude Auchinleck", rank: "General" } }],
+};
+AFTER.alamein = {
+  axis: [{ from: "1942-10-25", who: as("axis", "Field Marshal") }],
+};
+/** Changes between those campaigns, for the whole war. After Wikipedia's articles on each man and on the Eighth Army. */
 AFTER.full = {
   axis: [
     // Graziani was dismissed that day.
@@ -563,19 +709,88 @@ AFTER.full = {
     // The Panzer Army Africa gets its name. On paper he still came under Bastico.
     { from: "1942-01-30", who: { ...as("axis", "Colonel General"), under: "Ettore Bastico" } },
     { from: "1942-06-22", who: { ...as("axis", "Field Marshal"), under: "Ettore Bastico" } },
+    // He went home on sick leave, and came back two days after the battle had begun.
+    {
+      from: "1942-09-23",
+      who: { ...as("axis", "Field Marshal"), under: "Ettore Bastico", field: "Georg Stumme" },
+    },
+    { from: "1942-10-25", who: { ...as("axis", "Field Marshal"), under: "Ettore Bastico" } },
   ],
   commonwealth: [
-    // O'Connor had gone to Cairo. We did not look up who led the desert army until the Eighth was formed.
+    // O'Connor had gone to Cairo, and Maitland Wilson had Cyrenaica for some weeks.
     { from: "1941-02-11", who: PEOPLE.commonwealth },
-    { from: "1941-07-05", who: { name: "Claude Auchinleck", rank: "General" } },
+    // Captured on 6 April, with O'Connor. The dates are from appendix 8 of the British official history, volume II.
+    { from: "1941-02-27", who: { ...PEOPLE.commonwealth, field: "Philip Neame" } },
+    { from: "1941-04-07", who: PEOPLE.commonwealth },
+    { from: "1941-04-14", who: { ...PEOPLE.commonwealth, field: "Noel Beresford-Peirse" } },
+    {
+      from: "1941-07-05",
+      who: { name: "Claude Auchinleck", rank: "General", field: "Noel Beresford-Peirse" },
+    },
     { from: "1941-09-24", who: { name: "Claude Auchinleck", rank: "General", field: "Alan Cunningham" } },
     { from: "1941-11-26", who: { name: "Claude Auchinleck", rank: "General", field: "Neil Ritchie" } },
     // He took the army over himself.
     { from: "1942-06-25", who: { name: "Claude Auchinleck", rank: "General" } },
     { from: "1942-08-15", who: { name: "Harold Alexander", rank: "General", field: "Bernard Montgomery" } },
   ],
+  catanzaro: [
+    next("1940-09-25", "Lorenzo Mugnai", "Brigadier General"),
+    next("1940-12-06", "Giuseppe Amico", "Brigadier General"),
+  ],
+  ariete: [
+    next("1941-07-11", "Ismaele Di Nisio", "Brigadier General"),
+    next("1941-07-22", "Mario Balotta", "Brigadier General"),
+    next("1942-01-20", "Giuseppe de Stefanis", "Major General"),
+    next("1942-07-26", "Adolfo Infante", "Major General"),
+    next("1942-09-17", "Francesco Arena", "Major General"),
+  ],
+  trento: [
+    next("1941-08-26", "Giuseppe de Stefanis", "Major General"),
+    next("1942-01-20", "Carlo Gotti", "Brigadier General"),
+    next("1942-02-18", "Francesco Scotti", "Brigadier General"),
+    next("1942-10-14", "Giorgio Masina", "Brigadier General"),
+  ],
+  brescia: [
+    next("1942-07-17", "Dino Parri", "Major General"),
+    next("1942-08-16", "Giovanni Battista Oxilia", "Major General"),
+    next("1942-09-09", "Alessandro Predieri", "Major General"),
+    next("1942-10-19", "Brunetto Brunetti", "Major General"),
+  ],
+  pavia: [
+    next("1942-04-09", "Arturo Torriano", "Brigadier General"),
+    next("1942-09-21", "Nazzareno Scattaglia", "Brigadier General"),
+  ],
+  bologna: [next("1941-09-04", "Alessandro Gloria", "Major General")],
+  savona: [next("1941-11-04", "Fedele de Giorgis", "Major General")],
+  sabratha: [next("1941-05-26", "Mario Soldarelli", "Brigadier General")],
+  trieste: [next("1942-07-31", "Francesco La Ferla", "Brigadier General")],
+  littorio: [
+    next("1942-08-01", "Carlo Ceriana-Mayneri", "Major General"),
+    next("1942-09-21", "Gervasio Bitossi", "Major General"),
+  ],
+  pistoia: [next("1942-07-21", "Giuseppe Falugi", "Brigadier General")],
+  // Bismarck was killed on 31 August 1942.
+  panzer21: [
+    next("1942-02-11", "Georg von Bismarck", "Major General"),
+    next("1942-09-18", "Heinz von Randow", "Major General"),
+  ],
+  panzer15: [
+    next("1942-07-15", "Heinz von Randow", "Major General"),
+    next("1942-08-25", "Gustav von Vaerst", "Major General"),
+  ],
+  light90: [next("1942-04-10", "Ulrich Kleemann", "Major General")],
+  support7: [next("1941-09-12", "Jock Campbell", "Brigadier")],
+  hussars11: [next("1941-04-03", "W. I. Leetham", "Lieutenant Colonel")],
+  guards22: [next("1941-10-20", "John Marriott", "Brigadier")],
+  armd22: [
+    next("1942-02-08", "William Carr", "Brigadier"),
+    next("1942-07-27", "Philip Roberts", "Brigadier"),
+  ],
+  armd23: [next("1942-07-31", "George Richards", "Brigadier")],
+  south1: [next("1942-03-10", "Dan Pienaar", "Major General")],
+  south2: [next("1942-05-14", "Hendrik Klopper", "Major General")],
 };
-/** Who led each unit in the whole war: whoever did in the last campaign above that had begun by then. */
+/** Who led each unit in the whole war: whoever took it over last, in a campaign above or between two of them. */
 const CAMPAIGNS = [
   ["1940-09-25", "compass"],
   ["1941-03-24", "race"],
@@ -583,12 +798,13 @@ const CAMPAIGNS = [
   ["1942-05-26", "gazala"],
   ["1942-10-23", "alamein"],
 ] as const;
-/** Units that go by another key there, or whose key means a brigade in one campaign and a division in another. */
-const SAME: Record<string, { as?: string; only?: readonly string[] }> = {
+/** Units that go by another key there (`late`: only from Gazala on), or whose key means a brigade in one campaign and a division in another. */
+const SAME: Record<string, { as?: string; late?: string; only?: readonly string[] }> = {
   indian5: { only: ["compass"] },
   indian5b: { as: "indian5", only: ["gazala"] },
   indian4b: { as: "indian4", only: ["alamein"] },
   nz2b: { as: "nz2" },
+  guards22: { late: "guards201" },
   british150b: { as: "british150" },
   south1: { only: ["crusader", "gazala", "alamein"] },
 };
@@ -596,23 +812,36 @@ const FULL: Record<string, Person> = {
   axis: { name: "Rodolfo Graziani", rank: "Marshal" },
   commonwealth: { ...PEOPLE.commonwealth, field: "Richard O'Connor" },
   leader: PEOPLE.axis,
+  nz4: { name: "Edward Puttick", rank: "Brigadier" },
+  armd1: { name: "Harold Charrington", rank: "Brigadier" },
+};
+/** Those who had a unit before the first of the changes above. */
+const EARLIER: Record<string, Person> = {
+  pistoia: { name: "Guglielmo Negro", rank: "Major General" },
+  fascisti: { name: "Ismaele Di Nisio", rank: "Brigadier General" },
 };
 function overall(key: string, date: string): Person | undefined {
-  const { as: other = key, only } = SAME[key] ?? {};
+  const { as: other = key, late, only } = SAME[key] ?? {};
   const found = CAMPAIGNS.flatMap(([from, war]) => {
-    const who = (war === "race" ? PEOPLE : LATER[war])[
-      key === "panzer21" && war === "race" ? "light5" : other
-    ];
-    return who && (!only || only.includes(war)) ? [{ from, who }] : [];
+    if (only && !only.includes(war)) return [];
+    const there = key === "panzer21" && war === "race" ? "light5" : late && war === "gazala" ? late : other;
+    const who = (war === "race" ? PEOPLE : LATER[war])[there];
+    return [...(who ? [{ from, who }] : []), ...(AFTER[war]?.[there] ?? [])];
   });
-  // Before that nobody is known, so it is the first who is.
-  return (found.findLast((f) => f.from <= date) ?? found[0])?.who;
+  // Before that nobody is known, so it is the first who is. A change between two campaigns says who came, not who went.
+  const first = found[0]?.who ?? EARLIER[key];
+  const all = [...found, ...(AFTER.full?.[key] ?? [])].sort((a, b) =>
+    a.from < b.from ? -1 : a.from > b.from ? 1 : 0,
+  );
+  return all.findLast((f) => f.from <= date)?.who ?? first;
 }
 /** Holland, September 1944. SS ranks are given as those of the army that they matched. */
 const HOLLAND: Record<string, Person> = {
   axis: { name: "Walter Model", rank: "Field Marshal" },
   commonwealth: { name: "Bernard Montgomery", rank: "Field Marshal" },
   ...all("Lieutenant General", {
+    // He led the training division to the front. Bernhard Klosterkemper took it over on 27 September.
+    div180: "Herbert Lemke",
     erdmann: "Wolfgang Erdmann",
     chill: "Kurt Chill",
     line59: "Walter Poppe",
@@ -622,7 +851,6 @@ const HOLLAND: Record<string, Person> = {
   }),
   ...all("Major General", {
     ss10: "Heinz Harmel",
-    div180: "Bernhard Klosterkemper",
     inf43: "Ivor Thomas",
     inf50: "Douglas Graham",
     armd11: "Philip Roberts",
@@ -652,6 +880,7 @@ const HOLLAND: Record<string, Person> = {
   }),
   ...all("Lieutenant Colonel", { ss9: "Walter Harzer", para502: "John Michaelis" }),
   ...all("Major", {
+    knaust: "Hans-Peter Knaust",
     krafft: "Sepp Krafft",
     becker: "Karl-Heinz Becker",
     pz107: "Berndt-Joachim von Maltzahn",
@@ -685,7 +914,7 @@ LATER.olympic = {
     jp25: "Reizo Kato",
   }),
   ...under("Mitsuo Nakazawa, 40th Army", {
-    jp303: "Eikuma Ishida",
+    jp303: "Eiguma Ishida",
     jp206: "Hide Iwakiri",
     jp146: "Fumio Tsuboshima",
     jp77: "Masayasu Nakayama",
@@ -701,7 +930,10 @@ const SMALL: Record<string, Record<string, Person | undefined>> = {
     halfaya: { name: "Wilhelm Bach", rank: "Captain" },
     trento: undefined,
   },
-  derna: { ponath: { name: "Gustav Ponath", rank: "Lieutenant Colonel" } },
+  derna: {
+    ponath: { name: "Gustav Ponath", rank: "Lieutenant Colonel" },
+    schwerin: { name: "Gerhard von Schwerin", rank: "Lieutenant Colonel" },
+  },
 };
 /** The photographs of everybody, by name: who has one in one campaign has it in all. */
 export const KNOWN: Record<string, Photo> = {
@@ -712,7 +944,9 @@ export const KNOWN: Record<string, Photo> = {
 /** Who a key stands for in one scenario, by the scenario's key. With a date, whoever had taken over by then. */
 export function personIn(scenario: string, key: string, date = ""): Person | undefined {
   const small = SMALL[scenario];
-  const later = AFTER[scenario]?.[key]?.findLast((a) => a.from <= date)?.who;
+  // The whole war has its own way to join the changes to the campaigns, but for the two who lead the sides.
+  const joined = scenario === "full" && !FULL[key];
+  const later = joined ? undefined : AFTER[scenario]?.[key]?.findLast((a) => a.from <= date)?.who;
   const first =
     scenario === "full"
       ? (FULL[key] ?? overall(key, date))

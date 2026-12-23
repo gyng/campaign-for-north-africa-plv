@@ -2,7 +2,7 @@
 // howitzer: barrel 0.89 m, wheels 1.0 m across. Vultee Vengeance: 12.1 m long, 14.6 m span. A mule stands 1.4 m high.
 import { Matrix4, Vector3 } from "three";
 import { GLASS, Kit, PLAIN, RUBBER, STEEL, both, circle, mirror } from "./kit.ts";
-import { blades, panel } from "./planes.ts";
+import { blades, eastern, flash, onSides, onWings, panel } from "./planes.ts";
 import { LATER } from "./later.ts";
 import { horse } from "./soviet.ts";
 import type { Mount } from "./tanks.ts";
@@ -113,10 +113,9 @@ function vengeance() {
   k.rod([-2.0, 1.2, 0], [-2.9, 1.5, 0], 0.045, 0.03, 4, STEEL);
   panel(k, [2.4, -0.9, -0.24, 0.5, 0.56], [1.5, -1.6, -0.2, 2.5, 0.48]);
   panel(k, [1.5, -1.6, -0.2, 2.5, 0.48], [0.6, -0.8, 0.34, 7.3, 0.14]);
-  // Roundels of the Far East: two blues and no red, which might be taken for a sun.
+  onWings(k, [1.5, -1.6, -0.2, 2.5, 0.48], [0.6, -0.8, 0.34, 7.3, 0.14], eastern(0.62, 0.0, 5.1));
+  onSides(k, eastern(0.36, -3.2, 0.16), 0.47, 0.08, -3.2);
   for (const s of both) {
-    k.rod([0.2, 0.28, s * 5.1], [0.2, 0.31, s * 5.1], 0.62, 0.62, 12, "#26406e", true);
-    k.rod([0.2, 0.31, s * 5.1], [0.2, 0.33, s * 5.1], 0.3, 0.3, 10, "#9dc0d8", true);
     // Thick posts for the wheels hang under the wing.
     k.tube(
       [
@@ -140,7 +139,7 @@ function vengeance() {
     -0.07,
     0.07,
   );
-  for (const s of both) k.box(0.7, 0.5, 0.02, -5.7, 1.3, s * 0.08, "#9dc0d8");
+  flash(k, -5.5, 1.3, 0.1, 0.6, true);
   return k;
 }
 

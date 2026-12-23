@@ -2,6 +2,7 @@
 import { Settings as Cog } from "lucide-react";
 import { Slider as Slide, Switch as Flip, ToggleGroup, Tooltip } from "radix-ui";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { t } from "../lang/index.ts";
 
 export function Tip({ text, keys, children }: { text: ReactNode; keys?: string; children: ReactElement }) {
   return (
@@ -30,6 +31,7 @@ export function Icon({
   on,
   mark,
   auto,
+  fresh,
   onClick,
   children,
 }: {
@@ -41,6 +43,8 @@ export function Icon({
   mark?: string;
   /** The staff see to it by themselves. */
   auto?: boolean;
+  /** Something new is in it. */
+  fresh?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -49,25 +53,26 @@ export function Icon({
       text={
         about ? (
           <>
-            <b>{name}</b>
+            <b>{t(name)}</b>
             <br />
-            {about}
+            {t(about)}
           </>
         ) : (
-          name
+          t(name)
         )
       }
       keys={keys}
     >
       <button
         className={`icon ${on ? "on" : ""}`}
-        aria-label={name}
+        aria-label={t(name)}
         data-for={mark}
         aria-pressed={on}
         onClick={onClick}
       >
         {children}
         {auto && <Gear on size={12} />}
+        {fresh && <span className="new" />}
       </button>
     </Tip>
   );
@@ -98,9 +103,9 @@ export function Choice({
       onValueChange={(v) => v && onPick(Number(v))}
     >
       {options.map((o, i) => (
-        <Tip key={o.name} text={o.about ?? `${name}: ${o.name}`} keys={keys}>
+        <Tip key={o.name} text={o.about ? t(o.about) : `${t(name)}: ${t(o.name)}`} keys={keys}>
           <span>
-            <ToggleGroup.Item value={String(i)}>{o.name}</ToggleGroup.Item>
+            <ToggleGroup.Item value={String(i)}>{t(o.name)}</ToggleGroup.Item>
           </span>
         </Tip>
       ))}
@@ -121,7 +126,7 @@ export function Slider({
 }) {
   return (
     <div className="slide">
-      <span>{name}</span>
+      <span>{t(name)}</span>
       <Slide.Root
         value={[Math.round(value * 100)]}
         max={100}
@@ -154,10 +159,10 @@ export function Switch({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <Tip text={tip ?? name}>
+    <Tip text={t(tip ?? name)}>
       <label className="switch" data-for={mark}>
         <span>
-          {name}
+          {t(name)}
           {keys && <kbd>{keys}</kbd>}
         </span>
         <Flip.Root checked={on} onCheckedChange={onChange}>

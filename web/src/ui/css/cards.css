@@ -53,6 +53,9 @@
 .choice > span {
   flex: 1 1 0;
 }
+.choice button {
+  white-space: nowrap;
+}
 .choice button,
 .big {
   width: 100%;

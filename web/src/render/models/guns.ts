@@ -22,8 +22,8 @@ function wheels(k: Kit, r: number, z: number, tyre: number) {
     }
   }
 }
-function field(pattern: number) {
-  const k = new Kit(pattern);
+function lefh18() {
+  const k = new Kit(DUSTED);
   wheels(k, 0.65, 0.92, 0.14);
   k.box(0.5, 0.34, 1.5, 0, 0.66, 0, 0.8);
   legs(k, 3.2, 1.25, 0.6);
@@ -149,8 +149,7 @@ function gun47() {
   return k;
 }
 export const GUNS = {
-  lefh18: field(DUSTED),
-  lefh18Italian: field(BLOTCH),
+  lefh18: lefh18(),
   pounder25: pounder25(),
   pak38: pak38(),
   gun47: gun47(),
@@ -158,7 +157,6 @@ export const GUNS = {
 };
 export const GUN_MOUNTS: Record<string, Mount> = {
   lefh18: { x: 0, y: 1.3, muzzle: 2.1, rise: 0.94 },
-  lefh18Italian: { x: 0, y: 1.3, muzzle: 2.1, rise: 0.94 },
   pounder25: { x: 0, y: 1.24, muzzle: 2.1, rise: 0.8 },
   pak38: { x: 0, y: 0, muzzle: 2.66, rise: 0.83 },
   gun47: { x: 0, y: 0, muzzle: 1.35, rise: 0.66 },

@@ -1,8 +1,9 @@
 # Operation Olympic, 1 November 1945 to the end of January 1946. It never took place: Japan surrendered in August 1945.
 # The American plan and corps: https://www.ibiblio.org/hyperwar/USA/RptsMacA/I/RptsI-13.html (Reports of General MacArthur,
 # volume I, chapter 13), and https://en.wikipedia.org/wiki/Operation_Downfall_order_of_battle. The Japanese plan, Ketsu-Go
-# No. 6, and the change of the 4th Marine Division for the 2nd: M. D. Arens, V Amphibious Corps Planning for Operation
-# Olympic, https://irp.fas.org/eprint/arens/chap4.htm. Where each Japanese division lay in August 1945: its article on
+# No. 6: M. D. Arens, V Amphibious Corps Planning for Operation Olympic, https://irp.fas.org/eprint/arens/chap4.htm. The
+# change of the 4th Marine Division for the 2nd is in its chapter 2, and the reserves are in chapter 1. The tank brigades in
+# July 1945: https://ja.wikipedia.org/wiki/第57軍_(日本軍), after volume 57 of the Japanese official history. Where each Japanese division lay in August 1945: its article on
 # Wikipedia, and those of the 16th Area Army and the 40th, 56th and 57th Armies.
 # A point is two companies of men, ten tanks or two batteries of guns. All strengths and all morale are our estimates, and
 # so is every date after the first days.
@@ -250,7 +251,8 @@ stage = 1
 lift = true
 at = "@131.47,31.97"
 
-# --- IX Corps: Ryder. In reserve, off Shikoku in the first days. The beaches it lands on here are our choice. ---
+# --- IX Corps: Ryder. In reserve, off Shikoku in the first days. From the third day on it was to help where it was needed, or to
+# land on the south coast. The beaches it lands on here are our choice. ---
 [unit.olympic.us81]
 name = "81st Infantry Division"
 short = "81 Inf"
@@ -385,6 +387,7 @@ kind = "foot"
 force = [24, 0, 5, 4, 1]
 morale = 3
 at = "kobayashi"
+# With the 37th Tank Regiment, on loan from the 6th Brigade: 112 tanks and guns on tracks.
 [unit.olympic.tank5]
 name = "5th Independent Tank Brigade"
 short = "5 Tk"
@@ -392,21 +395,10 @@ side = 1
 nation = "japanese"
 kind = "armour"
 tank = "chinu"
-force = [4, 9, 1, 1, 0]
+force = [5, 11, 1, 1, 0]
 morale = 2
 size = 2
 at = "honjo"
-[unit.olympic.tank6]
-name = "6th Independent Tank Brigade"
-short = "6 Tk"
-side = 1
-nation = "japanese"
-kind = "armour"
-tank = "chinu"
-force = [4, 9, 1, 1, 0]
-morale = 2
-size = 2
-at = "@130.74,31.88"
 # Heavy guns in the hills behind Miyazaki.
 [unit.olympic.art1]
 name = "1st Artillery Command"
@@ -460,6 +452,18 @@ force = [12, 0, 3, 1, 0]
 morale = 0
 size = 3
 at = "ibusuki"
+# It went from the Kirishima hills to the 40th Army at Kawanabe on 22 July 1945, without one of its two tank regiments.
+[unit.olympic.tank6]
+name = "6th Independent Tank Brigade"
+short = "6 Tk"
+side = 1
+nation = "japanese"
+kind = "armour"
+tank = "chinu"
+force = [3, 5, 1, 1, 0]
+morale = 2
+size = 2
+at = "@130.4,31.36"
 # From Hokkaido, rated among the best on the island.
 [unit.olympic.jp77]
 name = "77th Division"

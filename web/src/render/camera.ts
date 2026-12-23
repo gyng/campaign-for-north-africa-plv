@@ -4,6 +4,8 @@ import { calm } from "./spring.ts";
 
 const NEAR = 9;
 const FAR = 95;
+/** How near it may come for a photograph. */
+const CLOSE = 3;
 /** Hexes past the north edge that a flight to a place may show. */
 const BEYOND = 2;
 
@@ -16,6 +18,8 @@ export class Camera {
   ease = 11;
   /** Turned from north, in radians. Only the director uses it. */
   yaw = 0;
+  /** Held by hand for a photograph: where it looks from, and how steeply. */
+  hand: { yaw: number; pitch: number } | null = null;
   /** How hard the table shakes, 0 to 1. */
   private shaken = 0;
   private clock = 0;
@@ -29,7 +33,7 @@ export class Camera {
     this.edge = [width, depth];
   }
   get pitch() {
-    return this.tilt(this.distance);
+    return this.hand?.pitch ?? this.tilt(this.distance);
   }
   private tilt(far: number) {
     const t = (far - NEAR) / (FAR - NEAR);
@@ -59,10 +63,15 @@ export class Camera {
   /** Zooms, keeping what is under the pointer there. */
   zoom(by: number, under: THREE.Vector3 | null) {
     const was = this.wantFar;
-    this.wantFar = THREE.MathUtils.clamp(was * by, NEAR, FAR);
+    this.wantFar = THREE.MathUtils.clamp(was * by, this.hand ? CLOSE : NEAR, FAR);
     if (!under) return;
     const k = 1 - this.wantFar / was;
     this.pan((under.x - this.wantAt.x) * k, (under.z - this.wantAt.z) * k);
+  }
+  /** Takes the camera off its stand, or puts it back. */
+  hold(hand: { yaw: number; pitch: number } | null) {
+    this.hand = hand;
+    if (!hand) this.wantFar = Math.max(this.wantFar, NEAR);
   }
   jump() {
     this.target.copy(this.wantAt);
@@ -77,11 +86,12 @@ export class Camera {
     this.target.lerp(this.wantAt, k);
     this.distance += (this.wantFar - this.distance) * k;
     const { pitch, distance } = this;
+    const yaw = this.hand?.yaw ?? this.yaw;
     const back = Math.cos(pitch) * distance;
     this.lens.position.set(
-      this.target.x + Math.sin(this.yaw) * back,
+      this.target.x + Math.sin(yaw) * back,
       this.target.y + Math.sin(pitch) * distance,
-      this.target.z + Math.cos(this.yaw) * back,
+      this.target.z + Math.cos(yaw) * back,
     );
     this.lens.lookAt(this.target);
     this.clock += dt;

@@ -333,6 +333,12 @@ export class Session {
   get theatre() {
     return this.catalog.theatres[this.catalog.theatre];
   }
+  /** The flag of each side today. Until the first Germans landed at Tripoli, the war in the desert was Italy's. */
+  get flags(): [string, string] {
+    const { flags, look, days } = this.theatre;
+    const today = Date.parse(this.scene.from) + this.hud.stage * days * 86400000;
+    return look === "desert" && today < Date.parse("1941-02-14") ? ["italian", flags[1]] : flags;
+  }
   /** The tutorial, which is not kept. */
   get lesson() {
     return !this.demo && this.scene.kind === "lesson";

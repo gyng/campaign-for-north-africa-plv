@@ -310,9 +310,10 @@ tank = "m13"
 force = [10, 14, 5, 4, 1]
 morale = 0
 at = "@21.8,32.7"
-[unit.derna.rifle15]
-name = "115th Rifle Regiment"
-short = "115"
+# Part of the 5th Light, which came to Derna from Mechili.
+[unit.derna.schwerin]
+name = "Schwerin Group"
+short = "Schw"
 side = 0
 nation = "german"
 kind = "motor"
@@ -320,9 +321,10 @@ force = [13, 0, 3, 4, 1]
 morale = 3
 size = 3
 at = "@21.95,32.72"
-[unit.derna.hussars11]
-name = "11th Hussars"
-short = "11 Hus"
+# The armoured cars of the 2nd Armoured Division.
+[unit.derna.dragoons1]
+name = "King's Dragoon Guards"
+short = "KDG"
 side = 1
 nation = "british"
 kind = "recon"

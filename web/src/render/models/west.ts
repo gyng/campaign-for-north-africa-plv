@@ -91,7 +91,7 @@ function pantherTurret() {
     [-0.55, -0.32],
   );
   k.loft(circle(0.26, 8), [[1.05, 1]], RUBBER, [-0.55, -0.32]);
-  longGun(k, 1.4, 0.38, 3.9, 0.085);
+  longGun(k, 1.25, 0.38, 3.6, 0.085);
   return k;
 }
 function tiger() {
@@ -144,7 +144,7 @@ function tigerTurret() {
     0.92,
     [-0.45, -0.35],
   );
-  longGun(k, 1.75, 0.42, 4.6, 0.1);
+  longGun(k, 1.75, 0.42, 4.38, 0.1);
   return k;
 }
 function stug() {
@@ -455,8 +455,8 @@ export const WEST = {
   pack75: pack75(),
 };
 export const WEST_MOUNTS: Record<string, Mount> = {
-  panther: { x: 0.35, y: 1.9, muzzle: 5.3, rise: 0.38 },
-  tiger: { x: 0.45, y: 1.95, muzzle: 6.35, rise: 0.42 },
+  panther: { x: 0.35, y: 1.9, muzzle: 4.85, rise: 0.38 },
+  tiger: { x: 0.45, y: 1.95, muzzle: 6.13, rise: 0.42 },
   stug: { x: 0, y: 0, muzzle: 4.1, rise: 1.47 },
   firefly: { x: 0.25, y: 1.88, muzzle: 4.9, rise: 0.36 },
   gun57: { x: 0, y: 0, muzzle: 2.4, rise: 0.9 },

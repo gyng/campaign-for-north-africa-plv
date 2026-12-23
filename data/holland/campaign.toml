@@ -38,7 +38,7 @@ endings = ["Arnhem and Nijmegen held, and the road behind the Allies is cut.",
   "Arnhem fell, but the road to it is cut.",
   "Arnhem fell, and the road is open.",
   "Arnhem fell, and the Allies hold the country on both sides of the road."]
-trucks = [220, 420]
+trucks = [260, 380]
 wings = [3, 8]
 
 [stock.garden.kleve]
@@ -128,7 +128,8 @@ at = "@5.5,51.6"
 goods = [30, 100, 70, 50]
 
 # --- Germany. Most units are what was left of a division after Normandy, or were put together on the day. ---
-# Parachute battalions, 6th Parachute Regiment and a few SS, across the road out of the bridgehead.
+# Parachute battalions, 6th Parachute Regiment, and SS with Jagdpanzer IV tank destroyers, across the road out of the
+# bridgehead.
 [unit.garden.walther]
 name = "Kampfgruppe Walther"
 short = "Wal"
@@ -140,10 +141,10 @@ force = [16, 2, 3, 5, 0]
 morale = 1
 size = 4
 at = "@5.435,51.29"
-# Division Erdmann, from training units.
+# From parachute training units. It became the 7th Parachute Division on 25 November.
 [unit.garden.erdmann]
-name = "7th Parachute Division"
-short = "7 FJ"
+name = "Division Erdmann"
+short = "Erd"
 side = 0
 nation = "german"
 kind = "foot"
@@ -215,7 +216,7 @@ force = [7, 0, 1, 4, 0]
 morale = 0
 size = 3
 at = "nijmegen"
-# About 3,000 to 6,000 men were left.
+# About 6,400 men on 3 September. Two Panthers could fight, and two tank destroyers.
 [unit.garden.ss9]
 name = "9th SS Panzer Division"
 short = "9 SS"
@@ -223,7 +224,7 @@ side = 0
 nation = "german"
 kind = "armour"
 tank = "panzer4"
-force = [15, 4, 3, 4, 2]
+force = [15, 1, 3, 4, 2]
 morale = 2
 at = "@5.93,52.04"
 [unit.garden.recon9]
@@ -236,7 +237,7 @@ force = [4, 0, 0, 1, 6]
 morale = 2
 size = 1
 at = "@5.932,52.035"
-# Came over the Rhine by the Pannerden ferry.
+# About 7,100 men and some twenty tanks and assault guns. Came over the Rhine by the Pannerden ferry.
 [unit.garden.ss10]
 name = "10th SS Panzer Division"
 short = "10 SS"
@@ -244,7 +245,7 @@ side = 0
 nation = "german"
 kind = "armour"
 tank = "panzer4"
-force = [16, 5, 5, 3, 2]
+force = [16, 4, 5, 3, 2]
 morale = 2
 stage = 2
 at = "zevenaar"
@@ -259,7 +260,7 @@ force = [5, 0, 1, 1, 0]
 morale = 1
 size = 2
 at = "@5.83,51.998"
-# Training, guard and Luftwaffe battalions from the west.
+# Training, guard and Luftwaffe battalions from the west. Its tanks were captured French ones, 17 of them.
 [unit.garden.tettau]
 name = "Division von Tettau"
 short = "Tet"
@@ -271,7 +272,7 @@ force = [18, 1, 2, 2, 0]
 morale = -1
 stage = 3
 at = "wageningen"
-# It was on its way to Aachen.
+# Ten guns: seven StuG III and three with a howitzer. It was in Arnhem on the morning of the 19th.
 [unit.garden.stug280]
 name = "280th Assault Gun Brigade"
 short = "280"
@@ -279,10 +280,24 @@ side = 0
 nation = "german"
 kind = "armour"
 tank = "stug"
-force = [1, 4, 0, 0, 0]
+force = [1, 2, 0, 0, 0]
 morale = 1
 size = 2
-stage = 7
+stage = 6
+at = "zevenaar"
+# Four companies of convalescents from Bocholt, eight old Panzer III and IV of a training unit, and a company of Tiger I,
+# of which only two came up at first. They fought at the bridge in Arnhem from the 18th, and then at Elst.
+[unit.garden.knaust]
+name = "Kampfgruppe Knaust"
+short = "Kna"
+side = 0
+nation = "german"
+kind = "foot"
+tank = "panzer4"
+force = [4, 3, 0, 1, 0]
+morale = 0
+size = 2
+stage = 3
 at = "zevenaar"
 # Convalescents and recruits of the replacement army.
 [unit.garden.div406]
@@ -307,7 +322,7 @@ morale = 1
 size = 4
 stage = 8
 at = "kleve"
-# 36 Panthers and 11 assault guns, on their way to Aachen.
+# Three companies of 11 Panthers and one of 11 tank destroyers. The first trains reached Venlo on the 18th.
 [unit.garden.pz107]
 name = "107th Panzer Brigade"
 short = "107"
@@ -315,11 +330,13 @@ side = 0
 nation = "german"
 kind = "armour"
 tank = "panther"
-force = [9, 10, 1, 1, 2]
+force = [9, 9, 1, 1, 2]
 morale = 1
 size = 4
 stage = 5
 at = "venlo"
+# A replacement and training division from north Germany. Its trains ran from the 18th to the 22nd, and its first
+# battalion went to the front in the night to the 22nd.
 [unit.garden.div180]
 name = "180th Division"
 short = "180"
@@ -328,9 +345,9 @@ nation = "german"
 kind = "foot"
 force = [16, 0, 4, 3, 0]
 morale = -1
-stage = 8
+stage = 12
 at = "venlo"
-# 45 Tiger II, by train from Germany.
+# 45 Tiger II, by train from Germany in the night to the 24th. One company went on to Aachen, so about 28 fought here.
 [unit.garden.tiger506]
 name = "506th Heavy Panzer Battalion"
 short = "506"
@@ -338,10 +355,10 @@ side = 0
 nation = "german"
 kind = "armour"
 tank = "tiger"
-force = [2, 8, 0, 0, 0]
+force = [2, 6, 0, 0, 0]
 morale = 1
 size = 2
-stage = 19
+stage = 20
 at = "zevenaar"
 # --- The Allies. XXX Corps on the road, a corps on each side of it, and the airborne in front. ---
 # Guards Armoured Division, in two halves.

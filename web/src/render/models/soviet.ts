@@ -186,16 +186,16 @@ function bt7() {
     [-2.3, 0.4, 0.78],
     [-2.7, 0.85, 0.78],
     [-2.6, 1.18, 0.78],
-    [-0.85, 1.36, 0.78],
-    [1.2, 1.36, 0.78],
+    [-0.85, 1.5, 0.78],
+    [1.12, 1.5, 0.78],
     [1.4, 1.1, 0.6],
     [2.7, 0.92, 0.3],
   ]);
   // Fuel lies along both sides over the wheels.
   for (const s of both) k.box(2.3, 0.4, 0.2, -1.1, 1.12, s * 0.86, 0.94);
   shelf(k, -2.7, 2.5, 0.96, 0.8, 1.12);
-  k.box(0.05, 0.16, 0.44, 1.36, 1.24, 0, GLASS);
-  k.box(1.2, 0.05, 1.0, -1.7, 1.32, 0, 0.76);
+  k.box(0.05, 0.16, 0.44, 1.28, 1.34, 0, GLASS);
+  k.box(1.2, 0.05, 1.0, -1.7, 1.38, 0, 0.76);
   k.rod([-2.62, 1.2, 0], [-2.95, 1.2, 0], 0.13, 0.13, 7, "#5b4a3c", true);
   for (const s of both) k.rod([2.1, 1.02, s * 0.5], [2.22, 1.02, s * 0.5], 0.09, 0.11, 7, "#d8d2b8", true);
   return k;
@@ -205,7 +205,7 @@ function gun45Turret(cone: number, small = 1) {
   const k = new Kit(PLAIN);
   k.loft(circle(0.72 * small, 10, 0.5), [
     [0, 1],
-    [0.62, cone],
+    [0.74, cone],
   ]);
   k.hull(
     [
@@ -216,7 +216,7 @@ function gun45Turret(cone: number, small = 1) {
     ],
     0.95,
   );
-  for (const s of both) k.box(0.4, 0.04, 0.34, -0.05, 0.65, s * 0.22, 0.86);
+  for (const s of both) k.box(0.4, 0.04, 0.34, -0.05, 0.77, s * 0.22, 0.86);
   k.box(0.22, 0.34, 0.6, 0.7 * small, 0.34, 0, 0.9);
   k.slides = true;
   k.rod([0.78 * small, 0.36, 0], [2.15, 0.36, 0], 0.055, 0.042, 7, 0.76);
@@ -434,7 +434,7 @@ export const SOVIET = {
 export const SOVIET_MOUNTS: Record<string, Mount> = {
   t34: { x: 0.45, y: 1.58, muzzle: 2.95, rise: 0.29 },
   kv1: { x: 0.35, y: 1.56, muzzle: 3.1, rise: 0.4 },
-  bt7: { x: 0.35, y: 1.36, muzzle: 2.15, rise: 0.36 },
+  bt7: { x: 0.35, y: 1.5, muzzle: 2.15, rise: 0.36 },
   ba10: { x: -1.2, y: 1.46, muzzle: 2.15, rise: 0.36 },
   f22: { x: 0, y: 0, muzzle: 3.04, rise: 1.74 },
   gun45: { x: 0, y: 0, muzzle: 1.75, rise: 0.75 },

@@ -22,7 +22,7 @@ const TRUCK: Kit = {
 };
 const GUN: Kit = {
   german: "lefh18",
-  italian: "lefh18Italian",
+  italian: "gun75Italian",
   commonwealth: "pounder25",
   japanese: "type38",
   american: "pounder25",
@@ -40,7 +40,7 @@ const AT: Kit = {
 };
 const CAR: Kit = {
   german: "sdkfz222",
-  italian: "sdkfz222",
+  italian: "ab41",
   commonwealth: "marmon",
   japanese: "tankette",
   american: "marmon",
@@ -81,7 +81,9 @@ function tankOf(name: string, n: number): ModelName {
   if (/chi-nu/i.test(name)) return n % 3 === 2 ? "chiha" : "chinu";
   if (/firefly/i.test(name)) return n % 4 === 3 ? "firefly" : "sherman";
   if (/^stug/i.test(name)) return "stug";
-  if (/stug/i.test(name)) return n % 3 === 2 ? "stug" : "panzer4";
+  if (/stug/i.test(name)) return n % 3 === 2 ? "stug" : "panzer4Late";
+  if (/38\(t\)/.test(name)) return n % 4 === 3 ? "panzer4" : "panzer38";
+  if (/long panzer/i.test(name)) return n % 4 === 3 ? "panzer4Long" : "panzer3";
   if (/panzer/i.test(name)) return n % 4 === 3 ? "panzer4" : "panzer3";
   if (/m13/i.test(name)) return "m13";
   // A company of light tanks went ahead of the mediums.
@@ -94,25 +96,27 @@ function tankOf(name: string, n: number): ModelName {
   if (/^lee$/i.test(name)) return "lee";
   if (/grant/i.test(name)) return n % 3 === 2 ? "stuart" : "grant";
   if (/type 89/i.test(name)) return n % 4 === 3 ? "tankette" : "type89";
+  if (/bt-7/i.test(name)) return n % 2 ? "t26" : "bt7";
   if (/t-26/i.test(name)) return "t26";
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
   if (/t-34/i.test(name)) return n % 3 === 2 ? "kv1" : "t34";
-  if (/bt-7/i.test(name)) return "bt7";
   return n % 3 === 2 ? "a10" : "a13";
 }
-/** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. On the tracks to Imphal
+/** The first Germans landed in Africa in the middle of February 1941. */
+const GERMANS = "1941-02-15";
+/** The lorries of a side: those of its own nation, and in Africa Italian ones among the German, or alone before those came. On the tracks to Imphal
  * most of Japan's supply went by mule and ox, and some of the other side's by mule. */
-export const truckOf = (nation: Nation, id: number, { key, look }: Theatre): ModelName => {
+export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day: string): ModelName => {
   if (key === "burma" && (nation === "japanese" ? id % 3 : id % 3 === 2)) return "mules";
   if (look === "island" && nation === "american") return "dukw";
-  return nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
+  return nation === "german" && look === "desert" && (id % 2 || day < GERMANS) ? "lancia" : TRUCK[nation];
 };
 /** What guards, and what attacks what is on the ground. */
 type Air = { fighter: ModelName; bomber: ModelName };
 const alone = (model: ModelName): Air => ({ fighter: model, bomber: model });
-/** The aircraft of a side. Over Malaya the RAF had no Hurricanes until January. The Japanese Navy did much of the fighting
- * over the Yangtze, and Soviet pilots flew for China. */
-export function airOf(nation: Nation, { key, look }: Theatre): Air {
+/** The aircraft of a side on a day such as 1941-03-24. Over Malaya the RAF had no Hurricanes until January. The Japanese
+ * Navy did much of the fighting over the Yangtze, and Soviet pilots flew for China. */
+export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air {
   if (look === "island") return alone(nation === "japanese" ? "ki84" : "corsair");
   if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
   if (nation === "chinese") return alone("i16");
@@ -120,13 +124,20 @@ export function airOf(nation: Nation, { key, look }: Theatre): Air {
   const allied = nation === "commonwealth" || nation === "american";
   if (look === "polder") return alone(allied ? "typhoon" : "fw190");
   // Vengeances bombed, and Hurricanes did everything else.
-  if (allied && key === "burma") return { fighter: "hurricane", bomber: "vengeance" };
+  if (allied && key === "burma") return { fighter: "hurricaneEast", bomber: "vengeance" };
   if (allied) return alone(key === "malaya" ? "buffalo" : "hurricane");
-  return { fighter: "bf109", bomber: "stuka" };
+  if (look === "steppe") return { fighter: "bf109East", bomber: "stukaEast" };
+  return day < GERMANS ? alone("cr42") : { fighter: "bf109", bomber: "stuka" };
 }
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
-export function roster(u: Unit, { nation, name }: UnitKind, tank: string, { key, look }: Theatre): Post[] {
+export function roster(
+  u: Unit,
+  { nation, name }: UnitKind,
+  tank: string,
+  { key, look }: Theatre,
+  day: string,
+): Post[] {
   const west = LATE[look];
   const hills = key === "burma" ? HILLS : undefined;
   const light = look === "polder" && u.side === 1 && airborne(name);
@@ -135,6 +146,13 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, { key,
   // On foot in Russia, the German army had horses for most of its wagons and guns.
   const drawn = nation === "german" && u.arm === FOOT && look === "steppe";
   const cart: ModelName = drawn ? "wagon" : hills && u.arm === FOOT ? "mules" : TRUCK[nation];
+  // Pak 38s were still rare in the first summer in Russia, and the desert had 6-pounders from the summer of 1942.
+  const at: ModelName | undefined =
+    look === "steppe" && nation === "german"
+      ? "pak36"
+      : look === "desert" && nation === "commonwealth" && day > "1942-07"
+        ? "gun57"
+        : undefined;
   const count: [Kind, number, (n: number) => ModelName][] = [
     ["tank", some(u.tanks, 5, 6), (n) => tankOf(tank, n)],
     [
@@ -162,7 +180,7 @@ export function roster(u: Unit, { nation, name }: UnitKind, tank: string, { key,
       (n) =>
         west && nation === "german" && n % 2
           ? "flak88"
-          : (west?.at[nation] ?? hills?.at[nation] ?? AT[nation]),
+          : (west?.at[nation] ?? hills?.at[nation] ?? at ?? AT[nation]),
     ],
   ];
   // One of its own sort leads: a lorry for men in lorries, an armoured car for scouts.

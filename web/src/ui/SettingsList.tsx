@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { percent } from "../data/words.ts";
+import { LANGUAGES, t } from "../lang/index.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Slider, Switch, Tip } from "./kit.tsx";
 import { PIECES, SIGNS, type Settings, type Signs } from "./settings.ts";
@@ -63,7 +64,7 @@ const GRAPHICS: Row[] = [
 function Part({ name, children }: { name: string; children: ReactNode }) {
   return (
     <section>
-      <h3>{name}</h3>
+      <h3>{t(name)}</h3>
       {children}
     </section>
   );
@@ -114,6 +115,17 @@ export function SettingsList() {
     ));
   return (
     <div className="settings">
+      <Part name="Language">
+        <Choice
+          name="Language"
+          options={LANGUAGES}
+          value={LANGUAGES.findIndex((l) => l.key === settings.language)}
+          onPick={(i) => desk.choose({ language: LANGUAGES[i].key })}
+        />
+        {settings.language !== "en" && (
+          <p className="dim">Only a start: what has no translation yet is in English.</p>
+        )}
+      </Part>
       <Part name="Units">
         <Choice
           name="Units on the map"
@@ -136,7 +148,7 @@ export function SettingsList() {
       <Part name="Help">
         {flips(HELP)}
         <button className="link" onClick={desk.forget}>
-          Teach me the basics again
+          {t("Teach me the basics again")}
         </button>
       </Part>
       <Part name="Controls">{flips(HANDS)}</Part>

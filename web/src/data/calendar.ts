@@ -67,6 +67,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Battle of Alam el Halfa",
     },
     { date: "1942-10-23", text: "Eighth Army attacks at El Alamein.", page: "Second Battle of El Alamein" },
+    {
+      date: "1942-10-24",
+      text: "Georg Stumme, who leads the Axis army while Rommel is ill, dies at the front.",
+      page: "Georg Stumme",
+    },
     { date: "1942-11-08", text: "The Allies land in Morocco and Algeria.", page: "Operation Torch" },
     { date: "1942-11-13", text: "Eighth Army is back in Tobruk." },
   ],
@@ -83,6 +88,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     },
     { date: "1941-12-12", text: "The line at Jitra breaks.", page: "Battle of Jitra" },
     { date: "1941-12-17", text: "The British leave Penang.", page: "Penang" },
+    {
+      date: "1941-12-24",
+      text: "Paris takes over the 11th Indian Division from Murray-Lyon. Moorhead, Stewart and Selby lead its brigades.",
+      page: "Archibald Paris",
+    },
     { date: "1941-12-30", text: "The 11th Indian Division stands at Kampar.", page: "Battle of Kampar" },
     {
       date: "1942-01-07",
@@ -91,6 +101,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     },
     { date: "1942-01-11", text: "Kuala Lumpur falls.", page: "Battle of Kuala Lumpur" },
     { date: "1942-01-14", text: "Australians ambush the road near Gemas.", page: "Battle of Gemas" },
+    {
+      date: "1942-01-14",
+      text: "Key, who led the 8th Indian Brigade, takes over the 11th Division. Paris goes back to the 12th Brigade.",
+      page: "Billy Key",
+    },
     { date: "1942-01-15", text: "The Guards cross the Muar river.", page: "Battle of Muar" },
     {
       date: "1942-01-22",
@@ -122,7 +137,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Dutch famine of 1944–1945",
     },
     { date: "1944-09-18", text: "Eindhoven is free.", page: "Eindhoven" },
-    { date: "1944-09-19", text: "The road from Belgium reaches Nijmegen.", page: "Battle of Nijmegen" },
+    {
+      date: "1944-09-19",
+      text: "A new bridge at Son is ready at dawn, and in the morning XXX Corps reaches the Americans at Grave and Nijmegen.",
+      page: "Operation Market Garden",
+    },
     {
       date: "1944-09-20",
       text: "American paratroops cross the Waal in boats, and both bridges at Nijmegen are taken.",
@@ -134,6 +153,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Battle of Arnhem",
     },
     { date: "1944-09-22", text: "German attacks cut the road near Veghel.", page: "Operation Market Garden" },
+    {
+      date: "1944-09-23",
+      text: "The American glider regiment and the last Poles land, four days late.",
+      page: "Operation Market Garden",
+    },
     {
       date: "1944-09-25",
       text: "In the night the British leave the north bank of the Rhine.",
@@ -236,7 +260,7 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     },
     {
       date: "1941-07-06",
-      text: "Two Soviet tank corps attack near Lepel, and are broken.",
+      text: "Two Soviet mechanized corps attack near Lepel, and are broken.",
       page: "Battle of Smolensk (1941)",
     },
     {
@@ -252,7 +276,7 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     },
     {
       date: "1941-07-22",
-      text: "Dmitry Pavlov, who led the Western Front, is shot on Stalin's orders.",
+      text: "Dmitry Pavlov, who led the Western Front, is shot on Stalin's orders, and so is Aleksandr Korobkov of the 4th Army. Both were cleared after Stalin's death.",
       page: "Dmitry Pavlov (general)",
     },
     {
@@ -278,7 +302,11 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       text: "Soviet prisoners are starving in open camps. From October to January, 300,000 to 500,000 die each month in German hands. By the end of the war it is about three million.",
       page: "German atrocities committed against Soviet prisoners of war",
     },
-    { date: "1941-10-18", text: "Mozhaisk falls.", page: "Battle of Moscow" },
+    {
+      date: "1941-10-18",
+      text: "Mozhaisk falls. Kaluga and Kalinin fell in the days before.",
+      page: "Battle of Moscow",
+    },
     {
       date: "1941-11-07",
       text: "In Minsk the Germans murder at least 12,000 Jews of the ghetto.",
@@ -371,7 +399,7 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Battle of Sangshak",
     },
     {
-      date: "1944-03-28",
+      date: "1944-03-29",
       text: "The Japanese cut the road north of Imphal. From now on it lives on what aircraft bring.",
       page: "Battle of Imphal",
     },

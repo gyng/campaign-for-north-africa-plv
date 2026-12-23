@@ -3,11 +3,11 @@
 // long and 12.5 span, Ki-84 9.92 and 11.24.
 import { GLASS, Kit, PLAIN, RUBBER, STEEL, WAVES, both, circle, mirror } from "./kit.ts";
 import { JAPAN } from "./japan.ts";
-import { blades, panel } from "./planes.ts";
+import { blades, onSides, onWings, panel, starBar, sun } from "./planes.ts";
 import { type Mount, shelf } from "./tanks.ts";
 import { axle } from "./wheels.ts";
 
-const [SUN, STAR, NAVY] = ["#b3322a", "#e9e4d2", "#2f3f58"];
+const NAVY = "#2f3f58";
 
 function pershing() {
   const k = new Kit(PLAIN);
@@ -208,11 +208,15 @@ function corsair() {
     0.05,
     NAVY,
   );
-  for (const s of both) {
-    k.rod([0.75, -0.3, s * 4.3], [0.75, -0.02, s * 4.3], 0.46, 0.46, 10, STAR);
-    k.box(0.32, 0.27, 1.7, 0.75, -0.17, s * 4.3, STAR);
-    k.rod([-1.9, 0.14, s * 0.36], [-1.9, 0.14, s * 0.44], 0.34, 0.34, 9, STAR);
-  }
+  // On top the star was only on the left wing.
+  onWings(
+    k,
+    [2.15, -0.45, -0.82, 1.9, 0.44],
+    [1.1, -0.35, 0.12, 6.2, 0.13],
+    starBar(0.56, 0.62, 4.2, false),
+    [-1],
+  );
+  onSides(k, starBar(0.4, -1.9, 0.14, true), 0.44, 0.08, -1.9);
   return k;
 }
 function ki84() {
@@ -253,11 +257,8 @@ function ki84() {
     -0.05,
     0.05,
   );
-  // On white squares, as fighters over Japan had them.
-  for (const s of both) {
-    k.rod([0.72, -0.1, s * 4.0], [0.72, 0.09, s * 4.0], 0.5, 0.5, 12, SUN, true);
-    k.rod([-2.4, 0.15, s * 0.3], [-2.4, 0.15, s * 0.37], 0.34, 0.34, 10, SUN);
-  }
+  onWings(k, [1.75, -0.6, -0.24, 2.1, 0.34], [0.9, -0.25, 0.1, 5.6, 0.1], sun(0.52, 0.72, 4.0));
+  onSides(k, sun(0.36, -2.4, 0.15), 0.31, 0.08, -2.4);
   return k;
 }
 

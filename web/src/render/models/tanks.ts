@@ -151,8 +151,8 @@ function panzer3Turret() {
   );
   return k;
 }
-function panzer4() {
-  const k = new Kit(DUSTED);
+function panzer4(skirts = false) {
+  const k = new Kit(skirts ? BLOTCH : DUSTED);
   for (const s of both) {
     const z = s * 1.23;
     k.track(
@@ -190,11 +190,16 @@ function panzer4() {
   k.box(0.04, 0.12, 0.7, 1.42, 1.5, -0.62, GLASS).ball(1.42, 1.46, 0.75, 0.14);
   for (const x of [-1.2, -1.8]) k.box(0.42, 0.05, 1.7, x, 1.74, 0, 0.75);
   k.rod([-2.95, 0.98, -0.8], [-2.95, 0.98, 0.8], 0.18, 0.18, 8, 0.6, true);
-  stowage(k, -2.1, 1.72, 0, 1.6);
+  if (skirts)
+    // Thin plates against light shells hung on rails on both sides.
+    for (const s of both)
+      for (let i = 0; i < 4; i++) k.box(1.12, 0.86, 0.03, 1.55 - i * 1.16, 1.2, s * 1.6, i % 2 ? 0.96 : 0.9);
+  else stowage(k, -2.1, 1.72, 0, 1.6);
   return k;
 }
-function panzer4Turret() {
-  const k = new Kit(DUSTED);
+/** `long` is how far the gun reaches: 2.3 for the short one, 3.5 from 1942, and 3.85 for the last. */
+function panzer4Turret(long = 2.3, skirts = false) {
+  const k = new Kit(skirts ? BLOTCH : DUSTED);
   k.loft(
     mirror([
       [1.05, 0.6],
@@ -226,15 +231,33 @@ function panzer4Turret() {
     ],
     0.94,
   );
+  if (skirts)
+    // More plates in a horseshoe round the turret.
+    k.loft(
+      mirror([
+        [0.5, 1.2],
+        [-0.9, 1.2],
+        [-1.95, 0.74],
+      ]),
+      [
+        [0.06, 1],
+        [0.54, 1],
+      ],
+      0.96,
+    );
   k.slides = true;
-  k.rod([1.15, 0.31, 0], [1.5, 0.31, 0], 0.16, 0.14, 8, 0.85).rod(
-    [1.5, 0.31, 0],
-    [2.3, 0.31, 0],
-    0.11,
-    0.1,
-    8,
-    0.75,
-  );
+  k.rod([1.15, 0.31, 0], [1.5, 0.31, 0], 0.16, 0.14, 8, 0.85);
+  if (long < 3) k.rod([1.5, 0.31, 0], [long, 0.31, 0], 0.11, 0.1, 8, 0.75);
+  else
+    k.rod([1.5, 0.31, 0], [long - 0.3, 0.31, 0], 0.085, 0.07, 8, 0.75).rod(
+      [long - 0.3, 0.31, 0],
+      [long, 0.31, 0],
+      0.12,
+      0.11,
+      8,
+      0.7,
+      true,
+    );
   return k;
 }
 
@@ -737,6 +760,10 @@ export const TANKS = {
   panzer3Turret: panzer3Turret(),
   panzer4: panzer4(),
   panzer4Turret: panzer4Turret(),
+  panzer4Long: panzer4(),
+  panzer4LongTurret: panzer4Turret(3.5),
+  panzer4Late: panzer4(true),
+  panzer4LateTurret: panzer4Turret(3.85, true),
   m13: m13(),
   m13Turret: m13Turret(),
   a13: a13(),
@@ -751,6 +778,8 @@ export const TANKS = {
 export const TANK_MOUNTS: Record<string, Mount> = {
   panzer3: { x: 0.2, y: 1.66, muzzle: 2.85, rise: 0.31 },
   panzer4: { x: 0.25, y: 1.72, muzzle: 2.3, rise: 0.31 },
+  panzer4Long: { x: 0.25, y: 1.72, muzzle: 3.5, rise: 0.31 },
+  panzer4Late: { x: 0.25, y: 1.72, muzzle: 3.85, rise: 0.31 },
   m13: { x: 0.25, y: 1.7, muzzle: 2.1, rise: 0.31 },
   a13: { x: 0.1, y: 1.6, muzzle: 2.46, rise: 0.36 },
   a10: { x: 0.2, y: 1.7, muzzle: 2.46, rise: 0.36 },

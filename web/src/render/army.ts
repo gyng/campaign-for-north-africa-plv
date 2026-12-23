@@ -1,10 +1,11 @@
 // Units and truck columns as groups of miniatures: who stands where, which way they face, and when they fire.
 import * as THREE from "three";
-import { NATION, PAINT, SIDE, UNIFORM } from "../data/look.ts";
+import { NATION, PAINT, SIDE, UNIFORM, season } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Session, Unit } from "../sim/session.ts";
 import { Combat, type Round, type Spot } from "./combat.ts";
-import { Crowd, DRY } from "./crowd.ts";
+import { today } from "../data/words.ts";
+import { BANDED, Crowd, DRY } from "./crowd.ts";
 import { type Kind, type Post, block, column, line, manOf, odd, roster, truckOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
@@ -91,6 +92,8 @@ export class Army {
   private ground: Ground;
   private roads: Roads;
   private fx: Fx;
+  /** The date in the war, as 1941-03-24. */
+  private day = "";
   private grey = new THREE.Color("#8b8578");
   private tint = new THREE.Color();
   private at = new THREE.Object3D();
@@ -143,6 +146,9 @@ export class Army {
     // Everything here stands still in a pause, only the way to the right place goes on.
     const step = running ? dt * haste : 0;
     crowd.clear();
+    this.day = today(session);
+    BANDED.value = Number(this.day < "1942");
+    season(session.theatre.look, this.day);
     this.place(dt, haste);
     this.spread(dt);
     const { show } = this;
@@ -328,7 +334,7 @@ export class Army {
     const key = [u.tanks, u.men, u.cars, u.guns, u.at].map((v) => Math.ceil(v)).join();
     if (key === s.key) return;
     s.key = key;
-    const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre);
+    const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre, this.day);
     const kept: Item[] = [];
     for (const post of want) {
       const old = s.items.find((i) => i.post.kind === post.kind && i.post.n === post.n);
@@ -590,7 +596,7 @@ export class Army {
       m.follow(x, z, dt, haste);
       const { nations } = session.theatre;
       const nation = nations[c.side];
-      const truck = truckOf(nation, c.id, session.theatre);
+      const truck = truckOf(nation, c.id, session.theatre, this.day);
       this.tint.set(PAINT[truck === "lancia" ? "italian" : nation]);
       this.tint.lerp(this.grey.clone().set(SIDE[c.side]), 0.2);
       const many = far > 40 ? 2 : 3;

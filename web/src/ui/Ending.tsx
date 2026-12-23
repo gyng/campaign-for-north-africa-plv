@@ -19,7 +19,7 @@ const COUNTED: [Tally, string][] = [
 /** Both sides next to each other. */
 function Table() {
   const { session } = useDesk();
-  const { hud, theatre } = session;
+  const { hud } = session;
   // Points of whole units that were lost. A watcher sees the first side as "ours".
   const own = session.side === 1 ? 1 : 0;
   const points = own ? [hud.killed, hud.lost] : [hud.lost, hud.killed];
@@ -32,7 +32,7 @@ function Table() {
           <td />
           {SIDES.map((name, s) => (
             <th key={name} scope="col">
-              <img src={`./flags/${theatre.flags[s]}.webp`} alt="" />
+              <img src={`./flags/${session.flags[s]}.webp`} alt="" />
               {name}
             </th>
           ))}

@@ -3,11 +3,10 @@
 // Type 94 lorry 5.4 x 1.9 x 2.2, Type 38 field gun with a barrel of 2.29, Type 94 37 mm gun with one of 1.7.
 // Ki-43 8.83 m long, 11.44 m span. Buffalo 8.03 m long, 10.67 m span.
 import { walkers } from "./men.ts";
-import { panel, blades } from "./planes.ts";
+import { blades, flank, flash, onSides, onWings, panel, roundel, sun } from "./planes.ts";
 import { type Mount, shelf } from "./tanks.ts";
 import { GLASS, Kit, PLAIN, RUBBER, STEEL, WAVES, WOOD, both, circle, mirror } from "./kit.ts";
 
-const SUN = "#b3322a";
 const KHAKI = "#8a8158";
 
 /** Bell cranks: pairs of large wheels hung on a long bar, with the spring lying along the hull. */
@@ -348,8 +347,9 @@ function spokes(k: Kit, r: number, z: number, count: number) {
     }
   }
 }
-function type38() {
-  const k = new Kit(PLAIN);
+/** Krupp sold much the same gun to Japan and to Italy, where it was the 75/27 of 1906. */
+export function krupp75(pattern = PLAIN) {
+  const k = new Kit(pattern);
   spokes(k, 0.7, 0.76, 5);
   k.box(0.2, 0.18, 1.5, 0, 0.72, 0, 0.8);
   // An open box trail, so that the gun can point up between its sides.
@@ -402,14 +402,6 @@ function type94Gun() {
   return k;
 }
 
-/** The sun on both wings and the body. */
-function suns(k: Kit, x: number, y: number, z: number, r: number, body: [number, number, number] | null) {
-  for (const s of both) {
-    k.rod([x, y - 0.12, s * z], [x, y + 0.03, s * z], r, r, 12, SUN, true);
-    if (body)
-      k.rod([body[0], body[1], s * body[2]], [body[0], body[1], s * (body[2] + 0.04)], 0.36, 0.36, 10, SUN);
-  }
-}
 function ki43() {
   const k = new Kit(PLAIN);
   // A round engine, then a body as thin as a pencil.
@@ -454,7 +446,7 @@ function ki43() {
     -0.05,
     0.05,
   );
-  suns(k, 0.62, 0.06, 4.3, 0.5, null);
+  onWings(k, [1.62, -0.6, -0.26, 2.0, 0.32], [0.95, 0.05, 0.06, 5.7, 0.1], sun(0.5, 0.75, 4.3));
   // The white band of the front line.
   k.tube(
     [
@@ -499,24 +491,9 @@ function buffalo() {
   );
   panel(k, [1.75, -0.6, -0.1, 0.4, 0.42], [1.65, -0.55, -0.06, 2.2, 0.38]);
   panel(k, [1.65, -0.55, -0.06, 2.2, 0.38], [0.95, -0.2, 0.14, 5.3, 0.12]);
-  for (const s of both) {
-    k.rod([0.5, 0.0, s * 3.9], [0.5, 0.2, s * 3.9], 0.55, 0.55, 12, "#2f4468").rod(
-      [0.5, 0.2, s * 3.9],
-      [0.5, 0.23, s * 3.9],
-      0.25,
-      0.25,
-      9,
-      "#a83226",
-    );
-    k.rod([-1.9, 0.24, s * 0.38], [-1.9, 0.24, s * 0.44], 0.36, 0.34, 10, "#e9e4d2").rod(
-      [-1.9, 0.24, s * 0.44],
-      [-1.9, 0.24, s * 0.46],
-      0.16,
-      0.16,
-      8,
-      "#a83226",
-    );
-  }
+  onWings(k, [1.65, -0.55, -0.06, 2.2, 0.38], [0.95, -0.2, 0.14, 5.3, 0.12], roundel(0.62, 0.5, 3.9));
+  onSides(k, flank(0.4, -1.9, 0.22), 0.45, 0.13, -1.9);
+  flash(k, -3.5, 0.95, 0.07, 0.6);
   panel(k, [-3.0, -4.1, 0.42, 0.08, 0.14], [-3.2, -4.0, 0.42, 1.8, 0.07]);
   k.side(
     [
@@ -539,7 +516,7 @@ export const JAPAN = {
   tankette: tankette(),
   tanketteTurret: tanketteTurret(),
   type94: type94(),
-  type38: type38(),
+  type38: krupp75(),
   type94Gun: type94Gun(),
   ...walkers("japanese", "round"),
   ki43: ki43(),

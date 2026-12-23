@@ -159,7 +159,7 @@ function lay(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
 }
 
 export function Flag({ side }: { side: number }) {
-  const flag = useDesk().session.theatre.flags[side];
+  const flag = useDesk().session.flags[side];
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;

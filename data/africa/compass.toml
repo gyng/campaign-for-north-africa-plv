@@ -119,7 +119,8 @@ nation = "italian"
 kind = "foot"
 force = [20, 0, 6, 3, 0]
 morale = -1
-at = "capuzzo"
+# At Sidi Omar.
+at = "@24.95,31.4"
 [unit.compass.blackshirt1]
 name = "1st Blackshirt Division"
 short = "1 CN"
@@ -137,7 +138,7 @@ nation = "italian"
 kind = "foot"
 force = [18, 0, 5, 2, 0]
 morale = -2
-at = "gambut"
+at = "sollum"
 [unit.compass.sirte]
 name = "Sirte Division"
 short = "Sir"

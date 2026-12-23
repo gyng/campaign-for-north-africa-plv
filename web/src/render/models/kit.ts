@@ -222,6 +222,11 @@ export class Kit {
       [x, z],
     );
   }
+  /** Makes it longer or shorter from nose to tail. */
+  stretch(by: number) {
+    for (let i = 0; i < this.at.length; i += 3) this.at[i] *= by;
+    return this;
+  }
   /** Fixes the paint, for what wears the same in every army. */
   own(colour: string) {
     this.c.set(colour);

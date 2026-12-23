@@ -4,8 +4,10 @@ import {
   CircleHelp,
   CloudRain,
   CloudSun,
+  MapPin,
   Medal,
   Menu,
+  Newspaper,
   Pause,
   Plane,
   ScrollText,
@@ -145,6 +147,24 @@ export function Tools() {
           <Video />
         </Icon>
       )}
+      <Icon
+        name="Places"
+        about="Fights, towns and sights. A click goes there."
+        keys=","
+        on={desk.panel === "places"}
+        onClick={open("places")}
+      >
+        <MapPin />
+      </Icon>
+      <Icon
+        name="Newspaper"
+        about="The week as your side's paper tells it."
+        keys="F7"
+        fresh={desk.unread}
+        onClick={() => desk.set({ paper: true })}
+      >
+        <Newspaper />
+      </Icon>
       <Icon
         name="Numbers"
         about="How the war has gone so far."

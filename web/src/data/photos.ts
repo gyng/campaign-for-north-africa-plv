@@ -23,6 +23,24 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "Claude_Auchinleck_Cecil_Beaton_photo.jpg",
   ),
+  "Harold Alexander": photo(
+    "alexander",
+    "Trievnor, Royal Air Force / Imperial War Museums, CNA 1074",
+    PD,
+    "General_Alexander,_Deputy_Commander-in-Chief_Allied_Forces_in_North_Africa,_discussing_future_operations_with_the_Supreme_Commander,_General_Eisenhower,_in_Tunisia,_26_July_1943._CNA1074.jpg",
+  ),
+  "Italo Gariboldi": photo(
+    "gariboldi",
+    "Unknown photographer, by way of Wikimedia Commons",
+    PD,
+    "ItaloGariboldi.jpg",
+  ),
+  "Ettore Bastico": photo(
+    "bastico",
+    "Unknown photographer / Narodowe Archiwum Cyfrowe",
+    PD,
+    "Ettore_Bastico.jpg",
+  ),
   "Rodolfo Graziani": photo(
     "graziani",
     "Unknown photographer, by way of Wikimedia Commons",
@@ -37,9 +55,9 @@ export const PHOTOS: Record<string, Photo> = {
   ),
   "Bernard Freyberg": photo(
     "freyberg",
-    "Archives New Zealand",
-    "CC BY-SA 2.0",
-    "General_Freyberg_(cropped).jpg",
+    "Unknown photographer / Narodowe Archiwum Cyfrowe",
+    PD,
+    "Freyburg_Bernard_Cyril_(2-507).jpg",
   ),
   "Pierre Kœnig": photo(
     "koenig",
@@ -97,7 +115,12 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "Isaac_Pierre_de_Villiers.jpg",
   ),
-  "Stanley Savige": photo("savige", "Unknown photographer, by way of Wikimedia Commons", PD, "Savige.jpg"),
+  "Stanley Savige": photo(
+    "savige",
+    "Unknown photographer / Australian War Memorial, 019443",
+    PD,
+    "6th_Division_Staff_1940_AWM019443.jpg",
+  ),
   "Thomas Rees": photo(
     "rees",
     "Taylor, No 9 Army Film & Photographic Unit / Imperial War Museums, SE 3257",
@@ -214,27 +237,34 @@ export const PHOTOS: Record<string, Photo> = {
   ),
   "John Michaelis": photo(
     "michaelis",
-    "US Army Photographic Agency / National Archives",
+    "Mike Musura, 502nd Parachute Infantry / US Army",
     PD,
-    "GEN_John_H._Michaelis_(cropped).jpg",
+    "Col_John_Michaelis_-_30602600_128258121966.jpg",
   ),
   "Robert Sink": photo("sink", "US Army", PD, "Lieutenant_General_Robert_F_Sink506e.png"),
   "Joseph Harper": photo("harper", "US Army", PD, "Joseph_H._Harper_(US_Army_major_general).jpg"),
-  "Reuben Tucker": photo(
-    "tucker",
-    "James F. Harding and Arthur L. Reese / US Army",
-    PD,
-    "Reuben_H._Tucker_III_-_1962.jpg",
-  ),
+  "Reuben Tucker": photo("tucker", "US War Department", PD, "Reuben_H._Tucker_III.jpg"),
   "Roy Lindquist": photo("lindquist", "US War Department", PD, "Roy_E._Lindquist.jpg"),
   "Charles Billingslea": photo("billingslea", "US Army", PD, "Charles_Billingslea_(2).jpg"),
   // China, 1938.
   "Shunroku Hata": photo("hata", "Army Ministry of Japan", PD, "Shunroku_Hata_cropped.jpg"),
   "Chen Cheng": photo(
     "chen",
+    "Shanghai Shi Gongxun Tongxue Kangzhan Jinian Kan, 1937",
+    PD,
+    "%E9%99%B3%E8%AA%A0.jpg",
+  ),
+  "Song Xilian": photo(
+    "xilian",
+    "Fu Runhua, Zhongguo Dangdai Mingren Zhuan, 1948",
+    PD,
+    "%E5%AE%8B%E5%B8%8C%E6%BF%82.jpg",
+  ),
+  "Harumatsu Suzuki": photo(
+    "harumatsu",
     "Unknown photographer, by way of Wikimedia Commons",
     PD,
-    "Chen_Cheng_in_1940's.jpg",
+    "%E9%88%B4%E6%9C%A8_%E6%98%A5%E6%9D%BE.jpg",
   ),
   "Juichi Hada": photo(
     "hada",
@@ -279,12 +309,7 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "Fujie_Keisuke.jpg",
   ),
-  "Yang Sen": photo(
-    "yangsen",
-    "Edward Manly Wilson / USC Digital Library",
-    PD,
-    "%E6%A5%8A%E6%A3%AE4_(cropped).jpg",
-  ),
+  "Yang Sen": photo("yangsen", "Saishin Shina yojinden, Asahi Shimbun, 1941", PD, "Yang_Sen.jpg"),
   "Xu Yuanquan": photo("yuanquan", "Saishin Shina yojinden, Asahi Shimbun, 1941", PD, "Xu_Yuanquan.jpg"),
   "Wei Yunsong": photo("yunsong", "Nanning Republican Daily, 1933", PD, "%E9%9F%8B%E9%9B%B2%E6%B7%9E.jpg"),
   "Zhang Gan": photo("zhanggan", "National Revolutionary Army", PD, "General_Zhang_Gan.jpg"),
@@ -331,7 +356,6 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "%E9%BB%84%E7%BB%B4.jpg",
   ),
-  "Hu Zongnan": photo("zongnan", "Unknown photographer, by way of Wikimedia Commons", PD, "Hu_Zongnan.jpg"),
   // The road to Moscow, 1941.
   "Fedor von Bock": photo(
     "bock",
@@ -449,9 +473,9 @@ export const PHOTOS: Record<string, Photo> = {
   ),
   "Konstantin Rokossovsky": photo(
     "rokossovsky",
-    "Ministry of Defence of the Russian Federation, mil.ru",
-    "CC BY 4.0",
-    "%D0%9C%D0%B0%D1%80%D1%88%D0%B0%D0%BB_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%B4%D0%B2%D0%B0%D0%B6%D0%B4%D1%8B_%D0%93%D0%B5%D1%80%D0%BE%D0%B9_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD_%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%D0%BE%D0%B2%D0%B8%D1%87_%D0%A0%D0%BE%D0%BA%D0%BE%D1%81%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_(cropped).jpg",
+    "Unknown author, 1941 / Encyclopedia of Transbaikalia",
+    PD,
+    "RokossovskyKK.jpg",
   ),
   "Vasily Kuznetsov": photo(
     "vkuznetsov",
@@ -527,9 +551,9 @@ export const PHOTOS: Record<string, Photo> = {
   ),
   "Leonid Govorov": photo(
     "govorov",
-    "Ministry of Defence of the Russian Federation, mil.ru",
-    "CC BY 4.0",
-    "Leonid_Govorov_1.jpg",
+    "Sergey Strunnikov / Unichtozhim Vraga, 5 January 1942",
+    PD,
+    "%D0%93%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D0%B2,_%D0%9B%D0%B5%D0%BE%D0%BD%D0%B8%D0%B4_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%B8%D1%87_001.png",
   ),
   "Mikhail Yefremov": photo(
     "yefremov",
@@ -541,7 +565,56 @@ export const PHOTOS: Record<string, Photo> = {
     "golikov",
     "Ministry of Defence of the Russian Federation, mil.ru",
     "CC BY 4.0",
-    "%D0%9C%D0%B0%D1%80%D1%88%D0%B0%D0%BB_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%A4%D0%B8%D0%BB%D0%B8%D0%BF%D0%BF_%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%87_%D0%93%D0%BE%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2.jpg",
+    "%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%BB%D0%B5%D0%B9%D1%82%D0%B5%D0%BD%D0%B0%D0%BD%D1%82_%D0%A4.%D0%98._%D0%93%D0%BE%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2.jpg",
+  ),
+  "Andrey Yeremenko": photo("yeremenko", "Unknown author, 1938 / hrono.ru", PD, "AI_Eremenko_01.jpg"),
+  "Yakov Kreizer": photo(
+    "kreizer",
+    "Komsomolskaya Pravda, 24 July 1941",
+    "CC BY-SA 3.0",
+    "%D0%93%D0%A1%D0%A1_%D0%9A%D1%80%D0%B5%D0%B9%D0%B7%D0%B5%D1%80_%D0%AF%D0%BA%D0%BE%D0%B2_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%9A%D0%9F_1941-07-24-all_(page_1_crop).jpg",
+  ),
+  "Ivan Boldin": photo(
+    "boldin",
+    "Ministry of Defence of the Russian Federation, mil.ru",
+    "CC BY 4.0",
+    "Coronel_General_Iv%C3%A1n_Boldin.jpg",
+  ),
+  "Fyodor Kuznetsov": photo(
+    "fkuznetsov",
+    "Ministry of Defence of the Russian Federation, mil.ru",
+    "CC BY 4.0",
+    "Fi%C3%B3dor_Kuznetsov.jpg",
+  ),
+  "Konstantin Rakutin": photo(
+    "rakutin",
+    "Ministry of Defence of the Russian Federation, mil.ru",
+    "CC BY 4.0",
+    "Konstantin_Rakutin.jpg",
+  ),
+  "Dmitry Onuprienko": photo(
+    "onuprienko",
+    "Ministry of Defence of the Russian Federation, mil.ru",
+    "CC BY 4.0",
+    "Dmitry_Onuprienko.jpg",
+  ),
+  "Friedrich Kirchner": photo(
+    "kirchner",
+    "Unknown author / Bundesarchiv, Bild 146-1997-018-33",
+    "CC BY-SA 3.0 de",
+    "Bundesarchiv_Bild_146-1997-018-33,_Friedrich_Kirchner.jpg",
+  ),
+  "Hans-Jürgen von Arnim": photo(
+    "arnim",
+    "Bundesarchiv, Bild 101I-787-0502-34A / G&NiO",
+    "CC BY-SA 3.0 de",
+    "Hans-J%C3%BCrgen_von_Arnim.jpg",
+  ),
+  "Vasily Yushkevich": photo(
+    "yushkevich",
+    "Ministry of Defence of the Russian Federation, mil.ru",
+    "CC BY 4.0",
+    "Vasily_Yushkevich.jpg",
   ),
   "Dmitry Lelyushenko": photo(
     "lelyushenko",
@@ -585,6 +658,7 @@ export const PHOTOS: Record<string, Photo> = {
   ),
   "Jens Doe": photo("doe", "U.S. War Department", PD, "Jens_A._Doe.jpg"),
   "Paul Mueller": photo("mueller", "U.S. Army", PD, "Angaur02Mueller.jpg"),
+  "Arthur Harper": photo("aharper", "U.S. Army, about 1950", PD, "Arthur_M._Harper.jpg"),
   "Hanford MacNider": photo("macnider", "U.S. War Department", PD, "Hanford_MacNider2.jpg"),
   "Andrew Bruce": photo("bruce", "University of Houston Libraries", PD, "A.D._Bruce_in_uniform.jpg"),
   "Joseph Swing": photo(

@@ -65,17 +65,13 @@ export class Flags {
     [this.session, this.ground] = [session, ground];
     const most = session.catalog.towns.length;
     const sheet = new THREE.PlaneGeometry(1, 1, ALONG - 1, DOWN - 1);
-    const loader = new THREE.TextureLoader();
-    this.cloths = session.theatre.flags.map((name) => {
-      const map = loader.load(`./flags/${name}.webp`);
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = 4;
+    this.cloths = [0, 1].map(() => {
       const look = new THREE.ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
         side: THREE.DoubleSide,
         uniforms: {
-          map: { value: map },
+          map: { value: null },
           cloths: { value: this.shapes },
           sun: { value: this.light.from },
           sunlight: { value: this.light.sun },
@@ -103,9 +99,27 @@ export class Flags {
       this.group.add(mesh);
     }
   }
+  /** Which flags fly, which the date decides. The page's small flags change with them. */
+  private flown = ["", ""];
+  private hoist() {
+    this.session.flags.forEach((name, side) => {
+      if (this.flown[side] === name) return;
+      this.flown[side] = name;
+      const file = `./flags/${name}.webp`;
+      const map = new THREE.TextureLoader().load(file);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      const { uniforms } = this.cloths[side].material;
+      uniforms.map.value?.dispose();
+      uniforms.map.value = map;
+      const url = new URL(file, document.baseURI);
+      document.documentElement.style.setProperty(`--flag${side}`, `url("${url}")`);
+    });
+  }
   /** The light of the hour: the way to the sun, its colour and power, and the sky. */
   update(dt: number, far: number, from: THREE.Vector3, sun: THREE.Color, power: number, sky: THREE.Color) {
     const { o, up, light } = this;
+    this.hoist();
     light.from.copy(from);
     light.sun.copy(sun).multiplyScalar(power * 0.36);
     light.sky.copy(sky).multiplyScalar(0.5);

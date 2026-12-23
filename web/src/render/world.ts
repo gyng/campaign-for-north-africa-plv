@@ -15,6 +15,7 @@ import type { Reel } from "../ui/reel.ts";
 import { Labels } from "./labels.ts";
 import { Replay } from "./replay.ts";
 import { Overlay } from "./overlay.ts";
+import { type Job, type Shot, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
@@ -324,6 +325,8 @@ export class World {
     const { settings } = this.desk;
     const reel = !!this.desk.reel;
     const bare = this.desk.bare && !this.desk.menu;
+    const photo = this.desk.photo && !this.desk.menu;
+    const map = photo ? "land" : settings.map;
     for (const o of [
       this.army.crowd.group,
       this.convoys.group,
@@ -332,18 +335,19 @@ export class World {
       this.fx.points,
     ])
       o.visible = !bare && !reel;
-    this.overlay.strokes.shown = this.fx.trails.shown = !bare && !reel;
+    this.fx.trails.shown = !bare && !reel;
+    this.overlay.strokes.shown = !bare && !reel && !photo;
     // Behind the menu it is always the land itself.
-    const paper = settings.map === "paper" && !this.desk.menu;
-    const printed = settings.map !== "land" && !this.desk.menu;
-    this.army.pieces = paper ? "counters" : settings.pieces;
-    this.counters.group.visible = !bare && !reel && (paper || settings.pieces !== "models");
+    const paper = map === "paper" && !this.desk.menu;
+    const printed = map !== "land" && !this.desk.menu;
+    this.army.pieces = photo ? "models" : paper ? "counters" : settings.pieces;
+    this.counters.group.visible = !bare && !reel && !photo && (paper || settings.pieces !== "models");
     this.weather.group.visible = this.high.visible = settings.weather && !paper && !bare && !reel;
     this.places.group.visible = this.plants.group.visible = !paper;
     if (this.sheet) this.sheet.group.visible = printed && !bare;
     // Nothing is written on the land behind the menu.
-    if (this.names) this.names.mesh.visible = !this.desk.menu && !bare;
-    this.names?.update(this.desk.menu ? "land" : settings.map, this.day.night);
+    if (this.names) this.names.mesh.visible = !this.desk.menu && !bare && !photo;
+    this.names?.update(this.desk.menu ? "land" : map, this.day.night);
     this.sheet?.update(paper);
     this.table.clear(printed);
     this.ground.uniforms.thin.value = printed ? THIN : 1;
@@ -365,7 +369,7 @@ export class World {
   private repaint(dt: number) {
     const { desk } = this;
     if (desk.reel) return this.again(desk.reel, dt);
-    const layer = desk.menu || desk.bare ? null : desk.layer;
+    const layer = desk.menu || desk.bare || desk.photo ? null : desk.layer;
     this.stale += dt;
     const due = !!layer && (layer !== this.painted || this.stale > REPAINT);
     if (due) {
@@ -454,6 +458,38 @@ export class World {
     }
   }
 
+  /** Pictures to take with the next frame. */
+  private jobs: Job[] = [];
+  private eye = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+  photograph = (shot: Shot) => new Promise<HTMLCanvasElement>((done) => this.jobs.push({ ...shot, done }));
+  private expose(job: Job) {
+    const { counters, overlay, names, sheet, ground, eye, camera } = this;
+    const { overprint, thin, clear } = ground.uniforms;
+    // Where only counters are drawn, a picture without them would show nobody.
+    const writing = [
+      this.army.pieces === "counters" ? null : counters.group,
+      overlay.strokes.mesh,
+      names?.mesh,
+      sheet?.group,
+    ].filter((o) => !!o);
+    const seen = writing.map((o) => o.visible);
+    const were = [overprint.value, thin.value, clear.value];
+    for (const o of writing) o.visible = false;
+    [overprint.value, thin.value, clear.value] = [0, 1, 1];
+    if (job.aim) {
+      const { x, z } = job.aim;
+      eye.fov = camera.lens.fov;
+      stand(eye, x, z, Math.max(ground.height(x, z), 0));
+      this.shine(x, z, 7);
+    } else {
+      eye.copy(camera.lens);
+      this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
+    }
+    job.done(expose(this.renderer, this.scene, eye, job));
+    writing.forEach((o, i) => (o.visible = seen[i]));
+    [overprint.value, thin.value, clear.value] = were;
+  }
+
   frame(dt: number) {
     this.desk.reel?.advance(dt);
     this.table.update(dt);
@@ -464,7 +500,8 @@ export class World {
     this.time += dt;
     this.camera.update(dt);
     this.ground.uniforms.time.value = this.time;
-    this.ground.uniforms.clear.value = this.desk.menu || this.desk.bare || this.desk.reel ? 1 : 0;
+    this.ground.uniforms.clear.value =
+      this.desk.menu || this.desk.bare || this.desk.photo || this.desk.reel ? 1 : 0;
     this.ground.see(session.sight, dt);
     this.ground.date(this.today);
     this.repaint(dt);
@@ -499,6 +536,7 @@ export class World {
       this.shine,
       dt,
     );
+    for (const job of this.jobs.splice(0)) this.expose(job);
     // A small view may have moved the sun.
     this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     // Shadows are half the triangles. Every other frame is enough for them.
