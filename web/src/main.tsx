@@ -46,6 +46,12 @@ const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
 const desk = openDesk(session);
+session.theatre.flags.forEach((flag, side) =>
+  document.documentElement.style.setProperty(
+    `--flag${side}`,
+    `url("${new URL(`flags/${flag}.webp`, location.href)}")`,
+  ),
+);
 const demo = () => {
   desk.duel.leave();
   session.begin((Math.random() * 1e9) | 0, 0, { demo: true, scenario: backdrop });

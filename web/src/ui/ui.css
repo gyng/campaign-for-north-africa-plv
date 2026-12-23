@@ -113,11 +113,11 @@ body {
   margin-right: 5px;
   vertical-align: -1px;
   border-radius: 1.5px;
-  background: url("/flags/axis.webp") center / cover;
+  background: var(--flag0) center / cover;
   box-shadow: 0 0 0 1px #fffaf0cc;
 }
 .town.cw::before {
-  background-image: url("/flags/commonwealth.webp");
+  background-image: var(--flag1);
 }
 .town i {
   display: block;
@@ -2044,6 +2044,10 @@ body.duel #news {
   display: flex;
   gap: 8px;
 }
+.join .big {
+  width: auto;
+  min-height: 40px;
+}
 .join input {
   height: auto;
   letter-spacing: 0.14em;
@@ -2053,27 +2057,77 @@ body.duel #news {
   letter-spacing: 0.16em;
   user-select: all;
 }
-.campaigns {
+.campaigns,
+.sides,
+.terms {
   display: grid;
   gap: 2px;
 }
-.campaigns button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
+.campaigns > button {
+  display: flex;
+  justify-content: space-between;
   align-items: baseline;
-  padding: 7px 10px;
-  border-radius: 4px;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 0;
+  font-size: 16px;
   text-align: left;
 }
-.campaigns button:hover {
-  background: #ffffff12;
+.campaigns small {
+  color: var(--dim);
+  font-size: 13px;
 }
-.campaigns button[aria-checked="true"] {
-  background: #ffffff1c;
+.campaigns > button:hover {
+  color: var(--amber);
 }
-.campaigns .dim {
-  grid-column: 1 / -1;
+.menu p > small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+}
+.menu .sides p,
+.menu .terms p {
+  margin: 0 0 8px;
+  color: var(--dim);
+}
+.sides {
+  margin-top: 10px;
+}
+.sides > div {
+  display: flex;
+  gap: 18px;
+}
+.sides button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  opacity: 0.65;
+}
+.sides button:hover {
+  opacity: 1;
+}
+.sides button[aria-checked="true"] {
+  border-color: var(--amber);
+  font-weight: 600;
+  opacity: 1;
+}
+.sides img {
+  width: 27px;
+  height: 18px;
+  object-fit: cover;
+}
+button.terms {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: start;
+  margin-bottom: 8px;
+  color: var(--dim);
+}
+button.terms:hover {
+  color: var(--amber);
 }
 .busy dl {
   display: grid;
@@ -2390,7 +2444,8 @@ body.bare #layers:not(:hover) {
   position: fixed;
   top: 50%;
   right: clamp(16px, 3vw, 56px);
-  width: min(calc(100vw - 560px), 128vh);
+  /* What is left beside the menu, with a wide gap between them. */
+  width: min(calc(100vw - clamp(20px, 7vw, 120px) - 380px - 64px - clamp(16px, 3vw, 56px)), 128vh);
   translate: 0 -50%;
   border: 1px solid #26211c;
   outline: 5px solid #e6d9b6;
@@ -2459,7 +2514,7 @@ body.bare #layers:not(:hover) {
   color: #5a3413;
   font-size: 12px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .world {
     display: none;
   }

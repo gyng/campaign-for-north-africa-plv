@@ -7,6 +7,9 @@ export type Signs = (typeof SIGNS)[number];
 export type Settings = {
   /** What stands for a unit on the map. */
   pieces: Pieces;
+  /** How the last war was started: 0 can be paused and 1 cannot, and a row of the rulesets. */
+  clock: 0 | 1;
+  ruleset: number;
   /** The signs on counters: NATO's, or those that each army used in the war. */
   signs: Signs;
   /** 0 to 1. */
@@ -37,6 +40,8 @@ export type Settings = {
 const KEY = "africa.settings";
 const FIRST: Settings = {
   pieces: "both",
+  clock: 0,
+  ruleset: 0,
   signs: "nato",
   volume: 0.8,
   voices: true,

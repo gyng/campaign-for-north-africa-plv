@@ -1,123 +1,165 @@
-// The menu page that starts a war against the computer: which campaign, which side, which clock.
+// The menu page that starts a war against the computer: which campaign, and which side. The clock and the rules are
+// behind one line, because most players never change them.
+import { SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { WAR_PAGES } from "../data/wiki.ts";
-import { Errata } from "./Errata.tsx";
-import { Wiki } from "./Wiki.tsx";
-import { Fragment, useState } from "react";
-import { readSave } from "../sim/save.ts";
 import type { Catalog } from "../sim/core.ts";
+import { readSave } from "../sim/save.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
+import { Errata } from "./Errata.tsx";
+import { Choice, Tip } from "./kit.tsx";
+import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
-import { Choice } from "./kit.tsx";
 
 export type Start = (o: { side: number; strict: boolean; scenario: number; ruleset?: number }) => void;
 type Kind = Catalog["scenarios"][number]["kind"];
-export const CLOCKS = [
+const CLOCKS = [
   { name: "Pausable", about: "Stop the clock to think and give orders." },
   { name: "Full real time", about: "No pause, and one speed." },
 ] as const;
 
 const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-    month: "long",
+    month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
 
-/** One line for each campaign, and what the picked one is about. */
-export function Campaigns({
-  kinds,
-  only,
-  value,
-  onPick,
-}: {
-  kinds: readonly Kind[];
-  /** Those of one theatre, when a map shows the others. */
-  only?: number;
-  value: number;
-  onPick: (i: number) => void;
-}) {
+/** The first step: a map of the world once there are several theatres, and the campaigns of the one picked. */
+export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (scenario: number) => void }) {
   const { catalog } = useDesk().session;
+  const { scenarios, theatres } = catalog;
+  const [theatre, setTheatre] = useState(catalog.theatre);
+  const fits = (s: Catalog["scenarios"][number], t: number) => kinds.includes(s.kind) && s.theatre === t;
+  const shown = theatres.map((_, t) => t).filter((t) => scenarios.some((s) => fits(s, t)));
+  const here = shown.includes(theatre) ? theatre : shown[0];
   return (
-    <div className="campaigns" role="radiogroup" aria-label="Campaign">
-      {catalog.theatres.map((theatre, t) => {
-        const own = catalog.scenarios.flatMap((s, i) =>
-          s.theatre === t && kinds.includes(s.kind) && (only ?? t) === t ? [{ s, i }] : [],
-        );
-        return (
-          own.length > 0 && (
-            <Fragment key={theatre.key}>
-              {catalog.theatres.length > 1 && <h3>{theatre.name}</h3>}
-              {own.map(({ s, i }) => (
-                <button key={s.key} role="radio" aria-checked={i === value} onClick={() => onPick(i)}>
-                  <b>{s.name}</b>
-                  <small>
-                    {day(s.from)}, about {Math.round((s.stages * catalog.stageSecs) / 60)} minutes
-                  </small>
-                  {i === value && <span className="dim">{s.about}</span>}
-                </button>
-              ))}
-            </Fragment>
-          )
-        );
-      })}
+    <div className="campaigns">
+      {shown.length > 1 && (
+        <>
+          <WorldMap catalog={catalog} shown={shown} value={here} onPick={setTheatre} />
+          <h3>{theatres[here].name}</h3>
+        </>
+      )}
+      {scenarios.map(
+        (s, i) =>
+          fits(s, here) && (
+            <button key={s.key} onClick={() => onPick(i)}>
+              {s.name}
+              <small>
+                {day(s.from)}, {Math.round((s.stages * catalog.stageSecs) / 60)} min
+              </small>
+            </button>
+          ),
+      )}
     </div>
   );
 }
 
-export function NewWar({ start, kind }: { start: Start; kind: Kind }) {
-  const { session } = useDesk();
-  const [scenario, setScenario] = useState(() => session.catalog.scenarios.findIndex((s) => s.kind === kind));
-  const [side, setSide] = useState(0);
-  const [clock, setClock] = useState(0);
-  const [ruleset, setRuleset] = useState(0);
-  const lost = !session.demo && !session.over;
-  const { scenarios, theatres, rulesets } = session.catalog;
-  const { goal, key, name, theatre } = scenarios[scenario];
-  const { sides, source } = theatres[theatre];
-  const shown = theatres.flatMap((_, t) =>
-    scenarios.some((s) => s.theatre === t && s.kind === kind) ? [t] : [],
+/** What the second step says about the campaign that was picked. */
+export function Briefing({ scenario }: { scenario: number }) {
+  const { scenarios, theatres } = useDesk().session.catalog;
+  const { key, name, about, from, to, theatre } = scenarios[scenario];
+  return (
+    <p>
+      {about}
+      {"\u00a0"}
+      <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
+      <Tip text={theatres[theatre].source}>
+        <small>
+          {theatres[theatre].name}, {day(from)} to {day(to)}
+        </small>
+      </Tip>
+    </p>
   );
+}
+
+/** Whose side to take: a flag, a name, and below them what that side has to do. */
+export function Sides({
+  scenario,
+  watch = false,
+  value,
+  onPick,
+}: {
+  scenario: number;
+  watch?: boolean;
+  value: number;
+  onPick: (side: number) => void;
+}) {
+  const { scenarios, theatres } = useDesk().session.catalog;
+  const { goal, theatre } = scenarios[scenario];
+  const { sides, flags } = theatres[theatre];
+  return (
+    <div className="sides">
+      <div role="radiogroup" aria-label="Side">
+        {sides.map((name, i) => (
+          <button key={name} role="radio" aria-checked={value === i} onClick={() => onPick(i)}>
+            <img src={`./flags/${flags[i]}.webp`} alt="" />
+            {name}
+          </button>
+        ))}
+        {watch && (
+          <button role="radio" aria-checked={value === WATCHER} onClick={() => onPick(WATCHER)}>
+            Watch
+          </button>
+        )}
+      </div>
+      <p>
+        {value === WATCHER
+          ? "The computer plays both sides, and the camera follows the action."
+          : goal[value]}
+        .
+      </p>
+    </div>
+  );
+}
+
+/** The clock and the rules, as one line that opens. What was chosen last stays. */
+export function Terms() {
+  const desk = useDesk();
+  const { clock, ruleset } = desk.settings;
+  const { rulesets } = desk.session.catalog;
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <button className="terms" onClick={() => setOpen(true)}>
+        <SlidersHorizontal size={14} />
+        {CLOCKS[clock].name}, {rulesets[ruleset].name.toLowerCase()} rules
+      </button>
+    );
+  return (
+    <div className="terms">
+      <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.choose({ clock: i ? 1 : 0 })} />
+      <p>{CLOCKS[clock].about}</p>
+      <Choice
+        name="Rules"
+        options={rulesets}
+        value={ruleset}
+        onPick={(ruleset) => desk.choose({ ruleset })}
+      />
+      <p>{rulesets[ruleset].about}</p>
+    </div>
+  );
+}
+
+/** The menu keeps what was picked, so that its way back leads to the list first. */
+export type Steps = { picked: number | null; pick: (scenario: number) => void };
+
+export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; kind: Kind }) {
+  const { session, settings } = useDesk();
+  const [side, setSide] = useState(0);
+  if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
+  const lost = !session.demo && !session.over;
+  const war = { side, strict: settings.clock === 1, scenario: picked, ruleset: settings.ruleset };
   return (
     <>
-      {shown.length > 1 && (
-        <WorldMap
-          catalog={session.catalog}
-          shown={shown}
-          value={theatre}
-          onPick={(t) => setScenario(scenarios.findIndex((s) => s.theatre === t && s.kind === kind))}
-        />
-      )}
-      <Campaigns
-        kinds={[kind]}
-        only={shown.length > 1 ? theatre : undefined}
-        value={scenario}
-        onPick={setScenario}
-      />
-      {WAR_PAGES[key] && (
-        <p className="dim">
-          What really happened: {WAR_PAGES[key]} <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
-        </p>
-      )}
-      <Choice
-        name="Side"
-        options={[...sides, "Watch"].map((name) => ({ name }))}
-        value={side}
-        onPick={setSide}
-      />
-      <p className="dim">
-        {side === WATCHER
-          ? "The computer plays both sides. You see everything, and the camera follows the action."
-          : goal[side]}
-      </p>
-      <Choice name="Clock" options={CLOCKS} value={clock} onPick={setClock} />
-      <p className="dim">{CLOCKS[clock].about}</p>
-      <Choice name="Rules" options={rulesets} value={ruleset} onPick={setRuleset} />
-      <p className="dim">{rulesets[ruleset].about}</p>
-      <button className="big main" onClick={() => start({ side, strict: clock === 1, scenario, ruleset })}>
+      <Briefing scenario={picked} />
+      <Sides scenario={picked} watch value={side} onPick={setSide} />
+      <Terms />
+      <button className="big main" onClick={() => start(war)}>
         Start
       </button>
-      <p className="dim">{source}.</p>
       {(lost || readSave()) && <p className="dim">This replaces the campaign you have now.</p>}
     </>
   );

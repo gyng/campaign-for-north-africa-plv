@@ -1,22 +1,20 @@
 // The menu page for two players: open a room and send the link, or go into one with its code.
 import { useState } from "react";
 import { useDesk } from "./desk.ts";
-import { Choice, Tip } from "./kit.tsx";
-import { CLOCKS, Campaigns } from "./NewWar.tsx";
+import { Tip } from "./kit.tsx";
+import { Briefing, Campaigns, Sides, type Steps, Terms } from "./NewWar.tsx";
 
 const CODE = /[A-HJKMNP-Z2-9]{6}$/;
 export const invited = () => CODE.exec(location.hash.toUpperCase())?.[0] ?? "";
 
-export function DuelPage() {
+export function DuelPage({ picked, pick }: Steps) {
   const desk = useDesk();
   const { duel } = desk;
-  const [scenario, setScenario] = useState(0);
   const [side, setSide] = useState(0);
-  const [clock, setClock] = useState(0);
-  const [ruleset, setRuleset] = useState(0);
-  const { scenarios, theatres, rulesets } = desk.session.catalog;
+  const { clock, ruleset } = desk.settings;
+  const { scenarios, theatres } = desk.session.catalog;
   /** The room may be about a campaign on another map than the one behind this page. */
-  const sides = theatres[scenarios[duel.setup?.scenario ?? scenario].theatre].sides;
+  const sides = theatres[scenarios[duel.setup?.scenario ?? picked ?? 0].theatre].sides;
   const [code, setCode] = useState(invited);
   const [wrong, setWrong] = useState("");
   const [copied, setCopied] = useState(false);
@@ -44,7 +42,7 @@ export function DuelPage() {
       </>
     );
   }
-  const open = async () => {
+  const open = async (scenario: number) => {
     setBusy(true);
     setWrong("");
     try {
@@ -55,9 +53,22 @@ export function DuelPage() {
     setBusy(false);
   };
   const problem = wrong || duel.over;
+  if (picked !== null)
+    return (
+      <>
+        <Briefing scenario={picked} />
+        <Sides scenario={picked} value={side} onPick={setSide} />
+        <Terms />
+        <Tip text="Either of you can stop the clock in a pausable war">
+          <button className="big main" disabled={busy} onClick={() => void open(picked)}>
+            Open a room
+          </button>
+        </Tip>
+        {problem && <p className="bad">{problem}</p>}
+      </>
+    );
   return (
     <>
-      <p className="dim">You need somebody to play with. There is no list of strangers.</p>
       <form
         className="join"
         onSubmit={(e) => {
@@ -78,16 +89,8 @@ export function DuelPage() {
         </button>
       </form>
       {problem && <p className="bad">{problem}</p>}
-      <h3>Or open a room</h3>
-      <Campaigns kinds={["campaign", "skirmish"]} value={scenario} onPick={setScenario} />
-      <Choice name="Your side" options={sides.map((name) => ({ name }))} value={side} onPick={setSide} />
-      <Choice name="Clock" options={CLOCKS} value={clock} onPick={setClock} />
-      <Choice name="Rules" options={rulesets} value={ruleset} onPick={setRuleset} />
-      <Tip text="Either of you can stop the clock in a pausable war">
-        <button className={`big ${code ? "" : "main"}`} disabled={busy} onClick={() => void open()}>
-          Open a room
-        </button>
-      </Tip>
+      <p className="dim">Or pick a war, and send somebody the link.</p>
+      <Campaigns kinds={["campaign", "skirmish"]} onPick={pick} />
     </>
   );
 }

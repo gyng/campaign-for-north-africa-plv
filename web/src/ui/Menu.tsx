@@ -30,7 +30,13 @@ const TITLES = {
 };
 export function Menu({ start }: { start: Start }) {
   const desk = useDesk();
-  const [page, turn] = useState<Page>(invited() ? "duel" : "home");
+  const [page, setPage] = useState<Page>(invited() ? "duel" : "home");
+  const [picked, pick] = useState<number | null>(null);
+  const turn = (to: Page) => {
+    pick(null);
+    setPage(to);
+  };
+  const steps = { picked, pick };
   return (
     <div className="veil">
       <div className="menu">
@@ -40,12 +46,13 @@ export function Menu({ start }: { start: Start }) {
           </Turn>
         ) : (
           <>
-            <button className="back" onClick={() => turn("home")}>
-              <ArrowLeft size={18} /> <h2>{TITLES[page]}</h2>
+            <button className="back" onClick={() => (picked === null ? turn("home") : pick(null))}>
+              <ArrowLeft size={18} />{" "}
+              <h2>{picked === null ? TITLES[page] : desk.session.catalog.scenarios[picked].name}</h2>
             </button>
-            {page === "new" && <NewWar start={start} kind="campaign" />}
-            {page === "skirmish" && <NewWar start={start} kind="skirmish" />}
-            {page === "duel" && <DuelPage />}
+            {page === "new" && <NewWar start={start} kind="campaign" {...steps} />}
+            {page === "skirmish" && <NewWar start={start} kind="skirmish" {...steps} />}
+            {page === "duel" && <DuelPage {...steps} />}
             {page === "about" && <About />}
             {page === "settings" && <SettingsList />}
             {page === "keys" && <Keys />}

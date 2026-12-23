@@ -32,6 +32,7 @@ try {
     }, key);
 
   await page.getByRole("button", { name: "New campaign" }).click();
+  await page.getByRole("button", { name: "Race for Tobruk" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.waitForTimeout(1500);
   check("a war starts from the menu", (await tick()) > 5);
