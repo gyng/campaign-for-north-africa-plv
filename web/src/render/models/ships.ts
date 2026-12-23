@@ -53,4 +53,25 @@ function freighter() {
   g.computeVertexNormals();
   return g;
 }
-export const SHIPS = { ship: freighter() };
+/** A landing ship for tanks: 100 m long, with its bridge aft and doors in the bow that open on the beach. */
+function lander() {
+  const parts = [
+    plan(-1.3, 1.3, 0.21, -0.1, 0.14, "#59656c"),
+    box([2.2, 0.05, 0.4], [-0.1, 0.16, 0], "#46525a"),
+    box([0.46, 0.13, 0.36], [-0.98, 0.25, 0], "#6b777d"),
+    box([0.24, 0.12, 0.26], [-0.98, 0.36, 0], "#7b878c"),
+    rod(0.012, 0.3, [-0.98, 0.55, 0], "#4a5258"),
+    rod(0.04, 0.12, [-1.16, 0.4, 0], "#3a3f42"),
+  ];
+  for (const s of [-1, 1]) {
+    // The doors stand open, with the ramp between them.
+    parts.push(box([0.2, 0.2, 0.03], [1.32, 0.06, s * 0.17], "#59656c"));
+    for (const x of [0.75, 0.3, -0.3]) parts.push(box([0.3, 0.05, 0.12], [x, 0.21, s * 0.1], "#5f6343"));
+    for (const x of [0.98, -1.24]) parts.push(rod(0.045, 0.05, [x, 0.21, s * 0.11], "#39424a"));
+  }
+  parts.push(box([0.34, 0.02, 0.22], [1.38, -0.01, 0], "#46525a"));
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
+export const SHIPS = { ship: freighter(), lander: lander() };

@@ -27,7 +27,14 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
     "Lieutenant General": stars(2),
     General: stars(3),
   },
-  american: { "Lieutenant Colonel": ["leaf"], Colonel: ["eagle"], "Brigadier General": stars(1) },
+  american: {
+    "Lieutenant Colonel": ["leaf"],
+    Colonel: ["eagle"],
+    "Brigadier General": stars(1),
+    "Major General": stars(2),
+    "Lieutenant General": stars(3),
+    General: stars(4),
+  },
   // Three-pointed stars, on gold for a general. "General" here is the rank or its title: both wore three.
   chinese: {
     "Major General": corners(1),

@@ -1,5 +1,5 @@
 // Freighters that sail between the edge of the map and each port that works, with foam behind them.
-// The sim only counts tons, so these are for the eye: more tons mean more ships.
+// The sim only counts tons, so these are for the eye: more tons mean more ships. And landing ships off open beaches.
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import type { Session } from "../sim/session.ts";
@@ -12,7 +12,10 @@ const SPEED = 0.32;
 /** Between the way in and the way out, in hexes. */
 const APART = 0.34;
 const MOST = 40;
+/** A dump that ships fill over a beach: a row of `BASES`. */
+const BEACH = 6;
 /** A line of open sea from the bay out to the edge. */
+type Berth = { x: number; z: number; turn: number };
 type Lane = { x: number; z: number; dx: number; dz: number; long: number };
 
 const VERTEX = `varying vec2 at; varying float seed;
@@ -36,14 +39,17 @@ export class Convoys {
   readonly group = new THREE.Group();
   readonly lanes = new Map<number, Lane>();
   private session: Session;
-  private crowd = new Crowd(MOST, ["ship"]);
+  private crowd = new Crowd(MOST, ["ship", "lander"]);
+  private ground: Ground;
+  /** Where landing ships lie off each beach, by its dump. */
+  private berths = new Map<number, Berth[]>();
   private wakes: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private at = new THREE.Object3D();
   private fx: Fx;
   private clock = 0;
 
   constructor(session: Session, ground: Ground, bays: Map<number, [number, number]>, fx: Fx) {
-    [this.session, this.fx] = [session, fx];
+    [this.session, this.fx, this.ground] = [session, fx, ground];
     for (const [town, [x, z]] of bays) {
       const lane = open(ground, x, z);
       if (lane) this.lanes.set(town, lane);
@@ -71,11 +77,26 @@ export class Convoys {
     this.clock += dt;
     wakes.material.uniforms.time.value += dt;
     const scale = 0.24 * magnify(far);
+    const shut = this.session.theatre.look === "island";
     let used = 0;
     crowd.clear();
+    for (const d of this.session.dumps.values()) {
+      if (d.base !== BEACH) continue;
+      let lying = this.berths.get(d.id);
+      if (!lying) this.berths.set(d.id, (lying = moor(this.ground, d.x, d.z)));
+      lying.forEach((b, i) => {
+        at.position.set(b.x, Math.sin(time * 1.1 + i * 2) * 0.005, b.z);
+        at.rotation.set(Math.sin(time * 0.8 + i) * 0.02, b.turn, 0);
+        at.scale.setScalar(scale * (i < 3 ? 1 : 0.85));
+        at.updateMatrix();
+        crowd.put(i < 3 ? "lander" : "ship", at.matrix, "#ffffff");
+      });
+    }
     for (const [town, lane] of this.lanes) {
       const t = this.session.towns[town];
-      if (!(t.side === 0 ? t.ships > 0.02 : t.level > 1)) continue;
+      // Nothing reached Japan by sea any more, and whoever takes a port there has ships.
+      const works = shut ? t.side === 0 && t.level > 1 : t.side === 0 ? t.ships > 0.02 : t.level > 1;
+      if (!works) continue;
       const n = t.side === 0 ? 1 + Math.min(Math.round(t.ships * 4), 3) : 2;
       const around = 2 * lane.long + 2 * Math.PI * APART;
       for (let i = 0; i < n && used < MOST; i++) {
@@ -107,6 +128,37 @@ export class Convoys {
     wakes.visible = used > 0;
     wakes.instanceMatrix.needsUpdate = true;
   }
+}
+
+/** Three landing ships with their bows on the beach, and three freighters further out. */
+function moor(ground: Ground, x: number, z: number): Berth[] {
+  const sea = (px: number, pz: number) => ground.height(px, pz) <= 0.001;
+  // Out to sea is where most of the water is.
+  let [dx, dz] = [0, 0];
+  for (let a = 0; a < 6.28; a += 0.2)
+    for (let r = 0.5; r < 4; r += 0.5)
+      if (sea(x + Math.cos(a) * r, z + Math.sin(a) * r)) [dx, dz] = [dx + Math.cos(a), dz + Math.sin(a)];
+  const long = Math.hypot(dx, dz);
+  if (long < 0.01) return [];
+  [dx, dz] = [dx / long, dz / long];
+  const made: Berth[] = [];
+  for (const [side, off] of [
+    [-0.55, 0.28],
+    [0, 0.28],
+    [0.55, 0.28],
+    [-0.9, 1.5],
+    [0.2, 1.9],
+    [1.1, 1.4],
+  ]) {
+    const [sx, sz] = [x - dz * side, z + dx * side];
+    let r = 0;
+    while (r < 4 && !(sea(sx + dx * r, sz + dz * r) && sea(sx + dx * (r + 0.2), sz + dz * (r + 0.2))))
+      r += 0.05;
+    if (r >= 4) continue;
+    const inward = Math.atan2(dz, -dx);
+    made.push({ x: sx + dx * (r + off), z: sz + dz * (r + off), turn: off > 1 ? inward + 1.3 : inward });
+  }
+  return made;
 }
 
 /** The shortest straight way from a bay to the north or west edge that stays on the sea. */

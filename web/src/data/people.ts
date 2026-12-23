@@ -544,6 +544,38 @@ const HOLLAND: Record<string, Person> = {
   polish: { name: "Stanisław Sosabowski", rank: "Brigadier General" },
 };
 LATER.garden = HOLLAND;
+/** Who would have led on Kyushu: those in post in August 1945, after Wikipedia in English and Japanese. */
+LATER.olympic = {
+  axis: { name: "Walter Krueger", rank: "General" },
+  commonwealth: { name: "Isamu Yokoyama", rank: "Lieutenant General" },
+  ...under("Harry Schmidt, V Amphibious Corps", {
+    mar2: "LeRoy Hunt",
+    mar3: "Graves Erskine",
+    mar5: "Thomas Bourke",
+  }),
+  ...under("Charles Hall, XI Corps", {
+    cav1: "William Chase",
+    us43: "Leonard Wing",
+    americal: "William Arnold",
+  }),
+  ...under("Innis Swift, I Corps", { us25: "Charles Mullins", us33: "Percy Clarkson", us41: "Jens Doe" }),
+  ...under("Charles Ryder, IX Corps", { us81: "Paul Mueller", us98: "Arthur Harper" }),
+  ...all("Major General", { us77: "Andrew Bruce", abn11: "Joseph Swing" }),
+  ...all("Brigadier General", { us40: "Donald Myers", rct158: "Hanford MacNider" }),
+  ...under("Kanji Nishihara, 57th Army", {
+    jp156: "Keishichiro Higuchi",
+    jp86: "Wataro Yoshinaka",
+    jp25: "Reizo Kato",
+  }),
+  ...under("Mitsuo Nakazawa, 40th Army", {
+    jp303: "Eikuma Ishida",
+    jp206: "Hide Iwakiri",
+    jp146: "Fumio Tsuboshima",
+    jp77: "Masayasu Nakayama",
+  }),
+  ...all("Lieutenant General", { jp216: "Ryoji Nakano", jp57: "Masao Yano" }),
+  ...all("Major General", { jp154: "Akisaburo Futami", jp212: "Tokutaro Sakurai" }),
+};
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {

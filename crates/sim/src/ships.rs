@@ -4,6 +4,7 @@ use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
 use crate::supply::Base;
+use crate::weather::Sky;
 
 impl Game {
     /// Tons that will sail this week. [56.5]
@@ -121,6 +122,22 @@ impl Game {
         }
     }
 
+    /// Tons a stage that ships land on an open beach: few in the rain, none in a storm, and less for every wing the
+    /// enemy sends against them. new
+    fn landed_on(&self, hex: usize, side: usize) -> f32 {
+        let r = rules();
+        if self.enemy_near(hex, side) {
+            return 0.0;
+        }
+        let sea = match self.sky {
+            Sky::Storm => 0.0,
+            Sky::Rain => r.supply.beach_bad,
+            _ => 1.0,
+        };
+        let raids = self.wings(1 - side, Mission::Sea) - self.wings(side, Mission::Sea);
+        r.supply.beach * sea * (1.0 - (raids * r.air.ships).clamp(0.0, 0.8))
+    }
+
     /// Whether a side's ships can come to a town: on a river, not past one that the enemy holds. new
     fn river_open(&self, town: usize, side: usize) -> bool {
         let river = &rules().place.river;
@@ -151,7 +168,7 @@ impl Game {
                 (Base::Port, Some(t)) => {
                     let town = &self.map.towns[t];
                     if !self.enemy_near(dump.hex, side) {
-                        self.level[t] = (self.level[t] + part * 0.8).min(town.levels);
+                        self.level[t] = (self.level[t] + part * r.ships.mend).min(town.levels);
                     }
                     (Some(t), town.port * self.level[t] / town.levels.max(1.0))
                 }
@@ -161,6 +178,7 @@ impl Game {
                 ),
                 (Base::Railhead, _) => (None, self.by_train(d)),
                 (Base::Air, _) => (None, self.dropped(dump.hex, side)),
+                (Base::Beach, _) => (None, self.landed_on(dump.hex, side)),
                 _ => continue,
             };
             let tons = (tons * part).min(room.max(0.0));
@@ -187,6 +205,7 @@ impl Game {
                 for i in 0..3 {
                     gap[i] = ((dump.through[i] * 5.0).max(500.0) - dump.goods[i]).max(0.0);
                 }
+                gap[FUEL] *= r.supply.fuel_in[side];
                 let all: f32 = gap.iter().sum();
                 if all > 0.0 {
                     let share = (tons * sea / all).min(1.0);

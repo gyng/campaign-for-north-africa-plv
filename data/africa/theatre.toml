@@ -17,7 +17,7 @@ fleet = true
 leader = "Rommel"
 # West, middle and east, for the weather.
 regions = ["the west", "the centre", "the east"]
-# What the country is like, for its looks and its sounds: desert, jungle, polder, river or steppe.
+# What the country is like, for its looks and its sounds: desert, jungle, polder, river, steppe or island.
 look = "desert"
 # Where the numbers are from.
 source = "Set-ups and ratings after The Campaign for North Africa (SPI, 1979)"

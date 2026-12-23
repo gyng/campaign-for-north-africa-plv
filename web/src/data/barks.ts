@@ -23,7 +23,7 @@ export type Situation =
   | "arrive"
   | "town";
 /** The country that a war is fought in, for lines and sounds that only fit there. */
-export type Place = "desert" | "jungle" | "polder" | "river" | "steppe";
+export type Place = "desert" | "jungle" | "polder" | "river" | "steppe" | "island";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the desert. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];

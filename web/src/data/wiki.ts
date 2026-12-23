@@ -207,6 +207,33 @@ export const UNIT_PAGES: Record<string, string> = {
   "43rd Army": "43rd Army (Soviet Union)",
   "50th Army": "50th Army (Soviet Union)",
   "33rd Army": "33rd Army (Soviet Union)",
+  // Kyushu
+  "2nd Marine Division": "2nd Marine Division",
+  "3rd Marine Division": "3rd Marine Division (United States)",
+  "5th Marine Division": "5th Marine Division (United States)",
+  "1st Cavalry Division": "1st Cavalry Division (United States)",
+  "Americal Division": "Americal Division",
+  "158th Regimental Combat Team": "158th Infantry Regiment (United States)",
+  "11th Airborne Division": "11th Airborne Division (United States)",
+  "25th Infantry Division": "25th Infantry Division (United States)",
+  "33rd Infantry Division": "33rd Infantry Division (United States)",
+  "40th Infantry Division": "40th Infantry Division (United States)",
+  "41st Infantry Division": "41st Infantry Division (United States)",
+  "43rd Infantry Division": "43rd Infantry Division (United States)",
+  "77th Infantry Division": "77th Infantry Division (United States)",
+  "81st Infantry Division": "81st Infantry Division (United States)",
+  "98th Infantry Division": "98th Infantry Division (United States)",
+  "kyushu: 25th Division": "25th Division (Imperial Japanese Army)",
+  "kyushu: 57th Division": "57th Division (Imperial Japanese Army)",
+  "kyushu: 77th Division": "77th Division (Imperial Japanese Army)",
+  "kyushu: 86th Division": "86th Division (Imperial Japanese Army)",
+  "kyushu: 146th Division": "146th Division (Imperial Japanese Army)",
+  "kyushu: 154th Division": "154th Division (Imperial Japanese Army)",
+  "kyushu: 156th Division": "156th Division (Imperial Japanese Army)",
+  "kyushu: 206th Division": "206th Division (Imperial Japanese Army)",
+  "kyushu: 212th Division": "212th Division (Imperial Japanese Army)",
+  "kyushu: 216th Division": "216th Division (Imperial Japanese Army)",
+  "303rd Division": "Last batch of Imperial Japanese Army Divisions",
 };
 /** By name. These articles go by the name that the game uses, those below by another. */
 const SAME = [
@@ -397,6 +424,22 @@ export const PERSON_PAGES: Record<string, string> = {
   "Vasily Kuznetsov": "Vasily Kuznetsov (general)",
   "Mikhail Petrov": "Mikhail Petrov (general)",
   "Mikhail Yefremov": "Mikhail Yefremov (military commander)",
+  "Walter Krueger": "Walter Krueger",
+  "Isamu Yokoyama": "Isamu Yokoyama",
+  "LeRoy Hunt": "LeRoy P. Hunt",
+  "Graves Erskine": "Graves B. Erskine",
+  "Thomas Bourke": "Thomas E. Bourke",
+  "William Chase": "William C. Chase",
+  "Leonard Wing": "Leonard F. Wing",
+  "William Arnold": "William Howard Arnold (general)",
+  "Charles Mullins": "Charles L. Mullins Jr.",
+  "Percy Clarkson": "Percy W. Clarkson",
+  "Jens Doe": "Jens A. Doe",
+  "Paul Mueller": "Paul J. Mueller",
+  "Andrew Bruce": "Andrew Davis Bruce",
+  "Joseph Swing": "Joseph May Swing",
+  "Hanford MacNider": "Hanford MacNider",
+  "Tokutaro Sakurai": "Tokutaro Sakurai",
 };
 export const TANK_PAGES: Record<string, string> = {
   "Panzer III and IV": "Panzer III",
@@ -421,6 +464,8 @@ export const TANK_PAGES: Record<string, string> = {
   "Panzer 38(t) and IV": "Panzer 38(t)",
   "BT-7 and T-26": "BT-7",
   "T-34 and KV-1": "T-34",
+  "Sherman and Pershing": "M4 Sherman",
+  "Type 97 Kai and Type 3 Chi-Nu": "Type 3 Chi-Nu medium tank",
 };
 /** The rest of what a unit has, as its miniatures show it. */
 type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
@@ -479,7 +524,17 @@ export const KIT_1944: Partial<Record<Nation, Tools>> = {
     cars: ["Jeeps", "Willys MB"],
   },
 };
-export const kitOf = (nation: Nation, look: string) => (look === "polder" && KIT_1944[nation]) || KIT[nation];
+/** And for Kyushu in 1945. */
+export const KIT_1945: Partial<Record<Nation, Tools>> = {
+  american: { ...KIT.american, cars: ["M5 Stuart", "M3 Stuart"] },
+  japanese: {
+    guns: ["75 mm Type 38", "Type 38 75 mm field gun"],
+    at: ["37 mm and 47 mm guns", "Type 1 47 mm anti-tank gun"],
+    cars: ["Type 94 tankette", "Type 94 tankette"],
+  },
+};
+export const kitOf = (nation: Nation, look: string) =>
+  ({ polder: KIT_1944, island: KIT_1945 })[look]?.[nation] ?? KIT[nation];
 /** By the scenario's key. */
 export const WAR_PAGES: Record<string, string> = {
   race: "Operation Sonnenblume",
@@ -494,6 +549,7 @@ export const WAR_PAGES: Record<string, string> = {
   garden: "Operation Market Garden",
   wuhan: "Battle of Wuhan",
   barbarossa: "Operation Barbarossa",
+  olympic: "Operation Downfall",
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {
@@ -744,4 +800,52 @@ export const TOWN_PAGES: Record<string, string> = {
   Moscow: "Moscow",
   Ryazan: "Ryazan",
   Vladimir: "Vladimir, Russia",
+  // Kyushu
+  Kagoshima: "Kagoshima",
+  Kushikino: "Kushikino, Kagoshima",
+  Ijuin: "Ijūin, Kagoshima",
+  Sendai: "Satsumasendai",
+  Izaku: "Fukiage, Kagoshima",
+  Kaseda: "Kaseda, Kagoshima",
+  Makurazaki: "Makurazaki",
+  Chiran: "Chiran, Kagoshima",
+  Ibusuki: "Ibusuki, Kagoshima",
+  Akune: "Akune, Kagoshima",
+  Izumi: "Izumi, Kagoshima",
+  Miyanojo: "Miyanojō, Kagoshima",
+  Okuchi: "Ōkuchi, Kagoshima",
+  Kajiki: "Kajiki, Kagoshima",
+  Kokubu: "Kokubu, Kagoshima",
+  Yoshimatsu: "Yoshimatsu, Kagoshima",
+  Kobayashi: "Kobayashi, Miyazaki",
+  Miyakonojo: "Miyakonojō",
+  Shibushi: "Shibushi, Kagoshima",
+  Kanoya: "Kanoya, Kagoshima",
+  Koyama: "Kōyama, Kagoshima",
+  Tarumizu: "Tarumizu, Kagoshima",
+  Kushima: "Kushima, Miyazaki",
+  Aburatsu: "Nichinan, Miyazaki",
+  Miyazaki: "Miyazaki (city)",
+  Honjo: "Kunitomi, Miyazaki",
+  Tsuma: "Saito, Miyazaki",
+  Takanabe: "Takanabe, Miyazaki",
+  Tsuno: "Tsuno, Miyazaki",
+  Hososhima: "Hyūga, Miyazaki",
+  Nobeoka: "Nobeoka, Miyazaki",
+  Hitoyoshi: "Hitoyoshi, Kumamoto",
+  Minamata: "Minamata",
+  Yatsushiro: "Yatsushiro, Kumamoto",
+  Kumamoto: "Kumamoto",
+  Takachiho: "Takachiho, Miyazaki",
+  Saiki: "Saiki, Ōita",
+  Oita: "Ōita (city)",
+  Takeda: "Taketa, Ōita",
+  Nakatsu: "Nakatsu, Ōita",
+  Nagasaki: "Nagasaki",
+  Sasebo: "Sasebo",
+  Saga: "Saga (city)",
+  Kurume: "Kurume",
+  Omuta: "Ōmuta, Fukuoka",
+  Fukuoka: "Fukuoka",
+  Kokura: "Kokura",
 };

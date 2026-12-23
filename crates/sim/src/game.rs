@@ -110,7 +110,14 @@ impl Game {
         let far = |h: usize| {
             crate::path::field(&map.grid, h, 1e9, |_, b, _| map.is_land(b).then_some(1.0))
         };
-        let home = [0, 1].map(|side| far(map.place(&r.place.ends[side])));
+        // The way home is the way to the nearest of them.
+        let home = [0, 1].map(|side| {
+            let mut ends = r.place.ends[side].split(' ').map(|e| far(map.place(e)));
+            let first = ends.next().unwrap_or_default();
+            ends.fold(first, |a, b| {
+                a.iter().zip(b).map(|(a, b)| a.min(b)).collect()
+            })
+        });
         let towns = map.towns.len();
         let mut level: Vec<f32> = map.towns.iter().map(|t| t.levels).collect();
         for &(t, works) in &all.level {
@@ -291,7 +298,7 @@ impl Game {
                     .town(hex)
                     .is_some_and(|t| self.owner[t] != r.side && stage > 0)
             {
-                hex = self.map.place(&rules().place.ends[r.side]);
+                hex = self.safe_end(r.side);
             }
             if self.enemy_on(hex, r.side) {
                 continue;
@@ -312,6 +319,15 @@ impl Game {
                 );
             }
         }
+    }
+
+    /// The first end of a side with no enemy on it, or else its first one.
+    fn safe_end(&self, side: usize) -> usize {
+        let ends = rules().place.ends[side]
+            .split(' ')
+            .map(|e| self.map.place(e));
+        let mut open = ends.clone().filter(|&h| !self.enemy_on(h, side));
+        open.next().or(ends.clone().next()).unwrap_or(0)
     }
 
     /// Whether a unit arrives in this stage. One that comes by air tries again and again until the sky is good.

@@ -104,6 +104,21 @@ const STYLES: Record<Look, Style> = {
       ["hall", 1],
     ],
   },
+  // Low houses of wood under grey tiles, a temple, and offices in the cities.
+  island: {
+    inner: [
+      ["hall", 0.75],
+      ["yard", 1],
+    ],
+    outer: [
+      ["hall", 0.85],
+      ["yard", 1],
+    ],
+    holy: "pagoda",
+    from: 2,
+    also: [["works", 3]],
+    farms: [["hall", 1]],
+  },
   steppe: {
     inner: [
       ["izba", 0.55],

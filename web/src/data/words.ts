@@ -8,7 +8,7 @@ export const SIDES: [string, string] = ["", ""];
 export const sideName = (side: number) =>
   ["Japan", "China", "Germany"].includes(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
 export const REGIONS: [string, string, string] = ["", "", ""];
-export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone"];
+export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone", "Beach"];
 /** Days in a stage, and kilometres across a hex. */
 export let DAYS = 1;
 export let KM = 1;
@@ -66,6 +66,14 @@ const WET = "Roads are slow there. Everywhere, two in five aircraft stay down.";
 const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
   jungle: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
   river: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
+  island: {
+    names: ["Clear", "Hot", "Storm", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "Nothing lands on the beaches, and new units wait at sea. Movement is slow. Two in five aircraft stay down.",
+      "Little lands on the beaches, and new units wait at sea. Roads are slow. Two in five aircraft stay down.",
+    ],
+  },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   steppe: {
     names: ["Clear", "Heat and dust", "Hard frost", "Mud"],
@@ -97,6 +105,7 @@ const ADJECTIVES: Record<string, string> = {
   China: "Chinese",
   Germany: "German",
   "Soviet Union": "Soviet",
+  "United States": "American",
 };
 const RESULTS = [3, 2, 1, -1, -2, -3];
 const DEGREES = ["", "Decisive ", "Strategic "];
