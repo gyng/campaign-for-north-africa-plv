@@ -11,7 +11,7 @@ import { FightBrief } from "./FightBrief.tsx";
 import { Drape, flagOf } from "./Flag.tsx";
 import { GroupCard } from "./GroupCard.tsx";
 import { Orders } from "./Orders.tsx";
-import { KIT, PERSON_PAGES, TANK_PAGES, UNIT_PAGES } from "../data/wiki.ts";
+import { PERSON_PAGES, TANK_PAGES, UNIT_PAGES, kitOf } from "../data/wiki.ts";
 import { useDesk } from "./desk.ts";
 import { Rank } from "./Rank.tsx";
 import { Wiki } from "./Wiki.tsx";
@@ -31,14 +31,14 @@ const FORCE = [
 
 /** What it has, line by line: the make, and for tanks what the rules think of it. */
 function Force({ u, exact }: { u: Unit; exact: boolean }) {
-  const { catalog } = useDesk().session;
-  const { nation } = catalog.units[u.row];
+  const { catalog, theatre } = useDesk().session;
+  const kit = kitOf(catalog.units[u.row].nation, theatre.look);
   const tank = catalog.tankRules[u.tank];
   const rows = FORCE.filter(([k]) => u[k] >= 0.5).map(([k, name]) => {
     const n = Math.round(u[k]);
     const count = `${exact ? "" : "~"}${n}`;
     if (k === "men") return { k, count, name, page: undefined, about: "" };
-    if (k !== "tanks") return { k, count, name: KIT[nation][k][0], page: KIT[nation][k][1], about: name };
+    if (k !== "tanks") return { k, count, name: kit[k][0], page: kit[k][1], about: name };
     return {
       k,
       count,

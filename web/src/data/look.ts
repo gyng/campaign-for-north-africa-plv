@@ -58,6 +58,15 @@ export const UNIFORM: Record<Nation, string> = {
   chinese: "#8a93a0",
   soviet: "#9a8f66",
 };
+/** Coats and cloth of 1944 in north-west Europe, where they are not those of the desert. */
+const WEST: Record<"paint" | "cloth", Partial<Record<Nation, string>>> = {
+  paint: { german: "#a3966a", commonwealth: "#686a48", american: "#62643f" },
+  cloth: { german: "#7d8473", commonwealth: "#8c7650", american: "#80795a" },
+};
+export const paintOf = (nation: Nation, look: string) =>
+  (look === "polder" ? WEST.paint[nation] : undefined) ?? PAINT[nation];
+export const clothOf = (nation: Nation, look: string) =>
+  (look === "polder" ? WEST.cloth[nation] : undefined) ?? UNIFORM[nation];
 export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c" } as const;
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {

@@ -38,18 +38,24 @@ async function sheet() {
     const crowd = new Crowd(4, FIGHTER_NAMES);
     scene.add(crowd.group);
     const british =
-      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman/;
+      /cmp|marmon|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75/;
     const italian = /m13|lancia|gun47|Italian/;
     const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
-    const columns = 6;
-    const wide = 9;
+    const columns = 8;
+    const wide = 8.4;
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
       const nation = british.test(name) ? "commonwealth" : italian.test(name) ? "italian" : "german";
       const colour = /Walker|Kneeler|Team/.test(name) ? UNIFORM[nation] : PAINT[nation];
-      const big = /Walker|Kneeler|Team/.test(name) ? 3 : /stuka|hurricane/.test(name) ? 0.55 : 1.1;
-      o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 12);
+      const big = /Walker|Kneeler|Team/.test(name)
+        ? 3
+        : name === "dakota"
+          ? 0.3
+          : /stuka|hurricane|typhoon|fw190|chute/.test(name)
+            ? 0.55
+            : 1.1;
+      o.position.set(((i % columns) - (columns - 1) / 2) * wide, 0, Math.floor(i / columns) * 6.4 - 14);
       o.scale.setScalar(big);
       o.rotation.y = window.turned ?? -0.6;
       o.updateMatrixWorld();
@@ -65,8 +71,8 @@ async function sheet() {
     });
     crowd.done();
     const lens = new Lens(30, innerWidth / innerHeight, 1, 300);
-    lens.position.set(0, 42, 46);
-    lens.lookAt(0, 0, 0.5);
+    lens.position.set(0, 58, 64);
+    lens.lookAt(0, 0, 11);
     world.frame = () => world.renderer.render(scene, lens);
     window.models = { crowd, o, top, names };
     return Object.fromEntries(FIGHTER_NAMES.map((n) => [n, MODELS[n].getAttribute("position").count / 3]));

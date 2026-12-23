@@ -1,13 +1,122 @@
+# The ground from the Belgian canals to the Veluwe. Points are [longitude, latitude], and a hex is 1 km.
+# Rivers and frontiers are after Natural Earth (public domain), the canals and towns after their places on Wikipedia.
+# The canals, woods and polders are drawn by hand and are good to about a kilometre.
+
 [map]
-west = 5.2
-north = 52.1
-cols = 60
-rows = 110
-km_lon = 69.0
+west = 5.05
+north = 52.09
+cols = 80
+rows = 122
+# Kilometres in one degree of each, near 51.6 north.
+km_lon = 69.15
 km_lat = 111.3
 hex_km = 1
+
 [shape.land]
-points = [[5.2, 52.1], [6.1, 52.1], [6.1, 51.2], [5.2, 51.2]]
+points = [[4.9, 52.3], [6.5, 52.3], [6.5, 51.0], [4.9, 51.0]]
+
+# Later shapes paint over earlier ones. Low river land with ditches is `delta`: off its few roads nothing on wheels gets far.
+[ground.betuwe]
+kind = "delta"
+points = [[5.0, 51.99], [5.2, 51.965], [5.34, 51.965], [5.45, 51.982], [5.6, 51.948], [5.67, 51.952], [5.75, 51.965], [5.88, 51.968], [5.95, 51.948], [5.98, 51.915], [6.03, 51.885], [5.98, 51.86], [5.9, 51.87], [5.8, 51.87], [5.72, 51.893], [5.54, 51.9], [5.43, 51.875], [5.34, 51.812], [5.2, 51.816], [5.0, 51.83]]
+[ground.maas_en_waal]
+kind = "delta"
+points = [[5.0, 51.825], [5.2, 51.812], [5.35, 51.81], [5.44, 51.872], [5.55, 51.898], [5.72, 51.89], [5.8, 51.865], [5.79, 51.83], [5.68, 51.805], [5.6, 51.83], [5.45, 51.818], [5.37, 51.79], [5.3, 51.745], [5.1, 51.735], [5.0, 51.73]]
+[ground.ooij]
+kind = "delta"
+points = [[5.89, 51.862], [5.98, 51.85], [6.05, 51.862], [6.16, 51.845], [6.3, 51.815], [6.3, 51.8], [6.16, 51.812], [6.03, 51.815], [5.93, 51.835]]
+[ground.liemers]
+kind = "delta"
+points = [[5.97, 51.955], [6.0, 51.915], [6.05, 51.885], [6.16, 51.86], [6.3, 51.845], [6.3, 51.875], [6.15, 51.9], [6.02, 51.95]]
+[ground.maaskant]
+kind = "delta"
+points = [[5.28, 51.735], [5.37, 51.76], [5.4, 51.81], [5.52, 51.82], [5.63, 51.822], [5.68, 51.79], [5.55, 51.785], [5.38, 51.745]]
+[ground.veluwe]
+kind = "wood"
+points = [[5.7, 52.2], [5.74, 52.06], [5.8, 52.015], [5.9, 52.005], [6.0, 52.01], [6.07, 52.03], [6.07, 52.2]]
+[ground.ginkel]
+kind = "clear"
+points = [[5.69, 52.05], [5.76, 52.05], [5.76, 52.02], [5.69, 52.02]]
+[ground.deelen]
+kind = "clear"
+points = [[5.84, 52.075], [5.92, 52.075], [5.92, 52.045], [5.84, 52.045]]
+[ground.posbank]
+kind = "rough"
+points = [[5.99, 52.035], [6.05, 52.055], [6.07, 52.03], [6.0, 52.005]]
+[ground.oosterbeek]
+kind = "wood"
+points = [[5.76, 51.995], [5.8, 52.003], [5.86, 51.997], [5.86, 51.982], [5.82, 51.982], [5.77, 51.975]]
+[ground.heuvelrug]
+kind = "wood"
+points = [[5.42, 52.09], [5.6, 51.98], [5.55, 51.965], [5.46, 51.995], [5.36, 52.04], [5.3, 52.09]]
+[ground.groesbeek]
+kind = "rough"
+points = [[5.86, 51.83], [5.92, 51.83], [5.965, 51.815], [5.945, 51.79], [5.96, 51.76], [5.92, 51.745], [5.885, 51.758], [5.89, 51.79]]
+[ground.reichswald]
+kind = "wood"
+points = [[5.975, 51.768], [6.03, 51.778], [6.12, 51.772], [6.14, 51.742], [6.07, 51.718], [5.985, 51.733]]
+[ground.maasduinen]
+kind = "wood"
+points = [[6.01, 51.7], [6.1, 51.63], [6.15, 51.53], [6.2, 51.52], [6.12, 51.64], [6.03, 51.71]]
+[ground.peel]
+kind = "marsh"
+points = [[5.83, 51.42], [5.87, 51.47], [5.93, 51.44], [5.93, 51.38], [5.87, 51.32], [5.81, 51.33]]
+[ground.peel_north]
+kind = "marsh"
+points = [[5.77, 51.6], [5.82, 51.59], [5.86, 51.54], [5.83, 51.52], [5.78, 51.55]]
+[ground.border_woods]
+kind = "wood"
+points = [[5.2, 51.3], [5.36, 51.33], [5.44, 51.32], [5.44, 51.27], [5.36, 51.26], [5.22, 51.27]]
+[ground.leende]
+kind = "wood"
+points = [[5.48, 51.34], [5.54, 51.335], [5.58, 51.3], [5.53, 51.28], [5.49, 51.3]]
+[ground.kempen]
+kind = "wood"
+points = [[5.12, 51.43], [5.28, 51.46], [5.34, 51.43], [5.25, 51.39], [5.12, 51.38]]
+[ground.son]
+kind = "wood"
+points = [[5.41, 51.53], [5.46, 51.545], [5.475, 51.52], [5.44, 51.512]]
+[ground.oirschot]
+kind = "wood"
+points = [[5.3, 51.49], [5.38, 51.49], [5.39, 51.46], [5.31, 51.46]]
+[ground.loon]
+kind = "wood"
+points = [[5.07, 51.67], [5.2, 51.67], [5.24, 51.62], [5.12, 51.63]]
+[ground.strabrecht]
+kind = "wood"
+points = [[5.59, 51.42], [5.67, 51.42], [5.66, 51.38], [5.59, 51.38]]
+[ground.hechtel]
+kind = "wood"
+points = [[5.3, 51.2], [5.36, 51.2], [5.36, 51.1], [5.26, 51.1]]
+[ground.bree]
+kind = "wood"
+points = [[5.5, 51.19], [5.55, 51.19], [5.56, 51.1], [5.48, 51.1]]
+[ground.elmpt]
+kind = "wood"
+points = [[6.07, 51.23], [6.14, 51.3], [6.22, 51.33], [6.22, 51.2], [6.1, 51.18]]
+
+# Deep water. Vehicles need a bridge, and men on foot need most of a stage to get over in boats.
+[river.rhine]
+points = [[6.278, 51.821], [6.16, 51.842], [6.084, 51.854], [6.055, 51.87], [6.035, 51.879]]
+[river.waal]
+points = [[6.035, 51.879], [5.996, 51.885], [5.982, 51.863], [5.945, 51.864], [5.925, 51.872], [5.9, 51.862], [5.872, 51.852], [5.844, 51.853], [5.813, 51.867], [5.764, 51.887], [5.719, 51.894], [5.543, 51.901], [5.462, 51.892], [5.431, 51.875], [5.374, 51.818], [5.338, 51.81], [5.304, 51.83], [5.181, 51.816], [5.113, 51.828], [5.0, 51.83]]
+[river.nederrijn]
+points = [[6.035, 51.879], [6.025, 51.896], [5.981, 51.916], [5.961, 51.936], [5.952, 51.95], [5.93, 51.965], [5.912, 51.973], [5.88, 51.967], [5.85, 51.972], [5.804, 51.973], [5.784, 51.962], [5.743, 51.966], [5.705, 51.963], [5.668, 51.952], [5.626, 51.947], [5.582, 51.953], [5.505, 51.982], [5.45, 51.985], [5.409, 51.974], [5.36, 51.977], [5.31, 51.96], [5.254, 51.979], [5.197, 51.966], [5.145, 51.981], [5.105, 52.004], [5.0, 51.97]]
+[river.ijssel]
+points = [[5.952, 51.95], [5.965, 51.972], [6.002, 51.99], [6.029, 52.0], [6.076, 52.005], [6.122, 52.005], [6.155, 52.025], [6.122, 52.036], [6.122, 52.062], [6.194, 52.085], [6.206, 52.12]]
+[river.maas]
+points = [[5.826, 51.13], [5.875, 51.153], [5.899, 51.172], [5.955, 51.179], [5.979, 51.2], [6.016, 51.25], [6.031, 51.27], [6.065, 51.296], [6.113, 51.324], [6.143, 51.363], [6.166, 51.392], [6.157, 51.431], [6.181, 51.48], [6.18, 51.508], [6.14, 51.525], [6.114, 51.553], [6.053, 51.57], [6.027, 51.617], [5.985, 51.654], [5.973, 51.676], [5.96, 51.712], [5.904, 51.723], [5.879, 51.741], [5.863, 51.759], [5.8, 51.764], [5.76, 51.766], [5.735, 51.771], [5.69, 51.793], [5.661, 51.8], [5.643, 51.824], [5.598, 51.83], [5.52, 51.827], [5.441, 51.816], [5.381, 51.812], [5.367, 51.775], [5.337, 51.753], [5.119, 51.734], [5.0, 51.72]]
+[river.maas_waal_canal]
+points = [[5.815, 51.866], [5.813, 51.83], [5.826, 51.8], [5.848, 51.763]]
+[river.wilhelmina_canal]
+points = [[5.63, 51.522], [5.595, 51.514], [5.54, 51.508], [5.49, 51.506], [5.43, 51.5], [5.395, 51.496], [5.31, 51.494], [5.24, 51.52], [5.18, 51.537], [5.12, 51.57], [5.0, 51.6]]
+[river.zuid_willemsvaart]
+points = [[5.3, 51.735], [5.305, 51.695], [5.4, 51.655], [5.45, 51.648], [5.53, 51.627], [5.565, 51.608], [5.605, 51.56], [5.638, 51.52], [5.645, 51.485], [5.675, 51.44], [5.73, 51.39], [5.748, 51.34], [5.755, 51.29], [5.71, 51.243], [5.64, 51.2], [5.585, 51.175], [5.6, 51.1]]
+[river.maas_schelde_canal]
+points = [[5.585, 51.175], [5.52, 51.2], [5.45, 51.232], [5.379, 51.239], [5.3, 51.24], [5.2, 51.235], [5.11, 51.235], [5.0, 51.24]]
+
+# What a town is when its own table does not say.
+# worth: how much the computer wants it. The bridges over the great rivers count most.
 [town]
 port = 0
 levels = 0
@@ -15,32 +124,527 @@ size = 1
 fort = 0
 oasis = false
 worth = 0
-[town.arnhem]
-name = "Arnhem"
-at = [5.91, 51.98]
-size = 2
-worth = 4
+[town.lommel]
+name = "Lommel"
+at = [5.31, 51.222]
 [town.neerpelt]
 name = "Neerpelt"
-at = [5.43, 51.23]
+at = [5.433, 51.218]
+worth = 4
+[town.hamont]
+name = "Hamont"
+at = [5.55, 51.25]
+[town.valkenswaard]
+name = "Valkenswaard"
+at = [5.467, 51.35]
+worth = 3
+[town.eindhoven]
+name = "Eindhoven"
+at = [5.483, 51.437]
 size = 3
+worth = 5
+[town.son]
+name = "Son"
+at = [5.495, 51.518]
+worth = 4
+[town.best]
+name = "Best"
+at = [5.395, 51.512]
+worth = 1
+[town.oedenrode]
+name = "Sint-Oedenrode"
+at = [5.467, 51.567]
+worth = 3
+[town.veghel]
+name = "Veghel"
+at = [5.546, 51.613]
+worth = 5
+[town.uden]
+name = "Uden"
+at = [5.617, 51.655]
+worth = 2
+[town.grave]
+name = "Grave"
+at = [5.741, 51.758]
+size = 2
+worth = 5
+[town.nijmegen]
+name = "Nijmegen"
+at = [5.862, 51.841]
+size = 3
+fort = 0.5
+worth = 8
+[town.groesbeek]
+name = "Groesbeek"
+at = [5.933, 51.779]
+worth = 3
+[town.mook]
+name = "Mook"
+at = [5.893, 51.752]
+[town.elst]
+name = "Elst"
+at = [5.845, 51.916]
+worth = 3
+[town.driel]
+name = "Driel"
+at = [5.817, 51.958]
+worth = 1
+[town.arnhem]
+name = "Arnhem"
+at = [5.912, 51.985]
+size = 3
+fort = 0.5
 worth = 10
-[road.main]
+[town.oosterbeek]
+name = "Oosterbeek"
+at = [5.845, 51.987]
+worth = 2
+[town.wolfheze]
+name = "Wolfheze"
+at = [5.792, 52.005]
+[town.renkum]
+name = "Renkum"
+at = [5.74, 51.977]
+[town.wageningen]
+name = "Wageningen"
+at = [5.665, 51.968]
+[town.ede]
+name = "Ede"
+at = [5.667, 52.05]
+size = 2
+worth = 1
+[town.rhenen]
+name = "Rhenen"
+at = [5.567, 51.965]
+[town.dieren]
+name = "Dieren"
+at = [6.095, 52.052]
+[town.zevenaar]
+name = "Zevenaar"
+at = [6.07, 51.925]
+worth = 1
+[town.kleve]
+name = "Kleve"
+at = [6.14, 51.79]
+size = 2
+worth = 1
+[town.kranenburg]
+name = "Kranenburg"
+at = [6.007, 51.79]
+[town.gennep]
+name = "Gennep"
+at = [5.983, 51.695]
+[town.goch]
+name = "Goch"
+at = [6.162, 51.68]
+[town.boxmeer]
+name = "Boxmeer"
+at = [5.94, 51.648]
+[town.venray]
+name = "Venray"
+at = [5.975, 51.525]
+[town.venlo]
+name = "Venlo"
+at = [6.18, 51.37]
+size = 2
+[town.roermond]
+name = "Roermond"
+at = [5.995, 51.194]
+size = 2
+[town.weert]
+name = "Weert"
+at = [5.7, 51.255]
+worth = 1
+[town.helmond]
+name = "Helmond"
+at = [5.66, 51.482]
+size = 2
+worth = 2
+[town.deurne]
+name = "Deurne"
+at = [5.795, 51.465]
+[town.gemert]
+name = "Gemert"
+at = [5.69, 51.556]
+[town.boxtel]
+name = "Boxtel"
+at = [5.33, 51.59]
+worth = 1
+[town.schijndel]
+name = "Schijndel"
+at = [5.435, 51.62]
+worth = 1
+[town.hertogenbosch]
+name = "'s-Hertogenbosch"
+at = [5.31, 51.685]
+size = 3
+[town.oss]
+name = "Oss"
+at = [5.52, 51.765]
+[town.tiel]
+name = "Tiel"
+at = [5.433, 51.888]
+[town.zaltbommel]
+name = "Zaltbommel"
+at = [5.25, 51.807]
+[town.tilburg]
+name = "Tilburg"
+at = [5.091, 51.555]
+size = 3
+[town.turnhout_road]
+name = "Reusel"
+at = [5.165, 51.362]
+
+# Each line runs through these towns and points in order. A word is a town. A `track` over a river is a ferry.
+[road.club_route]
 kind = "road"
-stops = ["arnhem", "neerpelt"]
+stops = ["@5.37,51.12", "@5.375,51.18", "@5.379,51.239", "@5.41,51.28", "valkenswaard", "@5.477,51.396", "eindhoven", "son", "oedenrode", "veghel", "uden", "@5.7,51.71", "grave", "@5.735,51.782", "@5.79,51.8", "@5.835,51.81", "nijmegen", "@5.869,51.867", "elst", "@5.89,51.95", "arnhem"]
+[road.neerpelt]
+kind = "road"
+stops = ["@5.04,51.19", "lommel", "@5.375,51.215", "neerpelt", "hamont", "@5.574,51.273", "weert", "@5.755,51.28", "@5.87,51.21", "roermond"]
+[road.bree]
+kind = "road"
+stops = ["neerpelt", "@5.5,51.16", "@5.6,51.13"]
+[road.kaulille]
+kind = "road"
+stops = ["@5.6,51.13", "@5.64,51.21", "weert"]
+[road.leende]
+kind = "road"
+stops = ["eindhoven", "@5.558,51.385", "@5.553,51.35", "weert"]
+[road.asten]
+kind = "road"
+stops = ["weert", "@5.72,51.34", "@5.75,51.4", "deurne", "venray", "@6.03,51.53"]
+[road.meijel]
+kind = "road"
+stops = ["@5.75,51.4", "@5.85,51.36", "@5.883,51.345", "@5.93,51.29", "roermond"]
+[road.helmond]
+kind = "road"
+stops = ["eindhoven", "@5.55,51.47", "helmond", "deurne"]
+[road.venlo]
+kind = "road"
+stops = ["deurne", "@5.95,51.46", "@6.054,51.445", "venlo", "@6.25,51.35"]
+[road.maas_east]
+kind = "road"
+stops = ["roermond", "@6.13,51.3", "venlo", "@6.195,51.46", "@6.1,51.61", "gennep", "mook", "@5.86,51.79", "nijmegen"]
+[road.gemert]
+kind = "road"
+stops = ["helmond", "gemert", "@5.8,51.61", "boxmeer", "gennep", "goch"]
+[road.erp]
+kind = "road"
+stops = ["veghel", "@5.607,51.6", "gemert"]
+[road.canal]
+kind = "track"
+stops = ["veghel", "@5.61,51.535", "helmond"]
+[road.volkel]
+kind = "road"
+stops = ["uden", "@5.76,51.65", "@5.87,51.66", "boxmeer", "@5.905,51.715", "@5.8,51.745", "grave"]
+[road.reich]
+kind = "road"
+stops = ["nijmegen", "@5.94,51.825", "kranenburg", "kleve", "@6.25,51.78"]
+[road.goch]
+kind = "road"
+stops = ["kleve", "goch", "@6.24,51.65"]
+[road.goch_venlo]
+kind = "road"
+stops = ["goch", "@6.2,51.52", "@6.195,51.46"]
+[road.groesbeek]
+kind = "road"
+stops = ["nijmegen", "@5.9,51.805", "groesbeek", "mook"]
+[road.kranenburg]
+kind = "track"
+stops = ["groesbeek", "kranenburg"]
+[road.wyler]
+kind = "track"
+stops = ["groesbeek", "@5.95,51.815"]
+[road.emmerich_ferry]
+kind = "track"
+stops = ["kleve", "@6.235,51.835"]
+[road.emmerich]
+kind = "road"
+stops = ["@6.25,51.84", "@6.15,51.87", "zevenaar", "@5.985,51.963", "@5.965,51.975", "arnhem"]
+[road.pannerden_ferry]
+kind = "track"
+stops = ["zevenaar", "@6.035,51.893", "@5.99,51.905", "@5.94,51.93", "elst"]
+[road.bemmel]
+kind = "track"
+stops = ["@5.94,51.93", "@5.896,51.892", "@5.869,51.867"]
+[road.waal_dyke]
+kind = "road"
+stops = ["@5.869,51.867", "@5.8,51.885", "@5.72,51.905", "@5.62,51.91", "tiel"]
+[road.driel]
+kind = "track"
+stops = ["@5.8,51.885", "@5.8,51.92", "driel", "@5.88,51.95"]
+[road.driel_elst]
+kind = "track"
+stops = ["elst", "driel"]
+[road.driel_ferry]
+kind = "track"
+stops = ["driel", "oosterbeek"]
+[road.rhine_north]
+kind = "road"
+stops = ["arnhem", "oosterbeek", "renkum", "wageningen", "rhenen", "@5.45,52.0", "@5.33,52.02", "@5.2,52.06", "@5.04,52.07"]
+[road.ede]
+kind = "road"
+stops = ["arnhem", "@5.85,52.015", "@5.76,52.035", "ede", "@5.55,52.06", "@5.4,52.09"]
+[road.wolfheze]
+kind = "track"
+stops = ["renkum", "wolfheze", "@5.85,52.015"]
+[road.wolfheze_oosterbeek]
+kind = "track"
+stops = ["wolfheze", "oosterbeek"]
+[road.ede_wageningen]
+kind = "road"
+stops = ["ede", "wageningen"]
+[road.apeldoorn]
+kind = "road"
+stops = ["arnhem", "@5.93,52.04", "@5.96,52.09"]
+[road.ijssel]
+kind = "road"
+stops = ["arnhem", "@5.976,52.002", "@6.05,52.022", "dieren", "@6.17,52.09"]
+[road.doesburg]
+kind = "road"
+stops = ["dieren", "@6.14,52.013", "zevenaar"]
+[road.doetinchem]
+kind = "road"
+stops = ["@6.14,52.013", "@6.25,51.98"]
+[road.opheusden_ferry]
+kind = "track"
+stops = ["wageningen", "@5.65,51.935", "@5.62,51.91"]
+[road.oss]
+kind = "road"
+stops = ["hertogenbosch", "@5.42,51.715", "oss", "@5.62,51.77", "grave"]
+[road.wijchen]
+kind = "road"
+stops = ["@5.735,51.782", "@5.733,51.805", "@5.79,51.83", "nijmegen"]
+[road.ravenstein]
+kind = "track"
+stops = ["oss", "@5.65,51.793", "@5.733,51.805"]
+[road.druten]
+kind = "road"
+stops = ["nijmegen", "@5.783,51.862", "@5.6,51.883", "@5.45,51.87", "tiel"]
+[road.utrecht]
+kind = "road"
+stops = ["hertogenbosch", "@5.27,51.755", "zaltbommel", "@5.23,51.88", "@5.226,51.945", "@5.1,52.02", "@5.05,52.07"]
+[road.den_bosch_eindhoven]
+kind = "road"
+stops = ["hertogenbosch", "@5.29,51.645", "boxtel", "best", "eindhoven"]
+[road.boxtel_oedenrode]
+kind = "road"
+stops = ["boxtel", "oedenrode"]
+[road.schijndel]
+kind = "road"
+stops = ["hertogenbosch", "@5.37,51.64", "schijndel", "veghel"]
+[road.schijndel_oedenrode]
+kind = "road"
+stops = ["schijndel", "oedenrode"]
+[road.canal_north]
+kind = "track"
+stops = ["hertogenbosch", "@5.46,51.66", "veghel"]
+[road.heesch]
+kind = "track"
+stops = ["uden", "@5.53,51.73", "oss"]
+[road.tilburg]
+kind = "road"
+stops = ["@5.04,51.56", "tilburg", "@5.2,51.55", "boxtel"]
+[road.tilburg_north]
+kind = "road"
+stops = ["tilburg", "@5.19,51.65", "hertogenbosch"]
+[road.oirschot]
+kind = "road"
+stops = ["tilburg", "@5.2,51.525", "@5.3,51.505", "best"]
+[road.reusel]
+kind = "road"
+stops = ["tilburg", "@5.133,51.483", "turnhout_road", "@5.3,51.37", "eindhoven"]
+[road.turnhout]
+kind = "road"
+stops = ["@5.04,51.33", "turnhout_road"]
+[road.lommel_north]
+kind = "track"
+stops = ["lommel", "@5.25,51.3", "turnhout_road"]
+[road.dommelen]
+kind = "track"
+stops = ["@5.3,51.37", "valkenswaard"]
+
+# In the rules the railways bring nothing here. The Dutch railwaymen were on strike from the first day.
+[road.rail_utrecht]
+kind = "rail"
+stops = ["eindhoven", "best", "boxtel", "hertogenbosch", "zaltbommel", "@5.226,51.945", "@5.05,52.07"]
+[road.rail_venlo]
+kind = "rail"
+stops = ["eindhoven", "helmond", "deurne", "@6.05,51.44", "venlo"]
+[road.rail_weert]
+kind = "rail"
+stops = ["eindhoven", "@5.6,51.38", "weert", "roermond"]
+[road.rail_tilburg]
+kind = "rail"
+stops = ["@5.04,51.57", "tilburg", "boxtel"]
+[road.rail_oss]
+kind = "rail"
+stops = ["hertogenbosch", "oss", "@5.65,51.797", "nijmegen"]
+[road.rail_arnhem]
+kind = "rail"
+stops = ["nijmegen", "elst", "oosterbeek", "arnhem"]
+[road.rail_kleve]
+kind = "rail"
+stops = ["nijmegen", "groesbeek", "kranenburg", "kleve"]
+[road.rail_goch]
+kind = "rail"
+stops = ["boxtel", "schijndel", "veghel", "uden", "boxmeer", "gennep", "goch"]
+[road.rail_mook]
+kind = "rail"
+stops = ["nijmegen", "mook", "@5.895,51.7", "boxmeer", "venray", "@6.1,51.41", "venlo"]
+[road.rail_ede]
+kind = "rail"
+stops = ["arnhem", "wolfheze", "ede", "@5.5,52.06", "@5.2,52.09"]
+[road.rail_zevenaar]
+kind = "rail"
+stops = ["arnhem", "zevenaar", "@6.25,51.85"]
+[road.rail_dieren]
+kind = "rail"
+stops = ["arnhem", "dieren", "@6.17,52.09"]
 
 # What is written on the map, and the margin of the printed one. See the same tables for Africa.
 [name]
 kind = "place"
-size = 0.18
-[name.n0]
-text = "BRABANT"
+size = 0.5
+[name.brabant]
+text = "NORTH BRABANT"
 kind = "region"
+size = 3.4
+points = [[5.12, 51.43], [5.4, 51.63], [5.8, 51.69]]
+[name.gelderland]
+text = "GELDERLAND"
+kind = "region"
+size = 2.8
+points = [[5.3, 51.93], [5.55, 51.925], [5.78, 51.93]]
+[name.limburg]
+text = "LIMBURG"
+kind = "region"
+size = 2.6
+points = [[5.86, 51.23], [5.98, 51.4], [6.08, 51.5]]
+[name.belgium]
+text = "BELGIUM"
+kind = "region"
+size = 2.4
+points = [[5.1, 51.165], [5.32, 51.165]]
+[name.germany]
+text = "GERMANY"
+kind = "region"
+size = 2.2
+points = [[6.1, 51.735], [6.16, 51.62]]
+[name.veluwe]
+text = "VELUWE"
+kind = "hills"
 size = 1.6
-points = [[5.3, 51.6], [5.75, 51.62]]
+points = [[5.8, 52.06], [6.0, 52.065]]
+[name.betuwe]
+text = "BETUWE"
+kind = "region"
+size = 1.3
+points = [[5.55, 51.93], [5.75, 51.925]]
+[name.peel]
+text = "De Peel"
+kind = "sand"
+size = 1.3
+points = [[5.84, 51.41], [5.91, 51.37]]
+[name.kempen]
+text = "KEMPEN"
+kind = "region"
+size = 1.3
+points = [[5.18, 51.41], [5.32, 51.42]]
+[name.reichswald]
+text = "REICHSWALD"
+kind = "hills"
+size = 0.8
+points = [[6.0, 51.75], [6.12, 51.752]]
+[name.groesbeek_heights]
+text = "Groesbeek Heights"
+kind = "hills"
+size = 0.6
+points = [[5.89, 51.815], [5.96, 51.8]]
+[name.waal]
+text = "Waal"
+kind = "sea"
+size = 0.8
+points = [[5.6, 51.893], [5.7, 51.89]]
+[name.nederrijn]
+text = "Lower Rhine"
+kind = "sea"
+size = 0.8
+points = [[5.62, 51.94], [5.76, 51.955]]
+[name.maas]
+text = "Maas"
+kind = "sea"
+size = 0.8
+points = [[5.5, 51.817], [5.6, 51.82]]
+[name.maas_south]
+text = "Maas"
+kind = "sea"
+size = 0.8
+points = [[6.05, 51.6], [6.02, 51.64]]
+[name.ijssel]
+text = "IJssel"
+kind = "sea"
+size = 0.7
+points = [[6.03, 51.99], [6.1, 51.995]]
+[name.wilhelmina]
+text = "Wilhelmina Canal"
+kind = "sea"
+size = 0.55
+points = [[5.2, 51.515], [5.36, 51.485]]
+[name.zuid_willemsvaart]
+text = "Zuid-Willemsvaart"
+kind = "sea"
+size = 0.55
+points = [[5.34, 51.67], [5.5, 51.645]]
+[name.maas_schelde]
+text = "Maas-Schelde Canal"
+kind = "sea"
+size = 0.55
+points = [[5.13, 51.225], [5.27, 51.23]]
+[name.maas_waal]
+text = "Maas-Waal Canal"
+kind = "sea"
+size = 0.45
+points = [[5.805, 51.85], [5.812, 51.79]]
+[name.joe]
+text = "Joe's Bridge"
+points = [[5.34, 51.25]]
+[name.ginkel]
+text = "Ginkel Heath"
+points = [[5.725, 52.03]]
+[name.deelen]
+text = "Deelen airfield"
+points = [[5.875, 52.06]]
+[name.lent]
+text = "Lent"
+points = [[5.89, 51.872]]
+[name.best_woods]
+text = "Son woods"
+kind = "hills"
+points = [[5.435, 51.527]]
+[name.volkel]
+text = "Volkel airfield"
+points = [[5.7, 51.655]]
+[name.pannerden]
+text = "Pannerden ferry"
+points = [[6.06, 51.9]]
+
+# The frontiers of 1944, as they had been since long before the war.
+[border.netherlands_germany]
+kind = "frontier"
+points = [[6.2, 51.868], [6.127, 51.897], [6.093, 51.885], [6.143, 51.855], [6.084, 51.854], [6.029, 51.842], [5.948, 51.823], [5.928, 51.807], [5.951, 51.796], [5.964, 51.777], [5.962, 51.756], [5.94, 51.743], [5.949, 51.729], [5.99, 51.726], [6.022, 51.71], [6.009, 51.681], [6.031, 51.663], [6.099, 51.644], [6.082, 51.608], [6.153, 51.538], [6.193, 51.509], [6.205, 51.458], [6.193, 51.399], [6.203, 51.388], [6.194, 51.345], [6.148, 51.318], [6.075, 51.243], [6.054, 51.189], [6.084, 51.163], [6.134, 51.184], [6.157, 51.179], [6.126, 51.165], [6.147, 51.152], [6.075, 51.12]]
+[border.netherlands_belgium]
+kind = "frontier"
+points = [[5.823, 51.119], [5.841, 51.139], [5.812, 51.157], [5.781, 51.152], [5.731, 51.184], [5.659, 51.179], [5.625, 51.197], [5.546, 51.22], [5.535, 51.262], [5.493, 51.287], [5.472, 51.288], [5.41, 51.264], [5.389, 51.259], [5.271, 51.262], [5.215, 51.259], [5.215, 51.294], [5.179, 51.31], [5.123, 51.313], [5.103, 51.351], [5.062, 51.384], [5.08, 51.439], [5.06, 51.462], [5.052, 51.465]]
+
 [sheet]
 title = "EINDHOVEN AND ARNHEM"
-under = "AND THE ROADS BETWEEN THEM"
+under = "THE NETHERLANDS, WITH PARTS OF BELGIUM AND GERMANY"
 scale = "SCALE 1:250,000"
-corners = ["HOLLAND", "FIRST EDITION"]
-notes = []
+corners = ["HOLLAND", "THIRD EDITION"]
+notes = [
+  "Compiled at the War Office from Dutch, Belgian and German sheets.",
+  "Bridges and ferries from air photographs, September 1944.",
+  "Low ground between the rivers is cut by ditches. Keep to the roads.",
+]

@@ -1,8 +1,11 @@
+# Operation Market Garden, 17 to 26 September 1944. None of this is from the board game: it is all new.
+# Which units fought, and who led them, is after the Wikipedia article "Operation Market Garden order of battle". Where
+# each stood on 17 September, the stage it arrives in and its strength in points are our estimates from general reading.
+
 [scenario]
-kind = "draft"
 endings = []
-trucks_new = [4, 4]
-weather = [0.7, 0, 0, 0.3]
+trucks_new = [4, 6]
+weather = [0.6, 0, 0, 0.4]
 dug = [0, 0]
 sit = [0, 0]
 towns = []
@@ -11,43 +14,576 @@ computer = true
 turns = [0]
 fixed = [0]
 roll = [0]
-wings = [4, 2]
 rommel = ""
 [scenario.garden]
+kind = "campaign"
 name = "Market Garden"
-about = "To come."
+about = "Three airborne divisions lie along one road, and a corps must drive up it to reach them. The last bridge is at Arnhem."
 from = "1944-09-17"
 to = "1944-09-26"
-stages = 27
-goal = ["Take Neerpelt", "Still hold Neerpelt"]
-axis = ["arnhem"]
-results = [["neerpelt"]]
-trucks = [200, 200]
+stages = 29
+goal = ["Still hold Arnhem at the end", "Take Arnhem and hold it at the end"]
+# The airborne landed inside the German front. Everything but their drop zones and the Belgian side is still German.
+axis = ["hamont", "valkenswaard", "eindhoven", "son", "best", "oedenrode", "veghel", "uden", "grave", "nijmegen", "mook",
+  "elst", "driel", "arnhem", "oosterbeek", "renkum", "wageningen", "ede", "rhenen", "dieren", "zevenaar", "kleve",
+  "kranenburg", "gennep", "goch", "boxmeer", "venray", "venlo", "roermond", "weert", "helmond", "deurne", "gemert",
+  "boxtel", "schijndel", "hertogenbosch", "oss", "tiel", "zaltbommel", "tilburg", "turnhout_road"]
+results = [["arnhem", "nijmegen", "1 of eindhoven son oedenrode veghel uden grave"], ["arnhem", "nijmegen"], ["arnhem"],
+  ["1 of elst nijmegen grave uden veghel oedenrode son eindhoven"], ["1 of groesbeek helmond boxtel schijndel"]]
+endings = ["Arnhem and Nijmegen held, and the road behind the Allies is cut.",
+  "Arnhem and Nijmegen held.",
+  "Arnhem held. The Allies stopped at the Rhine.",
+  "Arnhem fell, but the road to it is cut.",
+  "Arnhem fell, and the road is open.",
+  "Arnhem fell, and the Allies hold the country on both sides of the road."]
+trucks = [220, 420]
+wings = [3, 8]
+
+[stock.garden.kleve]
+side = 0
+base = "edge"
+at = "kleve"
+goods = [1200, 1500, 1200, 300]
+[stock.garden.dieren]
+side = 0
+base = "edge"
+at = "dieren"
+goods = [900, 1200, 900, 300]
+[stock.garden.tilburg]
+side = 0
+base = "edge"
+at = "tilburg"
+goods = [700, 900, 900, 300]
+[stock.garden.venlo]
+side = 0
+base = "edge"
+at = "venlo"
+goods = [900, 1000, 900, 300]
 [stock.garden.arnhem]
 side = 0
-base = "edge"
+base = "field"
 at = "arnhem"
-goods = [1500, 1500, 1500, 400]
-[stock.garden.neerpelt]
+goods = [300, 500, 400, 200]
+[stock.garden.nijmegen]
+side = 0
+base = "field"
+at = "nijmegen"
+goods = [200, 300, 300, 200]
+[stock.garden.eindhoven]
+side = 0
+base = "field"
+at = "eindhoven"
+goods = [300, 400, 300, 200]
+[stock.garden.boxtel]
+side = 0
+base = "field"
+at = "boxtel"
+goods = [200, 400, 300, 200]
+[stock.garden.reusel]
+side = 0
+base = "field"
+at = "turnhout_road"
+goods = [100, 250, 200, 100]
+[stock.garden.weert]
+side = 0
+base = "field"
+at = "weert"
+goods = [300, 500, 400, 200]
+[stock.garden.lommel]
 side = 1
 base = "edge"
+at = "lommel"
+goods = [3000, 3000, 2500, 500]
+[stock.garden.neerpelt]
+side = 1
+base = "field"
 at = "neerpelt"
-goods = [1500, 1500, 1500, 400]
-[unit.garden.first0]
-name = "1st Division"
-short = "1"
+goods = [1200, 1500, 900, 300]
+[stock.garden.wolfheze]
+side = 1
+base = "air"
+at = "wolfheze"
+goods = [40, 130, 90, 60]
+[stock.garden.groesbeek]
+side = 1
+base = "air"
+at = "groesbeek"
+goods = [60, 200, 140, 80]
+[stock.garden.overasselt]
+side = 1
+base = "air"
+at = "@5.775,51.782"
+goods = [30, 110, 80, 60]
+[stock.garden.son]
+side = 1
+base = "air"
+at = "@5.478,51.542"
+goods = [60, 200, 140, 80]
+[stock.garden.eerde]
+side = 1
+base = "air"
+at = "@5.5,51.6"
+goods = [30, 100, 70, 50]
+
+# --- Germany. Most units are what was left of a division after Normandy, or were put together on the day. ---
+# Parachute battalions, 6th Parachute Regiment and a few SS, across the road out of the bridgehead.
+[unit.garden.walther]
+name = "Kampfgruppe Walther"
+short = "Wal"
 side = 0
 nation = "german"
-kind = "motor"
-force = [36, 0, 12, 6, 0]
+kind = "foot"
+tank = "stug"
+force = [16, 2, 3, 5, 0]
 morale = 1
-at = "arnhem"
-[unit.garden.first1]
-name = "1st Division"
-short = "1"
+size = 4
+at = "@5.435,51.29"
+# Division Erdmann, from training units.
+[unit.garden.erdmann]
+name = "7th Parachute Division"
+short = "7 FJ"
+side = 0
+nation = "german"
+kind = "foot"
+force = [18, 0, 3, 3, 0]
+morale = 0
+at = "@5.6,51.262"
+# Kampfgruppe Chill, remains of three divisions.
+[unit.garden.chill]
+name = "85th Division"
+short = "85"
+side = 0
+nation = "german"
+kind = "foot"
+force = [12, 0, 3, 3, 0]
+morale = 0
+at = "turnhout_road"
+# From the Scheldt, by train to Boxtel.
+[unit.garden.line59]
+name = "59th Division"
+short = "59"
+side = 0
+nation = "german"
+kind = "foot"
+force = [15, 0, 5, 3, 0]
+morale = 0
+stage = 2
+at = "boxtel"
+[unit.garden.line245]
+name = "245th Division"
+short = "245"
+side = 0
+nation = "german"
+kind = "foot"
+force = [13, 0, 4, 2, 0]
+morale = -1
+stage = 7
+at = "tilburg"
+# Flak and depot troops.
+[unit.garden.garrison]
+name = "Eindhoven Garrison"
+short = "Ein"
+side = 0
+nation = "german"
+kind = "foot"
+force = [4, 0, 1, 3, 0]
+morale = -1
+size = 2
+at = "eindhoven"
+# Its battalions fought near Grave, Son and Veghel.
+[unit.garden.hermann]
+name = "Hermann Göring Training Regiment"
+short = "HG"
+side = 0
+nation = "german"
+kind = "foot"
+force = [7, 0, 1, 1, 0]
+morale = -1
+size = 3
+stage = 1
+at = "oss"
+# Training and railway troops with some 88 mm guns, at the Nijmegen bridges.
+[unit.garden.henke]
+name = "Kampfgruppe Henke"
+short = "Hen"
+side = 0
+nation = "german"
+kind = "foot"
+force = [7, 0, 1, 4, 0]
+morale = 0
+size = 3
+at = "nijmegen"
+# About 3,000 to 6,000 men were left.
+[unit.garden.ss9]
+name = "9th SS Panzer Division"
+short = "9 SS"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer4"
+force = [15, 4, 3, 4, 2]
+morale = 2
+at = "@5.93,52.04"
+[unit.garden.recon9]
+name = "9th SS Reconnaissance Battalion"
+short = "9 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [4, 0, 0, 1, 6]
+morale = 2
+size = 1
+at = "@5.932,52.035"
+# Came over the Rhine by the Pannerden ferry.
+[unit.garden.ss10]
+name = "10th SS Panzer Division"
+short = "10 SS"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer4"
+force = [16, 5, 5, 3, 2]
+morale = 2
+stage = 2
+at = "zevenaar"
+# Sepp Krafft's 400 men, between the landing zones and the town.
+[unit.garden.krafft]
+name = "SS Training Battalion 16"
+short = "Kra"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5, 0, 1, 1, 0]
+morale = 1
+size = 2
+at = "@5.83,51.998"
+# Training, guard and Luftwaffe battalions from the west.
+[unit.garden.tettau]
+name = "Division von Tettau"
+short = "Tet"
+side = 0
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [18, 1, 2, 2, 0]
+morale = -1
+stage = 3
+at = "wageningen"
+# It was on its way to Aachen.
+[unit.garden.stug280]
+name = "280th Assault Gun Brigade"
+short = "280"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "stug"
+force = [1, 4, 0, 0, 0]
+morale = 1
+size = 2
+stage = 7
+at = "zevenaar"
+# Convalescents and recruits of the replacement army.
+[unit.garden.div406]
+name = "406th Division"
+short = "406"
+side = 0
+nation = "german"
+kind = "foot"
+force = [15, 0, 2, 1, 1]
+morale = -2
+stage = 2
+at = "kleve"
+# From the 3rd and 5th Parachute Divisions.
+[unit.garden.becker]
+name = "Kampfgruppe Becker"
+short = "Bec"
+side = 0
+nation = "german"
+kind = "foot"
+force = [12, 0, 2, 2, 0]
+morale = 1
+size = 4
+stage = 8
+at = "kleve"
+# 36 Panthers and 11 assault guns, on their way to Aachen.
+[unit.garden.pz107]
+name = "107th Panzer Brigade"
+short = "107"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [9, 10, 1, 1, 2]
+morale = 1
+size = 4
+stage = 5
+at = "venlo"
+[unit.garden.div180]
+name = "180th Division"
+short = "180"
+side = 0
+nation = "german"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = -1
+stage = 8
+at = "venlo"
+# 45 Tiger II, by train from Germany.
+[unit.garden.tiger506]
+name = "506th Heavy Panzer Battalion"
+short = "506"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "tiger"
+force = [2, 8, 0, 0, 0]
+morale = 1
+size = 2
+stage = 19
+at = "zevenaar"
+# --- The Allies. XXX Corps on the road, a corps on each side of it, and the airborne in front. ---
+# Guards Armoured Division, in two halves.
+[unit.garden.guards5]
+name = "5th Guards Armoured Brigade"
+short = "5 Gds"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [10, 26, 5, 3, 3]
+morale = 2
+size = 4
+at = "@5.379,51.225"
+[unit.garden.guards32]
+name = "32nd Guards Brigade"
+short = "32 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+tank = "sherman"
+force = [16, 10, 5, 5, 1]
+morale = 2
+size = 4
+at = "@5.378,51.21"
+[unit.garden.inf43]
+name = "43rd Wessex Division"
+short = "43"
+side = 1
+nation = "british"
+kind = "motor"
+force = [36, 0, 12, 9, 2]
+morale = 1
+stage = 2
+at = "lommel"
+[unit.garden.armd8]
+name = "8th Armoured Brigade"
+short = "8 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [4, 26, 4, 2, 2]
+morale = 1
+size = 3
+stage = 3
+at = "lommel"
+# It held the bridgehead.
+[unit.garden.inf50]
+name = "50th Northumbrian Division"
+short = "50"
 side = 1
 nation = "british"
 kind = "foot"
-force = [36, 0, 12, 6, 0]
-morale = 0
+force = [30, 0, 10, 8, 2]
+morale = 1
 at = "neerpelt"
+# The Royal Netherlands Motorised Infantry Brigade.
+[unit.garden.dutch]
+name = "Princess Irene Brigade"
+short = "Iren"
+side = 1
+nation = "dutch"
+kind = "motor"
+force = [7, 0, 1, 1, 2]
+morale = 1
+size = 3
+stage = 5
+at = "lommel"
+# VIII Corps, on the right.
+[unit.garden.armd11]
+name = "11th Armoured Division"
+short = "11 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [18, 34, 8, 6, 4]
+morale = 2
+stage = 5
+at = "@5.55,51.16"
+# VIII Corps.
+[unit.garden.inf3]
+name = "3rd Division"
+short = "3"
+side = 1
+nation = "british"
+kind = "foot"
+force = [34, 0, 11, 8, 1]
+morale = 1
+stage = 5
+at = "@5.52,51.18"
+# XII Corps, on the left.
+[unit.garden.scot15]
+name = "15th Scottish Division"
+short = "15"
+side = 1
+nation = "british"
+kind = "foot"
+force = [30, 0, 10, 7, 1]
+morale = 1
+stage = 3
+at = "@5.08,51.2"
+# XII Corps.
+[unit.garden.welsh53]
+name = "53rd Welsh Division"
+short = "53"
+side = 1
+nation = "british"
+kind = "foot"
+force = [32, 0, 10, 7, 1]
+morale = 0
+stage = 4
+at = "@5.12,51.2"
+# 101st Airborne Division.
+[unit.garden.para501]
+name = "501st Parachute Infantry Regiment"
+short = "501"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = 3
+size = 3
+at = "@5.5,51.6"
+[unit.garden.para502]
+name = "502nd Parachute Infantry Regiment"
+short = "502"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = 3
+size = 3
+at = "@5.45,51.55"
+[unit.garden.para506]
+name = "506th Parachute Infantry Regiment"
+short = "506"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = 3
+size = 3
+at = "@5.485,51.54"
+[unit.garden.glider327]
+name = "327th Glider Infantry Regiment"
+short = "327"
+side = 1
+nation = "american"
+kind = "foot"
+force = [14, 0, 3, 4, 0]
+morale = 2
+size = 3
+stage = 3
+lift = true
+at = "@5.478,51.545"
+# 82nd Airborne Division.
+[unit.garden.para504]
+name = "504th Parachute Infantry Regiment"
+short = "504"
+side = 1
+nation = "american"
+kind = "foot"
+force = [12, 0, 1, 1, 0]
+morale = 3
+size = 3
+at = "@5.77,51.785"
+[unit.garden.para505]
+name = "505th Parachute Infantry Regiment"
+short = "505"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 2, 1, 0]
+morale = 3
+size = 3
+at = "groesbeek"
+[unit.garden.para508]
+name = "508th Parachute Infantry Regiment"
+short = "508"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = 3
+size = 3
+at = "@5.93,51.8"
+# Planned for the 19th, flown on the 23rd.
+[unit.garden.glider325]
+name = "325th Glider Infantry Regiment"
+short = "325"
+side = 1
+nation = "american"
+kind = "foot"
+force = [13, 0, 3, 4, 0]
+morale = 2
+size = 3
+stage = 6
+lift = true
+at = "@5.93,51.765"
+# 1st Airborne Division.
+[unit.garden.para1]
+name = "1st Parachute Brigade"
+short = "1 Para"
+side = 1
+nation = "british"
+kind = "foot"
+force = [13, 0, 1, 3, 1]
+morale = 3
+size = 3
+at = "@5.795,51.985"
+[unit.garden.land1]
+name = "1st Airlanding Brigade"
+short = "1 AL"
+side = 1
+nation = "british"
+kind = "foot"
+force = [14, 0, 4, 4, 1]
+morale = 2
+size = 3
+at = "wolfheze"
+[unit.garden.para4]
+name = "4th Parachute Brigade"
+short = "4 Para"
+side = 1
+nation = "british"
+kind = "foot"
+force = [12, 0, 1, 2, 0]
+morale = 3
+size = 3
+stage = 3
+lift = true
+at = "@5.725,52.032"
+# Planned for the 19th, dropped at Driel on the 21st.
+[unit.garden.polish]
+name = "Polish 1st Parachute Brigade"
+short = "Pol"
+side = 1
+nation = "polish"
+kind = "foot"
+force = [9, 0, 0, 2, 0]
+morale = 3
+size = 3
+stage = 6
+lift = true
+at = "driel"

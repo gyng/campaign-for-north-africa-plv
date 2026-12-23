@@ -40,5 +40,33 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "Period signs",
     "German, British, Japanese and American signs follow wartime manuals, the British one from July 1943. We found no Italian, Polish or Chinese manual: Italians wear German signs here, Poles British ones and Chinese units American boxes.",
   ],
+  ...people(UNSURE, ["Fritz Henke", "Karl-Heinz Becker", "Sepp Krafft", "Eberhard Lange", "William Ekman"]),
+  [
+    "Walter Harzer",
+    "Sources differ. Some already make him a colonel here. SS ranks are given as those of the army.",
+  ],
+  ["Heinz Harmel", "SS ranks are given as those of the army."],
+  [
+    "Holland",
+    "Strengths and tank ratings are our estimates. Woods, canals and polders are drawn by hand, good to about a kilometre.",
+  ],
+  [
+    "Market Garden",
+    "In September 1944 the Germans blew up the bridge at Son, and engineers replaced it overnight. Here bridges are never blown. The late air landings came on 21 and 23 September. Here they come when the weather lets them.",
+  ],
+  ["32nd Guards Brigade", "It has no article of its own. The link goes to its division."],
+  ["9th SS Reconnaissance Battalion", "It has no article of its own. The link goes to its division."],
+  ["Hermann Göring Training Regiment", "It has no article of its own. The link goes to its division."],
+  ["Eindhoven Garrison", "Our name for the flak and depot troops there."],
+  [
+    "Kampfgruppe Becker",
+    "It stands for all that the II Parachute Corps sent to the Reichswald. The strength is our estimate.",
+  ],
+  ["Sherman and Firefly", "Two tanks in one rating, which is our estimate. One in four was a Firefly."],
+  ["Panzer IV and StuG", "Two vehicles in one rating, which is our estimate."],
+  ...["Panther", "StuG III", "Tiger II"].map((name) => [
+    name,
+    "This rating is our estimate, set beside those of the board game.",
+  ]),
   ["Gazala", "The strengths at the start are our estimates."],
 ]);

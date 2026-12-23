@@ -1,3 +1,5 @@
+# Who fought between the Belgian border and Arnhem. Strength is in points, as in data/africa/units.toml: about a company
+# of men, five tanks, or a battery of guns. The units themselves are in campaign.toml.
 [unit]
 tank = "none"
 size = 5
@@ -10,3 +12,46 @@ attack = 0
 defence = 0
 fuel = 1
 wear = 1
+# Ratings are our estimates, set beside the desert ones: a Sherman there has 7, 6, 5 and 5.
+# Three in four had the 75 mm gun, the fourth the 17-pounder.
+[tank.sherman]
+name = "Sherman and Firefly"
+gun = 8
+armour = 6
+attack = 5
+defence = 5
+fuel = 3.5
+wear = 0.7
+[tank.panther]
+name = "Panther"
+gun = 11
+armour = 9
+attack = 6
+defence = 7
+fuel = 4.5
+wear = 1.6
+# Assault guns have no turret, so they defend better than they attack.
+[tank.stug]
+name = "StuG III"
+gun = 8
+armour = 6
+attack = 4
+defence = 5.5
+fuel = 3
+wear = 1.1
+[tank.panzer4]
+name = "Panzer IV and StuG"
+gun = 8
+armour = 5
+attack = 4.8
+defence = 5
+fuel = 3.2
+wear = 1.2
+[tank.tiger]
+name = "Tiger II"
+gun = 13
+armour = 12
+attack = 6
+defence = 8
+fuel = 6
+wear = 2.2

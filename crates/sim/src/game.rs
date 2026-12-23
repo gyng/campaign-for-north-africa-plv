@@ -269,12 +269,14 @@ impl Game {
 
     fn reinforce(&mut self, stage: u32) {
         for (row, r) in rules().units.iter().enumerate() {
-            if r.stage != stage || r.scenario != self.scenario {
+            if r.scenario != self.scenario || !self.due(row, stage) {
                 continue;
             }
             let mut hex = self.map.place(&r.at);
-            // A port that has fallen sends them to the safe end instead.
-            if self.enemy_on(hex, r.side)
+            // A port that has fallen sends them to the safe end instead. Paratroops come to take the place.
+            if r.lift {
+                hex = self.clear_of_enemies(hex, r.side);
+            } else if self.enemy_on(hex, r.side)
                 || self
                     .map
                     .town(hex)
@@ -287,6 +289,10 @@ impl Game {
             }
             self.units.push(Unit::new(row, hex));
             self.arrived[r.side] += r.force.iter().sum::<f32>();
+            if r.lift {
+                // They may have come down in a town.
+                self.enter(self.units.len() - 1);
+            }
             if stage > 0 {
                 self.tell(
                     What::Arrived,
@@ -297,6 +303,26 @@ impl Game {
                 );
             }
         }
+    }
+
+    /// Whether a unit arrives in this stage. One that comes by air tries again and again until the sky is good.
+    fn due(&self, row: usize, stage: u32) -> bool {
+        let r = &rules().units[row];
+        if !r.lift {
+            return r.stage == stage;
+        }
+        let tries = stage >= r.stage
+            && (stage - r.stage).is_multiple_of(rules().supply.lift_wait.max(1))
+            && (stage == 0 || self.flying());
+        tries && !self.units.iter().any(|u| u.row == row)
+    }
+    /// The nearest hex to a drop zone with no enemy on it.
+    fn clear_of_enemies(&self, hex: usize, side: usize) -> usize {
+        let good = |&h: &usize| self.map.is_land(h) && !self.enemy_on(h, side);
+        (0..self.map.grid.len())
+            .filter(good)
+            .min_by_key(|&h| (self.map.grid.distance(h, hex), h))
+            .unwrap_or(hex)
     }
 
     /// A unit past breaking gives up to any enemy beside it. [6.26]

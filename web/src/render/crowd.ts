@@ -5,6 +5,9 @@ import { MODELS, type ModelName } from "./models.ts";
 
 type Set_ = { mesh: THREE.InstancedMesh; state: THREE.InstancedBufferAttribute | null; used: number };
 
+/** One in the desert, where paint is sand coloured and patterned. Green countries set it to zero. */
+export const DRY = { value: 1 };
+
 /** Paint for vehicles: a pattern in the vehicle's own metres, dust on the low parts, and soot on a wreck. */
 function coated() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
@@ -13,6 +16,7 @@ function coated() {
     silver: { value: new THREE.Color(CAMO.silver) },
     green: { value: new THREE.Color(CAMO.green) },
     sand: { value: new THREE.Color(CAMO.sand) },
+    dry: DRY,
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -35,7 +39,7 @@ function coated() {
       .replace(
         "#include <common>",
         `#include <common>
-        uniform vec3 slate, silver, green, sand;
+        uniform vec3 slate, silver, green, sand; uniform float dry;
         varying vec3 own; varying vec3 hue; varying float pattern; varying float soot;
         float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973) + 0.17); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
         float blot(vec3 p) {
@@ -48,18 +52,19 @@ function coated() {
         "#include <color_fragment>",
         `vec3 coat = hue;
         if (pattern > 3.5) {
+          if (dry > 0.5)
           // Sand brushed thinly over grey.
           coat = mix(hue, sand, 0.6 * smoothstep(0.46, 0.66, blot(own * vec3(1.1, 2.2, 1.6))));
         } else if (pattern > 2.5) {
           coat = mix(hue, green, 0.8 * smoothstep(0.5, 0.58, blot(own * vec3(1.5, 2.4, 1.8) + 5.0)));
-        } else if (pattern > 1.5) {
+        } else if (pattern > 1.5 && dry > 0.5) {
           // Caunter: straight-edged bands that run down the side.
           float band = fract((own.x * 0.8 + own.y * 0.95 + abs(own.z) * 0.35 + 1.1) / 4.4);
           coat = band < 0.2 ? mix(hue, silver, 0.85) : band < 0.45 ? mix(hue, slate, 0.8) : hue;
         }
         diffuseColor.rgb *= vColor.rgb * mix(vec3(1.0), coat, step(0.5, pattern));
         float low = (1.0 - smoothstep(0.1, 1.3, own.y)) * step(0.01, own.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, sand, low * 0.3);
+        diffuseColor.rgb = mix(diffuseColor.rgb, sand, low * (0.12 + 0.18 * dry));
         float burnt = soot * smoothstep(0.1, 0.45, blot(own * 1.7) + soot * 0.35);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.019, 0.017), burnt * 0.94);`,
       );

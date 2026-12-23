@@ -41,6 +41,41 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
     { date: "1942-11-08", text: "The Allies land in Morocco and Algeria.", page: "Operation Torch" },
     { date: "1942-11-13", text: "Eighth Army is back in Tobruk." },
   ],
+  holland: [
+    {
+      date: "1944-09-17",
+      text: "Airborne troops land near Eindhoven, Nijmegen and Arnhem, and XXX Corps crosses the border.",
+      page: "Operation Market Garden",
+    },
+    {
+      date: "1944-09-17",
+      text: "The Dutch government in London calls a railway strike.",
+      page: "Dutch famine of 1944–1945",
+    },
+    { date: "1944-09-18", text: "Eindhoven is free.", page: "Eindhoven" },
+    { date: "1944-09-19", text: "The road from Belgium reaches Nijmegen.", page: "Battle of Nijmegen" },
+    {
+      date: "1944-09-20",
+      text: "American paratroops cross the Waal in boats, and both bridges at Nijmegen are taken.",
+      page: "Battle of Nijmegen",
+    },
+    {
+      date: "1944-09-21",
+      text: "The last British at the bridge in Arnhem are overcome. Polish paratroops land at Driel.",
+      page: "Battle of Arnhem",
+    },
+    { date: "1944-09-22", text: "German attacks cut the road near Veghel.", page: "Operation Market Garden" },
+    {
+      date: "1944-09-25",
+      text: "In the night the British leave the north bank of the Rhine.",
+      page: "Battle of Arnhem",
+    },
+    {
+      date: "1944-09-26",
+      text: "The Germans answered the railway strike by stopping food for the cities in the west. In the Hunger Winter that followed, about 20,000 people died.",
+      page: "Dutch famine of 1944–1945",
+    },
+  ],
 };
 const DAY = 86400000;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);

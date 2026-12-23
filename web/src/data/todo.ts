@@ -69,6 +69,13 @@ export const TOWNS: Partial<Record<string, string>> = {
   adem: "The tracks to Tobruk meet here.",
   gambut: "It lies on the enemy's supply road.",
   fuka: "Take it, and the enemy must leave the road.",
+  valkenswaard: "The only road north runs through it.",
+  eindhoven: "Paratroops are close by, on the far side.",
+  son: "The road crosses the Wilhelmina Canal here.",
+  veghel: "Two bridges and the middle of the road. Whoever holds it can cut it.",
+  grave: "Its bridge over the Maas is the longest on the way.",
+  nijmegen: "The bridges over the Waal are the last but one.",
+  arnhem: "The last bridge, over the Rhine.",
   matruh: "The railway ends here. It brings far more than trucks can.",
 };
 
@@ -194,6 +201,31 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       },
       hurry: "Mass your guns and tanks on one part of the line. Once it breaks, all of it goes.",
       calm: "Every day you wait lets more of the enemy get away.",
+    },
+  ],
+  garden: [
+    {
+      key: "arnhem",
+      advance: {
+        title: "Cut the road",
+        why: "Everything the Allies have comes up it",
+        towns: ["veghel", "son", "grave"],
+      },
+      hold: { title: "Hold Arnhem", why: "Without its bridge the road leads nowhere", watch: "elst" },
+      hurry: "The airborne troops have little to shoot with. Attack before the road reaches them.",
+      calm: "You cannot be strong everywhere. Hit the road where nobody stands, and their tanks run dry.",
+    },
+    {
+      key: "arnhem",
+      first: ["take", "valkenswaard"],
+      advance: {
+        title: "Up the road to Arnhem",
+        why: "Bridge by bridge",
+        towns: ["valkenswaard", "eindhoven", "son", "veghel", "grave", "nijmegen", "elst", "arnhem"],
+      },
+      hold: { title: "Hold the road", why: "One gap in it stops everybody in front", watch: "veghel" },
+      hurry: "The men at Arnhem have food and shells for two or three days.",
+      calm: "Leave somebody in every town behind you. The enemy comes at the road from both sides.",
     },
   ],
   mechili: both("mechili", "Mechili"),

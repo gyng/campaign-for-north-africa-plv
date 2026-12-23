@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
-type Mark = "star" | "pip" | "crown" | "sword" | "batons";
+type Mark = "star" | "pip" | "crown" | "sword" | "batons" | "eagle" | "leaf";
 type Army = Nation | "polish" | "french";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag">> = {
@@ -16,7 +16,7 @@ const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
 const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
 const MARKS: Record<Army, Record<string, Mark[]>> = {
   japanese: {},
-  american: {},
+  american: { "Lieutenant Colonel": ["leaf"], Colonel: ["eagle"], "Brigadier General": stars(1) },
   chinese: {},
   soviet: {},
   commonwealth: {
@@ -25,12 +25,15 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
     "Major General": ["sword", ...pips(1)],
     "Lieutenant General": ["sword", "crown"],
     General: ["sword", "crown", ...pips(1)],
+    "Field Marshal": ["batons", "crown"],
   },
   // Officers below a general have silver braid and gold pips. Generals have it the other way round, and a major general
   // wears the bare braid.
   german: {
     Captain: pips(2),
+    Major: [],
     "Lieutenant Colonel": pips(1),
+    Colonel: pips(2),
     "Major General": [],
     "Lieutenant General": pips(1),
     General: pips(2),
@@ -53,6 +56,11 @@ const SHAPES: Record<Mark, ReactNode> = {
   pip: <path d="M5 1l1.2 2.8L9 5 6.2 6.2 5 9 3.8 6.2 1 5l2.8-1.2z" />,
   crown: <path d="M1.4 8.8 1 4l2 1.4L5 2l2 3.4L9 4l-.4 4.8zM4.3 1.2h1.4v1H4.3z" />,
   sword: <path d="M1.2 1.9 2 1.2l6.8 6.9-.7.7zM7.6.9l1.6 1.5-6.7 6.8L.9 7.6z" />,
+  // Both in silver: the eagle of a colonel, and the oak leaf below it.
+  eagle: <path d="M5 2.2 5.7 3 9.6 1.6 8.6 4.6 6.3 5.6 6.8 8.4 5 7.4 3.2 8.4 3.7 5.6 1.4 4.6.4 1.6 4.3 3z" />,
+  leaf: (
+    <path d="M5 .8 6.4 2.4 8.4 2.6 7.6 4.6 8.4 6.4 6 6.6 5.4 9.2H4.6L4 6.6 1.6 6.4 2.4 4.6 1.6 2.6 3.6 2.4z" />
+  ),
   batons: <path d="M.8 2.4 2.4.8l6.8 6.8-1.6 1.6zM7.6.8l1.6 1.6-6.8 6.8L.8 7.6z" />,
 };
 

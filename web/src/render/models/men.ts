@@ -1,7 +1,7 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
-type Helmet = "steel" | "bowl";
+type Helmet = "steel" | "bowl" | "round";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -20,6 +20,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
         [y + 0.31, 0.2],
       ],
       0.85,
+      [x, z],
+    );
+  } else if (helmet === "round") {
+    // The American helmet, and the rimless one of the British paratroops, as one dome.
+    k.loft(
+      circle(0.16, 9),
+      [
+        [y + 0.13, 1.06],
+        [y + 0.22, 1],
+        [y + 0.31, 0.72],
+        [y + 0.35, 0.3],
+      ],
+      0.78,
       [x, z],
     );
   } else {
@@ -154,4 +167,11 @@ export const MEN = {
   alliedWalker: walker("bowl", true),
   alliedKneeler: kneeler("bowl", true),
   alliedTeam: team("bowl", true),
+  // In battledress, for colder countries.
+  tommyWalker: walker("bowl", false),
+  tommyKneeler: kneeler("bowl", false),
+  tommyTeam: team("bowl", false),
+  paraWalker: walker("round", false),
+  paraKneeler: kneeler("round", false),
+  paraTeam: team("round", false),
 };

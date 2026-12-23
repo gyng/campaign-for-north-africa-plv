@@ -1,8 +1,9 @@
-// One aircraft over a battle: a Stuka that dives and bombs, or a Hurricane that comes in low and strafes.
+// One aircraft over a battle: one of the first side that dives and bombs, or one of the other that comes in low and strafes.
 import * as THREE from "three";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
 import type { Fx } from "./fx.ts";
+import type { ModelName } from "./models.ts";
 import type { Ground } from "./ground.ts";
 import type { Point } from "./trails.ts";
 
@@ -23,6 +24,7 @@ export class Raid {
   private bomb = 1;
   private next = 0;
   private paint = "";
+  private plane: ModelName = "stuka";
   private at = new THREE.Object3D();
   private combat: Combat;
   private fx: Fx;
@@ -35,8 +37,8 @@ export class Raid {
   end() {
     this.busy = false;
   }
-  begin(side: number, x: number, z: number, paint: string) {
-    Object.assign(this, { busy: true, side, x, z, paint, s: -RUN, bomb: 1, next: -2.2 });
+  begin(side: number, x: number, z: number, paint: string, plane: ModelName) {
+    Object.assign(this, { busy: true, side, x, z, paint, plane, s: -RUN, bomb: 1, next: -2.2 });
     // Axis aircraft come from the west, the others from the east.
     this.way = (side ? Math.PI : 0) + (Math.random() - 0.5) * 1.4;
   }
@@ -64,7 +66,7 @@ export class Raid {
     at.rotation.set(Math.sin(s * 1.3) * 0.12, this.way, Math.atan(climb));
     at.scale.setScalar(METRE * grown);
     at.updateMatrix();
-    crowd.put(side ? "hurricane" : "stuka", at.matrix, this.paint);
+    crowd.put(this.plane, at.matrix, this.paint);
     const roll = Math.sin(s * 1.3) * 0.12;
     for (const tip of [-6.2, 6.2])
       this.fx.trails.add(

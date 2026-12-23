@@ -58,7 +58,8 @@ impl Game {
             0.6 + fights * 1.4,
             0.5 + raids * 0.5,
             if ports(foe) { 0.7 } else { 0.0 },
-            1.6,
+            // Where nobody ships anything there is nothing to do over the sea.
+            if rules().place.fleet { 1.6 } else { 0.0 },
             0.8,
         ];
         let all: f32 = want.iter().sum();

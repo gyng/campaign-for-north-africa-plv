@@ -8,7 +8,9 @@ const titles = [
       (p) => Object.values(p),
     ),
     ...Object.values(HISTORY).flatMap((h) => h.flatMap((p) => p.page ?? [])),
-    ...Object.values(pages.KIT).flatMap((k) => Object.values(k).map(([, title]) => title)),
+    ...[...Object.values(pages.KIT), ...Object.values(pages.KIT_1944)].flatMap((k) =>
+      Object.values(k).map(([, title]) => title),
+    ),
   ]),
 ];
 let bad = 0;

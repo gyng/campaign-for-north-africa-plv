@@ -4,19 +4,26 @@ import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
-import { PAINT } from "../data/look.ts";
+import { paintOf } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
 import { Dogfight, type Plane, type Pose, type Spot, glide, wrap } from "./dogfight.ts";
+import { planeOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
+import type { ModelName } from "./models.ts";
 import type { Ground } from "./ground.ts";
 
 export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as const;
-type Job = (typeof JOBS)[number];
+/** Transports with supplies for a drop zone are no job of the player's wings. */
+type Job = (typeof JOBS)[number] | "drop";
 /** Seconds between two points of a trail, and how many it has. */
 const [STEP, POINTS] = [0.07, 16];
+/** A dump that is filled from the air: a row of `BASES`. */
+const DROPPED = 5;
+/** Hexes a second at which a parachute comes down. */
+const FALL = 0.32;
 /** Half the span, in metres. */
 const TIP = 6.4;
 type Flight = Spot & {
@@ -57,7 +64,8 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, ["stuka", "hurricane"]);
+  private crowd = new Crowd(40, ["stuka", "hurricane", "fw190", "typhoon", "dakota", "chute"]);
+  private chutes: { x: number; y: number; z: number }[] = [];
   private flights: Flight[] = [];
   private at = new THREE.Object3D();
   private session: Session;
@@ -80,12 +88,12 @@ export class Flights {
   get aloft() {
     const { session } = this;
     return this.flights
-      .filter((f) => f.goal && f.size > 0.5)
+      .filter((f) => f.goal && f.size > 0.5 && f.job !== "drop")
       .map((f) => ({
         x: f.x,
         z: f.z,
         high: HIGH,
-        job: f.job,
+        job: f.job as (typeof JOBS)[number],
         home: f.home,
         goal: f.goal as Spot,
         own: session.watching || f.side === session.side,
@@ -115,11 +123,16 @@ export class Flights {
     for (const job of JOBS) this.flights.push(grounded(own, job));
     // How the enemy uses their wings is hidden, so only their strikes on what we hold show.
     this.flights.push(grounded(1 - own, "strike"));
+    this.chutes = [];
+    for (const side of [0, 1])
+      if (side === own || this.session.watching) this.flights.push(grounded(side, "drop"));
   }
 
   private place({ side, job }: Flight): Spot | undefined {
     const { session, convoys } = this;
     const units = [...session.units.values()];
+    if (job === "drop")
+      return pick([...session.dumps.values()].filter((d) => d.base === DROPPED && d.side === side));
     const theirs = session.towns.filter((t) => t.side !== side);
     // Cover goes for the enemy's aircraft, when there are any.
     if (job === "cover") {
@@ -159,7 +172,7 @@ export class Flights {
     for (const f of this.flights) {
       const own = f.side === this.own;
       // Theirs are always two: how many there really are is hidden.
-      const wings = own ? hud[f.job] : 2;
+      const wings = f.job === "drop" ? 3 : own ? hud[f.job] : 2;
       if (!f.goal) {
         // Storms and rain keep them down.
         if ((f.rest -= dt) > 0 || wings < 1 || hud.sky > 1) continue;
@@ -176,15 +189,20 @@ export class Flights {
       this.brawl(dt, far, scale);
       this.limp(dt);
     }
-    for (const f of this.flights) if (f.goal) for (const p of f.planes) this.draw(p, f.side, scale, mark);
+    for (const f of this.flights)
+      if (f.goal) for (const p of f.planes) this.draw(p, f.side, scale, mark, f.job);
     for (const l of this.limping) this.draw(l.plane, l.side, scale, mark);
+    this.chutes = this.chutes.filter((c) => (c.y -= FALL * dt) > this.ground.height(c.x, c.z));
+    for (const c of this.chutes) crowd.add("chute", c.x, c.y, c.z, c.x * 9, scale * 0.45, "#ffffff");
     crowd.done();
   }
   private launch(f: Flight) {
     f.rest = 4;
     const goal = this.place(f);
     if (!goal) return;
-    const home = this.field(f.side, goal);
+    // Transports come from far behind, and pass over once.
+    const far = { x: goal.x + (f.side ? -20 : 20), z: goal.z + 9 };
+    const home = f.job === "drop" ? far : this.field(f.side, goal);
     const way = Math.atan2(home.z - goal.z, goal.x - home.x);
     Object.assign(f, {
       goal: { x: goal.x, z: goal.z },
@@ -200,9 +218,10 @@ export class Flights {
       size: 0.01,
       bank: 0,
       bombs: 0,
-      stay: f.job === "recon" ? 8 : 15,
+      stay: f.job === "drop" ? 2.6 : f.job === "recon" ? 8 : 15,
     });
     if (f.job === "strike" || f.job === "roads" || f.job === "ports") f.bombs = 4;
+    if (f.job === "drop") f.bombs = 9;
   }
   private steer(f: Flight, dt: number, down: boolean) {
     if (!f.goal || !dt) return;
@@ -221,7 +240,13 @@ export class Flights {
     f.bank += (-turn * 0.8 - f.bank) * (1 - Math.exp(-dt * 3));
     f.x += Math.cos(f.way) * SPEED * dt;
     f.z -= Math.sin(f.way) * SPEED * dt;
-    if (f.bombs > 0 && near < CIRCLE * 1.2 && Math.random() < dt * 0.7) this.bomb(f, f.goal);
+    if (f.job === "drop") {
+      if (f.bombs > 0 && near < CIRCLE * 1.2 && Math.random() < dt * 7) {
+        f.bombs--;
+        const [x, z] = [f.x + (Math.random() - 0.5) * 0.8, f.z + (Math.random() - 0.5) * 0.8];
+        this.chutes.push({ x, y: HIGH, z });
+      }
+    } else if (f.bombs > 0 && near < CIRCLE * 1.2 && Math.random() < dt * 0.7) this.bomb(f, f.goal);
     const landing = back && off(f, f.home) < 2;
     f.size = THREE.MathUtils.clamp(f.size + (landing ? -dt : dt) * 0.9, 0, 1);
     if (landing && f.size === 0) [f.goal, f.rest] = [null, 6 + Math.random() * 14];
@@ -259,7 +284,9 @@ export class Flights {
   /** Starts a fight between two flights that see each other, where the player sees them too. */
   private meet(far: number) {
     if (calm.matches) return;
-    const ready = this.flights.filter((f) => f.goal && f.stay > 0 && f.shy <= 0 && f.size === 1);
+    const ready = this.flights.filter(
+      (f) => f.job !== "drop" && f.goal && f.stay > 0 && f.shy <= 0 && f.size === 1,
+    );
     const near = MEET * spread(far);
     for (const a of ready)
       for (const b of ready) {
@@ -319,7 +346,7 @@ export class Flights {
     }
     this.limping = this.limping.filter((l) => l.left > 0);
   }
-  private draw(p: Plane, side: number, scale: number, mark: boolean) {
+  private draw(p: Plane, side: number, scale: number, mark: boolean, job?: Job) {
     const { at, crowd } = this;
     if (mark) {
       const { x, y, z, way, bank, pitch, size } = p;
@@ -330,7 +357,10 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    crowd.put(side ? "hurricane" : "stuka", at.matrix, PAINT[side ? "commonwealth" : "german"]);
+    const { look } = this.session.theatre;
+    const model: ModelName = job === "drop" ? "dakota" : planeOf(side, look);
+    crowd.put(model, at.matrix, paintOf(side ? "commonwealth" : "german", look));
+    if (job === "drop") return;
     // The air twists off the tips, the more so in a turn.
     const poses = [p, ...p.past];
     for (const out of [-TIP, TIP])

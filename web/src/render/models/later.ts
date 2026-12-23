@@ -245,8 +245,8 @@ function grantTurret() {
   k.rod([0.85, 0.34, 0], [1.95, 0.34, 0], 0.065, 0.05, 7, 0.75);
   return k;
 }
-function sherman() {
-  const k = new Kit(DUSTED);
+export function shermanHull(pattern: number) {
+  const k = new Kit(pattern);
   american(k);
   // One casting, round at every corner.
   k.hull([
@@ -325,7 +325,7 @@ export const LATER = {
   stuartTurret: stuartTurret(),
   grant: grant(),
   grantTurret: grantTurret(),
-  sherman: sherman(),
+  sherman: shermanHull(DUSTED),
   shermanTurret: shermanTurret(),
 };
 export const LATER_MOUNTS: Record<string, Mount> = {

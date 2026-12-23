@@ -21,6 +21,10 @@ impl Game {
             sky => sky,
         }
     }
+    /// Whether transports can fly. They come from far away, so bad weather anywhere keeps them down. new
+    pub(crate) fn flying(&self) -> bool {
+        matches!(self.sky, Sky::Normal | Sky::Hot)
+    }
     fn region(&self, hex: usize) -> usize {
         (hex % self.map.grid.cols) * 3 / self.map.grid.cols
     }

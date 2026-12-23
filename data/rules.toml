@@ -201,6 +201,8 @@ pasta_cohesion = -10
 carry = [1.6, 8, 4, 3]
 # How far a unit can be from a dump and still draw on it, in truck effort. new
 reach = 9
+# The longest way between two dumps that trucks will drive, in truck effort. new
+haul = 90
 # Share of its full load that a unit right beside a dump takes on in a stage. new
 draw = 2.5
 # Lost to the air each week, and more in the heat. [49.3]
@@ -225,6 +227,11 @@ caught = 0.4
 stock = 3
 # Tons the railway moves in a stage. [54.32]
 rail = 1500
+# Tons a stage that aircraft drop on a dump of the kind `air`, the share of it in bad weather, and the stages that a
+# unit with `lift` waits for a better sky before it tries again. new
+drop = 120
+drop_bad = 0.3
+lift_wait = 3
 # Share of men and tanks a resting unit near a dump gets back in a stage. new
 refit = 0.025
 workshop = 0.3
@@ -265,3 +272,8 @@ hot_wear = 1.4
 [wear]
 # Share of its tanks a unit loses for each point of wear. Fitted to the breakdown table. [21.38]
 rate = 0.0021
+
+# For the units of every theatre, unless their own files say otherwise.
+[unit]
+# Comes by air, to the place in `at`, on the first stage from its own with a sky to fly in. new
+lift = false

@@ -234,6 +234,7 @@ row!(Supply {
     pasta_cohesion: f32,
     carry: [f32; 4],
     reach: f32,
+    haul: f32,
     draw: f32,
     leak: [f32; 2],
     leak_hot: f32,
@@ -250,6 +251,9 @@ row!(Supply {
     caught: f32,
     stock: f32,
     rail: f32,
+    drop: f32,
+    drop_bad: f32,
+    lift_wait: u32,
     refit: f32,
     workshop: f32,
     workshop_field: f32,
@@ -354,6 +358,8 @@ pub struct UnitRow {
     pub morale: f32,
     pub size: f32,
     pub stage: u32,
+    /// It comes by air, and waits for the weather.
+    pub lift: bool,
     pub at: String,
 }
 
@@ -437,6 +443,7 @@ impl Rules {
                 morale: t.get("morale")?,
                 size: t.get("size")?,
                 stage: t.get("stage")?,
+                lift: t.get("lift")?,
                 at: t.get("at")?,
             };
             t.done()?;
