@@ -38,6 +38,8 @@ export class Lockstep {
   private back = 0;
   private times: number[] = [];
   private unsent = false;
+  /** Rewound, and the war has not begun again. Turns that come now are kept but not played. */
+  private resting = false;
   private line: Line;
 
   constructor(side: number, line: Line) {
@@ -83,6 +85,11 @@ export class Lockstep {
     this.done = this.known = -1;
     this.turns.clear();
     this.late = [];
+    this.resting = true;
+  }
+  /** The war stands at its beginning, with its past at hand. */
+  wake() {
+    this.resting = false;
   }
 
   get ready() {
@@ -101,7 +108,7 @@ export class Lockstep {
   }
   /** The orders of the next turn, or nothing if it is not here. */
   take(): Given[] | null {
-    if (this.ready < 1) return null;
+    if (this.resting || this.ready < 1) return null;
     const n = ++this.done;
     const c = this.turns.get(n) ?? [];
     this.turns.delete(n);
@@ -117,6 +124,7 @@ export class Lockstep {
     this.lag += (since - this.lag) * (this.lag ? 0.2 : 1);
   }
   played() {
-    if (this.done >= 0 && this.done % REPORT === 0) this.line.at(this.done, this.line.digest());
+    if (!this.resting && this.done >= 0 && this.done % REPORT === 0)
+      this.line.at(this.done, this.line.digest());
   }
 }

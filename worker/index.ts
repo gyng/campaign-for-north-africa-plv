@@ -25,7 +25,8 @@ type Env = {
   JOINING: { limit(o: { key: string }): Promise<{ success: boolean }> };
 };
 /** `at` is the last turn that the page has played, `k` how many orders it has given. */
-type Seat = { side: number; at: number; k: number };
+/** `stale` is a page that has been told to play again and still reports on the war before that. */
+type Seat = { side: number; at: number; k: number; stale?: boolean };
 
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE = /^[A-HJKMNP-Z2-9]{6}$/;
@@ -219,6 +220,7 @@ export class Room extends DurableObject<Env> {
     }
     if (m.t === "at") {
       if (!whole(m.n, 0, this.turn) || !whole(m.d, 0, 2 ** 32)) return false;
+      if (seat.stale) return true;
       from.serializeAttachment({ ...seat, at: m.n } satisfies Seat);
       const other = this.digests.get(m.n);
       if (other === undefined) this.digests.set(m.n, m.d);
@@ -226,7 +228,14 @@ export class Room extends DurableObject<Env> {
         this.digests.delete(m.n);
         if (other !== m.d) {
           this.digests.clear();
-          for (const s of [0, 1]) this.tell(s, { t: "split" });
+          for (const s of [0, 1]) {
+            for (const page of this.of(s))
+              page.serializeAttachment({
+                ...(page.deserializeAttachment() as Seat),
+                stale: true,
+              } satisfies Seat);
+            this.tell(s, { t: "split" });
+          }
         }
       }
       if (this.digests.size > 100) this.digests.delete(this.digests.keys().next().value as number);
@@ -237,7 +246,7 @@ export class Room extends DurableObject<Env> {
       if (!whole(m.n, -1, 1e9)) return false;
       this.digests.clear();
       this.past(from, m.n);
-      from.serializeAttachment({ ...seat, at: m.n } satisfies Seat);
+      from.serializeAttachment({ ...seat, at: m.n, stale: false } satisfies Seat);
       this.run();
       return true;
     }

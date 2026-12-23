@@ -132,8 +132,16 @@ try {
     !(await a.evaluate(() => cna.desk.duel.broken || cna.desk.duel.splits > 0)),
   );
 
-  await b.evaluate(() => (cna.session.core.step(), 0));
-  await wait(6000);
+  // As on a slow line: turns are still on their way when the page asks for the past.
+  await b.evaluate(() => {
+    const { room } = cna.desk.duel;
+    const send = room.send.bind(room);
+    room.send = (m) => (m.t === "from" ? setTimeout(() => send(m), 400) : send(m));
+    cna.session.core.step();
+  });
+  await until(b, () => cna.desk.duel.splits > 0);
+  await until(b, () => cna.desk.duel.playing);
+  await wait(5000);
   check(
     "a page that went wrong is put right",
     await b.evaluate(() => cna.desk.duel.splits === 1 && !cna.desk.duel.broken),
@@ -150,9 +158,8 @@ try {
   await b.context().close();
   check("the other is told of a drop", await until(a, () => !cna.desk.duel.here));
   await a.evaluate(() => cna.desk.duel.alone());
-  const tick = await a.evaluate(() => cna.session.hud.tick);
-  await wait(1500);
-  check("one can play on alone", (await a.evaluate(() => cna.session.hud.tick)) > tick);
+  await a.evaluate(() => (window.then = cna.session.hud.tick));
+  check("one can play on alone", await until(a, () => cna.session.hud.tick > window.then));
   check("no errors", !errors.length, errors.slice(0, 3).join(" | "));
 } finally {
   await browser?.close();

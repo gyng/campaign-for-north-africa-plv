@@ -163,6 +163,8 @@ export class Duel {
     if (this.begun || !this.setup || !this.step || !this.room) return;
     if (!this.here && this.step.known < 0) return;
     this.begun = true;
-    if (this.onStart(this.setup, this.seed, this.side)) this.session.link = this.step;
+    if (!this.onStart(this.setup, this.seed, this.side)) return;
+    this.step.wake();
+    this.session.link = this.step;
   }
 }
