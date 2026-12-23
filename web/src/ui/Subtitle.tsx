@@ -1,4 +1,4 @@
-// What a unit says, above the strip, or what the camera director shows, and in English where it speaks another language.
+// What a unit says, in English, or what the camera director shows: one small line above the strip.
 import { mention } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 import { Rich } from "./Rich.tsx";
@@ -19,7 +19,6 @@ export function Subtitle() {
         <Rich text={mention(line.unit)} />
       </b>
       <span>{line.english ?? line.text}</span>
-      {line.english && <i>{line.text}</i>}
     </p>
   );
 }
