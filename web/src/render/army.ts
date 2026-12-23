@@ -4,7 +4,7 @@ import { NATION, PAINT, SIDE, UNIFORM } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Session, Unit } from "../sim/session.ts";
 import { Combat, type Round, type Spot } from "./combat.ts";
-import { Crowd } from "./crowd.ts";
+import { Crowd, DRY } from "./crowd.ts";
 import { type Kind, type Post, block, column, line, manOf, odd, roster, truckOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
@@ -102,6 +102,7 @@ export class Army {
   constructor(session: Session, ground: Ground, roads: Roads, fx: Fx) {
     [this.session, this.ground, this.roads, this.fx] = [session, ground, roads, fx];
     this.grid = new Grid(session.catalog);
+    DRY.value = Number(session.theatre.look === "desert");
     this.onRoad = session.core.layer("road").slice();
     this.combat = new Combat(session, ground, fx);
     this.crowd.group.add(this.combat.group);
@@ -255,7 +256,7 @@ export class Army {
       s.unit = u;
       s.march.follow(x, z, dt, haste);
       const { nation } = session.catalog.units[u.row];
-      s.colour.set(PAINT[nation]).lerp(this.tint.set(NATION[nation]), 0.16);
+      s.colour.set(PAINT[nation]).lerp(this.tint.set(NATION[nation]), 0.1);
       s.cloth.set(UNIFORM[nation]).lerp(this.tint, 0.14);
       if (!u.seen) for (const c of [s.colour, s.cloth]) c.lerp(this.grey, 0.75);
     }
@@ -327,7 +328,7 @@ export class Army {
     const key = [u.tanks, u.men, u.cars, u.guns, u.at].map((v) => Math.ceil(v)).join();
     if (key === s.key) return;
     s.key = key;
-    const want = roster(u, catalog.units[u.row].nation, catalog.tanks[u.tank]);
+    const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre.look);
     const kept: Item[] = [];
     for (const post of want) {
       const old = s.items.find((i) => i.post.kind === post.kind && i.post.n === post.n);
@@ -561,11 +562,12 @@ export class Army {
     at.scale.setScalar(scale);
     at.updateMatrix();
     i.hull.copy(at.matrix);
-    const { nation, stride } = this.session.catalog.units[s.unit.row];
+    const { catalog, theatre } = this.session;
+    const who = catalog.units[s.unit.row];
     const kick = i.kick * 0.45;
     // They ride on a road and push their bicycles aside for a fight.
-    const rides = nation === "japanese" && stride > 1 && i.moving > 0.02;
-    if (men) return crowd.put(manOf(nation, n, fights && i.moving < 0.06, rides), i.hull, s.cloth);
+    const rides = who.nation === "japanese" && who.stride > 1 && i.moving > 0.02;
+    if (men) return crowd.put(manOf(who, n, fights && i.moving < 0.06, theatre.look, rides), i.hull, s.cloth);
     crowd.put(model, i.hull, s.colour, kick);
     const turret: ModelName | undefined = turretOf(model);
     const mount = MOUNTS[model];
@@ -586,8 +588,9 @@ export class Army {
       let m = columns.get(c.id);
       if (!m) columns.set(c.id, (m = new March(x, z, c.side ? Math.PI : 0)));
       m.follow(x, z, dt, haste);
-      const nation = session.theatre.nations[c.side];
-      this.tint.set(PAINT[nation === "german" && c.id % 2 ? "italian" : nation]);
+      const { nations, look } = session.theatre;
+      const nation = nations[c.side];
+      this.tint.set(PAINT[nation === "german" && c.id % 2 && look === "desert" ? "italian" : nation]);
       this.tint.lerp(this.grey.clone().set(SIDE[c.side]), 0.2);
       const many = far > 40 ? 2 : 3;
       for (let k = 0; k < many; k++) {
@@ -601,7 +604,7 @@ export class Army {
           Math.atan2(ground.height(px + cos, pz - sin) - ground.height(px - cos, pz + sin), 0.2),
         );
         at.updateMatrix();
-        this.crowd.put(truckOf(nation, c.id), at.matrix, this.tint);
+        this.crowd.put(truckOf(nation, c.id, look), at.matrix, this.tint);
         if (running && m.speed > 0.05 && far < 50 && Math.random() < dt * 3)
           fx.add("trail", px - cos * 1.2, y + 0.02, pz + sin * 1.2, big);
       }

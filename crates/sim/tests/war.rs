@@ -587,3 +587,57 @@ fn every_theatre_can_be_looked_at() {
         }
     }
 }
+
+/// Its place among the campaigns of all theatres.
+fn garden() -> usize {
+    let mut all = theatres().flat_map(|t| &t.scenarios);
+    all.position(|s| s.key == "garden").unwrap()
+}
+
+#[test]
+fn a_drop_zone_fills_from_the_air_until_the_enemy_is_beside_it() {
+    let mut g = Game::of(1, garden(), 0);
+    g.computer = [false, false];
+    let zone = |g: &Game| g.dumps.iter().position(|d| d.base == Base::Air).unwrap();
+    let d = zone(&g);
+    let hex = g.dumps[d].hex;
+    // Nobody eats there, so what comes is what is counted.
+    for u in g.units.iter_mut().filter(|u| u.side == CW && u.size < 4.0) {
+        u.gone = true;
+    }
+    for u in g.units.iter_mut().filter(|u| u.side == AXIS) {
+        u.hex = 0;
+    }
+    let before = g.dumps[d].goods[STORES];
+    run(&mut g, 20.0);
+    let after = g.dumps[d].goods[STORES];
+    assert!(after > before, "{before} to {after}");
+    let foe = g.units.iter().position(|u| u.side == AXIS).unwrap();
+    g.units[foe].hex = g.map.grid.around(hex).into_iter().flatten().next().unwrap();
+    run(&mut g, 1.0);
+    let before = g.dumps[d].goods[STORES];
+    run(&mut g, 20.0);
+    assert!(g.dumps[d].goods[STORES] <= before);
+}
+
+#[test]
+fn a_lift_waits_for_the_weather_and_lands_once() {
+    let mut late = false;
+    for seed in 1..=5 {
+        let mut g = Game::of(seed, garden(), 0);
+        g.computer = [true, true];
+        let row = |g: &Game| {
+            let is = |u: &cna_sim::Unit| rules().units[u.row].key == "polish";
+            g.units.iter().filter(|u| is(u)).count()
+        };
+        while row(&g) == 0 && g.stage() < 12 {
+            g.step();
+        }
+        let came = (row(&g) > 0).then(|| g.stage());
+        run(&mut g, 200.0);
+        assert!(row(&g) < 2);
+        assert!(came.is_none_or(|s| s >= 6 && s % 3 == 0));
+        late |= came.is_none_or(|s| s > 6);
+    }
+    assert!(late, "it never rained");
+}

@@ -19,7 +19,13 @@ export function DumpCard() {
   return (
     <section className="card">
       <Delegate />
-      <h2>{town ? `${town} ${BASES[d.base].toLowerCase()}` : "Desert dump"}</h2>
+      <h2>
+        {town
+          ? `${town} ${BASES[d.base].toLowerCase()}`
+          : session.theatre.look === "desert"
+            ? "Desert dump"
+            : "Field dump"}
+      </h2>
       {!mine && !session.watching && <p className="dim">Enemy</p>}
       {source && (
         <p className="dim">

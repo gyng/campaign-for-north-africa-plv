@@ -65,12 +65,20 @@ export const CAMO = {
   earth: "#6a5236",
   stripe: "#c9a94e",
 };
-/** Colours for a country that is green: no desert paint, and mud where there was sand. */
+/** Coats and cloth of 1944 in north-west Europe, where they are not those of the desert. */
+const WEST: Record<"paint" | "cloth", Partial<Record<Nation, string>>> = {
+  paint: { german: "#a3966a", commonwealth: "#686a48", american: "#62643f" },
+  cloth: { german: "#7d8473", commonwealth: "#8c7650", american: "#80795a" },
+};
+/** Colours for the country of the war. Out of the desert there is no sand paint, but mud. */
 export function dress(look: string) {
   if (look === "desert") return;
   Object.assign(PAINT, { commonwealth: "#6b7048" });
   Object.assign(UNIFORM, { commonwealth: "#a8945f" });
   Object.assign(CAMO, { slate: "#3f4632", silver: "#5a4e38", sand: "#8d7350" });
+  if (look !== "polder") return;
+  Object.assign(PAINT, WEST.paint);
+  Object.assign(UNIFORM, WEST.cloth);
 }
 /** Shells in flight, their marks on the ground, and wrecks. */
 export const SHOT = {

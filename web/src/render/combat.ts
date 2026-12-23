@@ -284,9 +284,9 @@ export class Combat {
       (u) => u.side !== side && u.seen && Math.hypot(u.x - b.x, u.z - b.z) < 1.4,
     );
     const at = foe[Math.floor(Math.random() * foe.length)] ?? b;
-    const { nations, key } = this.session.theatre;
-    const nation = nations[side];
-    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[nation], planeOf(nation, key));
+    const { theatre } = this.session;
+    const nation = theatre.nations[side];
+    this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[nation], planeOf(nation, theatre));
   }
 
   /** Dust that hangs over a fight, and rounds from guns further off. */

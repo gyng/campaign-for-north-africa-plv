@@ -7,7 +7,7 @@ export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) => (SIDES[side] === "Japan" ? "Japan" : `the ${SIDES[side]}`);
 export const REGIONS: [string, string, string] = ["", "", ""];
-export const BASES = ["Dump", "Port", "", "Depot", "Railhead"];
+export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone"];
 /** Days in a stage, and kilometres across a hex. */
 export let DAYS = 1;
 export let KM = 1;
@@ -17,6 +17,9 @@ export function settle({ theatres, theatre, hexKm }: Catalog) {
   SIDES.splice(0, 2, ...t.sides);
   REGIONS.splice(0, 3, ...t.regions);
   BASES[2] = t.edge;
+  // There the rain falls far from any coast, and nobody has a wadi.
+  if (t.look === "polder")
+    SKY_ABOUT[3] = "Roads are slow there. Everywhere, two in five aircraft stay down, and transports wait.";
   [DAYS, KM] = [t.days, hexKm];
 }
 export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"] as const;
@@ -51,7 +54,7 @@ export const SKY_ABOUT = [
   "Units drink twice as much, and tanks break down more.",
   "Movement costs double there. Everywhere, two in five aircraft stay down.",
   "Near the coast there, roads are slow and wadis flood. Everywhere, two in five aircraft stay down.",
-] as const;
+];
 export const PRIORITIES = [{ name: "Off" }, { name: "Normal" }, { name: "First" }] as const;
 export const MISSIONS = [
   "Spoils the work of enemy wings.",

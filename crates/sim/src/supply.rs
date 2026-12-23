@@ -21,6 +21,8 @@ pub enum Base {
     Depot,
     /// Filled by the railway.
     Railhead,
+    /// Filled from the air, a little, and by trucks as soon as they can reach it. new
+    Air,
 }
 
 #[derive(Clone, Debug)]
@@ -121,6 +123,7 @@ impl Game {
                 "edge" => Base::Edge,
                 "depot" => Base::Depot,
                 "railhead" => Base::Railhead,
+                "air" => Base::Air,
                 _ => Base::Field,
             };
             let mut dump = Dump::new(hex, row.side, base, self.map.town(hex));
@@ -530,7 +533,7 @@ impl Game {
         let s = &rules().supply;
         let mut legs = vec![];
         for &d in &mine {
-            let far = path::field(&self.map.grid, self.dumps[d].hex, 90.0, |a, b, w| {
+            let far = path::field(&self.map.grid, self.dumps[d].hex, s.haul, |a, b, w| {
                 self.haul(side, a, b, w)
             });
             legs.push(
@@ -541,10 +544,14 @@ impl Game {
             self.dumps[d].reach = far;
         }
         // Many short hops beat one long one, so a leg counts as its square.
-        let fed = |d: usize| self.dumps[d].base != Base::Field;
         let mut total: Vec<f32> = mine
             .iter()
-            .map(|&d| if fed(d) { 0.0 } else { f32::MAX })
+            .map(|&d| match self.dumps[d].base {
+                Base::Field => f32::MAX,
+                // Any road is better than aircraft.
+                Base::Air => 1e6,
+                _ => 0.0,
+            })
             .collect();
         let mut source = vec![None; mine.len()];
         for _ in 0..mine.len() {

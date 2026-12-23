@@ -109,6 +109,18 @@ impl Game {
         [least[0] / all, least[1] / all, least[2] / all]
     }
 
+    /// Tons a stage that aircraft bring to a drop zone. With the enemy beside it they fall into the wrong hands. new
+    fn dropped(&self, hex: usize, side: usize) -> f32 {
+        let s = &rules().supply;
+        if self.enemy_near(hex, side) {
+            0.0
+        } else if self.flying() {
+            s.drop
+        } else {
+            s.drop * s.drop_bad
+        }
+    }
+
     /// Quays empty as fast as the cranes, the road or the railway allow. [55.1]
     pub(crate) fn unload(&mut self, secs: f32) {
         let r = rules();
@@ -132,6 +144,7 @@ impl Game {
                     r.ships.tripoli / r.time.week as f32,
                 ),
                 (Base::Railhead, _) => (None, r.supply.rail * r.supply.trains[side]),
+                (Base::Air, _) => (None, self.dropped(dump.hex, side)),
                 _ => continue,
             };
             let tons = (tons * part).min(room.max(0.0));

@@ -3,8 +3,8 @@ import * as THREE from "three";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
 import type { Fx } from "./fx.ts";
-import type { Ground } from "./ground.ts";
 import type { ModelName } from "./models.ts";
+import type { Ground } from "./ground.ts";
 import type { Point } from "./trails.ts";
 
 /** Hexes for a metre, bigger than the tanks' so that it reads from above. */

@@ -1,14 +1,49 @@
-# Holland. Not in the 1979 board game. A skeleton for now.
+# Holland, September 1944. Not in the 1979 board game: the map, the units and the numbers are ours.
 [theatre]
 name = "Holland"
 sides = ["Germany", "Allies"]
 flags = ["axis", "commonwealth"]
 nations = ["german", "commonwealth"]
-ends = ["arnhem", "neerpelt"]
+ends = ["kleve", "lommel"]
+# Three stages a day.
 days = 0.33333333
 edge = "Reich railway"
 fleet = false
 leader = ""
-regions = ["the south", "the middle", "the north"]
+regions = ["the west", "the corridor", "the east"]
 look = "polder"
 source = "A new campaign with its own map and order of battle, on the rules of the 1979 game"
+
+# What follows changes the common rules for a small, wet country and stages of eight hours. All of it is new.
+[terrain.clear]
+name = "Fields"
+motor = 3
+[terrain.rough]
+name = "Hills"
+[terrain.marsh]
+name = "Peat bog"
+[terrain.delta]
+name = "River polder"
+foot = 2
+motor = 5
+[terrain.river]
+name = "River or canal"
+[weather]
+# There is no sea on this map, and it rains everywhere.
+rain_reach = 255
+[fight]
+sight = 3
+sight_recon = 5
+[ships]
+# Three stages' worth of what one road or railway from outside the map brings forward.
+tripoli = 2400
+[command]
+garrison = 45
+[supply]
+# A stage is eight hours here, not two days and a half, so everybody eats less in one.
+stores = 0.35
+# Wells, ditches and rivers are everywhere. Nobody runs dry who keeps moving.
+water = 0.03
+carry = [1.6, 8, 5, 30]
+# 80 km of road, or 13 of fields.
+haul = 40

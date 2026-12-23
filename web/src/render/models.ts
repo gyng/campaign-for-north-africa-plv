@@ -9,9 +9,19 @@ import { PLANES } from "./models/planes.ts";
 import { type Mount, TANKS, TANK_MOUNTS } from "./models/tanks.ts";
 import { JAPAN, JAPAN_MOUNTS } from "./models/japan.ts";
 import { LATER, LATER_MOUNTS } from "./models/later.ts";
+import { WEST, WEST_MOUNTS } from "./models/west.ts";
 import { CAR_MOUNTS, WHEELS } from "./models/wheels.ts";
 
-const FIGHTERS = { ...TANKS, ...LATER, ...WHEELS, ...GUNS, ...MEN, ...PLANES, ...JAPAN };
+const FIGHTERS = {
+  ...TANKS,
+  ...LATER,
+  ...WEST,
+  ...WHEELS,
+  ...GUNS,
+  ...MEN,
+  ...PLANES,
+  ...JAPAN,
+};
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;
 export const FIGHTER_NAMES = Object.keys(FIGHTERS) as Fighter[];
@@ -27,6 +37,7 @@ export const MODELS = { ...Object.fromEntries(made), ...PLACES, ...SHIPS } as Re
 export const MOUNTS: Partial<Record<ModelName, Mount>> = {
   ...TANK_MOUNTS,
   ...LATER_MOUNTS,
+  ...WEST_MOUNTS,
   ...CAR_MOUNTS,
   ...GUN_MOUNTS,
   ...JAPAN_MOUNTS,

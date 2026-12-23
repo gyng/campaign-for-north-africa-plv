@@ -1,6 +1,7 @@
 // Which miniatures stand for a unit, and where each of them belongs in its formation.
 import type { Nation } from "../data/look.ts";
 import type { Unit } from "../sim/session.ts";
+import type { Theatre, UnitKind } from "../sim/core.ts";
 import type { ModelName } from "./models.ts";
 
 export type Kind = "tank" | "car" | "men" | "truck" | "gun" | "at";
@@ -46,11 +47,26 @@ const CAR: Kit = {
   chinese: "sdkfz222",
   soviet: "marmon",
 };
+/** What they had in Holland in 1944, where it differs. */
+const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Partial<Kit> } = {
+  truck: { american: "jeep" },
+  gun: { american: "pack75" },
+  at: { german: "pak40", commonwealth: "gun57", american: "gun57" },
+  // Scouts of the armoured divisions had light tanks beside their cars.
+  car: { commonwealth: "stuart", american: "jeep" },
+};
+/** Came from the sky, with a jeep for a lorry. */
+const airborne = (name: string) => /Parachute|Glider|Airlanding/.test(name);
 const FOOT = 2;
 const ARMOUR = 0;
 const RECON = 3;
 
 function tankOf(name: string, n: number): ModelName {
+  if (/panther/i.test(name)) return "panther";
+  if (/tiger/i.test(name)) return "tiger";
+  if (/firefly/i.test(name)) return n % 4 === 3 ? "firefly" : "sherman";
+  if (/^stug/i.test(name)) return "stug";
+  if (/stug/i.test(name)) return n % 3 === 2 ? "stug" : "panzer4";
   if (/panzer/i.test(name)) return n % 4 === 3 ? "panzer4" : "panzer3";
   if (/m13/i.test(name)) return "m13";
   // A company of light tanks went ahead of the mediums.
@@ -65,20 +81,21 @@ function tankOf(name: string, n: number): ModelName {
   return n % 3 === 2 ? "a10" : "a13";
 }
 /** The lorries of a side: those of its own nation, and in Africa Italian ones among the German. */
-export const truckOf = (nation: Nation, id: number): ModelName =>
-  nation === "german" && id % 2 ? "lancia" : TRUCK[nation];
-/** Its aircraft: one that fights and one that comes down on a battle. Over Malaya the RAF had no Hurricanes until January. */
-export const planeOf = (nation: Nation, theatre: string): ModelName =>
-  nation === "japanese"
-    ? "ki43"
-    : nation !== "commonwealth"
-      ? "stuka"
-      : theatre === "malaya"
-        ? "buffalo"
-        : "hurricane";
+export const truckOf = (nation: Nation, id: number, look: string): ModelName =>
+  nation === "german" && id % 2 && look === "desert" ? "lancia" : TRUCK[nation];
+/** Its aircraft. Over Malaya the RAF had no Hurricanes until January. */
+export function planeOf(nation: Nation, { key, look }: Theatre): ModelName {
+  if (nation === "japanese") return "ki43";
+  const own = nation === "commonwealth" || nation === "american";
+  if (look === "polder") return own ? "typhoon" : "fw190";
+  return !own ? "stuka" : key === "malaya" ? "buffalo" : "hurricane";
+}
 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
-export function roster(u: Unit, nation: Nation, tank: string): Post[] {
+export function roster(u: Unit, { nation, name }: UnitKind, tank: string, look: string): Post[] {
+  const west = look === "polder" ? WEST : undefined;
+  const light = !!west && u.side === 1 && airborne(name);
+  const tracks = !!west && nation === "german" && u.arm === ARMOUR;
   const some = (v: number, each: number, most: number) => (v > 0.5 ? Math.min(Math.ceil(v / each), most) : 0);
   const count: [Kind, number, (n: number) => ModelName][] = [
     ["tank", some(u.tanks, 5, 6), (n) => tankOf(tank, n)],
@@ -87,10 +104,18 @@ export function roster(u: Unit, nation: Nation, tank: string): Post[] {
       some(u.men, u.arm === FOOT ? 3 : 4, u.arm === FOOT ? 9 : u.arm === ARMOUR ? 3 : 6),
       () => "axisWalker",
     ],
-    ["car", some(u.cars, 2, 2), () => CAR[nation]],
-    ["truck", u.arm === FOOT ? 1 : some(u.men, 8, 2), () => TRUCK[nation]],
-    ["gun", some(u.guns, 3, 2), () => GUN[nation]],
-    ["at", some(u.at, 3, 2), () => AT[nation]],
+    ["car", some(u.cars, 2, 2), () => (light ? "jeep" : (west?.car[nation] ?? CAR[nation]))],
+    [
+      "truck",
+      u.arm === FOOT ? 1 : some(u.men, 8, 2),
+      () => (light ? "jeep" : tracks ? "sdkfz251" : (west?.truck[nation] ?? TRUCK[nation])),
+    ],
+    ["gun", some(u.guns, 3, 2), () => (light ? "pack75" : (west?.gun[nation] ?? GUN[nation]))],
+    [
+      "at",
+      some(u.at, 3, 2),
+      (n) => (west && nation === "german" && n % 2 ? "flak88" : (west?.at[nation] ?? AT[nation])),
+    ],
   ];
   // One of its own sort leads: a lorry for men in lorries, an armoured car for scouts.
   const lead: Kind = u.arm === ARMOUR ? "tank" : u.arm === FOOT ? "men" : u.arm === RECON ? "car" : "truck";
@@ -100,9 +125,20 @@ export function roster(u: Unit, nation: Nation, tank: string): Post[] {
     for (const [kind, many, model] of count) if (n < many) list.push({ kind, n, model: model(n) });
   return list;
 }
-export function manOf(nation: Nation, n: number, fights: boolean, rides = false): ModelName {
+export function manOf(
+  { nation, name, side }: UnitKind,
+  n: number,
+  fights: boolean,
+  look: string,
+  rides = false,
+): ModelName {
   if (rides && !fights) return "japaneseRider";
-  const who = nation === "commonwealth" ? "allied" : nation === "japanese" ? "japanese" : "axis";
+  const west = look === "polder" && side === 1;
+  const own: Partial<Record<Nation, string>> = {
+    commonwealth: west ? "tommy" : "allied",
+    japanese: "japanese",
+  };
+  const who = west && airborne(name) ? "para" : (own[nation] ?? "axis");
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;
 }
 

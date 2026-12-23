@@ -367,6 +367,59 @@ const LATER: Record<string, Record<string, Person>> = {
     commonwealth: { name: "Arthur Percival", rank: "Lieutenant General" },
   },
 };
+/** Holland, September 1944. SS ranks are given as those of the army that they matched. */
+const HOLLAND: Record<string, Person> = {
+  axis: { name: "Walter Model", rank: "Field Marshal" },
+  commonwealth: { name: "Bernard Montgomery", rank: "Field Marshal" },
+  ...all("Lieutenant General", {
+    erdmann: "Wolfgang Erdmann",
+    chill: "Kurt Chill",
+    line59: "Walter Poppe",
+    line245: "Erwin Sander",
+    tettau: "Hans von Tettau",
+    div406: "Gerd Scherbening",
+  }),
+  ...all("Major General", {
+    ss10: "Heinz Harmel",
+    div180: "Bernhard Klosterkemper",
+    inf43: "Ivor Thomas",
+    inf50: "Douglas Graham",
+    armd11: "Philip Roberts",
+    inf3: "Lashmer Whistler",
+    scot15: "Colin Barber",
+    welsh53: "Robert Ross",
+  }),
+  ...all("Brigadier", {
+    guards5: "Norman Gwatkin",
+    guards32: "George Johnson",
+    armd8: "Erroll Prior-Palmer",
+    para1: "Gerald Lathbury",
+    land1: "Philip Hicks",
+    para4: "John Hackett",
+  }),
+  ...all("Colonel", {
+    walther: "Erich Walther",
+    henke: "Fritz Henke",
+    dutch: "Albert de Ruyter van Steveninck",
+    para501: "Howard Johnson",
+    para506: "Robert Sink",
+    glider327: "Joseph Harper",
+    para504: "Reuben Tucker",
+    para505: "William Ekman",
+    para508: "Roy Lindquist",
+    glider325: "Charles Billingslea",
+  }),
+  ...all("Lieutenant Colonel", { ss9: "Walter Harzer", para502: "John Michaelis" }),
+  ...all("Major", {
+    krafft: "Sepp Krafft",
+    becker: "Karl-Heinz Becker",
+    pz107: "Berndt-Joachim von Maltzahn",
+    tiger506: "Eberhard Lange",
+  }),
+  recon9: { name: "Viktor Gräbner", rank: "Captain" },
+  polish: { name: "Stanisław Sosabowski", rank: "Brigadier General" },
+};
+LATER.garden = HOLLAND;
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {
