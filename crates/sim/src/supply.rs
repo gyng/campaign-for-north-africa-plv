@@ -36,6 +36,8 @@ pub struct Dump {
     /// The dump its trucks load at, and the way from there.
     pub source: Option<usize>,
     pub way: Vec<usize>,
+    /// The way has to be looked for again before anybody drives it.
+    pub(crate) stale: bool,
     /// Truck effort for one trip.
     pub far: f32,
     /// Truck effort from here to each hex, as far as it can deliver.
@@ -102,6 +104,7 @@ impl Dump {
             goods: [0.0; 4],
             source: None,
             way: vec![],
+            stale: false,
             far: 0.0,
             reach: vec![],
             need: [0.0; 4],
@@ -267,6 +270,7 @@ impl Game {
             self.columns[c].to,
             self.columns[c].side,
         );
+        self.find_way(to);
         let (a, b) = (&self.dumps[from], &self.dumps[to]);
         if a.gone
             || b.gone
@@ -529,6 +533,34 @@ impl Game {
         mark
     }
 
+    /// Looks for the way to a dump over the ground as it was when the lines were last worked out, if that is still to do.
+    fn find_way(&mut self, d: usize) {
+        let dump = &self.dumps[d];
+        let Some(from) = dump.source.filter(|_| dump.stale && !dump.gone) else {
+            return;
+        };
+        let (start, end, side) = (self.dumps[from].hex, dump.hex, dump.side);
+        let asked = std::cell::RefCell::new(vec![false; self.map.grid.len()]);
+        let roads = Roads {
+            near: &self.near,
+            steps: &self.steps[1],
+            shut: &self.lines[side].shut,
+        };
+        let way = path::find(&self.map.grid, start, end, 0.5, |a, b, w| {
+            asked.borrow_mut()[b] = true;
+            roads.cost(a, b, w)
+        });
+        self.lines[side].keep(d, start, asked.into_inner());
+        self.dumps[d].way = way.unwrap_or_default();
+        self.dumps[d].stale = false;
+    }
+    /// Before the weather changes what the roads cost.
+    pub(crate) fn find_ways(&mut self) {
+        for d in 0..self.dumps.len() {
+            self.find_way(d);
+        }
+    }
+
     /// Works out how far each dump delivers, and which dump each one loads at.
     pub(crate) fn link(&mut self, side: usize) {
         // Most of the time nothing that matters has moved.
@@ -545,11 +577,10 @@ impl Game {
             .collect();
         let s = &rules().supply;
         let mut lines = std::mem::take(&mut self.lines[side]);
-        let sky = self.sky as usize * 4 + self.sky_region;
-        let changed = lines.turn(sky, shut, self.dumps.len());
+        let changed = lines.turn(self.ground_mark(), shut, self.dumps.len());
         let shut = lines.shut.clone();
         let roads = Roads {
-            grid: &self.map.grid,
+            near: &self.near,
             steps: &self.steps[1],
             shut: &shut,
         };
@@ -595,23 +626,13 @@ impl Game {
         for (i, &d) in mine.iter().enumerate() {
             let from = source[i].map(|a| mine[a]);
             let start = from.map(|a| self.dumps[a].hex);
-            // The same search over the same ground finds the same way.
-            let known = start.and_then(|a| lines.known(d, a));
-            let found = known.unwrap_or_else(|| {
-                let asked = std::cell::RefCell::new(vec![false; self.map.grid.len()]);
-                let way = start.and_then(|a| {
-                    path::find(&self.map.grid, a, self.dumps[d].hex, 0.5, |x, y, w| {
-                        asked.borrow_mut()[y] = true;
-                        roads.cost(x, y, w)
-                    })
-                });
-                let found = way.is_some();
-                lines.keep(d, start, asked.into_inner(), found);
-                self.dumps[d].way = way.unwrap_or_default();
-                found
-            });
+            // The same search over the same ground finds the same way. Otherwise the next column looks for it.
+            self.dumps[d].stale = start.is_some_and(|a| !lines.known(d, a));
+            if from.is_none() {
+                self.dumps[d].way = vec![];
+            }
             let dump = &mut self.dumps[d];
-            dump.source = from.filter(|_| found);
+            dump.source = from;
             dump.far = source[i].map_or(0.0, |a| legs[a][i]);
         }
         self.lines[side] = lines;

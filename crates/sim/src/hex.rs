@@ -61,6 +61,11 @@ impl Grid {
             inside.then(|| r as usize * self.cols + c as usize)
         })
     }
+    /// `around` for the whole map in one list, for searches that ask very often. `u32::MAX` is off the map.
+    pub fn neighbours(&self) -> Vec<u32> {
+        let all = (0..self.len()).flat_map(|h| self.around(h));
+        all.map(|n| n.map_or(u32::MAX, |n| n as u32)).collect()
+    }
     /// Which side of `a` faces its neighbour `b`.
     pub fn side(&self, a: usize, b: usize) -> Option<usize> {
         self.around(a).iter().position(|&n| n == Some(b))

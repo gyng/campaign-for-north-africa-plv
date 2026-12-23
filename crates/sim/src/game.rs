@@ -81,9 +81,13 @@ pub struct Game {
     pub(crate) home: [Vec<f32>; 2],
     /// Effort for each step in this weather, six to a hex: on foot, then on wheels.
     pub(crate) steps: [Vec<f32>; 2],
+    /// The `ground_mark` that `steps` is for.
+    pub(crate) priced: Option<usize>,
     /// What each side's supply lines were last worked out from.
     pub(crate) linked: [u64; 2],
     pub(crate) lines: [crate::lines::Lines; 2],
+    /// Six to a hex. See `Grid::neighbours`.
+    pub(crate) near: Vec<u32>,
     /// Whose trains can run on each hex of railway: a side, or 2 for nobody's.
     pub gauge: Vec<u8>,
     /// Part of the next hex of railway that each side has relaid.
@@ -161,8 +165,10 @@ impl Game {
             beside: vec![0; n],
             home,
             steps: Default::default(),
+            priced: None,
             linked: [0; 2],
             lines: Default::default(),
+            near: map.grid.neighbours(),
             gauge: vec![],
             relaid: [0.0; 2],
             rng: Rng::new(seed),
@@ -269,6 +275,8 @@ impl Game {
         if stage >= self.scene().stages {
             return self.finish(self.standing());
         }
+        // Columns take the way that was worked out in the old weather until the staff look again.
+        self.find_ways();
         self.roll_weather();
         self.price_steps();
         self.reinforce(stage);

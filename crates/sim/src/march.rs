@@ -59,6 +59,11 @@ pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32
 impl Game {
     /// Looks at every step once, so finding a way does not have to.
     pub(crate) fn price_steps(&mut self) {
+        // Heat makes nothing slower, so only rain and storms are other ground.
+        if self.priced == Some(self.ground_mark()) {
+            return;
+        }
+        self.priced = Some(self.ground_mark());
         let grid = self.map.grid;
         self.steps = [false, true].map(|wheels| {
             let one = |h: usize, n: Option<usize>| n.and_then(|n| step_cost(self, wheels, h, n));
@@ -66,6 +71,13 @@ impl Game {
                 .flat_map(|h| grid.around(h).map(|n| one(h, n).map_or(f32::MAX, |c| c.0)))
                 .collect()
         });
+    }
+    /// Changes when the weather changes what a step costs.
+    pub(crate) fn ground_mark(&self) -> usize {
+        match self.sky {
+            Sky::Normal | Sky::Hot => 0,
+            sky => sky as usize * 4 + self.sky_region,
+        }
     }
     pub(crate) fn price(&self, wheels: bool, a: usize, side: usize) -> Option<f32> {
         Some(self.steps[wheels as usize][a * 6 + side]).filter(|&c| c < f32::MAX)
