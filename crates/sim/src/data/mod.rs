@@ -26,7 +26,8 @@ const THEATRES: [(&str, &str); 5] = [
             "africa/crusader",
             "africa/gazala",
             "africa/alamein",
-            "africa/skirmish"
+            "africa/skirmish",
+            "africa/full"
         ),
     ),
     (
@@ -327,6 +328,17 @@ row!(SceneRow {
     towns: Vec<String>,
     rout: f32,
     computer: bool,
+    wings_later: Vec<[usize; 3]>,
+    trucks_later: Vec<[f32; 3]>,
+    rebuild: [u32; 2],
+    rebuilt: f32,
+    beaten: [Vec<String>; 2],
+    gives_up: f32,
+    one_kind: f32,
+    small_port: f32,
+    build: [u32; 2],
+    drive: [u32; 2],
+    fit: [f32; 2],
 });
 row!(StockRow {
     side: usize,
@@ -375,6 +387,10 @@ pub struct UnitRow {
     pub stage: u32,
     /// It comes by air, and waits for the weather.
     pub lift: bool,
+    /// The stage in which it is sent to another front, or 0.
+    pub leaves: u32,
+    /// New tanks: from which stage, which, and how many points of them.
+    pub rearm: Vec<(u32, usize, f32)>,
     pub at: String,
 }
 
@@ -437,6 +453,23 @@ impl Rules {
         let units = units.map(|(scenario, key, table)| {
             let t = doc.table(&["unit", &table])?;
             let (kind, tank): (String, String) = (t.get("kind")?, t.get("tank")?);
+            let tank_row = |name: &str| {
+                let at = tanks.iter().position(|(k, _)| k == name);
+                at.ok_or(format!("[{table}] there is no {name}"))
+            };
+            let rearm = t.get::<Vec<String>>("rearm")?.into_iter().map(|line| {
+                let words: Vec<&str> = line.split(' ').collect();
+                let bad = || format!("[{table}] `{line}` is not a stage, a tank and its points");
+                let [stage, name, points] = words[..] else {
+                    return Err(bad());
+                };
+                Ok((
+                    stage.parse().map_err(|_| bad())?,
+                    tank_row(name)?,
+                    points.parse().map_err(|_| bad())?,
+                ))
+            });
+            let rearm = rearm.collect::<Result<_, String>>()?;
             let row = UnitRow {
                 key,
                 scenario,
@@ -451,16 +484,15 @@ impl Rules {
                     "recon" => Arm::Recon,
                     _ => return Err(format!("[{table}] `{kind}` is not a kind of unit")),
                 },
-                tank: tanks
-                    .iter()
-                    .position(|(k, _)| *k == tank)
-                    .ok_or(format!("[{table}] there is no {tank}"))?,
+                tank: tank_row(&tank)?,
                 force: t.get("force")?,
                 morale: t.get("morale")?,
                 size: t.get("size")?,
                 stride: t.get("stride")?,
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
+                leaves: t.get("leaves")?,
+                rearm,
                 at: t.get("at")?,
             };
             t.done()?;
@@ -497,6 +529,7 @@ impl Rules {
                 .iter()
                 .chain(&s.towns)
                 .chain(s.results.iter().flatten())
+                .chain(s.beaten.iter().flatten())
             {
                 let list = town.split_once(" of ").map_or(town.as_str(), |(_, l)| l);
                 for t in list.split(' ') {

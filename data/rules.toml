@@ -139,8 +139,38 @@ broken = -26
 # More than 1 is infantry on bicycles. new
 [unit]
 stride = 1
+# The stage in which it is sent away to another front, 0 for never. It goes as soon as it is out of the fight, and
+# not while the enemy is all round it. If it comes back it does so as another row with a later stage. new
+leaves = 0
+# New tanks: the stage, the tank, and how many points of them it has from then on, as in "120 crusader 24". new
+rearm = []
 # Comes by air, to the place in `at`, on the first stage from its own with a sky to fly in. new
 lift = false
+
+# For wars that go on for a long time. A campaign that says nothing about these has none of them. new
+[scenario]
+# Aircraft and new trucks from some later stage on: the stage, then the number for each side.
+wings_later = []
+trucks_later = []
+# Stages until a unit that was lost is formed again behind its own lines, for each side, and the share of its strength
+# that it has then. 0 stages is never.
+rebuild = [0, 0]
+rebuilt = 0.5
+# Towns that each side cannot do without. One that holds none of them for a week has lost at once.
+beaten = [[], []]
+# Stages that a broken unit without food or water lasts before it gives up, with no enemy near. 0 is for ever.
+gives_up = 0
+# The most of one kind of goods that ships put into a dump, as a share of its room, so that shells do not crowd out
+# the food. 1 is no such rule.
+one_kind = 1
+# Trucks fill a port as well if it lands fewer tons than this in a stage.
+small_port = 0
+# When the computer runs a side: how many stages it builds up at least, and how many it goes forward at most.
+# In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
+build = [0, 0]
+drive = [0, 0]
+# The share of its strength it wants before it goes, and the share at which it stops.
+fit = [0.8, 0.55]
 
 [command]
 # Seconds before a unit acts on a new order. Rommel's own unit acts at once. new, from [7.2]

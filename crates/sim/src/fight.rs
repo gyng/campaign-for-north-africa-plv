@@ -359,6 +359,7 @@ impl Game {
             self.rommel = None;
         }
         self.fallen[side] += self.units[u].full_points();
+        self.mourn(u);
         self.tell(how, 2, hex, u as f32, side as f32);
     }
 }

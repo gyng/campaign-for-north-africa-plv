@@ -1,5 +1,5 @@
 //! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
-//! and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
+//! `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
 use cna_sim::data::{load, rules, theatres};
 use cna_sim::{Event, Game, What};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -31,6 +31,7 @@ fn main() {
         "map" => draw(scene),
         "play" => tell(number(1, 1), scene),
         "sweep" => sweep(number(1, 16), scene),
+        "front" => front(number(1, 8), scene),
         _ => sweep(number(0, 16), scene),
     }
 }
@@ -143,6 +144,44 @@ fn tell(seed: u32, scene: Scene) {
         }
     }
     println!("over: {:?}", g.over);
+}
+
+/// The furthest forward town of worth that the first side holds, every tenth of the war, with both sides' strength.
+fn front(n: u32, scene: Scene) {
+    for seed in 1..=n {
+        let mut g = both(seed, scene);
+        let every = (g.scene().stages / 16).max(1);
+        let (mut line, mut stage) = (String::new(), u32::MAX);
+        while g.over.is_none() {
+            if g.stage() != stage {
+                stage = g.stage();
+                if stage.is_multiple_of(every) {
+                    let force = |side: usize| {
+                        let mine = g.units.iter().filter(|u| !u.gone && u.side == side);
+                        mine.map(|u| u.points()).sum::<f32>()
+                    };
+                    let held = (0..g.owner.len())
+                        .filter(|&t| g.owner[t] == 0 && g.map.towns[t].worth >= 1.0);
+                    let at = |t: usize| g.map.grid.centre(g.map.towns[t].hex).0;
+                    let most = held.max_by(|&a, &b| at(a).total_cmp(&at(b)));
+                    let name = most.map_or("-", |t| rules().towns[t].0.as_str());
+                    line += &format!(
+                        " {stage}:{name:.6} {:.0}/{:.0} t{:.0}/{:.0} |",
+                        force(0),
+                        force(1),
+                        g.trucks[0],
+                        g.trucks[1]
+                    );
+                }
+            }
+            g.step();
+        }
+        println!(
+            "seed {seed:2} {:+} at {}{line}",
+            g.over.unwrap_or(0),
+            g.stage()
+        );
+    }
 }
 
 /// What one war came to.

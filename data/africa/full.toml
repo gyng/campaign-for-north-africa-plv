@@ -1,0 +1,1008 @@
+# The whole war in the desert, from Italy's attack on Egypt in September 1940 to November 1942, in one go.
+#
+# From the 1979 book: which formations are there at the start [60.31, 60.41], and the weeks in which they arrive, leave
+# for Greece, East Africa, Syria or the Far East, and come back [4.43]; the length [64.2]; that a side can win at once by
+# taking the enemy's base [64.71, 64.72]; and which towns count [64.73]. Turn t, stage s there is stage 3(t - 1) + s - 1
+# here. new
+# Ours: every strength, because the book counts battalions and this counts divisions and brigades; the tons, trucks and
+# wings, which only follow the rise and fall of the book's; the stocks; when units get new tanks; the six results; and
+# that lost divisions are formed again. new
+[scenario.full]
+name = "The Desert War"
+about = "The whole war, from Italy's attack on Egypt to the autumn of 1942. About five and a half hours. It saves itself."
+from = "1940-09-25"
+to = "1942-11-11"
+stages = 333
+goal = ["Hold Tobruk and Bardia at the end, or take Cairo and Alexandria", "Hold Tobruk at the end, or drive the Axis off the map"]
+axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
+  "mechili", "timimi", "gazala", "hacheim", "adem", "tobruk", "gubi", "gambut", "bardia", "capuzzo",
+  "maddalena", "jarabub", "jalo"]
+results = [["tobruk", "bardia", "1 of alexandria cairo"], ["tobruk", "bardia", "matruh"], ["tobruk", "bardia"],
+  ["benghazi", "derna"], ["benghazi"]]
+endings = ["Tobruk and Bardia are in Axis hands, and so is a city on the Nile.",
+  "The Axis holds Tobruk, Bardia and Mersa Matruh.",
+  "The Axis holds Tobruk and Bardia.",
+  "Tobruk or Bardia is lost to the Axis, but it holds Benghazi and Derna.",
+  "The Axis still holds Benghazi.",
+  "Benghazi is lost to the Axis."]
+# He comes with the first Germans, in February 1941.
+rommel = "panzer21"
+trucks = [300, 220]
+trucks_new = [3, 3]
+# The Germans bring some of their own, and from the summer of 1941 American trucks reach Egypt.
+trucks_later = [[58, 5, 3], [90, 5, 6], [240, 5, 8]]
+wings = [7, 4]
+wings_later = [[40, 6, 5], [58, 8, 6], [105, 8, 7], [150, 8, 9], [186, 9, 8], [225, 10, 8], [265, 9, 10], [300, 8, 12]]
+# By the week: a slow first winter, a rush in June 1941, the worst weeks in December, and another good spring.
+turns = [0, 18, 35, 39, 58, 66, 78, 82, 91, 97]
+fixed = [8000, 12500, 22000, 11000, 7000, 10000, 21000, 13000, 9000, 8000]
+roll = [1500, 2000, 2500, 2000, 1000, 1500, 2500, 2000, 1500, 1500]
+# Autumn, then winter from mid November, spring from mid March, summer from June, and so round again.
+weather = [0.66, 0.14, 0.12, 0.08]
+seasons = [[22, 0.64, 0, 0.12, 0.24], [73, 0.6, 0.18, 0.19, 0.03], [107, 0.52, 0.38, 0.1, 0], [152, 0.66, 0.14, 0.12, 0.08],
+  [178, 0.64, 0, 0.12, 0.24], [230, 0.6, 0.18, 0.19, 0.03], [263, 0.52, 0.38, 0.1, 0], [309, 0.66, 0.14, 0.12, 0.08]]
+rebuild = [45, 40]
+gives_up = 4
+one_kind = 0.3
+small_port = 1000
+build = [18, 18]
+drive = [9, 9]
+fit = [0.8, 0.6]
+beaten = [["nofilia", "agheila", "brega", "agedabia", "benghazi", "derna", "mechili", "tobruk", "bardia"],
+  ["alexandria", "cairo"]]
+
+[stock.full.nofilia]
+side = 0
+base = "edge"
+at = "nofilia"
+goods = [1500, 2500, 1500, 400]
+[stock.full.benghazi]
+side = 0
+base = "port"
+at = "benghazi"
+goods = [900, 2000, 1200, 600]
+[stock.full.derna]
+side = 0
+base = "port"
+at = "derna"
+goods = [300, 600, 400, 300]
+[stock.full.tobruk]
+side = 0
+base = "port"
+at = "tobruk"
+goods = [2200, 4500, 2500, 600]
+[stock.full.bardia]
+side = 0
+base = "port"
+at = "bardia"
+goods = [1100, 2200, 1300, 400]
+[stock.full.capuzzo]
+side = 0
+base = "field"
+at = "capuzzo"
+goods = [900, 1800, 1000, 500]
+[stock.full.matruh]
+side = 1
+base = "railhead"
+at = "matruh"
+goods = [2200, 3000, 2500, 800]
+[stock.full.barrani]
+side = 1
+base = "field"
+at = "barrani"
+goods = [500, 1000, 500, 400]
+[stock.full.cairo]
+side = 1
+base = "depot"
+at = "cairo"
+goods = [9000, 9000, 9000, 9000]
+[stock.full.alexandria]
+side = 1
+base = "depot"
+at = "alexandria"
+goods = [9000, 9000, 9000, 9000]
+
+# The Tenth Army, and what comes after it from Italy.
+[unit.full.libyan1]
+name = "1st Libyan Division"
+short = "1 Lib"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = -2
+at = "capuzzo"
+[unit.full.libyan2]
+name = "2nd Libyan Division"
+short = "2 Lib"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = -2
+at = "@24.9,31.5"
+[unit.full.maletti]
+name = "Maletti Group"
+short = "Mal"
+side = 0
+nation = "italian"
+kind = "motor"
+tank = "m13"
+force = [9, 7, 3, 1, 0]
+morale = -1
+size = 3
+at = "@24.75,31.35"
+[unit.full.cirene]
+name = "Cirene Division"
+short = "Cir"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 6, 3, 0]
+morale = -1
+at = "@24.8,31.55"
+[unit.full.marmarica]
+name = "Marmarica Division"
+short = "Mar"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 6, 3, 0]
+morale = -1
+at = "@24.85,31.65"
+[unit.full.blackshirt1]
+name = "1st Blackshirt Division"
+short = "1 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 6, 3, 0]
+morale = -2
+at = "bardia"
+[unit.full.catanzaro]
+name = "Catanzaro Division"
+short = "Cat"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "gambut"
+[unit.full.blackshirt4]
+name = "4th Blackshirt Division"
+short = "4 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "adem"
+[unit.full.garrison]
+name = "Tobruk Garrison"
+short = "Tob"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [10, 0, 8, 3, 0]
+morale = -1
+size = 3
+at = "tobruk"
+[unit.full.blackshirt2]
+name = "2nd Blackshirt Division"
+short = "2 CN"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -2
+at = "benghazi"
+[unit.full.sirte]
+name = "Sirte Division"
+short = "Sir"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 8, 3, 0]
+morale = -1
+stage = 29
+at = "nofilia"
+[unit.full.bersaglieri10]
+name = "10th Bersaglieri Regiment"
+short = "10 Ber"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [9, 0, 2, 3, 1]
+morale = 0
+size = 3
+stage = 30
+at = "nofilia"
+[unit.full.sabratha]
+name = "Sabratha Division"
+short = "Sab"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [18, 0, 5, 2, 0]
+morale = -1
+stage = 33
+at = "nofilia"
+[unit.full.babini]
+name = "Babini Armoured Brigade"
+short = "Bab"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [6, 12, 3, 2, 1]
+morale = -1
+size = 3
+stage = 38
+at = "nofilia"
+[unit.full.ariete]
+name = "Ariete Division"
+short = "Ari"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+rearm = ["150 m13 28"]
+force = [14, 20, 6, 4, 1]
+morale = 0
+stage = 51
+at = "nofilia"
+[unit.full.recon3]
+name = "3rd Reconnaissance"
+short = "3 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+stage = 60
+at = "nofilia"
+[unit.full.trento]
+name = "Trento Division"
+short = "Tre"
+side = 0
+nation = "italian"
+kind = "motor"
+force = [24, 0, 7, 4, 1]
+morale = 0
+stage = 60
+at = "nofilia"
+[unit.full.brescia]
+name = "Brescia Division"
+short = "Bre"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [26, 0, 8, 4, 0]
+morale = -1
+stage = 61
+at = "nofilia"
+# The 5th Light Division was made up to the 21st Panzer in August 1941. The long guns came in the spring of 1942.
+[unit.full.panzer21]
+name = "5th Light, later 21st Panzer Division"
+short = "21 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+rearm = ["215 panzer3 32"]
+force = [14, 28, 7, 8, 1]
+morale = 2
+stage = 63
+at = "nofilia"
+[unit.full.pavia]
+name = "Pavia Division"
+short = "Pav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 8, 3, 0]
+morale = -1
+stage = 64
+at = "nofilia"
+[unit.full.bologna]
+name = "Bologna Division"
+short = "Bol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [26, 0, 8, 3, 0]
+morale = -1
+stage = 69
+at = "nofilia"
+[unit.full.savona]
+name = "Savona Division"
+short = "Sav"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [24, 0, 7, 4, 0]
+morale = -1
+stage = 72
+at = "nofilia"
+[unit.full.recon33]
+name = "33rd Reconnaissance"
+short = "33 AA"
+side = 0
+nation = "german"
+kind = "recon"
+force = [3, 0, 1, 1, 6]
+morale = 2
+size = 1
+stage = 83
+at = "nofilia"
+[unit.full.panzer15]
+name = "15th Panzer Division"
+short = "15 Pz"
+side = 0
+nation = "german"
+kind = "armour"
+tank = "panzer"
+rearm = ["215 panzer3 34"]
+force = [14, 30, 8, 7, 2]
+morale = 3
+stage = 90
+at = "nofilia"
+[unit.full.light90]
+name = "90th Light Division"
+short = "90 Le"
+side = 0
+nation = "german"
+kind = "motor"
+force = [20, 0, 4, 8, 1]
+morale = 2
+stage = 130
+at = "nofilia"
+[unit.full.trieste]
+name = "Trieste Division"
+short = "Tri"
+side = 0
+nation = "italian"
+kind = "motor"
+rearm = ["212 m13 10"]
+force = [20, 0, 7, 5, 1]
+morale = 0
+stage = 149
+at = "nofilia"
+[unit.full.littorio]
+name = "Littorio Division"
+short = "Lit"
+side = 0
+nation = "italian"
+kind = "armour"
+tank = "m13"
+force = [12, 20, 6, 5, 1]
+morale = 0
+stage = 185
+at = "nofilia"
+[unit.full.ramcke]
+name = "Ramcke Brigade"
+short = "Ram"
+side = 0
+nation = "german"
+kind = "foot"
+force = [12, 0, 3, 6, 0]
+morale = 3
+size = 3
+stage = 271
+at = "nofilia"
+[unit.full.pistoia]
+name = "Pistoia Division"
+short = "Pis"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [20, 0, 7, 4, 0]
+morale = -1
+stage = 274
+at = "nofilia"
+[unit.full.light164]
+name = "164th Light Division"
+short = "164"
+side = 0
+nation = "german"
+kind = "foot"
+force = [24, 0, 7, 10, 0]
+morale = 2
+stage = 279
+at = "nofilia"
+[unit.full.folgore]
+name = "Folgore Division"
+short = "Fol"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [14, 0, 4, 8, 0]
+morale = 3
+stage = 280
+at = "nofilia"
+[unit.full.fascisti]
+name = "Young Fascists Division"
+short = "GGFF"
+side = 0
+nation = "italian"
+kind = "foot"
+force = [12, 0, 3, 4, 0]
+morale = 1
+size = 3
+stage = 288
+at = "nofilia"
+
+# The Western Desert Force, and what became Eighth Army.
+[unit.full.support7]
+name = "7th Support Group"
+short = "7 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [8, 0, 5, 4, 1]
+morale = 2
+size = 2
+leaves = 199
+at = "@25.35,31.45"
+[unit.full.hussars11]
+name = "11th Hussars"
+short = "11 Hus"
+side = 1
+nation = "british"
+kind = "recon"
+force = [2, 0, 0, 1, 7]
+morale = 3
+size = 1
+at = "@25.15,31.3"
+# To Burma in the first weeks of 1942.
+[unit.full.armd7]
+name = "7th Armoured Brigade"
+short = "7 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+rearm = ["111 crusader 22"]
+force = [4, 15, 2, 2, 1]
+morale = 2
+size = 3
+leaves = 198
+at = "matruh"
+[unit.full.armd4]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+rearm = ["108 stuart 26", "212 grant 28"]
+force = [4, 15, 2, 2, 1]
+morale = 2
+size = 3
+at = "@27.1,31.3"
+# The 4th Indian Division goes to East Africa in the middle of the first winter, and comes back whole.
+[unit.full.indian11]
+name = "11th Indian Brigade"
+short = "11 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [16, 0, 5, 3, 0]
+morale = 2
+size = 3
+leaves = 43
+at = "matruh"
+[unit.full.indian5]
+name = "5th Indian Brigade"
+short = "5 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [16, 0, 5, 3, 1]
+morale = 2
+size = 3
+leaves = 38
+at = "@27.3,31.25"
+[unit.full.selby]
+name = "Matruh Garrison"
+short = "Mat"
+side = 1
+nation = "british"
+kind = "foot"
+force = [9, 0, 2, 2, 0]
+morale = 1
+size = 2
+leaves = 110
+at = "matruh"
+[unit.full.british16]
+name = "16th Infantry Brigade"
+short = "16 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [15, 0, 4, 3, 0]
+morale = 1
+size = 3
+leaves = 107
+at = "fuka"
+# To Greece in the spring of 1941, as the Australians of the 6th Division and the 1st Armoured Brigade.
+[unit.full.nz4]
+name = "4th New Zealand Brigade"
+short = "4 NZ"
+side = 1
+nation = "new zealand"
+kind = "motor"
+force = [15, 0, 4, 3, 1]
+morale = 2
+size = 3
+leaves = 72
+at = "alexandria"
+[unit.full.polish]
+name = "Carpathian Brigade"
+short = "Pol"
+side = 1
+nation = "polish"
+kind = "motor"
+force = [15, 0, 4, 2, 0]
+morale = 1
+size = 3
+stage = 2
+leaves = 186
+at = "alexandria"
+[unit.full.rtr7]
+name = "7th Royal Tank Regiment"
+short = "7 RTR"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [3, 10, 0, 0, 0]
+morale = 3
+size = 1
+stage = 5
+leaves = 150
+at = "alexandria"
+[unit.full.aus16]
+name = "16th Australian Brigade"
+short = "16 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 1]
+morale = 2
+size = 3
+stage = 22
+leaves = 75
+at = "cairo"
+[unit.full.aus17]
+name = "17th Australian Brigade"
+short = "17 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 24
+leaves = 82
+at = "cairo"
+[unit.full.aus19]
+name = "19th Australian Brigade"
+short = "19 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [17, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 25
+leaves = 79
+at = "cairo"
+[unit.full.aus20]
+name = "20th Australian Brigade"
+short = "20 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = 2
+size = 3
+stage = 36
+leaves = 160
+at = "cairo"
+[unit.full.aus18]
+name = "18th Australian Brigade"
+short = "18 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 4, 3, 0]
+morale = 2
+size = 3
+stage = 41
+leaves = 135
+at = "cairo"
+[unit.full.armd1]
+name = "1st Armoured Brigade"
+short = "1 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 14, 2, 2, 1]
+morale = 1
+size = 3
+stage = 42
+leaves = 68
+at = "alexandria"
+[unit.full.armd3]
+name = "3rd Armoured Brigade"
+short = "3 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "cruiser"
+force = [4, 12, 2, 2, 2]
+morale = 0
+size = 3
+stage = 42
+leaves = 150
+at = "alexandria"
+[unit.full.support2]
+name = "2nd Support Group"
+short = "2 Sup"
+side = 1
+nation = "british"
+kind = "motor"
+force = [7, 0, 4, 4, 1]
+morale = 0
+size = 2
+stage = 43
+leaves = 150
+at = "alexandria"
+[unit.full.aus26]
+name = "26th Australian Brigade"
+short = "26 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [16, 0, 7, 5, 0]
+morale = 2
+size = 3
+stage = 59
+leaves = 157
+at = "cairo"
+[unit.full.guards22]
+name = "22nd Guards Brigade"
+short = "22 Gds"
+side = 1
+nation = "british"
+kind = "motor"
+force = [16, 0, 5, 3, 0]
+morale = 2
+size = 3
+stage = 59
+leaves = 289
+at = "cairo"
+[unit.full.aus24]
+name = "24th Australian Brigade"
+short = "24 Aus"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [14, 0, 4, 3, 0]
+morale = 2
+size = 3
+stage = 61
+leaves = 145
+at = "cairo"
+[unit.full.indian3]
+name = "3rd Indian Motor Brigade"
+short = "3 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [10, 0, 1, 3, 1]
+morale = 1
+size = 2
+stage = 68
+leaves = 261
+at = "cairo"
+[unit.full.indian4]
+name = "4th Indian Division"
+short = "4 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [34, 0, 10, 7, 2]
+morale = 2
+stage = 83
+leaves = 222
+at = "cairo"
+[unit.full.nz2]
+name = "2nd New Zealand Division"
+short = "2 NZ"
+side = 1
+nation = "new zealand"
+kind = "motor"
+force = [38, 0, 11, 8, 2]
+morale = 2
+stage = 104
+leaves = 214
+at = "cairo"
+[unit.full.tank1]
+name = "1st Army Tank Brigade"
+short = "1 Tk"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+rearm = ["150 valentine 22"]
+force = [3, 20, 0, 0, 1]
+morale = 1
+size = 3
+stage = 105
+leaves = 277
+at = "alexandria"
+[unit.full.british150]
+name = "150th Infantry Brigade"
+short = "150"
+side = 1
+nation = "british"
+kind = "motor"
+force = [15, 0, 4, 4, 0]
+morale = 1
+size = 3
+stage = 107
+leaves = 130
+at = "alexandria"
+[unit.full.south1]
+name = "1st South African Division"
+short = "1 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [34, 0, 10, 6, 3]
+morale = 1
+stage = 108
+at = "alexandria"
+[unit.full.south2]
+name = "2nd South African Division"
+short = "2 SA"
+side = 1
+nation = "south african"
+kind = "motor"
+force = [30, 0, 9, 6, 2]
+morale = 0
+stage = 111
+at = "alexandria"
+[unit.full.indian29]
+name = "29th Indian Brigade"
+short = "29 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [14, 0, 3, 3, 2]
+morale = 1
+size = 3
+stage = 119
+at = "cairo"
+# It took over Tobruk from the Australians in the autumn of 1941, and went to India the next spring.
+[unit.full.inf70]
+name = "70th Division"
+short = "70"
+side = 1
+nation = "british"
+kind = "foot"
+force = [36, 0, 12, 8, 1]
+morale = 2
+stage = 148
+leaves = 208
+at = "alexandria"
+[unit.full.tank32]
+name = "32nd Army Tank Brigade"
+short = "32 Tk"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "matilda"
+force = [3, 18, 0, 0, 1]
+morale = 1
+size = 3
+stage = 150
+leaves = 290
+at = "alexandria"
+[unit.full.armd22]
+name = "22nd Armoured Brigade"
+short = "22 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+rearm = ["212 grant 28"]
+force = [4, 26, 2, 2, 2]
+morale = 0
+size = 3
+stage = 151
+at = "alexandria"
+[unit.full.armd2]
+name = "2nd Armoured Brigade"
+short = "2 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+rearm = ["273 sherman 28"]
+force = [5, 26, 4, 4, 3]
+morale = 0
+size = 3
+stage = 173
+at = "alexandria"
+[unit.full.british150b]
+name = "150th Infantry Brigade"
+short = "150"
+side = 1
+nation = "british"
+kind = "motor"
+force = [15, 0, 4, 4, 0]
+morale = 1
+size = 3
+stage = 173
+at = "alexandria"
+[unit.full.french1]
+name = "1st Free French Brigade"
+short = "1 FF"
+side = 1
+nation = "french"
+kind = "motor"
+force = [17, 0, 4, 7, 1]
+morale = 3
+size = 3
+stage = 184
+at = "alexandria"
+# Made out of the 7th Support Group.
+[unit.full.motor7]
+name = "7th Motor Brigade"
+short = "7 Mot"
+side = 1
+nation = "british"
+kind = "motor"
+force = [12, 0, 4, 6, 3]
+morale = 2
+size = 3
+stage = 199
+at = "alexandria"
+[unit.full.inf50]
+name = "50th Division"
+short = "50"
+side = 1
+nation = "british"
+kind = "motor"
+force = [30, 0, 10, 8, 1]
+morale = 1
+stage = 205
+at = "alexandria"
+[unit.full.indian5b]
+name = "5th Indian Division"
+short = "5 ID"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [30, 0, 9, 8, 1]
+morale = 0
+stage = 224
+leaves = 298
+at = "cairo"
+[unit.full.armd8]
+name = "8th Armoured Brigade"
+short = "8 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "grant"
+rearm = ["273 sherman 28"]
+force = [5, 26, 5, 5, 2]
+morale = 1
+size = 3
+stage = 240
+at = "alexandria"
+[unit.full.indian10]
+name = "10th Indian Division"
+short = "10 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [30, 0, 8, 6, 1]
+morale = 0
+stage = 246
+leaves = 277
+at = "cairo"
+[unit.full.nz2b]
+name = "2nd New Zealand Division"
+short = "2 NZ"
+side = 1
+nation = "new zealand"
+kind = "motor"
+force = [36, 0, 12, 11, 2]
+morale = 2
+stage = 253
+at = "alexandria"
+[unit.full.aus9]
+name = "9th Australian Division"
+short = "9 Aus"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [44, 0, 12, 12, 2]
+morale = 3
+stage = 257
+leaves = 321
+at = "alexandria"
+[unit.full.armd23]
+name = "23rd Armoured Brigade"
+short = "23 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "valentine"
+force = [3, 24, 1, 2, 1]
+morale = 0
+size = 3
+stage = 260
+at = "alexandria"
+[unit.full.armd24]
+name = "24th Armoured Brigade"
+short = "24 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "crusader"
+rearm = ["282 sherman 26"]
+force = [5, 24, 4, 5, 1]
+morale = 1
+size = 3
+stage = 261
+at = "alexandria"
+[unit.full.inf44]
+name = "44th Division"
+short = "44"
+side = 1
+nation = "british"
+kind = "motor"
+force = [30, 0, 10, 11, 1]
+morale = 0
+stage = 267
+at = "alexandria"
+[unit.full.inf51]
+name = "51st Highland Division"
+short = "51"
+side = 1
+nation = "british"
+kind = "motor"
+force = [42, 0, 12, 13, 1]
+morale = 2
+stage = 274
+at = "alexandria"
+[unit.full.armd9]
+name = "9th Armoured Brigade"
+short = "9 Arm"
+side = 1
+nation = "british"
+kind = "armour"
+tank = "sherman"
+force = [4, 24, 2, 2, 2]
+morale = 2
+size = 3
+stage = 282
+at = "alexandria"
+[unit.full.indian4b]
+name = "4th Indian Division"
+short = "4 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [36, 0, 11, 10, 1]
+morale = 2
+stage = 290
+at = "cairo"

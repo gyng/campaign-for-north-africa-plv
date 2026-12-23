@@ -1,0 +1,239 @@
+//! Keeps what each dump's search over the map found, and mends it where hexes opened or closed since. A war of many
+//! months works out its supply lines tens of thousands of times, and hardly anything changes from one to the next.
+//! The numbers are the same to the last bit as those of a new search: every hex has the lowest sum of steps from the
+//! dump, whichever way it is found.
+use crate::hex::Grid;
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+/// The lowest first.
+struct Open(f32, usize);
+impl PartialEq for Open {
+    fn eq(&self, o: &Self) -> bool {
+        self.cmp(o) == Ordering::Equal
+    }
+}
+impl Eq for Open {}
+impl PartialOrd for Open {
+    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
+        Some(self.cmp(o))
+    }
+}
+impl Ord for Open {
+    fn cmp(&self, o: &Self) -> Ordering {
+        o.0.total_cmp(&self.0).then(o.1.cmp(&self.1))
+    }
+}
+
+/// The ground as one side's trucks see it.
+pub struct Roads<'a> {
+    pub grid: &'a Grid,
+    /// Effort for each step, six to a hex, or `f32::MAX`.
+    pub steps: &'a [f32],
+    /// Hexes too close to the enemy.
+    pub shut: &'a [bool],
+}
+impl Roads<'_> {
+    /// Effort from `a` into its neighbour `b`, which lies on that side of it.
+    pub fn cost(&self, a: usize, b: usize, side: usize) -> Option<f32> {
+        let c = self.steps[a * 6 + side];
+        (!self.shut[b] && c < f32::MAX).then_some(c)
+    }
+    /// Effort into `b` from its neighbour on that side.
+    fn into(&self, b: usize, a: usize, side: usize) -> Option<f32> {
+        self.cost(a, b, (side + 3) % 6)
+    }
+}
+
+/// What one side's supply lines were last worked out from, and what came of it.
+#[derive(Default)]
+pub struct Lines {
+    /// Goes up each time they are worked out.
+    count: u32,
+    sky: usize,
+    pub shut: Vec<bool>,
+    /// By dump.
+    of: Vec<Kept>,
+}
+#[derive(Default, Clone)]
+struct Kept {
+    /// The `count` that this is from. Older than the last one and it is no use.
+    count: u32,
+    far: Vec<f32>,
+    /// The search for its way: from where, the hexes it asked about, and whether it found one.
+    way: Option<(usize, Vec<bool>, bool)>,
+}
+impl Lines {
+    /// Takes in which hexes are shut now, and gives back those that were not as they are. `None` is to start afresh.
+    pub fn turn(&mut self, sky: usize, shut: Vec<bool>, dumps: usize) -> Option<Vec<usize>> {
+        let same = self.count > 0 && self.sky == sky;
+        let changed = same.then(|| {
+            let both = shut.iter().zip(&self.shut).enumerate();
+            both.filter(|(_, (a, b))| a != b).map(|(h, _)| h).collect()
+        });
+        self.of.resize(dumps, Kept::default());
+        (self.count, self.sky, self.shut) = (self.count + 1, sky, shut);
+        changed
+    }
+    /// Brings one dump up to date. Says whether its field is another one now.
+    pub fn field(
+        &mut self,
+        d: usize,
+        roads: &Roads,
+        start: usize,
+        most: f32,
+        changed: Option<&[usize]>,
+    ) -> bool {
+        let kept = &mut self.of[d];
+        let fresh = kept.count + 1 != self.count;
+        kept.count = self.count;
+        match changed.filter(|_| !fresh) {
+            Some(changed) => {
+                let asked = |w: &(usize, Vec<bool>, bool)| !changed.iter().any(|&h| w.1[h]);
+                kept.way = kept.way.take().filter(asked);
+                mend(roads, start, most, &mut kept.far, changed)
+            }
+            None => {
+                kept.way = None;
+                kept.far =
+                    crate::path::field(roads.grid, start, most, |a, b, s| roads.cost(a, b, s));
+                true
+            }
+        }
+    }
+    /// A dump that changed hands has to be looked at anew, by both sides.
+    pub fn forget(&mut self, d: usize) {
+        if let Some(kept) = self.of.get_mut(d) {
+            *kept = Kept::default();
+        }
+    }
+    pub fn far(&self, d: usize) -> &[f32] {
+        &self.of[d].far
+    }
+    /// Whether the last search for this way would go just as it did. Then it says whether there was one.
+    pub fn known(&self, d: usize, from: usize) -> Option<bool> {
+        let way = self.of[d].way.as_ref();
+        way.filter(|w| w.0 == from).map(|w| w.2)
+    }
+    /// Remembers a search. One from nowhere is not worth keeping, and what was known before it is no use either.
+    pub fn keep(&mut self, d: usize, from: Option<usize>, asked: Vec<bool>, found: bool) {
+        self.of[d].way = from.map(|from| (from, asked, found));
+    }
+}
+
+/// Mends `far`, the lowest effort from `start` to each hex within `most`, after the hexes in `changed` opened or
+/// closed. Says whether anything is different now.
+pub fn mend(roads: &Roads, start: usize, most: f32, far: &mut [f32], changed: &[usize]) -> bool {
+    let grid = roads.grid;
+    let mut open = BinaryHeap::new();
+    let mut lost: Vec<usize> = vec![];
+    // First whatever was reached through a hex that is closed now, the nearest first.
+    for &h in changed {
+        if roads.shut[h] && h != start && far[h] < f32::MAX {
+            open.push(Open(far[h], h));
+        }
+    }
+    while let Some(Open(d, h)) = open.pop() {
+        if far[h] != d {
+            continue;
+        }
+        // Another way that is as short is enough. It is nearer the start, so it has been looked at already.
+        let kept = grid.around(h).into_iter().enumerate().any(|(side, n)| {
+            n.is_some_and(|n| far[n] < d && roads.into(h, n, side).is_some_and(|c| far[n] + c == d))
+        });
+        if kept {
+            continue;
+        }
+        far[h] = f32::MAX;
+        lost.push(h);
+        for n in grid.around(h).into_iter().flatten() {
+            if n != start && far[n] < f32::MAX && far[n] > d {
+                open.push(Open(far[n], n));
+            }
+        }
+    }
+    // Then on from the edge of what is left, into what was lost and what has opened.
+    let mut better = false;
+    let opened = changed.iter().filter(|&&h| !roads.shut[h] && h != start);
+    for &h in lost.iter().chain(opened) {
+        for (side, n) in grid.around(h).into_iter().enumerate() {
+            let Some(n) = n.filter(|&n| far[n] < f32::MAX) else {
+                continue;
+            };
+            let Some(c) = roads.into(h, n, side) else {
+                continue;
+            };
+            let d = far[n] + c;
+            if d <= most && d < far[h] {
+                far[h] = d;
+                open.push(Open(d, h));
+            }
+        }
+    }
+    while let Some(Open(d, h)) = open.pop() {
+        if d > far[h] {
+            continue;
+        }
+        better = true;
+        for (side, n) in grid.around(h).into_iter().enumerate() {
+            let Some(n) = n else { continue };
+            let Some(c) = roads.cost(h, n, side) else {
+                continue;
+            };
+            let d = d + c;
+            if d <= most && d < far[n] {
+                far[n] = d;
+                open.push(Open(d, n));
+            }
+        }
+    }
+    better || !lost.is_empty()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::path;
+    use crate::rng::Rng;
+
+    #[test]
+    fn a_mended_search_is_the_same_as_a_new_one() {
+        let mut rng = Rng::new(7);
+        let grid = Grid { cols: 40, rows: 30 };
+        let n = grid.len();
+        // Steps as on a real map: roads, tracks, slow ground and no way at all.
+        let steps: Vec<f32> = (0..n * 6)
+            .map(|_| [0.5, 0.5, 1.0, 2.0, 2.0, 4.0, f32::MAX][rng.below(7)])
+            .collect();
+        let mut shut = vec![false; n];
+        let start = 615;
+        let fresh = |shut: &[bool]| {
+            let roads = Roads {
+                grid: &grid,
+                steps: &steps,
+                shut,
+            };
+            path::field(&grid, start, 30.0, |a, b, side| roads.cost(a, b, side))
+        };
+        let mut far = fresh(&shut);
+        for _ in 0..600 {
+            let changed: Vec<usize> = (0..1 + rng.below(12)).map(|_| rng.below(n)).collect();
+            let mut changed: Vec<usize> = changed.into_iter().collect();
+            changed.sort_unstable();
+            changed.dedup();
+            for &h in &changed {
+                shut[h] = !shut[h];
+            }
+            let roads = Roads {
+                grid: &grid,
+                steps: &steps,
+                shut: &shut,
+            };
+            let before = far.clone();
+            let moved = mend(&roads, start, 30.0, &mut far, &changed);
+            let bits = |v: &[f32]| v.iter().map(|f| f.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&far), bits(&fresh(&shut)));
+            assert!(moved || bits(&before) == bits(&far));
+        }
+    }
+}

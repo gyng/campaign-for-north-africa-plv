@@ -76,6 +76,10 @@ pub struct Unit {
     pub full: [f32; 5],
     /// Tanks in the workshops.
     pub broken: f32,
+    /// How many lines of its `rearm` it has had.
+    pub rearmed: usize,
+    /// Stages it has been broken with nothing to eat or drink.
+    pub adrift: f32,
     pub morale: f32,
     pub size: f32,
     pub hex: usize,
@@ -129,6 +133,8 @@ impl Unit {
             force: r.force,
             full: r.force,
             broken: 0.0,
+            rearmed: 0,
+            adrift: 0.0,
             morale: r.morale,
             size: r.size,
             hex,

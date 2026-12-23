@@ -3,6 +3,7 @@ use crate::command::Refusal;
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
+use crate::lines::Roads;
 use crate::march::step_cost;
 use crate::path;
 use crate::unit::*;
@@ -170,6 +171,9 @@ impl Game {
                 Base::Field => Base::Field,
                 base => self.base_at(hex, side, port, port || base == Base::Railhead),
             };
+            for lines in &mut self.lines {
+                lines.forget(d);
+            }
             let dump = &mut self.dumps[d];
             for (g, keep) in dump.goods.iter_mut().zip(s.capture) {
                 *g *= keep;
@@ -433,6 +437,15 @@ impl Game {
                 unit.force[i] += (unit.full[i] * r.supply.refit * part).min(room);
             }
         }
+        let gives_up = r.scenarios[self.scenario].row.gives_up;
+        if unit.state == State::Broken && (hungry || dry) {
+            unit.adrift += part;
+        } else {
+            unit.adrift = 0.0;
+        }
+        if gives_up > 0.0 && unit.adrift >= gives_up {
+            return self.lose(u, What::Surrendered);
+        }
         let low = [
             (What::NoFuel, unit.wheels() && unit.has(FUEL) < 0.1),
             (What::NoAmmo, unit.has(AMMO) < 0.13),
@@ -492,20 +505,17 @@ impl Game {
         Ok(())
     }
 
-    /// Truck effort for a step, for a side that will not drive past the enemy.
-    fn haul(&self, side: usize, a: usize, b: usize, way: usize) -> Option<f32> {
-        if self.shut(b, side) {
-            return None;
-        }
-        self.price(true, a, way)
+    /// A port that cannot feed an army by itself, in a campaign where trucks help it out.
+    fn small_port(&self, town: Option<usize>) -> bool {
+        town.is_some_and(|t| self.map.towns[t].port < self.scene().small_port)
     }
 
     /// Changes when a dump, the weather or the ground trucks can use does.
-    fn supply_mark(&self, side: usize) -> u64 {
+    fn supply_mark(&self, side: usize, shut: &[bool]) -> u64 {
         let mut mark = 0xcbf2_9ce4_8422_2325_u64;
         let mut add = |v: usize| mark = (mark ^ v as u64).wrapping_mul(0x100_0000_01b3);
         add(self.sky as usize * 4 + self.sky_region);
-        for h in (0..self.map.grid.len()).filter(|&h| self.shut(h, side)) {
+        for h in (0..shut.len()).filter(|&h| shut[h]) {
             add(h);
         }
         for (i, d) in self
@@ -522,7 +532,10 @@ impl Game {
     /// Works out how far each dump delivers, and which dump each one loads at.
     pub(crate) fn link(&mut self, side: usize) {
         // Most of the time nothing that matters has moved.
-        let mark = self.supply_mark(side);
+        let shut: Vec<bool> = (0..self.map.grid.len())
+            .map(|h| self.shut(h, side))
+            .collect();
+        let mark = self.supply_mark(side, &shut);
         if self.linked[side] == mark {
             return;
         }
@@ -531,17 +544,28 @@ impl Game {
             .filter(|&d| !self.dumps[d].gone && self.dumps[d].side == side)
             .collect();
         let s = &rules().supply;
+        let mut lines = std::mem::take(&mut self.lines[side]);
+        let sky = self.sky as usize * 4 + self.sky_region;
+        let changed = lines.turn(sky, shut, self.dumps.len());
+        let shut = lines.shut.clone();
+        let roads = Roads {
+            grid: &self.map.grid,
+            steps: &self.steps[1],
+            shut: &shut,
+        };
         let mut legs = vec![];
         for &d in &mine {
-            let far = path::field(&self.map.grid, self.dumps[d].hex, s.haul, |a, b, w| {
-                self.haul(side, a, b, w)
-            });
+            let moved = lines.field(d, &roads, self.dumps[d].hex, s.haul, changed.as_deref());
+            let far = lines.far(d);
             legs.push(
                 mine.iter()
                     .map(|&o| far[self.dumps[o].hex])
                     .collect::<Vec<f32>>(),
             );
-            self.dumps[d].reach = far;
+            if moved || self.dumps[d].reach.is_empty() {
+                let near = |&v: &f32| if v > s.reach { f32::MAX } else { v };
+                self.dumps[d].reach = far.iter().map(near).collect();
+            }
         }
         // Many short hops beat one long one, so a leg counts as its square.
         let mut total: Vec<f32> = mine
@@ -550,6 +574,7 @@ impl Game {
                 Base::Field => f32::MAX,
                 // Any road is better than aircraft.
                 Base::Air => 1e6,
+                Base::Port if self.small_port(self.dumps[d].town) => 1e6,
                 _ => 0.0,
             })
             .collect();
@@ -569,24 +594,26 @@ impl Game {
         }
         for (i, &d) in mine.iter().enumerate() {
             let from = source[i].map(|a| mine[a]);
-            let way = from.and_then(|a| {
-                path::find(
-                    &self.map.grid,
-                    self.dumps[a].hex,
-                    self.dumps[d].hex,
-                    0.5,
-                    |x, y, w| self.haul(side, x, y, w),
-                )
+            let start = from.map(|a| self.dumps[a].hex);
+            // The same search over the same ground finds the same way.
+            let known = start.and_then(|a| lines.known(d, a));
+            let found = known.unwrap_or_else(|| {
+                let asked = std::cell::RefCell::new(vec![false; self.map.grid.len()]);
+                let way = start.and_then(|a| {
+                    path::find(&self.map.grid, a, self.dumps[d].hex, 0.5, |x, y, w| {
+                        asked.borrow_mut()[y] = true;
+                        roads.cost(x, y, w)
+                    })
+                });
+                let found = way.is_some();
+                lines.keep(d, start, asked.into_inner(), found);
+                self.dumps[d].way = way.unwrap_or_default();
+                found
             });
             let dump = &mut self.dumps[d];
-            dump.source = from.filter(|_| way.is_some());
+            dump.source = from.filter(|_| found);
             dump.far = source[i].map_or(0.0, |a| legs[a][i]);
-            dump.way = way.unwrap_or_default();
-            for v in &mut dump.reach {
-                if *v > s.reach {
-                    *v = f32::MAX;
-                }
-            }
         }
+        self.lines[side] = lines;
     }
 }

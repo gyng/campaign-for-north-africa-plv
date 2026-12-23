@@ -467,7 +467,7 @@ impl Views {
         ]);
         self.hud.extend(air);
         self.hud.extend([
-            g.scene().wings[side] as f32,
+            g.wings_of(side) as f32,
             g.quay[g.quay.len() - 1].iter().sum(),
             g.risk(None),
             g.risk(near),
