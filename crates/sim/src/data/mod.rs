@@ -189,6 +189,7 @@ row!(Effort {
     win: f32,
     best: f32,
     broken: f32,
+    floor: f32,
 });
 row!(CommandRow {
     delay: [f32; 2],

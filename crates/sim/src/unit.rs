@@ -108,6 +108,8 @@ pub struct Unit {
     pub dump: Option<usize>,
     /// Where the other side last saw it, and when.
     pub seen: Option<(usize, u32)>,
+    /// What it had then.
+    pub glimpse: [f32; 5],
     pub gone: bool,
     /// The enemy stands on every way back to its own country.
     pub ringed: bool,
@@ -152,6 +154,7 @@ impl Unit {
             fed: true,
             dump: None,
             seen: None,
+            glimpse: r.force,
             gone: false,
             ringed: false,
             warned: 0,

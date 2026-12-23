@@ -122,7 +122,7 @@ impl Game {
     }
 
     /// Whether a side's ships can come to a town: on a river, not past one that the enemy holds. new
-    fn river_open(&self, town: usize, side: usize) -> bool {
+    pub(crate) fn river_open(&self, town: usize, side: usize) -> bool {
         let river = &rules().place.river;
         let key = &rules().towns[town].0;
         let Some(at) = river.iter().position(|t| t == key) else {

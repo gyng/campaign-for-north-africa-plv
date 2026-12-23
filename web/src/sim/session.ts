@@ -42,10 +42,11 @@ export type Save = {
   log: Entry[];
 };
 
-/** The campaign of a save, as a row of `catalog.scenarios`. */
+/** The campaign of a save, as a row of `catalog.scenarios`, or -1 when this version does not have it. */
 export function placeOf({ key, scenario = 0 }: Pick<Save, "key" | "scenario">, { scenarios }: Catalog) {
-  const at = scenarios.findIndex((s) => s.key === key);
-  return at < 0 ? Math.min(scenario, scenarios.length - 1) : at;
+  // Only saves from before 0.7 have no key.
+  if (key !== undefined) return scenarios.findIndex((s) => s.key === key);
+  return scenarios[scenario] ? scenario : -1;
 }
 
 type Row<K extends string> = Record<K, number>;

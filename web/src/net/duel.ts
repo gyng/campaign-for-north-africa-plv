@@ -21,7 +21,8 @@ export class Duel {
   /** Why it ended, if it did. */
   over: string | null = null;
   said: Said[] = [];
-  onStart: (setup: Setup, seed: number, side: number) => void = () => {};
+  /** False when the page leaves for another map, and will come back into the room. */
+  onStart: (setup: Setup, seed: number, side: number) => boolean = () => true;
   onSaid: () => void = () => {};
   /** The two wars differ, and playing them again did not help. */
   broken = false;
@@ -115,9 +116,11 @@ export class Duel {
   private hear(m: FromRoom) {
     const { step } = this;
     if (m.t === "hello") {
-      Object.assign(this, { side: m.side, setup: m.setup, seed: m.seed, live: true, here: m.here });
-      if (m.setup.build !== __BUILD__)
+      // Before anything is made of it: another version may have campaigns that this page has never heard of.
+      const { scenarios, rulesets } = this.session.catalog;
+      if (m.setup.build !== __BUILD__ || !scenarios[m.setup.scenario] || !rulesets[m.setup.ruleset])
         return this.finish("The other player has another version. Load the page again.");
+      Object.assign(this, { side: m.side, setup: m.setup, seed: m.seed, live: true, here: m.here });
       this.step ??= new Lockstep(m.side, {
         order: (k, c) => {
           for (let i = 0; i < c.length; i += MOST)
@@ -160,7 +163,6 @@ export class Duel {
     if (this.begun || !this.setup || !this.step || !this.room) return;
     if (!this.here && this.step.known < 0) return;
     this.begun = true;
-    this.onStart(this.setup, this.seed, this.side);
-    this.session.link = this.step;
+    if (this.onStart(this.setup, this.seed, this.side)) this.session.link = this.step;
   }
 }

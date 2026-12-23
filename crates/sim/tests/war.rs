@@ -729,3 +729,93 @@ fn a_unit_that_is_shut_in_falls_apart() {
     assert!(g.units[soviet[0]].ringed);
     assert!(g.units[soviet[0]].cohesion < -5.0);
 }
+
+#[test]
+fn a_port_cut_off_on_the_river_lives_from_trucks() {
+    let mut g = quiet("wuhan");
+    let town = |key: &str| rules().towns.iter().position(|(k, _)| k == key).unwrap();
+    let port = place(&g, "anking");
+    run(&mut g, 2.0);
+    let dump = |g: &Game| g.dumps.iter().find(|d| d.hex == port).unwrap().clone();
+    assert!(dump(&g).source.is_none());
+    // The town below it falls, and a dump on the road behind it takes over.
+    g.owner[town("wuhu")] = CW;
+    run(&mut g, 10.0);
+    let at = g.dumps.iter().position(|d| d.hex == port).unwrap();
+    assert!(g
+        .dumps
+        .iter()
+        .all(|o| o.gone || o.source != Some(at) || g.dumps[at].source.is_some()));
+    g.owner[town("wuhu")] = AXIS;
+    run(&mut g, 10.0);
+    assert!(dump(&g).source.is_none());
+}
+
+#[test]
+fn a_drop_zone_works_again_for_the_side_that_takes_it_back() {
+    let mut g = quiet("garden");
+    let zone = g.dumps.iter().position(|d| d.base == Base::Air).unwrap();
+    let hex = g.dumps[zone].hex;
+    for u in g.units.iter_mut().filter(|u| u.hex == hex) {
+        u.gone = true;
+    }
+    let of = |g: &Game, side: usize| {
+        g.units
+            .iter()
+            .position(|u| u.side == side && !u.gone)
+            .unwrap()
+    };
+    let (axis, allied) = (of(&g, AXIS), of(&g, CW));
+    // A dump changes hands when somebody marches in.
+    let beside = g.map.grid.around(hex).into_iter().flatten();
+    let beside = beside
+        .filter(|&h| g.map.terrain[h] == cna_sim::Terrain::Clear)
+        .last()
+        .unwrap();
+    let far = g.units[axis].hex;
+    let take = |g: &mut Game, unit: usize, side: usize| {
+        put(g, unit, beside);
+        g.command(side, Command::Move { unit, to: hex }).unwrap();
+        run(g, 40.0);
+    };
+    take(&mut g, axis, AXIS);
+    assert_eq!(
+        (g.dumps[zone].side, g.dumps[zone].base),
+        (AXIS, Base::Field)
+    );
+    put(&mut g, axis, far);
+    take(&mut g, allied, CW);
+    assert_eq!((g.dumps[zone].side, g.dumps[zone].base), (CW, Base::Air));
+}
+
+#[test]
+fn nobody_learns_more_of_an_enemy_out_of_sight() {
+    let mut g = watched(0);
+    let mut v = cna_sim::view::Views::default();
+    let width = cna_sim::view::UNIT.len();
+    let at = |name: &str| cna_sim::view::UNIT.iter().position(|n| *n == name).unwrap();
+    let keys = [
+        "state", "men", "strength", "spirit", "heading", "hot", "dug",
+    ]
+    .map(at);
+    let mut last: std::collections::BTreeMap<usize, Vec<f32>> = Default::default();
+    let mut compared = 0;
+    for _ in 0..4000 {
+        g.step();
+        v.write(&g, AXIS);
+        let mut now = std::collections::BTreeMap::new();
+        for u in v.units.chunks(width) {
+            if u[at("side")] as usize == AXIS || u[at("seen")] > 0.0 {
+                continue;
+            }
+            let told: Vec<f32> = keys.iter().map(|&k| u[k]).collect();
+            if let Some(before) = last.get(&(u[0] as usize)) {
+                assert_eq!(before, &told, "unit {}", u[0]);
+                compared += 1;
+            }
+            now.insert(u[0] as usize, told);
+        }
+        last = now;
+    }
+    assert!(compared > 100, "nobody went out of sight");
+}

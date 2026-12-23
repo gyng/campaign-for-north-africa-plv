@@ -351,8 +351,17 @@ impl Views {
         } else {
             between(g, u.hex, u.way.last().copied(), u.step)
         };
-        // An enemy's strength is only a guess, in fifths.
+        // An enemy's strength is only a guess, in fives and tenths, and from when it was last seen.
         let guess = |v: f32| if mine { v } else { (v / 5.0).ceil() * 5.0 };
+        let force = if mine || now { u.force } else { u.glimpse };
+        let share = force.iter().sum::<f32>() / u.full_points();
+        let share = if mine {
+            share
+        } else {
+            (share * 10.0).ceil() / 10.0
+        };
+        // Nobody knows what it does now where nobody looks.
+        let live = |v: f32, unknown: f32| if mine || now { v } else { unknown };
         let hide = |v: f32| if mine { v } else { -1.0 };
         let one = |o: Option<usize>| o.map_or(-1.0, |v| v as f32);
         self.units.extend([
@@ -367,18 +376,22 @@ impl Views {
             z,
             hex as f32,
             now as u8 as f32,
-            u.state as u8 as f32,
-            guess(u.force[MEN]),
-            guess(u.force[TANKS]),
-            guess(u.force[GUNS]),
-            guess(u.force[AT]),
-            guess(u.force[CARS]),
-            u.points() / u.full_points(),
+            live(u.state as u8 as f32, State::Resting as u8 as f32),
+            guess(force[MEN]),
+            guess(force[TANKS]),
+            guess(force[GUNS]),
+            guess(force[AT]),
+            guess(force[CARS]),
+            share,
             hide(u.broken),
             hide(u.effort),
             u.allowance(),
             hide(u.cohesion),
-            u.spirit(g.rommel == Some(id)),
+            if mine {
+                u.spirit(g.rommel == Some(id))
+            } else {
+                u.morale
+            },
             u.morale,
             hide(u.has(FUEL)),
             hide(u.has(AMMO)),
@@ -393,11 +406,11 @@ impl Views {
             },
             u.order.filter(|_| mine).map_or(0.0, |o| o.wait),
             one(u.dump.filter(|_| mine)),
-            (g.rommel == Some(id)) as u8 as f32,
-            u.dug(),
-            u.fed as u8 as f32,
+            live((g.rommel == Some(id)) as u8 as f32, 0.0),
+            live(u.dug(), 0.0),
+            live(u.fed as u8 as f32, 1.0),
             u.size,
-            u.way.last().map_or(-1.0, |&n| heading(g, u.hex, n)),
+            live(u.way.last().map_or(-1.0, |&n| heading(g, u.hex, n)), -1.0),
         ]);
         for k in 0..GROUPS.len() {
             self.units
@@ -405,8 +418,8 @@ impl Views {
         }
         let queue = |o: Option<&usize>| o.filter(|_| mine).map_or(-1.0, |&v| v as f32);
         self.units.extend([
-            u.hot,
-            u.delegated as u8 as f32,
+            live(u.hot, 0.0),
+            hide(u.delegated as u8 as f32).max(0.0),
             queue(u.then.first()),
             queue(u.then.last()),
         ]);

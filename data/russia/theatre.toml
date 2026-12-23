@@ -46,6 +46,8 @@ track_motor = 1.5
 # 75 km a day for tanks on a road, at most. Manstein drove 300 km to Dvinsk in four days. new
 [effort]
 armour = 28
+# A corps without food for a month still finds its feet a stage or two after the trains reach it. new
+floor = -40
 
 [supply]
 # Corps and armies carry less for their size than a brigade in the desert, and fire for more days in a stage. new

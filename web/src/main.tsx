@@ -140,13 +140,17 @@ const start: Start = (war) => {
 };
 desk.duel.onStart = ({ strict, scenario, ruleset }, seed, side) => {
   // The room lets this page in again when it is back.
-  if (!session.core.here(scenario)) return travel({ scenario });
+  if (!session.core.here(scenario)) {
+    travel({ scenario });
+    return false;
+  }
   session.begin(seed, side, { strict, scenario, ruleset });
   for (const s of [0, 1]) session.core.computer(s, false);
   // Whoever is ready first can start the clock.
   session.paused = !strict;
   enter();
   desk.sound("good");
+  return true;
 };
 desk.duel.onSaid = () => desk.sound("page");
 if (desk.duel.before) desk.duel.join(desk.duel.before);

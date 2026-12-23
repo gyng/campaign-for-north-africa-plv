@@ -134,6 +134,8 @@ win = 3
 best = 10
 # A unit this far gone cannot act, and gives up to any enemy that reaches it. [6.26]
 broken = -26
+# It never sinks further than this, so that rest can bring it back. So low here that it does not matter. new
+floor = -999
 
 # What a unit is when neither its own table nor its theatre says: its effort against others of its kind.
 # More than 1 is infantry on bicycles. new

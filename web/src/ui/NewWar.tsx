@@ -4,11 +4,11 @@ import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { WAR_PAGES } from "../data/wiki.ts";
 import type { Catalog } from "../sim/core.ts";
-import { readSave } from "../sim/save.ts";
 import { WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
 import { Choice } from "./kit.tsx";
+import { savedWar } from "./resume.ts";
 import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
 
@@ -179,7 +179,7 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
       <button className="big main" onClick={() => start(war)}>
         Start
       </button>
-      {(lost || readSave()) && <p className="dim">This replaces the campaign you have now.</p>}
+      {(lost || savedWar(session)) && <p className="dim">This replaces the campaign you have now.</p>}
     </>
   );
 }

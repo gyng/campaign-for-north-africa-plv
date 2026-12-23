@@ -74,6 +74,7 @@ export class Labels {
   /** Where the panels are, so names do not show through them. */
   private panels: DOMRect[] = [];
   private looked = 0;
+  private paper = false;
   /** Where each town's name went the last time: below, right, left, above, or further down. */
   private spots: number[] = [];
   private desk: Desk;
@@ -219,7 +220,13 @@ export class Labels {
     }
     for (const t of this.tags.values()) t.used = false;
 
-    this.root.classList.toggle("paper", desk.settings.map !== "land" && !desk.menu);
+    const paper = desk.settings.map !== "land" && !desk.menu;
+    if (paper !== this.paper) {
+      this.root.classList.toggle("paper", paper);
+      // Ink letters have another size.
+      for (const t of this.tags.values()) t.wide = 0;
+    }
+    this.paper = paper;
     this.towns(far);
 
     if (desk.menu) {

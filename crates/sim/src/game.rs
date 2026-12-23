@@ -500,6 +500,7 @@ impl Game {
             for u in self.units.iter_mut().filter(|u| !u.gone && u.side != side) {
                 if sight[u.hex] {
                     u.seen = Some((u.hex, self.tick));
+                    u.glimpse = u.force;
                     known[u.hex] = true;
                     for n in self.map.grid.around(u.hex).into_iter().flatten() {
                         near[n] = true;

@@ -30,6 +30,8 @@ pub struct Dump {
     pub hex: usize,
     pub side: usize,
     pub base: Base,
+    /// What it was at first, and whose.
+    born: (Base, usize),
     pub town: Option<usize>,
     pub goods: Goods,
     /// The dump its trucks load at, and the way from there.
@@ -97,6 +99,7 @@ impl Dump {
             hex,
             side,
             base,
+            born: (base, side),
             town,
             goods: [0.0; 4],
             source: None,
@@ -157,6 +160,11 @@ impl Game {
         }
     }
 
+    /// A port on a river that the enemy has closed further down.
+    fn closed(&self, d: &Dump) -> bool {
+        d.base == Base::Port && d.town.is_some_and(|t| !self.river_open(t, d.side))
+    }
+
     pub(crate) fn overrun(&mut self, hex: usize, side: usize) {
         let s = &rules().supply;
         for d in 0..self.dumps.len() {
@@ -166,7 +174,10 @@ impl Game {
             let port = self.dumps[d]
                 .town
                 .is_some_and(|t| self.map.towns[t].port > 0.0);
+            let (was, owner) = self.dumps[d].born;
             let base = match self.dumps[d].base {
+                // Its first owner knows how to fill it again.
+                _ if owner == side => was,
                 Base::Field => Base::Field,
                 base => self.base_at(hex, side, port, port || base == Base::Railhead),
             };
@@ -413,6 +424,7 @@ impl Game {
         {
             unit.cohesion = r.effort.broken;
         }
+        unit.cohesion = unit.cohesion.max(r.effort.floor);
         let shop = if near {
             r.supply.workshop
         } else {
@@ -514,7 +526,7 @@ impl Game {
             .enumerate()
             .filter(|(_, d)| !d.gone && d.side == side)
         {
-            add(i * 8 + d.base as usize + 1_000_000);
+            add(i * 16 + d.base as usize * 2 + self.closed(d) as usize + 1_000_000);
         }
         mark
     }
@@ -548,6 +560,7 @@ impl Game {
             .iter()
             .map(|&d| match self.dumps[d].base {
                 Base::Field => f32::MAX,
+                Base::Port if self.closed(&self.dumps[d]) => f32::MAX,
                 // Any road is better than aircraft.
                 Base::Air => 1e6,
                 _ => 0.0,

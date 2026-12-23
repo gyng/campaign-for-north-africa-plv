@@ -5,9 +5,15 @@ import { placeOf } from "../sim/session.ts";
 import { travel } from "../sim/travel.ts";
 import type { Desk } from "./desk.ts";
 
+/** The saved war, if this version still has its campaign. */
+export function savedWar({ catalog }: Desk["session"]) {
+  const save = readSave();
+  return save && placeOf(save, catalog) >= 0 ? save : null;
+}
+
 export function resume(desk: Desk) {
   const { session } = desk;
-  const save = session.demo ? readSave() : null;
+  const save = session.demo ? savedWar(session) : null;
   if (save) {
     const scenario = placeOf(save, session.catalog);
     if (!session.core.here(scenario)) return travel({ scenario, resume: true });

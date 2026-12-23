@@ -4,10 +4,9 @@ import { type ReactNode, createContext, useContext, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { date, ending, percent } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
-import { readSave } from "../sim/save.ts";
 import { WATCHER, placeOf } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
-import { resume } from "./resume.ts";
+import { resume, savedWar } from "./resume.ts";
 import { Keys } from "./KeysPanel.tsx";
 import { Beta } from "./Beta.tsx";
 import { About } from "./About.tsx";
@@ -87,7 +86,7 @@ function Item({ to, children }: { to: Page; children: ReactNode }) {
 function Home({ start }: { start: Start }) {
   const desk = useDesk();
   const { session } = desk;
-  const save = session.demo ? readSave() : null;
+  const save = session.demo ? savedWar(session) : null;
   const running = !session.demo && !session.over;
   const { tickHz, stageSecs } = session.catalog;
   const side = save?.side ?? session.side;

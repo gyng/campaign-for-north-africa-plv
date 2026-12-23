@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.6.1",
+    date: "2026-12-23",
+    title: "Lines of Supply",
+    summary:
+      "A round of repairs. River ports, drop zones and rooms for two players now do what they should when things go wrong.",
+    kinds: {
+      Fixed: [
+        "On the Yangtze, a port that ships cannot reach is fed by trucks, and no longer promises goods that never come",
+        "A drop zone in Holland works again when the side that made it takes it back",
+        "Enemies out of sight keep their last known strength and tell you nothing about what they do now",
+        "A room from another version says so, and no longer breaks the page",
+        "A corps that has fallen apart in Russia can recover once it is fed",
+        "Town names find a free place again when you change the map",
+      ],
+      New: ["Each campaign says whether its numbers are from the board game or ours"],
+    },
+  },
+  {
     version: "0.6",
     date: "2026-12-23",
     title: "Four New Fronts",
