@@ -128,7 +128,7 @@ size = 3
 at = "@23.1,31.95"
 # The frontier in June 1941.
 [worth.passes]
-capuzzo = 7
+capuzzo = 5
 sollum = 3
 bardia = 1
 barrani = 1

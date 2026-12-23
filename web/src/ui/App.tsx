@@ -23,6 +23,7 @@ import { Layers } from "./Layers.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { News } from "./News.tsx";
 import { ShipsPanel } from "./ShipsPanel.tsx";
+import { StaffPanel } from "./StaffPanel.tsx";
 import { StatsPanel } from "./StatsPanel.tsx";
 import { Strip } from "./Strip.tsx";
 import { Subtitle } from "./Subtitle.tsx";
@@ -32,6 +33,7 @@ import { UnitCard } from "./UnitCard.tsx";
 const PANELS = {
   air: AirPanel,
   ships: ShipsPanel,
+  staff: StaffPanel,
   stats: StatsPanel,
   keys: KeysPanel,
   log: LogPanel,

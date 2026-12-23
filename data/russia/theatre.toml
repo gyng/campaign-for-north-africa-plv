@@ -71,6 +71,8 @@ ringed = 13
 nerve = [0.5, 1.2]
 
 [rail]
+# Hexes that troops go by train in a stage. new
+ride = [40, 60]
 # Hexes in a stage: 6 are 16 km a day. The Germans ran captured trains on the Soviet gauge to Minsk in early July, and had
 # standard gauge at Smolensk, 680 km from Brest, by 28 August, or 10 km a day. This is between the two, for both kinds
 # together. The other side has its own gauge and only has to mend the line. new

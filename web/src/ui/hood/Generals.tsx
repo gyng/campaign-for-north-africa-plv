@@ -4,47 +4,12 @@ import { SIDES, shortName } from "../../data/words.ts";
 import { Grid } from "../../sim/hex.ts";
 import type { Mind, Note, Session } from "../../sim/session.ts";
 import { useDesk } from "../desk.ts";
-import { Gear, Meter, Switch } from "../kit.tsx";
+import { Aim, Mood, TOO_STRONG, points, reason } from "../Judgement.tsx";
+import { Gear, Switch } from "../kit.tsx";
 import { LEVELS } from "../NewWar.tsx";
 import { place, task, thought } from "../thought.ts";
 import { Way } from "./Way.tsx";
 import { Name, Pennant } from "./Who.tsx";
-
-const points = (v: number) => Math.round(v);
-/** How much stronger than a guard it must be to like a town. `GUARD` in brain.rs is the same. */
-const TOO_STRONG = 1.3;
-
-const MOODS: Record<Mind["mood"], string> = {
-  forward: "Goes forward",
-  weak: "Holds its line",
-  buildsUp: "Gathers strength",
-  sits: "Stays where it is",
-};
-function because(m: Mind) {
-  const [free, dare] = [points(m.free), points(m.dare)];
-  if (m.mood === "sits") return "Those are its orders for now.";
-  if (m.mood === "buildsUp") return "It fills up its units and dumps before the next push.";
-  if (!m.dare) return "It knows of nobody in its way.";
-  return m.mood === "forward"
-    ? `It has ${free} attack points to spare. That is enough against the enemies it knows of, for which it asks ${dare}.`
-    : `It has ${free} attack points to spare, and asks for ${dare} against the enemies it knows of.`;
-}
-/** What it has, against what it asks for before it moves. */
-function Confidence({ m }: { m: Mind }) {
-  if (!m.dare || m.mood === "sits") return null;
-  const share = m.free / m.dare;
-  const word = share >= 1.5 ? "High" : share >= 1 ? "Fair" : share >= 0.7 ? "Low" : "Very low";
-  return (
-    <Meter
-      name="Confidence"
-      value={share / 2}
-      zero={0.5}
-      text={word}
-      tone={share < 1 ? "ammo" : ""}
-      title="Its attack points, against those it asks for. In the middle it has just enough."
-    />
-  );
-}
 
 /** One thing the general wants, with the units that were given it. */
 function Goal({
@@ -149,11 +114,8 @@ function General({ mind: m, session, own }: { mind: Mind; session: Session; own?
             : "What your staff would do. Nothing happens unless you order it."
           : `Led by a ${temper} ${rank}.`}
       </p>
-      <div className="mood">
-        <strong>{MOODS[m.mood]}</strong>
-        <p>{because(m)}</p>
-        <Confidence m={m} />
-      </div>
+      <Aim m={m} session={session} own={own} />
+      <Mood m={m} />
       {goals.map((w) => (
         <Goal
           key={w.town}
@@ -162,7 +124,7 @@ function General({ mind: m, session, own }: { mind: Mind; session: Session; own?
           why={
             m.free <= w.guard * TOO_STRONG
               ? `Its guard of ${points(w.guard)} points looks too strong, but nothing better is in reach.`
-              : `The best mix of worth and distance. ${w.guard ? `It knows of ${points(w.guard)} points on guard there.` : "It has seen nobody there."}`
+              : `${reason(m, w.town)} ${w.guard ? `It knows of ${points(w.guard)} points on guard there.` : "It has seen nobody there."}`
           }
         >
           {list(w.notes)}
@@ -173,7 +135,7 @@ function General({ mind: m, session, own }: { mind: Mind; session: Session; own?
           key={k.town}
           name={`Hold ${towns[k.town].name}`}
           facts={count(k.notes.length)}
-          why={`It wants ${points(k.need)} defence points there, for the enemies close to it. ${
+          why={`${m.keep.includes(k.town) ? "The enemy needs this town. " : ""}It wants ${points(k.need)} defence points there, for the enemies close to it. ${
             k.sent >= k.need ? `It has ${points(k.sent)}.` : `It found only ${points(k.sent)}.`
           }`}
         >

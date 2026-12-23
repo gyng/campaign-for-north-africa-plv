@@ -393,13 +393,16 @@ impl Game {
             let unit = &mut self.units[u];
             // A town has a well. [52.1]
             if let Some(t) = self.map.town(hex) {
-                unit.stock[WATER] =
-                    (unit.stock[WATER] + carries[WATER] * part * 3.0).min(carries[WATER]);
+                let want = (carries[WATER] - unit.stock[WATER]).max(0.0);
+                let got = self.drink(t, want.min(carries[WATER] * part * 3.0));
+                let unit = &mut self.units[u];
+                unit.stock[WATER] += got;
                 if self.map.towns[t].oasis {
                     unit.stock[STORES] =
                         (unit.stock[STORES] + carries[STORES] * part * 3.0).min(carries[STORES]);
                 }
             }
+            let unit = &mut self.units[u];
             for i in 0..4 {
                 unit.stock[i] = unit.stock[i].min(carries[i]);
             }
@@ -443,7 +446,16 @@ impl Game {
             && unit.cohesion <= r.supply.pasta_cohesion
             && unit.state != State::Broken
         {
+            unit.before_pasta = Some(unit.cohesion);
             unit.cohesion = r.effort.broken;
+        }
+        // With their pasta they are at once what they were.
+        if let Some(was) = unit.before_pasta.filter(|_| unit.fed) {
+            unit.before_pasta = None;
+            unit.cohesion = unit.cohesion.max(was);
+            if unit.state == State::Broken {
+                unit.state = State::Resting;
+            }
         }
         unit.cohesion = unit.cohesion.max(r.effort.floor);
         let shop = if near {
@@ -463,7 +475,12 @@ impl Game {
                 let room =
                     (unit.full[i] - unit.force[i] - if i == TANKS { unit.broken } else { 0.0 })
                         .max(0.0);
-                unit.force[i] += (unit.full[i] * r.supply.refit * part).min(room);
+                let more = if unit.fake {
+                    0.0
+                } else {
+                    unit.full[i] * r.supply.refit * part
+                };
+                unit.force[i] += more.min(room);
             }
         }
         let gives_up = r.scenarios[self.scenario].row.gives_up;
@@ -496,16 +513,34 @@ impl Game {
         }
     }
 
+    /// What the heat takes from every dump and truck at the start of a hot stage. [29.34]
+    pub(crate) fn bake(&mut self) {
+        if self.sky != Sky::Hot {
+            return;
+        }
+        let keep = 1.0 - rules().supply.leak_hot;
+        let dumps = self
+            .dumps
+            .iter_mut()
+            .filter(|d| !d.gone)
+            .map(|d| &mut d.goods);
+        for goods in dumps.chain(self.columns.iter_mut().map(|c| &mut c.cargo)) {
+            goods[FUEL] *= keep;
+            goods[WATER] *= keep;
+        }
+    }
+
     /// What leaks and dries up each week. [49.3]
     pub(crate) fn spoil(&mut self) {
         let s = &rules().supply;
-        let hot = if self.sky == Sky::Hot {
-            s.leak_hot
-        } else {
-            0.0
-        };
+        let tins = self.stage() <= self.scene().tins;
         for d in self.dumps.iter_mut().filter(|d| !d.gone) {
-            let keep = 1.0 - s.leak[d.side] - hot;
+            let leak = if tins && d.side == 1 {
+                s.leak_tins
+            } else {
+                s.leak[d.side]
+            };
+            let keep = 1.0 - leak;
             d.goods[FUEL] *= keep;
             d.goods[WATER] *= keep;
         }

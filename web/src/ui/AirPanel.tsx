@@ -4,6 +4,7 @@ import { JOBS, effect } from "./air.ts";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
+import { Raiders } from "./Coast.tsx";
 
 export function AirPanel() {
   const desk = useDesk();
@@ -48,6 +49,7 @@ export function AirPanel() {
           </button>
         </div>
       ))}
+      <Raiders />
     </section>
   );
 }

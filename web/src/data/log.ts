@@ -59,6 +59,10 @@ const KINDS: Record<string, Kind> = {
   noFood: "supply",
   noPasta: "supply",
   portHit: "supply",
+  well: "supply",
+  raid: "supply",
+  mines: "fights",
+  fleet: "fights",
 };
 const list = (ids: number[]) =>
   ids.length ? ids.map(mention).join(ids.length > 2 ? ", " : " and ") : "An enemy unit";

@@ -1,7 +1,7 @@
 // The orders for one unit, or the same for everyone picked.
-import { Split, Star, Swords, Tent, Undo2 } from "lucide-react";
+import { Shovel, Split, Star, Swords, Tent, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { GROUPS, PACES, STANCES } from "../data/words.ts";
+import { GROUPS, PACES, STANCES, WORKS, percent, workCost } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Icon, Tip } from "./kit.tsx";
@@ -34,6 +34,55 @@ function Detach({ u }: { u: Unit }) {
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
+  );
+}
+
+/** What its engineers and patrols can do where it stands. */
+function Work({ u }: { u: Unit }) {
+  const desk = useDesk();
+  const can = WORKS.map((w, i) => ({ ...w, i })).filter(({ i }) => (u.can >> i) & 1);
+  if (!can.length || u.work >= 0) return null;
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        className="icon"
+        data-for="work"
+        title="Engineers and patrols"
+        aria-label="Engineers and patrols"
+      >
+        <Shovel />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="drop works" align="end" sideOffset={6}>
+          {can.map(({ i, name, about }) => (
+            <DropdownMenu.Item key={name} onSelect={() => desk.send("work", u.id, i)}>
+              <b>{name}</b>
+              <small>
+                {about}. {workCost(desk.session.catalog, i)}
+              </small>
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+/** The work that is going on, how far it is, and a way to stop it. */
+export function AtWork({ u }: { u: Unit }) {
+  const desk = useDesk();
+  if (u.work < 0) return null;
+  return (
+    <p className="at-work">
+      <span>
+        {WORKS[u.work].now} <small>{percent(u.done)}</small>
+      </span>
+      <progress value={u.done} />
+      {!desk.session.watching && !u.delegated && (
+        <button className="icon" aria-label="Stop this work" onClick={() => desk.send("work", u.id, -1)}>
+          <X />
+        </button>
+      )}
+    </p>
   );
 }
 
@@ -106,6 +155,7 @@ export function Orders({ units }: { units: Unit[] }) {
             <Undo2 />
           </Icon>
         )}
+        {alone && <Work u={u} />}
         {alone && <Detach u={u} />}
       </div>
     </section>

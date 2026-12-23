@@ -14,6 +14,42 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.18",
+    date: "2026-12-24",
+    title: "Behind the Lines",
+    summary:
+      "The rest of the board game's land war, made for real time: mines, forts, wells, prisoners, warships, raiders, patrols and tanks made of canvas.",
+    kinds: {
+      New: [
+        "Engineers. A division that stands still can lay minefields, real or false, clear those of the enemy, and build forts. Gazala, Alamein, Crusader and Compass start with the lines that were there",
+        "Wells run low and fill up again. An army that has to leave can spoil them",
+        "Patrols count the enemy close by, and find his mines",
+        "Dummy tanks, which look real until somebody comes close",
+        "The Mediterranean Fleet shells the coast, and so do the battleships off Kyushu. Bombers can hit them",
+        "Raiders from the deep desert burn supplies, and now and then meet Rommel",
+        "Those who surrender become prisoners, who walk to the rear. Reach them first and they fight again",
+        "New divisions train in the big towns, and troops ride the railway where there are trains",
+        "Generals fight for what the campaign asks of them. Under the hood, Generals says how the war would end now, what they need to do better, and what they must not lose",
+        "Your general has a panel in the game: what the campaign asks for, what your staff would do with each unit, and one switch to leave them the whole army",
+        "The Ships panel is there for every side with ships, warships included",
+        "All of it can be left to your staff and commanders, and the enemy uses it too",
+      ],
+      Balance: [
+        "By the rulebook now: it costs more to leave a fight than to slip away before it, units at the end of their strength give up when attacked, fuel and water leak in the heat and out of the early British tins, and nobody attacks without water",
+        "Vehicles pay more to cross an escarpment on a track",
+      ],
+      Art: [
+        "Warships after real ones: the rebuilt Queen Elizabeth class off Africa, and the North Carolina class off Kyushu. They sail in, turn their turrets, and fire broadsides that land",
+        "Liberty ships off the beaches of Kyushu, and gunboats and junks on the Yangtze",
+        "Ships have plates, portholes, planks and rust",
+        "Mines go off under a truck, and dumps burn when raiders get in",
+      ],
+      "Under the hood": [
+        "AI models that play can give all of these orders, and see mines, forts and raiders",
+      ],
+    },
+  },
+  {
     version: "0.17",
     date: "2026-12-23",
     title: "Know Your Enemy",

@@ -97,6 +97,10 @@ export type Catalog = {
   tankRules: ({ name: string } & Record<"gun" | "armour" | "attack" | "defence" | "fuel" | "wear", number>)[];
   terrain: { name: string; foot: number; motor: number; wear: number; shift: number }[];
   groups: string[];
+  works: string[];
+  workCosts: [stages: number, ammo: number, stores: number][];
+  thing: string[];
+  things: string[];
   missions: string[];
   goods: string[];
   refusals: string[];
@@ -208,6 +212,7 @@ const VIEWS = [
   "film",
   "mind",
   "advice",
+  "things",
 ] as const;
 /** See `Why` in the sim. */
 export type Why =
@@ -220,7 +225,8 @@ export type Why =
   | "breaksOff"
   | "fallsBack"
   | "rests"
-  | "waits";
+  | "waits"
+  | "trains";
 export type ViewName = (typeof VIEWS)[number];
 const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea"] as const;
 export type LayerName = (typeof LAYERS)[number];

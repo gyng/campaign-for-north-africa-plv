@@ -1,6 +1,7 @@
 import { Bomb } from "lucide-react";
 import { BASES, PRIORITIES, tons } from "../data/words.ts";
 import { hold } from "./chain.ts";
+import { Raid } from "./Coast.tsx";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Choice, Icon, Meter } from "./kit.tsx";
@@ -28,6 +29,7 @@ export function DumpCard() {
             : "Field dump"}
       </h2>
       {!mine && !session.watching && <p className="dim">Enemy</p>}
+      {!mine && <Raid dump={d.id} />}
       {source && (
         <p className="dim">
           Trucks load at {source}. {d.have} of {d.want} columns.

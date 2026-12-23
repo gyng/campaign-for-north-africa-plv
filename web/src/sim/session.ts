@@ -27,6 +27,12 @@ const OPS = {
   autoAir: 16,
   /** What sort of general the computer is for side `a`. */
   general: 17,
+  /** Unit `a` begins the piece of work `b`, a row of `catalog.works`, or stops when `b` is -1. */
+  work: 18,
+  /** The fleet shells hex `a`, or the admiral decides when it is -1. */
+  fleet: 19,
+  /** Raiders go for dump `a`, or the staff decide when it is -1. */
+  raid: 20,
 } as const;
 export type Op = keyof typeof OPS;
 /** As the sim numbers them. */
@@ -60,6 +66,12 @@ export type Mind = {
   /** Attack points it asks for before it goes forward. */
   dare: number;
   mood: (typeof MOODS)[number];
+  /** How the war would end for it now, 3 to -3, and with the towns it means to take. */
+  now: number;
+  best: number;
+  take: number[];
+  /** Towns that the enemy would have to take to do better. */
+  keep: number[];
   /** Towns of the enemy, what they are worth to it, and the defence points it knows of there. */
   wants: { town: number; worth: number; guard: number }[];
   keeps: { town: number; need: number; sent: number }[];
@@ -142,7 +154,16 @@ export type Unit = Row<
   | "eats"
   | "drinks"
   | "ringed"
+  | "can"
+  | "work"
+  | "done"
+  | "green"
+  | "fake"
+  | "train"
+  | "scouted"
 >;
+/** Mines, wells, prisoners and more. `kind` is a row of `catalog.things`; see `THINGS` in the sim. */
+export type Thing = Row<"kind" | "hex" | "x" | "z" | "side" | "a" | "b">;
 export type Dump = Row<
   | "id"
   | "hex"
@@ -226,6 +247,14 @@ export type Hud = Row<
   | "rommel"
   | "autoAir"
   | `${Tally}${0 | 1}`
+  | "guns"
+  | "sailing"
+  | "atCoast"
+  | "autoFleet"
+  | "parties"
+  | "ready"
+  | "autoRaids"
+  | `taken${0 | 1}`
 >;
 export type GameEvent = { type: string; x: number; z: number; a: number; b: number; hex: number };
 
@@ -273,6 +302,7 @@ export class Session {
   columns: Column[] = [];
   battles: Battle[] = [];
   towns: Town[] = [];
+  things: Thing[] = [];
   sight: Uint8Array = new Uint8Array(0);
   /** Who each unit is, also after it is gone. */
   readonly names = new Map<number, { row: number; group: number; arm: number }>();
@@ -308,6 +338,13 @@ export class Session {
     return !this.demo && this.scene.kind === "lesson";
   }
   /** Nobody here gives orders. */
+  /** Whether this side sends cargo over the sea, and whether it has ships of any kind. */
+  get cargo() {
+    return this.side === 0 && this.theatre.fleet;
+  }
+  get ships() {
+    return this.cargo || this.hud.guns > 0;
+  }
   get watching() {
     return this.side === WATCHER;
   }
@@ -635,7 +672,11 @@ export class Session {
   private readMinds(v: Float32Array): Mind[] {
     const all: Mind[] = [];
     for (let i = 0; i < v.length;) {
-      const [side, free, known, dare, mood, towns, goals, units] = v.subarray(i, (i += 8));
+      const [side, free, known, dare, mood, now, best, towns, goals, units, takes, guards] = v.subarray(
+        i,
+        (i += 12),
+      );
+      const [take, keep] = [takes, guards].map((n) => [...v.subarray(i, (i += n))]);
       const row = <T>(n: number, wide: number, make: (r: Float32Array) => T) =>
         Array.from({ length: n }, () => make(v.subarray(i, (i += wide))));
       const keeps = row(towns, 3, ([town, need, sent]) => ({ town, need, sent }));
@@ -652,7 +693,7 @@ export class Session {
         has,
         needs,
       }));
-      all.push({ side, free, known, dare, mood: MOODS[mood], wants, keeps, notes });
+      all.push({ side, free, known, dare, mood: MOODS[mood], now, best, take, keep, wants, keeps, notes });
     }
     return all;
   }
@@ -695,6 +736,7 @@ export class Session {
     this.listed("columns", catalog.column, this.columns);
     this.listed("battles", catalog.battle, this.battles);
     this.listed("towns", catalog.town, this.towns);
+    this.listed("things", catalog.thing, this.things);
     for (const u of this.units.values())
       if (!this.names.has(u.id)) this.names.set(u.id, { row: u.row, group: u.group, arm: u.arm });
     this.hope();

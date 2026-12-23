@@ -2,8 +2,11 @@
 // The sim only counts tons, so these are for the eye: more tons mean more ships. And landing ships off open beaches.
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
+import { SHIPS } from "./models/ships.ts";
 import type { Session } from "../sim/session.ts";
+import type { Combat } from "./combat.ts";
 import { Crowd } from "./crowd.ts";
+import { type Berth, Fleet } from "./fleet.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 
@@ -15,7 +18,6 @@ const MOST = 40;
 /** A dump that ships fill over a beach: a row of `BASES`. */
 const BEACH = 6;
 /** A line of open sea from the bay out to the edge. */
-type Berth = { x: number; z: number; turn: number };
 type Lane = { x: number; z: number; dx: number; dz: number; long: number };
 
 const VERTEX = `varying vec2 at; varying float seed;
@@ -39,7 +41,7 @@ export class Convoys {
   readonly group = new THREE.Group();
   readonly lanes = new Map<number, Lane>();
   private session: Session;
-  private crowd = new Crowd(MOST, ["ship", "lander"]);
+  private crowd = new Crowd(MOST, Object.keys(SHIPS) as (keyof typeof SHIPS)[]);
   private ground: Ground;
   /** Where landing ships lie off each beach, by its dump. */
   private berths = new Map<number, Berth[]>();
@@ -47,9 +49,11 @@ export class Convoys {
   private at = new THREE.Object3D();
   private fx: Fx;
   private clock = 0;
+  readonly fleet: Fleet;
 
-  constructor(session: Session, ground: Ground, bays: Map<number, [number, number]>, fx: Fx) {
+  constructor(session: Session, ground: Ground, bays: Map<number, [number, number]>, fx: Fx, combat: Combat) {
     [this.session, this.fx, this.ground] = [session, fx, ground];
+    this.fleet = new Fleet(session, ground, fx, combat, (x, z) => moor(ground, x, z));
     for (const [town, [x, z]] of bays) {
       const lane = open(ground, x, z);
       if (lane) this.lanes.set(town, lane);
@@ -78,7 +82,10 @@ export class Convoys {
     wakes.material.uniforms.time.value += dt;
     const scale = 0.24 * magnify(far);
     const shut = this.session.theatre.look === "island";
+    const river = this.session.theatre.look === "river";
     let used = 0;
+    // Ships roll about their own length, whichever way they point.
+    at.rotation.order = "YXZ";
     crowd.clear();
     for (const d of this.session.dumps.values()) {
       if (d.base !== BEACH) continue;
@@ -86,12 +93,21 @@ export class Convoys {
       if (!lying) this.berths.set(d.id, (lying = moor(this.ground, d.x, d.z)));
       lying.forEach((b, i) => {
         at.position.set(b.x, Math.sin(time * 1.1 + i * 2) * 0.005, b.z);
-        at.rotation.set(Math.sin(time * 0.8 + i) * 0.02, b.turn, 0);
+        at.rotation.set(Math.sin(time * 0.8 + i) * 0.03, b.turn, 0);
         at.scale.setScalar(scale * (i < 3 ? 1 : 0.85));
         at.updateMatrix();
-        crowd.put(i < 3 ? "lander" : "ship", at.matrix, "#ffffff");
+        crowd.put(i < 3 ? "lander" : shut ? "liberty" : "ship", at.matrix, "#ffffff");
       });
     }
+    const foam = (x: number, z: number, turn: number, size: number) => {
+      if (used >= MOST) return;
+      at.position.set(x, 0.012, z);
+      at.rotation.set(0, turn, 0);
+      at.scale.setScalar(size);
+      at.updateMatrix();
+      wakes.setMatrixAt(used++, at.matrix);
+    };
+    this.fleet.update(dt, time, scale, crowd, foam);
     for (const [town, lane] of this.lanes) {
       const t = this.session.towns[town];
       // Nothing reached Japan by sea any more, and whoever takes a port there has ships.
@@ -105,15 +121,14 @@ export class Convoys {
         const size = scale * THREE.MathUtils.smoothstep(edge, 0, 1.2);
         if (size < 0.01) continue;
         at.position.set(x, Math.sin(time * 1.3 + i + town) * 0.006, z);
-        at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.03, turn, 0);
+        at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.045, turn, Math.sin(time * 1.3 + i + town) * 0.02);
         at.scale.setScalar(size);
         at.updateMatrix();
-        crowd.put("ship", at.matrix, "#ffffff");
-        at.position.y = 0.012;
-        at.rotation.x = 0;
-        at.updateMatrix();
-        wakes.setMatrixAt(used++, at.matrix);
-        if (dt > 0 && Math.random() < dt * 1.6)
+        // On a river, gunboats bring Japan's steamers up. China moves by junk.
+        const kind = shut ? "liberty" : !river ? "ship" : t.side ? "junk" : i ? "ship" : "gunboat";
+        crowd.put(kind, at.matrix, "#ffffff");
+        foam(x, z, turn, size);
+        if (kind !== "junk" && dt > 0 && Math.random() < dt * 1.6)
           this.fx.add(
             "smoke",
             x - Math.cos(turn) * 0.2 * size,

@@ -23,7 +23,7 @@ export type Hover = {
   plan: { way: number[]; effort: number } | null;
   odds: Odds | null;
 };
-export type Panel = "air" | "ships" | "stats" | "keys" | "log" | "calendar" | null;
+export type Panel = "air" | "ships" | "staff" | "stats" | "keys" | "log" | "calendar" | null;
 export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad" | "pasta" | "wine";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 
@@ -355,6 +355,24 @@ export class Desk {
         tip: "They share the wings out by what is going on. Any change you make takes it back.",
         on: hud.autoAir > 0,
         set: (on) => this.send("autoAir", on ? 1 : 0),
+      };
+    if (panel === "staff")
+      return {
+        name: "Delegate the whole army",
+        tip: "Every commander acts alone, as listed here. An order to a unit takes that unit back.",
+        on: session.mine.length > 0 && session.mine.every((u) => u.delegated),
+        set: (on) => {
+          for (const u of session.mine) session.send("delegate", u.id, on ? 1 : 0);
+        },
+      };
+    if (panel === "ships" && !session.cargo)
+      return {
+        name: "Delegate to the admiral",
+        tip: "Shells enemies near the coast. To choose yourself, click an enemy unit or a town by the sea.",
+        on: hud.autoFleet > 0,
+        set: (on) => {
+          if (on) this.send("fleet", -1);
+        },
       };
     if (panel === "ships") {
       const port = towns.findIndex(

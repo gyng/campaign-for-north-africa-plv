@@ -36,8 +36,28 @@ pub enum What {
     Rearmed,
     /// `a` is the unit: it has nothing to eat.
     NoFood,
+    /// `a` is the unit, `b` a row of `WORKS`.
+    WorkDone,
+    /// `a` is the unit that ran into a minefield, `b` its side.
+    Mines,
+    /// The same, and there was nothing in the ground.
+    FalseMines,
+    /// `a` is points of prisoners who got away, `b` their side.
+    Freed,
+    /// `a` is the unit: its training is done.
+    Trained,
+    /// Warships shell the coast. `a` is their side.
+    Fleet,
+    /// `a` is the side of the raiders. `b` is 1 when a dump burns, 2 when they got the leader, 0 when they were caught.
+    Raid,
+    /// `a` is a unit that a patrol has counted, `b` its side.
+    Scouted,
+    /// Dummy tanks were found out. `a` is their side.
+    Unmasked,
+    /// `a` is the town, `b` 1 for a spoiled well and 0 for a good one.
+    Well,
 }
-pub const EVENTS: [&str; 22] = [
+pub const EVENTS: [&str; 32] = [
     "town",
     "arrived",
     "round",
@@ -60,6 +80,16 @@ pub const EVENTS: [&str; 22] = [
     "left",
     "rearmed",
     "noFood",
+    "workDone",
+    "mines",
+    "falseMines",
+    "freed",
+    "trained",
+    "fleet",
+    "raid",
+    "scouted",
+    "unmasked",
+    "well",
 ];
 
 #[derive(Clone, Copy, Debug)]

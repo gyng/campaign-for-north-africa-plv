@@ -7,6 +7,7 @@ import {
   KM,
   SIDES,
   WHY,
+  WORKS,
   sideName,
   weatherNow,
   STATES,
@@ -24,6 +25,7 @@ import {
   type GameEvent,
   type Op,
   type Session,
+  type Thing,
   type Unit,
 } from "../sim/session.ts";
 import { Grid } from "../sim/hex.ts";
@@ -88,6 +90,19 @@ const object = (properties: object, required: string[] = []) => ({
   required,
   additionalProperties: false,
 });
+
+/** Work of engineers and patrols, by the row of `catalog.works`. */
+const WORK = {
+  lay_mines: 0,
+  false_mines: 1,
+  build_fort: 2,
+  clear_mines: 3,
+  spoil_well: 4,
+  clean_well: 5,
+  patrol: 6,
+  dummy_tanks: 7,
+  stop_work: -1,
+};
 
 export function toolsFor(host: Host): Tool[] {
   const { session } = host;
@@ -232,6 +247,14 @@ export function toolsFor(host: Host): Tool[] {
     };
     return [
       `YOUR STAFF WOULD ${mind.mood === "forward" ? "GO FORWARD" : "HOLD AND WAIT"}: ${Math.round(mind.free)} points free to attack, ${Math.round(mind.known)} known on the other side.`,
+      ...(mind.take.length
+        ? [`- the goal needs ${mind.take.map((t) => session.catalog.towns[t].name).join(" and ")}`]
+        : []),
+      ...(mind.keep.length
+        ? [
+            `- the enemy needs ${mind.keep.map((t) => session.catalog.towns[t].name).join(" and ")}, so hold it`,
+          ]
+        : []),
       ...mind.keeps.map(
         (k) =>
           `- keep ${session.catalog.towns[k.town].name}: needs ${Math.round(k.need)} points, has ${Math.round(k.sent)}`,
@@ -289,6 +312,8 @@ export function toolsFor(host: Host): Tool[] {
     const more = [
       u.dug > 0 && "dug in",
       u.delegated > 0 && "led by its commander",
+      u.work >= 0 && WORKS[u.work].now.toLowerCase(),
+      u.train > 0 && "on a train",
       u.dump < 0 && "NO DUMP IN REACH",
     ].filter(Boolean);
     return `- ${fullName(session, u.id)}: ${state} ${whereabouts(session, u)}${to}. ${[...parts, ...more].join(", ")}`;
@@ -344,6 +369,27 @@ export function toolsFor(host: Host): Tool[] {
       const own = [...session.dumps.values()].filter((d) => d.side === session.side);
       return ["YOUR DUMPS", ...own.map(dumpLine)];
     },
+    rear: () => {
+      const { hud, catalog, side } = session;
+      const kind = (t: Thing) => catalog.things[t.kind];
+      const mines = session.things.filter((t) => ["mines", "dummy"].includes(kind(t)));
+      const own = [
+        ...mines.map(
+          (t) =>
+            `- ${t.side === side ? "your" : "enemy"} ${kind(t) === "dummy" ? "false mines" : "mines"} ${where(t.hex)}`,
+        ),
+        ...session.things
+          .filter((t) => kind(t) === "fort")
+          .map((t) => `- fort of level ${t.a} ${where(t.hex)}`),
+        ...session.things
+          .filter((t) => kind(t) === "well" && t.b)
+          .map((t) => `- the well ${where(t.hex)} is spoiled`),
+      ];
+      if (hud.guns > 0)
+        own.push(`- your warships are ${hud.atCoast ? "at sea" : hud.sailing > 0 ? "in port" : "ready"}`);
+      if (hud.parties > 0) own.push(`- ${hud.ready} of ${hud.parties} raiding parties are ready`);
+      return ["MINES, FORTS AND RAIDERS", ...(own.length ? own : ["- none"])];
+    },
     fights: () =>
       session.battles.length
         ? [
@@ -376,6 +422,25 @@ export function toolsFor(host: Host): Tool[] {
     delegate: (u) => [["delegate", u.id, 1]],
     take_back: (u) => [["delegate", u.id, 0]],
     open_dump: (u) => [["found", u.id, 0]],
+    ...Object.fromEntries(
+      Object.entries(WORK).map(([name, i]) => [
+        name,
+        (u: Unit): [Op, number, number][] => [["work", u.id, i]],
+      ]),
+    ),
+  };
+  /** Orders that no unit carries out. */
+  const FAR: Record<string, (to: unknown) => [Op, number, number]> = {
+    shell: (to) => ["fleet", place(to), 0],
+    raid: (to) => {
+      const hex = place(to);
+      const theirs = [...session.dumps.values()].filter((d) => d.side !== session.side);
+      const [x, z] = new Grid(session.catalog).centre(hex);
+      const far = (d: Dump) => Math.hypot(d.x - x, d.z - z);
+      const [d] = theirs.sort((a, b) => far(a) - far(b));
+      if (!d) throw new Wrong("You know of no enemy dump.");
+      return ["raid", d.id, 0];
+    },
   };
 
   return [
@@ -448,7 +513,7 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "order",
       description:
-        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. hold, delay and fall_back say what to do when attacked. Refused orders say why; the rest still count.",
+        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. hold, delay and fall_back say what to do when attacked. Engineers of a division that stands still can lay mines, build a fort and more, and patrol counts the enemy close by. shell (warships, on the coast) and raid (a small party, on an enemy dump) need only to. Refused orders say why; the rest still count.",
       inputSchema: object(
         {
           orders: {
@@ -458,10 +523,12 @@ export function toolsFor(host: Host): Tool[] {
             items: object(
               {
                 unit: text("One of your units, by name"),
-                do: { type: "string", enum: Object.keys(DOES) },
-                to: text('For move, push and move_next: a town, an enemy unit, or "40 km south of Tobruk"'),
+                do: { type: "string", enum: [...Object.keys(DOES), ...Object.keys(FAR)] },
+                to: text(
+                  'For move, push, move_next, shell and raid: a town, an enemy unit, or "40 km south of Tobruk"',
+                ),
               },
-              ["unit", "do"],
+              ["do"],
             ),
           },
         },
@@ -478,10 +545,18 @@ export function toolsFor(host: Host): Tool[] {
         const said = orders.slice(0, 30).map((o: Record<string, unknown>, i) => {
           const say = (result: string) => `${i + 1}. ${result}`;
           try {
+            const far = FAR[String(o.do)];
+            if (far) {
+              if (!o.to) return say(`REFUSED: ${o.do} needs a place in "to".`);
+              const no = session.send(...far(o.to));
+              return say(no ? `REFUSED: ${session.catalog.refusals[no]}.` : `${o.do} ${o.to}.`);
+            }
             const u = unit(o.unit, session.mine);
             const does = DOES[String(o.do)];
             if (!does)
-              return say(`REFUSED: "${o.do}" is no order. Use one of: ${Object.keys(DOES).join(", ")}.`);
+              return say(
+                `REFUSED: "${o.do}" is no order. Use one of: ${[...Object.keys(DOES), ...Object.keys(FAR)].join(", ")}.`,
+              );
             const goes = ["move", "push", "move_next"].includes(String(o.do));
             if (goes && !o.to) return say(`REFUSED: ${o.do} needs a place in "to".`);
             for (const [op, a, b] of does(u, o.to)) {

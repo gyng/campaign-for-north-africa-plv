@@ -254,13 +254,14 @@ fn keys(scene: usize) -> &'static str {
 fn sweep(n: u32, scene: Scene) {
     let start = std::time::Instant::now();
     let next = AtomicU32::new(1);
+    let from: u32 = std::env::var("FROM").map_or(0, |v| v.parse().unwrap());
     let hands = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
     let mut runs: Vec<(u32, Run)> = std::thread::scope(|s| {
         let work = || {
             let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed));
             seeds
                 .take_while(|&seed| seed <= n)
-                .map(|seed| (seed, war(seed, scene)))
+                .map(|seed| (seed, war(seed + from, scene)))
                 .collect::<Vec<_>>()
         };
         let all: Vec<_> = (0..hands).map(|_| s.spawn(work)).collect();

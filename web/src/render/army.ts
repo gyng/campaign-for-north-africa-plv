@@ -84,7 +84,7 @@ export class Army {
   focus: number | null = null;
   private squads = new Map<number, Squad>();
   private columns = new Map<number, March>();
-  private combat: Combat;
+  readonly combat: Combat;
   private grid: Grid;
   private onRoad: Uint8Array;
   private session: Session;

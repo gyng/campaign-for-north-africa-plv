@@ -26,7 +26,12 @@ pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32
         Sky::Rain => r.weather.rain_cost,
         _ => 1.0,
     };
-    let extra = if cliff { way.cliff_extra } else { 0.0 };
+    let extra = match (cliff, road && !track) {
+        (false, _) => 0.0,
+        (true, true) => way.cliff_extra,
+        (true, false) if wheels => way.cliff_track,
+        (true, false) => way.cliff_extra,
+    };
     let (cost, wear) = if road && !track {
         (
             if wheels {
@@ -92,13 +97,19 @@ impl Game {
             if b != to && self.known[side][b] {
                 return None;
             }
+            let mines = if self.known_mines(b, side) {
+                self.through(unit, b)
+            } else {
+                0.0
+            };
             // Slipping past an enemy costs more than going round.
             Some(
-                cost + if b != to && self.near_known[side][b] {
-                    3.0
-                } else {
-                    0.0
-                },
+                cost + mines
+                    + if b != to && self.near_known[side][b] {
+                        3.0
+                    } else {
+                        0.0
+                    },
             )
         })
     }
@@ -125,6 +136,9 @@ impl Game {
             }
             return;
         }
+        if !unit.train.is_empty() {
+            return self.ride(u);
+        }
         if let Some(order) = &mut unit.order {
             order.wait -= DT;
             unit.state = State::Waiting;
@@ -133,6 +147,10 @@ impl Game {
             }
             if order.wait <= 0.0 {
                 let to = order.to;
+                if unit.step == 0.0 && self.board(u, to) {
+                    return;
+                }
+                let unit = &mut self.units[u];
                 unit.order = None;
                 // Finish the step already begun, so nothing jumps back.
                 let (from, next) = (
@@ -203,6 +221,7 @@ impl Game {
             unit.order = Some(Order { to, wait: 3.0 });
             return;
         };
+        let cost = cost + self.through(unit, next);
         let leaving = unit.step == 0.0 && self.enemy_near(hex, side);
         let unit = &mut self.units[u];
         if unit.wheels() && unit.stock[FUEL] <= 0.0 {
@@ -214,7 +233,12 @@ impl Game {
             return;
         }
         if leaving {
-            unit.spend(r.effort.break_off);
+            let locked = unit.hot > 0.0;
+            unit.spend(if locked {
+                r.effort.engaged
+            } else {
+                r.effort.break_off
+            });
         }
         unit.state = State::Moving;
         let pushed = unit.pace == Pace::Push && (!unit.italian || unit.fed);
@@ -250,6 +274,7 @@ impl Game {
             unit.force[TANKS] * (wear * r.wear.rate * r.tanks[unit.tank].wear * hot).min(0.2);
         unit.force[TANKS] -= lost;
         unit.broken += lost;
+        self.tread(u);
         self.enter(u);
     }
 
@@ -263,6 +288,7 @@ impl Game {
         if let Some(t) = self.map.town(hex) {
             if self.owner[t] != side {
                 self.owner[t] = side;
+                self.changed_hands(t);
                 self.tell(What::TownTaken, 2, hex, t as f32, side as f32);
                 self.take_port(t, side);
             }

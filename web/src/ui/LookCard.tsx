@@ -1,8 +1,9 @@
 // Cards for what is neither a unit nor a dump: towns, fights and truck columns.
-import { SIDES, mention, sideName, tons } from "../data/words.ts";
+import { SIDES, mention, percent, sideName, tons } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { TOWN_PAGES } from "../data/wiki.ts";
 import { Wiki } from "./Wiki.tsx";
+import { Shell } from "./Coast.tsx";
 import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
 import { FightSums } from "./FightSums.tsx";
@@ -30,6 +31,7 @@ function Town({ id }: { id: number }) {
   const [t, kind] = [session.towns[id], session.catalog.towns[id]];
   const here = [...session.units.values()].filter((u) => u.hex === t.hex);
   const dump = [...session.dumps.values()].find((d) => d.town === id);
+  const well = session.things.find((w) => w.hex === t.hex && session.catalog.things[w.kind] === "well");
   const seen = session.watching || t.side === session.side || session.sight[t.hex] > 0;
   return (
     <section className="card">
@@ -52,6 +54,17 @@ function Town({ id }: { id: number }) {
         <p className="dim">Forts: {kind.fort}. Each step makes an attack here one step harder.</p>
       )}
       {kind.oasis && <p className="dim">Its wells give water.</p>}
+      {well && well.b > 0 && <p className="bad">The well is spoiled</p>}
+      {well && !well.b && (
+        <Meter
+          name="Well"
+          value={well.a}
+          text={percent(well.a)}
+          tone="water"
+          title="Units here drink from it. It fills up again with time, and at once in the rain."
+        />
+      )}
+      {t.side !== session.side && <Shell hex={t.hex} />}
       <h3>Units here</h3>
       {here.length ? <Units list={here} /> : <p className="dim">{seen ? "None" : "Out of sight"}</p>}
       {dump && (dump.side === session.side || session.watching) && (

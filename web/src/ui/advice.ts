@@ -137,6 +137,17 @@ export function advice(desk: Desk): Advice {
         desk.goTo(towns[thin.town].x, towns[thin.town].z, 24),
       ),
     };
+  // Somebody holds a town that matters, and could make it harder to take.
+  const FORT = 1 << catalog.works.indexOf("fort");
+  const digger = staff?.keeps
+    .map((k) => led.find((u) => u.hex === towns[k.town].hex && u.work < 0 && u.goal < 0 && u.can & FORT))
+    .find(Boolean);
+  if (digger)
+    return {
+      id: `dig${digger.id}`,
+      text: `${name(digger)} has the time and the stores to build a fort at ${nearest(session, digger).name}. The enemy will want this town.`,
+      act: open("Build it", () => desk.send("work", digger.id, catalog.works.indexOf("fort"))),
+    };
   const lazy = led.find((u) => state(u) === "resting" && u.goal < 0 && u.cohesion >= 0 && u.fuel > 0.7);
   const front = [...session.dumps.values()].filter(
     (d) => d.side === session.side && d.base === 0 && led.some((u) => u.dump === d.id),

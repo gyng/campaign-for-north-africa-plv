@@ -45,13 +45,27 @@ impl Hash {
             u.delegated as u8,
             u.joining as u8,
             u.fed as u8,
+            u.work.map_or(9, |w| w.0 as u8),
+            u.fake as u8,
         ] {
             self.num(v as usize);
         }
         self.all(&u.force);
         self.all(&u.full);
         self.all(&u.stock);
-        self.all(&[u.broken, u.effort, u.cohesion, u.step, u.still, u.hot]);
+        self.num(u.train.len());
+        self.add(u.scouted);
+        self.all(&[u.green, u.morale]);
+        self.all(&[u.work.map_or(0.0, |w| w.1)]);
+        self.all(&[
+            u.broken,
+            u.effort,
+            u.cohesion,
+            u.before_pasta.unwrap_or(1.0),
+            u.step,
+            u.still,
+            u.hot,
+        ]);
     }
 }
 
@@ -124,6 +138,57 @@ impl Game {
         if !self.gauge.is_empty() {
             self.gauge.iter().for_each(|&g| h.num(g as usize));
             h.all(&self.relaid);
+        }
+        for f in &self.fields {
+            for v in [f.hex, f.side, f.dummy as usize, f.found as usize] {
+                h.num(v);
+            }
+        }
+        h.all(&self.wells);
+        h.all(&self.taken);
+        for on in self
+            .poisoned
+            .iter()
+            .chain(&self.auto_fleet)
+            .chain(&self.auto_raids)
+        {
+            h.num(*on as usize);
+        }
+        for c in &self.captives {
+            h.num(c.side);
+            h.num(c.hex);
+            h.all(&[c.points, c.step]);
+        }
+        for f in &self.freed {
+            h.add(f.0);
+            h.num(f.1);
+            h.all(&[f.2]);
+        }
+        for f in &self.fleets {
+            h.maybe(f.at);
+            h.all(&[f.guns, f.wait]);
+        }
+        for p in &self.parties {
+            h.num(p.side);
+            h.num(p.dump);
+            h.all(&[p.wait]);
+        }
+        for p in &self.lost_parties {
+            h.num(p.0);
+            h.add(p.1);
+        }
+        for t in &self.plans.taken {
+            h.add(*t);
+        }
+        for p in &self.plans.purpose {
+            h.num(p.take.len());
+            for &t in &p.take {
+                h.num(t);
+            }
+        }
+        for (hex, level) in self.forts.iter().enumerate().filter(|f| *f.1 > 0.0) {
+            h.num(hex);
+            h.all(&[*level]);
         }
         for f in &self.forming {
             h.num(f.0 as usize);

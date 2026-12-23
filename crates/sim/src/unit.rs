@@ -89,6 +89,8 @@ pub struct Unit {
     pub order: Option<Order>,
     /// Hexes still to enter, the next one last.
     pub way: Vec<usize>,
+    /// Stations and hexes of railway still to pass, the next one last. It is on a train.
+    pub train: Vec<usize>,
     pub goal: Option<usize>,
     /// Places to go after `goal`, in order.
     pub then: Vec<usize>,
@@ -100,8 +102,12 @@ pub struct Unit {
     pub step: f32,
     pub pace: Pace,
     pub stance: Stance,
+    /// What its engineers are at, and the seconds that are left of it.
+    pub work: Option<(crate::works::Work, f32)>,
     pub effort: f32,
     pub cohesion: f32,
+    /// Its cohesion before it fell apart for want of pasta. [52.6]
+    pub before_pasta: Option<f32>,
     pub stock: Goods,
     pub state: State,
     /// Seconds since it last moved or fought.
@@ -115,6 +121,12 @@ pub struct Unit {
     /// What it had then.
     pub glimpse: [f32; 5],
     pub gone: bool,
+    /// Points of morale that it can still gain by training. [17.3]
+    pub green: f32,
+    /// Canvas and wood on old lorries, which look like tanks from far off. [16.4]
+    pub fake: bool,
+    /// The tick up to which the other side knows exactly what it has, after a patrol. [16.1]
+    pub scouted: u32,
     /// The enemy stands on every way back to its own country.
     pub ringed: bool,
     /// Warnings already given, one bit each, so they are said once.
@@ -137,13 +149,14 @@ impl Unit {
             broken: 0.0,
             rearmed: 0,
             adrift: 0.0,
-            morale: r.morale,
+            morale: r.morale - r.green,
             size: r.size,
             hex,
             from: hex,
             slide: 0.0,
             order: None,
             way: vec![],
+            train: vec![],
             goal: None,
             then: vec![],
             delegated: false,
@@ -151,8 +164,10 @@ impl Unit {
             step: 0.0,
             pace: Pace::March,
             stance: Stance::Delay,
+            work: None,
             effort: 0.0,
             cohesion: 0.0,
+            before_pasta: None,
             stock: [0.0; 4],
             state: State::Resting,
             still: 0.0,
@@ -162,6 +177,9 @@ impl Unit {
             seen: None,
             glimpse: r.force,
             gone: false,
+            green: r.green,
+            fake: false,
+            scouted: 0,
             ringed: false,
             warned: 0,
         };
@@ -190,7 +208,10 @@ impl Unit {
         self.full.iter().sum::<f32>().max(0.01)
     }
     pub fn can_act(&self) -> bool {
-        !self.gone && self.cohesion > rules().effort.broken && self.state != State::Broken
+        !self.gone
+            && !self.fake
+            && self.cohesion > rules().effort.broken
+            && self.state != State::Broken
     }
     /// Spends effort. What goes over the allowance comes off cohesion, point for point. [6.21]
     pub fn spend(&mut self, effort: f32) {
@@ -309,6 +330,7 @@ impl Unit {
     }
     pub fn halt(&mut self) {
         self.way.clear();
+        self.train.clear();
         self.goal = None;
         self.order = None;
         self.then.clear();

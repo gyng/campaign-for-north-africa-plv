@@ -2,7 +2,7 @@
 import { TANK_PAGES } from "../../data/wiki.ts";
 import { Errata } from "../Errata.tsx";
 import { Wiki } from "../Wiki.tsx";
-import { percent } from "../../data/words.ts";
+import { WORKS, percent, workCost } from "../../data/words.ts";
 import { useDesk } from "../desk.ts";
 import { expect } from "../odds.ts";
 import { Table } from "./Table.tsx";
@@ -90,6 +90,21 @@ export function Rules() {
             { name: "Wear", about: "How often it breaks down.", number: true, cell: (t) => t.wear },
           ]}
         />
+      </section>
+      <section>
+        <h3>Engineers and patrols</h3>
+        <Table
+          rows={WORKS.map((w, i) => ({ ...w, i }))}
+          id={(w) => w.name}
+          columns={[
+            { name: "Work", cell: (w) => w.name },
+            { name: "Takes", cell: (w) => workCost(catalog, w.i) },
+          ]}
+        />
+        <p className="dim">
+          Divisions and brigades have engineers of their own. They work while the unit stands still and nobody
+          shoots at it, and stop in rain and storms.
+        </p>
       </section>
       <section>
         <h3>Ground</h3>

@@ -21,13 +21,14 @@ import { Delegate } from "./Delegate.tsx";
 import { FightBrief } from "./FightBrief.tsx";
 import { Drape, flagOf } from "./Flag.tsx";
 import { GroupCard } from "./GroupCard.tsx";
-import { Orders } from "./Orders.tsx";
+import { AtWork, Orders } from "./Orders.tsx";
 import { PERSON_PAGES, TANK_PAGES, kitOf, unitPage } from "../data/wiki.ts";
 import { useDesk } from "./desk.ts";
 import { Way } from "./hood/Way.tsx";
 import { given, task, thought } from "./thought.ts";
 import { Rank } from "./Rank.tsx";
 import { Wiki } from "./Wiki.tsx";
+import { Shell } from "./Coast.tsx";
 import { Errata } from "./Errata.tsx";
 import { Entries } from "./Entries.tsx";
 import { Meter, Tip } from "./kit.tsx";
@@ -362,8 +363,20 @@ export function UnitCard() {
         <p className="dim">{u.seen ? "Enemy" : `Enemy, last seen ${whereabouts(session, u)}`}</p>
         {u.seen > 0 && <FightBrief u={u} />}
         {u.seen > 0 && <Live u={u} />}
-        <Force u={u} exact={false} />
+        {u.scouted > 0 && <p className="good">Counted by a patrol</p>}
+        <Force u={u} exact={u.scouted > 0} />
+        <Shell hex={u.hex} />
         <Recent id={u.id} />
+      </section>
+    );
+  if (u.fake)
+    return (
+      <section className={`card ${kind.nation}`}>
+        <h2>Dummy tanks</h2>
+        <p className="dim">
+          Canvas and wood. The enemy sees a tank battalion here, until a patrol or an attack comes close.
+        </p>
+        <Live u={u} />
       </section>
     );
   const span = catalog.best - catalog.brokenAt;
@@ -376,6 +389,14 @@ export function UnitCard() {
         <Title kind={kind} u={u} />
       </Leader>
       <Status u={u} />
+      <AtWork u={u} />
+      {u.train > 0 && <p className="dim">On a train. It marches on from the station.</p>}
+      {u.green > 0 && (
+        <p className="dim">
+          Still green. {u.green >= 0.95 ? "A point" : `${percent(u.green)} of a point`} of morale to gain by
+          resting in a big town far from the enemy.
+        </p>
+      )}
       <Commander u={u} />
       <FightBrief u={u} />
       {!session.watching && <Orders units={units} />}

@@ -62,10 +62,13 @@ export function thought(s: Session, grid: Grid, n: Note): [does: string, because
 /** Why the general gave a unit that place. */
 export function given(s: Session, m: Mind, n: Note) {
   const town = s.towns.findIndex((t) => t.hex === n.task);
-  if (m.keeps.some((k) => k.town === town)) return "the enemy is close to it";
+  if (m.keeps.some((k) => k.town === town))
+    return m.keep.includes(town) ? "the enemy needs it to win" : "the enemy is close to it";
   if (m.mood === "sits") return "orders are to stay for now";
   if (m.mood === "buildsUp") return "to gather strength for the next push";
   if (m.mood === "weak")
     return `too weak to go forward: ${Math.round(m.free)} attack points, and ${Math.round(m.dare)} are needed`;
-  return m.wants.some((w) => w.town === town) ? "the best mix of worth and distance" : "";
+  if (m.take.includes(town))
+    return m.now < 0 && m.best > 0 ? "we need it to win" : "it makes for a better end";
+  return m.wants.some((w) => w.town === town) ? "on the way, or worth having" : "";
 }

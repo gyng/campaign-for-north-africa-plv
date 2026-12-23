@@ -189,6 +189,7 @@ row!(Way {
     track_motor: f32,
     track_wear: f32,
     cliff_extra: f32,
+    cliff_track: f32,
 });
 row!(Effort {
     foot: f32,
@@ -202,6 +203,8 @@ row!(Effort {
     attack: f32,
     defend: f32,
     break_off: f32,
+    engaged: f32,
+    yields: f32,
     detach: f32,
     dump: f32,
     rest: f32,
@@ -261,6 +264,7 @@ row!(Supply {
     draw: f32,
     leak: [f32; 2],
     leak_hot: f32,
+    leak_tins: f32,
     dump_town: f32,
     dump_open: f32,
     dumps: usize,
@@ -293,6 +297,33 @@ row!(RailRow {
     relay: [f32; 2],
     trains: [f32; 2],
     station: usize,
+    ride: [f32; 2],
+    least: i32,
+});
+row!(Rear {
+    well: f32,
+    refill: f32,
+    walk: f32,
+    feed: f32,
+    back: u32,
+    train: f32,
+});
+row!(FleetRow {
+    range: i32,
+    refit: f32,
+    harm: f32,
+    bombed: f32,
+});
+row!(Raiders {
+    pace: f32,
+    often: f32,
+    worth: f32,
+    luck: f32,
+    harm: f32,
+    port: f32,
+    leader: f32,
+    caught: f32,
+    again: u32,
 });
 row!(Ships {
     landed: f32,
@@ -318,6 +349,32 @@ row!(WeatherRow {
     rain_cost: f32,
     frost: [f32; 2],
     wide: bool
+});
+row!(Works {
+    men: f32,
+    lay: f32,
+    dummy: f32,
+    dig: f32,
+    mine_ammo: f32,
+    mine_stores: f32,
+    dummy_stores: f32,
+    fort_stores: f32,
+    crossing: f32,
+    risk: f32,
+    loss: f32,
+    wear: f32,
+    screen: f32,
+    levels: f32,
+    shift: Vec<f32>,
+    batter: f32,
+    poison: f32,
+    sweeten: f32,
+    patrol: f32,
+    patrol_lost: f32,
+    patrol_known: f32,
+    decoy: f32,
+    decoy_stores: f32,
+    decoys: usize,
 });
 row!(Wear { rate: f32 });
 row!(TankRow {
@@ -364,9 +421,14 @@ row!(SceneRow {
     gives_up: f32,
     one_kind: f32,
     small_port: f32,
+    tins: u32,
     build: [u32; 2],
     drive: [u32; 2],
     fit: [f32; 2],
+    mines: [Vec<String>; 2],
+    forts: [Vec<String>; 3],
+    warships: [f32; 2],
+    raiders: [usize; 2],
 });
 row!(StockRow {
     side: usize,
@@ -417,6 +479,8 @@ pub struct UnitRow {
     pub lift: bool,
     /// The stage in which it is sent to another front, or 0.
     pub leaves: u32,
+    /// Points of morale that it lacks until it has trained.
+    pub green: f32,
     /// New tanks: from which stage, which, and how many points of them.
     pub rearm: Vec<(u32, usize, f32)>,
     pub at: String,
@@ -458,6 +522,10 @@ pub struct Rules {
     pub air: Air,
     pub weather: WeatherRow,
     pub wear: Wear,
+    pub works: Works,
+    pub rear: Rear,
+    pub fleet: FleetRow,
+    pub raiders: Raiders,
     pub tanks: Vec<TankRow>,
     /// Of every scenario, the first one's first.
     pub units: Vec<UnitRow>,
@@ -530,6 +598,7 @@ impl Rules {
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
                 leaves: t.get("leaves")?,
+                green: t.get("green")?,
                 rearm,
                 at: t.get("at")?,
                 aim: match t.get::<String>("aim")?.as_str() {
@@ -641,6 +710,10 @@ impl Rules {
             air: Air::read(&one("air")?)?,
             weather: WeatherRow::read(&one("weather")?)?,
             wear: Wear::read(&one("wear")?)?,
+            works: Works::read(&one("works")?)?,
+            rear: Rear::read(&one("rear")?)?,
+            fleet: FleetRow::read(&one("fleet")?)?,
+            raiders: Raiders::read(&one("raiders")?)?,
             units,
             tanks: tanks
                 .iter()

@@ -4,6 +4,7 @@ import {
   CircleHelp,
   CloudRain,
   CloudSun,
+  Medal,
   Menu,
   Pause,
   Plane,
@@ -94,11 +95,11 @@ export function Tools() {
       >
         <Truck />
       </Icon>
-      {session.side === 0 && session.theatre.fleet && (
+      {session.ships && (
         <Icon
           name="Ships"
-          auto={!watching && hud.autoMix > 0 && hud.autoShips > 0}
-          about="What they carry, and to which port."
+          auto={!watching && (session.cargo ? hud.autoMix > 0 && hud.autoShips > 0 : hud.autoFleet > 0)}
+          about={session.cargo ? "What they carry, and to which port." : "The warships off the coast."}
           keys="V"
           on={desk.panel === "ships"}
           mark="ships"
@@ -118,6 +119,19 @@ export function Tools() {
           onClick={open("air")}
         >
           <Plane />
+        </Icon>
+      )}
+      {!session.watching && (
+        <Icon
+          name="Your general"
+          auto={session.mine.length > 0 && session.mine.every((u) => u.delegated)}
+          about="What the campaign asks for, and what your staff would do."
+          keys="."
+          on={desk.panel === "staff"}
+          mark="staff"
+          onClick={open("staff")}
+        >
+          <Medal />
         </Icon>
       )}
       {session.watching && (

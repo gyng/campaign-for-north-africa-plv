@@ -8,7 +8,7 @@ use crate::supply::Leg;
 use crate::unit::*;
 use std::fmt::Write;
 
-pub const UNIT: [&str; 53] = [
+pub const UNIT: [&str; 60] = [
     "id",
     "row",
     "group",
@@ -62,6 +62,22 @@ pub const UNIT: [&str; 53] = [
     "eats",
     "drinks",
     "ringed",
+    // The pieces of work it can begin now, a bit for each, the one it is at or -1, and the share that is done.
+    "can",
+    "work",
+    "done",
+    "green",
+    "fake",
+    "train",
+    "scouted",
+];
+/// What else lies on the map. See `MARKS` for `kind`; what `a` and `b` are depends on it.
+pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
+/// - fort: `a` is its level.
+/// - well: `a` is how full it is, and `b` 1 if it is spoiled.
+/// - captives: `a` is points of men. - party: raiders on their way, `a` is the dump and `b` the seconds left.
+pub const THINGS: [&str; 7] = [
+    "mines", "dummy", "fort", "well", "captives", "party", "fleet",
 ];
 pub const DUMP: [&str; 21] = [
     "id",
@@ -108,7 +124,7 @@ pub const BATTLE: [&str; 18] = [
     "rawDefence",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
-pub const HUD: [&str; 42] = [
+pub const HUD: [&str; 51] = [
     "tick",
     "stage",
     "part",
@@ -152,6 +168,17 @@ pub const HUD: [&str; 42] = [
     "beaten1",
     "retreats1",
     "trucksLost1",
+    // The fleet of this side: its guns, seconds left at sea or in port, and whether it is out. Then its raiders.
+    "guns",
+    "sailing",
+    "atCoast",
+    "autoFleet",
+    "parties",
+    "ready",
+    "autoRaids",
+    // Points of prisoners that each side has taken.
+    "taken0",
+    "taken1",
 ];
 
 /// A unit in the film.
@@ -174,12 +201,14 @@ pub struct Views {
     pub battles: Vec<f32>,
     pub towns: Vec<f32>,
     pub hud: Vec<f32>,
-    /// What the computer's generals think, for each side it runs: `MIND`, then how many towns it keeps and how many
+    /// What the computer's generals think, for each side it runs: how it stands, what it is after, how many towns it keeps and how many
     /// units it leads, then the towns (town, points asked, points sent) and the units (id, row, group, hex of the
     /// unit, hex it should be on, a row of `WHYS`). The page decides who may read it.
     pub mind: Vec<f32>,
     /// What happened: kind, x, z, a, b, hex.
     pub events: Vec<f32>,
+    /// Rows of `THING`.
+    pub things: Vec<f32>,
     /// One for each hex this side can see.
     pub sight: Vec<u8>,
     /// How well our dumps reach each hex: 0 not at all, 255 on top of one.
@@ -194,7 +223,12 @@ fn heading(g: &Game, a: usize, b: usize) -> f32 {
 /// The thoughts of a general as numbers. See `Views::mind`.
 pub fn mind(out: &mut Vec<f32>, g: &Game, side: usize, m: &crate::brain::Mind) {
     out.extend([side as f32, m.free, m.known, m.dare, m.mood as u8 as f32]);
-    out.extend([m.keeps.len(), m.wants.len(), m.notes.len()].map(|n| n as f32));
+    let p = &m.purpose;
+    out.extend([p.now as f32, p.then as f32]);
+    let lists = [m.keeps.len(), m.wants.len(), m.notes.len()];
+    out.extend(lists.map(|n| n as f32));
+    out.extend([p.take.len(), p.keep.len()].map(|n| n as f32));
+    out.extend(p.take.iter().chain(&p.keep).map(|&t| t as f32));
     for &(town, need, sent) in &m.keeps {
         out.extend([town as f32, need, sent]);
     }
@@ -373,6 +407,19 @@ impl Views {
             let known = all || s == side || g.over.is_some();
             self.hud.extend(tally.map(|n| if known { n } else { -1.0 }));
         }
+        let s = if all { 0 } else { side };
+        let f = &g.fleets[s];
+        self.hud.extend([
+            f.guns,
+            f.wait,
+            f.at.is_some() as u8 as f32,
+            g.auto_fleet[s] as u8 as f32,
+            g.scene().raiders[s] as f32,
+            g.ready_parties(s) as f32,
+            g.auto_raids[s] as u8 as f32,
+        ]);
+        self.hud.extend(g.taken);
+        self.lay_out(g, side);
         self.events.clear();
         for e in &g.events {
             if all || e.side == side || (e.side == 2 && self.heard(g, side, e)) {
@@ -383,11 +430,55 @@ impl Views {
         }
     }
 
+    /// Everything else that lies on the map, as far as this side knows of it.
+    fn lay_out(&mut self, g: &Game, side: usize) {
+        self.things.clear();
+        let all = side == WATCHER;
+        let knows = |s: usize, hex: usize| all || s == side || g.sight[side][hex];
+        let mut put = |kind: usize, hex: usize, whose: usize, a: f32, b: f32| {
+            let (x, z) = g.map.grid.centre(hex);
+            self.things
+                .extend([kind as f32, hex as f32, x, z, whose as f32, a, b]);
+        };
+        for f in &g.fields {
+            let own = all || f.side == side;
+            if own || f.found {
+                put((own && f.dummy) as usize, f.hex, f.side, 0.0, 0.0);
+            }
+        }
+        for (hex, &level) in g.forts.iter().enumerate() {
+            if level > 0.0 {
+                put(2, hex, 2, level, 0.0);
+            }
+        }
+        for (t, town) in g.map.towns.iter().enumerate() {
+            if let Some(room) = g.well_room(t).filter(|_| knows(g.owner[t], town.hex)) {
+                let bad = g.poisoned[t] as u8 as f32;
+                put(3, town.hex, g.owner[t], g.wells[t] / room, bad);
+            }
+        }
+        for c in g.captives.iter().filter(|c| knows(c.side, c.hex)) {
+            put(4, c.hex, c.side, c.points, 0.0);
+        }
+        for p in g.parties.iter().filter(|p| all || p.side == side) {
+            put(5, g.dumps[p.dump].hex, p.side, p.dump as f32, p.wait);
+        }
+        for (s, f) in g.fleets.iter().enumerate() {
+            if let Some(hex) = f.at.filter(|&h| knows(s, h)) {
+                put(6, hex, s, f.guns, f.wait);
+            }
+        }
+    }
+
     /// News for both sides still needs somebody of ours to see it, unless everybody would hear.
     fn heard(&self, g: &Game, side: usize, e: &crate::events::Event) -> bool {
         use crate::events::What::*;
         match e.what {
             Weather | Over | TownTaken | PortHit => true,
+            // Its own fleet and raiders report home, and so does whoever was hit by them.
+            Fleet | Raid if e.a as usize == side || (e.b > 0.0 && matches!(e.what, Raid)) => true,
+            Freed if e.b as usize == side => true,
+            Unmasked if e.a as usize == side => true,
             ColumnLost | DumpTaken | Destroyed | Surrendered if e.b as usize == side => true,
             _ => g.sight[side][e.hex],
         }
@@ -413,12 +504,24 @@ impl Views {
             );
             (bx + (ax - bx) * t, bz + (az - bz) * t)
         } else {
-            between(g, u.hex, u.way.last().copied(), u.step)
+            between(g, u.hex, u.train.last().or(u.way.last()).copied(), u.step)
         };
         // An enemy's strength is only a guess, in fives and tenths, and from when it was last seen.
         let guess = |v: f32| if mine { v } else { (v / 5.0).ceil() * 5.0 };
-        let force = if mine || now { u.force } else { u.glimpse };
-        let share = force.iter().sum::<f32>() / u.full_points();
+        // Dummy tanks look like a battalion of real ones, and a patrol counts what is there.
+        let scouted = !mine && u.scouted > g.tick;
+        let guess = |v: f32| if scouted { v.round() } else { guess(v) };
+        let fake = u.fake && !mine;
+        let force = if (mine || now) && !fake {
+            u.force
+        } else {
+            u.glimpse
+        };
+        let share = if u.fake {
+            1.0
+        } else {
+            force.iter().sum::<f32>() / u.full_points()
+        };
         let share = if mine {
             share
         } else {
@@ -501,6 +604,19 @@ impl Views {
             .map(hide),
         );
         self.units.push(hide(u.ringed as u8 as f32));
+        let leads = mine && side != WATCHER;
+        let can = crate::works::ALL.iter().enumerate();
+        let can = can.filter(|(_, &w)| leads && g.can_work(id, w).is_ok());
+        let work = u.work.filter(|_| mine);
+        self.units.extend([
+            can.map(|(i, _)| (1u32 << i) as f32).sum(),
+            work.map_or(-1.0, |(w, _)| w as u8 as f32),
+            work.map_or(0.0, |(w, left)| 1.0 - left / Game::work_secs(w)),
+            hide(u.green).max(0.0),
+            (mine && u.fake) as u8 as f32,
+            (mine && !u.train.is_empty()) as u8 as f32,
+            scouted as u8 as f32,
+        ]);
     }
 
     fn reel(&mut self, g: &Game) {
@@ -756,6 +872,18 @@ pub fn catalog(g: &Game) -> String {
     );
     put("groups", words(GROUPS.map(|g| g.0)));
     put("missions", words(MISSIONS));
+    put("works", words(crate::works::WORKS));
+    // Stages, tons of ammunition and tons of stores for each.
+    put(
+        "workCosts",
+        list(crate::works::ALL.iter().map(|&w| {
+            let cost = Game::work_cost(w);
+            let stages = Game::work_secs(w) / r.time.stage_secs;
+            format!("[{stages},{},{}]", cost[AMMO], cost[STORES])
+        })),
+    );
+    put("thing", words(THING));
+    put("things", words(THINGS));
     put("goods", words(r.supply.goods.iter().map(String::as_str)));
     put("refusals", words(r.refusals.iter().map(String::as_str)));
     put("events", words(EVENTS));

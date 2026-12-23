@@ -22,6 +22,9 @@
 # [stock]: dumps at the start. [level]: ports that do not work in full. [worth]: how much the computer wants
 #   a town, where the map says something else.
 [scenario]
+# The Mediterranean Fleet at Alexandria, and the Long Range Desert Group with the Special Air Service. [27.0, 30.0]
+warships = [0, 12]
+raiders = [0, 2]
 endings = []
 origin = ""
 kind = "campaign"
@@ -43,6 +46,7 @@ name = "Race for Tobruk"
 about = "Rommel has just landed, and the British have sent their best troops to Greece. Tobruk is the port both sides need."
 # From the third stage of turn 26 to the end of turn 38. [61.2]
 from = "1941-03-24"
+tins = 68
 to = "1941-06-18"
 stages = 37
 goal = ["Take Tobruk and hold it at the end", "Still hold Tobruk at the end"]
@@ -64,11 +68,14 @@ roll = [2000, 2500, 2000, 3000]
 turns = [0, 1, 5, 9]
 
 [scenario.compass]
+# The camps of the Tenth Army.
+forts = [["barrani", "@25.9,31.45", "@25.75,31.38"], ["bardia"], []]
 small_port = 1000
 origin = "After the board game's Italian campaign, moved on to December 1940"
 name = "Operation Compass"
 about = "The Italian Tenth Army sits in its camps inside Egypt. A small, fast British force slips in between them."
 from = "1940-12-09"
+tins = 113
 to = "1941-02-10"
 stages = 27
 goal = ["Still hold Tobruk at the end", "Take Tobruk and hold it at the end"]
@@ -93,6 +100,9 @@ dug = [3, 0]
 sit = [27, 0]
 
 [scenario.crusader]
+# The frontier posts from Halfaya to Bardia, and mines on both sides of the ring round Tobruk.
+mines = [["@24.98,31.5", "@24.9,31.52"], ["@23.95,31.98", "@24.08,31.99"]]
+forts = [["sollum", "capuzzo"], ["bardia"], []]
 origin = "From the board game's set-up"
 name = "Operation Crusader"
 about = "Tobruk has been cut off since April. The new Eighth Army crosses the wire from Egypt to reach it."
@@ -121,6 +131,11 @@ dug = [3, 0]
 sit = [3, 0]
 
 [scenario.gazala]
+# The Germans had a party of their own by now. [27.4]
+raiders = [1, 2]
+# The British line from the sea to Bir Hacheim, with the boxes that held it.
+mines = [[], ["@23.38,32.03", "@23.42,31.96", "@23.45,31.9", "@23.46,31.83", "@23.48,31.77", "@23.49,31.7", "@23.5,31.64"]]
+forts = [["gazala", "hacheim", "@23.6,31.87", "adem"], [], []]
 origin = "Ours. The board game has no set-up for this battle"
 name = "Gazala"
 about = "Two armies face each other across a line of boxes and mines. Rommel means to drive round the end of it."
@@ -148,6 +163,12 @@ dug = [1, 3]
 sit = [0, 16]
 
 [scenario.alamein]
+# The Germans had a party of their own by now. [27.4]
+raiders = [1, 2]
+# Both lines between the sea and the Qattara Depression.
+mines = [["@28.78,30.86", "@28.77,30.8", "@28.75,30.73", "@28.74,30.67", "@28.72,30.61"],
+  ["@28.9,30.76", "@28.89,30.69", "@28.87,30.62"]]
+forts = [["alamein"], [], []]
 origin = "From the board game's set-up"
 name = "El Alamein"
 about = "The Axis has run out of road between the sea and the Qattara Depression. Eighth Army is ready to break it."
@@ -176,11 +197,14 @@ dug = [3, 0]
 sit = [24, 2]
 
 [scenario.mechili]
+warships = [0, 0]
+raiders = [0, 0]
 origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "Mechili"
 about = "Two columns meet in the open desert. The crossroads at Mechili lies half way between them."
 from = "1941-04-07"
+tins = 62
 to = "1941-04-30"
 stages = 10
 goal = ["Hold Mechili at the end", "Hold Mechili at the end"]
@@ -197,11 +221,14 @@ sit = [0, 0]
 rout = 0.25
 
 [scenario.passes]
+warships = [0, 0]
+raiders = [0, 0]
 origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "The frontier passes"
 about = "Fort Capuzzo stands above the passes at Sollum and Halfaya. The road into Libya runs past its walls."
 from = "1941-06-15"
+tins = 33
 to = "1941-07-08"
 stages = 10
 goal = ["Still hold Fort Capuzzo at the end", "Take Fort Capuzzo and hold it at the end"]
@@ -219,11 +246,14 @@ sit = [2, 0]
 rout = 0.25
 
 [scenario.derna]
+warships = [0, 0]
+raiders = [0, 0]
 origin = "Ours, with units that were near there at the time"
 kind = "skirmish"
 name = "Dash for Derna"
 about = "Derna lies empty on its narrow shelf below the cliffs. Both sides are one march away from its harbour."
 from = "1941-04-05"
+tins = 63
 to = "1941-04-26"
 stages = 9
 goal = ["Hold Derna at the end", "Hold Derna at the end"]
@@ -240,10 +270,13 @@ sit = [0, 0]
 rout = 0.25
 
 [scenario.lesson]
+warships = [0, 0]
+raiders = [0, 0]
 kind = "lesson"
 name = "First orders"
 about = "A quiet corner near El Agheila, with three rested units and one tired enemy."
 from = "1941-03-24"
+tins = 68
 to = "1941-10-20"
 stages = 90
 goal = ["Take Mersa Brega", "Hold Mersa Brega"]

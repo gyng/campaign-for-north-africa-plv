@@ -7,6 +7,8 @@
 # A point is two companies of men, ten tanks or two batteries of guns. All strengths and all morale are our estimates, and
 # so is every date after the first days.
 [scenario]
+# The battleships and cruisers of the bombardment force. Our estimate, on the scale of the desert game. new
+warships = [20, 0]
 origin = ""
 kind = "campaign"
 trucks_new = [10, 2]

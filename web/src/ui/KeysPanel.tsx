@@ -33,7 +33,7 @@ const KEYS = {
     ["P", "The land, the printed map over it, or paper alone"],
     ["F9", "Only the land: hides units, names and panels"],
     ["0", "The camera follows the action by itself"],
-    ["F, V, B", "Supply, ships, aircraft"],
+    ["F, V, B, .", "Supply, ships, aircraft, your general"],
     ["E, N, I", "Log, numbers, under the hood"],
     ["F4", "Calendar"],
     ["Space, + and \u2212", "Pause and speed"],

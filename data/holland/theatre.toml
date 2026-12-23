@@ -47,3 +47,7 @@ water = 0.03
 carry = [1.6, 8, 5, 30]
 # 80 km of road, or 13 of fields.
 haul = 40
+
+[rail]
+# No troops go by train here: the line was cut everywhere. new
+ride = [0, 0]

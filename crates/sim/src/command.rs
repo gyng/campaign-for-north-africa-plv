@@ -24,6 +24,13 @@ pub enum Refusal {
     NotYourPort,
     TooClose,
     Over,
+    NoEngineers,
+    BadGround,
+    NothingToDo,
+    NoMaterials,
+    NoFleet,
+    OutOfRange,
+    NoRaiders,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -99,6 +106,19 @@ pub enum Command {
     AutoAir {
         on: bool,
     },
+    /// Sets the engineers of a unit to work, or stops them.
+    Work {
+        unit: usize,
+        work: Option<crate::works::Work>,
+    },
+    /// The fleet shells a hex of coast. Beyond the map, the staff decide.
+    Fleet {
+        hex: usize,
+    },
+    /// A party goes for a dump of the enemy. Beyond the list, the staff decide.
+    Raid {
+        dump: usize,
+    },
     /// What sort of general the computer is for a side. See `General::decode`.
     General {
         side: usize,
@@ -141,6 +161,12 @@ impl Command {
             15 => Command::Delegate { unit: x, on: b > 0 },
             16 => Command::AutoAir { on: a > 0 },
             17 => Command::General { side: x, sort: y },
+            18 => Command::Work {
+                unit: x,
+                work: crate::works::ALL.get(y).copied(),
+            },
+            19 => Command::Fleet { hex: x },
+            20 => Command::Raid { dump: x },
             _ => return None,
         })
     }
@@ -299,6 +325,53 @@ impl Game {
             Delegate { unit, on } => {
                 self.mine(side, unit)?;
                 self.units[unit].delegated = on;
+            }
+            Fleet { hex } => {
+                if self.fleets[side].guns <= 0.0 {
+                    return Err(Refusal::NoFleet);
+                }
+                if hex >= self.map.grid.len() {
+                    self.auto_fleet[side] = true;
+                    return Ok(());
+                }
+                if !self.in_reach(side, hex) {
+                    return Err(Refusal::OutOfRange);
+                }
+                if self.fleets[side].at.is_none() && self.fleets[side].wait > 0.0 {
+                    return Err(Refusal::NoFleet);
+                }
+                self.auto_fleet[side] = false;
+                self.sail_fleet(side, hex);
+            }
+            Raid { dump } => {
+                if dump >= self.dumps.len() {
+                    self.auto_raids[side] = true;
+                    return Ok(());
+                }
+                let d = &self.dumps[dump];
+                if d.gone || d.side == side {
+                    return Err(Refusal::NoUnit);
+                }
+                if self.ready_parties(side) == 0 {
+                    return Err(Refusal::NoRaiders);
+                }
+                self.auto_raids[side] = false;
+                self.send_party(side, dump);
+            }
+            Work { unit, work } => {
+                use crate::works::Bar;
+                self.mine(side, unit)?;
+                let Some(work) = work else {
+                    self.units[unit].work = None;
+                    return Ok(());
+                };
+                self.begin(unit, work).map_err(|b| match b {
+                    Bar::NoEngineers => Refusal::NoEngineers,
+                    Bar::Ground => Refusal::BadGround,
+                    Bar::Nothing => Refusal::NothingToDo,
+                    Bar::Enemy => Refusal::TooClose,
+                    Bar::Goods => Refusal::NoMaterials,
+                })?;
             }
             AutoAir { on } => {
                 self.auto_air[side] = on;

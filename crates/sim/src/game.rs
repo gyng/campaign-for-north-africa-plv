@@ -105,10 +105,27 @@ pub struct Game {
     pub(crate) near: Vec<u32>,
     /// Whose trains can run on each hex of railway: a side, or 2 for nobody's.
     pub gauge: Vec<u8>,
+    pub fields: Vec<crate::works::Field>,
+    /// The level of the fortification on each hex.
+    pub forts: Vec<f32>,
+    /// Tons in the well of each town, and whether somebody spoiled it.
+    pub wells: Vec<f32>,
+    pub poisoned: Vec<bool>,
+    pub captives: Vec<crate::rear::Captives>,
+    /// Prisoners who got away: the stage in which they fight again, their side and their points.
+    pub(crate) freed: Vec<(u32, usize, f32)>,
+    /// Points of prisoners that each side has taken in the whole war.
+    pub taken: [f32; 2],
+    pub fleets: [crate::fleet::Fleet; 2],
+    pub auto_fleet: [bool; 2],
+    pub parties: Vec<crate::fleet::Party>,
+    /// Parties that were caught: the side, and the stage in which there is another.
+    pub(crate) lost_parties: Vec<(usize, u32)>,
+    pub auto_raids: [bool; 2],
     /// Part of the next hex of railway that each side has relaid.
     pub(crate) relaid: [f32; 2],
     pub(crate) rng: Rng,
-    pub(crate) plans: crate::brain::Plans,
+    pub plans: crate::brain::Plans,
 }
 
 impl Game {
@@ -194,6 +211,21 @@ impl Game {
             lines: Default::default(),
             near: map.grid.neighbours(),
             gauge: vec![],
+            fields: vec![],
+            forts: vec![0.0; n],
+            wells: vec![0.0; towns],
+            poisoned: vec![false; towns],
+            captives: vec![],
+            freed: vec![],
+            taken: [0.0; 2],
+            fleets: scene.warships.map(|guns| crate::fleet::Fleet {
+                guns,
+                ..Default::default()
+            }),
+            auto_fleet: [true; 2],
+            parties: vec![],
+            lost_parties: vec![],
+            auto_raids: [true; 2],
             relaid: [0.0; 2],
             rng: Rng::new(seed),
             plans: Default::default(),
@@ -208,6 +240,8 @@ impl Game {
         for u in &mut g.units {
             u.still = scene.dug[u.side] * r.time.stage_secs;
         }
+        g.lay_works();
+        g.fill_wells(1e6);
         g.set_up_supply();
         g.sail();
         g.look();
@@ -254,6 +288,13 @@ impl Game {
         if self.tick.is_multiple_of(10) {
             self.eat(1.0);
             self.trains(1.0);
+            self.toil(1.0);
+            let part = 1.0 / rules().time.stage_secs;
+            self.fill_wells(part);
+            self.herd(part);
+            self.train(part);
+            self.steam(1.0);
+            self.sneak(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();
@@ -307,9 +348,11 @@ impl Game {
         // Columns take the way that was worked out in the old weather until the staff look again.
         self.find_ways();
         self.roll_weather();
+        self.bake();
         self.price_steps();
         self.reinforce(stage);
         self.long_war(stage);
+        self.welcome_back(stage);
         if self.over.is_some() {
             return;
         }
@@ -593,7 +636,11 @@ impl Game {
             for u in self.units.iter_mut().filter(|u| !u.gone && u.side != side) {
                 if sight[u.hex] {
                     u.seen = Some((u.hex, self.tick));
-                    u.glimpse = u.force;
+                    u.glimpse = if u.fake {
+                        [0.0, 12.0, 0.0, 0.0, 0.0]
+                    } else {
+                        u.force
+                    };
                     known[u.hex] = true;
                     for n in self.map.grid.around(u.hex).into_iter().flatten() {
                         near[n] = true;

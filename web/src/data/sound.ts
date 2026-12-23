@@ -2,14 +2,15 @@
 import type { SoundName } from "../ui/desk.ts";
 import type { Place } from "./barks.ts";
 
-/** Takes of one sound, and how loud. */
-export type Cue = { files: string[]; gain: number };
+/** Takes of one sound, how loud, and how fast: slower is deeper and bigger. */
+export type Cue = { files: string[]; gain: number; rate?: number };
 /** Decibels, from about -16 LUFS for single sounds and -20 for loops. */
 const amp = (db: number) => 10 ** (db / 20);
 const cue = (name: string, db: number, takes = 1): Cue => ({
   files: takes > 1 ? Array.from({ length: takes }, (_, i) => `${name}-${i + 1}.webm`) : [`${name}.webm`],
   gain: amp(db),
 });
+const at = (rate: number, c: Cue): Cue => ({ ...c, rate });
 
 /** Answers to the player, the same wherever the camera is. All the parts of one start together. */
 export const DESK: Record<SoundName, Cue[]> = {
@@ -39,6 +40,16 @@ export const MAP: Record<string, Cue> = {
   columnLost: cue("wreck", -7, 2),
   portHit: cue("bombs", -2, 4),
   arrived: cue("arrive", -13),
+  workDone: cue("dump", -13, 2),
+};
+/** The same, for what takes more than one of them. */
+export const BANG: Record<string, Cue[]> = {
+  // Sharp and close to the ground, and then the pieces come down.
+  mines: [at(1.5, cue("blow", -7)), at(1.2, cue("wreck", -6, 2))],
+  raid: [at(1.1, cue("blow", -4)), cue("wreck", -8, 2)],
+  // Fifteen-inch guns, and what they do on shore.
+  salvo: [at(0.62, cue("naval", -3, 2)), at(0.7, cue("blow", -10))],
+  shells: [at(0.72, cue("bombs", -4, 4))],
 };
 /** A round of a battle is one of these, by who is in it. */
 export const FIGHT = {

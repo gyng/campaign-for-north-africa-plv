@@ -154,6 +154,7 @@ export function fullName(s: Session, id: number) {
   const n = s.names.get(id);
   if (!n) return "An enemy unit";
   const kind = s.catalog.units[n.row];
+  if (s.units.get(id)?.fake) return "Dummy tanks";
   return n.group ? `${s.catalog.groups[n.group - 1]} group, ${kind.name}` : kind.name;
 }
 /** A unit's name inside a sentence. `Rich` writes it out, with its counter before it. */
@@ -275,11 +276,96 @@ export function news(s: Session, e: GameEvent): News | null {
       return say(`${who()} has no water for pasta. It cannot push.`, "bad");
     case "wavering":
       return say(`${who()} is close to breaking. Let it rest.`, "bad");
+    case "mines":
+      return say(`${who()} runs into a minefield near ${near()}.`, mine ? "bad" : "good");
+    case "falseMines":
+      return say(`The mines near ${near()} are false.`);
+    case "workDone":
+      return WORKS[e.b]?.done ? say(`${who()} ${WORKS[e.b].done} ${near()}.`, "good") : null;
+    case "freed":
+      return e.b === side
+        ? say(`Our prisoners get away near ${near()}. They will fight again.`, "good")
+        : say(`Prisoners get away near ${near()}.`, "bad");
+    case "trained":
+      return say(`${who()} has finished its training.`, "good");
+    case "fleet":
+      return e.a === side
+        ? say(`Our warships shell the coast near ${near()}.`, "good")
+        : say(`Enemy warships shell the coast near ${near()}.`, "bad");
+    case "raid": {
+      const own = e.a === side;
+      if (e.b === 0)
+        return own
+          ? say(`Raiders are caught near ${near()}.`, "bad")
+          : say(`Raiders are caught near ${near()}.`, "good");
+      if (e.b === 2) return say(`Raiders get ${s.theatre.leader} near ${near()}.`, own ? "good" : "bad");
+      return own
+        ? say(`Our raiders burn supplies near ${near()}.`, "good")
+        : say(`Raiders burn supplies near ${near()}.`, "bad");
+    }
+    case "scouted":
+      return say(`A patrol has counted ${who()} near ${near()}.`, "good");
+    case "unmasked":
+      return e.a === side
+        ? say(`The enemy finds out our dummy tanks near ${near()}.`, "bad")
+        : say(`The tanks near ${near()} are only canvas.`, "good");
+    case "well": {
+      const { name } = catalog.towns[e.a];
+      return say(e.b ? `The well at ${name} is spoiled.` : `The well at ${name} is good again.`);
+    }
     case "portHit":
       return say(`Bombs damage the port at ${catalog.towns[e.a].name}.`, e.b === side ? "bad" : "good");
     default:
       return null;
   }
+}
+
+/** Pieces of work in the order of the sim: what the order says, what it is for, and how the news tells that it is done. */
+export const WORKS: { name: string; about: string; now: string; done?: string }[] = [
+  {
+    name: "Lay mines",
+    about: "They hurt and slow whoever drives in",
+    now: "Laying mines",
+    done: "has laid mines near",
+  },
+  {
+    name: "Lay false mines",
+    about: "Quick and cheap. They only stop the enemy until somebody walks in",
+    now: "Laying false mines",
+    done: "has laid false mines near",
+  },
+  {
+    name: "Build a fort",
+    about: "Makes attacks here harder, for whoever holds it. Three can be built on top of each other",
+    now: "Building a fort",
+    done: "has built a fort near",
+  },
+  {
+    name: "Clear mines",
+    about: "Takes up the minefield here or beside it",
+    now: "Clearing mines",
+    done: "has cleared the mines near",
+  },
+  { name: "Spoil the well", about: "Nobody can drink here until it is cleaned", now: "Spoiling the well" },
+  { name: "Clean the well", about: "Makes the water good again", now: "Cleaning the well" },
+  {
+    name: "Send a patrol",
+    about: "Counts the strongest enemy close by, and finds mines and dummy tanks. It may lose a few men",
+    now: "On patrol",
+  },
+  {
+    name: "Build dummy tanks",
+    about: "From afar they look like a tank battalion, until somebody comes close",
+    now: "Building dummy tanks",
+    done: "has built dummy tanks near",
+  },
+];
+
+/** "2 days, 30 t of stores", for a row of `WORKS`. */
+export function workCost(catalog: Catalog, i: number) {
+  const [stages, ammo, stores] = catalog.workCosts[i];
+  const needs = [ammo && `${ammo} t of ammunition`, stores && `${stores} t of stores`];
+  return [days(stages), ...needs.filter(Boolean)].join(", ");
 }
 
 /** Why a general has a unit do what it does: on the map, and in full. `{}` is the place it goes to. */
@@ -294,4 +380,5 @@ export const WHY: Record<Why, [short: string, full: string]> = {
   fallsBack: ["Falls back, outnumbered", "Falls back, the enemy close by is too strong"],
   rests: ["Worn out", "Rests, it is worn out"],
   waits: ["Short of supplies", "Waits for supplies"],
+  trains: ["In training", "Trains behind the front"],
 };

@@ -46,10 +46,12 @@ impl Game {
             if unit.gone || unit.state != State::Attacking {
                 continue;
             }
-            if unit.stock[AMMO] < unit.salvo() {
+            // Nor does anybody attack without water. [52.51, 52.52]
+            let dry = unit.stock[WATER] <= 0.0;
+            if dry || unit.stock[AMMO] < unit.salvo() {
                 let hex = unit.hex;
                 self.units[u].halt();
-                self.warn(u, What::NoAmmo, hex);
+                self.warn(u, if dry { What::NoWater } else { What::NoAmmo }, hex);
                 continue;
             }
             let (hex, side) = (unit.goal.unwrap_or(unit.hex), unit.side);
@@ -101,6 +103,7 @@ impl Game {
             })
             .map(|i| self.units[i].force[GUNS])
             .sum();
+        let guns = guns + self.broadside(side, target);
         guns * rules().fight.gun_barrage
     }
 
@@ -151,13 +154,18 @@ impl Game {
         };
         let town = self.map.town(hex).map_or(0.0, |t| self.map.towns[t].fort);
         let fort = if town > 0.0 { town + 1.0 } else { 0.0 };
+        let fort = fort.max(self.walls(hex));
+        // Mines before the defenders, or under the attackers. [26.24]
+        let mined =
+            self.mined(hex, side) || from.iter().any(|&u| self.mined(self.units[u].hex, side));
+        let mines = if mined { rules().works.screen } else { 0.0 };
         let dug = foe.iter().map(|&u| self.units[u].dug()).fold(0.0, f32::max);
         // Both sides' wings go where the fights are.
         let fights = self.battles.len().max(1) as f32;
         let mut o = Odds {
             attack: attack / f.scale,
             defence: defence / f.scale,
-            ground: -rules().terrain[self.map.terrain[hex] as usize].shift,
+            ground: -rules().terrain[self.map.terrain[hex] as usize].shift - mines,
             dug: -dug.max(fort),
             spirit: spirit(from) - spirit(&foe),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
@@ -189,6 +197,14 @@ impl Game {
         }
         for &u in &foe {
             self.units[u].hot = f.round_secs + 2.0;
+            // The first shots show what these are.
+            if self.units[u].fake {
+                self.unmask(u);
+            }
+        }
+        let foe = self.units_on(hex, 1 - side);
+        if foe.is_empty() {
+            return;
         }
         // Those told to fall back are gone before the assault lands, if they can move. [13.0]
         if self.battles[b].rounds == 1 {
@@ -207,9 +223,10 @@ impl Game {
             }
         }
         let foe = self.units_on(hex, 1 - side);
-        // Without a shot left they give up. [50.12]
+        // Without a shot left, or badly shaken, they give up. [50.12, 15.88]
         for &u in &foe {
-            if self.units[u].stock[AMMO] <= 0.0 {
+            let unit = &self.units[u];
+            if unit.stock[AMMO] <= 0.0 || unit.cohesion <= rules().effort.yields {
                 self.lose(u, What::Surrendered);
             }
         }
@@ -220,6 +237,8 @@ impl Game {
         let odds = self.odds(&from, hex, side);
         self.battles[b].edge = odds.total;
         self.battles[b].odds = odds;
+        let guns = self.barrage(&from, side, hex) + 60.0 * self.wings(side, Mission::Strike);
+        self.batter(hex, guns);
 
         // Anti-tank fire, both ways at once. [14.0]
         let fire =
@@ -378,6 +397,9 @@ impl Game {
             self.rommel = None;
         }
         self.fallen[side] += self.units[u].full_points();
+        if how == What::Surrendered {
+            self.capture(u);
+        }
         self.mourn(u);
         self.tell(how, 2, hex, u as f32, side as f32);
     }

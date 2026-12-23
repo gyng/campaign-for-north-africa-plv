@@ -1,6 +1,7 @@
 // Plays the recordings: single sounds, and loops whose level follows what the camera is looking at.
 import {
   ALARM,
+  BANG,
   BEDS,
   type Bed,
   BURST,
@@ -92,6 +93,7 @@ export class Sound {
       FAR,
       NAVAL,
       ...Object.values(MAP),
+      ...Object.values(BANG).flat(),
       PLANE,
       SHIPS,
       THUNDER,
@@ -138,7 +140,7 @@ export class Sound {
     const source = ctx.createBufferSource();
     const [dull, side, gain] = [ctx.createBiquadFilter(), ctx.createStereoPanner(), ctx.createGain()];
     source.buffer = buffer;
-    source.playbackRate.value = 1 + (Math.random() - 0.5) * vary;
+    source.playbackRate.value = (c.rate ?? 1) + (Math.random() - 0.5) * vary;
     dull.type = "lowpass";
     dull.frequency.value = 500 * 40 ** near;
     side.pan.value = pan;
@@ -252,6 +254,10 @@ export class Sound {
     const c = all[(Math.random() * all.length) | 0];
     void this.cue(c, { near: near * 0.8, vary: 0.24, pan, done: () => void this.shots-- });
   }
+  /** A big bang that is made of several sounds. */
+  bang(name: string, near: number, pan = 0) {
+    for (const c of BANG[name]) void this.cue(c, { near, vary: 0.1, pan: pan * 0.6, gap: 0.1 });
+  }
   /** Something happened on the map. `pan` is -1 at the left edge of the view and 1 at the right. */
   happen(e: GameEvent, near: number, pan = 0) {
     if (e.type === "round") this.shot(e.hex, near, pan * 0.6 + (Math.random() - 0.5) * 0.3);
@@ -259,7 +265,10 @@ export class Sound {
       void this.cue(SHIPS);
       // Some of it was sunk.
       if (e.b > 0) void this.cue(NAVAL, { near: 0.6, pan: pan * 0.6 });
-    } else if (MAP[e.type])
+    } else if (e.type === "raid" && e.b !== 1)
+      void this.cue(FIGHT.always[1], { near: Math.max(near, 0.25), pan: pan * 0.6 });
+    else if (BANG[e.type]) this.bang(e.type, Math.max(near, 0.25), pan);
+    else if (MAP[e.type])
       void this.cue(MAP[e.type], { near: Math.max(near, 0.25), vary: 0.1, pan: pan * 0.6 });
   }
   private level(bed: Bed, to: number) {

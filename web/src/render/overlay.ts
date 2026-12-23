@@ -78,6 +78,7 @@ export class Overlay {
     this.last = time;
     strokes.clear(focus.x, focus.z, far * REACH);
     if (!desk.menu) {
+      this.things(w);
       if (desk.supply) this.supply(time, w);
       else for (const u of desk.units) this.lifeline(u, time, w);
       if (desk.layer === "plan")
@@ -122,6 +123,55 @@ export class Overlay {
     strokes.done();
   }
 
+  /** Mines, forts, prisoners and spoiled wells, with the marks of staff maps. */
+  private things(w: number) {
+    const { strokes, desk } = this;
+    const { session } = desk;
+    const s = 0.42 * Math.min(w, 1.5);
+    const kinds = session.catalog.things;
+    const disc = (x: number, z: number, r: number, colour: string) =>
+      strokes.ring(x, z, r / 2, r, colour, 0.95);
+    for (const t of session.things) {
+      const colour = t.side > 1 ? "#4a3a28" : PENCIL.move[t.side];
+      const { x, z } = t;
+      switch (kinds[t.kind]) {
+        case "mines":
+          for (const i of [-1, 0, 1]) disc(x + i * s * 0.55, z, s * 0.2, colour);
+          strokes.ring(x, z, s, 0.05 * s, colour, 0.8);
+          break;
+        case "dummy":
+          for (const i of [-1, 0, 1]) strokes.ring(x + i * s * 0.55, z, s * 0.16, s * 0.07, colour, 0.95);
+          strokes.ring(x, z, s, 0.05 * s, colour, 0.5);
+          break;
+        case "fort": {
+          // A wall with teeth, one row for each level.
+          const teeth: Spot[] = [];
+          for (let i = -3; i <= 3; i++) {
+            const [at, up] = [x + (i - 0.5) * s * 0.36, i % 2 ? s * 0.26 : 0];
+            teeth.push([at, z - s - up], [at + s * 0.36, z - s - up]);
+          }
+          for (let l = 0; l < Math.ceil(t.a); l++)
+            strokes.line(
+              teeth.map(([a, b]) => [a, b - l * s * 0.42]),
+              0.1 * s,
+              colour,
+              0.9,
+            );
+          break;
+        }
+        case "well":
+          if (t.b) strokes.target(x, z + s * 0.9, s * 0.4, ATTACK, 0.9);
+          break;
+        case "captives":
+          for (const i of [-1, 0, 1]) disc(x + i * s * 0.4, z + s * 0.3, s * 0.13, PICK);
+          strokes.ring(x, z + s * 0.3, s * 0.75, 0.06 * s, colour, 0.9);
+          break;
+        case "party":
+          strokes.ring(x, z, s * 1.2, 0.07 * s, ATTACK, 0.7);
+          break;
+      }
+    }
+  }
   /** Rings where an order was just given, and wider ones where a town has just fallen. */
   private pinged(w: number) {
     const { strokes } = this;

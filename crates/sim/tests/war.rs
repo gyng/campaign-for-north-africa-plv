@@ -1,5 +1,6 @@
 //! Whole wars and small scenes, played through the same door the client uses.
 use cna_sim::data::{rules, theatres, Arm, AMMO, FUEL, STORES, WATER};
+use cna_sim::works::Work;
 use cna_sim::{Base, Command, Game, Pace, Refusal, Sky, Stance, State, What};
 
 const AXIS: usize = 0;
@@ -654,7 +655,7 @@ fn a_drop_zone_fills_from_the_air_until_the_enemy_is_beside_it() {
 #[test]
 fn a_lift_waits_for_the_weather_and_lands_once() {
     let mut late = false;
-    for seed in 1..=5 {
+    for seed in 1..=12 {
         let mut g = Game::of(seed, garden(), 0);
         g.computer = [true, true];
         let row = |g: &Game| {
@@ -1143,4 +1144,354 @@ fn the_film_is_shown_when_the_war_is_over() {
     assert_eq!(at, v.film.len());
     v.write(&Game::of(2, derna, 0), AXIS);
     assert!(v.film.is_empty(), "the next war starts without it");
+}
+
+/// A division with engineers, alone on open ground beside a full dump.
+fn diggers() -> (Game, usize) {
+    let mut g = still();
+    let u = (0..g.units.len())
+        .find(|&u| g.units[u].side == AXIS && g.units[u].engineers() && g.units[u].wheels())
+        .unwrap();
+    only(&mut g, &[u]);
+    g.sky = Sky::Normal;
+    let hex = place(&g, "msus") + 3;
+    put(&mut g, u, hex);
+    // It pays for its work itself.
+    (g.units[u].stock, g.units[u].dump) = ([200.0; 4], None);
+    (g, u)
+}
+fn work(unit: usize, work: Work) -> Command {
+    Command::Work {
+        unit,
+        work: Some(work),
+    }
+}
+
+#[test]
+fn engineers_lay_mines_only_while_they_stay_put() {
+    let (mut g, u) = diggers();
+    let hex = g.units[u].hex;
+    g.command(AXIS, work(u, Work::Mines)).unwrap();
+    let to = place(&g, "msus");
+    g.command(AXIS, Command::Move { unit: u, to }).unwrap();
+    run(&mut g, 2.0);
+    assert!(g.units[u].work.is_none(), "it works on while it marches");
+    let (mut g, u) = diggers();
+    let stores = g.units[u].stock[STORES];
+    g.command(AXIS, work(u, Work::Mines)).unwrap();
+    assert!(g.units[u].stock[STORES] < stores);
+    for _ in 0..80 {
+        g.sky = Sky::Normal;
+        run(&mut g, 1.0);
+    }
+    assert!(g.field(hex).is_some_and(|f| f.side == AXIS && !f.dummy));
+    assert_eq!(
+        g.command(AXIS, work(u, Work::Mines)),
+        Err(Refusal::NothingToDo)
+    );
+}
+
+#[test]
+fn a_fortification_and_mines_help_the_defender() {
+    let mut g = still();
+    let own = g.units.iter().position(|u| u.side == AXIS).unwrap();
+    let foe = g
+        .units
+        .iter()
+        .position(|u| u.side == CW && u.size >= 2.0)
+        .unwrap();
+    only(&mut g, &[own, foe]);
+    let hex = place(&g, "msus") + 3;
+    put(&mut g, foe, hex);
+    put(&mut g, own, hex + 1);
+    let plain = g.odds(&[own], hex, AXIS).total;
+    g.forts[hex] = 2.0;
+    let walled = g.odds(&[own], hex, AXIS).total;
+    assert!((plain - walled - 3.0).abs() < 0.01, "{plain} {walled}");
+    g.fields.push(cna_sim::works::Field {
+        hex,
+        side: CW,
+        dummy: false,
+        found: false,
+    });
+    assert!((walled - g.odds(&[own], hex, AXIS).total - 1.0).abs() < 0.01);
+}
+
+#[test]
+fn nobody_sees_a_minefield_before_somebody_runs_into_it() {
+    let (mut g, u) = diggers();
+    let (from, to) = (g.units[u].hex, g.units[u].hex + 1);
+    for dummy in [false, true] {
+        put(&mut g, u, from);
+        g.fields = vec![cna_sim::works::Field {
+            hex: to,
+            side: CW,
+            dummy,
+            found: false,
+        }];
+        assert!(!g.field(to).unwrap().found);
+        g.command(AXIS, Command::Move { unit: u, to }).unwrap();
+        run(&mut g, 60.0);
+        assert_eq!(g.units[u].hex, to);
+        // A false field is gone, and a real one is on the map from now on.
+        assert_eq!(
+            g.fields.first().map(|f| f.found),
+            if dummy { None } else { Some(true) }
+        );
+    }
+}
+
+/// Runs on under a clear sky.
+fn fair(g: &mut Game, secs: u32) -> Vec<cna_sim::Event> {
+    let mut all = vec![];
+    for _ in 0..secs {
+        g.sky = Sky::Normal;
+        all.extend(run(g, 1.0));
+    }
+    all
+}
+fn first(g: &Game, side: usize) -> usize {
+    g.units
+        .iter()
+        .position(|u| u.side == side && u.size >= 2.0)
+        .unwrap()
+}
+
+#[test]
+fn a_well_runs_dry_and_a_poisoned_one_gives_nothing() {
+    let (mut g, u) = diggers();
+    let hex = place(&g, "msus");
+    let t = g.map.town(hex).unwrap();
+    put(&mut g, u, hex);
+    let full = g.wells[t];
+    g.units[u].stock[WATER] = 0.0;
+    fair(&mut g, 10);
+    assert!(g.wells[t] < full && g.units[u].stock[WATER] > 0.0);
+    g.command(AXIS, work(u, Work::Poison)).unwrap();
+    fair(&mut g, 15);
+    assert!(g.poisoned[t]);
+    g.command(AXIS, work(u, Work::Sweeten)).unwrap();
+    fair(&mut g, 70);
+    assert!(!g.poisoned[t]);
+}
+
+#[test]
+fn prisoners_walk_home_and_friends_set_them_free() {
+    for freed in [false, true] {
+        let mut g = still();
+        let (own, foe) = (first(&g, AXIS), first(&g, CW));
+        only(&mut g, &[own, foe]);
+        let hex = place(&g, "agedabia") + 4;
+        put(&mut g, foe, hex);
+        put(&mut g, own, hex + 1);
+        g.units[foe].stock[AMMO] = 0.0;
+        g.units[foe].stance = Stance::Hold;
+        g.command(AXIS, Command::Move { unit: own, to: hex })
+            .unwrap();
+        let mut left = 300;
+        while !g.units[foe].gone && left > 0 {
+            fair(&mut g, 1);
+            left -= 1;
+        }
+        assert!(
+            g.captives.iter().any(|c| c.side == AXIS),
+            "nobody was taken"
+        );
+        let start = g.captives[0].hex;
+        if freed {
+            let friend = (0..g.units.len())
+                .rfind(|&u| g.units[u].side == CW && u != foe)
+                .unwrap();
+            g.units[friend].gone = false;
+            let there = place(&g, "nofilia");
+            put(&mut g, own, there);
+            put(&mut g, friend, start);
+            assert!(fair(&mut g, 3).iter().any(|e| e.what == What::Freed));
+            assert!(g.captives.is_empty());
+        } else {
+            fair(&mut g, 40);
+            assert_ne!(g.captives[0].hex, start);
+        }
+    }
+}
+
+#[test]
+fn troops_go_by_train_when_it_saves_a_long_march() {
+    let mut g = still();
+    let u = g.units.iter().position(|u| u.side == CW).unwrap();
+    // A side with nobody left has lost.
+    let foe = first(&g, AXIS);
+    only(&mut g, &[u, foe]);
+    let (from, to) = (place(&g, "alexandria"), place(&g, "matruh"));
+    put(&mut g, u, from);
+    let fuel = g.units[u].stock[FUEL];
+    g.command(CW, Command::Move { unit: u, to }).unwrap();
+    fair(&mut g, 12);
+    assert!(!g.units[u].train.is_empty(), "it does not take the train");
+    assert_eq!(g.units[u].effort, 0.0);
+    fair(&mut g, 60);
+    assert_eq!(g.units[u].hex, to);
+    assert!(g.units[u].stock[FUEL] >= fuel * 0.99);
+    // The Axis has no trains here.
+    let u = g.units.iter().position(|u| u.side == AXIS).unwrap();
+    g.units[u].gone = false;
+    put(&mut g, u, from);
+    g.command(AXIS, Command::Move { unit: u, to }).unwrap();
+    fair(&mut g, 5);
+    assert!(g.units[u].train.is_empty());
+}
+
+#[test]
+fn the_fleet_shells_the_coast_and_then_goes_home() {
+    let mut g = still();
+    let foe = first(&g, AXIS);
+    only(&mut g, &[foe]);
+    let hex = place(&g, "bardia");
+    put(&mut g, foe, hex);
+    assert_eq!(
+        g.command(AXIS, Command::Fleet { hex }),
+        Err(Refusal::NoFleet)
+    );
+    let inland = place(&g, "jarabub");
+    assert_eq!(
+        g.command(CW, Command::Fleet { hex: inland }),
+        Err(Refusal::OutOfRange)
+    );
+    let before = g.units[foe].points();
+    g.command(CW, Command::Fleet { hex }).unwrap();
+    fair(&mut g, 61);
+    assert!(g.units[foe].points() < before);
+    assert_eq!(g.command(CW, Command::Fleet { hex }), Err(Refusal::NoFleet));
+}
+
+#[test]
+fn raiders_come_out_of_the_desert_and_burn_a_dump() {
+    let mut hits = 0;
+    for seed in 0..40 {
+        let mut g = Game::new(seed);
+        g.computer = [false, false];
+        g.auto_raids = [false; 2];
+        let dump = g.dumps.iter().position(|d| d.side == AXIS).unwrap();
+        g.command(CW, Command::Raid { dump }).unwrap();
+        assert!(g.command(AXIS, Command::Raid { dump: 0 }).is_err());
+        let events = fair(&mut g, 200);
+        hits += events.iter().any(|e| e.what == What::Raid && e.b == 1.0) as u32;
+    }
+    assert!((4..=26).contains(&hits), "{hits} of 40");
+}
+
+#[test]
+fn dummy_tanks_fool_the_enemy_until_a_patrol_looks() {
+    let mut g = still();
+    let own = (0..g.units.len())
+        .find(|&u| g.units[u].side == CW && g.units[u].engineers())
+        .unwrap();
+    let foe = (0..g.units.len())
+        .find(|&u| g.units[u].side == AXIS && g.units[u].scouts())
+        .unwrap();
+    only(&mut g, &[own, foe]);
+    let hex = place(&g, "msus") + 3;
+    put(&mut g, own, hex);
+    let there = place(&g, "nofilia");
+    put(&mut g, foe, there);
+    (g.units[own].stock, g.units[own].dump) = ([200.0; 4], None);
+    g.command(CW, work(own, Work::Decoy)).unwrap();
+    fair(&mut g, 35);
+    let fake = g.units.iter().position(|u| u.fake).unwrap();
+    let there = place(&g, "alexandria");
+    put(&mut g, own, there);
+    put(&mut g, foe, hex + 1);
+    fair(&mut g, 1);
+    assert!(g.units[fake].glimpse[1] > 5.0, "nobody sees any tanks");
+    assert_eq!(
+        g.command(
+            CW,
+            Command::Move {
+                unit: fake,
+                to: hex + 5
+            }
+        ),
+        Err(Refusal::Broken)
+    );
+    g.command(AXIS, work(foe, Work::Patrol)).unwrap();
+    let events = fair(&mut g, 20);
+    assert!(g.units[fake].gone && events.iter().any(|e| e.what == What::Unmasked));
+}
+
+#[test]
+fn a_new_division_learns_its_trade_behind_the_front() {
+    let mut g = still();
+    let u = g.units.iter().position(|u| u.side == CW).unwrap();
+    // A side with nobody left has lost.
+    let foe = first(&g, AXIS);
+    only(&mut g, &[u, foe]);
+    let there = place(&g, "cairo");
+    put(&mut g, u, there);
+    g.units[u].green = 1.0;
+    let morale = g.units[u].morale;
+    fair(&mut g, 400);
+    assert_eq!(g.units[u].green, 0.0);
+    assert!((g.units[u].morale - morale - 1.0).abs() < 0.01);
+}
+
+/// Every campaign that has warships, raiders or engineers uses them, when the computer plays both sides.
+#[test]
+fn the_computer_uses_what_it_is_given() {
+    let mut raids = 0;
+    for (scene, s) in campaigns().filter(|(_, s)| s.row.kind == "campaign") {
+        let mut g = watched(scene);
+        let mut seen = std::collections::BTreeMap::new();
+        while g.over.is_none() && g.stage() < 60 {
+            g.step();
+            for e in &g.events {
+                let key = match e.what {
+                    What::WorkDone => format!("work {}", cna_sim::works::WORKS[e.b as usize]),
+                    What::Fleet | What::Raid | What::Mines | What::Freed | What::Trained => {
+                        format!("{:?}", e.what)
+                    }
+                    What::Scouted | What::Unmasked | What::Well => format!("{:?}", e.what),
+                    _ => continue,
+                };
+                *seen.entry(key).or_insert(0) += 1;
+            }
+        }
+        println!("{}: {seen:?}, prisoners {:?}", s.key, g.taken);
+        raids += seen.get("Raid").copied().unwrap_or(0);
+        if s.row.warships.iter().any(|&w| w > 0.0) {
+            assert!(
+                seen.contains_key("Fleet"),
+                "{}: the fleet stays in port",
+                s.key
+            );
+        }
+    }
+    assert!(raids > 5, "{raids} raids in all campaigns");
+}
+
+#[test]
+fn the_general_wants_what_the_campaign_asks_for() {
+    for (i, s) in rules().scenarios.iter().enumerate() {
+        if s.row.results.is_empty() || !s.row.computer {
+            continue;
+        }
+        let named = |t: usize| {
+            let key = &rules().towns[t].0;
+            let mut words = s.row.results.iter().flatten().flat_map(|n| n.split(' '));
+            words.any(|w| w == key)
+        };
+        let mut g = watched(i);
+        run(&mut g, 5.0);
+        for side in 0..2 {
+            let p = g.advise(side).purpose;
+            assert!(p.then >= p.now, "{}", s.key);
+            for &t in &p.take {
+                assert!(named(t) && g.owner[t] != side, "{}", s.key);
+            }
+            for &t in &p.keep {
+                assert!(named(t) && g.owner[t] == side, "{}", s.key);
+            }
+        }
+        let aims = |side: usize| !g.advise(side).purpose.take.is_empty();
+        assert!(aims(0) || aims(1), "nobody wants anything in {}", s.key);
+    }
 }

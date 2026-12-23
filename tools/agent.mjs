@@ -70,6 +70,17 @@ check("a wrong until lists the right ones", said.bad && /arrival/.test(said.text
 await call("notes", { key: "plan", text: "Take Tobruk." });
 check("notes are kept", (await call("notes")).text.includes("Take Tobruk."));
 check("too much is refused", (await call("notes", { key: "x", text: "y".repeat(20_000) })).bad);
+const rear = await call("look", { focus: "rear" });
+check("look tells of mines, forts and raiders", /MINES, FORTS/.test(rear.text), rear.text);
+said = await call("order", {
+  orders: [
+    { do: "shell", to: "Tobruk" },
+    { do: "raid", to: "Mersa Matruh" },
+  ],
+});
+check("a side without a fleet cannot shell", /REFUSED.*fleet/i.test(said.text), said.text);
+said = await call("order", { orders: [{ unit: "5th Light", do: "clear_mines" }] });
+check("work without a reason is refused", /REFUSED/.test(said.text), said.text);
 const wrong = { orders: [{ unit: "Nobody", do: "halt" }] };
 for (let i = 0; i < 2; i++) await call("order", wrong);
 check("a loop of refusals is pointed out", /3 times/.test((await call("order", wrong)).text));

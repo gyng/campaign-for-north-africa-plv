@@ -82,6 +82,8 @@ dump_gap = 4
 refit = 0.012
 
 [rail]
+# Hexes that troops go by train in a stage. new
+ride = [0, 25]
 # The Japanese railway mends its own line, and carries nothing by day, so it moves little.
 relay = [0, 3]
 trains = [0, 2200]

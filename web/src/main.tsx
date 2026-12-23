@@ -163,12 +163,22 @@ offer();
 session.watch(offer);
 createRoot(find("ui")).render(<App start={start} demo={demo} />);
 
+/** Left and right of the view, -1 to 1. */
+const panned = (x: number, z: number) => {
+  const [px] = world.camera.screen(x, 0, z);
+  return Math.max(-1, Math.min(1, (px / innerWidth) * 2 - 1));
+};
+world.convoys.fleet.heard = (what, x, z) => {
+  if (!desk.menu) sound.bang(what, nearness(x, z), panned(x, z));
+};
+
 session.onEvent = (e) => {
   if (!session.demo) desk.log.hear(session, e);
   if (e.type === "retreat") session.flee(e.a, e);
   if (e.type === "surrendered" || e.type === "destroyed") session.lose(e.a, e.type, e);
   director.hear(e);
   if (desk.menu) return;
+  world.show(e);
   if (e.type === "town") {
     const { name, size } = session.catalog.towns[e.a];
     const won = e.b === session.side;
@@ -187,9 +197,7 @@ session.onEvent = (e) => {
   }
   if (e.type === "town" && e.b === session.side) desk.seen.add("town");
   if (e.type === "over" && !session.link) clearSave();
-  const [px] = world.camera.screen(e.x, 0, e.z);
-  const pan = Math.max(-1, Math.min(1, (px / innerWidth) * 2 - 1));
-  sound.happen(e, nearness(e.x, e.z), pan);
+  sound.happen(e, nearness(e.x, e.z), panned(e.x, e.z));
   // One report of each thing is enough.
   if (!traffic.happen(e)) barks.happen(e);
 };

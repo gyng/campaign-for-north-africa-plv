@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { CAMO } from "../data/look.ts";
 import { MODELS, type ModelName } from "./models.ts";
+import { SHIPS } from "./models/ships.ts";
 
 type Set_ = { mesh: THREE.InstancedMesh; state: THREE.InstancedBufferAttribute | null; used: number };
 
@@ -81,6 +82,71 @@ function coated() {
   return m;
 }
 
+/** Ships: plates with seams, portholes, planks, and rust that runs down from the edge of the deck. In the ship's own
+ * lengths, where 1 is about 50 m. All of it fades where it would be finer than a pixel. */
+function plated() {
+  const m = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.7,
+    metalness: 0.08,
+    flatShading: true,
+  });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 own;")
+      .replace("#include <begin_vertex>", "vec3 transformed = position; own = position;");
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 own;
+        float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float soft2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
+        /** 1 on the lines between whole numbers, as wide as \`w\`. */
+        float seam(float v, float w) { float d = abs(fract(v - 0.5) - 0.5), e = fwidth(v);
+          return (1.0 - smoothstep(w, w + e, d)) * (1.0 - smoothstep(0.25, 0.7, e)); }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 face = abs(normalize(cross(dFdx(own), dFdy(own))));
+        vec3 paint = diffuseColor.rgb;
+        float wood = smoothstep(1.35, 1.7, paint.r / max(paint.b, 0.001));
+        if (face.y > 0.8) {
+          // Planks along the deck, each with a tone of its own, or steel plates.
+          float row = own.z * 46.0;
+          float plank = hash2(vec2(floor(row), floor(own.x * 5.0 + hash2(vec2(floor(row), 7.0)) * 5.0)));
+          float plate = hash2(floor(own.xz * vec2(7.0, 9.0)));
+          float fine = 1.0 - smoothstep(0.4, 1.2, fwidth(row));
+          paint *= mix(0.94 + 0.12 * plate, 0.94 + mix(0.0, 0.22 * plank - 0.05, fine), wood);
+          paint *= 1.0 - 0.3 * wood * seam(row, 0.06) - 0.14 * (1.0 - wood) * max(seam(own.x * 7.0, 0.02), seam(own.z * 9.0, 0.02));
+          paint *= 0.88 + 0.2 * soft2(own.xz * 6.0);
+        } else {
+          float along = face.x > face.z ? own.z : own.x;
+          float line = floor(own.y * 17.0);
+          vec2 plate = vec2(along * 2.6 + mod(line, 2.0) * 0.5, own.y * 17.0);
+          paint *= 1.0 + (0.07 * hash2(floor(plate) + 3.0) - 0.035) * (1.0 - wood);
+          paint *= 1.0 - 0.1 * (1.0 - wood) * max(seam(plate.x, 0.006), seam(plate.y, 0.02));
+          // Portholes: one row in the hull, and one for each deck above.
+          vec2 hole = vec2(fract(along * 19.0) - 0.5, (fract((own.y - 0.145) * 9.5 + 0.5) - 0.5) * 2.0);
+          float ring = length(hole), sharp = 1.0 - smoothstep(0.2, 0.6, fwidth(along * 19.0));
+          float room = step(face.x, face.z) * step(0.105, abs(own.z)) * step(0.12, own.y) * step(0.3, hash2(floor(vec2(along * 4.0, own.y * 9.5 + 9.0)))) * (1.0 - wood);
+          paint = mix(paint, vec3(0.03, 0.035, 0.04), 0.85 * sharp * room * (1.0 - smoothstep(0.17, 0.25, ring)));
+          // Rust starts at the deck and thins out on the way down. Salt and slime at the waterline.
+          float hull = 1.0 - smoothstep(0.2, 0.24, own.y);
+          float run = smoothstep(0.6, 0.86, soft2(vec2(along * 21.0, own.y * 2.0)));
+          float worn = smoothstep(0.4, 0.75, soft2(vec2(along * 2.3 + 4.0, 1.0)));
+          paint = mix(paint, vec3(0.24, 0.095, 0.04), 0.55 * hull * run * worn * smoothstep(0.02, 0.17, own.y) * (1.0 - wood));
+          paint = mix(paint, vec3(0.08, 0.1, 0.085), 0.55 * (1.0 - smoothstep(0.015, 0.05, own.y + 0.012 * soft2(vec2(along * 9.0, 0.0)))));
+          paint *= 0.86 + 0.22 * soft2(vec2(along * 3.0, own.y * 9.0));
+        }
+        diffuseColor.rgb = paint;`,
+      );
+  };
+  return m;
+}
+
 export class Crowd {
   readonly group = new THREE.Group();
   private sets = new Map<ModelName, Set_>();
@@ -92,11 +158,12 @@ export class Crowd {
     this.most = most;
     const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true });
     const paint = coated();
+    const hull = plated();
     for (const name of names) {
       const painted = !!MODELS[name].getAttribute("paint");
       // The buffers of one crowd are its own, so the shape is not shared with another.
       const g = painted ? MODELS[name].clone() : MODELS[name];
-      const mesh = new THREE.InstancedMesh(g, painted ? paint : plain, most);
+      const mesh = new THREE.InstancedMesh(g, painted ? paint : name in SHIPS ? hull : plain, most);
       let state: THREE.InstancedBufferAttribute | null = null;
       if (painted) {
         state = new THREE.InstancedBufferAttribute(new Float32Array(most), 1);

@@ -1,9 +1,21 @@
 import { days, percent, tons } from "../data/words.ts";
 import { Delegate } from "./Delegate.tsx";
+import { Warships } from "./Coast.tsx";
 import { useDesk } from "./desk.ts";
 import { Slider } from "./kit.tsx";
 
 export function ShipsPanel() {
+  const { session } = useDesk();
+  return (
+    <section className="card">
+      <Delegate />
+      <h2>Ships</h2>
+      {session.cargo && <Convoys />}
+      <Warships />
+    </section>
+  );
+}
+function Convoys() {
   const desk = useDesk();
   const { session } = desk;
   const { hud, catalog, towns } = session;
@@ -14,9 +26,7 @@ export function ShipsPanel() {
   const mix = (fuel: number, ammo: number) =>
     desk.send("mix", Math.round(fuel * 100), Math.round(Math.min(ammo, 1 - fuel) * 100));
   return (
-    <section className="card">
-      <Delegate />
-      <h2>Ships</h2>
+    <>
       <p>
         {tons(hud.atSea)} due in {days(hud.toShips)}
       </p>
@@ -58,6 +68,6 @@ export function ShipsPanel() {
         <span className="dim">{percent(hud.riskTripoli)} sunk, long drive</span>
         <span>{percent(rest)}</span>
       </div>
-    </section>
+    </>
   );
 }

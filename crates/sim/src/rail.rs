@@ -45,7 +45,7 @@ impl Game {
     }
 
     /// Hexes joined to this one by railway.
-    fn down_the_line(&self, hex: usize) -> impl Iterator<Item = usize> + use<> {
+    pub(crate) fn down_the_line(&self, hex: usize) -> impl Iterator<Item = usize> + use<> {
         let bits = self.map.rail[hex];
         let near = self.map.grid.around(hex).into_iter().enumerate();
         near.filter_map(move |(side, n)| n.filter(|_| bits & (1 << side) != 0))

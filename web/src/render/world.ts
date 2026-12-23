@@ -24,6 +24,7 @@ import { HAND, Names } from "./print/names.ts";
 import { Sheet, wording } from "./print/sheet.ts";
 import { Table } from "./table.ts";
 import { Clouds, puffs } from "./clouds.ts";
+import type { GameEvent } from "../sim/session.ts";
 import { Convoys } from "./convoys.ts";
 import { Flights } from "./flights.ts";
 import { Daylight } from "./daylight.ts";
@@ -75,7 +76,7 @@ export class World {
   private next = 4;
   private calm = matchMedia("(prefers-reduced-motion: reduce)");
   private places: Places;
-  private convoys: Convoys;
+  readonly convoys: Convoys;
   readonly flights: Flights;
   private plants: Plants;
   private overlay: Overlay;
@@ -115,7 +116,7 @@ export class World {
     const roads = new Roads(this.ground);
     this.army = new Army(session, this.ground, roads, this.fx);
     this.places = new Places(session, this.ground);
-    this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx);
+    this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.plants = new Plants(this.ground);
     this.flags = new Flags(session, this.ground);
@@ -431,6 +432,27 @@ export class World {
     camera.goTo(x, (top + low) / 2 + (far * seen * (1 - free)) / 2, far);
   }
   private stood: [x: number, z: number, far: number] | null = null;
+
+  /** What blows up where the war says so: a mine under a wheel, or a dump that raiders got into. */
+  show(e: GameEvent) {
+    const { combat } = this.army;
+    const bang = (after: number, spread: number, power: number) =>
+      setTimeout(() => {
+        const [x, z] = [e.x + (Math.random() - 0.5) * spread, e.z + (Math.random() - 0.5) * spread];
+        combat.burst(x, z, power);
+      }, after);
+    if (e.type === "mines") for (const after of [0, 350, 900]) bang(after, 0.5, 1.5);
+    if ((e.type === "raid" && e.b === 1) || e.type === "dumpBlown") {
+      for (let i = 0; i < 6; i++) bang(i * 220, 0.45, 2);
+      for (let i = 0; i < 24; i++)
+        setTimeout(() => {
+          const [x, z] = [e.x + (Math.random() - 0.5) * 0.3, e.z + (Math.random() - 0.5) * 0.3];
+          const y = this.ground.height(x, z);
+          this.fx.add("fire", x, y + 0.04, z, 1.6);
+          this.fx.add("soot", x, y + 0.12, z, 1.6);
+        }, i * 200);
+    }
+  }
 
   frame(dt: number) {
     this.desk.reel?.advance(dt);

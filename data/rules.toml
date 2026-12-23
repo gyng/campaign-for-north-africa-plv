@@ -110,6 +110,9 @@ track_motor = 1
 track_wear = 0.5
 # Going up or down a cliff on a road or a track. [8.42]
 cliff_extra = 2
+# The same for vehicles on a track. In the book they pay 8 on the way down and cannot go up. Here the map does not say
+# which side is high, so both ways cost the same, and less, or nobody would fight for the passes. [8.42]
+cliff_track = 4
 
 [effort]
 # What a unit can spend in one stage without harm. [6.1]
@@ -125,7 +128,11 @@ push_foot = 1.5
 tired = 0.6
 attack = 5
 defend = 3
-break_off = 3
+# Leaving an enemy, and leaving one that it is locked in a fight with. [8.65, 8.66]
+break_off = 2
+engaged = 4
+# A unit this shaken gives up when it is attacked. [15.88]
+yields = -17
 detach = 1
 dump = 3
 # Cohesion a rested unit gets back in a stage, up to none lost. [6.24]
@@ -144,6 +151,8 @@ stride = 1
 # The stage in which it is sent away to another front, 0 for never. It goes as soon as it is out of the fight, and
 # not while the enemy is all round it. If it comes back it does so as another row with a later stage. new
 leaves = 0
+# Points of morale that it lacks until it has trained in a big town of its own. [17.3]
+green = 0
 # New tanks: the stage, the tank, and how many points of them it has from then on, as in "120 crusader 24". new
 rearm = []
 # Comes by air, to the place in `at`, on the first stage from its own with a sky to fly in. new
@@ -169,6 +178,14 @@ gives_up = 0
 one_kind = 1
 # Trucks fill a port as well if it lands fewer tons than this in a stage.
 small_port = 0
+# The stage up to which the second side carries its fuel in tins that leak. [49.3]
+tins = 0
+# Minefields of each side, and fortifications of the first, second and third level, that are there from the start.
+mines = [[], []]
+forts = [[], [], []]
+# Points of guns on the warships of each side, and its parties of raiders. [27.0, 30.0]
+warships = [0, 0]
+raiders = [0, 0]
 # When the computer runs a side: how many stages it builds up at least, and how many it goes forward at most.
 # In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
 build = [0, 0]
@@ -256,8 +273,10 @@ reach = 9
 haul = 90
 # Share of its full load that a unit right beside a dump takes on in a stage. new
 draw = 2.5
-# Lost to the air each week, and more in the heat. [49.3]
-leak = [0.06, 0.09]
+# Share of fuel and water lost to the air each week, in every hot stage on top of that, and each week out of the thin
+# petrol tins the British had until they copied the German can. See `tins`. [49.3]
+leak = [0.06, 0.06]
+leak_tins = 0.09
 leak_hot = 0.05
 # Tons a dump can hold in a village, and in the open. [54.12]
 dump_town = 9000
@@ -311,6 +330,10 @@ parachute = [0, 0]
 relay = [0, 0]
 # Tons that all the trains of a side move in a stage, where lines are relaid. Never more than supply.rail to one place. new
 trains = [0, 0]
+# Hexes that troops go by train in a stage, one unit of a side at a time, and the hexes a train has to save them. In
+# Africa only the Commonwealth has any. [8.7]
+ride = [0, 60]
+least = 8
 # How big a town has to be for trains to unload there. new
 station = 2
 
@@ -358,3 +381,79 @@ wide = false
 # Share of its tanks a unit loses for each point of wear. Fitted to the breakdown table. [21.38]
 rate = 0.0021
 
+
+# Engineers. Every division has its own, and they work while it stays put. [24.0 to 26.0]
+[works]
+# Infantry points that a division needs to do any of it. [24.41]
+men = 3
+# Stages of work: a minefield laid or lifted, a false one, and one level of a fortification. [24.31, 24.41]
+lay = 1
+dummy = 0.35
+dig = 3
+# Tons of ammunition and stores that each takes. [24.7]
+mine_ammo = 15
+mine_stores = 15
+dummy_stores = 3
+fort_stores = 30
+# Effort on top of the ground for infantry, and for vehicles with engineers. Vehicles without them take a whole stage,
+# with this chance to lose this many points. And the share of tanks that break down there. [8.37, 26.2]
+crossing = 4
+risk = 0.33
+loss = 1
+wear = 0.06
+# Steps that a field takes off an attack through it. [26.24]
+screen = 1
+# The highest level of a fortification, the steps each level gives, from none, and what a point of guns takes off a
+# level in a round. The last is new. [25.2]
+levels = 2
+shift = [0, 2, 3, 4]
+batter = 0.0015
+# Stages to spoil a well, and to make it good again. [52.8]
+poison = 0.15
+sweeten = 1
+# Stages that a patrol is out, the chance that it loses a point, and the stages for which what it found holds good. [16.1]
+patrol = 0.2
+patrol_lost = 0.17
+patrol_known = 3
+# Stages and tons of stores to build a battalion of dummy tanks, and how many a side can have. [16.4]
+decoy = 0.5
+decoy_stores = 10
+decoys = 3
+
+# Behind the front. [17.3, 28.0, 52.0]
+[rear]
+# Tons of water in the well of the smallest place, and the share of it that comes back in a stage. new
+well = 25
+refill = 0.25
+# Hexes that prisoners walk in a stage, tons of stores that each point eats in one, and the stages until prisoners who
+# are freed fight again. [28.13, 28.15, 28.23]
+walk = 5
+feed = 0.2
+back = 12
+# Stages of training for a point of morale. [17.34]
+train = 6
+
+# Warships that shell the coast. See `warships` of a scenario. [30.0]
+[fleet]
+# Hexes from their port, and stages in it after each stage at sea. [30.15, 30.25]
+range = 100
+refit = 2
+# Share of a unit that a point of guns destroys in a stage, and points of guns that an enemy wing on `sea` takes off
+# them in one. new
+harm = 0.006
+bombed = 0.25
+
+# Small parties behind the lines. See `raiders` of a scenario. [27.0]
+[raiders]
+# Hexes in a stage, how many the staff send in one, and the tons a dump must hold to be worth it. new
+pace = 25
+often = 0.3
+worth = 250
+# Chance to do harm, and the share of a dump that burns. Then levels of the port, the chance to get the leader where he
+# is close by, the chance to be caught, and the stages until another party is ready. [27.23, 27.6]
+luck = 0.33
+harm = 0.1
+port = 0.3
+leader = 0.03
+caught = 0.17
+again = 12
