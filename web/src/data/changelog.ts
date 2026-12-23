@@ -14,6 +14,15 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.16",
+    date: "2026-12-23",
+    title: "Say Again, Over",
+    summary: "A repair for wars between two people: after loading the page again, your orders were ignored.",
+    kinds: {
+      Fixed: ["Somebody who loaded the page again in a war between two people can give orders again"],
+    },
+  },
+  {
     version: "0.15",
     date: "2026-12-23",
     title: "Ready When You Are",

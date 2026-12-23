@@ -99,7 +99,8 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const origin = request.headers.get("Origin") ?? "";
-    if (!env.ORIGINS.split(",").includes(origin)) return new Response("Not from here", { status: 403 });
+    if (!origin || !env.ORIGINS.split(",").includes(origin))
+      return new Response("Not from here", { status: 403 });
     const headers = { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
     const key = network(request.headers.get("CF-Connecting-IP") ?? "nobody");
     const busy = () => new Response("Too many", { status: 429, headers });

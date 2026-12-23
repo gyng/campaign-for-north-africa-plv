@@ -146,6 +146,10 @@ try {
   await wait(6000);
   s = await same();
   check("after a reload it is the same war", s.equal && s.count > 2, `${s.count} digests`);
+  // An own order leaves the list only when the room has sent it back in a turn.
+  await wait(1000);
+  const left = await b.evaluate(() => cna.desk.duel.link.pending.length);
+  check("orders given after a reload are carried out", !left, `${left} left`);
   check(
     "nobody saw them differ",
     !(await a.evaluate(() => cna.desk.duel.broken || cna.desk.duel.splits > 0)),

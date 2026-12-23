@@ -36,6 +36,8 @@ export class Lockstep {
   /** Orders given so far, and those that came back. */
   private given = 0;
   private back = 0;
+  /** Own orders met since the war was last begun. When it is played again, they came back long ago. */
+  private met = 0;
   private times: number[] = [];
   private unsent = false;
   /** Rewound, and the war has not begun again. Turns that come now are kept but not played. */
@@ -62,6 +64,8 @@ export class Lockstep {
   }
   /** The line is back, and the room has this many of our orders. The others go again. */
   again(k: number) {
+    // After a reload the room knows of orders that this page does not. New ones are counted on from there.
+    if (this.given < k) this.given = this.back = k;
     const lost = this.pending.slice(Math.max(0, k - this.back));
     if (lost.length) this.line.order(this.given - lost.length, lost);
   }
@@ -83,6 +87,7 @@ export class Lockstep {
   /** Plays the war again from the first turn. */
   rewind() {
     this.done = this.known = -1;
+    this.met = 0;
     this.turns.clear();
     this.late = [];
     this.resting = true;
@@ -116,8 +121,7 @@ export class Lockstep {
   }
   /** One of our orders took effect. */
   settle() {
-    // A war that is played again has orders in it that came back long ago.
-    if (!this.pending.length) return;
+    if (++this.met <= this.back) return;
     this.pending.shift();
     this.back++;
     const since = performance.now() - (this.times.shift() ?? 0);
