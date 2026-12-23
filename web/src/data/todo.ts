@@ -313,6 +313,27 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       calm: "You have shells in the hills and hardly any fuel. Strike one beach with everything, best in bad weather.",
     },
   ],
+  imphal: [
+    {
+      key: "imphal",
+      first: ["take", "tiddim"],
+      advance: {
+        title: "March on Imphal",
+        why: "You have food for three weeks. After that, live on what you capture",
+        towns: ["tiddim", "tamu", "kohima", "bishenpur", "palel", "imphal"],
+      },
+      hold: { title: "Keep the road cut", why: "At Kohima, or anywhere north of Imphal", watch: "kohima" },
+      hurry:
+        "Kohima has a small garrison and a large dump. Get there before a division comes up from Dimapur.",
+      calm: "Little comes over the tracks, and nothing comes by air. Go for towns with dumps, and do not wait.",
+    },
+    {
+      key: "imphal",
+      first: ["back", "tiddim"],
+      hold: { title: "Hold Imphal", why: "Its airfields feed you when the road is cut", watch: "kohima" },
+      calm: "Pull back to the plain and let them come. Their food runs out in April, and yours is flown in.",
+    },
+  ],
   mechili: both("mechili", "Mechili"),
   passes: both("capuzzo", "Fort Capuzzo"),
   derna: both("derna", "Derna"),

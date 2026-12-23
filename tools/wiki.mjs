@@ -12,6 +12,7 @@ const titles = [
       ...Object.values(pages.KIT),
       ...Object.values(pages.KIT_1944),
       ...Object.values(pages.KIT_1945),
+      ...Object.values(pages.KIT_HILLS),
     ].flatMap((k) => Object.values(k).map(([, title]) => title)),
   ]),
 ];

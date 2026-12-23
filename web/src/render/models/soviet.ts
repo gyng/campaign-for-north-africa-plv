@@ -335,7 +335,7 @@ function gun45() {
 
 const HORSE = ["#5b402c", "#6d4a30"];
 /** A heavy horse in harness, with its head at +x. */
-function horse(k: Kit, x: number, z: number, coat: string, step: number) {
+export function horse(k: Kit, x: number, z: number, coat: string, step: number) {
   k.tube(
     [
       [x + 0.75, 1.24, 0.24, 0.17],

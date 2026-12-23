@@ -158,8 +158,8 @@ try {
   await b.context().close();
   check("the other is told of a drop", await until(a, () => !cna.desk.duel.here));
   await a.evaluate(() => cna.desk.duel.alone());
-  await a.evaluate(() => (window.then = cna.session.hud.tick));
-  check("one can play on alone", await until(a, () => cna.session.hud.tick > window.then));
+  await a.evaluate(() => (window.before = cna.session.hud.tick));
+  check("one can play on alone", await until(a, () => cna.session.hud.tick > window.before));
   check("no errors", !errors.length, errors.slice(0, 3).join(" | "));
 } finally {
   await browser?.close();

@@ -4,7 +4,7 @@ import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
 type Mark = "star" | "corner" | "pip" | "crown" | "sword" | "batons" | "eagle" | "leaf" | "marshal" | "bar";
-type Army = Nation | "polish" | "french";
+type Army = Nation | "polish" | "french" | "azad";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
   german: "braid",
@@ -80,6 +80,8 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   },
   polish: { "Brigadier General": stars(1) },
   french: { "Brigadier General": stars(2) },
+  // We found no reliable picture of the badges of the Indian National Army.
+  azad: {},
 };
 
 const SHAPES: Record<Mark, ReactNode> = {
@@ -100,7 +102,7 @@ const SHAPES: Record<Mark, ReactNode> = {
 
 /** `flag` is the unit's own flag, where it is not that of its side. */
 export function Rank({ rank, nation, flag }: { rank: string; nation: Army; flag?: string }) {
-  const army = flag === "polish" || flag === "french" ? flag : nation;
+  const army = flag === "polish" || flag === "french" || flag === "azad" ? flag : nation;
   const marks = MARKS[army][rank];
   if (!marks) return null;
   const ground = GROUND[army];

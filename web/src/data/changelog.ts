@@ -14,6 +14,23 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.8",
+    date: "2026-12-23",
+    title: "The Road to Dimapur",
+    summary:
+      "Burma joins the map with Imphal and Kohima, a campaign about hunger. Japan crosses the hills with three weeks of food and has to live on what it captures, while the other side is cut off and fed from the air. Wars between two people are also sturdier: a page that went wrong now recovers on slow lines too.",
+    kinds: {
+      New: [
+        "Imphal and Kohima, spring 1944, on a map of all Burma",
+        "Units that find no food lose men, and the monsoon comes in May",
+        "Pack mules, Vengeance dive bombers, and Gurkhas in slouch hats",
+      ],
+      Fixed: [
+        "With two players, a page that got out of step on a slow line could not catch up, and the war was lost",
+      ],
+    },
+  },
+  {
     version: "0.7",
     date: "2026-12-23",
     title: "The Landing That Never Was",

@@ -44,6 +44,8 @@ const VOICES = {
   american: ["us1", "us2"],
   chinese: ["cn1"],
   soviet: ["ru1"],
+  // The Indian National Army.
+  ina: ["in1"],
 };
 /** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };

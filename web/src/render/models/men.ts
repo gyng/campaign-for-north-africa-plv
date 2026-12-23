@@ -2,8 +2,8 @@
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
 /** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
- * the paratroops, and `pot` the Soviet one of 1940. */
-type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot";
+ * the paratroops, `pot` the Soviet one of 1940, and `slouch` the felt hat of Gurkhas and Chindits. */
+type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -86,6 +86,20 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.75,
       [x, z],
     );
+  } else if (helmet === "slouch") {
+    // A wide brim, turned up on the left, and a dent along the crown.
+    k.loft(
+      circle(0.23, 9),
+      [
+        [y + 0.19, 1],
+        [y + 0.21, 0.6],
+        [y + 0.31, 0.52],
+        [y + 0.34, 0.3],
+      ],
+      "#8b7a55",
+      [x, z],
+    );
+    k.box(0.24, 0.12, 0.03, x, y + 0.25, z - 0.16, "#7b6b49");
   } else {
     // Deep at the neck and ears.
     k.loft(
@@ -307,6 +321,9 @@ export const MEN = {
   tommyWalker: walker("bowl", false),
   tommyKneeler: kneeler("bowl", false),
   tommyTeam: team("bowl", false),
+  slouchWalker: walker("slouch", false),
+  slouchKneeler: kneeler("slouch", false),
+  slouchTeam: team("slouch", false),
   paraWalker: walker("dome", false),
   paraKneeler: kneeler("dome", false),
   paraTeam: team("dome", false),

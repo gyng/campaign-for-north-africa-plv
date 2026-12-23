@@ -39,6 +39,7 @@ const TIP: Partial<Record<ModelName, number>> = {
   il2: 7,
   corsair: 6.2,
   ki84: 5.6,
+  vengeance: 7.3,
 };
 type Flight = Spot & {
   way: number;
@@ -78,7 +79,7 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, [...(Object.keys(TIP) as ModelName[]), "dakota", "chute"]);
+  private crowd = new Crowd(40, [...(Object.keys(TIP) as ModelName[]), "dakota", "dakotaEast", "chute"]);
   private chutes: { x: number; y: number; z: number }[] = [];
   private flights: Flight[] = [];
   private at = new THREE.Object3D();
@@ -379,7 +380,8 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    const model = job === "drop" ? "dakota" : p.model;
+    const transport = this.session.theatre.key === "burma" ? "dakotaEast" : "dakota";
+    const model = job === "drop" ? transport : p.model;
     crowd.put(model, at.matrix, PAINT[this.session.theatre.nations[side]]);
     if (job === "drop") return;
     const span = TIP[p.model] ?? 6;

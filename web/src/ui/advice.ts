@@ -89,7 +89,7 @@ export function advice(desk: Desk): Advice {
   if (hud.sky >= STORM)
     return {
       id: `sky${hud.sky}`,
-      text: "No aircraft can fly in this weather, and moving costs more. It is a good time to rest and fill the dumps.",
+      text: "Two in five aircraft stay down in this weather, and moving costs more. It is a good time to rest and fill the dumps.",
     };
   const lazy = led.find((u) => state(u) === "resting" && u.goal < 0 && u.cohesion >= 0 && u.fuel > 0.7);
   const fuel = [...session.dumps.values()]
@@ -107,7 +107,7 @@ export function advice(desk: Desk): Advice {
       text: `${name(lazy)} is rested and full near ${nearest(session, lazy).name}. ${plan.hurry}`,
       act: show(lazy),
     };
-  if (axis && towns.some((t) => t.ships > 0) && hud.stage > 4 && hud.stage % 3 === 0)
+  if (axis && session.theatre.fleet && towns.some((t) => t.ships > 0) && hud.stage > 4 && hud.stage % 3 === 0)
     return {
       id: "ships",
       text: `The next ships arrive in ${days(hud.toShips)}. A port nearer the front saves a week on the road, but more of them sink.`,

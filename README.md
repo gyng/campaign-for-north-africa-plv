@@ -1,6 +1,6 @@
 # The Campaign for North Africa: Pasta la Vista Edition
 
-A real-time strategy game about supply in the Second World War, from the North African desert to Malaya, Holland, China and Russia. It is free and runs in the browser, and a campaign takes about half an hour. It is a fan project after [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa), the famously unfinishable board game of 1979.
+A real-time strategy game about supply in the Second World War, from the North African desert to Malaya, Burma, Holland, China and Russia. It is free and runs in the browser, and a campaign takes about half an hour. It is a fan project after [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa), the famously unfinishable board game of 1979.
 
 **[Play it now](https://gyng.github.io/campaign-for-north-africa-plv/)** · [Changelog](https://gyng.github.io/campaign-for-north-africa-plv/changelog.html) · [More games](https://games.awoo.party/)
 
@@ -13,7 +13,7 @@ It is a beta, for a computer with a mouse and a reasonable graphics card.
 Command either side on a table with NATO counters and miniature armies. Fuel, water, ammunition and food decide the war, and trucks have to bring them. The further you advance, the less arrives.
 
 - Five campaigns in North Africa, from Operation Compass to El Alamein.
-- Four more on other fronts: the fall of Singapore, Market Garden, the battle of Wuhan and the road to Moscow. They are ours, not from the board game.
+- Five more on other fronts: the fall of Singapore, Market Garden, the battle of Wuhan, the road to Moscow, and Imphal and Kohima. They are ours, not from the board game.
 - One that never happened: Operation Olympic, the landing on Kyushu that was planned for November 1945.
 - Three skirmishes and a four-minute tutorial.
 - Your staff run the dumps, ships and aircraft until you want to. Units can be handed to their commanders too.

@@ -328,7 +328,7 @@ export class Army {
     const key = [u.tanks, u.men, u.cars, u.guns, u.at].map((v) => Math.ceil(v)).join();
     if (key === s.key) return;
     s.key = key;
-    const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre.look);
+    const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre);
     const kept: Item[] = [];
     for (const post of want) {
       const old = s.items.find((i) => i.post.kind === post.kind && i.post.n === post.n);
@@ -566,8 +566,8 @@ export class Army {
     const who = catalog.units[s.unit.row];
     const kick = i.kick * 0.45;
     // They ride on a road and push their bicycles aside for a fight.
-    const rides = who.nation === "japanese" && who.stride > 1 && i.moving > 0.02;
-    if (men) return crowd.put(manOf(who, n, fights && i.moving < 0.06, theatre.look, rides), i.hull, s.cloth);
+    const rides = who.nation === "japanese" && who.stride > 1 && theatre.key === "malaya" && i.moving > 0.02;
+    if (men) return crowd.put(manOf(who, n, fights && i.moving < 0.06, theatre, rides), i.hull, s.cloth);
     crowd.put(model, i.hull, s.colour, kick);
     const turret: ModelName | undefined = turretOf(model);
     const mount = MOUNTS[model];
@@ -588,9 +588,9 @@ export class Army {
       let m = columns.get(c.id);
       if (!m) columns.set(c.id, (m = new March(x, z, c.side ? Math.PI : 0)));
       m.follow(x, z, dt, haste);
-      const { nations, look } = session.theatre;
+      const { nations } = session.theatre;
       const nation = nations[c.side];
-      const truck = truckOf(nation, c.id, look);
+      const truck = truckOf(nation, c.id, session.theatre);
       this.tint.set(PAINT[truck === "lancia" ? "italian" : nation]);
       this.tint.lerp(this.grey.clone().set(SIDE[c.side]), 0.2);
       const many = far > 40 ? 2 : 3;

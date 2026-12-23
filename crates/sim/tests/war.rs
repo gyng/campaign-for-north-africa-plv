@@ -861,3 +861,72 @@ fn a_side_can_have_more_than_one_way_home() {
     assert_eq!(ends.clone().count(), 3);
     assert!(ends.clone().all(near), "each corps starts on its own beach");
 }
+
+/// Imphal, with one unit of a side far from every dump.
+fn cut_off(side: usize) -> (Game, usize) {
+    let mut g = quiet("imphal");
+    let u = g.units.iter().position(|u| u.side == side).unwrap();
+    let hex = g.map.place("@95.6,25.0");
+    put(&mut g, u, hex);
+    g.auto_dumps = [false; 2];
+    (g, u)
+}
+
+#[test]
+fn hungry_men_starve_where_the_theatre_says_so() {
+    let (mut g, u) = cut_off(0);
+    // Three weeks of food are more than the other side carries.
+    let stages = |u: &cna_sim::Unit| u.carries()[STORES] / u.daily()[STORES];
+    let foe = g.units.iter().position(|u| u.side == 1).unwrap();
+    assert!(stages(&g.units[u]) > stages(&g.units[foe]) * 1.9);
+    let men = g.units[u].force[0];
+    run(&mut g, 30.0);
+    assert_eq!(g.units[u].force[0], men);
+    g.units[u].stock[STORES] = 0.0;
+    run(&mut g, 60.0);
+    assert!(g.units[u].force[0] < men * 0.98);
+}
+
+#[test]
+fn aircraft_feed_a_unit_that_no_dump_reaches() {
+    let after = |side: usize| {
+        let (mut g, u) = cut_off(side);
+        g.units[u].stock[STORES] = 0.0;
+        run(&mut g, 40.0);
+        g.units[u].stock[STORES]
+    };
+    assert_eq!(after(0), 0.0);
+    assert!(after(1) > 0.0);
+}
+
+#[test]
+fn only_so_many_can_attack_along_one_ridge() {
+    let mut g = quiet("imphal");
+    let hex = place(&g, "kohima");
+    let near = g.map.grid.around(hex).into_iter().flatten().next().unwrap();
+    let all: Vec<usize> = (0..g.units.len())
+        .filter(|&u| g.units[u].side == 0)
+        .collect();
+    for &u in &all {
+        put(&mut g, u, near);
+    }
+    let raw = |n: usize| g.odds(&all[..n], hex, 0).raw[0];
+    assert!(raw(2) > raw(1));
+    assert_eq!(raw(all.len()), g.odds(&all, hex, 0).raw[0]);
+    let sum: f32 = all.iter().map(|&u| g.units[u].attack()).sum();
+    assert!(raw(all.len()) < sum / rules().fight.scale * 0.9);
+}
+
+#[test]
+fn a_unit_goes_where_its_orders_say() {
+    let mut g = quiet("imphal");
+    g.computer = [true, false];
+    let named = |g: &Game, short: &str| {
+        let row = |u: &cna_sim::Unit| rules().units[u.row].short == short;
+        g.units.iter().position(row)
+    };
+    run(&mut g, 60.0 * 8.0);
+    let hex = place(&g, "kohima");
+    let u = named(&g, "138 Inf").unwrap();
+    assert!(g.map.grid.distance(g.units[u].hex, hex) <= 2);
+}

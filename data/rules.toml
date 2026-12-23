@@ -143,6 +143,8 @@ floor = -999
 stride = 1
 # Comes by air, to the place in `at`, on the first stage from its own with a sky to fly in. new
 lift = false
+# The town that its orders name. The computer sends the unit there before anywhere else, and keeps it there. new
+aim = ""
 
 [command]
 # Seconds before a unit acts on a new order. Rommel's own unit acts at once. new, from [7.2]
@@ -191,6 +193,9 @@ retreat_cost = 3
 hold_loss = 1.6
 # A unit weaker than this share of its full strength breaks up. new
 shell = 0.1
+# The most that can attack one hex at once, in the sizes of units: where it is all ridges, the rest wait behind.
+# 0 is no limit. new
+front = 0
 # Raw strength a unit without water keeps in defence. [52.52]
 thirsty = 0.5
 # How far each unit sees, in hexes. new
@@ -262,6 +267,13 @@ workshop = 0.3
 workshop_field = 0.1
 # Cohesion that a unit loses in a stage while the enemy stands on every way back to its own country. 0 is no such rule. new
 ringed = 0
+# How many times the stores in `carry` the units of each side have with them. new
+pack = [1, 1]
+# What a unit without food loses in a stage: cohesion, and the share of its men who starve or fall sick. new
+starve = [1.5, 0]
+# The share of a full load that aircraft drop in a stage to a unit with no dump in reach, for each side. The sky
+# matters as it does for `drop`. new
+parachute = [0, 0]
 
 [rail]
 # Hexes of railway that each side relays to its own gauge in a stage, on every line at once. At 0 for both the railway

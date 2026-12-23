@@ -104,8 +104,27 @@ impl Game {
         guns * rules().fight.gun_barrage
     }
 
+    /// Those of an attack who find room for it, the strongest first.
+    fn in_front(&self, from: &[usize]) -> Vec<usize> {
+        let front = rules().fight.front;
+        let mut list = from.to_vec();
+        if front <= 0.0 {
+            return list;
+        }
+        let strength = |u: usize| self.units[u].attack();
+        list.sort_by(|&a, &b| strength(b).total_cmp(&strength(a)).then(a.cmp(&b)));
+        let mut room = front;
+        list.retain(|&u| {
+            let fits = self.units[u].size <= room;
+            room -= if fits { self.units[u].size } else { 0.0 };
+            fits
+        });
+        list
+    }
+
     pub fn odds(&self, from: &[usize], hex: usize, side: usize) -> Odds {
         let f = &rules().fight;
+        let from = &self.in_front(from)[..];
         let foe = self.units_on(hex, 1 - side);
         let sum = |list: &[usize], raw: fn(&Unit) -> f32| {
             list.iter().map(|&u| raw(&self.units[u])).sum::<f32>()
@@ -163,7 +182,7 @@ impl Game {
     fn round(&mut self, b: usize) {
         let f = &rules().fight;
         let (hex, side) = (self.battles[b].hex, self.battles[b].side);
-        let from = self.attackers(hex, side);
+        let from = self.in_front(&self.attackers(hex, side));
         let foe = self.units_on(hex, 1 - side);
         if from.is_empty() || foe.is_empty() {
             return;

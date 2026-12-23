@@ -276,4 +276,86 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "Two tanks in one rating, which is our estimate. Twelve Pershings reached Okinawa in the summer of 1945, after the fighting there. Every tank unit here shows one in four.",
   ],
   ["Type 97 Kai and Type 3 Chi-Nu", "Two tanks in one rating, which is our estimate."],
+  // Burma
+  [
+    "Imphal and Kohima",
+    "The strengths are our estimates. Only part of what each side had elsewhere in Burma is here: Arakan, the Chinese and Americans in the north, and three of the Chindits' five brigades there are left out. The rice at Kohima was burnt by aircraft soon after the Japanese came. Here they get most of it.",
+  ],
+  [
+    "Kohima",
+    "Naga, Kuki and Meitei villages stood in the middle of this battle. Men from them scouted, carried loads and fought, many Nagas for the British and many Kukis for the Japanese. Kohima village was destroyed.",
+  ],
+  [
+    "Burma",
+    "The map reaches to Rangoon, so that later campaigns fit on it. A hex is 9 km, so Kohima Ridge, on which men fought across a tennis court, is one hex.",
+  ],
+  [
+    "Tamu",
+    "Moreh, with its big British dump, lies on the other side of the frontier. Here both are one town.",
+  ],
+  [
+    "Homalin",
+    "The Japanese crossed the Chindwin on 15 March, on a front of 100 km. Here they start on the near bank on the 16th.",
+  ],
+  ["Lee", "This rating is our estimate, set beside those of the board game."],
+  [
+    "213th Infantry Regiment",
+    "It stands for Yamamoto Force, with the general who led that. He had battalions of three regiments.",
+  ],
+  [
+    "58th Infantry Regiment",
+    "It has the general who led the left column of the division, and the regiment with it.",
+  ],
+  [
+    "14th Tank Regiment",
+    "Its 66 tanks were of several kinds, some of them captured Stuarts. All are rated as Ha-Gos here.",
+  ],
+  [
+    "24th Independent Mixed Brigade",
+    "It stands for the mixed troops that fought the Chindits near Indaw. Its strength is our estimate.",
+  ],
+  [
+    "67th Infantry Regiment",
+    "Most of it was still on its way from Siam when the division crossed the Chindwin. The day it arrives is our estimate.",
+  ],
+  [
+    "Subhas Brigade",
+    "Named after a leader of India's freedom movement. Its men came from prisoners of war and from Indians in South East Asia. Many starved here as well. Strengths are our estimates, and the flag is the Congress flag of 1931 that they flew.",
+  ],
+  [
+    "Gandhi Brigade",
+    "Named after a leader of India's freedom movement. Its men came from prisoners of war and from Indians in South East Asia. Many starved here as well. Strengths are our estimates, and the flag is the Congress flag of 1931 that they flew.",
+  ],
+  [
+    "Azad Brigade",
+    "Named after a leader of India's freedom movement. Its men came from prisoners of war and from Indians in South East Asia. Many starved here as well. Strengths are our estimates, and the flag is the Congress flag of 1931 that they flew.",
+  ],
+  [
+    "Kohima Garrison",
+    "About 2,500 men, 1,000 of them not soldiers of a fighting unit. The link goes to their battle.",
+  ],
+  [
+    "Walter Lentaigne",
+    "He took over all the Chindits when Wingate died on 24 March, and John Masters led the brigade after him.",
+  ],
+  ["William Goschen", "He was killed at Kohima on 6 May 1944."],
+  ["Orde Wingate", "He died in an air crash on 24 March 1944."],
+  ["Bishenpur", "Now Bishnupur."],
+  ["Palel", "Now Pallel."],
+  ["Tongzang", "Now Tonzang."],
+  ["Tiddim", "Now Tedim."],
+  ["Kalemyo", "Now Kalay."],
+  ["Haka", "Now Hakha."],
+  ["Aijal", "Now Aizawl."],
+  ["Tamanthi", "Now Htamanthi."],
+  ["Maymyo", "Now Pyin Oo Lwin."],
+  ["Magwe", "Now Magway."],
+  ["Toungoo", "Now Taungoo."],
+  ["Prome", "Now Pyay."],
+  ["Pegu", "Now Bago."],
+  ["Henzada", "Now Hinthada."],
+  ["Bassein", "Now Pathein."],
+  ["Rangoon", "Now Yangon."],
+  ["Moulmein", "Now Mawlamyine."],
+  ["Akyab", "Now Sittwe."],
 ]);

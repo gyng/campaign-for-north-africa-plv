@@ -1,0 +1,94 @@
+# Imphal and Kohima, 8 March to 3 July 1944. None of it is from the 1979 board game. new
+[theatre]
+name = "Burma"
+sides = ["Japan", "Commonwealth"]
+flags = ["japanese", "commonwealth"]
+nations = ["japanese", "commonwealth"]
+ends = ["shwebo", "dimapur"]
+# So that 40 stages are the 117 days of the campaign.
+days = 2.925
+edge = "Railway from the base"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "jungle"
+source = "Units, commanders and dates after Wikipedia in English and Japanese. Coasts and rivers by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Open ground"
+[terrain.gravel]
+name = "Dry, stony ground"
+[terrain.rough]
+name = "Jungle hills"
+foot = 5
+motor = 0
+shift = 2
+[terrain.mountain]
+name = "Mountain jungle"
+foot = 6
+motor = 0
+shift = 3
+[terrain.marsh]
+name = "Swamp"
+foot = 5
+[terrain.jungle]
+name = "Jungle"
+[terrain.paddy]
+name = "Paddy fields"
+motor = 4
+# The Chindwin is 400 metres wide or more, and the infantry crossed it at night on rafts and in boats.
+[terrain.river]
+foot = 6
+
+# On a hill track 12 km a day as the crow flies is good going. The 31st Division took 20 days from the Chindwin to
+# Kohima. A road here is one lane with a bend every 50 metres.
+[way]
+road_foot = 1.2
+road_motor = 1
+track_foot = 2.4
+track_motor = 3
+
+[supply]
+# There is water nearly everywhere, and rain from April, so nobody has to carry much of it.
+water = 0.02
+carry = [2, 9, 3.5, 60]
+# Japan's three divisions set out with food for three weeks, which is seven stages, and what they could drive with them.
+pack = [2, 1]
+# Of 85,000 men on the Japanese side some 30,000 died, most of them of hunger and disease.
+starve = [1.5, 0.04]
+stores = 0.6
+ammo = 0.6
+# Dakotas supplied Imphal and the units that were cut off. Japan had no transports to do the same.
+drop = 130
+drop_bad = 0.55
+parachute = [0, 0.3]
+# Mule trains go on where the trucks stop, so units can be a little further from a dump.
+reach = 12
+haul = 100
+# Trucks on a mountain road that is one lane wide.
+convoy_effort = 36
+# Mutaguchi counted on the stores at Imphal, Kohima and Dimapur. The British burnt what they could.
+capture = [0.8, 0.8, 1, 1]
+# 400 tons a day came up the railway to all the Japanese armies in Burma. Dimapur had all that Bengal could send.
+rail = 1600
+trains = [0.14, 1]
+# Replacements reached Imphal by air and Kohima by road, and next to none came to the Japanese.
+refit = 0.01
+dumps = 12
+dump_gap = 3
+
+# On a ridge there is room for three brigades with their tanks or guns, and the rest wait on the road behind them.
+[fight]
+front = 11
+
+[command]
+# Mutaguchi went on attacking long after his divisions could.
+nerve = [0.2, 0.9]
+
+[weather]
+# The south-west monsoon rains on all of it.
+rain_reach = 255
+wide = true
+rain_cost = 1.5

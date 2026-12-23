@@ -374,6 +374,15 @@ impl Game {
                     *need += more;
                 }
             }
+            if dump.is_none() && s.parachute[side] > 0.0 {
+                let sky = if self.flying() { 1.0 } else { s.drop_bad };
+                let share = part * s.parachute[side] * sky;
+                // Fuel does not come this way.
+                for i in [AMMO, STORES, WATER] {
+                    self.units[u].stock[i] += carries[i] * share;
+                }
+            }
+            let unit = &mut self.units[u];
             // A town has a well. [52.1]
             if let Some(t) = self.map.town(hex) {
                 unit.stock[WATER] =
@@ -414,7 +423,8 @@ impl Game {
         // Pasta needs water. Without it they will not push on, and a shaken unit falls apart. [52.6]
         unit.fed = !hungry && !(unit.italian && unit.has(WATER) < 0.15);
         if hungry {
-            unit.cohesion -= 1.5 * part;
+            unit.cohesion -= r.supply.starve[0] * part;
+            unit.force[MEN] *= 1.0 - r.supply.starve[1] * part;
         }
         if dry {
             unit.cohesion -= 3.0 * part;
