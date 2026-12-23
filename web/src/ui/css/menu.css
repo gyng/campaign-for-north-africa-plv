@@ -15,6 +15,14 @@
   max-width: calc(100vw - 40px);
   margin: auto auto auto clamp(20px, 7vw, 120px);
 }
+/* Pages with two columns. */
+.menu:has(> .settings) {
+  width: 720px;
+  max-width: calc(100vw - 2 * clamp(20px, 7vw, 120px));
+}
+.veil:has(.settings) {
+  background: linear-gradient(90deg, #14110ae6 0, #14110ac8 760px, #14110a00 1180px);
+}
 .menu h1 {
   text-wrap: balance;
 }

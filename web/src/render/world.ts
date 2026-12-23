@@ -394,7 +394,7 @@ export class World {
     this.weather.update(running ? dt : dt * 0.15, this.camera, this.air);
     this.clouds.update(dt, this.camera, this.renderer);
     this.front.update(this.camera, this.renderer);
-    this.flags.update(dt, far, this.sun.color, this.sun.intensity, this.fill.color);
+    this.flags.update(dt, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
     const wind = 0.12 + this.air.sand * 0.9;
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
     this.labels.update();

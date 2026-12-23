@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.10",
+    date: "2026-12-23",
+    title: "Run Up the Flags",
+    summary:
+      "The flags are cloth now. They sag, fold and catch the wind, over every town and at the end of a war, where a long row of them flies for the side that won. Shadows no longer flicker when you move the map.",
+    kinds: {
+      Art: [
+        "Flags with a weave, stitched hems and light that shines through them, on white poles",
+        "The end of a war has a row of the victors' flags that runs off into the distance",
+        "A day lasts four minutes and not two and a half, so the sun hurries less",
+      ],
+      Fixed: ["Shadows no longer flicker while the map moves or zooms"],
+      New: ["Settings in groups, with a picture of each kind of sign for the counters"],
+    },
+  },
+  {
     version: "0.9",
     date: "2026-12-23",
     title: "All 111 Weeks",
@@ -23,7 +39,7 @@ export const CHANGES: Change[] = [
       New: [
         "The Desert War: the whole campaign, which either side can also win early by taking the other's base",
         "Rommel, Montgomery and the others take over on their own dates",
-        "The end of a war shows what it cost both sides, under a row of the victors' flags",
+        "The end of a war shows what it cost both sides, under the flags of everybody who fought",
         "The calendar and the unit cards say when a unit leaves and when it gets new tanks",
       ],
       Fixed: [
