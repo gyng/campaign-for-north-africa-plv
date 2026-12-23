@@ -4,6 +4,8 @@ import { calm } from "./spring.ts";
 
 const NEAR = 9;
 const FAR = 95;
+/** Hexes past the north edge that a flight to a place may show. */
+const BEYOND = 2;
 
 export class Camera {
   readonly lens = new THREE.PerspectiveCamera(32, 1, 0.5, 400);
@@ -27,7 +29,10 @@ export class Camera {
     this.edge = [width, depth];
   }
   get pitch() {
-    const t = (this.distance - NEAR) / (FAR - NEAR);
+    return this.tilt(this.distance);
+  }
+  private tilt(far: number) {
+    const t = (far - NEAR) / (FAR - NEAR);
     // Never quite straight down, or the map would turn over.
     return Math.min(0.82 + Math.sqrt(Math.max(t, 0)) * 0.5, 1.45);
   }
@@ -40,7 +45,10 @@ export class Camera {
     this.wantAt.z = THREE.MathUtils.clamp(this.wantAt.z + dz, 2, this.edge[1] - 2);
   }
   goTo(x: number, z: number, far = this.wantFar) {
-    this.wantAt.set(x, 0, z);
+    // Near the north edge it looks a little south of the place, or the empty margin would fill the screen.
+    const [pitch, half] = [this.tilt(far), THREE.MathUtils.degToRad(this.lens.fov / 2)];
+    const ahead = (Math.sin(pitch) / Math.tan(pitch - half) - Math.cos(pitch)) * far;
+    this.wantAt.set(x, 0, Math.max(z, Math.min(ahead - BEYOND, this.edge[1] / 2)));
     this.pan(0, 0);
     this.wantFar = far;
   }
