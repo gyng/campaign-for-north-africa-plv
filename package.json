@@ -1,6 +1,6 @@
 {
   "name": "campaign-for-africa",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -50,9 +50,9 @@
     "wrangler": "^4.177.0"
   },
   "description": "A real-time strategy game about supply in the North African desert, after The Campaign for North Africa",
-  "homepage": "https://gyng.github.io/campaign-for-north-africa-plv/",
+  "homepage": "https://gyng.github.io/campaign-for-the-world/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gyng/campaign-for-north-africa-plv.git"
+    "url": "git+https://github.com/gyng/campaign-for-the-world.git"
   }
 }
