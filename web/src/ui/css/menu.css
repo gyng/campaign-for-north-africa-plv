@@ -202,10 +202,10 @@ a.link {
   font-variant-numeric: tabular-nums;
 }
 .replay > p .side0 {
-  color: #8cc4f2;
+  color: var(--one-text);
 }
 .replay > p .side1 {
-  color: #f59a7d;
+  color: var(--two-text);
 }
 .replay > div {
   display: flex;
@@ -228,10 +228,10 @@ a.link {
   border-radius: 4px;
 }
 .time svg .side0 {
-  fill: #2f6fa6;
+  fill: var(--one-deep);
 }
 .time svg .side1 {
-  fill: #a5442c;
+  fill: var(--two-deep);
 }
 .time svg line {
   stroke: #fff4dc99;

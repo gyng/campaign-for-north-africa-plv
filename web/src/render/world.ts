@@ -675,7 +675,7 @@ export class World {
     this.ground.uniforms.clear.value =
       this.desk.menu || this.desk.bare || this.desk.filmed || this.desk.reel ? 1 : 0;
     this.ground.see(session.sight, dt);
-    this.ground.date(this.today);
+    this.ground.date(this.today, session.hud.stage);
     this.repaint(dt);
     this.light(dt);
     const far = this.camera.distance;

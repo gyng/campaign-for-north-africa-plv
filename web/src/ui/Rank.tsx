@@ -3,7 +3,18 @@ import type { ReactNode } from "react";
 import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
-type Mark = "star" | "corner" | "pip" | "crown" | "sword" | "batons" | "eagle" | "leaf" | "marshal" | "bar";
+type Mark =
+  | "star"
+  | "corner"
+  | "pip"
+  | "crown"
+  | "sword"
+  | "batons"
+  | "eagle"
+  | "leaf"
+  | "marshal"
+  | "bar"
+  | "diamond";
 /** Armies whose units fly a flag of their own, and not that of their camp. */
 const ALONE = [
   "polish",
@@ -28,6 +39,7 @@ const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
 const stars = (n: number): Mark[] => Array<Mark>(n).fill("star");
 const bars = (n: number): Mark[] => Array<Mark>(n).fill("bar");
 const corners = (n: number): Mark[] => Array<Mark>(n).fill("corner");
+const diamonds = (n: number): Mark[] => Array<Mark>(n).fill("diamond");
 const pips = (n: number): Mark[] => Array<Mark>(n).fill("pip");
 const MARKS: Record<Army, Record<string, Mark[]>> = {
   // As on the collar from 1938: one star to three in each class. Generals wore them on gold, field officers on red and gold.
@@ -55,6 +67,12 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   },
   // Brass stars on the collar for generals since May 1940, and red bars for officers below. A marshal had one big star.
   soviet: {
+    // Diamonds until May 1940, when generals came back.
+    Kombrig: diamonds(1),
+    Komdiv: diamonds(2),
+    Komkor: diamonds(3),
+    "Komandarm 2nd rank": diamonds(4),
+    "Komandarm 1st rank": ["star", ...diamonds(4)],
     Colonel: bars(4),
     "Major General": stars(2),
     "Lieutenant General": stars(3),
@@ -96,6 +114,8 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   azad: {},
   // Nor of those of the two Korean armies and the Turkish army in 1950.
   northkorean: {},
+  // Heraldic roses for field officers and lions for generals. We have drawn neither, so these wear only their names.
+  finnish: {},
   southkorean: {},
   turkish: {},
   // Nor of those of the two Vietnamese armies in 1972.
@@ -109,6 +129,7 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
 const SHAPES: Record<Mark, ReactNode> = {
   star: <path d="M5 1.6l1.1 2.4 2.6.3-1.9 1.8.5 2.6L5 7.4 2.7 8.7l.5-2.6L1.3 4.3 3.9 4z" />,
   corner: <path d="M5 .8 6.5 4.6 9.2 8.4 5 7.4.8 8.4 3.5 4.6z" />,
+  diamond: <path d="M5 1.4 7.6 5 5 8.6 2.4 5z" />,
   bar: <path d="M2.6 1.8h4.8v6.4H2.6z" />,
   marshal: <path d="M5-.6l1.5 3.3 3.6.4-2.7 2.4.8 3.5L5 7.2 1.8 9l.8-3.5L-.1 3.1l3.6-.4z" />,
   pip: <path d="M5 1l1.2 2.8L9 5 6.2 6.2 5 9 3.8 6.2 1 5l2.8-1.2z" />,

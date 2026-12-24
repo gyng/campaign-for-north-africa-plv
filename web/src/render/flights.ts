@@ -64,6 +64,9 @@ export const TIP: Partial<Record<ModelName, number>> = {
   phantom: 5.8,
   mig21: 3.6,
   stratofortress: 28.2,
+  fokker: 5.4,
+  blenheimBare: 8.6,
+  sb2: 10.1,
 };
 type Flight = Spot & {
   way: number;

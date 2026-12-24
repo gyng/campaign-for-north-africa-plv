@@ -35,6 +35,14 @@ export function MiniMap() {
         g.fillStyle = road[i] ? "#5c4a35" : terrain[i] ? ground[terrain[i]] : "#17323c";
         g.fillRect(c * 2 + (r & 1), r, 2, 1);
       }
+    // A campaign that is winter from end to end.
+    if (session.theatre.look === "taiga") {
+      g.globalCompositeOperation = "source-atop";
+      g.fillStyle = "#e9eff28c";
+      for (let i = 0; i < cols * rows; i++)
+        if (terrain[i] && !road[i])
+          g.fillRect((i % cols) * 2 + (Math.floor(i / cols) & 1), Math.floor(i / cols), 2, 1);
+    }
     land.current = flat.transferToImageBitmap();
   }, [session, cols, rows]);
 

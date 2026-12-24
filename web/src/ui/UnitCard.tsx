@@ -340,7 +340,7 @@ function Title({ kind, u }: { kind: UnitKind; u: Unit }) {
       {words.join(" ")}{" "}
       <span className="nowrap">
         {last} {!u.group && <Wiki page={unitPage(session.theatre.key, kind.name)} />}{" "}
-        {!u.group && <Errata of={kind.name} />}
+        {!u.group && <Errata of={kind.name} at={session.theatre.key} />}
       </span>
     </h2>
   );

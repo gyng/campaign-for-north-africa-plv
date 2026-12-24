@@ -184,10 +184,10 @@ button.status:hover {
   background: var(--tone, var(--ivory));
 }
 .sums .side0 b {
-  --tone: var(--german);
+  --tone: var(--one-mid);
 }
 .sums .side1 b {
-  --tone: var(--commonwealth);
+  --tone: var(--two-mid);
 }
 .sums span:last-child,
 .hood td.n,

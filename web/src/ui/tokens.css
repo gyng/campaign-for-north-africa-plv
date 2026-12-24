@@ -62,3 +62,24 @@
   --lift: 0 1px 2px #14110ae0, 0 0 4px #14110ac0, 0 0 14px #14110a99;
   --edge: 22px;
 }
+/* The first side and the second. Blue and red as on most counters, or the other way round: see `tell` in look.ts. */
+:root {
+  --one-line: var(--axis-line);
+  --two-line: var(--cw-line);
+  --one-deep: #35566e;
+  --two-deep: #a63c25;
+  --one-mid: #6f93ad;
+  --two-mid: #d4603f;
+  --one-text: #a9cbe2;
+  --two-text: #ffab90;
+}
+:root.swapped {
+  --one-line: var(--cw-line);
+  --two-line: var(--axis-line);
+  --one-deep: #a63c25;
+  --two-deep: #35566e;
+  --one-mid: #d4603f;
+  --two-mid: #6f93ad;
+  --one-text: #ffab90;
+  --two-text: #a9cbe2;
+}

@@ -329,12 +329,13 @@ function wet({ flora, green }: Country): Sort[] {
   }
   // Other woods: firs, and trees with leaves.
   const share = green.firs;
+  const trees = 64 * (green.thick ?? 1);
   sorts.push({
     levels: woods((fine) => leafy(fine, share > 0.5 ? 0.27 : 0.4, share > 0.5 ? birch : flora.trunk)),
     patch: 6,
     rules: [
       {
-        tries: 64,
+        tries: trees,
         size: share > 0.5 ? [0.14, 0.2] : [0.13, 0.18],
         colour: woodB,
         chance: (s) => (s.garden > 0.4 && !isJungle(s) ? 1 - share * 0.8 : 0),
@@ -349,7 +350,7 @@ function wet({ flora, green }: Country): Sort[] {
       patch: 6,
       rules: [
         {
-          tries: 64,
+          tries: trees,
           size: [0.14, 0.22],
           colour: woodA,
           chance: (s) => (s.garden > 0.4 && !isJungle(s) ? 0.2 + share * 0.8 : 0),

@@ -206,8 +206,8 @@ body.low #labels {
   initial-value: 50%;
 }
 .tug {
-  --own: #6f93ad;
-  --foe: #d4603f;
+  --own: var(--one-mid);
+  --foe: var(--two-mid);
   position: relative;
   display: block;
   height: 8px;
@@ -217,8 +217,8 @@ body.low #labels {
   transition: --pull 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .tug.left1 {
-  --own: #d4603f;
-  --foe: #6f93ad;
+  --own: var(--two-mid);
+  --foe: var(--one-mid);
 }
 .tug > b {
   position: absolute;
@@ -415,10 +415,10 @@ body.low #labels {
   color: #ff9d80;
 }
 .clash em.side0 {
-  color: #a9cbe2;
+  color: var(--one-text);
 }
 .clash em.side1 {
-  color: #ffab90;
+  color: var(--two-text);
 }
 .outcome {
   padding: 4px 11px 5px;
@@ -669,14 +669,14 @@ body.low #labels {
   fill: #fff4dc;
   stroke: #fff4dc;
   stroke-linejoin: round;
-  background: #35566e;
+  background: var(--one-deep);
 }
 .helps.by-dug {
   fill: none;
   stroke-width: 1.6;
 }
 .helps.side1 {
-  background: #a63c25;
+  background: var(--two-deep);
 }
 .die {
   flex: none;
@@ -684,12 +684,12 @@ body.low #labels {
   height: 17px;
 }
 .die rect {
-  fill: #35566e;
+  fill: var(--one-deep);
   stroke: #fff4dc;
   stroke-width: 1;
 }
 .die.side1 rect {
-  fill: #a63c25;
+  fill: var(--two-deep);
 }
 .die path {
   fill: #fff4dc;

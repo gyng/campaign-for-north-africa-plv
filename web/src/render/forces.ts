@@ -21,6 +21,7 @@ const TRUCK: Kit = {
   soviet: "gaz",
   northkorean: "gaz",
   northvietnamese: "zil157",
+  finnish: "sledge",
 };
 const GUN: Kit = {
   german: "lefh18",
@@ -32,6 +33,7 @@ const GUN: Kit = {
   soviet: "f22",
   northkorean: "f22",
   northvietnamese: "m46",
+  finnish: "type38",
 };
 const AT: Kit = {
   german: "pak38",
@@ -43,6 +45,7 @@ const AT: Kit = {
   soviet: "gun45",
   northkorean: "gun45",
   northvietnamese: "gun57",
+  finnish: "pak36",
 };
 const CAR: Kit = {
   german: "sdkfz222",
@@ -54,6 +57,7 @@ const CAR: Kit = {
   soviet: "ba10",
   northkorean: "jeep",
   northvietnamese: "k63",
+  finnish: "ba10",
 };
 /** What they had in Holland in 1944, where it differs. */
 const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Partial<Kit> } = {
@@ -149,7 +153,9 @@ function tankOf(name: string, n: number): ModelName {
   if (/grant/i.test(name)) return n % 3 === 2 ? "stuart" : "grant";
   if (/type 89/i.test(name)) return n % 4 === 3 ? "tankette" : "type89";
   if (/bt-7/i.test(name)) return n % 2 ? "t26" : "bt7";
-  if (/t-26/i.test(name)) return "t26";
+  if (/t-28/i.test(name)) return n % 3 === 2 ? "t26" : "t28";
+  // The T-26 was built after it.
+  if (/t-26|vickers 6/i.test(name)) return "t26";
   if (/sherman/i.test(name)) return n % 3 === 2 ? "crusader" : "sherman";
   if (/t-34/i.test(name)) return n % 3 === 2 ? "kv1" : "t34";
   return n % 3 === 2 ? "a10" : "a13";
@@ -164,6 +170,7 @@ export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day:
   if (look === "monsoon") return nation === "northvietnamese" ? "zil157" : "m35";
   if (look === "ridges" && nation !== "northkorean") return id % 4 === 3 ? "jeep" : "gmc";
   if (look === "maple") return nation === "american" ? "libertyTruck" : "fordAA";
+  if (nation === "finnish") return id % 3 === 0 ? "fordAA" : "sledge";
   return nation === "german" && look === "desert" && (id % 2 || day < GERMANS) ? "lancia" : TRUCK[nation];
 };
 /** What guards, and what attacks what is on the ground. */
@@ -203,6 +210,8 @@ export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air 
       : { fighter: "siskin", bomber: "atlas" };
   if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
   if (nation === "chinese") return alone("i16");
+  if (nation === "finnish") return { fighter: "fokker", bomber: "blenheimBare" };
+  if (nation === "soviet" && look === "taiga") return { fighter: "polikarpov", bomber: "sb2" };
   if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
   const allied = nation === "commonwealth" || nation === "american";
   if (look === "polder") return alone(allied ? "typhoon" : "fw190");
@@ -300,7 +309,8 @@ export function manOf(
   const own: Partial<Record<Nation, string>> = {
     commonwealth: felt ? "slouch" : west || country === "burma" || look === "ridges" ? "tommy" : "allied",
     japanese: "japanese",
-    soviet: "soviet",
+    soviet: look === "taiga" ? "winter" : "soviet",
+    finnish: "finn",
     chinese: look === "ridges" ? "volunteer" : HELMETS.test(key) ? "axis" : "chinese",
     northkorean: "korean",
     // The men of the National Liberation Front had soft hats, but by 1972 about half of those in its divisions were from the North.

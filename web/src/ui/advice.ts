@@ -123,9 +123,11 @@ export function advice(desk: Desk): Advice {
         }),
       };
   }
-  // A town that matters, with less near it than the computer would keep there.
+  // A town that matters, with less near it than the computer would keep there, and an enemy who could get to it.
+  const foes = [...session.units.values()].filter((u) => u.side !== session.side);
   const thin = staff?.keeps.find((k) => {
     const t = towns[k.town];
+    if (!foes.some((u) => gap(u, t) < 2 * CLOSE)) return false;
     const near = mine.filter((u) => gap(u, t) < CLOSE).reduce((sum, u) => sum + u.defence, 0);
     return near * catalog.scale < k.need * 0.6;
   });

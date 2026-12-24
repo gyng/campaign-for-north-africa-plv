@@ -306,11 +306,11 @@
 .rounds ol i {
   height: 10px;
   border-radius: 2px;
-  --colour: #6c93ae;
+  --colour: var(--one-mid);
   background: linear-gradient(270deg, var(--colour) var(--left), #ffffff1a var(--left));
 }
 .rounds ol i.side1 {
-  --colour: #c9543a;
+  --colour: var(--two-mid);
 }
 .rounds ol b + i {
   background: linear-gradient(90deg, var(--colour) var(--left), #ffffff1a var(--left));

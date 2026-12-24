@@ -3,8 +3,9 @@ import { Info } from "lucide-react";
 import { ERRATA } from "../data/errata.ts";
 import { Tip } from "./kit.tsx";
 
-export function Errata({ of }: { of: string }) {
-  const text = ERRATA[of];
+/** Two armies may have a division of the same number, so with `at`, the theatre, a text for that one goes first. */
+export function Errata({ of, at }: { of: string; at?: string }) {
+  const text = ERRATA[`${at}: ${of}`] ?? ERRATA[of];
   if (!text) return null;
   return (
     <Tip text={text}>

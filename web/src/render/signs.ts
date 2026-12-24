@@ -4,17 +4,18 @@
 // - British: Field Service Pocket Book, Part I, Pamphlet No. 6A, "Conventional Military Symbols", July 1943.
 // - Japanese: TM-E 30-480, chapter XII, after the Japanese Field Service Regulations of August 1940.
 // - American: FM 21-30, October 1943. These are the boxes that NATO took over.
+// - Italian and Turkish: FM 30-22, "Foreign Conventional Signs and Symbols", July 1942.
 // - Soviet: "Handbook on USSR Military Forces", TM 30-430, chapter XII, October 1946.
 import type { Face } from "./face.ts";
 
 export type Stroke = { d: string; solid?: boolean };
 type Arm = Face["symbol"];
-type Style = "box" | "german" | "british" | "japanese" | "soviet";
+type Style = "box" | "german" | "british" | "italian" | "japanese" | "soviet" | "turkish";
 
-/** Whose signs a nation's units wear. We found no Italian, Polish, Chinese, Korean, Turkish or Vietnamese manual, so those borrow from an ally. */
+/** Whose signs a nation's units wear. We found no Finnish, Polish, Chinese, Korean or Vietnamese manual, so those borrow from an ally. */
 const STAFF: Record<string, Style> = {
   german: "german",
-  italian: "german",
+  italian: "italian",
   commonwealth: "british",
   british: "british",
   polish: "british",
@@ -25,8 +26,10 @@ const STAFF: Record<string, Style> = {
   northkorean: "soviet",
   northvietnamese: "soviet",
   southvietnamese: "box",
+  // Finnish officers had learnt their trade in Germany and wrote their maps much the same way.
+  finnish: "german",
   southkorean: "box",
-  turkish: "box",
+  turkish: "turkish",
 };
 
 /** What stands in a box. */
@@ -154,8 +157,74 @@ function soviet(arm: Arm, size: string): Stroke[] {
   return [line("M24 6V96M14 96H34"), line(flag), ...foot[arm]];
 }
 
+/** An army or a corps has a banner that hangs from a bar, a division a swallow's tail, and a regiment a pennant. The fast
+ * divisions had the lower half black. Guns have two ticks at the top of the pole, tanks a dome at its foot, and
+ * motorized troops an axle. */
+function italian(arm: Arm, size: string): Stroke[] {
+  const fast = arm === "recon";
+  const top = arm === "guns" ? [line("M18 4V18M38 4V18")] : [];
+  const foot: Record<Arm, Stroke[]> = {
+    foot: [],
+    recon: [],
+    guns: [],
+    armour: [solid("M10 96a18 14 0 0 1 36 0Z")],
+    motor: [line("M10 92H46M10 86V98M46 86V98")],
+  };
+  if (size === "XXXX" || size === "XXX") {
+    const hung = size === "XXXX" ? "M26 24H74V84L50 66L26 84Z" : "M26 24H74V74H26Z";
+    return [
+      line(`M50 4L16 24H84ZM50 ${size === "XXXX" ? 66 : 74}V92`),
+      line(hung),
+      ...(fast ? [solid(size === "XXXX" ? "M74 24V84L50 66L38 75Z" : "M74 24V74H26Z")] : []),
+      ...(arm === "motor"
+        ? [line("M32 92H68M32 86V98M68 86V98")]
+        : arm === "armour"
+          ? [solid("M32 97a18 14 0 0 1 36 0Z")]
+          : []),
+      ...(arm === "guns" ? [line("M40 2V14M60 2V14")] : []),
+    ];
+  }
+  const pole = line("M28 4V96");
+  if (size === "XX" || size === "X")
+    return [
+      pole,
+      ...top,
+      line("M28 18H92L68 40L92 62H28Z"),
+      ...(fast ? [solid("M28 62L68 40L92 62Z")] : []),
+      ...foot[arm],
+    ];
+  const flag = size === "III" ? [line("M28 16L86 40L28 64Z")] : [solid("M28 16H84L28 58Z")];
+  return [
+    pole,
+    ...top,
+    ...flag,
+    ...(fast && size === "III" ? [solid("M28 40H86L28 64Z")] : []),
+    ...foot[arm],
+  ];
+}
+
+/** Black and white flags: a square for an army or a regiment, a swallow's tail for a corps, and a pennant for the rest.
+ * Tanks have a slab at the foot, trucks wheels, guns two lines, and cavalry a streamer at the top. */
+function turkish(arm: Arm, size: string): Stroke[] {
+  const flag: Record<string, Stroke[]> = {
+    XXXX: [line("M30 14H86V62H30Z"), solid("M30 14H86L58 38Z"), solid("M30 62H86L58 38Z")],
+    XXX: [line("M30 14H92L74 38L92 62H30Z"), solid("M30 14H92L74 38H30Z")],
+    XX: [line("M30 14L86 38L30 62Z"), solid("M30 14L86 38H30Z")],
+    X: [line("M30 14L86 38L30 62Z"), solid("M30 14L72 32H30Z"), solid("M30 62L72 44H30Z")],
+    III: [solid("M30 14H80V56H30Z")],
+  };
+  const extra: Record<Arm, Stroke[]> = {
+    foot: [],
+    recon: [line("M30 6q8 6 18-1")],
+    guns: [line("M18 66V90M42 66V90")],
+    armour: [solid("M12 86H52L46 97H6Z")],
+    motor: [line("M8 82H52"), ring(15, 90, 6), ring(45, 90, 6)],
+  };
+  return [line("M30 6V96"), ...(flag[size] ?? [solid("M30 14L82 36L30 58Z")]), ...extra[arm]];
+}
+
 export type Look = Pick<Face, "signs" | "symbol" | "size"> & { nation: string };
-const DRAW = { german, british, japanese, soviet };
+const DRAW = { german, british, italian, japanese, soviet, turkish };
 
 /** The strokes of a period sign, or the parts of a box. */
 export function signOf({

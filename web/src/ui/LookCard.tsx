@@ -9,6 +9,7 @@ import { Meter, Tip } from "./kit.tsx";
 import { FightSums } from "./FightSums.tsx";
 import { Rounds } from "./Rounds.tsx";
 import { Clash } from "./Tug.tsx";
+import { flagOf } from "./Flag.tsx";
 import { Rich } from "./Rich.tsx";
 
 function Units({ list }: { list: Unit[] }) {
@@ -18,6 +19,11 @@ function Units({ list }: { list: Unit[] }) {
       {list.map((u) => (
         <li key={u.id}>
           <button onClick={() => desk.pick(u.id)}>
+            <img
+              className="pennant"
+              src={`./flags/${flagOf(desk.session.catalog.units[u.id])}.webp`}
+              alt=""
+            />
             <Rich text={mention(u.id)} />
           </button>
         </li>

@@ -75,10 +75,10 @@
   overflow: hidden;
 }
 #chat li b {
-  color: #9db7cc;
+  color: var(--one-text);
 }
 #chat li.side1 b {
-  color: #f0a184;
+  color: var(--two-text);
 }
 #chat form {
   display: flex;

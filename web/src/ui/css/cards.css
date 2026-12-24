@@ -7,7 +7,7 @@
   box-sizing: border-box;
   width: 292px;
   /* Down to the buttons over the small map, which is taller in some countries. */
-  max-height: calc(100vh - 126px - max(var(--mini, 100px), 100px));
+  max-height: calc(100vh - 158px - max(var(--mini, 100px), 100px));
   padding: 10px 12px 12px;
   border-radius: 4px;
   background: #1b1a15b0;
@@ -272,10 +272,10 @@ figcaption b::before {
   background: var(--line);
 }
 .side0 {
-  --line: var(--axis-line);
+  --line: var(--one-line);
 }
 .side1 {
-  --line: var(--cw-line);
+  --line: var(--two-line);
 }
 .stats figure {
   margin: 0;

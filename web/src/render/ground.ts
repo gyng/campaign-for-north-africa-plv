@@ -30,6 +30,8 @@ export class Ground {
   private seen: Float32Array;
   private fading = new Set<number>();
   private cols: number;
+  /** From which stage the ice bears an army, and how many hexes from the land. */
+  private bears: [from: number, reach: number];
   /** The noise that clouds and their shadows share. */
   readonly dots: THREE.Texture;
   readonly rainfall: Rainfall;
@@ -61,12 +63,15 @@ export class Ground {
     thin: { value: 1 },
     /** How far the leaves have turned, and how much snow lies. */
     season: { value: new THREE.Vector2() },
+    /** How far from the land the water is frozen, in hexes, and how much of the rivers is. */
+    ice: { value: new THREE.Vector2() },
   };
 
   constructor(core: Core, grid: Grid, renderer: THREE.WebGLRenderer) {
     this.width = grid.cols;
     this.depth = grid.rows * grid.row;
     this.cols = grid.cols;
+    this.bears = core.catalog.theatres[core.catalog.theatre].ice;
     const { green } = COUNTRY[core.catalog.theatres[core.catalog.theatre].look];
     const prepared = prepare(renderer, [...baking(!!green), ...graining(!!green)]);
     this.ways = new Ways(core, grid);
@@ -133,8 +138,14 @@ export class Ground {
   }
 
   /** Autumn and snow, where there are any. The first snow of 1941 fell in October, and the frost came in November. */
-  date(today: Date) {
+  date(today: Date, stage: number) {
     if (!this.land.country.green?.seasons) return;
+    // The ice grows out from the shore, and bears an army when it has come as far as the rules let one go.
+    const [bears, reach] = this.bears;
+    if (bears) {
+      const grown = THREE.MathUtils.clamp((stage + 5) / (bears + 5), 0, 1);
+      this.uniforms.ice.value.set(grown < 1 ? grown * 0.9 : reach + 0.5, Math.min(grown * 2, 1));
+    }
     const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;
     const { smoothstep } = THREE.MathUtils;
     const winter = Math.max(smoothstep(day, 300, 335), 1 - smoothstep(day, 70, 100));
