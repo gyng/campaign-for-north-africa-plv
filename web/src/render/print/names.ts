@@ -1,7 +1,9 @@
 // The names of seas, regions and features, lettered as map makers do it: water sloped, land upright.
+import * as THREE from "three";
 import type { NameKind, NameRow } from "../../sim/core.ts";
 import type { Settings } from "../../ui/settings.ts";
 import type { Ground } from "../ground.ts";
+import type { Marks } from "../land/town.ts";
 import type { Face, Glyphs } from "./glyphs.ts";
 import { type Ink, Letters } from "./letters.ts";
 
@@ -40,27 +42,39 @@ const PRINT: Ink[] = [
 /** Printed over the land, where the ground shows through: full ink, and more paper round each letter. */
 const OVER = PRINT.map((i) => ({ ...i, strong: 1, soft: 0.85 }));
 
+/** The names of landmarks hang over the roofs, and are only there for who comes close. */
+const OVER_ROOFS = 0.16;
+const CLOSE = 22;
+
 export class Names {
   private letters: Letters;
+  private marks: Letters;
   private inks = LAND;
-  readonly mesh;
+  readonly group = new THREE.Group();
 
-  constructor(glyphs: Glyphs, ground: Ground, rows: NameRow[]) {
-    this.letters = new Letters(glyphs, (x, z) => Math.max(ground.land.smooth.at(x, z), 0), LAND);
+  constructor(glyphs: Glyphs, ground: Ground, rows: NameRow[], marks: Marks) {
+    const height = (x: number, z: number) => Math.max(ground.land.smooth.at(x, z), 0);
+    this.letters = new Letters(glyphs, height, LAND);
+    this.marks = new Letters(glyphs, (x, z) => height(x, z) + OVER_ROOFS, LAND);
     for (const { text, kind, size, points } of rows) {
       // Capitals may stand far apart. Small letters have to stay together to make a word.
       const most = text === text.toUpperCase() ? 1.6 : 0.34;
       const style = { face: HAND[kind], ink: KINDS.indexOf(kind), gap: 0.03, huge: HUGE[kind] };
+      const mark = marks.get(text);
       const [[x, z]] = points;
-      if (points.length > 1) this.letters.along(text, points, size, style, most);
+      // In the middle of a town its own name is in the way.
+      if (mark?.inside) continue;
+      if (mark) this.marks.line(text, mark.x, mark.z + mark.r + size * 1.6, size, style, 0.5);
+      else if (points.length > 1) this.letters.along(text, points, size, style, most);
       else this.letters.line(text, x, z, size, style, 0.5);
     }
-    this.mesh = this.letters.finish();
+    this.group.add(this.letters.finish(), this.marks.finish());
   }
-  update(map: Settings["map"], night: number) {
+  update(map: Settings["map"], night: number, far: number) {
     const inks = { land: LAND, both: OVER, paper: PRINT }[map];
-    if (inks !== this.inks) this.letters.dye(inks);
+    if (inks !== this.inks) for (const l of [this.letters, this.marks]) l.dye(inks);
     this.inks = inks;
-    this.letters.update(map === "land" ? night : 0, false);
+    for (const l of [this.letters, this.marks]) l.update(map === "land" ? night : 0, false);
+    this.marks.mesh.visible = far < CLOSE;
   }
 }

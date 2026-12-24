@@ -66,9 +66,10 @@ function faded(
   sways: boolean,
   lush: Lush,
   habit?: Habit,
+  built = false,
 ) {
   // Two shaders that differ only in what they are given here would otherwise be taken for one.
-  m.customProgramCacheKey = () => `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways}`;
+  m.customProgramCacheKey = () => `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways} ${built}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       eye,
@@ -92,6 +93,14 @@ function faded(
         vec3 transformed = position * grown;`,
       );
     if (habit) dress(s, habit);
+    // Only the walls take the colour of the house. No two roofs are quite alike.
+    if (built)
+      s.vertexShader = s.vertexShader.replace(
+        "#include <color_vertex>",
+        `float walled = smoothstep(0.86, 0.93, min(color.r, min(color.g, color.b)));
+        float own = fract(sin(dot(instanceMatrix[3].xz, vec2(39.3, 11.1))) * 917.3);
+        vColor = vec4(color * mix(vec3(0.84 + 0.3 * own), instanceColor.rgb, walled), 1.0);`,
+      );
     if (sways)
       s.vertexShader = s.vertexShader.replace(
         "vec3 transformed = position * grown;",
@@ -174,7 +183,7 @@ export class Stand {
       const dark = new THREE.MeshDepthMaterial({ side });
       return {
         ...l,
-        look: faded(plain, l.from, l.to, last, leafy, lush, habit),
+        look: faded(plain, l.from, l.to, last, leafy, lush, habit, !!l.shape.userData.built),
         shade: faded(dark, l.from, l.to, last, false, lush, habit),
       };
     });

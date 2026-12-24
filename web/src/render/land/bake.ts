@@ -24,7 +24,7 @@ import { WAY_REACH, type Ways } from "./ways.ts";
 /** Points for each hex in the picture of wadis, towns and the shore. */
 const MARKS = 8;
 /** How far out a town has level streets, for its size, in hexes. */
-export const townReach = (size: number) => 0.3 + size * 0.16;
+export const townReach = (size: number) => [0.36, 0.44, 0.66, 0.94, 1.28][Math.min(size, 4)];
 /** The wadis that the sim knows wind a little, or they would run dead straight. */
 const wander = (x: number, z: number) => (rough(x * 0.8, z * 0.8, 3) - 0.5) * 1.1;
 const OASIS_REACH = 1.25;

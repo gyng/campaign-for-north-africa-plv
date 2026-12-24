@@ -5,15 +5,42 @@ import { SEASON, SIDE } from "../data/look.ts";
 import type { Session } from "../sim/session.ts";
 import { Crowd } from "./crowd.ts";
 import type { Ground } from "./ground.ts";
-import { type Building, BUILDINGS } from "./land/buildings.ts";
+import { hip } from "./land/buildings.ts";
+import { Kit } from "./land/kit.ts";
 import { Stand } from "./land/stand.ts";
-import { Planner } from "./land/town.ts";
+import type { Street } from "./land/plan.ts";
+import { type Building, type Marks, Planner, SHAPES } from "./land/town.ts";
 
 /** Small things are left out beyond this distance from the camera. */
 const REACH: Partial<Record<Building, number>> = { wire: 46, post: 62, well: 50 };
 
 /** Hexes across a square of houses that is left out as a whole when it is out of view. */
 const PATCH = 24;
+
+/** From here on a house is a plain box under its roof. */
+const SIMPLE = 40;
+function simple(shape: THREE.BufferGeometry, flat: boolean) {
+  shape.computeBoundingBox();
+  const { min, max } = shape.boundingBox as THREE.Box3;
+  // The colour of what looks up.
+  const [up, dye] = [shape.getAttribute("normal"), shape.getAttribute("color")];
+  const roof = new THREE.Color(0, 0, 0);
+  let n = 0;
+  for (let i = 0; i < up.count; i++) {
+    if (up.getY(i) < 0.4 || Math.min(dye.getX(i), dye.getY(i), dye.getZ(i)) > 0.86) continue;
+    roof.add(new THREE.Color(dye.getX(i), dye.getY(i), dye.getZ(i)));
+    n++;
+  }
+  const colour = `#${roof.multiplyScalar(1 / Math.max(n, 1)).getHexString()}`;
+  const [w, h, d] = [max.x - min.x, max.y, max.z - min.z];
+  const [x, z] = [(max.x + min.x) / 2, (max.z + min.z) / 2];
+  const kit = new Kit().box([w * 0.92, h * (flat ? 0.85 : 0.62), d * 0.88], [x, 0, z]);
+  if (flat) kit.box([w * 0.8, 0.015, d * 0.76], [x, h * 0.85, z], colour);
+  else hip(kit, w * 0.94, d * 0.9, [x, h * 0.62, z], h * 0.24, colour, w * 0.6);
+  const g = kit.done();
+  g.userData.built = true;
+  return g;
+}
 
 export class Places {
   readonly group = new THREE.Group();
@@ -25,6 +52,7 @@ export class Places {
   );
   private session: Session;
   private ground: Ground;
+  marks: Marks = new Map();
   /** Open sea beside each port. */
   readonly bay = new Map<number, [number, number]>();
 
@@ -36,7 +64,19 @@ export class Places {
 
   private build() {
     const { session, ground } = this;
-    const planner = new Planner(ground);
+    const { theatres, theatre, names } = session.catalog;
+    const planner = new Planner(ground, theatres[theatre].key);
+    const { towns } = session.catalog;
+    planner.landmarks(
+      names,
+      new Map(towns.map((t, i) => [t.name, [session.towns[i].x, session.towns[i].z]])),
+    );
+    this.marks = planner.marks;
+    // The list of places goes to where they really stand.
+    for (const n of names) {
+      const mark = this.marks.get(n.text);
+      if (mark) n.points = [[mark.x, mark.z]];
+    }
     session.catalog.towns.forEach((t, i) => {
       const { x, z } = session.towns[i];
       const bay = planner.town(t, x, z, i);
@@ -44,6 +84,7 @@ export class Places {
     });
     planner.farms();
     planner.bridges();
+    this.group.add(this.pave(planner.streets));
     const { town, green } = ground.land.country;
     // Snow lies on the roofs too.
     const { season } = ground.uniforms;
@@ -57,10 +98,51 @@ export class Places {
       snow: SEASON.snow,
     };
     for (const [what, copies] of planner.laid) {
-      const level = { shape: BUILDINGS[what](town), from: 0, to: REACH[what] ?? 1e6, shadow: true };
-      this.stands.push(new Stand([level], copies, PATCH, green?.seasons ? roofs : undefined));
+      const shape = SHAPES[what](town);
+      shape.userData.built = true;
+      const to = REACH[what] ?? 1e6;
+      const levels = [{ shape, from: 0, to, shadow: true }];
+      if (copies.length > 60 && !REACH[what] && shape.getAttribute("position").count > 200) {
+        levels[0].to = SIMPLE;
+        levels.push({ shape: simple(shape, ground.land.look === "desert"), from: SIMPLE, to, shadow: true });
+      }
+      this.stands.push(new Stand(levels, copies, PATCH, green?.seasons ? roofs : undefined));
     }
     this.group.add(...this.stands.map((s) => s.group));
+  }
+
+  /** The side streets, as ribbons that lie on the ground. */
+  private pave(streets: Street[]) {
+    const { ground } = this;
+    const at: number[] = [];
+    const to: number[] = [];
+    for (const { points, half } of streets)
+      points.forEach(([x, z], i) => {
+        const [a, b] = [points[Math.max(i - 1, 0)], points[Math.min(i + 1, points.length - 1)]];
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const [nx, nz] = [(-(b[1] - a[1]) / long) * half * 0.8, ((b[0] - a[0]) / long) * half * 0.8];
+        const n = at.length / 3;
+        for (const s of [-1, 1])
+          at.push(x + nx * s, ground.height(x + nx * s, z + nz * s) + 0.004, z + nz * s);
+        if (i) to.push(n - 2, n - 1, n, n, n - 1, n + 1);
+      });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+    g.setIndex(to);
+    g.computeVertexNormals();
+    const { roadA, streetA } = ground.land.country.land;
+    const color = new THREE.Color(roadA).lerp(new THREE.Color(streetA), 0.32);
+    const paved = new THREE.MeshStandardMaterial({
+      color,
+      roughness: 1,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const mesh = new THREE.Mesh(g, paved);
+    mesh.receiveShadow = true;
+    return mesh;
   }
 
   /** Picks the houses to draw, from where the plants were last looked at. */

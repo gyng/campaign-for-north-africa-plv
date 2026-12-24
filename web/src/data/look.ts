@@ -297,7 +297,7 @@ export const COUNTRY: Record<Look, Country> = {
     },
     town: {
       walls: ["#f6efdd", "#efe2c4", "#cdd3c4", "#ecd3b4"],
-      roof: "#a2814f",
+      roof: "#91703f",
       tile: "#b5603f",
       shade: "#4c3f33",
       mole: "#bfb296",
@@ -398,7 +398,7 @@ export const COUNTRY: Record<Look, Country> = {
     town: {
       walls: ["#a9654a", "#b87558", "#94563f", "#d8cdb6"],
       roof: "#8f7a55",
-      tile: "#bd5f3c",
+      tile: "#a65a42",
       shade: "#efe8d6",
       mole: "#a9a493",
       green: "#5f7466",

@@ -193,9 +193,9 @@ export class World {
     const { catalog } = this.desk.session;
     const names = catalog.names.map((n) => [HAND[n.kind], n.text] as [(typeof HAND)[typeof n.kind], string]);
     const glyphs = await Glyphs.of([...names, ...wording(catalog)]);
-    this.names = new Names(glyphs, this.ground, catalog.names);
+    this.names = new Names(glyphs, this.ground, catalog.names, this.places.marks);
     this.sheet = new Sheet(glyphs, this.ground, this.grid, catalog);
-    this.scene.add(this.names.mesh, this.sheet.group);
+    this.scene.add(this.names.group, this.sheet.group);
   }
   private resize = () => {
     this.renderer.setSize(innerWidth, innerHeight, false);
@@ -365,8 +365,8 @@ export class World {
     this.places.group.visible = this.plants.group.visible = this.roads.group.visible = !paper;
     if (this.sheet) this.sheet.group.visible = printed && !bare;
     // Nothing is written on the land behind the menu.
-    if (this.names) this.names.mesh.visible = !this.desk.menu && !bare && !photo;
-    this.names?.update(this.desk.menu ? "land" : map, this.day.night);
+    if (this.names) this.names.group.visible = !this.desk.menu && !bare && !photo;
+    this.names?.update(this.desk.menu ? "land" : map, this.day.night, this.camera.wantFar);
     this.sheet?.update(paper);
     this.table.clear(printed);
     this.ground.uniforms.thin.value = printed ? THIN : 1;
@@ -559,7 +559,7 @@ export class World {
     const writing = [
       !job.aim && pieces === "counters" ? null : counters.group,
       overlay.strokes.mesh,
-      names?.mesh,
+      names?.group,
       sheet?.group,
       // Clouds are drawn for whoever looks down on the map from above them.
       job.aim ? this.high : null,
@@ -627,7 +627,7 @@ export class World {
     this.suit();
     this.light(0);
     // Names and lines have the right size and strength for the height of the picture. `suit` sets the window's again.
-    for (const o of [this.names?.mesh, this.sheet?.group])
+    for (const o of [this.names?.group, this.sheet?.group])
       o?.traverse((m) => {
         const { tall } = ((m as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms ?? {};
         if (tall) tall.value = job.high;

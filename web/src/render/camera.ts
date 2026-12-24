@@ -24,7 +24,7 @@ export class Camera {
   private shaken = 0;
   private clock = 0;
   private wantAt = new THREE.Vector3(24, 0, 34);
-  private wantFar = 40;
+  wantFar = 40;
   readonly edge: [number, number];
   private ray = new THREE.Raycaster();
   private table = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.08);

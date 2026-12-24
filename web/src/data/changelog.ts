@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.35",
+    date: "2026-12-24",
+    title: "Towns and landmarks",
+    summary: "Towns have streets, and well-known places stand where they should.",
+    kinds: {
+      New: [
+        "47 landmarks that stood in the year of their campaign, from the pyramids of Giza and the Shwedagon to the Kremlin and the bridge at Arnhem. The list of places goes to each of them",
+      ],
+      Art: [
+        "Houses stand in rows along real streets: crooked lanes in Egypt, rings round the church in Holland and Russia, squares in China and Malaya. Villages follow their road",
+        "Big cities are bigger, with flats in the middle, a market, a station by the railway and sheds on the quay. Some Chinese cities have their walls and gates",
+        "Roofs have their own colours, and no longer take that of the walls",
+      ],
+    },
+  },
+  {
     version: "0.34",
     date: "2026-12-24",
     title: "Running water",
