@@ -1,4 +1,5 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
+import { BLAZE, heat } from "../ui/blaze.ts";
 import { rope } from "../ui/pull.ts";
 import { dieOf } from "../ui/dice.ts";
 import { type Factor, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
@@ -57,13 +58,8 @@ const BESIDE = [13, 0.34];
 const ROOM = 14;
 /** Further off than this only trouble is written on the map. */
 const FAR = 62;
-/** The red burst that marks a battle on a map, with crossed swords. */
-const BURST = `<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path class="star" d="${star(11, 19.5, 13.5)}"/><path class="swords" d="M12 11.5L26 26M28 11.5L14 26M23.5 28.5l5-5M16.5 28.5l-5-5M26.5 26.5l2.5 2.5M13.5 26.5L11 29"/></svg>`;
-const tongue = "M10 40C2 38 0 29 3 22c1.5 3 3 4 4 4C5 16 9 8 12 1c0 8 8 13 8 25 0 8-4 13-10 14z";
-/** Flames for behind the swords. */
-const FIRE = `<span class="fire">${[0, 1, 2, 3, 4].map((i) => `<svg class="f${i}" viewBox="0 0 22 40"><path class="out" d="${tongue}"/><path class="in" d="${tongue}"/></svg>`).join("")}</span>`;
-/** Over a fight: what helps each side beside the burst, the bar between their dice, and what the round cost them. */
-const CLASH = `<div class="top"><span></span><span class="blaze">${FIRE}${BURST}</span><span></span></div><div class="mid"><span></span><i><b></b></i><span></span></div><div class="says"><b></b><span></span><b></b></div>`;
+/** Over a fight: what helps each side beside the swords, the bar between their dice, and what the round cost them. */
+const CLASH = `<div class="top"><span></span><span class="blaze">${BLAZE}</span><span></span></div><div class="mid"><span></span><i><b></b></i><span></span></div><div class="says"><b></b><span></span><b></b></div>`;
 /** Writes a part of a tag if it is new. A part that is written again also plays its animation again. */
 function fill(el: Element, key: string, html: string) {
   const part = el as HTMLElement;
@@ -95,15 +91,6 @@ const STOCK = [
   ["stores", "needStores"],
 ] as const;
 const CARRIED = ["fuel", "ammo", "water"] as const;
-
-/** The outline of a star, around the middle of a box of 40. */
-function star(points: number, out: number, inner: number) {
-  const spots = Array.from({ length: points * 2 }, (_, i) => {
-    const [a, r] = [(i / points) * Math.PI, i % 2 ? inner : out - (i % 4 ? 2.5 : 0)];
-    return `${(20 + Math.sin(a) * r).toFixed(1)} ${(20 - Math.cos(a) * r).toFixed(1)}`;
-  });
-  return `M${spots.join("L")}Z`;
-}
 
 export class Labels {
   private root: HTMLElement;
@@ -398,8 +385,7 @@ export class Labels {
       const [helpers, middle, says] = tag.el.children;
       const bar = middle.children[1] as HTMLElement;
       if (bar.className !== look) bar.className = look;
-      const heat = Math.min(1.35, 0.6 + (b.attack + b.defence) / 60).toFixed(2);
-      for (const [k, v] of Object.entries({ ...style, "--heat": heat }))
+      for (const [k, v] of Object.entries({ ...style, "--heat": heat(b) }))
         if (tag.el.style.getPropertyValue(k) !== v) tag.el.style.setProperty(k, v);
       this.remember(b, `${b.hex}:${b.side}`, { x, z: top, down, defenders: to.map((u) => u.id) });
       if (!words) continue;

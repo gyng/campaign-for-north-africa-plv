@@ -8,7 +8,7 @@ import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
 import { chance } from "./odds.ts";
 import { FightSums } from "./FightSums.tsx";
-import { Tug } from "./Tug.tsx";
+import { Clash } from "./Tug.tsx";
 import { Rich } from "./Rich.tsx";
 
 function Units({ list }: { list: Unit[] }) {
@@ -93,7 +93,7 @@ function Fight({ hex }: { hex: number }) {
   return (
     <section className="card">
       <h2>Fight</h2>
-      <Tug b={b} />
+      <Clash b={b} />
       <p className="dim">
         {b.rounds ? `${chance(b.edge)[0]}, round ${b.rounds}, with the losses so far.` : "About to start."}
       </p>

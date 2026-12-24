@@ -174,7 +174,7 @@
 .week .entries .wiki {
   margin-left: 5px;
 }
-/* --- A fight on the map: a burst, and under it who has the better of it --- */
+/* --- A fight on the map: swords over a fire, and under them who has the better of it --- */
 .clash {
   display: grid;
   justify-items: center;
@@ -182,38 +182,6 @@
   cursor: var(--cursor-point, pointer);
   pointer-events: auto;
 }
-.clash:hover .star {
-  fill: #e8402c;
-}
-.burst {
-  width: 34px;
-  height: 34px;
-  animation: clash 0.9s ease-in-out infinite;
-}
-.burst .star {
-  fill: #c8200f;
-  stroke: #7d1409;
-}
-.burst .swords {
-  fill: none;
-  stroke: #fff4dc;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.still .burst {
-  animation-play-state: paused;
-}
-@keyframes clash {
-  50% {
-    transform: scale(1.12) rotate(4deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .burst {
-    animation: none;
-  }
-}
-
 .entries button {
   display: flex;
   justify-content: space-between;

@@ -13,6 +13,7 @@ import { Core } from "./sim/core.ts";
 import { clearSave, writeLog, writeSave } from "./sim/save.ts";
 import { type GameEvent, Session } from "./sim/session.ts";
 import { arrive, travel, whereTo } from "./sim/travel.ts";
+import { burn } from "./ui/fire.ts";
 import { App } from "./ui/App.tsx";
 import { pictureOf } from "./ui/Flag.tsx";
 import type { Start } from "./ui/NewWar.tsx";
@@ -271,6 +272,7 @@ function pass(dt: number) {
   if (session.watching && !session.demo && !desk.menu) desk.story.update(session, dt);
   director.update(dt);
   world.frame(dt);
+  burn(session.paused ? 0 : dt);
   sound.night = world.night;
   sound.volume = desk.settings.volume;
   sound.update(session, world.camera, nearness, world.sea(), desk.muted, desk.menu, dt);

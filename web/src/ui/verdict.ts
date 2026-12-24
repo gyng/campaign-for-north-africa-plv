@@ -18,6 +18,15 @@ type Sums = Pick<Battle, "side" | "edge" | "rounds" | "ground" | "dug" | "spirit
 /** Steps of advantage from which a side is ahead, and from which it is winning. */
 const [AHEAD, WINNING] = [1, 4];
 
+/** What they are called, for who points at them. */
+export const NAMES: Record<Factor, string> = {
+  ground: "Ground",
+  dug: "Defences",
+  spirit: "Morale",
+  size: "Numbers",
+  air: "Aircraft",
+  fire: "Firepower",
+};
 const FACTORS = Object.keys(SIGNS) as Factor[];
 /** What each of these adds for the attacker. */
 const sums = (b: Sums): Record<Factor, number> => ({

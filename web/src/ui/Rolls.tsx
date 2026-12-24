@@ -3,7 +3,7 @@ import { SIDES } from "../data/words.ts";
 import type { Battle } from "../sim/session.ts";
 import { face, spots, times } from "./dice.ts";
 
-function Die({ roll, side }: { roll: number; side: number }) {
+export function Die({ roll, side }: { roll: number; side: number }) {
   return (
     <svg className={`die side${side}`} viewBox="0 0 16 16" role="img" aria-label={`Rolled ${face(roll)}`}>
       <rect x=".8" y=".8" width="14.4" height="14.4" rx="3" />
