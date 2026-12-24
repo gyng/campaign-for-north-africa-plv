@@ -1,4 +1,4 @@
-// Blown sand, dust storms and rain. Every speck is worked out on the GPU inside a box that follows the
+// Blown sand, dust storms, rain and snow. Every speck is worked out on the GPU inside a box that follows the
 // view, so the cost is the same wherever the camera is.
 import * as THREE from "three";
 import type { Camera } from "./camera.ts";
@@ -10,7 +10,8 @@ const SPECKS = 9000;
 const VEILS = 90;
 /** Dust devils wandering near the view on a clear day. */
 const DEVILS = 3;
-export type Air = { sand: number; rain: number; heat: number };
+/** `snow` is whether what falls is frozen. */
+export type Air = { sand: number; rain: number; heat: number; snow: boolean };
 
 /** 1 over the map and 0 over the table. It asks what lies behind a speck, since high ones seem further out. */
 const INDOORS = `
@@ -24,7 +25,7 @@ float outside(vec3 p, float soft) {
 ${ZONE}`;
 const SPECK = `${INDOORS}
 attribute vec4 seed; attribute vec2 corner;
-uniform vec3 centre; uniform vec2 wind; uniform float time, reach, sand, rain, scale; uniform vec3 dusty, rainy;
+uniform vec3 centre; uniform vec2 wind; uniform float time, reach, sand, rain, snow, scale; uniform vec3 dusty, rainy;
 varying vec4 c; varying vec2 uvc;
 float wrap(float v, float mid, float half_) { return mod(v - mid + half_, half_ * 2.0) - half_ + mid; }
 void main() {
@@ -32,13 +33,15 @@ void main() {
   float wet = step(seed.w, rain);
   float share = mix(sand, 1.0, wet);
   float on = max(wet, step(seed.w, sand));
-  vec3 speed = mix(vec3(wind.x, 0.0, wind.y) * (0.7 + seed.y * 0.9), vec3(wind.x * 0.35, -11.0, wind.y * 0.35), wet) * scale;
+  vec3 speed = mix(vec3(wind.x, 0.0, wind.y) * (0.7 + seed.y * 0.9), mix(vec3(wind.x * 0.35, -11.0, wind.y * 0.35), vec3(wind.x * 0.4, -0.9 - 0.6 * seed.y, wind.y * 0.4), snow), wet) * scale;
+  float flake = wet * snow;
   float tall = mix(1.2 + 2.5 * sand, 5.0, wet) * scale;
   vec3 p = seed.xyz * vec3(37.0, 1.0, 53.0) * reach + speed * time;
   p.x = wrap(p.x, centre.x, reach); p.z = wrap(p.z, centre.z, reach);
+  p.xz += flake * 0.16 * scale * sin(time * vec2(0.9, 0.7) + seed.xz * 60.0);
   // Each kind stays where it is on the map. Elsewhere there is a little blown sand.
   float dry = seed.w < 0.06 ? 1.0 : zone(dusty, p.xz, time) / max(dusty.x, 0.01);
-  on *= step(0.5 * fract(seed.w * 91.0) + 0.25, mix(dry, wetAt(rainy, p.xz, time) / max(rainy.x, 0.01), wet));
+  on *= step(0.5 * fract(seed.w * 91.0) + 0.25, mix(dry, max(wetAt(rainy, p.xz, time) / max(rainy.x, 0.01), snow), wet));
   p.y = mix(pow(seed.y, 2.2) * tall + 0.05, mod(seed.y * tall + speed.y * time, tall), wet);
   p.y += (1.0 - wet) * sin(time * 2.0 + seed.x * 60.0) * 0.05 * scale;
   vec4 a = viewMatrix * vec4(p, 1.0);
@@ -48,8 +51,11 @@ void main() {
   float deep = -a.z;
   float size = mix(0.00042 + seed.x * 0.0005, 0.00042, wet) * deep;
   float len = mix((0.0025 + 0.006 * sand) * (0.4 + 1.2 * fract(seed.y * 23.0)), 0.0085 + 0.008 * fract(seed.x * 17.0), wet) * deep;
+  // A flake is as long as it is wide.
+  size = mix(size, (0.0032 + 0.004 * seed.x * seed.x) * deep, flake);
+  len = mix(len, size, flake);
   a.xy += dir * corner.y * len + side * corner.x * size;
-  c = mix(vec4(0.98, 0.84, 0.6, (0.12 + 0.3 * fract(seed.x * 29.0)) * (0.7 + 0.4 * share)), vec4(0.8, 0.87, 0.93, 0.55), wet);
+  c = mix(vec4(0.98, 0.84, 0.6, (0.12 + 0.3 * fract(seed.x * 29.0)) * (0.7 + 0.4 * share)), mix(vec4(0.8, 0.87, 0.93, 0.55), vec4(0.97, 0.98, 1.0, 0.95), snow), wet);
   c.a *= outside(p, 0.6) * smoothstep(0.35, 0.6, deep / reach);
   // Drops further down are fainter, which gives the rain depth.
   c.a *= mix(1.0, 0.55 + 0.45 * fract(seed.x * 17.0), wet);
@@ -107,6 +113,7 @@ export class Weather {
     scale: { value: 1 },
     sand: { value: 0 },
     rain: { value: 0 },
+    snow: { value: 0 },
     falls: { value: null as THREE.Texture | null },
     land: { value: new THREE.Vector2() },
     dusty: { value: new THREE.Vector3() },
@@ -153,6 +160,7 @@ export class Weather {
     u.time.value = this.blown;
     u.sand.value += (want.sand - u.sand.value) * k;
     u.rain.value += (want.rain - u.rain.value) * k;
+    u.snow.value = want.snow ? 1 : 0;
     u.centre.value.copy(camera.target);
     u.reach.value = camera.distance * 0.75 + 3;
     u.scale.value = 0.5 + camera.distance / 26;
