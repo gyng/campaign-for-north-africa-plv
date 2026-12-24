@@ -201,9 +201,8 @@ fn pace(n: u32, scene: Scene) {
             let week = (now / 7.0) as usize;
             if weeks.len() <= week {
                 weeks.resize(week + 1, [0.0; 4]);
-                for side in 0..2 {
-                    let mine = g.units.iter().filter(|u| !u.gone && u.side == side);
-                    weeks[week][side] = mine.map(|u| u.points()).sum();
+                for u in g.units.iter().filter(|u| !u.gone) {
+                    weeks[week][u.side] += u.points();
                 }
             }
             for e in &g.events {
