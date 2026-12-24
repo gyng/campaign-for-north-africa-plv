@@ -27,7 +27,7 @@ export type Chart = {
     /** Each from its source down, with half its width at every point. */
     rivers: { lines: { points: Point[]; size: number[] }[]; lakes: Point[] };
   };
-  ways: { lines: { kind: WayKind; points: Point[] }[] };
+  ways: { lines: { kind: WayKind; points: Point[]; yard?: true }[] };
 };
 
 export function newsmap(
@@ -112,7 +112,7 @@ export function newsmap(
     pen.lineWidth = wide;
     pen.setLineDash(dash);
     pen.beginPath();
-    for (const points of joined(ways.lines.filter((l) => l.kind === kind).map((l) => l.points)))
+    for (const points of joined(ways.lines.filter((l) => l.kind === kind && !l.yard).map((l) => l.points)))
       points.forEach(([x, z], i) => {
         const to = [(x - left) * k, (z - top) * k] as const;
         if (i) pen.lineTo(...to);

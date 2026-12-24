@@ -2,11 +2,10 @@
 import type { Core } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
 import { Field, type Frame, FINE, type Point } from "./frame.ts";
+import { Rails } from "./rails.ts";
 
 /** How far from a way the ground still knows of it, in hexes. */
 export const WAY_REACH = 0.4;
-/** The railway keeps this far beside the road. */
-const BESIDE = 0.17;
 const STEPS = 8;
 
 export type WayKind = "track" | "rail" | "road";
@@ -27,7 +26,9 @@ export function around(grid: Grid, h: number) {
 }
 
 export class Ways {
-  readonly lines: { kind: WayKind; points: Point[] }[] = [];
+  /** `yard` marks the loops and sidings of a station, which are too small for the printed map. */
+  readonly lines: { kind: WayKind; points: Point[]; yard?: true }[] = [];
+  readonly rails: Rails;
   private grid: Grid;
   /** Where the way really runs through each hex. */
   private spot: Point[];
@@ -62,7 +63,21 @@ export class Ways {
     // In the desert the line keeps to the coast. Lines that run north to south would change sides at every bend.
     const wet = core.catalog.theatres[core.catalog.theatre].look !== "desert";
     const side = wet ? this.sided(layers[1]) : null;
+    this.rails = new Rails(
+      grid,
+      (h) => around(grid, h).filter((n, s) => layers[1][h] & (1 << s) && n >= 0),
+      this.spot,
+      core.layer("terrain"),
+      new Map(core.catalog.towns.map((t) => [t.hex, t.size])),
+      side,
+    );
     KINDS.forEach((kind, i) => {
+      if (kind === "rail") {
+        for (const points of this.rails.lines) this.lines.push({ kind, points });
+        for (const { tracks } of this.rails.yards)
+          for (const points of tracks) this.lines.push({ kind, points, yard: true });
+        return;
+      }
       for (let h = 0; h < count; h++) {
         if (!layers[i][h]) continue;
         around(grid, h).forEach((n, s) => {
@@ -71,11 +86,7 @@ export class Ways {
           if (kind === "track" && layers[2][h] & (1 << s)) return;
           const points: Point[] = [];
           for (let k = 0; k <= STEPS; k++) {
-            const [x, z, dx, dz] = this.curve(h, n, k / STEPS);
-            // Always south of the road, whichever end we come from.
-            const south = side?.(h, n) ?? (Math.sign(dx) || 1);
-            const off = kind === "rail" ? (south * BESIDE) / (Math.hypot(dx, dz) || 1) : 0;
-            points.push([x - dz * off, z + dx * off]);
+            points.push(this.curve(h, n, k / STEPS));
           }
           this.lines.push({ kind, points });
         });
@@ -121,8 +132,8 @@ export class Ways {
     const o = this.spot[other];
     return [(q[0] - o[0]) / 2, (q[1] - o[1]) / 2];
   }
-  /** A smooth line from one hex to the next: the place, then which way it goes. */
-  private curve(a: number, b: number, t: number): [number, number, number, number] {
+  /** A smooth line from one hex to the next. */
+  private curve(a: number, b: number, t: number): Point {
     const [p, q, m, back] = [this.spot[a], this.spot[b], this.heading(a, b), this.heading(b, a)];
     const [t2, t3] = [t * t, t * t * t];
     const on = (i: 0 | 1) =>
@@ -130,9 +141,7 @@ export class Ways {
       m[i] * (t3 - 2 * t2 + t) +
       q[i] * (3 * t2 - 2 * t3) -
       back[i] * (t3 - t2);
-    const to = (i: 0 | 1) =>
-      (p[i] - q[i]) * (6 * t2 - 6 * t) + m[i] * (3 * t2 - 4 * t + 1) - back[i] * (3 * t2 - 2 * t);
-    return [on(0), on(1), to(0), to(1)];
+    return [on(0), on(1)];
   }
 
   /** Moves a point from the sim's straight lines onto the drawn road. */

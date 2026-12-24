@@ -146,7 +146,7 @@ export class Sheet {
       this.lines.draw(falls ? points : points.toReversed(), PENS.scarp);
     }
     for (const kind of ["track", "rail", "road"] as const) {
-      const parts = ways.lines.filter((l) => l.kind === kind).map((l) => l.points);
+      const parts = ways.lines.filter((l) => l.kind === kind && !l.yard).map((l) => l.points);
       for (const line of joined(parts)) this.lines.draw(line, PENS[kind]);
     }
     // A bridge is a stroke on each side of the way, bent out at its ends.

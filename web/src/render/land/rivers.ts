@@ -300,8 +300,8 @@ export function bridges({ lines }: Ways, { lines: beds }: Rivers, height: Field)
       list.push([bed, j]);
     }
   const around9 = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dz) => [dx, dz]));
-  for (const { kind, points } of lines)
-    for (let i = 1; i < points.length; i++) {
+  for (const { kind, points, yard } of lines)
+    for (let i = yard ? points.length : 1; i < points.length; i++) {
       const [px, pz] = points[i].map(Math.floor);
       for (const [dx, dz] of around9)
         for (const [bed, j] of squares.get(`${px + dx},${pz + dz}`) ?? []) {
