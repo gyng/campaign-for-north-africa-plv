@@ -1,0 +1,913 @@
+# The Easter Offensive of 1972, which the North named after Nguyen Hue, and the fight for Quang Tri that followed. All of it is new.
+# Units, commanders and dates: https://en.wikipedia.org/wiki/Easter_Offensive, https://en.wikipedia.org/wiki/First_Battle_of_Quảng_Trị,
+# https://en.wikipedia.org/wiki/Second_Battle_of_Quảng_Trị, https://en.wikipedia.org/wiki/Battle_of_Kontum,
+# https://en.wikipedia.org/wiki/Battle_of_Loc_Ninh and https://en.wikipedia.org/wiki/Battle_of_An_Lộc.
+# A point is two companies of men, ten tanks or two batteries of guns. All strengths and all morale are our estimates.
+[scenario]
+origin = ""
+kind = "campaign"
+# Three cruisers and 38 destroyers of the Seventh Fleet at the most. Our estimate, on the scale of the desert game.
+warships = [0, 12]
+# Low cloud and drizzle in the north until May, then the south-west monsoon in the highlands and round Saigon.
+weather = [0.45, 0.05, 0, 0.5]
+seasons = [[8, 0.6, 0.22, 0, 0.18], [14, 0.55, 0.15, 0, 0.3], [36, 0.55, 0.05, 0, 0.4]]
+dug = [0, 1]
+# The army of the South held on until the end of June, and then went forward in the north.
+sit = [0, 18]
+# The North attacked in waves, weeks apart, and brought up shells between them.
+build = [2, 0]
+drive = [3, 0]
+forts = [["bastogne", "carroll", "benhet", "laikhe", "kontum", "anloc", "pleiku", "tayninh"], ["hue", "saigon", "danang", "quinhon"], []]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+beaten = [[], ["saigon", "danang", "quinhon"]]
+
+[scenario.vietnam]
+name = "Vietnam, 1972"
+about = "The army of North Vietnam attacks on three fronts, with tanks and heavy guns. South Vietnam has to hold Hue, Kontum and An Loc, and most of the American troops have gone home."
+from = "1972-03-30"
+to = "1972-09-17"
+stages = 43
+goal = ["Hold Quang Tri at the end, and Hue, Kontum or An Loc if you can", "Hold Hue, Kontum and An Loc, and have Quang Tri back at the end"]
+axis = ["badon", "donghoi", "vinhlinh", "mugia", "tchepone", "muongnong", "saravane", "attopeu", "stungtreng", "banlung", "kratie", "snuol", "mimot", "krek", "khesanh", "ashau", "khamduc"]
+results = [["2 of hue kontum anloc"],
+  ["1 of hue kontum anloc"],
+  ["quangtri"],
+  ["2 of dongha locninh tancanh"],
+  ["1 of dongha locninh tancanh"]]
+endings = ["The North holds two of the three cities that it went for. South Vietnam is close to breaking up.",
+  "The North holds one of the cities that it went for, and keeps it.",
+  "The North holds Quang Tri. Hue, Kontum and An Loc are not taken.",
+  "Quang Tri is back in the hands of the South, but the North keeps the land along the frontiers.",
+  "The North keeps one of the towns that it took in April. The rest is lost again.",
+  "The army of the North is back behind the frontiers of March."]
+trucks = [300, 300]
+trucks_new = [6, 8]
+trucks_later = [[10, 2, 8]]
+# The aircraft of the North stayed over their own country. Its wings here are the guns and missiles that marched with the army. The other side had 119
+# strike aircraft of the South and 76 American ones in the country, and many more from Thailand, Guam and the carriers by May.
+wings = [2, 6]
+wings_later = [[2, 2, 8], [5, 3, 11], [10, 3, 15], [22, 3, 16], [36, 3, 14]]
+# Linebacker and the mines before Haiphong, from 9 May. The army of the North wrote later that 30 percent of the supplies planned for May and
+# June reached the front.
+inflow_later = [[10, 0.45, 1], [23, 0.6, 1]]
+
+# What lay ready on 30 March. How much is a guess.
+[stock.vietnam.donghoi]
+side = 0
+base = "edge"
+at = "donghoi"
+goods = [2500, 5000, 3500, 400]
+[stock.vietnam.tchepone]
+side = 0
+base = "edge"
+at = "tchepone"
+goods = [2500, 5000, 3500, 400]
+[stock.vietnam.attopeu]
+side = 0
+base = "edge"
+at = "attopeu"
+goods = [2500, 5000, 3500, 400]
+[stock.vietnam.snuol]
+side = 0
+base = "edge"
+at = "snuol"
+goods = [2500, 6000, 3500, 400]
+[stock.vietnam.vinhlinh]
+side = 0
+base = "field"
+at = "vinhlinh"
+goods = [1500, 4000, 2500, 400]
+[stock.vietnam.khesanh]
+side = 0
+base = "field"
+at = "khesanh"
+goods = [800, 2500, 1500, 400]
+[stock.vietnam.ashau]
+side = 0
+base = "field"
+at = "ashau"
+goods = [400, 2000, 1500, 400]
+[stock.vietnam.triborder]
+side = 0
+base = "field"
+at = "@107.45,14.62"
+goods = [800, 3000, 2000, 400]
+[stock.vietnam.mimot]
+side = 0
+base = "field"
+at = "mimot"
+goods = [600, 2000, 1500, 400]
+[stock.vietnam.anlao]
+side = 0
+base = "field"
+at = "@108.82,14.62"
+goods = [100, 1500, 1500, 400]
+[stock.vietnam.saigon]
+side = 1
+base = "port"
+at = "saigon"
+goods = [5000, 6000, 6000, 400]
+[stock.vietnam.danang]
+side = 1
+base = "port"
+at = "danang"
+goods = [4000, 5000, 5000, 400]
+[stock.vietnam.quinhon]
+side = 1
+base = "port"
+at = "quinhon"
+goods = [3000, 3500, 3500, 400]
+[stock.vietnam.camranh]
+side = 1
+base = "port"
+at = "camranh"
+goods = [3000, 3500, 3500, 400]
+[stock.vietnam.nhatrang]
+side = 1
+base = "port"
+at = "nhatrang"
+goods = [800, 1000, 1000, 400]
+[stock.vietnam.tanmy]
+side = 1
+base = "port"
+at = "tanmy"
+goods = [800, 1500, 1200, 400]
+[stock.vietnam.vungtau]
+side = 1
+base = "port"
+at = "vungtau"
+goods = [500, 500, 500, 400]
+[stock.vietnam.hue]
+side = 1
+base = "field"
+at = "hue"
+goods = [1200, 3000, 2500, 400]
+[stock.vietnam.quangtri]
+side = 1
+base = "field"
+at = "quangtri"
+goods = [900, 2400, 1600, 400]
+[stock.vietnam.dongha]
+side = 1
+base = "field"
+at = "dongha"
+goods = [500, 1600, 1000, 400]
+[stock.vietnam.pleiku]
+side = 1
+base = "field"
+at = "pleiku"
+goods = [1200, 2500, 2500, 400]
+[stock.vietnam.kontum]
+side = 1
+base = "field"
+at = "kontum"
+goods = [500, 1800, 1500, 400]
+[stock.vietnam.tancanh]
+side = 1
+base = "field"
+at = "tancanh"
+goods = [400, 1500, 900, 400]
+[stock.vietnam.bongson]
+side = 1
+base = "field"
+at = "bongson"
+goods = [300, 1200, 900, 400]
+[stock.vietnam.anloc]
+side = 1
+base = "field"
+at = "anloc"
+goods = [250, 1300, 1100, 400]
+[stock.vietnam.laikhe]
+side = 1
+base = "field"
+at = "laikhe"
+goods = [700, 1800, 1500, 400]
+[stock.vietnam.locninh]
+side = 1
+base = "field"
+at = "locninh"
+goods = [100, 600, 500, 400]
+[stock.vietnam.tayninh]
+side = 1
+base = "field"
+at = "tayninh"
+goods = [400, 1200, 1000, 400]
+[stock.vietnam.banmethuot]
+side = 1
+base = "field"
+at = "banmethuot"
+goods = [500, 1000, 1000, 400]
+[stock.vietnam.quangngai]
+side = 1
+base = "field"
+at = "quangngai"
+goods = [300, 1000, 800, 400]
+[stock.vietnam.mytho]
+side = 1
+base = "field"
+at = "mytho"
+goods = [500, 1000, 1000, 400]
+# --- The army of the North, from the DMZ and out of Laos against Quang Tri and Hue. A division had about 10,000 men. ---
+[unit.vietnam.pavn308]
+name = "308th Division"
+short = "308 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [14, 0, 1, 2, 0]
+morale = 2
+size = 3
+aim = "dongha"
+at = "@107.0,17.03"
+[unit.vietnam.pavn304]
+name = "304th Division"
+short = "304 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [14, 0, 1, 2, 0]
+morale = 2
+size = 3
+aim = "carroll"
+at = "@106.8,16.72"
+# The 27th, 31st, 246th and 270th Regiments, who knew the country along the DMZ, with sappers.
+[unit.vietnam.b5]
+name = "Regiments of the B-5 Front"
+short = "B-5 Front"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [10, 0, 1, 2, 0]
+morale = 1
+size = 2
+aim = "giolinh"
+at = "@107.08,17.03"
+[unit.vietnam.tank203]
+name = "203rd Tank Regiment"
+short = "203 Tk"
+side = 0
+nation = "northvietnamese"
+kind = "armour"
+tank = "t54"
+force = [2, 8, 0, 1, 1]
+morale = 1
+size = 2
+aim = "dongha"
+at = "@106.95,17.05"
+[unit.vietnam.tank202]
+name = "202nd Tank Regiment"
+short = "202 Tk"
+side = 0
+nation = "northvietnamese"
+kind = "armour"
+tank = "pt76"
+force = [4, 8, 0, 0, 2]
+morale = 1
+size = 2
+aim = "quangtri"
+at = "@106.76,16.66"
+# 130 mm guns that reached 27 km, further than nearly every gun of the other side.
+[unit.vietnam.guns38]
+name = "Artillery of the B-5 Front"
+short = "B-5 Art"
+side = 0
+nation = "northvietnamese"
+kind = "motor"
+force = [3, 0, 10, 1, 0]
+morale = 1
+size = 2
+at = "vinhlinh"
+[unit.vietnam.pavn324]
+name = "324B Division"
+short = "324B Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [13, 0, 1, 2, 0]
+morale = 2
+size = 3
+aim = "bastogne"
+at = "ashau"
+[unit.vietnam.pavn320b]
+name = "320B Division"
+short = "320B Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [13, 0, 1, 2, 0]
+morale = 1
+size = 3
+stage = 3
+aim = "quangtri"
+at = "vinhlinh"
+[unit.vietnam.pavn325]
+name = "325th Division"
+short = "325 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [13, 0, 1, 2, 0]
+morale = 0
+size = 3
+stage = 20
+aim = "quangtri"
+at = "donghoi"
+[unit.vietnam.pavn312]
+name = "312th Division"
+short = "312 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [12, 0, 1, 2, 0]
+morale = 1
+size = 3
+stage = 34
+aim = "quangtri"
+at = "tchepone"
+# --- The Central Highlands: the B-3 Front of Hoang Minh Thao. ---
+[unit.vietnam.pavn320]
+name = "320th Division"
+short = "320 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [12, 0, 1, 1, 0]
+morale = 2
+size = 3
+aim = "vodinh"
+at = "@107.72,14.5"
+[unit.vietnam.pavn2]
+name = "2nd Division"
+short = "2 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [12, 0, 0, 1, 0]
+morale = 1
+size = 3
+stage = 3
+aim = "tancanh"
+at = "@107.72,14.85"
+[unit.vietnam.b3]
+name = "24B, 28th and 66th Regiments"
+short = "B-3 Front"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 1
+size = 2
+aim = "tancanh"
+at = "@107.6,14.8"
+[unit.vietnam.pavn95b]
+name = "95B Regiment"
+short = "95B Regt"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [5, 0, 0, 1, 0]
+morale = 1
+size = 1
+at = "@107.75,14.1"
+[unit.vietnam.tank297]
+name = "Tank battalions of the B-3 Front"
+short = "B-3 Tk"
+side = 0
+nation = "northvietnamese"
+kind = "armour"
+tank = "t54"
+force = [1, 4, 0, 1, 0]
+morale = 1
+size = 1
+stage = 4
+aim = "tancanh"
+at = "@107.45,14.62"
+[unit.vietnam.guns40]
+name = "40th Artillery Regiment"
+short = "40 Art"
+side = 0
+nation = "northvietnamese"
+kind = "motor"
+force = [2, 0, 6, 1, 0]
+morale = 1
+size = 1
+at = "@107.45,14.62"
+# --- The coast of Binh Dinh. ---
+[unit.vietnam.pavn3]
+name = "3rd Division"
+short = "3 Div"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 2
+size = 3
+aim = "bongson"
+at = "@108.82,14.62"
+# --- North of Saigon: the B-2 Front of Tran Van Tra. The three divisions bore the flag of the National Liberation Front, and most of their men came from the
+# North by 1972. ---
+[unit.vietnam.vc5]
+name = "5th Division"
+short = "5 Div"
+side = 0
+nation = "nlf"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 2
+size = 3
+aim = "locninh"
+at = "@106.5,12.0"
+[unit.vietnam.vc9]
+name = "9th Division"
+short = "9 Div"
+side = 0
+nation = "nlf"
+kind = "foot"
+force = [12, 0, 1, 1, 0]
+morale = 1
+size = 3
+aim = "anloc"
+at = "@106.42,11.85"
+[unit.vietnam.vc7]
+name = "7th Division"
+short = "7 Div"
+side = 0
+nation = "nlf"
+kind = "foot"
+force = [12, 0, 1, 1, 0]
+morale = 2
+size = 3
+aim = "chonthanh"
+at = "@106.38,11.72"
+[unit.vietnam.tankb2]
+name = "Tank battalions of the B-2 Front"
+short = "B-2 Tk"
+side = 0
+nation = "northvietnamese"
+kind = "armour"
+tank = "t54"
+force = [1, 6, 0, 1, 1]
+morale = 0
+size = 2
+aim = "anloc"
+at = "snuol"
+[unit.vietnam.guns69]
+name = "69th Artillery Command"
+short = "69 Art"
+side = 0
+nation = "northvietnamese"
+kind = "foot"
+force = [4, 0, 7, 2, 0]
+morale = 1
+size = 2
+at = "@106.45,12.02"
+[unit.vietnam.vc24]
+name = "24th and 271st Regiments"
+short = "24, 271"
+side = 0
+nation = "nlf"
+kind = "foot"
+force = [8, 0, 0, 1, 0]
+morale = 1
+size = 2
+aim = "thienngon"
+at = "@106.05,11.72"
+# Regiments that went into the delta by way of the Parrot's Beak, while the divisions of the South were away.
+[unit.vietnam.delta]
+name = "Regiments in the Plain of Reeds"
+short = "Delta"
+side = 0
+nation = "nlf"
+kind = "foot"
+force = [8, 0, 0, 1, 0]
+morale = 0
+size = 2
+stage = 13
+aim = "mochoa"
+at = "@105.6,11.0"
+# --- The South along the DMZ. The 3rd Division was formed in October 1971, and changed over two of its regiments on the day of the attack. ---
+[unit.vietnam.arvn57]
+name = "ARVN 57th Regiment"
+short = "57 Regt"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [6, 0, 1, 0, 0]
+morale = -1
+size = 1
+at = "giolinh"
+# It surrendered at Camp Carroll on 2 April.
+[unit.vietnam.arvn56]
+name = "ARVN 56th Regiment"
+short = "56 Regt"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [6, 0, 2, 0, 0]
+morale = -2
+size = 1
+at = "carroll"
+[unit.vietnam.arvn2r]
+name = "ARVN 2nd Regiment"
+short = "2 Regt"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [7, 0, 1, 0, 0]
+morale = 1
+size = 1
+aim = "dongha"
+at = "dongha"
+[unit.vietnam.mar147]
+name = "147th Marine Brigade"
+short = "147 Mar"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [7, 0, 1, 1, 0]
+morale = 2
+size = 1
+aim = "quangtri"
+at = "@106.9,16.68"
+[unit.vietnam.mar258]
+name = "258th Marine Brigade"
+short = "258 Mar"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [7, 0, 1, 1, 0]
+morale = 2
+size = 1
+aim = "dongha"
+at = "quangtri"
+[unit.vietnam.mar369]
+name = "369th Marine Brigade"
+short = "369 Mar"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [7, 0, 1, 1, 0]
+morale = 2
+size = 1
+stage = 1
+aim = "mychanh"
+at = "hue"
+# The 20th Tank Regiment had its 54 M48s since the winter, and finished its training days before.
+[unit.vietnam.arm1]
+name = "1st Armoured Brigade"
+short = "1 Arm"
+side = 1
+nation = "southvietnamese"
+kind = "armour"
+tank = "m48"
+force = [2, 6, 0, 1, 2]
+morale = 1
+size = 2
+aim = "dongha"
+at = "dongha"
+# The best division of the army, by most accounts.
+[unit.vietnam.arvn1]
+name = "ARVN 1st Division"
+short = "1 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [18, 0, 3, 2, 1]
+morale = 2
+size = 3
+at = "hue"
+[unit.vietnam.rgr1]
+name = "1st Ranger Group"
+short = "1 Rgr"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [6, 0, 0, 1, 0]
+morale = 1
+size = 1
+stage = 1
+aim = "quangtri"
+at = "danang"
+[unit.vietnam.arvn2]
+name = "ARVN 2nd Division"
+short = "2 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [15, 0, 3, 2, 1]
+morale = 0
+size = 3
+aim = "quangngai"
+at = "quangngai"
+# It guarded Da Nang, and was the last American infantry brigade but one. It went home at the end of June.
+[unit.vietnam.us196]
+name = "196th Light Infantry Brigade"
+short = "196 Inf"
+side = 1
+nation = "american"
+kind = "foot"
+force = [6, 0, 1, 1, 0]
+morale = 0
+size = 2
+leaves = 22
+aim = "danang"
+at = "danang"
+# --- The South in the highlands and in Binh Dinh. ---
+[unit.vietnam.arvn22f]
+name = "ARVN 42nd and 47th Regiments"
+short = "22 Div N"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m41"
+force = [10, 2, 3, 1, 0]
+morale = -1
+size = 2
+aim = "tancanh"
+at = "tancanh"
+[unit.vietnam.abn2k]
+name = "2nd Airborne Brigade"
+short = "2 Abn"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [7, 0, 1, 1, 0]
+morale = 3
+size = 1
+leaves = 7
+aim = "vodinh"
+at = "vodinh"
+[unit.vietnam.cav14]
+name = "14th Cavalry Squadron"
+short = "14 Cav"
+side = 1
+nation = "southvietnamese"
+kind = "armour"
+tank = "m41"
+force = [1, 2, 0, 0, 2]
+morale = 0
+size = 1
+at = "benhet"
+[unit.vietnam.rgr2]
+name = "2nd Ranger Group"
+short = "2 Rgr"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [5, 0, 0, 1, 0]
+morale = 1
+size = 1
+aim = "kontum"
+at = "kontum"
+[unit.vietnam.rgr6]
+name = "6th Ranger Group"
+short = "6 Rgr"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [5, 0, 0, 1, 0]
+morale = 0
+size = 1
+stage = 6
+aim = "kontum"
+at = "pleiku"
+[unit.vietnam.arvn23]
+name = "ARVN 23rd Division"
+short = "23 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m41"
+force = [15, 2, 3, 2, 1]
+morale = 1
+size = 3
+aim = "kontum"
+at = "banmethuot"
+[unit.vietnam.arvn22c]
+name = "ARVN 40th and 41st Regiments"
+short = "22 Div S"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m113"
+force = [10, 2, 2, 1, 0]
+morale = -1
+size = 2
+aim = "bongson"
+at = "bongson"
+# Two divisions of South Korea kept the coast roads open. They stayed in their own areas, and went home early in 1973.
+[unit.vietnam.rokcap]
+name = "ROK Capital Division"
+short = "ROK Cap"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [14, 0, 3, 2, 0]
+morale = 1
+size = 3
+aim = "quinhon"
+at = "quinhon"
+[unit.vietnam.rok9]
+name = "ROK 9th Division"
+short = "ROK 9"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [14, 0, 3, 2, 0]
+morale = 1
+size = 3
+aim = "nhatrang"
+at = "nhatrang"
+# --- The South round Saigon. ---
+[unit.vietnam.arvn9r]
+name = "ARVN 9th Regiment"
+short = "9 Regt"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m113"
+force = [6, 1, 1, 0, 0]
+morale = 0
+size = 1
+aim = "locninh"
+at = "locninh"
+[unit.vietnam.arvn5]
+name = "ARVN 5th Division"
+short = "5 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [11, 0, 2, 2, 1]
+morale = 0
+size = 3
+aim = "anloc"
+at = "anloc"
+[unit.vietnam.rgr3]
+name = "3rd Ranger Group"
+short = "3 Rgr"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [6, 0, 0, 1, 0]
+morale = 1
+size = 1
+stage = 2
+lift = true
+aim = "anloc"
+at = "anloc"
+# With the 81st Airborne Commando Group.
+[unit.vietnam.abn1]
+name = "1st Airborne Brigade"
+short = "1 Abn"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [8, 0, 1, 1, 0]
+morale = 3
+size = 1
+stage = 4
+lift = true
+leaves = 20
+aim = "anloc"
+at = "anloc"
+# From the delta, by lorry to Lai Khe on 11 April.
+[unit.vietnam.arvn21]
+name = "ARVN 21st Division"
+short = "21 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m113"
+force = [15, 2, 3, 2, 0]
+morale = 0
+size = 3
+stage = 3
+aim = "anloc"
+at = "saigon"
+[unit.vietnam.arvn25]
+name = "ARVN 25th Division"
+short = "25 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m41"
+force = [14, 2, 3, 2, 1]
+morale = 0
+size = 3
+aim = "tayninh"
+at = "tayninh"
+[unit.vietnam.arvn18]
+name = "ARVN 18th Division"
+short = "18 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m41"
+force = [14, 1, 3, 2, 1]
+morale = 0
+size = 3
+at = "xuanloc"
+# The last American brigade of infantry. It stayed round Bien Hoa, and went home in June, but for one battalion.
+[unit.vietnam.cav3us]
+name = "3rd Brigade, 1st Cavalry Division"
+short = "3/1 Cav"
+side = 1
+nation = "american"
+kind = "motor"
+force = [8, 0, 2, 1, 1]
+morale = 1
+size = 2
+leaves = 21
+aim = "bienhoa"
+at = "bienhoa"
+[unit.vietnam.arvn7]
+name = "ARVN 7th Division"
+short = "7 Div"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+tank = "m113"
+force = [13, 2, 2, 1, 0]
+morale = 0
+size = 3
+aim = "mytho"
+at = "mytho"
+# --- Regional and Popular Forces, who guarded the provinces. There were half a million of them; these are the ones round the largest towns. ---
+[unit.vietnam.rf2]
+name = "Territorial troops of Pleiku"
+short = "RF Pleiku"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [6, 0, 1, 0, 0]
+morale = -1
+size = 2
+aim = "pleiku"
+at = "pleiku"
+[unit.vietnam.rf3]
+name = "Territorial troops of Saigon"
+short = "RF Saigon"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [9, 0, 1, 1, 1]
+morale = -1
+size = 2
+aim = "saigon"
+at = "saigon"
+# --- For the way back to Quang Tri. ---
+[unit.vietnam.abn2]
+name = "2nd Airborne Brigade"
+short = "2 Abn"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [10, 0, 2, 1, 0]
+morale = 3
+size = 1
+stage = 8
+aim = "quangtri"
+at = "hue"
+[unit.vietnam.abn3]
+name = "3rd Airborne Brigade"
+short = "3 Abn"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [10, 0, 2, 1, 0]
+morale = 3
+size = 1
+stage = 9
+aim = "quangtri"
+at = "hue"
+[unit.vietnam.cav7]
+name = "7th and 17th Cavalry Squadrons"
+short = "7, 17 Cav"
+side = 1
+nation = "southvietnamese"
+kind = "armour"
+tank = "m113"
+force = [2, 5, 0, 0, 2]
+morale = 1
+size = 2
+stage = 9
+aim = "quangtri"
+at = "hue"
+[unit.vietnam.abn1h]
+name = "1st Airborne Brigade"
+short = "1 Abn"
+side = 1
+nation = "southvietnamese"
+kind = "foot"
+force = [10, 0, 2, 1, 0]
+morale = 3
+size = 1
+stage = 22
+aim = "quangtri"
+at = "hue"

@@ -20,10 +20,11 @@ pub fn camp(nation: &str) -> &str {
     match nation {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
-        "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean" => {
-            nation
-        }
-        "southkorean" | "turkish" => "american",
+        "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
+        | "northvietnamese" => nation,
+        // So had South Vietnam, and the National Liberation Front had those of the North.
+        "southkorean" | "turkish" | "southvietnamese" => "american",
+        "nlf" => "northvietnamese",
         // The Chinese People's Volunteers of 1950, who had another flag than the army of 1938.
         "volunteer" => "chinese",
         _ => "commonwealth",

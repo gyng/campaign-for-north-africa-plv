@@ -51,6 +51,13 @@ impl Game {
         line.map_or(s.trucks_new[side], |l| l[1 + side])
     }
 
+    /// The share of its usual supplies that comes in from outside now.
+    pub fn inflow(&self, side: usize) -> f32 {
+        let now = self.stage() as f32;
+        let line = self.scene().inflow_later.iter().rfind(|l| l[0] <= now);
+        line.map_or(1.0, |l| l[1 + side])
+    }
+
     /// Wings that have left are taken off the jobs of a side that shares them out by hand.
     fn count_wings(&mut self) {
         for side in 0..2 {

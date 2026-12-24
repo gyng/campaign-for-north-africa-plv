@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 9] = [
+const THEATRES: [(&str, &str); 10] = [
     (
         "africa",
         files!(
@@ -100,6 +100,15 @@ const THEATRES: [(&str, &str); 9] = [
             "canada/map",
             "canada/units",
             "canada/campaign"
+        ),
+    ),
+    (
+        "vietnam",
+        files!(
+            "vietnam/theatre",
+            "vietnam/map",
+            "vietnam/units",
+            "vietnam/campaign"
         ),
     ),
 ];
@@ -445,6 +454,7 @@ row!(SceneRow {
     computer: bool,
     wings_later: Vec<[usize; 3]>,
     trucks_later: Vec<[f32; 3]>,
+    inflow_later: Vec<[f32; 3]>,
     rebuild: [u32; 2],
     rebuilt: f32,
     beaten: [Vec<String>; 2],

@@ -167,6 +167,9 @@ roused = []
 # Aircraft and new trucks from some later stage on: the stage, then the number for each side.
 wings_later = []
 trucks_later = []
+# The share of its usual supplies that reaches each side from outside by road, rail and sea from some later stage on: the stage, then
+# the share for each side. For harbours that are mined and bridges that are bombed far behind the map.
+inflow_later = []
 # Stages until a unit that was lost is formed again behind its own lines, for each side, and the share of its strength
 # that it has then. 0 stages is never.
 rebuild = [0, 0]

@@ -1,0 +1,57 @@
+# Who fought in 1972. A point is about two companies of men, ten tanks or two batteries of guns, as for Korea. The units themselves
+# are in campaign.toml.
+[unit]
+tank = "none"
+size = 2
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside those of Korea: a T-34-85 there has 9, 7, 5.6 and 5.
+[tank.t54]
+name = "T-54 and Type 59"
+gun = 11
+armour = 10
+attack = 6.4
+defence = 5.2
+fuel = 3
+wear = 1.1
+# It swims, and its armour stops rifle bullets.
+[tank.pt76]
+name = "PT-76"
+gun = 6
+armour = 2
+attack = 3.6
+defence = 3
+fuel = 2
+wear = 1
+[tank.m41]
+name = "M41"
+gun = 7
+armour = 3
+attack = 4
+defence = 3.8
+fuel = 2.5
+wear = 0.9
+# The 90 mm gun with its good sights hit at 2,500 metres at Dong Ha.
+[tank.m48]
+name = "M48A3"
+gun = 12
+armour = 10
+attack = 6.2
+defence = 6.4
+fuel = 4
+wear = 1
+[tank.m113]
+name = "M113"
+gun = 2
+armour = 2
+attack = 3
+defence = 2.8
+fuel = 2
+wear = 0.8

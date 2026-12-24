@@ -186,7 +186,13 @@ impl Game {
                 (Base::Beach, _) => (None, self.landed_on(dump.hex, side)),
                 _ => continue,
             };
-            let tons = (tons * part).min(room.max(0.0));
+            // What aircraft drop comes from inside the country.
+            let inflow = if dump.base == Base::Air {
+                1.0
+            } else {
+                self.inflow(side)
+            };
+            let tons = (tons * inflow * part).min(room.max(0.0));
             if side == 0 && r.place.fleet {
                 let Some(q) = quay else { continue };
                 // In a long war one kind of goods must not take all the room.

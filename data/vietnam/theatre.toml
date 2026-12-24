@@ -1,0 +1,106 @@
+# Vietnam, 30 March to 17 September 1972. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Vietnam"
+sides = ["North Vietnam", "South Vietnam"]
+flags = ["northvietnamese", "southvietnamese"]
+nations = ["northvietnamese", "american"]
+ends = ["donghoi tchepone attopeu snuol", "saigon danang quinhon camranh"]
+# So that 43 stages are the 172 days from 30 March to 17 September.
+days = 4
+edge = "Supplies from the North"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "monsoon"
+source = "Units, commanders and dates after Wikipedia. Coasts by Natural Earth, heights by SRTM. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Fields and grassland"
+[terrain.gravel]
+name = "Dry coast"
+[terrain.rough]
+name = "Jungle hills"
+foot = 4
+motor = 0
+shift = 2
+[terrain.mountain]
+name = "Mountain jungle"
+foot = 6
+motor = 0
+shift = 3
+[terrain.marsh]
+name = "Swamp"
+foot = 5
+[terrain.jungle]
+name = "Jungle"
+[terrain.wood]
+name = "Rubber and open forest"
+foot = 2
+motor = 5
+[terrain.paddy]
+name = "Rice fields"
+motor = 4
+# Both armies had tanks and carriers that swim, and engineers with ferries and bridges.
+[terrain.river]
+foot = 5
+motor = 9
+wear = 4
+shift = 2
+
+[way]
+road_motor = 0.7
+road_wear = 0.6
+
+[weather]
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+
+[effort]
+# A stage here is 96 hours, not 56.
+foot = 14
+motor = 28
+armour = 30
+recon = 40
+
+[supply]
+water = 0.02
+carry = [2, 8, 4, 40]
+stores = 0.6
+ammo = 1.1
+trains = [0, 0]
+dumps = 16
+dump_gap = 4
+convoy_effort = 45
+# Neither army could fill its battalions quickly. Recruits went into the citadel of Quang Tri at dusk, one of them said, and were
+# dead by dawn.
+refit = 0.014
+drafts = [1, 1.5]
+ringed = 4
+rail = 1500
+capture = [0.7, 0.4, 0.6, 1]
+# An Loc lived for two months on what C-130s dropped, and Kontum had an airfield under fire.
+parachute = [0, 0.3]
+drop_bad = 0.6
+
+[ships]
+relief = 1
+mend = 0.3
+# Tons a week down each branch of the trail and the coast road. Our estimate.
+tripoli = 3000
+# American ships closed the coast of the North.
+open = [false, true]
+
+[air]
+# B-52s broke up many attacks. A wing here is about fifty aircraft.
+strike = 0.7
+interdict = 0.06
+
+[command]
+garrison = 25
+nerve = [0.5, 0.5]
+
+[fight]
+pace = 1

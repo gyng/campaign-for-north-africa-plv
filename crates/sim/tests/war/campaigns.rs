@@ -247,3 +247,31 @@ fn some_armies_come_only_when_a_town_is_lost() {
     assert!(!there(false));
     assert!(there(true));
 }
+
+#[test]
+fn bombs_and_mines_cut_what_comes_in_from_outside() {
+    // From 9 May the North of 1972 gets less than half of its supplies, and the other side all of its own.
+    let mut g = quiet("vietnam");
+    assert_eq!(g.inflow(AXIS), 1.0);
+    let home = place(&g, "donghoi");
+    // Nothing leaves the depot: nobody has a truck.
+    let gain = |g: &mut Game| {
+        let mut at = |d: &cna_sim::Dump| d.base == Base::Edge && d.hex == home;
+        let d = g.dumps.iter().position(&mut at).unwrap();
+        g.dumps[d].goods = [0.0; 4];
+        g.trucks = [0.0; 2];
+        run(g, 2.0);
+        g.dumps[d].goods.iter().sum::<f32>()
+    };
+    let before = gain(&mut g);
+    while g.stage() < 11 {
+        g.step();
+    }
+    assert!(g.inflow(AXIS) < 0.5);
+    assert_eq!(g.inflow(CW), 1.0);
+    let after = gain(&mut g);
+    assert!(after < before * 0.8, "{after} of {before}");
+    // Elsewhere nothing changes.
+    let other = quiet("korea");
+    assert_eq!([other.inflow(AXIS), other.inflow(CW)], [1.0, 1.0]);
+}
