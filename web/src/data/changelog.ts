@@ -14,6 +14,17 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.27",
+    date: "2026-12-24",
+    title: "Room for the Date",
+    summary: "A small repair for narrow windows.",
+    kinds: {
+      Fixed: [
+        "In a narrow window, the date keeps clear of all the buttons, also for a side with ships, and of the advice beside it. Version 0.26 only did half of this",
+      ],
+    },
+  },
+  {
     version: "0.26",
     date: "2026-12-24",
     title: "Wind and Snow",

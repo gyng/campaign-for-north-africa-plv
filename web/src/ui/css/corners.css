@@ -26,6 +26,13 @@
   gap: 12px;
   height: 128px;
 }
+/* The date comes close to it in a narrow window. */
+@media (max-width: 1040px) {
+  #advisor {
+    width: 285px;
+    height: 160px;
+  }
+}
 /* The flag flies from behind the picture. */
 .standard {
   position: relative;
@@ -170,10 +177,11 @@
   transform: translateX(-50%);
 }
 /* In a narrow window the middle is where the buttons begin. */
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   #when {
     left: auto;
-    right: 428px;
+    /* The row of buttons with all of them in it. */
+    right: 468px;
     transform: none;
   }
 }
