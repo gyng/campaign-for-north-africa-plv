@@ -14,6 +14,20 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.29",
+    date: "2026-12-24",
+    title: "Fewer Trees, If You Like",
+    summary: "The jungle asks less of a slower computer.",
+    kinds: {
+      New: [
+        "Settings, Graphics: how many trees are drawn. Automatic goes by the name of your graphics card, and draws fewer on a laptop without one",
+      ],
+      Faster: [
+        "With Fewer, the jungle seen from close by has about a third less to draw, and with Few about two thirds less",
+      ],
+    },
+  },
+  {
     version: "0.28",
     date: "2026-12-24",
     title: "Sleepers Awake",

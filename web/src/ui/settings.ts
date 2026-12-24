@@ -6,6 +6,9 @@ export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american", "soviet"] as const;
 export const MAPS = ["land", "both", "paper"] as const;
+/** How many trees are drawn. `auto` goes by the graphics card. */
+export const TREES = ["auto", "all", "fewer", "few"] as const;
+export type Trees = (typeof TREES)[number];
 export type Signs = (typeof SIGNS)[number];
 /** How much of a foreign newspaper is in its own language: all of it, only what is not news, or nothing. */
 export const PRESSED = ["own", "part", "english"] as const;
@@ -48,6 +51,7 @@ export type Settings = {
   /** Draws at the screen's full resolution. */
   sharp: boolean;
   shadows: boolean;
+  trees: Trees;
 };
 const KEY = "africa.settings";
 const FIRST: Settings = {
@@ -73,6 +77,7 @@ const FIRST: Settings = {
   day: true,
   sharp: true,
   shadows: true,
+  trees: "auto",
 };
 
 export function readSettings(): Settings {
@@ -84,6 +89,7 @@ export function readSettings(): Settings {
   }
   // Older versions had another first choice.
   if (!PRESSED.includes(kept.pressed)) kept.pressed = FIRST.pressed;
+  if (!TREES.includes(kept.trees)) kept.trees = FIRST.trees;
   speak(kept.language);
   return kept;
 }

@@ -53,23 +53,41 @@ export type Habit = {
   turned: string | null;
   snow: string;
 };
+/** For a slower graphics card: the share of copies that is drawn, how much sooner they get simpler, and how much bigger
+ * they are to make up for those that are missing. */
+export type Lush = { value: THREE.Vector3 };
+const ALL: Lush = { value: new THREE.Vector3(1, 1, 1) };
 /** The last level sinks as it fades. The others give way to the next at once. */
-function faded(m: THREE.Material, from: number, to: number, last: boolean, sways: boolean, habit?: Habit) {
+function faded(
+  m: THREE.Material,
+  from: number,
+  to: number,
+  last: boolean,
+  sways: boolean,
+  lush: Lush,
+  habit?: Habit,
+) {
   // Two shaders that differ only in what they are given here would otherwise be taken for one.
   m.customProgramCacheKey = () => `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways}`;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { eye, breeze, span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) } });
+    Object.assign(s.uniforms, {
+      eye,
+      breeze,
+      lush,
+      span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) },
+    });
     s.vertexShader = s.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform vec3 eye;\nuniform vec3 span;\nuniform vec2 breeze;",
+        "#include <common>\nuniform vec3 eye;\nuniform vec3 span, lush;\nuniform vec2 breeze;",
       )
       .replace(
         "#include <begin_vertex>",
         `vec3 root = instanceMatrix[3].xyz;
         float luck = fract(sin(dot(root.xz, vec2(12.9898, 78.233))) * 4375.85);
         float away = distance(root, eye) * (1.0 + ${SPREAD} * (luck - 0.5));
-        float grown = step(span.x, away) * step(away, span.y);
+        // Where the last level ends is where the woods end, and that stays.
+        float grown = step(span.x, away * lush.y) * step(span.z < 0.99 ? away : away * lush.y, span.y) * lush.z;
         grown *= 1.0 - smoothstep(span.y * span.z, span.y + 0.001, away) * step(span.z, 0.99);
         vec3 transformed = position * grown;`,
       );
@@ -130,12 +148,20 @@ function dress(s: { uniforms: object; vertexShader: string; fragmentShader: stri
 
 export class Stand {
   readonly group = new THREE.Group();
-  private patches: (Omit<Level, "shape"> & { mesh: THREE.InstancedMesh; x: number; z: number })[] = [];
+  private patches: (Omit<Level, "shape"> & {
+    mesh: THREE.InstancedMesh;
+    x: number;
+    z: number;
+    last: boolean;
+    all: number;
+  })[] = [];
   private half: number;
   private thin: { value: number };
+  private lush: Lush;
 
   /** Copies are kept in squares `patch` wide, so that those out of view cost nothing. */
-  constructor(levels: Level[], copies: Copy[], patch: number, habit?: Habit) {
+  constructor(levels: Level[], copies: Copy[], patch: number, habit?: Habit, lush = ALL) {
+    this.lush = lush;
     this.half = patch * 0.72;
     this.thin = habit?.thin ?? { value: 1 };
     const looks = levels.map((l, i) => {
@@ -148,8 +174,8 @@ export class Stand {
       const dark = new THREE.MeshDepthMaterial({ side });
       return {
         ...l,
-        look: faded(plain, l.from, l.to, last, leafy, habit),
-        shade: faded(dark, l.from, l.to, last, false, habit),
+        look: faded(plain, l.from, l.to, last, leafy, lush, habit),
+        shade: faded(dark, l.from, l.to, last, false, lush, habit),
       };
     });
     const squares = new Map<string, Copy[]>();
@@ -160,6 +186,9 @@ export class Stand {
       else squares.set(key, [c]);
     }
     for (const [key, list] of squares) {
+      // In no order, so that any first part of them is spread over the whole square.
+      const lot = ({ x, z }: Copy) => (Math.abs(Math.sin(x * 127.1 + z * 311.7)) * 43758.5) % 1;
+      list.sort((a, b) => lot(a) - lot(b));
       const matrix = new Float32Array(list.length * 16);
       const tint = new Float32Array(list.length * 3);
       list.forEach((c, i) => {
@@ -179,7 +208,8 @@ export class Stand {
         mesh.customDepthMaterial = l.shade;
         mesh.receiveShadow = true;
         mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 0.4, z), this.half + 0.5);
-        this.patches.push({ mesh, x, z, from: l.from, to: l.to, shadow: l.shadow });
+        const last = l === looks.at(-1);
+        this.patches.push({ mesh, x, z, from: l.from, to: l.to, shadow: l.shadow, last, all: list.length });
         this.group.add(mesh);
       }
     }
@@ -188,11 +218,15 @@ export class Stand {
   /** Leaves out the patches that no copy of a level can be seen in. */
   update() {
     const at = eye.value;
+    const { x: share, y: soon } = this.lush.value;
     for (const p of this.patches) {
       const far = Math.hypot(p.x - at.x, at.y, p.z - at.z);
       const [slack, thin] = [1 + SPREAD / 2, this.thin.value];
-      p.mesh.visible = (far + this.half) * slack * thin > p.from && ((far - this.half) * thin) / slack < p.to;
-      p.mesh.castShadow = p.shadow && far - this.half < SHADE_REACH;
+      p.mesh.visible =
+        (far + this.half) * slack * thin * soon > p.from &&
+        ((far - this.half) * thin * (p.last ? 1 : soon)) / slack < p.to;
+      p.mesh.count = Math.ceil(p.all * share);
+      p.mesh.castShadow = p.shadow && (far - this.half) * soon * soon < SHADE_REACH;
     }
   }
 }

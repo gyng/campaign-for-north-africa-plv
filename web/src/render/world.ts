@@ -32,6 +32,7 @@ import { Daylight } from "./daylight.ts";
 import { Flags } from "./flags.ts";
 import { Front } from "./front.ts";
 import { blow } from "./land/stand.ts";
+import { strength } from "./strength.ts";
 import { type Air, Weather } from "./weather.ts";
 
 /** Days in a stage. */
@@ -99,6 +100,8 @@ export class World {
   private air: Air = { sand: 0.06, rain: 0, heat: 0, snow: false };
   private look = { sun: new THREE.Color(), haze: new THREE.Color(), fill: new THREE.Color() };
 
+  /** As many trees as this graphics card is likely to draw with ease. */
+  private able: "all" | "fewer" | "few";
   private even = false;
   /** Whether anything has been drawn yet. */
   private drawn = false;
@@ -111,6 +114,7 @@ export class World {
     this.day = new Daylight(session.catalog.latitude);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.able = strength(this.renderer.getContext());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -376,6 +380,7 @@ export class World {
       this.ground.mesh.traverse((o) => (o.castShadow = !paper));
     }
     this.sun.castShadow = settings.shadows;
+    this.plants.grow(settings.trees === "auto" ? this.able : settings.trees);
     const ratio = settings.sharp ? Math.min(devicePixelRatio, 2) : 0.75;
     if (this.renderer.getPixelRatio() === ratio) return;
     this.renderer.setPixelRatio(ratio);

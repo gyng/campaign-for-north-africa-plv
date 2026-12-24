@@ -46,6 +46,7 @@ export const UI: Record<string, Row> = {
   Counters: ["Pedine", "Marken", "Фишки", "駒", "棋子"],
   Both: ["Entrambi", "Beides", "Всё", "両方", "兩者"],
   Map: ["Mappa", "Karte", "Карта", "地図", "地圖"],
+  Trees: ["Alberi", "Bäume", "Деревья", "樹木", "樹木"],
   Sound: ["Audio", "Ton", "Звук", "音", "聲音"],
   Volume: ["Volume", "Lautstärke", "Громкость", "音量", "音量"],
   "Unit voices": ["Voci delle unità", "Stimmen", "Голоса частей", "部隊の声", "部隊語音"],

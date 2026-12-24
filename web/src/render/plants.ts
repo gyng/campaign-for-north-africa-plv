@@ -20,10 +20,13 @@ import {
   tree,
 } from "./land/flora.ts";
 import { COARSE, EDGE } from "./land/frame.ts";
-import { type Copy, type Habit, type Level, lookFrom, Stand } from "./land/stand.ts";
+import { type Copy, type Habit, type Level, type Lush, lookFrom, Stand } from "./land/stand.ts";
 import { ROW, STANDS } from "./land/surface.ts";
 import { magnify } from "./magnify.ts";
 import { dice, noise } from "./noise.ts";
+
+/** The share that is drawn, how much sooner they get simpler, and how much bigger they are. */
+const LUSH = { all: [1, 1, 1], fewer: [0.65, 1.35, 1.1], few: [0.35, 1.9, 1.25] } as const;
 
 /** What the ground is like round a spot, each 0 to 1. */
 type Soil = {
@@ -354,6 +357,7 @@ function wet({ flora, green }: Country): Sort[] {
 export class Plants {
   readonly group = new THREE.Group();
   private stands: Stand[];
+  private lush: Lush = { value: new THREE.Vector3(1, 1, 1) };
   private trodden: THREE.DataTexture | null = null;
   private wait = 0;
 
@@ -382,7 +386,7 @@ export class Plants {
         : undefined;
     this.stands = (green ? wet(country) : desert(country)).map(({ levels, patch, rules, turns }) => {
       const copies = rules.flatMap((rule) => this.sow(ground, rule, seed++));
-      return new Stand(levels, copies, patch, habit(turns ?? null));
+      return new Stand(levels, copies, patch, habit(turns ?? null), this.lush);
     });
     if (green) {
       const { groveA, woodB } = green.colours;
@@ -392,13 +396,15 @@ export class Plants {
           woods((f) => make(f, country.flora), 11),
         );
         this.stands.push(
-          new Stand(rubberTree, rubber, 6, habit(null)),
-          new Stand(oilTree, oil, 6, habit(null)),
+          new Stand(rubberTree, rubber, 6, habit(null), this.lush),
+          new Stand(oilTree, oil, 6, habit(null), this.lush),
         );
       }
       if (green.avenues) {
         const poplar = woods((f) => leafy(f, 0.2, country.flora.trunk), 14, 60);
-        this.stands.push(new Stand(poplar, this.avenues(ground, green, woodB), 16, habit(SEASON.turned)));
+        this.stands.push(
+          new Stand(poplar, this.avenues(ground, green, woodB), 16, habit(SEASON.turned), this.lush),
+        );
       }
     }
     this.group.add(...this.stands.map((s) => s.group));
@@ -538,6 +544,10 @@ export class Plants {
       this.tread(units, far);
     }
     this.look(eye);
+  }
+  /** Fewer of them for a slower machine. Nothing is planted again, so it may change at any time. */
+  grow(trees: keyof typeof LUSH) {
+    this.lush.value.fromArray([...LUSH[trees]]);
   }
   /** Picks the plants to draw for a lens that stands here. */
   look(eye: THREE.Vector3) {

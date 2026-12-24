@@ -3,13 +3,22 @@ import { percent } from "../data/words.ts";
 import { LANGUAGES, t } from "../lang/index.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Slider, Switch, Tip } from "./kit.tsx";
-import { PIECES, SIGNS, type Settings, type Signs } from "./settings.ts";
+import { PIECES, SIGNS, type Settings, type Signs, TREES } from "./settings.ts";
 import { icon } from "./sign.ts";
 
 const SHOWN = [
   { name: "Models", about: "Miniatures at any distance, and no counters." },
   { name: "Counters", about: "Only counters, as on a staff map." },
   { name: "Both", about: "Counters, with miniatures beside them when you are close." },
+];
+const WOODS = [
+  { name: "Automatic", about: "Goes by the name of your graphics card." },
+  { name: "All", about: "Every tree." },
+  {
+    name: "Fewer",
+    about: "Two trees in three, which get simpler sooner. For a laptop without a graphics card.",
+  },
+  { name: "Few", about: "One tree in three, a little bigger. For the slowest machines." },
 ];
 const DRAWN: Record<Signs, { name: string; about: string }> = {
   nato: { name: "NATO", about: "The boxes that armies and board games use today." },
@@ -152,7 +161,16 @@ export function SettingsList() {
         </button>
       </Part>
       <Part name="Controls">{flips(HANDS)}</Part>
-      <Part name="Graphics">{flips(GRAPHICS)}</Part>
+      <Part name="Graphics">
+        <p>{t("Trees")}</p>
+        <Choice
+          name="Trees"
+          options={WOODS}
+          value={TREES.indexOf(settings.trees)}
+          onPick={(i) => desk.choose({ trees: TREES[i] })}
+        />
+        {flips(GRAPHICS)}
+      </Part>
     </div>
   );
 }
