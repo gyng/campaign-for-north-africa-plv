@@ -3,7 +3,7 @@
 // Type 94 lorry 5.4 x 1.9 x 2.2, Type 38 field gun with a barrel of 2.29, Type 94 37 mm gun with one of 1.7.
 // Ki-43 8.83 m long, 11.44 m span. Buffalo 8.03 m long, 10.67 m span.
 import { walkers } from "./men.ts";
-import { blades, flank, flash, onSides, onWings, panel, roundel, sun } from "./planes.ts";
+import { blades, flank, flash, onSides, onWings, painted, panel, roundel, sun } from "./planes.ts";
 import { type Mount, shelf } from "./tanks.ts";
 import { GLASS, Kit, PLAIN, RUBBER, STEEL, WAVES, WOOD, both, circle, mirror } from "./kit.ts";
 
@@ -491,6 +491,21 @@ function buffalo() {
   );
   panel(k, [1.75, -0.6, -0.1, 0.4, 0.42], [1.65, -0.55, -0.06, 2.2, 0.38]);
   panel(k, [1.65, -0.55, -0.06, 2.2, 0.38], [0.95, -0.2, 0.14, 5.3, 0.12]);
+  // Dark earth in slanting bands over the green.
+  for (const z of [2.3, 4.5])
+    painted(
+      k,
+      [1.65, -0.55, -0.06, 2.2, 0.38],
+      [0.95, -0.2, 0.14, 5.3, 0.12],
+      [
+        [1.7, z + 0.3],
+        [1.7, z + 1.1],
+        [-0.6, z + 0.6],
+        [-0.6, z],
+      ],
+      "#5d4a35",
+      0.012,
+    );
   onWings(k, [1.65, -0.55, -0.06, 2.2, 0.38], [0.95, -0.2, 0.14, 5.3, 0.12], roundel(0.62, 0.5, 3.9));
   onSides(k, flank(0.4, -1.9, 0.22), 0.45, 0.13, -1.9);
   flash(k, -3.5, 0.95, 0.07, 0.6);

@@ -1,7 +1,9 @@
-// One aircraft over a battle: one of the first side that dives and bombs, or one of the second that comes in low and strafes.
+// One aircraft over a battle. Of the first side it dives and bombs, and of the second it comes in low and strafes. Those with
+// bombs in a bay do neither: they come over level and drop them in a row.
 import * as THREE from "three";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
+import { TIP } from "./flights.ts";
 import type { Fx } from "./fx.ts";
 import type { ModelName } from "./models.ts";
 import type { Ground } from "./ground.ts";
@@ -11,6 +13,11 @@ import type { Point } from "./trails.ts";
 const METRE = 0.05;
 const RUN = 8;
 const SPEED = 2.7;
+const LEVEL = new Set<ModelName>(["ki21", "ki67", "blenheim", "vildebeest"]);
+/** Built to come in low, whichever side it is on. */
+const LOW = new Set<ModelName>(["b25"]);
+/** Bombs in a row: how many, how far apart, and how far the aircraft flies while one falls. */
+const [ROW, APART, FALLS] = [4, 0.34, 1.5];
 const ease = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b);
 
 export class Raid {
@@ -23,6 +30,8 @@ export class Raid {
   private s = 0;
   private bomb = 1;
   private next = 0;
+  /** Bombs of a row that have hit the ground. */
+  private gone = 0;
   private paint = "";
   private model: ModelName = "stuka";
   private at = new THREE.Object3D();
@@ -38,15 +47,22 @@ export class Raid {
     this.busy = false;
   }
   begin(side: number, x: number, z: number, paint: string, model: ModelName) {
-    Object.assign(this, { busy: true, side, x, z, paint, model, s: -RUN, bomb: 1, next: -2.2 });
+    Object.assign(this, { busy: true, side, x, z, paint, model, s: -RUN, bomb: 1, gone: 0, next: -2.2 });
     this.floor = this.ground.height(x, z);
     // Axis aircraft come from the west, the others from the east.
     this.way = (side ? Math.PI : 0) + (Math.random() - 0.5) * 1.4;
   }
   /** How high the ground is where they strike. */
   private floor = 0;
+  private get level() {
+    return LEVEL.has(this.model);
+  }
+  private get strafes() {
+    return LOW.has(this.model) || (!!this.side && !this.level);
+  }
   private high(s: number) {
-    if (this.side) return this.floor + 0.75 + 1.9 * (1 - ease(-5.5, -1.8, s)) + 2 * ease(-0.2, 5, s);
+    if (this.level) return this.floor + 2.5;
+    if (this.strafes) return this.floor + 0.75 + 1.9 * (1 - ease(-5.5, -1.8, s)) + 2 * ease(-0.2, 5, s);
     return this.floor + 1 + 2.5 * (1 - ease(-2.6, -0.5, s)) + 2.4 * ease(-0.3, 5, s);
   }
   private spot(s: number) {
@@ -54,7 +70,7 @@ export class Raid {
   }
   update(dt: number, crowd: Crowd) {
     if (!this.busy) return;
-    const { at, combat, ground, side } = this;
+    const { at, combat, ground } = this;
     this.s += dt * SPEED;
     const { s } = this;
     if (s > RUN) {
@@ -71,7 +87,8 @@ export class Raid {
     at.updateMatrix();
     crowd.put(this.model, at.matrix, this.paint);
     const roll = Math.sin(s * 1.3) * 0.12;
-    for (const tip of [-6.2, 6.2])
+    const wing = TIP[this.model] ?? 6.2;
+    for (const tip of [-wing, wing])
       this.fx.trails.add(
         Array.from({ length: 14 }, (_, k): Point => {
           const past = Math.max(s - k * 0.13, -RUN);
@@ -82,7 +99,8 @@ export class Raid {
         METRE * 0.2,
         0.4 * grown,
       );
-    if (side) this.strafe(s, x, y, z);
+    if (this.level) this.row(s, crowd);
+    else if (this.strafes) this.strafe(s, x, y, z);
     else this.dive(s, crowd);
     // Prop wash over the sand when it is low.
     if (y - this.floor < 1.1 && dt > 0 && Math.random() < dt * 12)
@@ -102,6 +120,28 @@ export class Raid {
       this.at.position.set(x, this.high(drop) * (1 - t * t) + this.floor * t, z);
       this.at.rotation.set(0, this.way, -0.5 - t * 0.8);
       this.at.scale.setScalar(METRE * 1.3);
+      this.at.updateMatrix();
+      crowd.put("bomb", this.at.matrix, this.paint);
+    }
+  }
+  /** The middle of the row is the target. A bomb keeps most of its speed, so it lands well ahead of where it fell. */
+  private row(s: number, crowd: Crowd) {
+    for (let i = 0; i < ROW; i++) {
+      const on = (i - (ROW - 1) / 2) * APART;
+      const from = on - FALLS * 0.85;
+      const t = (s - from) / FALLS;
+      if (t < 0 || i < this.gone) continue;
+      if (t >= 1) {
+        this.gone = i + 1;
+        const [x, z] = this.spot(on);
+        this.combat.burst(x, z, 1.7);
+        for (let k = 0; k < 3; k++) this.fx.add("smoke", x, this.ground.height(x, z) + 0.15, z, 1.5);
+        continue;
+      }
+      const [x, z] = this.spot(from + (on - from) * t);
+      this.at.position.set(x, this.high(s) * (1 - t * t) + this.floor * t * t, z);
+      this.at.rotation.set(0, this.way, -t * 1.2);
+      this.at.scale.setScalar(METRE * 1.1);
       this.at.updateMatrix();
       crowd.put("bomb", this.at.matrix, this.paint);
     }

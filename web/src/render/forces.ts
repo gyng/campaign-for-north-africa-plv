@@ -68,6 +68,9 @@ const HILLS: { gun: Partial<Kit>; at: Partial<Kit> } = {
   gun: { commonwealth: "howitzer37", japanese: "mountain75" },
   at: { commonwealth: "gun57" },
 };
+/** In Malaya the second lorry of a brigade is a carrier: each of its battalions had some ten of them. Only the Argylls, in the 12th
+ * Brigade, and the Volunteers had the old Lanchesters. */
+const LANCHESTERS = /^(indian12|volunteers)$/;
 /** Came from the sky, with a jeep for a lorry. */
 const airborne = (name: string) => /Parachute|Glider|Airlanding/.test(name);
 const FOOT = 2;
@@ -114,10 +117,24 @@ export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day:
 /** What guards, and what attacks what is on the ground. */
 type Air = { fighter: ModelName; bomber: ModelName };
 const alone = (model: ModelName): Air => ({ fighter: model, bomber: model });
-/** The aircraft of a side on a day such as 1941-03-24. Over Malaya the RAF had no Hurricanes until January. The Japanese
- * Navy did much of the fighting over the Yangtze, and Soviet pilots flew for China. */
+/** The first Hurricanes at Singapore fought on 20 January 1942. The bombers had begun to leave for Sumatra on the 18th, and
+ * those that went out to Endau on the 26th were mostly Vildebeests. */
+const HURRICANES = "1942-01-20";
+const LAST_BIPLANES = "1942-01-24";
+/** The aircraft of a side on a day such as 1941-03-24. The Japanese Navy did much of the fighting over the Yangtze, and
+ * Soviet pilots flew for China. Kyushu lay within reach of the Mitchells on Okinawa. */
 export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air {
-  if (look === "island") return alone(nation === "japanese" ? "ki84" : "corsair");
+  if (look === "island")
+    return nation === "japanese"
+      ? { fighter: "ki84", bomber: "ki67" }
+      : { fighter: "corsair", bomber: "b25" };
+  if (key === "malaya")
+    return nation === "japanese"
+      ? { fighter: "ki43", bomber: "ki21" }
+      : {
+          fighter: day < HURRICANES ? "buffalo" : "hurricane",
+          bomber: day < LAST_BIPLANES ? "blenheim" : "vildebeest",
+        };
   if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
   if (nation === "chinese") return alone("i16");
   if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
@@ -125,7 +142,7 @@ export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air 
   if (look === "polder") return alone(allied ? "typhoon" : "fw190");
   // Vengeances bombed, and Hurricanes did everything else.
   if (allied && key === "burma") return { fighter: "hurricaneEast", bomber: "vengeance" };
-  if (allied) return alone(key === "malaya" ? "buffalo" : "hurricane");
+  if (allied) return alone("hurricane");
   if (look === "steppe") return { fighter: "bf109East", bomber: "stukaEast" };
   return day < GERMANS ? alone("cr42") : { fighter: "bf109", bomber: "stuka" };
 }
@@ -133,13 +150,14 @@ export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air 
 /** The most telling miniatures come first, so a few of them still look like the unit. */
 export function roster(
   u: Unit,
-  { nation, name }: UnitKind,
+  { nation, name, key: unit }: UnitKind,
   tank: string,
   { key, look }: Theatre,
   day: string,
 ): Post[] {
   const west = LATE[look];
   const hills = key === "burma" ? HILLS : undefined;
+  const malaya = key === "malaya" && nation === "commonwealth";
   const light = look === "polder" && u.side === 1 && airborne(name);
   const tracks = look === "polder" && nation === "german" && u.arm === ARMOUR;
   const some = (v: number, each: number, most: number) => (v > 0.5 ? Math.min(Math.ceil(v / each), most) : 0);
@@ -160,11 +178,17 @@ export function roster(
       some(u.men, u.arm === FOOT ? 3 : 4, u.arm === FOOT ? 9 : u.arm === ARMOUR ? 3 : 6),
       () => "axisWalker",
     ],
-    ["car", some(u.cars, 2, 2), () => (light ? "jeep" : (west?.car[nation] ?? CAR[nation]))],
+    [
+      "car",
+      some(u.cars, 2, 2),
+      () =>
+        light ? "jeep" : malaya && LANCHESTERS.test(unit) ? "lanchester" : (west?.car[nation] ?? CAR[nation]),
+    ],
     [
       "truck",
       drawn ? 2 : u.arm === FOOT ? 1 : some(u.men, 8, 2),
-      () => (light ? "jeep" : tracks ? "sdkfz251" : (west?.truck[nation] ?? cart)),
+      (n) =>
+        light ? "jeep" : tracks ? "sdkfz251" : malaya && n % 2 ? "carrier" : (west?.truck[nation] ?? cart),
     ],
     [
       "gun",

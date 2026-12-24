@@ -26,7 +26,7 @@ const DROPPED = 5;
 /** Hexes a second at which a parachute comes down. */
 const FALL = 0.32;
 /** Half the span, in metres. */
-const TIP: Partial<Record<ModelName, number>> = {
+export const TIP: Partial<Record<ModelName, number>> = {
   stuka: 6.6,
   stukaEast: 6.6,
   hurricane: 6,
@@ -45,6 +45,11 @@ const TIP: Partial<Record<ModelName, number>> = {
   corsair: 6.2,
   ki84: 5.6,
   vengeance: 7.3,
+  ki21: 11.2,
+  blenheim: 8.6,
+  vildebeest: 7.5,
+  b25: 10.3,
+  ki67: 11.2,
 };
 type Flight = Spot & {
   way: number;
@@ -296,7 +301,14 @@ export class Flights {
     f.planes.length = Math.min(f.planes.length, count);
     for (let i = 0; i < count; i++) {
       const y = HIGH * (0.35 + 0.65 * f.size);
-      const slot: Pose = { ...place(f, i, scale), y, way: f.way, bank: f.bank, pitch: 0, size: f.size };
+      const slot: Pose = {
+        ...place(f, i, scale, f.planes[0]?.model),
+        y,
+        way: f.way,
+        bank: f.bank,
+        pitch: 0,
+        size: f.size,
+      };
       const p = (f.planes[i] ??= { ...slot, past: [], loose: null, ...this.kind(f, i, count) });
       Object.assign(p, slot);
       if (!p.loose) continue;
@@ -348,7 +360,7 @@ export class Flights {
     for (const f of [a, b]) {
       f.shy = SHY;
       f.planes.forEach((p, i) => {
-        const slot = place(f, i, scale);
+        const slot = place(f, i, scale, f.planes[0]?.model);
         p.loose = {
           x: p.x - slot.x,
           y: p.y - HIGH,
@@ -403,10 +415,11 @@ export class Flights {
 /** How much wider a fight is, as aircraft are drawn bigger from far away. */
 const spread = (far: number) => 1 + (magnify(far) - 1) * 0.7;
 /** Where plane `i` of an arrowhead flies. */
-function place(p: Spot & { way: number }, i: number, scale: number): Spot {
+function place(p: Spot & { way: number }, i: number, scale: number, leader?: ModelName): Spot {
   if (!i) return { x: p.x, z: p.z };
   const [c, s] = [Math.cos(p.way), -Math.sin(p.way)];
-  const gap = scale * 15;
+  // Bombers need more room for their wings.
+  const gap = scale * Math.max(15, ((leader && TIP[leader]) || 0) * 1.8);
   const side = i % 2 ? gap : -gap;
   return { x: p.x - c * gap - s * side, z: p.z - s * gap + c * side };
 }

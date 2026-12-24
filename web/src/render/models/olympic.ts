@@ -1,9 +1,10 @@
 // What the plans for Kyushu in 1945 counted on. Real sizes: M26 Pershing hull 6.33 x 3.51 x 2.78 m, DUKW 9.45 x 2.5 x 2.7,
 // 105 mm M2A1 howitzer with a barrel of 2.57, Type 3 Chi-Nu 5.64 x 2.41 x 2.68 with a 75 mm gun of 2.85, F4U Corsair 10.2
-// long and 12.5 span, Ki-84 9.92 and 11.24.
+// long and 12.5 span, Ki-84 9.92 and 11.24. North American B-25J 16.13 and 20.6, Mitsubishi Ki-67 18.7 and 22.5.
 import { GLASS, Kit, PLAIN, RUBBER, STEEL, WAVES, both, circle, mirror } from "./kit.ts";
 import { JAPAN } from "./japan.ts";
-import { blades, onSides, onWings, panel, starBar, sun } from "./planes.ts";
+import { radial } from "./malaya.ts";
+import { type Badge, blades, onSides, onWings, panel, starBar, sun } from "./planes.ts";
 import { type Mount, shelf } from "./tanks.ts";
 import { axle } from "./wheels.ts";
 
@@ -262,6 +263,147 @@ function ki84() {
   return k;
 }
 
+/** The Mitchell of the squadrons on Okinawa: eight guns in a blunt nose, and two fins. */
+function b25() {
+  const k = new Kit(PLAIN);
+  // Deep and flat-sided, with the tail gunner at the very end.
+  k.tube(
+    [
+      [6.6, -0.12, 0.24, 0.22],
+      [6.2, -0.1, 0.56, 0.48],
+      [4.9, 0, 0.94, 0.7],
+      [2.6, 0.06, 1.06, 0.74],
+      [-2.4, 0.08, 1.0, 0.72],
+      [-6.2, 0.3, 0.66, 0.52],
+      [-8.9, 0.42, 0.44, 0.34],
+    ],
+    11,
+  );
+  for (const y of [-0.34, -0.14, 0.06, 0.26])
+    for (const s of both) k.rod([5.9, y, s * 0.2], [6.95, y, s * 0.2], 0.045, 0.04, 4, STEEL);
+  for (const s of both)
+    for (const y of [-0.2, 0.1]) k.rod([4.0, y, s * 0.86], [5.2, y, s * 0.86], 0.09, 0.05, 5, STEEL, true);
+  k.hull(
+    [
+      [4.9, 0.76, 0.52],
+      [4.2, 1.36, 0.42],
+      [2.9, 1.4, 0.42],
+      [2.5, 1.02, 0.52],
+    ],
+    GLASS,
+  );
+  for (const x of [3.9, 3.3]) k.box(0.08, 0.42, 0.92, x, 1.2, 0, 0.92);
+  k.ball(1.7, 1.22, 0, 0.5, GLASS, 0.8);
+  for (const s of both) k.rod([1.9, 1.38, s * 0.14], [2.9, 1.46, s * 0.14], 0.04, 0.035, 4, STEEL);
+  k.hull(
+    [
+      [-8.4, 0.72, 0.36],
+      [-8.7, 1.12, 0.26],
+      [-9.3, 1.06, 0.24],
+      [-9.45, 0.3, 0.3],
+      [-8.8, 0.1, 0.34],
+    ],
+    GLASS,
+  );
+  for (const s of both) k.rod([-9.2, 0.5, s * 0.12], [-9.9, 0.5, s * 0.12], 0.035, 0.03, 4, STEEL);
+  // Up as far as the engines, and level beyond them.
+  const [root, bend, end]: Parameters<typeof panel>[1][] = [
+    [2.1, -1.35, 0.02, 0.5, 0.62],
+    [1.95, -1.2, 0.3, 3.2, 0.54],
+    [1.0, -0.4, 0.26, 9.8, 0.14],
+  ];
+  panel(k, root, bend);
+  panel(k, bend, end);
+  panel(k, end, [0.7, -0.15, 0.26, 10.3, 0.06]);
+  radial(k, 3.7, -0.02, 2.95, 0.78, 6.6, 1.9);
+  onWings(k, bend, end, starBar(0.72, 0.4, 7.6, false), [-1]);
+  onSides(k, starBar(0.44, -5.0, 0.24, true), 0.62, 0.05, -5.0);
+  panel(k, [-6.6, -8.5, 0.86, 0.1, 0.2], [-6.8, -8.3, 0.86, 3.3, 0.14]);
+  for (const s of both)
+    k.side(
+      [
+        [-6.2, 0.5],
+        [-6.6, 1.7],
+        [-7.3, 2.3],
+        [-8.4, 2.25],
+        [-8.9, 1.2],
+        [-8.5, 0.0],
+        [-7.0, -0.1],
+      ],
+      s * 3.3 - 0.07,
+      s * 3.3 + 0.07,
+    );
+  return k;
+}
+/** The Hiryu, slim and quick, and by 1945 more often sent out on one way. */
+function ki67() {
+  const k = new Kit(PLAIN);
+  k.tube(
+    [
+      [7.0, -0.05, 0.6, 0.52],
+      [5.0, 0, 0.88, 0.68],
+      [2.0, 0.02, 0.94, 0.72],
+      [-2.6, 0.12, 0.84, 0.66],
+      [-6.6, 0.32, 0.46, 0.36],
+      [-10.1, 0.5, 0.26, 0.2],
+    ],
+    11,
+  );
+  k.tube(
+    [
+      [8.1, -0.12, 0.18, 0.16],
+      [7.75, -0.1, 0.42, 0.36],
+      [6.95, -0.05, 0.62, 0.53],
+    ],
+    9,
+    GLASS,
+  );
+  k.rod([7.4, -0.08, 0], [7.47, -0.08, 0], 0.52, 0.5, 9, 1);
+  k.hull(
+    [
+      [6.2, 0.64, 0.46],
+      [5.6, 1.26, 0.36],
+      [3.4, 1.34, 0.36],
+      [2.7, 0.9, 0.48],
+    ],
+    GLASS,
+  );
+  for (const x of [5.2, 4.5, 3.8]) k.box(0.08, 0.44, 0.8, x, 1.12, 0, 0.92);
+  k.ball(-1.9, 1.0, 0, 0.52, GLASS, 0.9);
+  k.rod([-2.1, 1.2, 0], [-3.3, 1.4, 0], 0.055, 0.04, 4, STEEL);
+  // A blister on each side for a gun, and glass at the tail.
+  for (const s of both) k.ball(-4.3, 0.3, s * 0.42, 0.42, GLASS, 0.9);
+  k.rod([-10.05, 0.5, 0], [-10.5, 0.5, 0], 0.26, 0.14, 7, GLASS);
+  const [root, mid, tip]: Parameters<typeof panel>[1][] = [
+    [2.5, -1.5, -0.1, 0.5, 0.58],
+    [2.3, -1.4, -0.02, 3.0, 0.52],
+    [0.95, -0.35, 0.6, 10.7, 0.14],
+  ];
+  panel(k, root, mid);
+  panel(k, mid, tip);
+  panel(k, tip, [0.6, -0.1, 0.63, 11.25, 0.05]);
+  radial(k, 4.3, -0.14, 2.9, 0.78, 6.0, 1.8);
+  const ring = (r: number, x: number, z: number): Badge => [
+    [sun(r * 1.16, x, z)[0][0], "#e9e4d2"],
+    ...sun(r, x, z),
+  ];
+  onWings(k, mid, tip, ring(0.86, 0.35, 8.0));
+  onSides(k, ring(0.42, -6.2, 0.3), 0.42, 0.07, -6.2);
+  panel(k, [-7.4, -9.4, 0.62, 0.1, 0.18], [-8.1, -9.2, 0.62, 4.3, 0.08]);
+  k.side(
+    [
+      [-6.6, 0.6],
+      [-8.2, 3.1],
+      [-8.8, 3.5],
+      [-9.5, 3.3],
+      [-9.9, 0.5],
+    ],
+    -0.08,
+    0.08,
+  );
+  return k.own("#4b573d");
+}
+
 export const OLYMPIC = {
   pershing: pershing(),
   pershingTurret: pershingTurret(),
@@ -272,6 +414,8 @@ export const OLYMPIC = {
   chinuTurret: chinuTurret(),
   corsair: corsair(),
   ki84: ki84(),
+  b25: b25(),
+  ki67: ki67(),
 };
 export const OLYMPIC_MOUNTS: Record<string, Mount> = {
   pershing: { x: 0.45, y: 1.5, muzzle: 5.1, rise: 0.38 },
