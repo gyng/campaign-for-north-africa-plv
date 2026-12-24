@@ -397,6 +397,36 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       calm: "Units in a port can go by ship. Order them to a beach such as Inchon, and they land behind the front.",
     },
   ],
+  vietnam: [
+    {
+      key: "quangtri",
+      first: ["take", "dongha"],
+      advance: {
+        title: "Quang Tri, then a city",
+        why: "Hue, Kontum or An Loc decides how well it ends",
+        towns: ["giolinh", "carroll", "dongha", "quangtri", "locninh", "tancanh", "anloc", "kontum", "hue"],
+      },
+      hold: {
+        title: "Keep Quang Tri",
+        why: "The enemy comes back for it from the end of June",
+        watch: "mychanh",
+      },
+      hurry:
+        "The enemy's reserves are far away. From the second week of May bombs and mines cut your supplies by half.",
+      calm: "Bring up shells before you attack a town again. Tanks alone do not take one.",
+    },
+    {
+      key: "quangtri",
+      first: ["back", "quangtri"],
+      advance: {
+        title: "Win back Quang Tri",
+        why: "It decides whether the North keeps what it won",
+        towns: ["mychanh", "quangtri", "dongha"],
+      },
+      hold: { title: "Hold Hue, Kontum and An Loc", why: "Two of them lost is a defeat", watch: "hue" },
+      calm: "Your airborne troops, marines and rangers can go from front to front. Send them where a city is about to fall.",
+    },
+  ],
   mechili: both("mechili", "Mechili"),
   passes: both("capuzzo", "Fort Capuzzo"),
   derna: both("derna", "Derna"),

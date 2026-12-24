@@ -592,4 +592,89 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "29th Infantry Regiment",
     "Its battalions fought under the 25th Infantry Division. Here it stays a unit of its own.",
   ],
+  // Vietnam
+  [
+    "Vietnam, 1972",
+    "The game runs from 30 March to 17 September 1972. The war had begun long before, and Saigon fell on 30 April 1975. By June 1972 the American ambassador put the dead of this offensive among civilians of the South at more than 25,000, with over 1.2 million new refugees. Bombs killed civilians in the North, and we give no number because the sources differ. The calendar names some of these events. The game does not count the civilian dead.",
+  ],
+  [
+    "Artillery of the B-5 Front",
+    "The wings of the North stand for the guns and missiles against aircraft that marched with the army. Its aircraft stayed over the North. The MiG-21s that you see are only a sign for them.",
+  ],
+  [
+    "324B Division",
+    "Its guns fired on the people who fled south on Highway 1 at the end of April. The calendar names it. Nothing in the game asks you to do such a thing, and refugees are not shown.",
+  ],
+  [
+    "5th Division",
+    "The game shows the 5th, 7th and 9th Divisions under the flag of the National Liberation Front, whose main forces they were called. By 1972 many of their soldiers came from the North.",
+  ],
+  [
+    "ARVN 1st Division",
+    "ARVN stands for the Army of the Republic of Vietnam. We write it because both Vietnamese armies had divisions with the same numbers.",
+  ],
+  [
+    "Van Tien Dung",
+    "He was chief of the general staff in Hanoi and oversaw the campaign in the north of the South. Each front had a commander of its own. We found no dated source for this rank.",
+  ],
+  [
+    "Cao Van Vien",
+    "He was chairman of the Joint General Staff. President Nguyen Van Thieu took many of the decisions himself.",
+  ],
+  [
+    "Kim Tuan",
+    "We found no dated ranks for the division commanders of the North, and give none. This holds for all of them.",
+  ],
+  ["Nguyen Chon", "He led the 2nd Division at Dak To in April 1972."],
+  [
+    "Pham Van Phu",
+    "He fell ill during the offensive and was relieved. We did not find the day or who came next, so he stays.",
+  ],
+  ["Le Minh Dao", "Sources give March or April 1972 for the day on which he took over."],
+  ["Le Duc Dat", "He was missing after Tan Canh fell on 24 April 1972."],
+  [
+    "Regiments in the Plain of Reeds",
+    "A sign for several regiments that went into the delta. Their strength and place are guesses.",
+  ],
+  [
+    "Territorial troops of Pleiku",
+    "A sign for the regional and popular forces round the town. Their strength is a guess, and so is that of those at Saigon.",
+  ],
+  [
+    "ROK Capital Division",
+    "About 37,000 South Koreans were still in the country at the end of the year. They guarded the coast and the road through the An Khe Pass, and seldom fought outside it.",
+  ],
+  [
+    "196th Light Infantry Brigade",
+    "The last American combat brigade. It guarded Da Nang and left at the end of June.",
+  ],
+  [
+    "2nd Airborne Brigade",
+    "The Airborne Division was sent from one front to another. Here its brigades leave the map and come back at the next front.",
+  ],
+  [
+    "Hue",
+    "The bombing of the North, the mines before Haiphong and the B-52 strikes are not orders in this game. From 9 May they cut the supplies that reach the army of the North, and the other side has more aircraft.",
+  ],
+  [
+    "Mu Gia Pass",
+    "The trail through Laos had many roads, hidden under trees and moved when they were bombed. The game shows a few.",
+  ],
+  ["Thien Ngon", "A border post in Tay Ninh province."],
+  [
+    "T-54 and Type 59",
+    "The Type 59 is the Chinese T-54. Both were in the same regiments, and reports seldom tell them apart.",
+  ],
+  ["Tchepone", "Now Xepon."],
+  ["Saravane", "Now Salavan."],
+  ["Attopeu", "Now Attapeu."],
+  ["Mimot", "Now Memot."],
+  ["Cheo Reo", "Now Ayun Pa."],
+  ["Qui Nhon", "Now Quy Nhon."],
+  ["Ban Me Thuot", "Now Buon Ma Thuot."],
+  ["Kontum", "Now Kon Tum."],
+  ["Phuoc Binh", "Now Phuoc Long."],
+  ["Phu Cuong", "Now Thu Dau Mot."],
+  ["Saigon", "Now Ho Chi Minh City."],
+  ["Tan Canh", "Now in Dak To district."],
 ]);

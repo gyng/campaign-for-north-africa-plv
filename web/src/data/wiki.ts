@@ -383,6 +383,48 @@ export const UNIT_PAGES: Record<string, string> = {
   "1st Turkish Brigade": "Turkish Brigade",
   "3rd Infantry Division": "3rd Infantry Division (United States)",
   "korea: 29th Infantry Brigade": "29th Infantry Brigade (United Kingdom)",
+  // Vietnam
+  "vietnam: 308th Division": "308th Infantry Division (Vietnam)",
+  "vietnam: 304th Division": "304th Division (Vietnam)",
+  "vietnam: 324B Division": "324th Division (Vietnam)",
+  "vietnam: 325th Division": "325th Division (Vietnam)",
+  "vietnam: 312th Division": "312th Division (Vietnam)",
+  "vietnam: 320th Division": "320th Division (Vietnam)",
+  "vietnam: 2nd Division": "2nd Division (Vietnam)",
+  "vietnam: 3rd Division": "3rd Division (Vietnam)",
+  "vietnam: 5th Division": "5th Division (Vietnam)",
+  "vietnam: 9th Division": "9th Division (Vietnam)",
+  "vietnam: 7th Division": "7th Infantry Division (Vietnam)",
+  "vietnam: ARVN 57th Regiment": "3rd Division (South Vietnam)",
+  "vietnam: ARVN 56th Regiment": "3rd Division (South Vietnam)",
+  "vietnam: ARVN 2nd Regiment": "3rd Division (South Vietnam)",
+  "vietnam: 147th Marine Brigade": "Republic of Vietnam Marine Division",
+  "vietnam: 258th Marine Brigade": "Republic of Vietnam Marine Division",
+  "vietnam: 369th Marine Brigade": "Republic of Vietnam Marine Division",
+  "vietnam: ARVN 1st Division": "1st Division (South Vietnam)",
+  "vietnam: 1st Ranger Group": "Vietnamese Rangers",
+  "vietnam: 2nd Ranger Group": "Vietnamese Rangers",
+  "vietnam: 3rd Ranger Group": "Vietnamese Rangers",
+  "vietnam: 6th Ranger Group": "Vietnamese Rangers",
+  "vietnam: ARVN 2nd Division": "2nd Division (South Vietnam)",
+  "vietnam: 196th Light Infantry Brigade": "196th Infantry Brigade (United States)",
+  "vietnam: ARVN 42nd and 47th Regiments": "22nd Division (South Vietnam)",
+  "vietnam: ARVN 40th and 41st Regiments": "22nd Division (South Vietnam)",
+  "vietnam: 1st Airborne Brigade": "Vietnamese Airborne Division",
+  "vietnam: 2nd Airborne Brigade": "Vietnamese Airborne Division",
+  "vietnam: 3rd Airborne Brigade": "Vietnamese Airborne Division",
+  "vietnam: ARVN 23rd Division": "23rd Division (South Vietnam)",
+  "vietnam: ROK 9th Division": "9th Infantry Division (South Korea)",
+  "vietnam: ROK Capital Division": "Capital Mechanized Infantry Division",
+  "vietnam: ARVN 9th Regiment": "5th Division (South Vietnam)",
+  "vietnam: ARVN 5th Division": "5th Division (South Vietnam)",
+  "vietnam: ARVN 21st Division": "21st Division (South Vietnam)",
+  "vietnam: ARVN 25th Division": "25th Division (South Vietnam)",
+  "vietnam: ARVN 18th Division": "18th Division (South Vietnam)",
+  "vietnam: 3rd Brigade, 1st Cavalry Division": "1st Cavalry Division (United States)",
+  "vietnam: ARVN 7th Division": "7th Division (South Vietnam)",
+  "vietnam: Territorial troops of Pleiku": "South Vietnamese Regional Force",
+  "vietnam: Territorial troops of Saigon": "South Vietnamese Regional Force",
 };
 /** By name. These articles go by the name that the game uses, those below by another. */
 const SAME = [
@@ -682,6 +724,19 @@ export const PERSON_PAGES: Record<string, string> = {
   "David Barr": "David G. Barr",
   "Edward Craig": "Edward A. Craig",
   "Frank Bowen": "Frank S. Bowen",
+  // Vietnam
+  "Van Tien Dung": "Văn Tiến Dũng",
+  "Cao Van Vien": "Cao Văn Viên",
+  "Nguyen Chon": "Nguyễn Chơn",
+  "Pham Van Phu": "Phạm Văn Phú",
+  "Ly Tong Ba": "Lý Tòng Bá",
+  "Le Van Hung": "Lê Văn Hưng",
+  "Le Minh Dao": "Lê Minh Đảo",
+  "Le Quang Luong": "Lê Quang Lưỡng",
+  "Nguyen Vinh Nghi": "Nguyễn Vĩnh Nghi",
+  "Nguyen Khoa Nam": "Nguyễn Khoa Nam",
+  "Joseph McDonough": "Joseph C. McDonough",
+  "James Hamlet": "James F. Hamlet",
 };
 export const TANK_PAGES: Record<string, string> = {
   M1917: "M1917 light tank",
@@ -718,6 +773,12 @@ export const TANK_PAGES: Record<string, string> = {
   "M24 Chaffee": "M24 Chaffee",
   "M4A3E8 and M26": "M4 Sherman",
   Centurion: "Centurion (tank)",
+  // Vietnam
+  "T-54 and Type 59": "T-54/T-55",
+  "PT-76": "PT-76",
+  M41: "M41 Walker Bulldog",
+  M48A3: "M48 Patton",
+  M113: "M113 armored personnel carrier",
 };
 /** The rest of what a unit has, as its miniatures show it. */
 type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
@@ -761,6 +822,11 @@ export const KIT: Record<Nation, Tools> = {
     guns: ["76 mm guns", "76 mm divisional gun M1942 (ZiS-3)"],
     at: ["45 mm 53-K", "45 mm anti-tank gun M1937 (53-K)"],
     cars: ["Jeeps", "GAZ-67"],
+  },
+  northvietnamese: {
+    guns: ["130 mm M-46 and 122 mm guns", "130 mm towed field gun M1954 (M-46)"],
+    at: ["Recoilless guns and guided missiles", "9M14 Malyutka"],
+    cars: ["K-63 and BTR-50", "Type 63 (armoured personnel carrier)"],
   },
 } as const;
 /** The same for Holland in 1944. */
@@ -829,6 +895,14 @@ export const KIT_1931: Partial<Record<Nation, Tools>> = {
     cars: ["Armoured cars", "Rolls-Royce armoured car"],
   },
 };
+/** And for Vietnam in 1972, where South Vietnam had American arms. */
+export const KIT_1972: Partial<Record<Nation, Tools>> = {
+  american: {
+    guns: ["105 mm M101", "M101 howitzer"],
+    at: ["Recoilless guns and M72 rockets", "M72 LAW"],
+    cars: ["M113", "M113 armored personnel carrier"],
+  },
+};
 /** What changed in the desert: the last line that had come by then. After Wikipedia's articles on each weapon and regiment. */
 const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() => {
   const { commonwealth } = KIT;
@@ -849,7 +923,7 @@ export const kitOf = (nation: Nation, { key, look }: { key: string; look: string
   (key === "africa" ? KIT_DESERT.findLast((k) => k.from <= date)?.kit : undefined)?.[nation] ??
   (key === "burma"
     ? KIT_HILLS
-    : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950, maple: KIT_1931 }[look]
+    : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950, maple: KIT_1931, monsoon: KIT_1972 }[look]
   )?.[nation] ??
   KIT[nation];
 /** By the scenario's key. */
@@ -872,6 +946,8 @@ export const WAR_PAGES: Record<string, string> = {
   full: "Western Desert campaign",
   // Korea
   korea: "Korean War",
+  // Vietnam
+  vietnam: "Easter Offensive",
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {
@@ -1342,4 +1418,69 @@ export const TOWN_PAGES: Record<string, string> = {
   Pohang: "Pohang",
   Yongdok: "Yeongdeok County",
   Pusan: "Busan",
+  // Vietnam, by the names on maps of the time
+  "Ba Don": "Ba Đồn",
+  "Dong Hoi": "Đồng Hới",
+  "Vinh Linh": "Vĩnh Linh district",
+  "Mu Gia Pass": "Mụ Giạ Pass",
+  Tchepone: "Xépôn",
+  Saravane: "Salavan (city)",
+  Attopeu: "Attapeu",
+  "Stung Treng": "Stung Treng",
+  "Ban Lung": "Banlung",
+  Kratie: "Kratié (town)",
+  Snuol: "Snuol District",
+  Mimot: "Memot District",
+  "Svay Rieng": "Svay Rieng (town)",
+  "Khe Sanh": "Khe Sanh",
+  "A Shau": "A Sầu Valley",
+  "Kham Duc": "Battle of Kham Duc",
+  "Gio Linh": "Gio Linh district",
+  "Camp Carroll": "Camp Carroll",
+  "Dong Ha": "Đông Hà",
+  "Quang Tri": "Quảng Trị (ward)",
+  "Firebase Bastogne": "Firebase Bastogne",
+  Hue: "Huế",
+  "Da Nang": "Da Nang",
+  "Hoi An": "Hội An (city)",
+  "Tam Ky": "Tam Kỳ",
+  "Chu Lai": "Chu Lai",
+  "Quang Ngai": "Quảng Ngãi (city)",
+  "Duc Pho": "Đức Phổ",
+  "Dak Pek": "Dak Pek Camp",
+  "Ben Het": "Ben Het Camp",
+  "Tan Canh": "Tân Cảnh Base Camp",
+  Kontum: "Kon Tum",
+  Pleiku: "Pleiku",
+  "Duc Co": "Đức Cơ Camp",
+  "An Khe": "An Khê",
+  "Cheo Reo": "Ayun Pa",
+  "Tam Quan": "Tam Quan",
+  "Bong Son": "Bồng Sơn",
+  "Phu Cat": "Phù Cát district",
+  "Qui Nhon": "Quy Nhon",
+  "Tuy Hoa": "Tuy Hòa",
+  "Ban Me Thuot": "Buôn Ma Thuột",
+  "Nha Trang": "Nha Trang",
+  "Cam Ranh": "Cam Ranh",
+  "Da Lat": "Da Lat",
+  "Gia Nghia": "Gia Nghĩa",
+  "Phan Rang": "Phan Rang–Tháp Chàm",
+  "Phan Thiet": "Phan Thiết",
+  "Loc Ninh": "Lộc Ninh, Đồng Nai",
+  "An Loc": "An Lộc",
+  "Chon Thanh": "Chơn Thành",
+  "Lai Khe": "Lai Khê",
+  "Phuoc Binh": "Phước Long, Bình Phước",
+  "Dong Xoai": "Đồng Xoài",
+  "Tay Ninh": "Tây Ninh (city)",
+  "Trang Bang": "Trảng Bàng",
+  "Phu Cuong": "Thủ Dầu Một",
+  Saigon: "Ho Chi Minh City",
+  "Bien Hoa": "Biên Hòa",
+  "Xuan Loc": "Xuân Lộc district",
+  "Vung Tau": "Vũng Tàu",
+  "Tan An": "Tân An (city)",
+  "My Tho": "Mỹ Tho",
+  "Moc Hoa": "Mộc Hóa",
 };

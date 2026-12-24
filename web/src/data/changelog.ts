@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.44",
+    date: "2026-12-25",
+    title: "Vietnam, 1972",
+    summary:
+      "The Easter Offensive: North Vietnam attacks on three fronts with tanks and heavy guns, and South Vietnam has to hold Hue, Kontum and An Loc after most American troops have gone home.",
+    kinds: {
+      New: [
+        "Vietnam, 30 March to 17 September 1972, on a map from north of the DMZ to the Mekong delta. All strengths and stores are estimates, and the northern front moves faster than it did then.",
+        "From May, the bombing of the North and the mines off its ports cut its supplies, so its armies have to win early or live on what they have.",
+        "Two newspapers, a calendar, the commanders of both sides, and news from the rest of the world in 1972.",
+      ],
+      Art: [
+        "T-54, PT-76, M41, M48, M113, trucks, guns and aircraft of 1972, and the soldiers of both sides.",
+        "Vietnamese and French colonial houses, rubber plantations, the citadels of Hue and Quang Tri and nine other landmarks.",
+      ],
+    },
+  },
+  {
     version: "0.43",
     date: "2026-12-25",
     title: "War Plan Red, and a war to watch",

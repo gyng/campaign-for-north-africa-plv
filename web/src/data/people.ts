@@ -1014,6 +1014,48 @@ LATER.red = {
   mech: { name: "Daniel Van Voorhis", rank: "Colonel" },
   rcd: { name: "James Sutherland Brown", rank: "Brigadier" },
 };
+/** Vietnam, 1972, after Wikipedia. We found no dated ranks for the division commanders of the North, so they are only "Commander". */
+LATER.vietnam = {
+  axis: { name: "Van Tien Dung", rank: "Colonel General" },
+  commonwealth: { name: "Cao Van Vien", rank: "General", under: "Nguyen Van Thieu" },
+  ...all("Commander", { pavn320b: "Nguyen Sung Lam", pavn325: "Le Kich" }),
+  ...led("Hoang Minh Thao, B-3 Front", "Commander", { pavn320: "Kim Tuan", pavn2: "Nguyen Chon" }),
+  ...led("Chu Huy Man, Military Region 5", "Commander", { pavn3: "Huynh Huu Anh" }),
+  ...led("Tran Van Tra, B-2 Front", "Commander", {
+    vc5: "Bui Thanh Van",
+    vc7: "Dam Van Nguy",
+    vc9: "Nguyen Thoi Bung",
+  }),
+  ...led("Hoang Xuan Lam, I Corps", "Colonel", {
+    mar147: "Nguyen Nang Bao",
+    mar258: "Ngo Van Dinh",
+    arm1: "Nguyen Trong Luat",
+  }),
+  ...led("Hoang Xuan Lam, I Corps", "Brigadier General", { arvn2: "Phan Hoa Hiep" }),
+  arvn1: { name: "Pham Van Phu", rank: "Major General", under: "Hoang Xuan Lam, I Corps" },
+  arvn56: { name: "Pham Van Dinh", rank: "Lieutenant Colonel", under: "Vu Van Giai, 3rd Division" },
+  ...led("Ngo Dzu, II Corps", "Colonel", { arvn22f: "Le Duc Dat", arvn23: "Ly Tong Ba" }),
+  ...led("Nguyen Van Minh, III Corps", "Brigadier General", { arvn5: "Le Van Hung", arvn25: "Le Van Tu" }),
+  ...led("Nguyen Van Minh, III Corps", "Colonel", { arvn18: "Le Minh Dao", abn1: "Le Quang Luong" }),
+  arvn9r: { name: "Nguyen Cong Vinh", rank: "Colonel", under: "Le Van Hung, 5th Division" },
+  arvn21: { name: "Nguyen Vinh Nghi", rank: MAJOR },
+  arvn7: { name: "Nguyen Khoa Nam", rank: "Brigadier General" },
+  abn1h: { name: "Le Quang Luong", rank: "Colonel", under: "Ngo Quang Truong, I Corps" },
+  ...led("Creighton Abrams", "Brigadier General", { us196: "Joseph McDonough", cav3us: "James Hamlet" }),
+};
+{
+  // Thieu sent for the commander of the delta after the fall of Quang Tri.
+  const hue = (name: string, rank: string) => [next("1972-05-03", name, rank, "Ngo Quang Truong, I Corps")];
+  const highlands = "Nguyen Van Toan, II Corps";
+  AFTER.vietnam = {
+    arvn1: hue("Pham Van Phu", MAJOR),
+    arvn2: hue("Phan Hoa Hiep", "Brigadier General"),
+    mar147: hue("Nguyen Nang Bao", "Colonel"),
+    mar258: hue("Ngo Van Dinh", "Colonel"),
+    arm1: hue("Nguyen Trong Luat", "Colonel"),
+    arvn23: [next("1972-05-10", "Ly Tong Ba", "Colonel", highlands)],
+  };
+}
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {

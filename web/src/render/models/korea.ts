@@ -287,8 +287,9 @@ function gmc() {
 
 type Edge = [front: number, back: number, y: number, z: number, thick: number];
 const [GREY, OLIVE] = ["#b9bdbb", "#5c6146"];
-/** A white star between two bars with a red stripe along them, all on blue, as painted since 1947. */
-const star47 = (r: number, x: number, z: number, along: boolean): Badge => {
+/** A white star between two bars with a red stripe along them, all on blue, as painted since 1947. South Vietnam had the same with
+ * yellow bars. */
+export const star47 = (r: number, x: number, z: number, along: boolean, bar?: string): Badge => {
   const [l, t] = [r * 1.95, r * 0.1];
   const [a, b] = along ? [l, t] : [t, l];
   const [p, q] = along ? [l * 1.06, r * 0.36] : [r * 0.36, l * 1.06];
@@ -305,7 +306,7 @@ const star47 = (r: number, x: number, z: number, along: boolean): Badge => {
       ],
       blue,
     ],
-    ...starBar(r, x, z, along),
+    ...starBar(r, x, z, along).map((b, i): Badge[number] => (bar && i > 4 ? [b[0], bar] : b)),
     [
       [
         [x - a, z - b],

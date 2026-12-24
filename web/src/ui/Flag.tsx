@@ -172,13 +172,17 @@ const OWN: Record<string, string> = {
   southkorean: "southkorean",
   turkish: "turkish",
   volunteer: "volunteer",
+  nlf: "nlf",
+  southvietnamese: "southvietnamese",
 };
 export const flagOf = ({ key, nation, people }: UnitKind) =>
   OWN[people]
     ? OWN[people]
     : nation === "german"
       ? "axis"
-      : ["italian", "japanese", "american", "chinese", "soviet", "northkorean"].includes(nation)
+      : ["italian", "japanese", "american", "chinese", "soviet", "northkorean", "northvietnamese"].includes(
+            nation,
+          )
         ? nation
         : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 

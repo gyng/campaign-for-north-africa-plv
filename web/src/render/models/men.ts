@@ -4,8 +4,9 @@ import { horse } from "./soviet.ts";
 
 /** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
  * the paratroops, `pot` the Soviet one of 1940, `slouch` the felt hat of Gurkhas and Chindits, and `fur` the padded cap
- * of the Chinese with its flaps down. */
-type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch" | "fur";
+ * of the Chinese with its flaps down. `pith` is the sun helmet of North Vietnam, `bush` the soft hat with a brim of the men
+ * from the South who fought beside it, and `m1` the American helmet in its cloth cover. */
+type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch" | "fur" | "pith" | "bush" | "m1";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -41,7 +42,32 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
     );
     k.box(0.03, 0.05, 0.05, x + 0.14, y + 0.22, z, "#c9a23c");
     k.box(0.05, 0.16, 0.22, x - 0.14, y + 0.06, z, 0.9);
-  } else if (helmet === "dome") {
+  } else if (helmet === "pith") {
+    // Pressed paper under green cloth: a steep crown over a brim that slopes down all round, longest at the back.
+    k.loft(
+      circle(0.21, 10),
+      [
+        [y + 0.15, 1.02, -0.02],
+        [y + 0.2, 0.72, -0.01],
+        [y + 0.29, 0.6],
+        [y + 0.35, 0.3],
+      ],
+      0.82,
+      [x, z],
+    );
+  } else if (helmet === "bush") {
+    k.loft(
+      circle(0.2, 9),
+      [
+        [y + 0.17, 1],
+        [y + 0.19, 0.62],
+        [y + 0.27, 0.58],
+        [y + 0.29, 0.34],
+      ],
+      0.78,
+      [x, z],
+    );
+  } else if (helmet === "dome" || helmet === "m1") {
     // The American helmet, and the rimless one of the British paratroops, as one dome.
     k.loft(
       circle(0.16, 9),

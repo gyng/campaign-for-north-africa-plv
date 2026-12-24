@@ -7,6 +7,7 @@ import type { Ground } from "../ground.ts";
 import { dice } from "../noise.ts";
 import { townReach } from "./bake.ts";
 import { BUILDINGS } from "./buildings.ts";
+import { VIETNAM } from "./vietnam.ts";
 import { EAST } from "./east.ts";
 import { COARSE, EDGE, type Point } from "./frame.ts";
 import { LANDMARKS, MONUMENTS } from "./monuments.ts";
@@ -25,6 +26,7 @@ export const SHAPES = {
   ...RAILWAY,
   ...NORTH_HOUSES,
   ...NORTH_MONUMENTS,
+  ...VIETNAM,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -229,6 +231,36 @@ const STYLES: Record<Look, Style> = {
       ["clapboard", 1],
     ],
   },
+  // Vietnam: narrow houses with shops in the towns, villas and offices of the French, palm leaves and tiles in the villages.
+  monsoon: {
+    plans: ["ribbon", "grid", "grid"],
+    core: [
+      ["narrow", 0.7],
+      ["villa", 0.82],
+      ["flats", 1],
+    ],
+    inner: [
+      ["narrow", 0.6],
+      ["tiled", 0.82],
+      ["villa", 0.92],
+      ["thatched", 1],
+    ],
+    outer: [
+      ["thatched", 0.56],
+      ["tiled", 0.92],
+      ["narrow", 1],
+    ],
+    holy: "chua",
+    from: 2,
+    also: [
+      ["parish", 2],
+      ["offices", 3],
+    ],
+    farms: [
+      ["thatched", 0.72],
+      ["tiled", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -309,6 +341,8 @@ const SIZES: Partial<Record<Building, number>> = {
   terrace3: 0.92,
   rowhouse: 0.9,
   redbarn: 0.95,
+  narrow: 0.92,
+  villa: 1.05,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
 const STATIONS: Record<Look, Building> = {
@@ -319,6 +353,8 @@ const STATIONS: Record<Look, Building> = {
   island: "stopIsland",
   // Built by the same railway men from Japan.
   ridges: "stopIsland",
+  // Built by the French, with walls and tiles like those of Malaya.
+  monsoon: "stopJungle",
   steppe: "stopSteppe",
   maple: "stopMaple",
 };

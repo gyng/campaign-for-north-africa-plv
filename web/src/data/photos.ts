@@ -804,4 +804,29 @@ export const PHOTOS: Record<string, Photo> = {
     PD,
     "Henry_Cholmondeley_Jackson_(1).jpg",
   ),
+  // Vietnam
+  "Cao Van Vien": photo(
+    "caovanvien",
+    "Government of the Republic of Vietnam",
+    PD,
+    "Portrait_of_Cao_Văn_Viên,_Commander_of_the_Vietnamese_Armed_Forces_General_Staff.jpg",
+  ),
+  "Le Van Hung": photo(
+    "levanhung",
+    "Embassy of the Republic of Vietnam",
+    PD,
+    "General_Le_Van_Hung_,_commander_of_the_defense_force_in_An_Loc_,_the_undisputed_hero_of_the_siege.jpg",
+  ),
+  "Nguyen Khoa Nam": photo(
+    "nguyenkhoanam",
+    "Armed Forces of the Republic of Vietnam",
+    PD,
+    "Nguyenkhoanam.jpg",
+  ),
+  "Le Quang Luong": photo(
+    "lequangluong",
+    "General Political Warfare Department, Republic of Vietnam",
+    PD,
+    "Colonel_Le_Quang_Luong_in_An_Lộc,_1972.jpg",
+  ),
 };

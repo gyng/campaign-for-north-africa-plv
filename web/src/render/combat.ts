@@ -279,13 +279,14 @@ export class Combat {
     );
     if (!b) return;
     this.wait = 16 + Math.random() * 22;
-    const side = Math.random() < 0.55 ? 0 : 1;
+    const { theatre } = this.session;
+    // The aircraft of North Vietnam stayed over the North.
+    const side = Math.random() < 0.55 && theatre.look !== "monsoon" ? 0 : 1;
     // Towards the enemy's side of the fight.
     const foe = [...this.session.units.values()].filter(
       (u) => u.side !== side && u.seen && Math.hypot(u.x - b.x, u.z - b.z) < 1.4,
     );
     const at = foe[Math.floor(Math.random() * foe.length)] ?? b;
-    const { theatre } = this.session;
     const nation = theatre.nations[side];
     const { bomber } = airOf(nation, theatre, today(this.session));
     this.raid.begin(side, at.x + near(0.2), at.z + near(0.2), PAINT[nation], bomber);

@@ -151,7 +151,11 @@ export class World {
     );
     this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
     this.replay = new Replay(tags, desk, this.camera, this.ground);
-    this.table = new Table(this.ground.width, this.ground.depth, this.ground.land.look === "ridges");
+    this.table = new Table(
+      this.ground.width,
+      this.ground.depth,
+      ["ridges", "monsoon"].includes(this.ground.land.look),
+    );
     void this.print();
     this.scene.add(
       this.ground.mesh,

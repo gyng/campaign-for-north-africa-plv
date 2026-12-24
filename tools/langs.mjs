@@ -19,6 +19,7 @@ const PAPERS = {
   // The papers there are set in English.
   korea: [],
   canada: [],
+  vietnam: [],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

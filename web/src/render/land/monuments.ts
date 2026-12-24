@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { type Dyes, gable, hip, onion, type Spot, WHITE } from "./buildings.ts";
 import { Kit } from "./kit.ts";
 import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
+import { VIETNAM } from "./vietnam.ts";
 
 const GOLD = "#dba83a";
 const BRICK = "#8c5343";
@@ -969,6 +970,7 @@ type Landmark = {
     | keyof typeof MONUMENTS
     | keyof typeof NORTH_MONUMENTS
     | keyof typeof NORTH_HOUSES
+    | keyof typeof VIETNAM
     | "pagoda"
     | "domes";
   size: number;
@@ -1058,4 +1060,21 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Fort Ticonderoga": { shape: "citadelle", size: 0.12 },
   "Massachusetts State House": { shape: "statehouse", size: 0.18 },
   "Copper Cliff Smelter": { shape: "smelter", size: 0.17 },
+  "Hue Citadel": { shape: "huecitadel", size: 0.26, apart: 0.04 },
+  "Quang Tri Citadel": { shape: "qtcitadel", size: 0.26, apart: 0.03 },
+  "Thien Mu Pagoda": { shape: "thienmu", size: 0.15 },
+  "My Son Temples": { shape: "myson", size: 0.2 },
+  "Po Nagar Towers": { shape: "cham", size: 0.17 },
+  "Banh It Towers": { shape: "cham", size: 0.18 },
+  "Saigon Cathedral": { shape: "notredame", size: 0.13, town: "Saigon", off: [0.02, -0.3] },
+  "Independence Palace": {
+    shape: "palace66",
+    size: 0.13,
+    town: "Saigon",
+    off: [-0.36, -0.12],
+    turn: Math.PI / 2,
+  },
+  "Cao Dai Temple": { shape: "caodai", size: 0.17, turn: 0.4 },
+  "Kontum Cathedral": { shape: "woodchurch", size: 0.12 },
+  "Rong House": { shape: "rong", size: 0.13 },
 };

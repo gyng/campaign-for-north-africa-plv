@@ -20,6 +20,7 @@ const TRUCK: Kit = {
   chinese: "gaz",
   soviet: "gaz",
   northkorean: "gaz",
+  northvietnamese: "zil157",
 };
 const GUN: Kit = {
   german: "lefh18",
@@ -30,6 +31,7 @@ const GUN: Kit = {
   chinese: "mountain75",
   soviet: "f22",
   northkorean: "f22",
+  northvietnamese: "m46",
 };
 const AT: Kit = {
   german: "pak38",
@@ -40,6 +42,7 @@ const AT: Kit = {
   chinese: "pak36",
   soviet: "gun45",
   northkorean: "gun45",
+  northvietnamese: "gun57",
 };
 const CAR: Kit = {
   german: "sdkfz222",
@@ -50,6 +53,7 @@ const CAR: Kit = {
   chinese: "sdkfz222",
   soviet: "ba10",
   northkorean: "jeep",
+  northvietnamese: "k63",
 };
 /** What they had in Holland in 1944, where it differs. */
 const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Partial<Kit> } = {
@@ -80,7 +84,20 @@ const THIRTIES: typeof WEST = {
   at: { american: "gun37", commonwealth: "gun37" },
   car: { american: "scoutCar", commonwealth: "scoutCar" },
 };
-const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC, ridges: RIDGES, maple: THIRTIES };
+/** And for Vietnam in 1972, where South Vietnam had American arms. Men with recoilless guns stand for its few anti-tank guns. */
+const MONSOON: typeof WEST = {
+  truck: { american: "m35" },
+  gun: { american: "howitzer" },
+  at: { american: "gun57" },
+  car: { american: "m113" },
+};
+const LATE: Record<string, typeof WEST> = {
+  polder: WEST,
+  island: PACIFIC,
+  ridges: RIDGES,
+  maple: THIRTIES,
+  monsoon: MONSOON,
+};
 /** What they had in the hills round Imphal, where it differs: guns that mules could carry, and the 6-pounder. */
 const HILLS: { gun: Partial<Kit>; at: Partial<Kit> } = {
   gun: { commonwealth: "howitzer37", japanese: "mountain75" },
@@ -99,6 +116,12 @@ function tankOf(name: string, n: number): ModelName {
   if (/^m1917/i.test(name)) return "m1917";
   if (/carden/i.test(name)) return "carden";
   if (/vickers medium/i.test(name)) return "medium";
+  // Divisions had a company of T-54s or PT-76s with the carriers of their infantry.
+  if (/t-54/i.test(name)) return n % 4 === 3 ? "k63" : "t54";
+  if (/pt-76/i.test(name)) return n % 3 === 2 ? "k63" : "pt76";
+  if (/m41/i.test(name)) return n % 3 === 2 ? "m113" : "m41";
+  if (/m48/i.test(name)) return n % 4 === 3 ? "m113" : "m48";
+  if (/m113/i.test(name)) return "m113";
   if (/panther/i.test(name)) return "panther";
   if (/tiger/i.test(name)) return "tiger";
   if (/su-76/i.test(name)) return "su76";
@@ -138,6 +161,7 @@ const GERMANS = "1941-02-15";
 export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day: string): ModelName => {
   if (key === "burma" && (nation === "japanese" ? id % 3 : id % 3 === 2)) return "mules";
   if (look === "island" && nation === "american") return "dukw";
+  if (look === "monsoon") return nation === "northvietnamese" ? "zil157" : "m35";
   if (look === "ridges" && nation !== "northkorean") return id % 4 === 3 ? "jeep" : "gmc";
   if (look === "maple") return nation === "american" ? "libertyTruck" : "fordAA";
   return nation === "german" && look === "desert" && (id % 2 || day < GERMANS) ? "lancia" : TRUCK[nation];
@@ -152,6 +176,11 @@ const LAST_BIPLANES = "1942-01-24";
 /** The aircraft of a side on a day such as 1941-03-24. The Japanese Navy did much of the fighting over the Yangtze, and
  * Soviet pilots flew for China. Kyushu lay within reach of the Mitchells on Okinawa. */
 export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air {
+  // Phantoms guarded, and the slow Skyraiders and Dragonflies of South Vietnam did most of the work near the ground.
+  if (look === "monsoon")
+    return nation === "american"
+      ? { fighter: "phantom", bomber: day < "1972-07" ? "skyraider" : "dragonfly" }
+      : alone("mig21");
   // Jets guarded, and Mustangs of the war before did most of the work near the ground.
   if (look === "ridges")
     return nation === "american"
@@ -255,7 +284,7 @@ export function roster(
 /** Only the divisions that Germans had trained wore the German helmet in China. */
 const HELMETS = /^(army(2|18|52|71|74)|div200)$/;
 export function manOf(
-  { nation, name, side, key }: UnitKind,
+  { nation, people, name, side, key }: UnitKind,
   n: number,
   fights: boolean,
   { key: country, look }: Theatre,
@@ -274,6 +303,9 @@ export function manOf(
     soviet: "soviet",
     chinese: look === "ridges" ? "volunteer" : HELMETS.test(key) ? "axis" : "chinese",
     northkorean: "korean",
+    // The men of the National Liberation Front had soft hats, but by 1972 about half of those in its divisions were from the North.
+    northvietnamese: people === "nlf" && n % 2 ? "bush" : "pith",
+    ...(look === "monsoon" && { american: "arvn" }),
   };
   // The infantry of 1945 looked like the paratroops of the year before.
   const who =

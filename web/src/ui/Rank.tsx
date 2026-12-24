@@ -5,7 +5,16 @@ import { Tip } from "./kit.tsx";
 
 type Mark = "star" | "corner" | "pip" | "crown" | "sword" | "batons" | "eagle" | "leaf" | "marshal" | "bar";
 /** Armies whose units fly a flag of their own, and not that of their camp. */
-const ALONE = ["polish", "french", "azad", "southkorean", "turkish", "volunteer"] as const;
+const ALONE = [
+  "polish",
+  "french",
+  "azad",
+  "southkorean",
+  "turkish",
+  "volunteer",
+  "nlf",
+  "southvietnamese",
+] as const;
 type Army = Nation | (typeof ALONE)[number];
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
@@ -89,6 +98,10 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   northkorean: {},
   southkorean: {},
   turkish: {},
+  // Nor of those of the two Vietnamese armies in 1972.
+  northvietnamese: {},
+  nlf: {},
+  southvietnamese: {},
   // The Chinese army had no ranks before 1955.
   volunteer: {},
 };

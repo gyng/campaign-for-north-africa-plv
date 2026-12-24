@@ -8,6 +8,7 @@ export const NATION = {
   chinese: "#4f86b0",
   soviet: "#b8433a",
   northkorean: "#b5574a",
+  northvietnamese: "#b06a3f",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -21,6 +22,7 @@ export const COUNTER = {
   chinese: { base: "#83aac8", box: "#dce8f0", wood: "#2f4f69" },
   soviet: { base: "#cf6f5e", box: "#f3d9d0", wood: "#6e2720" },
   northkorean: { base: "#b58ba0", box: "#eddfe6", wood: "#5a2f45" },
+  northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
@@ -53,6 +55,7 @@ export const PAINT: Record<Nation, string> = {
   chinese: "#6f7f74",
   soviet: "#5d6b45",
   northkorean: "#5f6b47",
+  northvietnamese: "#56633f",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -63,6 +66,7 @@ export const UNIFORM: Record<Nation, string> = {
   chinese: "#8a93a0",
   soviet: "#9a8f66",
   northkorean: "#a3925f",
+  northvietnamese: "#7c8452",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -103,6 +107,11 @@ export function dress(look: string, key = "") {
     Object.assign(PAINT, { american: "#5c5f3f", commonwealth: "#545c3e" });
     Object.assign(UNIFORM, { american: "#7d7b52", commonwealth: "#86794f", chinese: "#a8935c" });
   }
+  // Olive drab again, and jungle fatigues, for the Americans and for the army of South Vietnam, which had both from them.
+  if (look === "monsoon") {
+    Object.assign(PAINT, { american: "#5d6141" });
+    Object.assign(UNIFORM, { american: "#6f7650" });
+  }
   if (look !== "polder") return;
   Object.assign(PAINT, WEST.paint);
   Object.assign(UNIFORM, WEST.cloth);
@@ -123,7 +132,16 @@ export const SHOT = {
 export const SIDE = ["#36444f", "#b5472f"] as const;
 
 /** What a country looks like, and which sounds fit there. A theatre says which it is. */
-export type Look = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges" | "maple";
+export type Look =
+  | "desert"
+  | "jungle"
+  | "polder"
+  | "river"
+  | "steppe"
+  | "island"
+  | "ridges"
+  | "maple"
+  | "monsoon";
 
 /** Ground colours of the small map, in the order of the sim's terrain. */
 const DESERT_GROUND = [
@@ -672,6 +690,107 @@ export const COUNTRY: Record<Look, Country> = {
       spring: 12,
       avenues: 0,
       farms: 0.4,
+      seasons: false,
+    },
+  },
+  // Vietnam: jungle on steep hills, bright rice by the coast and in the delta, red earth in the highlands, white sand, and
+  // rivers brown with it.
+  monsoon: {
+    land: {
+      plainA: "#8f9a55",
+      plainB: "#7a8a48",
+      stonyA: "#cdb488",
+      stonyB: "#a08a5c",
+      hillA: "#5a7040",
+      hillB: "#6b7c46",
+      duneA: "#ece0bd",
+      duneB: "#d3c193",
+      saltA: "#6f8257",
+      saltB: "#566a42",
+      fieldA: "#7f9f4b",
+      fieldB: "#b9b25a",
+      fieldC: "#5c7f42",
+      rockA: "#a59a84",
+      rockB: "#6b5c49",
+      beachA: "#eee2c2",
+      scrubA: "#5f733c",
+      greenA: "#4d6c38",
+      roadA: "#6e6257",
+      trackA: "#a5623c",
+      streetA: "#c9a57c",
+    },
+    flora: {
+      palm: "#789a45",
+      palmDry: "#a08a4c",
+      trunk: "#75604a",
+      juniper: "#46643a",
+      olive: "#7a914c",
+      thorn: "#8d8c51",
+      stone: "#958a78",
+    },
+    town: {
+      walls: ["#ece2c8", "#e2c98f", "#dcd6c2", "#d8b98a"],
+      roof: "#a58d5c",
+      tile: "#b0603f",
+      shade: "#4a3f35",
+      mole: "#b5ab97",
+      green: "#5b8571",
+      iron: "#4d4e4c",
+    },
+    water: { shallow: "#66b3a6", deep: "#1d566c", foam: "#f0eddf" },
+    ground: [
+      "#35788c",
+      "#8f9a55",
+      "#b9a271",
+      "#56713d",
+      "#3f5c36",
+      "#e0d2a8",
+      "#66804c",
+      "#86a350",
+      "#7f7462",
+      "#5f8f96",
+      "#33552d",
+      "#62803f",
+      "#8fae55",
+      "#5c8f98",
+    ],
+    bounce: "#6a7446",
+    green: {
+      colours: {
+        jungleA: "#2f5630",
+        jungleB: "#6d8c42",
+        woodA: "#48693a",
+        woodB: "#8a9a4c",
+        gloom: "#142618",
+        groveA: "#567a3c",
+        groveB: "#7f9a4a",
+        riceA: "#7fae45",
+        riceB: "#c5b858",
+        riceC: "#8fa695",
+        bund: "#74804a",
+        ploughed: "#a0643f",
+        ditch: "#637a48",
+        riverA: "#a39a72",
+        riverB: "#6f7f68",
+        bank: "#948a5f",
+        brook: "#7a8f78",
+      },
+      lie: [0.45, 1.2],
+      rock: 1.05,
+      wooded: [0.86, 0.96],
+      firs: 0,
+      bamboo: 0.4,
+      tilled: 0.62,
+      flooded: 0.34,
+      ripe: 0.2,
+      crops: [0.4, 0.62, 0.84],
+      plots: { wide: 6, blocks: 8, across: 7, along: 4, turned: 0.7, bent: 0.3 },
+      edges: 0.009,
+      groves: { rows: true, share: 0.06 },
+      broad: 1.05,
+      spring: 13,
+      avenues: 0,
+      farms: 0.5,
       seasons: false,
     },
   },

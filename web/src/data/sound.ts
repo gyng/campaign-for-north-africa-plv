@@ -115,6 +115,7 @@ export const LAND: Record<
   polder: { day: { polder: 1, river: 0.3 }, night: { polder: 0.4, night: 0.6, river: 0.3 }, rain: "rain" },
   river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },
   island: { day: { river: 0.5, wind: 0.4 }, night: { night: 0.7, river: 0.5 }, rain: "monsoon" },
+  monsoon: { day: { jungleDay: 0.6, river: 0.3 }, night: { jungleNight: 0.8, river: 0.3 }, rain: "monsoon" },
   ridges: { day: { river: 0.4, wind: 0.5 }, night: { night: 0.7, river: 0.4 }, rain: "monsoon" },
   maple: { day: { polder: 0.8, river: 0.4 }, night: { night: 0.8, river: 0.4 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },

@@ -7,7 +7,7 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|North Korea)/.test(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
+  /^(Japan|China|Germany|Finland|North |South )/.test(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
 export function does(side: number, verb: string, bare = false) {
   const many = /Allies|Nations| and /.test(SIDES[side]);
@@ -73,6 +73,10 @@ const WET = "Roads are slow there. Everywhere, two in five aircraft stay down.";
 const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
   jungle: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
   river: { names: DRY.names, about: [...DRY.about.slice(0, 3), WET] },
+  monsoon: {
+    names: ["Clear", "Hot", "Storm", "Rain"],
+    about: [DRY.about[0], "Units drink more, and tanks break down more.", DRY.about[2], WET],
+  },
   island: {
     names: ["Clear", "Hot", "Storm", "Rain"],
     about: [

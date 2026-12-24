@@ -111,6 +111,22 @@ const PAPERS: Record<string, Masthead> = {
     over: "Bulletin",
     sober: true,
   },
+  northvietnamese: {
+    style: "british",
+    name: "News from the Fronts",
+    motto: "News of the war",
+    price: "Free to the troops",
+    over: "Report from the front",
+    sober: true,
+  },
+  southvietnamese: {
+    style: "american",
+    name: "The Saigon Daily Report",
+    motto: "News of the war",
+    price: "Twenty piastres",
+    over: "Bulletin",
+    sober: true,
+  },
 };
 /** In 1931 a paper was for those at home. */
 const BORDER: [Masthead, Masthead] = [

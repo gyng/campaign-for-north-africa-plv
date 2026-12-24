@@ -37,7 +37,7 @@ const [HIGH, MUZZLE, JUMP] = [0.4, 0.5, 0.11];
 /** Which ship stands for the fleet of a side in that country. */
 const shipOf = (look: Look, side: number): keyof typeof WARSHIPS => {
   if (look === "maple") return side ? "danae" : "wyoming";
-  return look === "island" || look === "ridges" ? "carolina" : look === "river" ? "patrol" : "queen";
+  return ["island", "ridges", "monsoon"].includes(look) ? "carolina" : look === "river" ? "patrol" : "queen";
 };
 const near = (r: number) => (Math.random() - 0.5) * 2 * r;
 /** The short way round from one angle to another. */

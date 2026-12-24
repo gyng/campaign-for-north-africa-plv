@@ -374,6 +374,8 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - russia: the E was the most common engine of the country. Germany relaid the lines and brought its own.
  * - canada: goods engines with eight driving wheels were usual on both sides of the frontier. The model is of no one class.
  * - kyushu: the D51 pulled Japan's goods trains.
+ * - vietnam: the railway of South Vietnam ran small American diesels. We have no model of one, so an engine of the metre gauge from the
+ *   colonies stands for them. No trains of the North reach this map.
  * - korea: both sides ran the engines that the railway had before the country was divided.
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
@@ -408,6 +410,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   kyushu: [
     ["d51", 7, JAPAN, "ワム|23817"],
     ["d51", 7, JAPAN, "ワム|23817"],
+  ],
+  vietnam: [
+    ["yd", 6.6, COLONY, "VN|20417"],
+    ["yd", 6.6, COLONY, "HXVN|20417"],
   ],
   korea: [
     ["mika", 7.4, CHINA, "조선|20 417"],

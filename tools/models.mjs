@@ -39,42 +39,45 @@ async function sheet() {
     scene.add(crowd.group);
     const soviet = /^(t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
-      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress/;
+      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn/;
     const japanese =
       /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|ki21|ki67|a5m|chinu|ki84/;
     const italian = /m13|lancia|gun47|Italian|ab41|cr42/;
     const chinese = /t26|gaz|i16|chinese|volunteer/;
     const northkorean = /^(korean|t3485|su76|yak9|il10)/;
     const american = /m1917|french75|gun37|libertyTruck|scoutCar|trooper|p12|keystone/;
+    const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
     const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
     const columns = 8;
     const wide = 8.4;
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = northkorean.test(name)
-        ? "northkorean"
-        : soviet.test(name)
-          ? "soviet"
-          : british.test(name)
-            ? "commonwealth"
-            : japanese.test(name)
-              ? "japanese"
-              : italian.test(name)
-                ? "italian"
-                : chinese.test(name)
-                  ? "chinese"
-                  : american.test(name)
-                    ? "american"
-                    : "german";
+      const nation = northvietnamese.test(name)
+        ? "northvietnamese"
+        : northkorean.test(name)
+          ? "northkorean"
+          : soviet.test(name)
+            ? "soviet"
+            : british.test(name)
+              ? "commonwealth"
+              : japanese.test(name)
+                ? "japanese"
+                : italian.test(name)
+                  ? "italian"
+                  : chinese.test(name)
+                    ? "chinese"
+                    : american.test(name)
+                      ? "american"
+                      : "german";
       const colour = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name)
         ? 3
-        : /superfortress/.test(name)
+        : /superfortress|stratofortress/.test(name)
           ? 0.16
           : /dakota|ki21|ki67|b25|blenheim|vildebeest/.test(name)
             ? 0.3
-            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|siskin|atlas/.test(
+            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas/.test(
                   name,
                 )
               ? 0.55
