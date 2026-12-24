@@ -1,5 +1,6 @@
 // Units and truck columns as groups of miniatures: who stands where, which way they face, and when they fire.
 import * as THREE from "three";
+import { unitHas } from "../data/forces.ts";
 import { NATION, PAINT, SIDE, UNIFORM, season } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Session, Unit } from "../sim/session.ts";
@@ -615,12 +616,12 @@ export class Army {
     const { catalog, theatre } = this.session;
     const who = catalog.units[s.unit.row];
     const kick = i.kick * 0.45;
+    const { rider, horses } = unitHas(theatre.key, who);
     // They ride on a road and push their bicycles aside for a fight.
     // In 1931 cavalry still had horses, and got off them to fight.
-    const rides =
-      theatre.look === "maple"
-        ? who.stride >= 1.65 && !(fights && i.moving < 0.06 && n % 3)
-        : who.nation === "japanese" && who.stride > 1 && theatre.key === "malaya" && i.moving > 0.02;
+    const rides = horses
+      ? who.stride >= 1.65 && !(fights && i.moving < 0.06 && n % 3)
+      : !!rider && who.stride > 1 && i.moving > 0.02;
     if (men) return crowd.put(manOf(who, n, fights && i.moving < 0.06, theatre, rides), i.hull, s.cloth);
     crowd.put(model, i.hull, s.colour, kick);
     const turret: ModelName | undefined = turretOf(model);

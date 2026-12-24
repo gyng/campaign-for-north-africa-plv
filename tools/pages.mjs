@@ -41,6 +41,13 @@ const LISTS = [
       side: { name: "COLOURS", type: "{ blue: number }", from: "look", one: true, uses: "string" },
     },
   },
+  {
+    file: "forces",
+    tables: {
+      tank: { name: "TANKS_IN", type: "Tanks", from: "forces", one: true },
+      force: { name: "FORCES", type: "Force", from: "forces", list: true },
+    },
+  },
   { file: "history", tables: { day: { name: "DAYS_PAST", type: "Past", from: "calendar", list: true } } },
   {
     file: "plans",

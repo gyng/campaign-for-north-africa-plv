@@ -1,0 +1,55 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"T-34-85" = "t3485"
+"SU-76" = "su76"
+"M24 Chaffee" = "chaffee"
+"M4A3E8 and M26" = ["easy8", "easy8", "pershing"]
+Centurion = "centurion"
+
+[[force]]
+nation = "northkorean"
+truck = "gaz"
+gun = "f22"
+at = "gun45"
+car = "jeep"
+man = "korean"
+supply = "gaz"
+fighter = "yak9"
+bomber = "il10"
+fleet = "carolina"
+
+# The guns of the Chinese came over the hills on mules.
+[[force]]
+nation = "chinese"
+truck = "mules"
+gun = "mountain75"
+at = "pak36"
+car = "sdkfz222"
+man = "volunteer"
+supply = ["gmc", "gmc", "gmc", "jeep"]
+
+# Jets guarded, and Mustangs of the war before did most of the work near the ground.
+[[force]]
+nation = "american"
+truck = "gmc"
+gun = "howitzer"
+at = "gun57"
+car = "jeep"
+man = "para"
+supply = ["gmc", "gmc", "gmc", "jeep"]
+fighter = "shooting"
+bomber = "mustang"
+heavy = "superfortress"
+fleet = "carolina"
+
+[[force]]
+nation = "commonwealth"
+truck = "gmc"
+gun = "pounder25"
+at = "gun57"
+car = "jeep"
+man = "tommy"
+supply = ["gmc", "gmc", "gmc", "jeep"]

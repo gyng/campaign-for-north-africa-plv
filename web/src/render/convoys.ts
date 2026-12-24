@@ -3,6 +3,8 @@
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import { SHIPS } from "./models/ships.ts";
+import { forceOf, nth } from "../data/forces.ts";
+import { today } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import type { Combat } from "./combat.ts";
 import { Crowd } from "./crowd.ts";
@@ -85,7 +87,7 @@ export class Convoys {
     const scale = 0.24 * magnify(far);
     const { look } = this.session.theatre;
     const shut = look === "island";
-    const river = this.session.theatre.look === "river";
+    const has = this.sides();
     let used = 0;
     // Ships roll about their own length, whichever way they point.
     at.rotation.order = "YXZ";
@@ -99,8 +101,8 @@ export class Convoys {
         at.rotation.set(Math.sin(time * 0.8 + i) * 0.03, b.turn, 0);
         at.scale.setScalar(scale * (i < 3 ? 1 : 0.85));
         at.updateMatrix();
-        // Nobody had ships with doors in the bow in 1931.
-        crowd.put(i < 3 && look !== "maple" ? "lander" : shut ? "liberty" : "ship", at.matrix, "#ffffff");
+        const { lander = "lander", cargo = "ship" } = has[d.side];
+        crowd.put(i < 3 ? lander : nth(cargo, i), at.matrix, "#ffffff");
       });
     }
     const foam = (x: number, z: number, turn: number, size: number) => {
@@ -129,8 +131,7 @@ export class Convoys {
         at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.045, turn, Math.sin(time * 1.3 + i + town) * 0.02);
         at.scale.setScalar(size);
         at.updateMatrix();
-        // On a river, gunboats bring Japan's steamers up. China moves by junk.
-        const kind = shut ? "liberty" : !river ? "ship" : t.side ? "junk" : i ? "ship" : "gunboat";
+        const kind = nth(has[t.side ? 1 : 0].cargo ?? "ship", i);
         crowd.put(kind, at.matrix, "#ffffff");
         foam(x, z, turn, size);
         if (kind !== "junk" && dt > 0 && Math.random() < dt * 1.6)
@@ -149,6 +150,12 @@ export class Convoys {
     wakes.instanceMatrix.needsUpdate = true;
   }
 
+  /** What each side has here today. */
+  private sides() {
+    const { key, nations } = this.session.theatre;
+    return nations.map((n) => forceOf(key, n, today(this.session)));
+  }
+
   /** Troops at sea: a transport, with two landing ships behind it. */
   private carry(
     time: number,
@@ -157,6 +164,7 @@ export class Convoys {
     foam: (x: number, z: number, turn: number, size: number) => void,
   ) {
     const { aboard, at, crowd } = this;
+    const has = this.sides();
     for (const id of aboard.keys()) if (!this.session.units.get(id)?.train) aboard.delete(id);
     for (const u of this.session.units.values()) {
       if (!u.train || this.ground.height(u.x, u.z) > 0.001) continue;
@@ -184,7 +192,7 @@ export class Convoys {
         at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.04, s.turn, 0);
         at.scale.setScalar(scale);
         at.updateMatrix();
-        crowd.put(i ? "lander" : "liberty", at.matrix, "#ffffff");
+        crowd.put(i ? (has[u.side].lander ?? "lander") : "liberty", at.matrix, "#ffffff");
         foam(x, z, s.turn, scale);
       }
     }

@@ -6,6 +6,7 @@ import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
 import type { ModelName } from "./models.ts";
 import { Grid } from "../sim/hex.ts";
+import { forceOf } from "../data/forces.ts";
 import { PAINT } from "../data/look.ts";
 import { today } from "../data/words.ts";
 import { WATCHER, type Session } from "../sim/session.ts";
@@ -307,11 +308,8 @@ export class Flights {
     const { fighter, bomber } = airOf(theatre.nations[side], theatre, today(this.session));
     const guards = job === "cover" || job === "recon" || (i > 0 && i === count - 1);
     // The big bombers went for bridges, rail yards and towns.
-    const big: ModelName | undefined = { ridges: "superfortress", monsoon: "stratofortress" }[
-      theatre.look as string
-    ] as ModelName | undefined;
-    if (big && side === 1 && (job === "roads" || job === "ports"))
-      return { model: i ? fighter : big, hunts: i > 0 };
+    const big = forceOf(theatre.key, theatre.nations[side], today(this.session)).heavy;
+    if (big && (job === "roads" || job === "ports")) return { model: i ? fighter : big, hunts: i > 0 };
     const model = guards ? fighter : bomber;
     return { model, hunts: guards || fighter === bomber };
   }
@@ -420,8 +418,9 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    const transport = this.session.theatre.key === "burma" ? "dakotaEast" : "dakota";
-    const model = job === "drop" ? transport : p.model;
+    const { key, nations } = this.session.theatre;
+    const model =
+      job === "drop" ? (forceOf(key, nations[side], today(this.session)).drop ?? "dakota") : p.model;
     crowd.put(model, at.matrix, PAINT[this.session.theatre.nations[side]]);
     if (job === "drop") return;
     const span = TIP[p.model] ?? 6;

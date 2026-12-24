@@ -1,0 +1,41 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Type 89 I-Go" = ["type89", "type89", "type89", "tankette"]
+"T-26" = "t26"
+
+# The Navy did much of the fighting over the Yangtze. Gunboats bring the steamers up.
+[[force]]
+nation = "japanese"
+truck = "type94"
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+supply = "type94"
+fighter = "a5m"
+bomber = "a5m"
+fleet = "patrol"
+cargo = ["gunboat", "ship", "ship", "ship"]
+
+# Soviet pilots flew for China.
+[[force]]
+nation = "chinese"
+truck = "gaz"
+gun = "mountain75"
+at = "pak36"
+car = "sdkfz222"
+man = "chinese"
+supply = "gaz"
+fighter = "i16"
+bomber = "i16"
+fleet = "patrol"
+cargo = "junk"
+
+# Only the divisions that Germans had trained wore the German helmet.
+[[force]]
+nation = "chinese"
+unit = "^(army(2|18|52|71|74)|div200)$"
+man = "axis"

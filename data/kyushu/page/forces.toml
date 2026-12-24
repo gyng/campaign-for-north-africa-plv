@@ -1,0 +1,35 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Sherman and Pershing" = ["sherman", "sherman", "sherman", "pershing"]
+"Type 97 Kai and Type 3 Chi-Nu" = ["chinu", "chinu", "chiha"]
+
+# What came over the beaches came in lorries that swim. The infantry of 1945 looked like the paratroops of the year before.
+# Kyushu lay within reach of the Mitchells on Okinawa.
+[[force]]
+nation = "american"
+truck = "dukw"
+gun = "howitzer"
+at = "gun57"
+car = "stuart"
+man = "para"
+supply = "dukw"
+fighter = "corsair"
+bomber = "b25"
+fleet = "carolina"
+cargo = "liberty"
+
+[[force]]
+nation = "japanese"
+truck = "type94"
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+supply = "type94"
+fighter = "ki84"
+bomber = "ki67"
+fleet = "carolina"
+cargo = "liberty"

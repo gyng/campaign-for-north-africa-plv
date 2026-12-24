@@ -1,0 +1,49 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# Divisions of the North had a company of T-54s or PT-76s with the carriers of their infantry.
+[tank]
+"T-54 and Type 59" = ["t54", "t54", "t54", "k63"]
+"PT-76" = ["pt76", "pt76", "k63"]
+M41 = ["m41", "m41", "m113"]
+M48A3 = ["m48", "m48", "m48", "m113"]
+M113 = "m113"
+
+[[force]]
+nation = "northvietnamese"
+truck = "zil157"
+gun = "m46"
+at = "gun57"
+car = "k63"
+man = "pith"
+supply = "zil157"
+fighter = "mig21"
+bomber = "mig21"
+fleet = "carolina"
+
+# The men of the National Liberation Front had soft hats, but by 1972 about half of those in its divisions were from the North.
+[[force]]
+nation = "northvietnamese"
+people = "nlf"
+man = ["pith", "bush"]
+
+# South Vietnam had American arms. Men with recoilless guns stand for its few anti-tank guns. Phantoms guarded, and the slow
+# Skyraiders and Dragonflies of South Vietnam did most of the work near the ground.
+[[force]]
+nation = "american"
+truck = "m35"
+gun = "howitzer"
+at = "gun57"
+car = "m113"
+man = "arvn"
+supply = "m35"
+fighter = "phantom"
+bomber = "skyraider"
+heavy = "stratofortress"
+fleet = "carolina"
+
+[[force]]
+nation = "american"
+from = "1972-07-01"
+bomber = "dragonfly"

@@ -1,0 +1,32 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# The T-26 was built after the Vickers.
+[tank]
+"T-26" = "t26"
+"BT-7" = ["bt7", "t26"]
+"T-28" = ["t28", "t28", "t26"]
+"Vickers 6-ton" = "t26"
+
+[[force]]
+nation = "soviet"
+truck = "gaz"
+gun = "f22"
+at = "gun45"
+car = "ba10"
+man = "winter"
+supply = "gaz"
+fighter = "polikarpov"
+bomber = "sb2"
+
+[[force]]
+nation = "finnish"
+truck = "sledge"
+gun = "type38"
+at = "pak36"
+car = "ba10"
+man = "finn"
+supply = ["fordAA", "sledge", "sledge"]
+fighter = "fokker"
+bomber = "blenheimBare"

@@ -14,6 +14,19 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.53",
+    date: "2026-12-25",
+    title: "Lorries, aircraft and ships as data",
+    summary:
+      "Nothing looks or plays differently. The equipment of every army is now in its country's folder too.",
+    kinds: {
+      "Under the hood": [
+        "Which models stand for the lorries, guns, tanks, men, aircraft and ships of each army is now a text file for each country.",
+        "A test finds units and tanks that have no model.",
+      ],
+    },
+  },
+  {
     version: "0.52",
     date: "2026-12-25",
     title: "A folder for every country",

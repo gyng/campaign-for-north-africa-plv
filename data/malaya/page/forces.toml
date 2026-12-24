@@ -1,0 +1,50 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# A company of light tanks went ahead of the mediums.
+[tank]
+"Type 97 Chi-Ha" = ["chiha", "chiha", "chiha", "hago"]
+"Type 95 Ha-Go" = "hago"
+
+[[force]]
+nation = "japanese"
+truck = "type94"
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+rider = "japaneseRider"
+supply = "type94"
+fighter = "ki43"
+bomber = "ki21"
+
+# The second lorry of a brigade is a carrier: each of its battalions had some ten of them.
+[[force]]
+nation = "commonwealth"
+truck = ["cmp", "carrier"]
+gun = "pounder25"
+at = "pounder2"
+car = "marmon"
+man = "allied"
+supply = "cmp"
+fighter = "buffalo"
+bomber = "blenheim"
+
+# Only the Argylls, in the 12th Brigade, and the Volunteers had the old Lanchesters.
+[[force]]
+nation = "commonwealth"
+unit = "^(indian12|volunteers)$"
+car = "lanchester"
+
+# The first Hurricanes at Singapore fought on 20 January 1942. The bombers had begun to leave for Sumatra on the 18th, and
+# those that went out to Endau on the 26th were mostly Vildebeests.
+[[force]]
+nation = "commonwealth"
+from = "1942-01-20"
+fighter = "hurricane"
+
+[[force]]
+nation = "commonwealth"
+from = "1942-01-24"
+bomber = "vildebeest"

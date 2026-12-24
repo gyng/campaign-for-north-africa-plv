@@ -1,0 +1,39 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Panzer III and IV" = ["panzer3", "panzer3", "panzer3", "panzer4"]
+"Panzer 38(t) and IV" = ["panzer38", "panzer38", "panzer38", "panzer4"]
+"BT-7 and T-26" = ["bt7", "t26"]
+"T-34 and KV-1" = ["t34", "t34", "kv1"]
+
+# Pak 38s were still rare in the first summer.
+[[force]]
+nation = "german"
+truck = "opel"
+gun = "lefh18"
+at = "pak36"
+car = "sdkfz222"
+man = "axis"
+supply = "opel"
+fighter = "bf109East"
+bomber = "stukaEast"
+
+# On foot, the German army had horses for most of its wagons and guns.
+[[force]]
+nation = "german"
+arm = "foot"
+truck = "wagon"
+trucks = 2
+
+[[force]]
+nation = "soviet"
+truck = "gaz"
+gun = "f22"
+at = "gun45"
+car = "ba10"
+man = "soviet"
+supply = "gaz"
+fighter = "polikarpov"
+bomber = "il2"

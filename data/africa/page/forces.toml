@@ -1,0 +1,60 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Panzer III and IV" = ["panzer3", "panzer3", "panzer3", "panzer4"]
+"Long Panzer III and IV" = ["panzer3", "panzer3", "panzer3", "panzer4Long"]
+"M13/40" = "m13"
+Cruiser = ["a13", "a13", "a10"]
+Crusader = "crusader"
+Matilda = "matilda"
+Valentine = "valentine"
+Stuart = "stuart"
+Grant = ["grant", "grant", "stuart"]
+Sherman = ["sherman", "sherman", "crusader"]
+
+# The first Germans landed in the middle of February 1941. Until then the lorries and aircraft of the Axis were Italian.
+[[force]]
+nation = "german"
+truck = "opel"
+gun = "lefh18"
+at = "pak38"
+car = "sdkfz222"
+man = "axis"
+supply = "lancia"
+fighter = "cr42"
+bomber = "cr42"
+
+[[force]]
+nation = "german"
+from = "1941-02-15"
+supply = ["opel", "lancia"]
+fighter = "bf109"
+bomber = "stuka"
+
+[[force]]
+nation = "italian"
+truck = "lancia"
+gun = "gun75Italian"
+at = "gun47"
+car = "ab41"
+man = "axis"
+supply = "lancia"
+
+[[force]]
+nation = "commonwealth"
+truck = "cmp"
+gun = "pounder25"
+at = "pounder2"
+car = "marmon"
+man = "allied"
+supply = "cmp"
+fighter = "hurricane"
+bomber = "hurricane"
+
+# The desert had 6-pounders from the summer of 1942.
+[[force]]
+nation = "commonwealth"
+from = "1942-07-01"
+at = "gun57"

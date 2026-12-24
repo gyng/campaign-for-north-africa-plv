@@ -1,7 +1,8 @@
 // Warships off the coast. They sail in, train their turrets on the target, fire together, and leave again.
 // The sim only knows that a fleet shells a hex.
 import * as THREE from "three";
-import type { Look } from "../data/look.ts";
+import { forceOf } from "../data/forces.ts";
+import { today } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
@@ -34,11 +35,6 @@ const TRAINS = 0.55;
 const ARC = 2.45;
 /** Parts of a ship's own size: how high the guns are, how long, and how far they jump back. */
 const [HIGH, MUZZLE, JUMP] = [0.4, 0.5, 0.11];
-/** Which ship stands for the fleet of a side in that country. */
-const shipOf = (look: Look, side: number): keyof typeof WARSHIPS => {
-  if (look === "maple") return side ? "danae" : "wyoming";
-  return ["island", "ridges", "monsoon"].includes(look) ? "carolina" : look === "river" ? "patrol" : "queen";
-};
 const near = (r: number) => (Math.random() - 0.5) * 2 * r;
 /** The short way round from one angle to another. */
 const between = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -78,14 +74,17 @@ export class Fleet {
     this.clock += dt;
     const { session, stations } = this;
     const kind = session.catalog.things.indexOf("fleet");
-    const { look } = session.theatre;
+    const { key, nations } = session.theatre;
     const now = new Set<number>();
     for (const f of session.things) {
       if (f.kind !== kind) continue;
       now.add(f.hex);
       const s = stations.get(f.hex);
       if (s) s.gone = false;
-      else stations.set(f.hex, this.arrive(f.x, f.z, shipOf(look, f.side)));
+      else {
+        const { fleet = "queen" } = forceOf(key, nations[f.side], today(session));
+        stations.set(f.hex, this.arrive(f.x, f.z, fleet));
+      }
     }
     for (const [hex, s] of stations) {
       if (!now.has(hex)) s.gone = true;

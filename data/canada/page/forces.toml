@@ -1,0 +1,40 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# Arms left over from the World War, on both sides. Cavalry still had horses, and got off them to fight. Nobody had ships
+# with doors in the bow.
+[tank]
+M1917 = "m1917"
+"Carden Loyd Mk VI" = "carden"
+"Vickers Medium Mark II" = "medium"
+
+[[force]]
+nation = "american"
+truck = "libertyTruck"
+gun = "french75"
+at = "gun37"
+car = "scoutCar"
+man = "tommy"
+rider = "trooper"
+horses = true
+supply = "libertyTruck"
+fighter = "p12"
+bomber = "keystone"
+fleet = "wyoming"
+lander = "ship"
+
+[[force]]
+nation = "commonwealth"
+truck = "fordAA"
+gun = "pounder18"
+at = "gun37"
+car = "scoutCar"
+man = "tommy"
+rider = "dragoon"
+horses = true
+supply = "fordAA"
+fighter = "siskin"
+bomber = "atlas"
+fleet = "danae"
+lander = "ship"
