@@ -37,6 +37,8 @@ export class Room {
   private socket: WebSocket | null = null;
   private tries = 0;
   private shut = false;
+  /** A war is on, so it calls until the room answers, however long that takes. */
+  steady = false;
   private timer = 0;
   private pulse = 0;
   private heard = 0;
@@ -79,14 +81,15 @@ export class Room {
     const old = this.socket;
     this.socket = null;
     old?.close();
-    const why = WHY[code] ?? (++this.tries > TRIES ? "The room does not answer." : null);
+    const why = WHY[code] ?? (++this.tries > TRIES && !this.steady ? "The room does not answer." : null);
     if (why) this.close();
     else this.timer = window.setTimeout(() => this.call(), Math.min(400 * 2 ** this.tries, 8000));
     this.onDrop(why);
   }
+  /** Whether it went out. Orders that did not are sent again when the line is back. */
   send(m: ToRoom) {
-    // What is lost here is sent again when the line is back.
     if (this.live) this.socket?.send(JSON.stringify(m));
+    return this.live;
   }
   close() {
     this.shut = true;

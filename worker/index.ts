@@ -178,6 +178,8 @@ export class Room extends DurableObject<Env> {
   private next = 0;
   private quiet = 0;
   private queue: Given[] = [];
+  /** Orders were turned away because the queue was full. */
+  private full = false;
   /** Before the war, who is ready. Rooms from before there was such a thing have turns already. */
   private ready = this.ctx.storage.kv.get<Ready>("ready") ?? [false, false];
   private started = this.ctx.storage.kv.get<boolean>("started") ?? this.turn >= 0;
@@ -267,7 +269,9 @@ export class Room extends DurableObject<Env> {
       if (!whole(m.k, 0, 1e9) || !Array.isArray(m.c) || m.c.length > MOST || !m.c.every(isOrder))
         return false;
       const k = this.taken[side];
-      if (k > GAME || this.queue.length > MOST * 4) return false;
+      if (k > GAME) return false;
+      // While the clock stands, orders pile up. The rest is asked for again when there is room.
+      if (this.queue.length > MOST * 4) return (this.full = true);
       // Those before it were lost with a room that slept.
       if (m.k > k) {
         this.say(from, { t: "again", k });
@@ -316,8 +320,10 @@ export class Room extends DurableObject<Env> {
     }
     if (m.t === "end") {
       // Before the war, only whoever opened the room can close it. Somebody else can come in place of the other.
-      if (this.started || side === this.ctx.storage.kv.get<Setup>("setup")?.side)
-        this.tell(1 - side, { t: "end" });
+      const host = side === this.ctx.storage.kv.get<Setup>("setup")?.side;
+      if (this.started || host) this.tell(1 - side, { t: "end" });
+      // Nobody is to wait here for a host who will not come.
+      if (!this.started && host) this.clear();
       return true;
     }
     return false;
@@ -335,9 +341,18 @@ export class Room extends DurableObject<Env> {
     const sockets = this.ctx.getWebSockets();
     const old = Date.now() - (kv.get<number>("opened") ?? 0) > OLD;
     if (sockets.length && !old) return void (await this.ctx.storage.setAlarm(Date.now() + EMPTY));
+    // The last one may have left only a moment ago.
+    const left = (kv.get<number>("emptied") ?? 0) + EMPTY - Date.now();
+    if (left > 1000 && !old) return void (await this.ctx.storage.setAlarm(Date.now() + left));
+    await this.clear();
+  }
+  /** Throws the room away, and whoever is in it out. */
+  private clear() {
     this.stop();
+    const sockets = this.ctx.getWebSockets();
+    const done = this.ctx.storage.deleteAll();
     for (const s of sockets) s.close(SHUT.gone, "");
-    await this.ctx.storage.deleteAll();
+    return done;
   }
 
   private set(side: number, on: boolean) {
@@ -386,6 +401,10 @@ export class Room extends DurableObject<Env> {
     const n = ++this.turn;
     if (n > this.noted) this.note(n + AHEAD);
     const c = this.queue.splice(0, MOST);
+    if (this.full && this.queue.length <= MOST) {
+      this.full = false;
+      for (const s of [0, 1]) this.tell(s, { t: "again", k: this.taken[s] });
+    }
     if (c.length) this.ctx.storage.sql.exec("INSERT INTO turns VALUES (?, ?)", n, JSON.stringify(c));
     for (const s of [0, 1]) this.tell(s, c.length ? { t: "turn", n, c } : { t: "turn", n });
   }
@@ -433,6 +452,7 @@ export class Room extends DurableObject<Env> {
     if (!this.ctx.storage.kv.get("setup")) return;
     const { side } = from.deserializeAttachment() as Seat;
     if (this.of(side).some((s) => s !== from)) return;
+    if (!this.of(1 - side).length) this.ctx.storage.kv.put("emptied", Date.now());
     // The war waits for whoever dropped out.
     this.stop();
     this.tell(1 - side, { t: "peer", here: false });

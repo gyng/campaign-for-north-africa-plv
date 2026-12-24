@@ -197,7 +197,8 @@ globalThis.WebSocket = class extends Socket {
     super();
     this.readyState = 0;
     this.trip = here.getStore().up;
-    const { down } = here.getStore();
+    const { down, offline } = here.getStore();
+    if (offline) return void setTimeout(() => this.shut(1006), 20);
     const headers = { Upgrade: "websocket", "Sec-WebSocket-Protocol": protocols.join(", ") };
     void ask(new URL(url).pathname, { headers }).then(({ webSocket: end }) => {
       this.readyState = 1;
@@ -242,6 +243,11 @@ export async function page({ storage = new Map(), trip = () => 20 } = {}) {
     p.frames = setInterval(() => p.session.advance(1 / 60), 1000 / 60);
   });
   p.do = (f) => run(() => f(p));
+  /** The router is off, until `offline` is false again. */
+  p.cut = () => {
+    p.offline = true;
+    run(() => p.duel.room.lost(0));
+  };
   /** The tab goes away without a word, as in a reload or a crash. */
   p.drop = () => {
     never(p.frames);

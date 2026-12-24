@@ -15,6 +15,8 @@ const [LEAST, MOST] = [0.4, 6];
 const [SLOWER, FASTER] = [0.06, 0.3];
 /** Turns behind from which a page hurries. */
 const BEHIND = 12;
+/** Orders on their way at one time. The room holds a few hundred while its clock stands, and more wait here. */
+const ON_THE_WAY = 400;
 
 type Line = {
   order(k: number, c: Order[]): void;
@@ -38,6 +40,8 @@ export class Lockstep {
   /** Orders given so far, and those that came back. */
   private given = 0;
   private back = 0;
+  /** And those that went to the room. */
+  private sent = 0;
   /** Own orders met since the war was last begun. When it is played again, they came back long ago. */
   private met = 0;
   private times: number[] = [];
@@ -58,11 +62,17 @@ export class Lockstep {
     // Everything ordered in one go travels together.
     if (this.unsent) return;
     this.unsent = true;
-    const from = this.given - 1;
     queueMicrotask(() => {
       this.unsent = false;
-      this.line.order(from, this.pending.slice(from - this.back));
+      this.send();
     });
+  }
+  private send() {
+    const most = Math.min(this.given, this.back + ON_THE_WAY);
+    if (this.sent >= most) return;
+    const from = this.sent;
+    this.sent = most;
+    this.line.order(from, this.pending.slice(from - this.back, most - this.back));
   }
   /** The line is back, and the room has this many of our orders. The others go again. */
   again(k: number) {
@@ -70,8 +80,8 @@ export class Lockstep {
     if (this.given < k) this.given = this.back = k;
     // A room that slept has forgotten what it had put in no turn yet. If this page has forgotten it too, it is gone.
     else if (k < this.back) [this.given, this.back] = [k + this.pending.length, k];
-    const lost = this.pending.slice(Math.max(0, k - this.back));
-    if (lost.length) this.line.order(this.given - lost.length, lost);
+    this.sent = k;
+    this.send();
   }
   /** Turns between the last known one and now are on their way. */
   private asking = false;
@@ -139,6 +149,8 @@ export class Lockstep {
     if (++this.met <= this.back) return;
     this.pending.shift();
     this.back++;
+    // A good many at a time, since the room counts messages.
+    if (this.sent - this.back <= ON_THE_WAY / 2) this.send();
     const since = performance.now() - (this.times.shift() ?? 0);
     this.lag += (since - this.lag) * (this.lag ? 0.2 : 1);
   }

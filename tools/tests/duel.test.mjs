@@ -299,5 +299,53 @@ test("an empty room is cleared away", async () => {
   b.drop();
   await pass(100);
   await state.object.alarm();
+  assert.ok(state.storage.kv.get("setup"), "not when they left a moment ago");
+  await pass(31 * 60_000);
+  await state.object.alarm();
   assert.equal(state.storage.kv.get("setup"), undefined);
+});
+
+test("a war survives minutes without a line", async () => {
+  const { a, b } = await war();
+  go(a);
+  await pass(1500);
+  b.cut();
+  await pass(5 * 60_000);
+  assert.ok(b.duel.on && !b.duel.over && !a.duel.here, "it goes on calling");
+  b.offline = false;
+  assert.ok(await until(() => b.duel.live && a.duel.here));
+  await pass(3000);
+  same(a, b, 4);
+});
+
+test("more orders than the room can hold are asked for later", async () => {
+  const { a, b } = await war();
+  go(a);
+  await pass(1500);
+  b.cut();
+  await pass(500);
+  const taken = () => a.duel.link.pending.length;
+  for (let i = 0; i < 12; i++) {
+    a.do(({ session }) => {
+      for (let j = 0; j < 400; j++) session.send("pace", session.mine[0].id, j % 2);
+    });
+    await pass(300);
+  }
+  assert.ok(taken() > 4000 && !a.duel.over, "the room still listens");
+  b.offline = false;
+  assert.ok(await until(() => b.duel.live && a.duel.here));
+  assert.ok(await until(() => !taken(), 30_000), `all came back: ${taken()} left`);
+  await pass(2000);
+  assert.ok(!a.duel.over && !b.duel.over);
+  same(a, b, 4);
+});
+
+test("a room is gone when its host closes it before the war", async () => {
+  const { a, b, code } = await lobby();
+  a.do(({ duel }) => duel.quit());
+  await pass(500);
+  assert.ok(!b.duel.on, "the guest is told");
+  const late = await page();
+  late.do(({ duel }) => duel.join(code));
+  assert.ok(await until(() => /closed/.test(late.duel.over ?? "")));
 });

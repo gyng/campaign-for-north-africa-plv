@@ -86,7 +86,7 @@ export class Duel {
     this.touch();
   }
   say(text: string) {
-    this.room?.send({ t: "chat", text });
+    return !!this.room?.send({ t: "chat", text });
   }
   /** The room starts the war when both are. */
   prepare(on: boolean) {
@@ -187,7 +187,7 @@ export class Duel {
   /** Starts when both are ready, or picks up a war that had begun. */
   private begin() {
     if (this.begun || !this.started || !this.setup || !this.step || !this.room) return;
-    this.begun = true;
+    this.begun = this.room.steady = true;
     if (!this.onStart(this.setup, this.seed, this.side)) return;
     this.step.wake();
     this.session.link = this.step;
