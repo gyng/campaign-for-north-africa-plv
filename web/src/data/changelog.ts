@@ -14,6 +14,26 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.37",
+    date: "2026-12-24",
+    title: "Real streets",
+    summary: "Forty towns are laid out like the real ones, and trains and buildings have texture.",
+    kinds: {
+      Art: [
+        "Forty towns have streets after the real town. For 19 of them we drew the main streets from old maps, most of them city plans of the US Army Map Service. The other 21 are sketched from general knowledge.",
+        "The streets of a town cross its rivers on stone bridges.",
+        "Engines have plates, rivets, soot and lime, and wagons have boards, rust and the name of their railway.",
+        "Engines smoke hard on the way and simmer at a stand, and let off steam.",
+        "Walls show bricks, boards and damp, and roofs have rows of tiles. Vehicles and aircraft have panel lines and worn paint.",
+        "The bed of the railway is made of single stones.",
+      ],
+      Fixed: [
+        "On long fronts there were dozens of supply trains at once. Now each side has a few, and the longest lines come first.",
+        "Tents of a supply dump keep away from the river.",
+      ],
+    },
+  },
+  {
     version: "0.36",
     date: "2026-12-24",
     title: "Railways",

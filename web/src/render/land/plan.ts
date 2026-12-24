@@ -1,5 +1,6 @@
 // The ground plan of a town: its streets, and what is built on already. Streets come first, and houses then stand in rows
 // along both sides of them, so that blocks with yards inside come about by themselves.
+import type { Sketch } from "../../data/streets.ts";
 import type { Point } from "./frame.ts";
 
 /** How a town grew: along its road, in squares, in crooked lanes, or in rings round its church. */
@@ -16,6 +17,44 @@ export type Street = {
 const FINE = 48;
 const STEP = 0.05;
 const LANE = 0.024;
+/** A main street, and the widest water that one goes over. */
+const AVENUE = 0.034;
+const LEAP = 0.42;
+
+/** Where a street of the town goes over water. */
+export type Crossing = { from: Point; to: Point };
+
+const corners = (text: string) => text.split(" ").map((p) => p.split(",").map(Number) as Point);
+function within([x, z]: Point, area: Point[]) {
+  let inside = false;
+  for (const [i, [ax, az]] of area.entries()) {
+    const [bx, bz] = area[(i || area.length) - 1];
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+  }
+  return inside;
+}
+
+/** A line with a point at every step, and its corners rounded off. */
+function even(points: Point[]): Point[] {
+  let line = points;
+  for (let k = 0; k < 2; k++)
+    line = [
+      line[0],
+      ...line.slice(1).flatMap(([bx, bz], i): Point[] => {
+        const [ax, az] = line[i];
+        return [
+          [ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25],
+          [ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75],
+        ];
+      }),
+      line[line.length - 1],
+    ];
+  return line.slice(1).flatMap(([bx, bz], i) => {
+    const [ax, az] = line[i];
+    const n = Math.max(Math.round(Math.hypot(bx - ax, bz - az) / STEP), 1);
+    return Array.from({ length: n }, (_, k): Point => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+  });
+}
 
 export class Plan {
   readonly streets: Street[] = [];
@@ -77,6 +116,62 @@ export class Plan {
   /** After the last street, so that no house stands on one. */
   pave() {
     for (const { points, half } of this.streets) for (const [x, z] of points) this.fill(x, z, half * 0.8);
+  }
+
+  /** The streets of a town that we have a sketch of. Gives back where they need a bridge. */
+  trace(sketch: Sketch, reach: number, roll: () => number, ok: (x: number, z: number) => boolean) {
+    const { x, z } = this;
+    const at = ([u, v]: Point): Point => [x + u * reach, z + v * reach];
+    const crossings: Crossing[] = [];
+    for (const text of sketch.streets) {
+      const line = even(corners(text).map(at));
+      this.street(line, AVENUE, true, ok);
+      // Where it breaks off and goes on again soon after, there may be a river.
+      let from = -1;
+      line.forEach((p, i) => {
+        if (!ok(...p)) return;
+        const gap = from >= 0 && i > from + 1 ? Math.hypot(p[0] - line[from][0], p[1] - line[from][1]) : 9;
+        if (gap < LEAP) crossings.push({ from: line[from], to: p });
+        from = i;
+      });
+    }
+    for (const [r, first, last] of sketch.rings ?? []) {
+      const n = Math.ceil((((last - first) / 57.3) * r * reach) / STEP);
+      const points = Array.from({ length: n + 1 }, (_, k) => {
+        const a = (first + ((last - first) * k) / n) / 57.3;
+        return at([Math.cos(a) * r, Math.sin(a) * r]);
+      });
+      this.street(points, LANE, true, ok);
+    }
+    const areas = sketch.quarters.map((q) => corners(q.area));
+    sketch.quarters.forEach(({ turn, gaps = [0.23, 0.25], crooked = 0 }, k) => {
+      // Where two quarters lie over each other, the first one stands.
+      const mine = (p: Point) => within(p, areas[k]) && !areas.slice(0, k).some((a) => within(p, a));
+      const [cos, sin] = [Math.cos(turn / 57.3), Math.sin(turn / 57.3)];
+      const bend = 0.006 + crooked * 0.04;
+      const long = 1.6 * reach;
+      const n = Math.ceil((long * 2) / STEP);
+      gaps.forEach((gap, way) => {
+        for (let off = gap / 2 - Math.ceil(long / gap) * gap; off < long; off += gap) {
+          const [slip, wave] = [(roll() - 0.5) * bend, roll() * 6.28];
+          let run: Point[] = [];
+          const end = () => {
+            if (run.length > 2) this.street(run, LANE, true, ok);
+            run = [];
+          };
+          for (let i = 0; i <= n; i++) {
+            const u = ((i / n) * 2 - 1) * long;
+            const v = off + slip + Math.sin(u * 5 + wave) * bend;
+            const [a, b] = way ? [v, u] : [u, v];
+            const p: Point = [(cos * a - sin * b) / reach, (sin * a + cos * b) / reach];
+            if (mine(p)) run.push(at(p));
+            else end();
+          }
+          end();
+        }
+      });
+    });
+    return crossings;
   }
 
   /** The side streets of a town that reaches `reach` out. */

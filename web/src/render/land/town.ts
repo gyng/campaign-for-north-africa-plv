@@ -9,7 +9,8 @@ import { townReach } from "./bake.ts";
 import { BUILDINGS } from "./buildings.ts";
 import { COARSE, EDGE, type Point } from "./frame.ts";
 import { LANDMARKS, MONUMENTS } from "./monuments.ts";
-import { type Pattern, Plan, type Street } from "./plan.ts";
+import { SKETCHES } from "../../data/streets.ts";
+import { type Pattern, Plan, type Street, type Crossing } from "./plan.ts";
 import { along, type Yard } from "./rails.ts";
 import { RAILWAY } from "./railway.ts";
 import type { Copy } from "./stand.ts";
@@ -247,6 +248,7 @@ export class Planner {
     }
     return s;
   }
+  private spanned: Point[] = [];
   private put(
     what: Building,
     x: number,
@@ -357,7 +359,9 @@ export class Planner {
       });
       plan.street(line, KERB, false, () => true);
     }
-    plan.lay(this.style.plans[size < 2 ? 0 : size < 3 ? 1 : 2], reach, street, roll, free);
+    const sketch = SKETCHES[t.key];
+    if (sketch) this.span(plan.trace(sketch, reach, roll, free));
+    else plan.lay(this.style.plans[size < 2 ? 0 : size < 3 ? 1 : 2], reach, street, roll, free);
     plan.pave();
     if (bay && size > 1) this.sheds(x, z, bay, plan, size);
     const homes = this.rows(plan, x, z, size, reach, roll);
@@ -551,6 +555,28 @@ export class Planner {
         const what = pick(this.style.farms, roll());
         const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
         this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll()));
+      }
+    }
+  }
+  /** Stone bridges for the streets of a town, where no way of the map has one already. */
+  private span(crossings: Crossing[]) {
+    const { land } = this.ground;
+    for (const { from, to } of crossings) {
+      const [x, z] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+      // A street also breaks off at a road or a house.
+      if (this.dry(x, z) || land.bridges.some((b) => Math.hypot(b.x - x, b.z - z) < 0.3)) continue;
+      if (this.spanned.some((b) => Math.hypot(b[0] - x, b[1] - z) < 0.2)) continue;
+      this.spanned.push([x, z]);
+      const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
+      const long = Math.hypot(dx, dz);
+      // Only a corner of the bank.
+      if (long < 0.14) continue;
+      const n = Math.max(Math.round(long / 0.1), 2);
+      const y = Math.max(this.ground.height(...from), this.ground.height(...to), 0.024) + 0.006;
+      for (let k = 0; k < n; k++) {
+        const u = (k + 0.5) / n;
+        const [px, pz] = [from[0] + dx * u, from[1] + dz * u];
+        this.put("arches", px, pz, -Math.atan2(dz, dx), long / n, undefined, y);
       }
     }
   }

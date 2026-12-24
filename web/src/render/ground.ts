@@ -118,8 +118,10 @@ export class Ground {
         .flat()
         .filter(([px, pz]) => Math.abs(px - x) < 1 && Math.abs(pz - z) < 1);
       const room = ([sx, sz]: Point) => {
-        const dry = this.height(sx, sz) > 0.012 && this.land.bank(sx, sz, true) > 0.03;
-        return dry ? Math.min(0.2, ...rails.map(([px, pz]) => Math.hypot(px - sx, pz - sz))) : 0;
+        // A tent takes some room, so it stays away from the bank as well.
+        const bank = this.land.bank(sx, sz, true);
+        const dry = this.height(sx, sz) > 0.012 && bank > 0.03;
+        return dry ? Math.min(0.2, bank, ...rails.map(([px, pz]) => Math.hypot(px - sx, pz - sz))) : 0;
       };
       const spots: Point[] = [[x + 0.34, z + 0.3]];
       for (const r of [0.45, 0.58])

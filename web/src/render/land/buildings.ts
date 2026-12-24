@@ -430,6 +430,18 @@ export const BUILDINGS = {
       }
       kit.box([0.16, 0.4, 0.3], [0.5, -0.44, side * 0.26], mole);
     }),
+  /** Of stone, on low arches. For the streets of towns. */
+  arches: ({ mole }: Dyes) =>
+    span("#7d766b", (kit, side) => {
+      kit.box([1.02, 0.13, 0.06], [0, 0.05, side * 0.42], mole);
+      kit.box([1.02, 0.03, 0.09], [0, 0.13, side * 0.42], "#a39c8f");
+      // The arch, in five stones, and half a pier at each end.
+      for (const k of [-2, -1, 0, 1, 2]) {
+        const deep = 0.05 + 0.035 * k * k;
+        kit.box([0.17, deep, 0.05], [k * 0.165, -0.02 - deep / 2, side * 0.41], mole);
+      }
+      for (const end of [-1, 1]) kit.box([0.13, 0.55, 0.14], [end * 0.45, -0.28, side * 0.38], mole);
+    }),
   planks: () =>
     span("#8f7350", (kit, side) => {
       kit.box([1.02, 0.03, 0.04], [0, 0.13, side * 0.4], "#6f563a");
