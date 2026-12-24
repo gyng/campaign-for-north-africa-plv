@@ -1,0 +1,45 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.garden]
+axis = { name = "Walter Model", rank = "Field Marshal" }
+commonwealth = { name = "Bernard Montgomery", rank = "Field Marshal" }
+div180 = { name = "Herbert Lemke", rank = "Lieutenant General" }
+erdmann = { name = "Wolfgang Erdmann", rank = "Lieutenant General" }
+chill = { name = "Kurt Chill", rank = "Lieutenant General" }
+line59 = { name = "Walter Poppe", rank = "Lieutenant General" }
+line245 = { name = "Erwin Sander", rank = "Lieutenant General" }
+tettau = { name = "Hans von Tettau", rank = "Lieutenant General" }
+div406 = { name = "Gerd Scherbening", rank = "Lieutenant General" }
+ss10 = { name = "Heinz Harmel", rank = "Major General" }
+inf43 = { name = "Ivor Thomas", rank = "Major General" }
+inf50 = { name = "Douglas Graham", rank = "Major General" }
+armd11 = { name = "Philip Roberts", rank = "Major General" }
+inf3 = { name = "Lashmer Whistler", rank = "Major General" }
+scot15 = { name = "Colin Barber", rank = "Major General" }
+welsh53 = { name = "Robert Ross", rank = "Major General" }
+guards5 = { name = "Norman Gwatkin", rank = "Brigadier" }
+guards32 = { name = "George Johnson", rank = "Brigadier" }
+armd8 = { name = "Erroll Prior-Palmer", rank = "Brigadier" }
+para1 = { name = "Gerald Lathbury", rank = "Brigadier" }
+land1 = { name = "Philip Hicks", rank = "Brigadier" }
+para4 = { name = "John Hackett", rank = "Brigadier" }
+walther = { name = "Erich Walther", rank = "Colonel" }
+henke = { name = "Fritz Henke", rank = "Colonel" }
+dutch = { name = "Albert de Ruyter van Steveninck", rank = "Colonel" }
+para501 = { name = "Howard Johnson", rank = "Colonel" }
+para506 = { name = "Robert Sink", rank = "Colonel" }
+glider327 = { name = "Joseph Harper", rank = "Colonel" }
+para504 = { name = "Reuben Tucker", rank = "Colonel" }
+para505 = { name = "William Ekman", rank = "Colonel" }
+para508 = { name = "Roy Lindquist", rank = "Colonel" }
+glider325 = { name = "Charles Billingslea", rank = "Colonel" }
+ss9 = { name = "Walter Harzer", rank = "Lieutenant Colonel" }
+para502 = { name = "John Michaelis", rank = "Lieutenant Colonel" }
+knaust = { name = "Hans-Peter Knaust", rank = "Major" }
+krafft = { name = "Sepp Krafft", rank = "Major" }
+becker = { name = "Karl-Heinz Becker", rank = "Major" }
+pz107 = { name = "Berndt-Joachim von Maltzahn", rank = "Major" }
+tiger506 = { name = "Eberhard Lange", rank = "Major" }
+recon9 = { name = "Viktor Gräbner", rank = "Captain" }
+polish = { name = "Stanisław Sosabowski", rank = "Brigadier General" }

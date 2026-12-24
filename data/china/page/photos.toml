@@ -1,0 +1,176 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+# China, 1938.
+[photo."Shunroku Hata"]
+file = "hata.webp"
+credit = "Army Ministry of Japan"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Shunroku_Hata_cropped.jpg"
+
+[photo."Chen Cheng"]
+file = "chen.webp"
+credit = "Shanghai Shi Gongxun Tongxue Kangzhan Jinian Kan, 1937"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E8%AA%A0.jpg"
+
+[photo."Song Xilian"]
+file = "xilian.webp"
+credit = "Fu Runhua, Zhongguo Dangdai Mingren Zhuan, 1948"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E5%AE%8B%E5%B8%8C%E6%BF%82.jpg"
+
+[photo."Harumatsu Suzuki"]
+file = "harumatsu.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E9%88%B4%E6%9C%A8_%E6%98%A5%E6%9D%BE.jpg"
+
+[photo."Juichi Hada"]
+file = "hada.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E6%B3%A2%E7%94%B0_%E9%87%8D%E4%B8%80.jpg"
+
+[photo."Shiro Inaba"]
+file = "inaba.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E7%A8%B2%E8%91%89_%E5%9B%9B%E9%83%8E.jpg"
+
+[photo."Yoshishige Shimizu"]
+file = "shimizu.webp"
+credit = "History of the 3rd Guards Infantry Regiment, 1939"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Shimizu_Yoshishige.jpg"
+
+[photo."Junrokuro Matsuura"]
+file = "matsuura.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E6%9D%BE%E6%B5%A6%E6%B7%B3%E5%85%AD%E9%83%8E.jpg"
+
+[photo."Ryosuke Yoshizumi"]
+file = "yoshizumi.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E5%90%89%E4%BD%8F_%E8%89%AF%E8%BC%94.jpg"
+
+[photo."Masaharu Homma"]
+file = "homma.webp"
+credit = "Press Department of the Philippine Dispatch Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Honma_Masaharu.jpg"
+
+[photo."Rippei Ogisu"]
+file = "ogisu.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Rippei_Ogisu.jpg"
+
+[photo."Keisuke Fujie"]
+file = "fujie.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Fujie_Keisuke.jpg"
+
+[photo."Yang Sen"]
+file = "yangsen.webp"
+credit = "Saishin Shina yojinden, Asahi Shimbun, 1941"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Yang_Sen.jpg"
+
+[photo."Xu Yuanquan"]
+file = "yuanquan.webp"
+credit = "Saishin Shina yojinden, Asahi Shimbun, 1941"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Xu_Yuanquan.jpg"
+
+[photo."Wei Yunsong"]
+file = "yunsong.webp"
+credit = "Nanning Republican Daily, 1933"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E9%9F%8B%E9%9B%B2%E6%B7%9E.jpg"
+
+[photo."Zhang Gan"]
+file = "zhanggan.webp"
+credit = "National Revolutionary Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Zhang_Gan.jpg"
+
+[photo."Yu Xuezhong"]
+file = "xuezhong.webp"
+credit = "Who's Who in China, The China Weekly Review, 1933"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Yu_Xuezhong2.jpg"
+
+[photo."Guo Chan"]
+file = "guochan.webp"
+credit = "Gazette of the Ministry of National Defence, 1946 to 1948"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E9%83%AD%E6%87%BA2.jpg"
+
+[photo."Ou Zhen"]
+file = "ouzhen.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E6%AD%90%E9%9C%87%E5%92%8C%E8%94%A3%E4%B8%AD%E6%AD%A3.webp"
+
+[photo."Liu Ruming"]
+file = "ruming.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Liu_Ruming.jpg"
+
+[photo."Wang Lingji"]
+file = "lingji.webp"
+credit = "Fu Runhua, Zhongguo Dangdai Mingren Zhuan, 1948"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Wang_Lingji.jpg"
+
+[photo."Du Yuming"]
+file = "yuming.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Du_Yuming2.jpg"
+
+[photo."Zhang Yichun"]
+file = "yichun.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Zhang_Yichun.jpg"
+
+[photo."Yu Jishi"]
+file = "jishi.webp"
+credit = "Records of the National Assembly, 1946"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E4%BF%9E%E6%BF%9F%E6%99%82.jpg"
+
+[photo."Guan Linzheng"]
+file = "guan.webp"
+credit = "Fu Runhua, Zhongguo Dangdai Mingren Zhuan, 1948"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Guan_Linzheng2.jpg"
+
+[photo."Sun Lianzhong"]
+file = "lianzhong.webp"
+credit = "Fu Runhua, Zhongguo Dangdai Mingren Zhuan, 1948"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Sun_Lianzhong2.jpg"
+
+[photo."Ye Zhao"]
+file = "yezhao.webp"
+credit = "Records of the National Assembly, 1946"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E8%91%89%E8%82%87.jpg"
+
+[photo."Zhang Zizhong"]
+file = "zizhong.webp"
+credit = "Army of the Republic of China"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Tzu-Chung_Chang.jpg"
+
+[photo."Huang Wei"]
+file = "huangwei.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%E9%BB%84%E7%BB%B4.jpg"

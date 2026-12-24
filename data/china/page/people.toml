@@ -1,0 +1,44 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+# Commands from the order of battle on Wikipedia, ranks from generals.dk.
+[people.wuhan]
+hada = { name = "Juichi Hada", rank = "Lieutenant General" }
+div6 = { name = "Shiro Inaba", rank = "Lieutenant General" }
+div116 = { name = "Yoshishige Shimizu", rank = "Lieutenant General" }
+div106 = { name = "Junrokuro Matsuura", rank = "Lieutenant General" }
+div101 = { name = "Masayoshi Ito", rank = "Lieutenant General" }
+div9 = { name = "Ryosuke Yoshizumi", rank = "Lieutenant General" }
+div27 = { name = "Masaharu Homma", rank = "Lieutenant General" }
+div10 = { name = "Yoshio Shinozuka", rank = "Lieutenant General" }
+div13 = { name = "Rippei Ogisu", rank = "Lieutenant General" }
+div3 = { name = "Susumu Fujita", rank = "Lieutenant General" }
+div16 = { name = "Keisuke Fujie", rank = "Lieutenant General" }
+matang = { name = "Li Yunheng", rank = "Lieutenant General" }
+div26 = { name = "Liu Yuqing", rank = "Lieutenant General" }
+army8 = { name = "Li Yutang", rank = "Lieutenant General" }
+army25 = { name = "Wang Jingjiu", rank = "Lieutenant General" }
+army31 = { name = "Wei Yunsong", rank = "Lieutenant General" }
+army7 = { name = "Zhang Gan", rank = "Lieutenant General" }
+army2 = { name = "Li Yannian", rank = "Lieutenant General" }
+army94 = { name = "Guo Chan", rank = "Lieutenant General" }
+army4 = { name = "Ou Zhen", rank = "Lieutenant General" }
+army68 = { name = "Liu Ruming", rank = "Lieutenant General" }
+wang30 = { name = "Wang Lingji", rank = "Lieutenant General" }
+div200 = { name = "Du Yuming", rank = "Lieutenant General" }
+army48 = { name = "Zhang Yichun", rank = "Lieutenant General" }
+army74 = { name = "Yu Jishi", rank = "Lieutenant General" }
+army52 = { name = "Guan Linzheng", rank = "Lieutenant General" }
+army66 = { name = "Ye Zhao", rank = "Lieutenant General" }
+army59 = { name = "Zhang Zizhong", rank = "Lieutenant General" }
+army71 = { name = "Song Xilian", rank = "Lieutenant General" }
+# Hu had given the army itself to others by then.
+army1 = { name = "Tao Zhiyue", rank = "Lieutenant General", under = "Hu Zongnan, 17th Corps" }
+axis = { name = "Shunroku Hata", rank = "General" }
+commonwealth = { name = "Chen Cheng", rank = "General" }
+yang27 = { name = "Yang Sen", rank = "General" }
+xu26 = { name = "Xu Yuanquan", rank = "General" }
+army51 = { name = "Yu Xuezhong", rank = "General" }
+sun2 = { name = "Sun Lianzhong", rank = "General" }
+suzuki = { name = "Harumatsu Suzuki", rank = "Major General" }
+army18 = { name = "Huang Wei", rank = "Major General" }

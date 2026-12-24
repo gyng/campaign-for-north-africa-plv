@@ -1,0 +1,32 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.olympic]
+axis = { name = "Walter Krueger", rank = "General" }
+commonwealth = { name = "Isamu Yokoyama", rank = "Lieutenant General" }
+mar2 = { name = "LeRoy Hunt", rank = "General", under = "Harry Schmidt, V Amphibious Corps" }
+mar3 = { name = "Graves Erskine", rank = "General", under = "Harry Schmidt, V Amphibious Corps" }
+mar5 = { name = "Thomas Bourke", rank = "General", under = "Harry Schmidt, V Amphibious Corps" }
+cav1 = { name = "William Chase", rank = "General", under = "Charles Hall, XI Corps" }
+us43 = { name = "Leonard Wing", rank = "General", under = "Charles Hall, XI Corps" }
+americal = { name = "William Arnold", rank = "General", under = "Charles Hall, XI Corps" }
+us25 = { name = "Charles Mullins", rank = "General", under = "Innis Swift, I Corps" }
+us33 = { name = "Percy Clarkson", rank = "General", under = "Innis Swift, I Corps" }
+us41 = { name = "Jens Doe", rank = "General", under = "Innis Swift, I Corps" }
+us81 = { name = "Paul Mueller", rank = "General", under = "Charles Ryder, IX Corps" }
+us98 = { name = "Arthur Harper", rank = "General", under = "Charles Ryder, IX Corps" }
+us77 = { name = "Andrew Bruce", rank = "Major General" }
+abn11 = { name = "Joseph Swing", rank = "Major General" }
+us40 = { name = "Donald Myers", rank = "Brigadier General" }
+rct158 = { name = "Hanford MacNider", rank = "Brigadier General" }
+jp156 = { name = "Keishichiro Higuchi", rank = "General", under = "Kanji Nishihara, 57th Army" }
+jp86 = { name = "Wataro Yoshinaka", rank = "General", under = "Kanji Nishihara, 57th Army" }
+jp25 = { name = "Reizo Kato", rank = "General", under = "Kanji Nishihara, 57th Army" }
+jp303 = { name = "Eiguma Ishida", rank = "General", under = "Mitsuo Nakazawa, 40th Army" }
+jp206 = { name = "Hide Iwakiri", rank = "General", under = "Mitsuo Nakazawa, 40th Army" }
+jp146 = { name = "Fumio Tsuboshima", rank = "General", under = "Mitsuo Nakazawa, 40th Army" }
+jp77 = { name = "Masayasu Nakayama", rank = "General", under = "Mitsuo Nakazawa, 40th Army" }
+jp216 = { name = "Ryoji Nakano", rank = "Lieutenant General" }
+jp57 = { name = "Masao Yano", rank = "Lieutenant General" }
+jp154 = { name = "Akisaburo Futami", rank = "Major General" }
+jp212 = { name = "Tokutaro Sakurai", rank = "Major General" }

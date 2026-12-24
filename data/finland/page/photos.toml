@@ -1,0 +1,110 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+# Finland, 1939
+[photo."Kirill Meretskov"]
+file = "meretskov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B8%D1%80%D0%B8%D0%BB%D0%BB_%D0%90%D1%84%D0%B0%D0%BD%D0%B0%D1%81%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%9C%D0%B5%D1%80%D0%B5%D1%86%D0%BA%D0%BE%D0%B2_%D1%81_%D1%81%D1%8B%D0%BD%D0%BE%D0%BC_%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%D0%BE%D0%BC_(cropped).jpg"
+
+[photo."Mikhail Kirponos"]
+file = "kirponos.webp"
+credit = "Unknown photographer / Krasnaya Zvezda, 1940"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Mikhail_Petrovich_Kirponos.jpg"
+
+[photo."Aleksei Vinogradov"]
+file = "vinogradov.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Alexei_Vinogradov.jpg"
+
+[photo."Carl Gustaf Mannerheim"]
+file = "mannerheim.webp"
+credit = "SA-kuva"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Carl_Gustaf_Emil_Mannerheim.png"
+
+[photo."Hjalmar Siilasvuo"]
+file = "siilasvuo.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:H_Siilasvuo.jpg"
+
+[photo."Woldemar Oinonen"]
+file = "oinonen.webp"
+credit = "Unknown photographer / Suomen jääkärit I, 1933"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Woldemar_Oinonen.jpg"
+
+[photo."Hannu Hannuksela"]
+file = "hannuksela.webp"
+credit = "SA-kuva"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Hannuksela_Hannu.jpg"
+
+[photo."Taavetti Laatikainen"]
+file = "laatikainen.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Laatikainen_Taavetti.jpg"
+
+[photo."Antero Svensson"]
+file = "svensson.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Svensson_Antero.jpg"
+
+[photo."Einar Vihma"]
+file = "vihma.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Vihma_Einar2.jpg"
+
+[photo."Niilo Hersalo"]
+file = "hersalo.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Hersalo_niilo.jpg"
+
+[photo."Auno Kaila"]
+file = "kaila.webp"
+credit = "Unknown photographer, 1924"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Kaila_Auno1.jpg"
+
+[photo."Viljo Kauppila"]
+file = "kauppila.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Kauppila_Vilho.jpg"
+
+[photo."Paavo Paalu"]
+file = "paalu.webp"
+credit = "Gummerus, 1933"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Paalu_paavo.jpg"
+
+[photo."Claes Winell"]
+file = "winell.webp"
+credit = "Gummerus, 1941"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Winell_claes.jpg"
+
+[photo."Selim Isakson"]
+file = "isakson.webp"
+credit = "Tammi"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Isakson_selim.jpg"
+
+[photo."Lauri Tiainen"]
+file = "tiainen.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:L_tiainen.jpg"
+
+[photo."Karl Lennart Oesch"]
+file = "oesch.webp"
+credit = "WSOY, 1918"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Karl_oesch.jpg"

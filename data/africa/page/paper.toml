@@ -1,0 +1,10 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+[[paper]]
+side = 0
+style = "italian"
+name = "Il Corriere della Pasta"
+english = "The Pasta Courier"
+motto = ["Tutte le notizie, al dente", "All the news, al dente"]
+price = ["Centesimi 30", "Thirty centesimi"]
+over = ["Il Quartier Generale delle Forze Armate comunica", "The Headquarters of the Armed Forces announces"]

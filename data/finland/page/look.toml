@@ -1,0 +1,113 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Finns have the blue counters.
+[side]
+blue = 1
+
+# Brown greatcoats in the snow. The Red Army had hardly any white smocks until February.
+[dress.uniform]
+soviet = "#8a7f66"
+
+# Finland and Karelia: spruce, pine and birch over low ridges of granite, small fields in clearings, and a lake behind
+# every wood. All of it lies under snow from the first day of this war to the last.
+[land.taiga]
+water = { shallow = "#6b9096", deep = "#23465a", foam = "#e6e8df" }
+# Under snow, as the whole campaign is.
+ground = [
+  "#4c7488",
+  "#dfe5e6",
+  "#c3c9ca",
+  "#7f9489",
+  "#6a7f78",
+  "#e3e2d8",
+  "#b9c4bf",
+  "#d6dcd6",
+  "#8a8780",
+  "#7ba0b4",
+  "#3f5c4e",
+  "#5a7568",
+  "#d6dcd6",
+  "#7ba0b4",
+]
+bounce = "#8b969c"
+[land.taiga.land]
+plainA = "#98995f"
+plainB = "#7d8350"
+stonyA = "#a7a194"
+stonyB = "#7f7b72"
+hillA = "#6d7650"
+hillB = "#5c6648"
+duneA = "#e2d3ab"
+duneB = "#c4b083"
+saltA = "#7a7350"
+saltB = "#5c5a40"
+fieldA = "#8f9858"
+fieldB = "#c8b66e"
+fieldC = "#6d7f4c"
+rockA = "#aaa59c"
+rockB = "#6d6964"
+beachA = "#cfc5a8"
+scrubA = "#59643f"
+greenA = "#4c5d3c"
+roadA = "#8f8b84"
+trackA = "#8c8172"
+streetA = "#aaa69a"
+[land.taiga.flora]
+palm = "#6f8a48"
+palmDry = "#a08a4c"
+trunk = "#6a5a4a"
+juniper = "#3f573d"
+olive = "#66784a"
+thorn = "#8a8458"
+stone = "#a19d95"
+[land.taiga.town]
+walls = ["#dcc88a", "#e6e0cf", "#c9b27c", "#d9b9a0", "#cfd6cf", "#e9dfc2"]
+roof = "#6b6762"
+tile = "#6f4a40"
+shade = "#4a4640"
+mole = "#a8a294"
+green = "#6f9c86"
+iron = "#4b4f50"
+[land.taiga.green]
+lie = [0.45, 0.6]
+rock = 1.1
+wooded = [0.9, 0.95]
+firs = 0.72
+thick = 0.6
+bamboo = 0
+tilled = 0.55
+flooded = 0
+ripe = 0.45
+crops = [0.55, 0.78, 0.92]
+edges = 0.01
+groves = { rows = false, share = 0.24 }
+broad = 1
+spring = 14
+avenues = 0.05
+farms = 0.2
+seasons = true
+[land.taiga.green.colours]
+jungleA = "#2c4a37"
+jungleB = "#4c6a45"
+woodA = "#2e4f3c"
+woodB = "#7e8c52"
+gloom = "#15241c"
+groveA = "#5b7a42"
+groveB = "#86974f"
+riceA = "#8ba357"
+riceB = "#d2bd6a"
+riceC = "#8fa6a0"
+bund = "#6b7a46"
+ploughed = "#7a6248"
+ditch = "#56683f"
+riverA = "#5f8590"
+riverB = "#274a5e"
+bank = "#8a8a60"
+brook = "#58808c"
+[land.taiga.green.plots]
+wide = 10
+blocks = 6
+across = 8
+along = 2
+turned = 0.4
+bent = 0.06

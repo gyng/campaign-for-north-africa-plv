@@ -1,0 +1,40 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+# Those in command when the campaign began, or when the unit arrived, after Kirby's official history, Palmer and Wikipedia
+# in English and Japanese. Kunishi took the 4th Guards over on 2 January. Where we have only a surname, it stands alone.
+[people.singapore]
+inf11 = { name = "Tsunahiko Watanabe", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf41 = { name = "Kanichi Okabe", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf21 = { name = "Noriyoshi Harada", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf42 = { name = "Tadao Ando", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+recon5 = { name = "Shizuo Saeki", rank = "Lieutenant Colonel", under = "Takuro Matsui, 5th Division" }
+guards4 = { name = "Masaki", rank = "Colonel", under = "Takuma Nishimura, Imperial Guards Division" }
+guards5 = { name = "Hideo Iwakuro", rank = "Colonel", under = "Takuma Nishimura, Imperial Guards Division" }
+inf55 = { name = "Hiroshi Koba", rank = "Colonel", under = "Renya Mutaguchi, 18th Division" }
+inf114 = { name = "Kohisa", rank = "Colonel", under = "Renya Mutaguchi, 18th Division" }
+inf56 = { name = "Yoshio Nasu", rank = "Colonel", under = "Hiroshi Takumi, Takumi Detachment" }
+tank1 = { name = "Mukaida", rank = "Colonel" }
+tank6 = { name = "Kawamura", rank = "Colonel" }
+tank14 = { name = "Kita", rank = "Colonel" }
+guns18 = { name = "Katsutoshi Takasu", rank = "Lieutenant Colonel" }
+krohcol = { name = "Henry Moorhead", rank = "Lieutenant Colonel", under = "David Murray-Lyon, 11th Indian Division" }
+cavalry3 = { name = "Julian de Wilton", rank = "Lieutenant Colonel", under = "David Murray-Lyon, 11th Indian Division" }
+indian6 = { name = "William Lay", rank = "Brigadier", under = "David Murray-Lyon, 11th Indian Division" }
+indian15 = { name = "Kenneth Garrett", rank = "Brigadier", under = "David Murray-Lyon, 11th Indian Division" }
+indian28 = { name = "William Carpendale", rank = "Brigadier", under = "David Murray-Lyon, 11th Indian Division" }
+indian8 = { name = "Billy Key", rank = "Brigadier", under = "Arthur Barstow, 9th Indian Division" }
+indian22 = { name = "Gordon Painter", rank = "Brigadier", under = "Arthur Barstow, 9th Indian Division" }
+volunteers = { name = "Robert Moir", rank = "Brigadier", under = "Lewis Heath, III Indian Corps" }
+penang = { name = "Cyril Lyon", rank = "Brigadier", under = "Lewis Heath, III Indian Corps" }
+aus22 = { name = "Harold Taylor", rank = "Brigadier", under = "Gordon Bennett, 8th Australian Division" }
+aus27 = { name = "Duncan Maxwell", rank = "Brigadier", under = "Gordon Bennett, 8th Australian Division" }
+malaya1 = { name = "George Williams", rank = "Brigadier", under = "Keith Simmons, Singapore Fortress" }
+malaya2 = { name = "Francis Fraser", rank = "Brigadier", under = "Keith Simmons, Singapore Fortress" }
+british53 = { name = "Cecil Duke", rank = "Brigadier", under = "Merton Beckwith-Smith, 18th Division" }
+indian12 = { name = "Archibald Paris", rank = "Brigadier" }
+indian45 = { name = "Herbert Duncan", rank = "Brigadier" }
+indian44 = { name = "George Ballentine", rank = "Brigadier" }
+british18 = { name = "Merton Beckwith-Smith", rank = "Major General" }
+axis = { name = "Tomoyuki Yamashita", rank = "Lieutenant General" }
+commonwealth = { name = "Arthur Percival", rank = "Lieutenant General" }

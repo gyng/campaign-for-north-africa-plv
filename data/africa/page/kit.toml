@@ -1,0 +1,25 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+# After Wikipedia's articles on each weapon and regiment. The 11th Hussars crossed the frontier in cars of the 1920s and a
+# few Morrises.
+[[kit]]
+from = "1940-09-01"
+nation = "commonwealth"
+guns = ["25-pounder", "Ordnance QF 25-pounder"]
+at = ["2-pounder", "Ordnance QF 2-pounder"]
+cars = ["Rolls-Royce and Morris cars", "Rolls-Royce armoured car"]
+
+[[kit]]
+from = "1941-03-01"
+nation = "commonwealth"
+guns = ["25-pounder", "Ordnance QF 25-pounder"]
+at = ["2-pounder", "Ordnance QF 2-pounder"]
+cars = ["Marmon-Herrington", "Marmon-Herrington armoured car"]
+
+[[kit]]
+from = "1942-05-01"
+nation = "commonwealth"
+guns = ["25-pounder", "Ordnance QF 25-pounder"]
+at = ["2-pounder and 6-pounder", "Ordnance QF 6-pounder"]
+cars = ["Marmon-Herrington", "Marmon-Herrington armoured car"]

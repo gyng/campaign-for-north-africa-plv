@@ -1,0 +1,348 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+brega = "Right-click the town with several units. Together they hit harder."
+agedabia = "Follow the coast road, where trucks can keep up."
+benghazi = "Its port brings supplies nearer the front."
+mechili = "The desert track there is the short way across the bulge."
+tobruk = "Use everyone at once. Its forts wear small attacks down."
+bardia = "It is a port, and it guards the road between Egypt and Tobruk."
+barrani = "The enemy sits in camps around it. Go in between them."
+capuzzo = "It guards the road up from Sollum."
+hacheim = "It is the south end of the line. Past it the desert is open."
+gazala = "Whoever holds it holds the coast road."
+adem = "The tracks to Tobruk meet here."
+gambut = "It lies on the enemy's supply road."
+fuka = "Take it, and the enemy must leave the road."
+matruh = "The railway ends here. It brings far more than trucks can."
+
+[[plan.race]]
+key = "tobruk"
+first = ["take", "brega"]
+hurry = "The enemy is weakest now, before fresh brigades arrive."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.race.advance]
+title = "Advance on Tobruk"
+why = "Port by port along the coast"
+towns = ["agedabia", "benghazi", "mechili", "tobruk", "bardia"]
+
+[[plan.race]]
+key = "tobruk"
+first = ["back", "tobruk"]
+calm = "Trade ground for time. Each week the ships bring you more than they bring the enemy."
+[plan.race.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[plan.compass]]
+key = "tobruk"
+first = ["back", "bardia"]
+calm = "Most of your divisions walk. Pull them back early, before tanks get behind them."
+[plan.compass.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[plan.compass]]
+key = "tobruk"
+first = ["take", "barrani"]
+hurry = "The camps are too far apart to help each other. Take them one at a time."
+calm = "You are few. Put everyone on one camp or town, then rest and refill before the next."
+[plan.compass.advance]
+title = "Drive on Tobruk"
+why = "Camp by camp, then port by port"
+towns = ["barrani", "capuzzo", "bardia", "tobruk", "derna", "benghazi"]
+
+[[plan.crusader]]
+key = "tobruk"
+calm = "The enemy comes in separate brigades. Meet each one with both panzer divisions."
+[plan.crusader.advance]
+title = "Take Tobruk"
+why = "Before the enemy tanks reach it"
+towns = ["tobruk"]
+
+[[plan.crusader]]
+key = "tobruk"
+first = ["take", "gubi"]
+hurry = "Tobruk cannot wait. Move while the enemy tanks are still spread out."
+calm = "Keep your armoured brigades together. One at a time, they lose."
+[plan.crusader.advance]
+title = "Relieve Tobruk"
+why = "Meet the garrison at El Adem"
+towns = ["gubi", "gambut", "adem", "capuzzo", "bardia"]
+[plan.crusader.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[plan.gazala]]
+key = "tobruk"
+first = ["take", "hacheim"]
+hurry = "The enemy's reserves are still on the road. Strike before they come."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.gazala.advance]
+title = "Round the line to Tobruk"
+why = "South past Bir Hacheim, then north"
+towns = ["hacheim", "adem", "gazala", "tobruk", "bardia"]
+
+[[plan.gazala]]
+key = "tobruk"
+first = ["back", "adem"]
+calm = "The enemy's trucks have a long way round. Go for them, and the tanks stop."
+[plan.gazala.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "hacheim"
+
+[[plan.alamein]]
+key = "tobruk"
+first = ["back", "fuka"]
+calm = "You are outnumbered, but you can be slow to lose. Fall back a town at a time."
+[plan.alamein.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[plan.alamein]]
+key = "tobruk"
+first = ["take", "fuka"]
+hurry = "Mass your guns and tanks on one part of the line. Once it breaks, all of it goes."
+calm = "Every day you wait lets more of the enemy get away."
+[plan.alamein.advance]
+title = "Chase them out of Egypt"
+why = "Break the line, then do not stop"
+towns = ["fuka", "matruh", "barrani", "bardia", "tobruk", "benghazi"]
+
+[[plan.mechili]]
+key = "mechili"
+first = ["take", "mechili"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.mechili.advance]
+title = "Take Mechili"
+why = "Whoever holds it at the end wins"
+towns = ["mechili"]
+[plan.mechili.hold]
+title = "Hold Mechili"
+why = "Whoever holds it at the end wins"
+
+[[plan.mechili]]
+key = "mechili"
+first = ["take", "mechili"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.mechili.advance]
+title = "Take Mechili"
+why = "Whoever holds it at the end wins"
+towns = ["mechili"]
+[plan.mechili.hold]
+title = "Hold Mechili"
+why = "Whoever holds it at the end wins"
+
+[[plan.passes]]
+key = "capuzzo"
+first = ["take", "capuzzo"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.passes.advance]
+title = "Take Fort Capuzzo"
+why = "Whoever holds it at the end wins"
+towns = ["capuzzo"]
+[plan.passes.hold]
+title = "Hold Fort Capuzzo"
+why = "Whoever holds it at the end wins"
+
+[[plan.passes]]
+key = "capuzzo"
+first = ["take", "capuzzo"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.passes.advance]
+title = "Take Fort Capuzzo"
+why = "Whoever holds it at the end wins"
+towns = ["capuzzo"]
+[plan.passes.hold]
+title = "Hold Fort Capuzzo"
+why = "Whoever holds it at the end wins"
+
+[[plan.derna]]
+key = "derna"
+first = ["take", "derna"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.derna.advance]
+title = "Take Derna"
+why = "Whoever holds it at the end wins"
+towns = ["derna"]
+[plan.derna.hold]
+title = "Hold Derna"
+why = "Whoever holds it at the end wins"
+
+[[plan.derna]]
+key = "derna"
+first = ["take", "derna"]
+hurry = "The place is worth more than anything round it. Be there first."
+calm = "Keep units in pairs. Two that attack together do far more than one after the other."
+[plan.derna.advance]
+title = "Take Derna"
+why = "Whoever holds it at the end wins"
+towns = ["derna"]
+[plan.derna.hold]
+title = "Hold Derna"
+why = "Whoever holds it at the end wins"
+
+# The whole war has plans that change: from which stage on each one holds.
+[[phase]]
+war = "full"
+side = 0
+from = 0
+key = "tobruk"
+first = ["take", "sollum"]
+hurry = "This is the weakest the enemy will ever be. Go, but stop where your trucks can still follow."
+calm = "Most of your divisions walk. Do not leave them in camps where tanks can drive round them."
+
+[phase.advance]
+title = "Into Egypt"
+why = "The enemy has few men there yet"
+towns = ["sollum", "barrani", "matruh"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "bardia"
+
+[[phase]]
+war = "full"
+side = 0
+from = 32
+key = "tobruk"
+calm = "Rommel lands in February 1941. Until then, keep the ports and keep the army in one piece."
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 0
+from = 63
+key = "tobruk"
+calm = "German divisions come until June. When the drive runs dry, stop and let the ships catch up."
+
+[phase.advance]
+title = "Back to Tobruk"
+why = "Port by port along the coast"
+towns = ["agedabia", "benghazi", "mechili", "tobruk", "bardia"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 0
+from = 200
+key = "tobruk"
+calm = "Long guns arrive in the spring of 1942, and Shermans on the other side in the summer. The time between is yours."
+
+[phase.advance]
+title = "Bardia, and into Egypt"
+why = "Before the Americans' tanks are there in numbers"
+towns = ["gazala", "tobruk", "bardia", "matruh"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 0
+from = 285
+key = "tobruk"
+calm = "The enemy grows faster than you now. Only the last day counts, so spend ground slowly."
+
+[phase.hold]
+title = "Hold Tobruk and Bardia"
+why = "Both on the last day is a victory"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 1
+from = 0
+key = "matruh"
+first = ["back", "matruh"]
+calm = "You have two good divisions and a railway. Let the enemy come to you, away from his ports."
+
+[phase.hold]
+title = "Hold Mersa Matruh"
+why = "The railway ends there"
+watch = "barrani"
+
+[[phase]]
+war = "full"
+side = 1
+from = 24
+key = "tobruk"
+calm = "Greece will take half your army in March 1941. What you want from Libya, take before that."
+
+[phase.advance]
+title = "Drive on Tobruk"
+why = "Port by port along the coast"
+towns = ["barrani", "bardia", "tobruk", "benghazi"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 1
+from = 63
+key = "tobruk"
+calm = "Germans are landing at Tripoli and your best divisions are leaving. Trade ground for time, but keep Tobruk."
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "sollum"
+
+[[phase]]
+war = "full"
+side = 1
+from = 140
+key = "tobruk"
+calm = "Some brigades leave for the Far East in the new year. The calendar shows which, and when."
+
+[phase.advance]
+title = "Take Cyrenaica back"
+why = "Keep the armoured brigades together"
+towns = ["bardia", "tobruk", "gazala", "benghazi"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "gazala"
+
+[[phase]]
+war = "full"
+side = 1
+from = 270
+key = "tobruk"
+calm = "You have more of everything now. Refill, strike along the whole coast, and do not stop at Tobruk."
+
+[phase.advance]
+title = "The last push"
+why = "Tobruk on the last day is a victory"
+towns = ["matruh", "barrani", "bardia", "tobruk", "derna", "benghazi"]
+
+[phase.hold]
+title = "Hold Tobruk"
+why = "Its forts are worth a division"
+watch = "gazala"

@@ -1,0 +1,46 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+# After Kirby's official history, vol. 3, and Wikipedia in English and Japanese. Major generals led two of the columns that
+# are regiments here.
+[people.imphal]
+axis = { name = "Renya Mutaguchi", rank = "Lieutenant General" }
+inf214 = { name = "Takanobu Sakuma", rank = "Colonel", under = "Motoso Yanagida, 33rd Division" }
+inf215 = { name = "Masahiko Sasahara", rank = "Colonel", under = "Motoso Yanagida, 33rd Division" }
+inf213 = { name = "Tsunoru Yamamoto", rank = "Major General", under = "Motoso Yanagida, 33rd Division" }
+tank14 = { name = "Nobuo Ueda", rank = "Lieutenant Colonel", under = "Tsunoru Yamamoto, Yamamoto Force" }
+guns3 = { name = "Kazuo Mitsui", rank = "Lieutenant Colonel", under = "Tsunoru Yamamoto, Yamamoto Force" }
+inf51 = { name = "Kimio Omoto", rank = "Colonel", under = "Masafumi Yamauchi, 15th Division" }
+inf60 = { name = "Hiroshi Matsumura", rank = "Colonel", under = "Masafumi Yamauchi, 15th Division" }
+inf67 = { name = "Kanji Yanagisawa", rank = "Colonel", under = "Masafumi Yamauchi, 15th Division" }
+inf58 = { name = "Shigesaburo Miyazaki", rank = "Major General", under = "Kotoku Sato, 31st Division" }
+inf124 = { name = "Miyamoto", rank = "Colonel", under = "Kotoku Sato, 31st Division" }
+inf138 = { name = "Torikai", rank = "Colonel", under = "Kotoku Sato, 31st Division" }
+mixed24 = { name = "Yoshihide Hayashi", rank = "Major General" }
+subhas = { name = "Shah Nawaz Khan", rank = "Colonel", under = "Mohammed Zaman Kiani, 1st Division" }
+gandhi = { name = "Inayat Kiani", rank = "Colonel", under = "Mohammed Zaman Kiani, 1st Division" }
+azad = { name = "Gulzara Singh", rank = "Colonel", under = "Mohammed Zaman Kiani, 1st Division" }
+commonwealth = { name = "William Slim", rank = "Lieutenant General" }
+indian48 = { name = "Ronald Cameron", rank = "Brigadier", under = "Punch Cowan, 17th Indian Division" }
+indian63 = { name = "G. W. S. Burton", rank = "Brigadier", under = "Punch Cowan, 17th Indian Division" }
+indian32 = { name = "David Mackenzie", rank = "Brigadier", under = "Douglas Gracey, 20th Indian Division" }
+indian80 = { name = "Stuart Greeves", rank = "Brigadier", under = "Douglas Gracey, 20th Indian Division" }
+indian100 = { name = "William James", rank = "Brigadier", under = "Douglas Gracey, 20th Indian Division" }
+indian1 = { name = "R. C. McCay", rank = "Brigadier", under = "Ouvry Roberts, 23rd Indian Division" }
+indian37 = { name = "H. V. Collingridge", rank = "Brigadier", under = "Ouvry Roberts, 23rd Indian Division" }
+indian49 = { name = "F. Esse", rank = "Brigadier", under = "Ouvry Roberts, 23rd Indian Division" }
+para50 = { name = "Maxwell Hope-Thomson", rank = "Brigadier", under = "Geoffry Scoones, IV Corps" }
+indian123 = { name = "Geoffrey Evans", rank = "Brigadier", under = "Harold Briggs, 5th Indian Division" }
+indian9 = { name = "Joseph Salomons", rank = "Brigadier", under = "Harold Briggs, 5th Indian Division" }
+indian161 = { name = "Dermot Warren", rank = "Brigadier", under = "Harold Briggs, 5th Indian Division" }
+british4 = { name = "William Goschen", rank = "Brigadier", under = "John Grover, 2nd Division" }
+british5 = { name = "Victor Hawkins", rank = "Brigadier", under = "John Grover, 2nd Division" }
+british6 = { name = "J. D. Shapland", rank = "Brigadier", under = "John Grover, 2nd Division" }
+indian33 = { name = "Frederick Loftus-Tottenham", rank = "Brigadier", under = "Frank Messervy, 7th Indian Division" }
+indian89 = { name = "W. A. Crowther", rank = "Brigadier", under = "Frank Messervy, 7th Indian Division" }
+indian114 = { name = "M. R. Roberts", rank = "Brigadier", under = "Frank Messervy, 7th Indian Division" }
+chindit23 = { name = "Lancelot Perowne", rank = "Brigadier", under = "Orde Wingate, Special Force" }
+chindit77 = { name = "Michael Calvert", rank = "Brigadier", under = "Orde Wingate, Special Force" }
+chindit111 = { name = "Walter Lentaigne", rank = "Brigadier", under = "Orde Wingate, Special Force" }
+assam = { name = "William Brown", rank = "Lieutenant Colonel" }
+kohima = { name = "Hugh Richards", rank = "Colonel" }

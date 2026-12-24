@@ -1,0 +1,33 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+kagoshima = "The best port of the south, at the head of the bay. Come at it from Ijuin and from Kajiki."
+shibushi = "Its port is small, and full of wrecks, but better than an open beach."
+kanoya = "The largest airfield of the south lies here, on open upland."
+miyakonojo = "All the roads between the three beaches meet here."
+sendai = "Behind it the west coast is only a narrow road."
+tsuno = "The east coast is narrow here. A few men can hold it against the north."
+
+[[plan.olympic]]
+key = "kagoshima"
+first = ["take", "shibushi"]
+hurry = "The enemy's best divisions are still on the road. Get off the beaches before they arrive."
+calm = "In a storm nothing lands. Let your dumps fill in fair weather, and do not attack on empty ones."
+[plan.olympic.advance]
+title = "From the beaches to the bay"
+why = "Three corps, each alone until the roads join them"
+towns = ["shibushi", "kanoya", "miyakonojo", "kokubu", "sendai", "kagoshima", "tsuno"]
+[plan.olympic.hold]
+title = "Hold Kagoshima"
+why = "Without its port you live off the beaches"
+watch = "sendai"
+
+[[plan.olympic]]
+key = "kagoshima"
+first = ["back", "miyakonojo"]
+calm = "You have shells in the hills and hardly any fuel. Strike one beach with everything, best in bad weather."
+[plan.olympic.hold]
+title = "Hold Kagoshima"
+why = "The Americans need its port"
+watch = "kokubu"

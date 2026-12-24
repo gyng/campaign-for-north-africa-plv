@@ -42,7 +42,8 @@ let seen = 0;
 for (const [theatre, papers] of Object.entries(PAPERS)) {
   const folder = `data/${theatre}`;
   const towns = names(`${folder}/map.toml`, "town.");
-  const units = readdirSync(folder).flatMap((f) => names(`${folder}/${f}`, "unit."));
+  const files = readdirSync(folder).filter((f) => f.endsWith(".toml"));
+  const units = files.flatMap((f) => names(`${folder}/${f}`, "unit."));
   if (!towns.length || !units.length) fail(`${theatre}: no names found`);
   for (const lang of papers) {
     const { default: press } = await import(`../web/src/lang/press/${lang}.ts`);
@@ -58,7 +59,9 @@ const DAY = 86400000;
 let items = 0;
 const needed = {};
 for (const [theatre, papers] of Object.entries(PAPERS)) {
-  const texts = readdirSync(`data/${theatre}`).map((f) => readFileSync(`data/${theatre}/${f}`, "utf8"));
+  const texts = readdirSync(`data/${theatre}`)
+    .filter((f) => f.endsWith(".toml"))
+    .map((f) => readFileSync(`data/${theatre}/${f}`, "utf8"));
   const dates = (word) =>
     texts
       .flatMap((t) => [...t.matchAll(new RegExp(`^${word} = "(\\d{4}-\\d\\d-\\d\\d)"`, "gm"))])

@@ -159,7 +159,7 @@ export class Army {
     crowd.clear();
     this.day = today(session);
     BANDED.value = Number(this.day < "1942");
-    season(session.theatre.look, this.day);
+    season(session.theatre.key, this.day);
     this.place(dt, haste);
     this.spread(dt);
     const { show } = this;

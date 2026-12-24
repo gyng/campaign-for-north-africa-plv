@@ -1,0 +1,69 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.korea]
+axis = { name = "Kim Chaek", rank = "General" }
+commonwealth = { name = "Chae Byong-duk", rank = "Major General" }
+nk1 = { name = "Hong Rim", rank = "Major General" }
+nk2 = { name = "Lee Chong-song", rank = "Major General" }
+nk3 = { name = "Lee Yong-ho", rank = "Major General" }
+nk4 = { name = "Lee Kwon-mu", rank = "Major General" }
+nk5 = { name = "Ma Sang-chol", rank = "Major General" }
+nk6 = { name = "Pang Ho-san", rank = "Major General" }
+nk7 = { name = "Paek Nak-chil", rank = "Major General" }
+nk8 = { name = "Oh Paek-ryong", rank = "Major General" }
+nk9 = { name = "Kim Tae-mo", rank = "Major General" }
+nk10 = { name = "Kim Tae-hong", rank = "Major General" }
+nk12 = { name = "Choe In", rank = "Major General" }
+nk13 = { name = "Choe Yong-jin", rank = "Major General" }
+nk105 = { name = "Ryu Kyong-su", rank = "Major General" }
+nk766 = { name = "Oh Jin-woo", rank = "Senior Colonel" }
+cn38 = { name = "Liang Xingchu", rank = "Commander", under = "Peng Dehuai" }
+cn39 = { name = "Wu Xinquan", rank = "Commander", under = "Peng Dehuai" }
+cn40 = { name = "Wen Yucheng", rank = "Commander", under = "Peng Dehuai" }
+cn42 = { name = "Wu Ruilin", rank = "Commander", under = "Peng Dehuai" }
+cn50 = { name = "Zeng Zesheng", rank = "Commander", under = "Peng Dehuai" }
+cn66 = { name = "Xiao Xinhuai", rank = "Commander", under = "Peng Dehuai" }
+cn20 = { name = "Zhang Yixiang", rank = "Commander", under = "Song Shilun, 9th Army Group" }
+cn26 = { name = "Zhang Renchu", rank = "Commander", under = "Song Shilun, 9th Army Group" }
+cn27 = { name = "Peng Deqing", rank = "Commander", under = "Song Shilun, 9th Army Group" }
+rok1 = { name = "Paik Sun-yup", rank = "Colonel" }
+rok6 = { name = "Kim Jong-oh", rank = "Colonel" }
+rok8 = { name = "Lee Song-ga", rank = "Colonel" }
+rok2 = { name = "Lee Hyung-geun", rank = "Brigadier General" }
+rok7 = { name = "Yu Jae-hung", rank = "Brigadier General" }
+rok5 = { name = "Lee Eung-joon", rank = "Major General" }
+us24 = { name = "William Dean", rank = "Major General" }
+us25 = { name = "William Kean", rank = "Major General" }
+cav1 = { name = "Hobart Gay", rank = "Major General" }
+us2 = { name = "Laurence Keiser", rank = "Major General" }
+us3 = { name = "Robert Soule", rank = "Major General" }
+mar1 = { name = "Oliver Smith", rank = "Major General", under = "Edward Almond, X Corps" }
+us7 = { name = "David Barr", rank = "Major General", under = "Edward Almond, X Corps" }
+mar1b = { name = "Edward Craig", rank = "Brigadier General" }
+abn187 = { name = "Frank Bowen", rank = "Colonel" }
+tur1 = { name = "Tahsin Yazıcı", rank = "Brigadier General" }
+uk27 = { name = "Basil Coad", rank = "Brigadier" }
+uk29 = { name = "Thomas Brodie", rank = "Brigadier" }
+
+# Those who took over later, and from which day.
+[after.korea]
+axis = [
+  { from = "1950-10-19", name = "Peng Dehuai", rank = "Commander" },
+]
+commonwealth = [
+  { from = "1950-07-07", name = "Douglas MacArthur", rank = "General of the Army", field = "Walton Walker" },
+]
+us24 = [
+  { from = "1950-07-22", name = "John Church", rank = "Major General" },
+]
+rok1 = [
+  { from = "1950-08-01", name = "Paik Sun-yup", rank = "Brigadier General" },
+]
+rok3 = [
+  { from = "1950-08-01", name = "Lee Jun-sik", rank = "Brigadier General" },
+]
+rokcap = [
+  { from = "1950-08-01", name = "Kim Suk-won", rank = "Brigadier General" },
+  { from = "1950-09-01", name = "Song Yo-chan", rank = "Brigadier General" },
+]

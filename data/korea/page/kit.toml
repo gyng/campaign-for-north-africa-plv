@@ -1,0 +1,14 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "american"
+guns = ["105 mm M2A1", "M101 howitzer"]
+at = ["57 mm guns", "Ordnance QF 6-pounder"]
+cars = ["Jeeps", "Willys MB"]
+
+[[kit]]
+nation = "commonwealth"
+guns = ["25-pounder", "Ordnance QF 25-pounder"]
+at = ["6-pounder", "Ordnance QF 6-pounder"]
+cars = ["Jeeps", "Willys MB"]

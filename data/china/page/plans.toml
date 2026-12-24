@@ -1,0 +1,29 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+matang = "Its guns close the river. Nothing sails past until it falls."
+hukow = "It stands where Lake Poyang meets the river."
+kiukiang = "The best port on the way. Whole divisions can live from it."
+tienkiachen = "The river is only 600 metres wide here, and forts look down on it."
+hankow = "Come from the river and from the north at once."
+wuchang = "It lies across the river from Hankow. A ferry joins them."
+
+[[plan.wuhan]]
+key = "hankow"
+first = ["take", "matang"]
+hurry = "The rest of your army is still on its way, but the river forts are weakest now."
+calm = "Ships stop at the first river town that the enemy holds. Clear the banks before you go on."
+[plan.wuhan.advance]
+title = "Up the river to Hankow"
+why = "Ships follow you from port to port"
+towns = ["matang", "hukow", "kiukiang", "tienkiachen", "hankow", "wuchang"]
+
+[[plan.wuhan]]
+key = "hankow"
+first = ["back", "taihu"]
+calm = "You have many armies and few guns. Fight in the hills and the river forts, not in the open."
+[plan.wuhan.hold]
+title = "Hold Hankow"
+why = "The capital in all but name"
+watch = "sinyang"

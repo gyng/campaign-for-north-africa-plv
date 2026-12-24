@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 
 const bin = (name) => `node_modules/.bin/${name}`;
 const CHECK = {
+  "country pages": "node tools/pages.mjs check",
   languages: "node tools/langs.mjs",
   types: `${bin("tsc")} -p .`,
   "worker types": `${bin("tsc")} -p worker`,

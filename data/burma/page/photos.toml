@@ -1,0 +1,32 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+# Burma
+[photo."Renya Mutaguchi"]
+file = "mutaguchi.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Mutaguchi_Renya.jpg"
+
+[photo."Shigesaburo Miyazaki"]
+file = "miyazaki.webp"
+credit = "Unknown photographer, by way of generals.dk"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Shigesabur%C5%8D_Miyazaki.jpg"
+
+[photo."Shah Nawaz Khan"]
+file = "shahnawaz.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Shah_Nawaz_Khan.jpg"
+
+[photo."William Slim"]
+file = "slim.webp"
+credit = "No 9 Army Film & Photographic Unit / Imperial War Museums, IND 3595"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:British_Generals_1939-1945_IND3595.jpg"
+
+[photo."Walter Lentaigne"]
+file = "lentaigne.webp"
+credit = "No 9 Army Film & Photographic Unit / Imperial War Museums, IND 3426"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:The_Chindits_IND3426.jpg"

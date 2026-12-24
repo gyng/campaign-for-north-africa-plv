@@ -1,0 +1,70 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Korea
+[town.seoul]
+# Chongno runs from west to east through the old city, and the wide street from the Capitol goes south past the city
+# hall to the South Gate and the station. Yongsan lies on the way to the river.
+streets = [
+  "-0.95,-0.25 -0.4,-0.28 0.2,-0.26 0.95,-0.2",
+  "-0.3,-0.75 -0.3,-0.28 -0.28,0.05 -0.38,0.35 -0.3,0.95",
+  "-0.28,-0.05 0.2,-0.05 0.9,0.02",
+  "0.15,-0.8 0.18,-0.26 0.12,0.2",
+]
+quarters = [
+  { area = "-0.9,-0.85 0.9,-0.8 0.9,-0.26 -0.9,-0.28", turn = 4, gaps = [0.16, 0.18], crooked = 0.8 },
+  { area = "-0.9,-0.28 0.9,-0.26 0.9,0.2 -0.9,0.2", turn = 2, gaps = [0.18, 0.22], crooked = 0.4 },
+  { area = "-0.8,0.25 0.5,0.3 0.4,1 -0.8,1", turn = 78, gaps = [0.22, 0.26] },
+]
+
+[town.pusan]
+# A long town between the hills and the harbour, with the port and the station on the water side.
+streets = ["-0.6,0.75 -0.2,0.45 0.05,0.05 0.25,-0.4 0.55,-0.95", "-0.9,0.55 -0.2,0.45", "0,0.3 0.3,-0.2 0.6,-0.6"]
+quarters = [
+  { area = "-1,0.25 -0.1,0.2 0,0.7 -0.8,1", turn = -18, gaps = [0.18, 0.22] },
+  { area = "-0.2,0.1 0.1,-0.5 0.5,-0.5 0.2,0.35", turn = -62, gaps = [0.17, 0.22], crooked = 0.4 },
+  { area = "0,-0.5 0.4,-1 0.9,-1 0.5,-0.4", turn = -58, gaps = [0.22, 0.26] },
+]
+
+[town.pyongyang]
+# The old city stands on the west bank of the Taedong, and the straight streets laid out before 1945 lie south of it.
+streets = [
+  "0.35,-0.9 0.25,-0.3 0.2,0.2 0,0.9",
+  "-0.7,-0.1 0.25,-0.1",
+  "-0.45,-0.6 -0.35,0 -0.4,0.8",
+  "-0.8,0.4 0.15,0.35",
+]
+quarters = [
+  { area = "-0.3,-0.9 0.4,-0.9 0.3,-0.15 -0.3,-0.15", turn = 74, gaps = [0.16, 0.18], crooked = 0.8 },
+  { area = "-0.9,-0.1 0.3,-0.1 0.1,0.95 -0.9,0.95", turn = 0, gaps = [0.22, 0.24] },
+]
+
+[town.taegu]
+# The streets inside the line of the old town wall, and the railway north of them.
+streets = ["-0.8,-0.05 0.8,-0.05", "0.02,-0.7 0,0.8", "-0.4,-0.4 0.4,-0.42 0.42,0.35 -0.42,0.35 -0.4,-0.4"]
+quarters = [
+  { area = "-0.42,-0.4 0.42,-0.4 0.42,0.35 -0.42,0.35", turn = 0, gaps = [0.15, 0.17], crooked = 0.7 },
+  { area = "-0.95,-0.9 0.95,-0.9 0.95,0.9 -0.95,0.9", turn = 3, gaps = [0.24, 0.28], crooked = 0.2 },
+]
+
+[town.taejon]
+# A town of the railway: one wide street runs from the station to the west.
+streets = ["0.75,-0.05 0,0 -0.9,0.08", "0.1,-0.8 0.12,0.85"]
+quarters = [{ area = "-0.85,-0.85 0.75,-0.85 0.8,0.85 -0.85,0.85", turn = -4, gaps = [0.21, 0.24] }]
+
+[town.inchon]
+# The old foreign quarters on the hill over the tidal harbour, and the road to Seoul.
+streets = ["-0.8,0.1 -0.2,0 0.3,-0.05 1,-0.2", "-0.3,-0.6 -0.25,0.6", "0.3,-0.7 0.3,0.6"]
+quarters = [
+  { area = "-0.9,-0.4 -0.1,-0.4 -0.1,0.5 -0.9,0.5", turn = -8, gaps = [0.17, 0.2] },
+  { area = "-0.1,-0.8 0.9,-0.8 0.9,0.7 -0.1,0.7", turn = -14, gaps = [0.21, 0.25], crooked = 0.5 },
+]
+
+[town.wonsan]
+# Along the shore of the bay, between the station and the port.
+streets = ["-0.7,-0.8 -0.1,-0.3 0.3,0.2 0.5,0.9", "-0.7,0.3 0.3,0.2"]
+quarters = [{ area = "-0.8,-0.9 0,-0.7 0.6,0.9 -0.7,0.9", turn = 52, gaps = [0.2, 0.24], crooked = 0.3 }]
+
+[town.kaesong]
+# An old capital: roofs of tiles in crooked lanes round the crossing at the South Gate.
+streets = ["-0.8,0 0,0.02 0.8,-0.05", "0,-0.8 0,0.8"]
+quarters = [{ area = "-0.9,-0.9 0.9,-0.9 0.9,0.9 -0.9,0.9", turn = 6, gaps = [0.16, 0.18], crooked = 1 }]

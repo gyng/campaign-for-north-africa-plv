@@ -1,0 +1,56 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+[photo."Douglas MacArthur"]
+file = "macarthur.webp"
+credit = "Unknown photographer / US Navy"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MacArthur_Manila_(cropped2)(b).jpg"
+
+# Canada, 1931
+[photo."Andrew McNaughton"]
+file = "mcnaughton.webp"
+credit = "Canadian government / Library and Archives Canada"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:McNaughton_E010778731-v8.jpg"
+
+[photo."James Sutherland Brown"]
+file = "sutherlandbrown.webp"
+credit = "Unknown photographer / Library and Archives Canada"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Major-General_A.C._MacDonell_and_staff_officers,_1st_Canadian_Infantry_Division.jpg"
+
+[photo."Daniel Van Voorhis"]
+file = "vanvoorhis.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Daniel_Van_Voorhis.jpg"
+
+[photo."Erland Fish"]
+file = "fish.webp"
+credit = "Unknown photographer / Public Officials of Massachusetts, 1921"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Erland_F._Fish.png"
+
+[photo."William Haskell"]
+file = "haskell.webp"
+credit = "Bain / Library of Congress"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:William_Nafew_Haskell_Jr._circa_1918.jpg"
+
+[photo."Benson Hough"]
+file = "hough.webp"
+credit = "Painting by Lucian L. Breton"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Benson_W._Hough.jpg"
+
+[photo."Morris Payne"]
+file = "payne.webp"
+credit = "Unknown photographer / The Day, 1922"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Morris_B._Payne.png"
+
+[photo."Henry Jackson"]
+file = "hjackson.webp"
+credit = "Bassano Ltd / National Portrait Gallery"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Henry_Cholmondeley_Jackson_(1).jpg"

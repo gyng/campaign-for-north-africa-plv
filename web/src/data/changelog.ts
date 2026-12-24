@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.52",
+    date: "2026-12-25",
+    title: "A folder for every country",
+    summary: "Nothing looks or plays differently. New countries are now easier to add.",
+    kinds: {
+      "Under the hood": [
+        "Each country's commanders, photographs, street plans, history, goals, links, guns, newspapers and colours are now text files in its own folder.",
+      ],
+      Docs: ["DEVELOPING.md says what goes into the folder of a country."],
+    },
+  },
+  {
     version: "0.51",
     date: "2026-12-25",
     title: "The Winter War",

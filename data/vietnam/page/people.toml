@@ -1,0 +1,53 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.vietnam]
+axis = { name = "Van Tien Dung", rank = "Colonel General" }
+commonwealth = { name = "Cao Van Vien", rank = "General", under = "Nguyen Van Thieu" }
+pavn320b = { name = "Nguyen Sung Lam", rank = "Commander" }
+pavn325 = { name = "Le Kich", rank = "Commander" }
+pavn320 = { name = "Kim Tuan", rank = "Commander", under = "Hoang Minh Thao, B-3 Front" }
+pavn2 = { name = "Nguyen Chon", rank = "Commander", under = "Hoang Minh Thao, B-3 Front" }
+pavn3 = { name = "Huynh Huu Anh", rank = "Commander", under = "Chu Huy Man, Military Region 5" }
+vc5 = { name = "Bui Thanh Van", rank = "Commander", under = "Tran Van Tra, B-2 Front" }
+vc7 = { name = "Dam Van Nguy", rank = "Commander", under = "Tran Van Tra, B-2 Front" }
+vc9 = { name = "Nguyen Thoi Bung", rank = "Commander", under = "Tran Van Tra, B-2 Front" }
+mar147 = { name = "Nguyen Nang Bao", rank = "Colonel", under = "Hoang Xuan Lam, I Corps" }
+mar258 = { name = "Ngo Van Dinh", rank = "Colonel", under = "Hoang Xuan Lam, I Corps" }
+arm1 = { name = "Nguyen Trong Luat", rank = "Colonel", under = "Hoang Xuan Lam, I Corps" }
+arvn2 = { name = "Phan Hoa Hiep", rank = "Brigadier General", under = "Hoang Xuan Lam, I Corps" }
+arvn1 = { name = "Pham Van Phu", rank = "Major General", under = "Hoang Xuan Lam, I Corps" }
+arvn56 = { name = "Pham Van Dinh", rank = "Lieutenant Colonel", under = "Vu Van Giai, 3rd Division" }
+arvn22f = { name = "Le Duc Dat", rank = "Colonel", under = "Ngo Dzu, II Corps" }
+arvn23 = { name = "Ly Tong Ba", rank = "Colonel", under = "Ngo Dzu, II Corps" }
+arvn5 = { name = "Le Van Hung", rank = "Brigadier General", under = "Nguyen Van Minh, III Corps" }
+arvn25 = { name = "Le Van Tu", rank = "Brigadier General", under = "Nguyen Van Minh, III Corps" }
+arvn18 = { name = "Le Minh Dao", rank = "Colonel", under = "Nguyen Van Minh, III Corps" }
+abn1 = { name = "Le Quang Luong", rank = "Colonel", under = "Nguyen Van Minh, III Corps" }
+arvn9r = { name = "Nguyen Cong Vinh", rank = "Colonel", under = "Le Van Hung, 5th Division" }
+arvn21 = { name = "Nguyen Vinh Nghi", rank = "Major General" }
+arvn7 = { name = "Nguyen Khoa Nam", rank = "Brigadier General" }
+abn1h = { name = "Le Quang Luong", rank = "Colonel", under = "Ngo Quang Truong, I Corps" }
+us196 = { name = "Joseph McDonough", rank = "Brigadier General", under = "Creighton Abrams" }
+cav3us = { name = "James Hamlet", rank = "Brigadier General", under = "Creighton Abrams" }
+
+# Those who took over later, and from which day.
+[after.vietnam]
+arvn1 = [
+  { from = "1972-05-03", name = "Pham Van Phu", rank = "Major General", under = "Ngo Quang Truong, I Corps" },
+]
+arvn2 = [
+  { from = "1972-05-03", name = "Phan Hoa Hiep", rank = "Brigadier General", under = "Ngo Quang Truong, I Corps" },
+]
+mar147 = [
+  { from = "1972-05-03", name = "Nguyen Nang Bao", rank = "Colonel", under = "Ngo Quang Truong, I Corps" },
+]
+mar258 = [
+  { from = "1972-05-03", name = "Ngo Van Dinh", rank = "Colonel", under = "Ngo Quang Truong, I Corps" },
+]
+arm1 = [
+  { from = "1972-05-03", name = "Nguyen Trong Luat", rank = "Colonel", under = "Ngo Quang Truong, I Corps" },
+]
+arvn23 = [
+  { from = "1972-05-10", name = "Ly Tong Ba", rank = "Colonel", under = "Nguyen Van Toan, II Corps" },
+]

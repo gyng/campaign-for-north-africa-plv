@@ -1,0 +1,14 @@
+# Where the game knowingly differs from the record, or where the record is not certain, by the name of a person, unit,
+# tank, town or campaign. A small mark beside the item says so.
+
+[doubt]
+"Fall of Singapore" = "The map, the order of battle and all strengths are ours, not the board game's. The causeway cannot be blown, and there are no landings from the sea behind the front. When the 6th and 14th Tank Regiments landed is our estimate."
+"Type 97 Chi-Ha" = "This rating is our estimate, set beside those of the board game."
+"1st Tank Regiment" = "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."
+"6th Tank Regiment" = "Its tanks are all rated as Chi-Has here. One of its companies had the light Ha-Go."
+"3rd Guards Regiment" = "The Guards came by land through Siam. The day on which this regiment arrives is our estimate."
+"4th Guards Regiment" = "It came by land through Siam, and was at Taiping on 23 December. Kunishi took it over from Masaki on 2 January."
+"5th Guards Regiment" = "It came by land through Siam, and was at Ipoh on 10 January. The day it arrives in Singora is worked out from that."
+"21st Infantry Regiment" = "The British official history has it land on 27 December in one place and on 8 January in another. We take the first."
+"Hideo Iwakuro" = "Some lists call him Takeo Iwaguro."
+"Penang Garrison" = "In the war it left the island without a fight on 17 December."

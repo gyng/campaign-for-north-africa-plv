@@ -1,0 +1,20 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+[[plan.winter]]
+key = "viipuri"
+first = ["take", "terijoki"]
+hurry = "The peace comes on 13 March. The fresh divisions of January and February are for the last push."
+calm = "In the forest your divisions live off one road each. If somebody cuts it, turn back and open it before you go on."
+[plan.winter.advance]
+title = "Through the Isthmus"
+why = "Viipuri decides the war"
+towns = ["terijoki", "kivennapa", "muolaa", "summa", "kamara", "tali", "viipuri"]
+
+[[plan.winter]]
+key = "viipuri"
+first = ["back", "summa"]
+calm = "On skis you can go round through the woods. Cut the road behind a column, and hunger does the rest. Spare your men on the Isthmus."
+[plan.winter.hold]
+title = "Hold Viipuri"
+why = "On 13 March there is peace"
+watch = "summa"

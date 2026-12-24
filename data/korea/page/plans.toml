@@ -1,0 +1,28 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+[[plan.korea]]
+key = "seoul"
+first = ["take", "seoul"]
+hurry = "Most of the American divisions are still at sea. Go on before they stand at the Naktong."
+calm = "If you cannot get to Pusan, dig in on the Han. If the enemy goes north of Pyongyang, China sends its armies."
+[plan.korea.advance]
+title = "March on Pusan"
+why = "The enemy grows with every week, and his ships land there"
+towns = ["uijongbu", "seoul", "suwon", "chonan", "taejon", "kimchon", "waegwan", "taegu", "pusan"]
+[plan.korea.hold]
+title = "Guard Inchon and Seoul"
+why = "The enemy can land behind you from August"
+watch = "inchon"
+
+[[plan.korea]]
+key = "seoul"
+first = ["back", "suwon"]
+calm = "Units in a port can go by ship. Order them to a beach such as Inchon, and they land behind the front."
+[plan.korea.advance]
+title = "Win back the country"
+why = "Pyongyang decides whether it ends as a draw"
+towns = ["taejon", "inchon", "suwon", "seoul", "kaesong", "pyongyang"]
+[plan.korea.hold]
+title = "Hold Pusan"
+why = "All that you have lands there"
+watch = "taegu"

@@ -1,0 +1,72 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Vietnam
+[town.hue]
+# The Perfume River runs across the middle. The square citadel lies north of it, and the French quarter south.
+streets = [
+  "-1,0.28 -0.2,0.16 0.4,0.2 1,-0.1",
+  "-1,0.42 -0.1,0.32 0.5,0.36 1,0.3",
+  "0.12,0.16 0.05,1",
+  "0.5,-1 0.42,0.2",
+]
+quarters = [
+  { area = "-0.95,-0.9 0.4,-0.9 0.4,0.14 -0.95,0.2", turn = -4, gaps = [0.22, 0.24] },
+  { area = "0.4,-0.9 1,-0.9 1,-0.15 0.45,0.15", turn = -20, gaps = [0.15, 0.17], crooked = 0.5 },
+  { area = "-0.8,0.4 0.9,0.35 0.8,0.95 -0.7,0.95", turn = 8, gaps = [0.26, 0.28] },
+]
+
+[town.danang]
+# Bach Dang street follows the river, and the straight streets of the French town run back from it.
+streets = ["0.5,-1 0.55,0 0.4,1", "-1,-0.1 0.55,-0.05", "-0.05,-0.9 0.05,0.95", "-0.9,0.5 0.45,0.45"]
+quarters = [
+  { area = "0,-0.95 0.55,-0.95 0.55,0.9 0.05,0.9", turn = 88, gaps = [0.18, 0.2] },
+  { area = "-1,-0.9 0,-0.9 0.05,0.9 -1,0.9", turn = 4, gaps = [0.24, 0.27], crooked = 0.35 },
+]
+
+[town.saigon]
+# The river is in the east. Boulevards run from it up to the palace and the cathedral, and Cholon has its own streets in the west.
+streets = [
+  "0.95,-0.7 0.6,0 0.45,0.4 -0.1,0.62 -1,0.7",
+  "0.62,0.1 0.1,-0.45 -0.2,-0.95",
+  "0.45,0.38 -0.1,-0.2 -0.45,-0.7",
+  "-1,0.4 -0.3,0.3 0.45,0.38",
+  "0.75,-0.3 -0.1,0.35",
+]
+quarters = [
+  { area = "0.8,-0.8 0.6,0.05 0.45,0.4 -0.15,0.4 -0.4,-0.7 0.1,-1", turn = 44, gaps = [0.19, 0.22] },
+  { area = "-1,0.1 -0.2,0.2 -0.1,0.7 -1,0.8", turn = 6, gaps = [0.15, 0.18], crooked = 0.4 },
+  { area = "-1,-0.9 -0.4,-0.8 -0.2,0.15 -1,0.1", turn = 30, gaps = [0.24, 0.28], crooked = 0.7 },
+]
+
+[town.quinhon]
+# A spit of sand between the bay and the sea, with the port at its end.
+streets = ["-1,-0.2 -0.1,0 0.8,-0.3", "-0.4,0.55 0.3,0.35 0.8,-0.3", "0.1,-0.4 0.2,0.4"]
+quarters = [{ area = "-0.9,-0.4 0.9,-0.6 0.8,0.4 -0.6,0.7", turn = -12, gaps = [0.19, 0.22], crooked = 0.2 }]
+
+[town.nhatrang]
+# The avenue along the beach, and the old town by the mouth of the river in the north.
+streets = ["0.6,-0.95 0.65,0 0.55,1", "-1,-0.35 0.1,-0.3 0.62,-0.2", "-0.1,-0.8 0,0.9"]
+quarters = [
+  { area = "-0.7,-0.9 0.6,-0.9 0.6,-0.1 -0.7,-0.1", turn = 8, gaps = [0.18, 0.2], crooked = 0.4 },
+  { area = "-0.6,-0.1 0.65,-0.1 0.55,0.9 -0.5,0.9", turn = 86, gaps = [0.24, 0.28] },
+]
+
+[town.kontum]
+# A small grid north of the Dak Bla, on the road from Pleiku.
+streets = ["-0.35,1 -0.25,0.3 -0.1,-1", "-0.9,0.35 0.9,0.3", "0.4,-0.7 0.4,0.35"]
+quarters = [{ area = "-0.8,-0.7 0.85,-0.7 0.85,0.42 -0.8,0.45", turn = -3, gaps = [0.2, 0.22] }]
+
+[town.pleiku]
+# A market town on a hill, where the roads from Kontum, An Khe and Ban Me Thuot meet.
+streets = ["0,-1 0,0", "0,0 1,0.1", "0,0 -0.15,1", "0,0 -0.9,-0.2"]
+quarters = [{ area = "-0.8,-0.8 0.8,-0.8 0.8,0.8 -0.8,0.8", turn = 10, gaps = [0.23, 0.26], crooked = 0.45 }]
+
+[town.quangtri]
+# The square citadel with its moat in the middle, the river west of it, and the road to Hue south of it.
+streets = [
+  "-0.7,-0.95 -0.62,0 -0.7,0.95",
+  "-0.65,0.6 0.2,0.62 1,0.75",
+  "0.55,-0.7 0.55,0.65",
+  "-0.63,-0.55 0.55,-0.5",
+]
+quarters = [{ area = "-0.6,-0.9 0.9,-0.9 0.9,0.85 -0.65,0.85", turn = 2, gaps = [0.24, 0.26] }]

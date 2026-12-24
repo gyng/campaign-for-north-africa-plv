@@ -1,0 +1,151 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+# Ranks after generals.dk and Wikipedia, December 2026. Every German corps commander here was a full general (General der
+# Infanterie and so on), but for Schaal, who became one on 1 October.
+[people.barbarossa]
+axis = { name = "Fedor von Bock", rank = "Field Marshal" }
+leader = { name = "Heinz Guderian", rank = "Colonel General" }
+pz24 = { name = "Leo Geyr von Schweppenburg", rank = "General", under = "Heinz Guderian, Panzer Group 2" }
+pz46 = { name = "Heinrich von Vietinghoff", rank = "General", under = "Heinz Guderian, Panzer Group 2" }
+pz47 = { name = "Joachim Lemelsen", rank = "General", under = "Heinz Guderian, Panzer Group 2" }
+corps12 = { name = "Walther Schroth", rank = "General", under = "Heinz Guderian, Panzer Group 2" }
+pz39 = { name = "Rudolf Schmidt", rank = "General", under = "Hermann Hoth, Panzer Group 3" }
+pz57 = { name = "Adolf-Friedrich Kuntzen", rank = "General", under = "Hermann Hoth, Panzer Group 3" }
+corps7 = { name = "Wilhelm Fahrmbacher", rank = "General", under = "Günther von Kluge, 4th Army" }
+corps9 = { name = "Hermann Geyer", rank = "General", under = "Günther von Kluge, 4th Army" }
+corps13 = { name = "Hans Felber", rank = "General", under = "Günther von Kluge, 4th Army" }
+corps43 = { name = "Gotthard Heinrici", rank = "General", under = "Günther von Kluge, 4th Army" }
+corps5 = { name = "Richard Ruoff", rank = "General", under = "Adolf Strauss, 9th Army" }
+corps6 = { name = "Otto-Wilhelm Förster", rank = "General", under = "Adolf Strauss, 9th Army" }
+corps8 = { name = "Walter Heitz", rank = "General", under = "Adolf Strauss, 9th Army" }
+corps20 = { name = "Friedrich Materna", rank = "General", under = "Adolf Strauss, 9th Army" }
+corps42 = { name = "Walter Kuntze", rank = "General", under = "Adolf Strauss, 9th Army" }
+corps53 = { name = "Karl Weisenberger", rank = "General", under = "Fedor von Bock, Army Group Centre" }
+pz40 = { name = "Georg Stumme", rank = "General", under = "Erich Hoepner, Panzer Group 4" }
+pz41 = { name = "Georg-Hans Reinhardt", rank = "General", under = "Hermann Hoth, Panzer Group 3" }
+pz56 = { name = "Ferdinand Schaal", rank = "Lieutenant General", under = "Hermann Hoth, Panzer Group 3" }
+commonwealth = { name = "Dmitry Pavlov", rank = "Army General" }
+army3 = { name = "Vasily Kuznetsov", rank = "Lieutenant General" }
+army11 = { name = "Vasily Morozov", rank = "Lieutenant General" }
+army13 = { name = "Pyotr Filatov", rank = "Lieutenant General" }
+army22 = { name = "Filipp Yershakov", rank = "Lieutenant General" }
+army21 = { name = "Vasily Gerasimenko", rank = "Lieutenant General" }
+army20 = { name = "Fyodor Remezov", rank = "Lieutenant General" }
+army19 = { name = "Ivan Konev", rank = "Lieutenant General" }
+army16 = { name = "Mikhail Lukin", rank = "Lieutenant General" }
+army24 = { name = "Stepan Kalinin", rank = "Lieutenant General" }
+army43 = { name = "Ivan Zakharkin", rank = "Lieutenant General" }
+army49 = { name = "Ivan Zakharkin", rank = "Lieutenant General" }
+army10b = { name = "Filipp Golikov", rank = "Lieutenant General" }
+shock1 = { name = "Vasily Kuznetsov", rank = "Lieutenant General" }
+army10 = { name = "Konstantin Golubev", rank = "Major General" }
+army4 = { name = "Aleksandr Korobkov", rank = "Major General" }
+mech6 = { name = "Mikhail Khatskilevich", rank = "Major General" }
+mech14 = { name = "Stepan Oborin", rank = "Major General" }
+rifle21 = { name = "Vladimir Borisov", rank = "Major General" }
+mech7 = { name = "Vasily Vinogradov", rank = "Major General" }
+mech5 = { name = "Ilya Alekseyenko", rank = "Major General" }
+yartsevo = { name = "Konstantin Rokossovsky", rank = "Major General" }
+army30 = { name = "Vasily Khomenko", rank = "Major General" }
+army50 = { name = "Mikhail Petrov", rank = "Major General" }
+guards1 = { name = "Dmitry Lelyushenko", rank = "Major General" }
+army5 = { name = "Dmitry Lelyushenko", rank = "Major General" }
+army33 = { name = "Dmitry Onuprienko", rank = "Kombrig" }
+rifle78 = { name = "Afanasy Beloborodov", rank = "Colonel" }
+
+# Soviet armies after the lists of commanders in the Russian and English articles on each, which mostly agree to the
+# day. Whoever led an army for less than four days is left out. German corps after the lists in German and English.
+# Those who took over later, and from which day.
+[after.barbarossa]
+army3 = [
+  { from = "1941-08-25", name = "Yakov Kreizer", rank = "Major General" },
+]
+# Aleksandr Korobkov was arrested that day and shot on 22 July.
+army4 = [
+  { from = "1941-07-08", name = "Leonid Sandalov", rank = "Colonel" },
+]
+# Pyotr Filatov was mortally wounded.
+army13 = [
+  { from = "1941-07-08", name = "Fyodor Remezov", rank = "Lieutenant General" },
+  { from = "1941-07-14", name = "Vasily Gerasimenko", rank = "Lieutenant General" },
+  { from = "1941-07-27", name = "Konstantin Golubev", rank = "Major General" },
+  { from = "1941-08-31", name = "Avksenty Gorodnyansky", rank = "Major General" },
+]
+army16 = [
+  { from = "1941-08-10", name = "Konstantin Rokossovsky", rank = "Major General" },
+  { from = "1941-09-11", name = "Konstantin Rokossovsky", rank = "Lieutenant General" },
+]
+army19 = [
+  { from = "1941-09-12", name = "Mikhail Lukin", rank = "Lieutenant General" },
+  { from = "1941-10-20", name = "Ivan Boldin", rank = "Lieutenant General" },
+]
+army20 = [
+  { from = "1941-07-06", name = "Pavel Kurochkin", rank = "Lieutenant General" },
+  { from = "1941-08-08", name = "Mikhail Lukin", rank = "Lieutenant General" },
+  { from = "1941-09-11", name = "Filipp Yershakov", rank = "Lieutenant General" },
+]
+army21 = [
+  { from = "1941-07-06", name = "Semyon Budyonny", rank = "Marshal of the Soviet Union" },
+  { from = "1941-07-10", name = "Fyodor Kuznetsov", rank = "Colonel General" },
+  { from = "1941-07-26", name = "Mikhail Yefremov", rank = "Lieutenant General" },
+  { from = "1941-08-07", name = "Vasily Gordov", rank = "Major General" },
+  { from = "1941-08-25", name = "Vasily Kuznetsov", rank = "Lieutenant General" },
+  { from = "1941-09-26", name = "Yakov Cherevichenko", rank = "Colonel General" },
+  { from = "1941-10-15", name = "Vasily Gordov", rank = "Major General" },
+]
+army22 = [
+  { from = "1941-08-28", name = "Vasily Yushkevich", rank = "Major General" },
+  { from = "1941-10-19", name = "Vladimir Vostrukhov", rank = "Major General" },
+]
+# Killed in October in the pocket at Vyazma.
+army24 = [
+  { from = "1941-07-15", name = "Konstantin Rakutin", rank = "Major General" },
+]
+army30 = [
+  { from = "1941-11-18", name = "Dmitry Lelyushenko", rank = "Major General" },
+]
+army33 = [
+  { from = "1941-10-25", name = "Mikhail Yefremov", rank = "Lieutenant General" },
+]
+army43 = [
+  { from = "1941-08-08", name = "Pavel Kurochkin", rank = "Lieutenant General" },
+  { from = "1941-08-22", name = "Dmitry Seleznev", rank = "Major General" },
+  { from = "1941-09-05", name = "Pyotr Sobennikov", rank = "Major General" },
+  { from = "1941-10-10", name = "Stepan Akimov", rank = "Lieutenant General" },
+  { from = "1941-10-17", name = "Konstantin Golubev", rank = "Major General" },
+]
+army5 = [
+  { from = "1941-10-18", name = "Leonid Govorov", rank = "Major General" },
+]
+army50 = [
+  { from = "1941-10-13", name = "Arkady Yermakov", rank = "Major General" },
+  { from = "1941-11-22", name = "Ivan Boldin", rank = "Lieutenant General" },
+]
+# The corps became the 26th Army.
+guards1 = [
+  { from = "1941-10-10", name = "Aleksey Kurkin", rank = "Major General" },
+]
+pz39 = [
+  { from = "1941-11-11", name = "Hans-Jürgen von Arnim", rank = "Lieutenant General" },
+]
+pz41 = [
+  { from = "1941-10-05", name = "Otto-Ernst Ottenbacher", rank = "Lieutenant General", under = "Georg-Hans Reinhardt, Panzer Group 3" },
+  { from = "1941-11-01", name = "Walter Model", rank = "General", under = "Georg-Hans Reinhardt, Panzer Group 3" },
+]
+pz56 = [
+  { from = "1941-10-01", name = "Ferdinand Schaal", rank = "General", under = "Hermann Hoth, Panzer Group 3" },
+  { from = "1941-10-05", name = "Ferdinand Schaal", rank = "General", under = "Georg-Hans Reinhardt, Panzer Group 3" },
+]
+pz57 = [
+  { from = "1941-11-15", name = "Friedrich Kirchner", rank = "Lieutenant General" },
+]
+corps53 = [
+  { from = "1941-12-01", name = "Walther Fischer von Weikersthal", rank = "General" },
+]
+commonwealth = [
+  { from = "1941-06-30", name = "Andrey Yeremenko", rank = "Lieutenant General" },
+  { from = "1941-07-02", name = "Semyon Timoshenko", rank = "Marshal of the Soviet Union" },
+  { from = "1941-09-12", name = "Ivan Konev", rank = "Colonel General" },
+  { from = "1941-10-10", name = "Georgy Zhukov", rank = "Army General" },
+]

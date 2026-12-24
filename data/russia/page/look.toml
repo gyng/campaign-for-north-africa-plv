@@ -1,0 +1,106 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Dark grey was the only paint of the German army until 1943, but for the desert.
+[dress.paint]
+german = "#626b71"
+
+# Russia: grass and wide fields of rye, birch and fir, bogs. In autumn the birches turn, and then snow falls.
+[land.steppe]
+water = { shallow = "#7da09a", deep = "#2b5466", foam = "#e2e3d8" }
+ground = [
+  "#46798a",
+  "#9d9a5c",
+  "#ab9a70",
+  "#828550",
+  "#6e7241",
+  "#d8c48c",
+  "#696640",
+  "#c0b45c",
+  "#8c7a56",
+  "#6d98a0",
+  "#365039",
+  "#485e3d",
+  "#949d59",
+  "#5586a0",
+]
+bounce = "#726c49"
+[land.steppe.land]
+plainA = "#9c985c"
+plainB = "#858a50"
+stonyA = "#b5a479"
+stonyB = "#93825c"
+hillA = "#848851"
+hillB = "#747848"
+duneA = "#e2cf9c"
+duneB = "#c4ab74"
+saltA = "#726b47"
+saltB = "#565638"
+fieldA = "#829051"
+fieldB = "#dcbf62"
+fieldC = "#a09e59"
+rockA = "#b3a17e"
+rockB = "#74624a"
+beachA = "#dccb9c"
+scrubA = "#6a6f42"
+greenA = "#5a693e"
+roadA = "#6f604c"
+trackA = "#856a46"
+streetA = "#b59f74"
+[land.steppe.flora]
+palm = "#798b4c"
+palmDry = "#a08a4c"
+trunk = "#6a5644"
+juniper = "#596d40"
+olive = "#848b52"
+thorn = "#a8a058"
+stone = "#a39a84"
+[land.steppe.town]
+walls = ["#b08f66", "#9c7b54", "#c2a57e", "#8d7052"]
+roof = "#a09786"
+tile = "#6f8274"
+shade = "#e6e2d2"
+mole = "#a39a86"
+green = "#5f9a86"
+iron = "#4d4a44"
+[land.steppe.green]
+lie = [0.75, 0.6]
+rock = 1.3
+wooded = [0.2, 0.5]
+firs = 0.55
+bamboo = 0
+tilled = 0.62
+flooded = 0.3
+ripe = 0.3
+crops = [0.34, 0.68, 0.92]
+edges = 0.009
+groves = { rows = false, share = 0.12 }
+broad = 0.95
+spring = 16
+avenues = 0.1
+farms = 0.3
+seasons = true
+[land.steppe.green.colours]
+jungleA = "#2f4a36"
+jungleB = "#818f4f"
+woodA = "#365c46"
+woodB = "#8d9855"
+gloom = "#17261e"
+groveA = "#7b894b"
+groveB = "#888f51"
+riceA = "#8c9d59"
+riceB = "#d6bd62"
+riceC = "#8fa6a0"
+bund = "#787a48"
+ploughed = "#75573e"
+ditch = "#797d4a"
+riverA = "#6c929a"
+riverB = "#2f5a72"
+bank = "#8c8658"
+brook = "#5f8790"
+[land.steppe.green.plots]
+wide = 14
+blocks = 6
+across = 4
+along = 2
+turned = 0.5
+bent = 0.14

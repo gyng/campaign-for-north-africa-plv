@@ -1,0 +1,12 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Jungle green, dyed in India, for men and lorries.
+[dress.paint]
+commonwealth = "#59623f"
+
+[dress.uniform]
+commonwealth = "#69734a"
+
+# The yellow lines on Japanese tanks went out of use in 1942.
+[dress.camo]
+stripe = "#8a7d4e"

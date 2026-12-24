@@ -359,7 +359,7 @@ function mark(
   grid: Grid,
   frame: Frame,
   beds: Bed[],
-  green: Green | null,
+  green: Green | undefined,
   kinds: Float32Array[] | null,
 ) {
   const field = new Field(frame, MARKS, new Float32Array(0));

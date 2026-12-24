@@ -1,0 +1,44 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Russia
+[town.moscow]
+from = "1893"
+# The Kremlin in the middle, the boulevards, the Garden Ring, and the old high roads out of the city.
+streets = [
+  "-0.1,-0.12 -0.32,-0.42 -0.75,-1",
+  "-0.15,0.02 -0.55,0.08 -1.15,0.15",
+  "0.12,-0.12 0.4,-0.32 1.1,-0.75",
+  "0.18,0.02 0.6,0.12 1.15,0.3",
+  "0.02,-0.16 0.1,-0.6 0.2,-1.1",
+  "0.05,0.18 0.05,0.6 -0.02,1.1",
+  "-0.08,0.18 -0.35,0.6 -0.65,1",
+  "-0.15,-0.05 -0.55,-0.25 -1,-0.45",
+]
+rings = [[0.26, 190, 350], [0.4, 165, 380], [0.55, 0, 360], [0.7, 0, 360], [0.88, 0, 360]]
+quarters = []
+
+[town.smolensk]
+# One street climbs from the bridge through the old town, inside the great wall south of the Dnieper.
+streets = ["0.05,-0.8 0.05,-0.2 0,0.3 -0.1,0.9", "-0.9,-0.3 0.05,-0.28 0.95,-0.35", "-0.65,0.35 0.6,0.3"]
+quarters = [
+  { area = "-0.75,-0.3 0.8,-0.3 0.65,0.6 -0.6,0.8", turn = 6, gaps = [0.21, 0.25], crooked = 0.45 },
+  { area = "-0.8,-1 0.8,-1 0.8,-0.5 -0.8,-0.5", turn = -4, gaps = [0.24, 0.28], crooked = 0.2 },
+]
+
+[town.minsk]
+# Sovetskaya street runs slantwise through a town of squares.
+streets = ["-0.9,0.65 0,0 0.95,-0.75", "-0.6,-0.65 0.1,0.1 0.6,0.75", "-0.3,0.75 0.6,0.1"]
+quarters = [{ area = "-0.8,-0.5 0.5,-0.9 0.9,0.4 -0.3,0.9", turn = -38, gaps = [0.21, 0.24] }]
+
+[town.riga]
+# The old town on the Daugava, and Brivibas street north-east through the boulevards.
+streets = ["-0.35,0.35 0.1,-0.05 0.8,-0.85", "-0.55,-0.4 -0.35,0.35 0.15,0.8", "-0.35,-0.65 0.1,-0.05 0.5,0.55"]
+[[town.riga.quarters]]
+area = "-0.65,-0.35 -0.2,-0.4 0.15,0.1 0,0.6 -0.35,0.4"
+turn = -40
+gaps = [0.14, 0.16]
+crooked = 0.7
+[[town.riga.quarters]]
+area = "-0.2,-0.6 0.6,-1 1,-0.3 0.4,0.6"
+turn = -48
+gaps = [0.21, 0.24]

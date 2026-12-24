@@ -1,0 +1,21 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# People who were children in the bombed towns of 1939 are still alive, so these two only report. They are in English, as we
+# have no news in Finnish.
+[[paper]]
+side = 0
+style = "american"
+name = "The Leningrad Front Bulletin"
+motto = "News of the war"
+price = "Free to the troops"
+over = "From the staff of the Leningrad Military District"
+sober = true
+
+[[paper]]
+side = 1
+style = "british"
+name = "The Karelian Messenger"
+motto = "News of the war"
+price = "Free to the troops"
+over = "From headquarters"
+sober = true

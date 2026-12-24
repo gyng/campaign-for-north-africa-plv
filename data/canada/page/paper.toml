@@ -1,0 +1,17 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+[[paper]]
+side = 0
+style = "american"
+name = "The Yankee Lantern"
+motto = "Fair and warmer in all editions"
+price = "Two cents"
+over = "Bulletin"
+
+[[paper]]
+side = 1
+style = "british"
+name = "The Dominion Beaver"
+motto = "Busy since 1867"
+price = "Two cents"
+over = "From the Department of National Defence"

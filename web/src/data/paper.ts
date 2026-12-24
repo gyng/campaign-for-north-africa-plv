@@ -1,4 +1,5 @@
 // A newspaper for each week of a war, made from the log. The facts are the log's, the tone is that of the paper.
+import { OWN_PAPERS } from "./made/paper.ts";
 import type { Abroad, NewsKind, Press, Tone } from "../lang/press/press.ts";
 import type { Session } from "../sim/session.ts";
 import { past } from "./calendar.ts";
@@ -45,6 +46,9 @@ type Masthead = {
   /** Without jokes, adverts and small notices. */
   sober?: boolean;
 };
+
+/** One that a country has for a side, in place of the one of its flag. */
+export type Paper = Masthead & { side: number };
 
 /** By flag. All of the names are made up. */
 const PAPERS: Record<string, Masthead> = {
@@ -128,54 +132,6 @@ const PAPERS: Record<string, Masthead> = {
     sober: true,
   },
 };
-/** In 1931 a paper was for those at home. */
-const BORDER: [Masthead, Masthead] = [
-  {
-    style: "american",
-    name: "The Yankee Lantern",
-    motto: "Fair and warmer in all editions",
-    price: "Two cents",
-    over: "Bulletin",
-  },
-  {
-    style: "british",
-    name: "The Dominion Beaver",
-    motto: "Busy since 1867",
-    price: "Two cents",
-    over: "From the Department of National Defence",
-  },
-];
-/** People who were children in the bombed towns of 1939 are still alive, so these two only report. They are in English, as we have
- * no news in Finnish. */
-const TAIGA: [Masthead, Masthead] = [
-  {
-    style: "american",
-    name: "The Leningrad Front Bulletin",
-    motto: "News of the war",
-    price: "Free to the troops",
-    over: "From the staff of the Leningrad Military District",
-    sober: true,
-  },
-  {
-    style: "british",
-    name: "The Karelian Messenger",
-    motto: "News of the war",
-    price: "Free to the troops",
-    over: "From headquarters",
-    sober: true,
-  },
-];
-const DESERT: Masthead = {
-  style: "italian",
-  name: "Il Corriere della Pasta",
-  english: "The Pasta Courier",
-  motto: ["Tutte le notizie, al dente", "All the news, al dente"],
-  price: ["Centesimi 30", "Thirty centesimi"],
-  over: [
-    "Il Quartier Generale delle Forze Armate comunica",
-    "The Headquarters of the Armed Forces announces",
-  ],
-};
 const NEUTRAL: Masthead = {
   style: "british",
   name: "The Neutral Observer",
@@ -185,10 +141,8 @@ const NEUTRAL: Masthead = {
 };
 export function masthead(s: Session): Masthead {
   if (s.watching) return NEUTRAL;
-  if (s.theatre.look === "maple") return BORDER[s.side];
-  if (s.theatre.look === "taiga") return TAIGA[s.side];
-  const flag = s.theatre.flags[s.side];
-  return s.theatre.look === "desert" && s.side === 0 ? DESERT : (PAPERS[flag] ?? NEUTRAL);
+  const own = OWN_PAPERS[s.theatre.key]?.find((p) => p.side === s.side);
+  return own ?? PAPERS[s.theatre.flags[s.side]] ?? NEUTRAL;
 }
 
 /** How much a kind of news matters. */

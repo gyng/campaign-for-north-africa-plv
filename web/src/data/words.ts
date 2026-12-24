@@ -26,7 +26,7 @@ let wide = false;
 export function settle({ theatres, theatre, hexKm }: Catalog) {
   const t = theatres[theatre];
   SIDES.splice(0, 2, ...t.sides);
-  tell(t.flags);
+  tell(t.key);
   REGIONS.splice(0, 3, ...t.regions);
   BASES[2] = t.edge;
   const sky = SKY_IN[t.look] ?? DRY;

@@ -1,0 +1,38 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+halifax = "The Royal Navy and everything from Britain come in here. Land west of it and march on it from behind."
+montreal = "All roads and railways of the country meet here, and the bridges over the St Lawrence."
+quebec = "Old walls on a high rock. Come from the south shore and over the great bridge at once."
+niagara = "The power stations are here, and the river is in the way."
+stjohns = "It guards the short road from Lake Champlain to Montreal."
+sherbrooke = "The railway to the sea at Portland runs through it."
+moncton = "The railway from Halifax to the rest of Canada runs through it."
+truro = "Whoever holds it has shut the door of Halifax."
+toronto = "The largest stores of Ontario lie here."
+plattsburg = "Only one regiment guards it, and the road south goes past it."
+
+[[plan.red]]
+key = "montreal"
+first = ["take", "halifax"]
+hurry = "Canada calls up more militia every week. What stands idle now will meet it later."
+calm = "The National Guard comes in all summer. Wait for a second division before you attack a city."
+[plan.red.advance]
+title = "Halifax first, then the river"
+why = "The plan says so: without Halifax no help comes from Britain"
+towns = ["halifax", "niagara", "stjohns", "montreal", "quebec", "sherbrooke", "toronto"]
+[plan.red.hold]
+title = "Hold Halifax"
+why = "British divisions are at sea"
+watch = "truro"
+
+[[plan.red]]
+key = "montreal"
+first = ["take", "plattsburg"]
+hurry = "The militia is still putting on its boots. A raid over the border now buys it a week."
+calm = "You cannot win across the border. Raid, fall back to the rivers, and wait for November."
+[plan.red.hold]
+title = "Hold Montreal"
+why = "All the railways of the country meet there"
+watch = "stjohns"

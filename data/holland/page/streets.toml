@@ -1,0 +1,60 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Holland
+[town.arnhem]
+# The road from the bridge goes up to the Velperplein. The old town lies west of it, inside a ring of boulevards.
+streets = [
+  "0.12,0.8 0.12,0.3 0.15,-0.05 0.55,-0.25 1.1,-0.45",
+  "-1.1,0.2 -0.6,0.02 -0.35,-0.05",
+  "-0.6,0.42 0.12,0.42 0.8,0.5",
+  "0.15,-0.05 0.1,-0.5 0.2,-1",
+]
+rings = [[0.36, 170, 350]]
+quarters = [
+  { area = "-0.35,-0.15 0.1,-0.2 0.1,0.42 -0.4,0.42", turn = 82, gaps = [0.15, 0.17], crooked = 0.5 },
+  { area = "0.15,-0.9 0.95,-0.9 0.95,-0.45 0.2,-0.12", turn = -26, gaps = [0.21, 0.25] },
+  { area = "-1,-0.7 -0.1,-0.7 -0.4,-0.1 -1,0", turn = -12, gaps = [0.28, 0.32] },
+  { area = "0.2,-0.05 1,-0.35 1,0.45 0.15,0.42", turn = 4, gaps = [0.23, 0.27] },
+]
+
+[town.nijmegen]
+# The Waal is in the north. Boulevards where the walls were make a bow from the bridge to the Keizer Karelplein, and
+# roads fan out from there.
+streets = [
+  "0.45,-0.6 0.4,-0.3 0.15,0.05 -0.1,0.15 -0.4,0.08",
+  "0.15,-0.4 -0.05,-0.15 -0.1,0.15",
+  "-0.1,0.15 -0.05,1",
+  "-0.1,0.15 0.5,0.9",
+  "-0.1,0.15 -0.75,0.75",
+  "0.4,-0.3 1.1,-0.05",
+]
+quarters = [
+  { area = "-0.45,-0.45 0.4,-0.5 0.2,0 -0.4,0.05", turn = -24, gaps = [0.15, 0.17], crooked = 0.6 },
+  { area = "-0.1,0.2 1,0 0.9,0.95 0,0.95", turn = 40, gaps = [0.23, 0.28] },
+  { area = "-1,0.1 -0.2,0.15 -0.1,0.95 -0.9,0.95", turn = -42, gaps = [0.23, 0.28] },
+]
+
+[town.eindhoven]
+# Six villages that grew together along their roads. The Philips works are west of the middle.
+streets = [
+  "0,-0.35 0.02,0.3 0.15,1",
+  "0,-0.35 -0.1,-1",
+  "0,-0.2 0.7,-0.75",
+  "0,0.1 -0.6,-0.1 -1.1,-0.2",
+  "0.03,0.3 0.9,0.35",
+  "0,0.15 -0.6,0.8",
+]
+quarters = [
+  { area = "-0.3,-0.35 0.35,-0.35 0.35,0.4 -0.3,0.4", turn = 86, gaps = [0.17, 0.2], crooked = 0.3 },
+  { area = "-1,-0.8 -0.3,-0.8 -0.3,0.1 -1,0.1", turn = -14, gaps = [0.24, 0.28] },
+  { area = "0.35,-0.6 1,-0.6 1,0.6 0.35,0.6", turn = 12, gaps = [0.27, 0.33] },
+]
+
+[town.hertogenbosch]
+# Three streets meet at the market, and the walls make a triangle around them.
+streets = ["0,0 0.45,0.12 0.95,0.25", "0,0 -0.25,0.5 -0.4,1", "0,0 -0.02,-0.5 0.1,-1", "-0.05,0 -0.7,-0.15"]
+[[town.hertogenbosch.quarters]]
+area = "0.05,-0.8 0.9,0.2 0.3,0.6 -0.5,0.9 -0.5,-0.2"
+turn = 14
+gaps = [0.18, 0.21]
+crooked = 0.6

@@ -1,0 +1,25 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+[photo."Tomoyuki Yamashita"]
+file = "yamashita.webp"
+credit = "Unknown Japanese Army photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Yamashita_Tomoyuki.jpg"
+
+[photo."Arthur Percival"]
+file = "percival.webp"
+credit = "Official photographer / Imperial War Museums, K 652"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Lieutenant_General_Arthur_Percival_(cropped).jpg"
+
+[photo."Hideo Iwakuro"]
+file = "iwakuro.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Iwakuro_Hideo.jpg"
+
+[photo."Harold Taylor"]
+file = "taylor.webp"
+credit = "Unknown photographer / Australian War Memorial, 005512"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:BrigHBTaylor_1941-005512.jpg"

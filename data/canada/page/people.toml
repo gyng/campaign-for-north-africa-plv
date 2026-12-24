@@ -1,0 +1,20 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.red]
+axis = { name = "Douglas MacArthur", rank = "General" }
+commonwealth = { name = "Andrew McNaughton", rank = "Major General" }
+us26 = { name = "Erland Fish", rank = "Major General" }
+us27 = { name = "William Haskell", rank = "Major General" }
+us28 = { name = "William Price", rank = "Major General" }
+us29 = { name = "Anton Stephan", rank = "Major General" }
+us30 = { name = "Ephraim Peyton", rank = "Major General" }
+us33 = { name = "Roy Keehn", rank = "Major General" }
+us37 = { name = "Benson Hough", rank = "Major General" }
+us43 = { name = "Morris Payne", rank = "Major General" }
+uk1 = { name = "Wentworth Harman", rank = "Major General" }
+uk2 = { name = "Henry Jackson", rank = "Major General" }
+uk3 = { name = "Harry Knox", rank = "Major General" }
+uk4 = { name = "Charles Bonham-Carter", rank = "Major General" }
+mech = { name = "Daniel Van Voorhis", rank = "Colonel" }
+rcd = { name = "James Sutherland Brown", rank = "Brigadier" }

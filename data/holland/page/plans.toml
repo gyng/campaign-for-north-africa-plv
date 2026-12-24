@@ -1,0 +1,38 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+valkenswaard = "The only road north runs through it."
+eindhoven = "Paratroops are close by, on the far side."
+son = "The road crosses the Wilhelmina Canal here."
+veghel = "Two bridges and the middle of the road. Whoever holds it can cut it."
+grave = "Its bridge over the Maas is the longest on the way."
+nijmegen = "The bridges over the Waal are the last but one."
+arnhem = "The last bridge, over the Rhine."
+
+[[plan.garden]]
+key = "arnhem"
+hurry = "The airborne troops have little to shoot with. Attack before the road reaches them."
+calm = "You cannot be strong everywhere. Hit the road where nobody stands, and their tanks run dry."
+[plan.garden.advance]
+title = "Cut the road"
+why = "Everything the Allies have comes up it"
+towns = ["veghel", "son", "grave"]
+[plan.garden.hold]
+title = "Hold Arnhem"
+why = "Without its bridge the road leads nowhere"
+watch = "elst"
+
+[[plan.garden]]
+key = "arnhem"
+first = ["take", "valkenswaard"]
+hurry = "Start up the road by way of Valkenswaard: the men at Arnhem have food and shells for two or three days."
+calm = "Leave somebody in every town behind you. The enemy comes at the road from both sides."
+[plan.garden.advance]
+title = "Up the road to Arnhem"
+why = "Bridge by bridge"
+towns = ["valkenswaard", "eindhoven", "son", "veghel", "grave", "nijmegen", "elst", "arnhem"]
+[plan.garden.hold]
+title = "Hold the road"
+why = "One gap in it stops everybody in front"
+watch = "veghel"

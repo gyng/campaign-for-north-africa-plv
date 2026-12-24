@@ -1,0 +1,106 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Chinese have the blue counters.
+[side]
+blue = 1
+
+# The Yangtze in summer: rice between low banks, brown hills with pines, silt in the river, and lakes.
+[land.river]
+water = { shallow = "#87a491", deep = "#40707a", foam = "#e4e4d0" }
+ground = [
+  "#4d8790",
+  "#9c995f",
+  "#b39a72",
+  "#7b7b4d",
+  "#626840",
+  "#dcc994",
+  "#79875f",
+  "#8b9d58",
+  "#8f7c58",
+  "#6f9a94",
+  "#425f38",
+  "#597042",
+  "#85a154",
+  "#b39a68",
+]
+bounce = "#737149"
+[land.river.land]
+plainA = "#a29d5f"
+plainB = "#878b52"
+stonyA = "#bda27a"
+stonyB = "#9a805a"
+hillA = "#79814b"
+hillB = "#8c8450"
+duneA = "#e4d2a4"
+duneB = "#c8ae7c"
+saltA = "#808a5b"
+saltB = "#626c41"
+fieldA = "#809552"
+fieldB = "#c4b45e"
+fieldC = "#607c4a"
+rockA = "#b8a584"
+rockB = "#75624a"
+beachA = "#d9c596"
+scrubA = "#6a7244"
+greenA = "#5e6f42"
+roadA = "#6a5e50"
+trackA = "#93744a"
+streetA = "#cdb78c"
+[land.river.flora]
+palm = "#798b4c"
+palmDry = "#a08a4c"
+trunk = "#6f5b46"
+juniper = "#506741"
+olive = "#839355"
+thorn = "#938b5d"
+stone = "#a4937a"
+[land.river.town]
+walls = ["#f1ece0", "#e4ddcd", "#c9c0b0", "#d8c4a4"]
+roof = "#6b6d6c"
+tile = "#595d5e"
+shade = "#5a4438"
+mole = "#b3a78e"
+green = "#4f7d6c"
+iron = "#4d4a44"
+[land.river.green]
+lie = [0.45, 1.05]
+rock = 0.9
+wooded = [0.22, 0.5]
+firs = 0.45
+bamboo = 0.35
+tilled = 0.9
+flooded = 0.42
+ripe = 0.18
+crops = [0.38, 0.62, 0.86]
+edges = 0.009
+groves = { rows = false, share = 0.08 }
+broad = 1.4
+spring = 14
+avenues = 0
+farms = 0.45
+seasons = false
+[land.river.green.colours]
+jungleA = "#436036"
+jungleB = "#829050"
+woodA = "#3f5d3b"
+woodB = "#889754"
+gloom = "#1f3020"
+groveA = "#5e7b43"
+groveB = "#899355"
+riceA = "#769a4d"
+riceB = "#cdb356"
+riceC = "#7f988a"
+bund = "#807a51"
+ploughed = "#a98a5c"
+ditch = "#778051"
+riverA = "#8d8c62"
+riverB = "#577263"
+bank = "#8f8558"
+brook = "#64857c"
+[land.river.green.plots]
+wide = 8
+blocks = 8
+across = 6
+along = 3
+turned = 0.8
+bent = 0.3

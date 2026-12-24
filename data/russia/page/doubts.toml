@@ -1,0 +1,17 @@
+# Where the game knowingly differs from the record, or where the record is not certain, by the name of a person, unit,
+# tank, town or campaign. A small mark beside the item says so.
+
+[doubt]
+"The road to Moscow" = "The strengths are our estimates. In August 1941 Hitler sent Guderian's tanks to Kiev and some of Hoth's to Leningrad. Here nobody takes them away. Corps keep the divisions of 22 June, though in the real war divisions changed corps often."
+"Panzer 38(t) and IV" = "Panzer Group 3 had Czech tanks for the most part. They are drawn as Panzer III here, and the rating is our estimate."
+"BT-7 and T-26" = "Two light tanks in one rating, which is our estimate. The link goes to the BT."
+"T-34 and KV-1" = "Two tanks in one rating, which is our estimate. In June 1941 the 6th Mechanized Corps had about 450 of them, and 680 older tanks besides."
+"6th Mechanized Corps" = "The link goes to the division that it grew into."
+"XXIV Panzer Corps" = "Until 1942 the corps with tanks were called motorized army corps."
+"11th Army" = "It belonged to the Northwestern Front, beside this one."
+"Yartsevo Group" = "It has no article of its own. The link goes to the battle. In the real war it became the new 16th Army on 10 August, under the same general."
+"Konstantin Rokossovsky" = "Sources differ on when he became a lieutenant general, in July or in September 1941. Here it is 11 September."
+"Leonid Govorov" = "His full rank was Major General of Artillery."
+"Dmitry Onuprienko" = "Kombrig, or brigade commander, was an older rank. Most who held it became generals or colonels in 1940."
+"Mikhail Khatskilevich" = "He was killed in the first days of the war. Most sources give 25 June 1941, others 27 June to 1 July."
+"Otto-Ernst Ottenbacher" = "He was badly burned when his aircraft was shot down in the middle of October 1941. We are not sure who led the corps until Model came."

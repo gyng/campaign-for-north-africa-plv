@@ -1,0 +1,85 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+[photo."Walter Model"]
+file = "model.webp"
+credit = "Unknown photographer / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Walther_Model_on_the_front_(b)_(cropped).jpg"
+
+[photo."Heinz Harmel"]
+file = "harmel.webp"
+credit = "Bundesarchiv, Bild 183-J28621 / Peter Adendorf / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-J28621,_Heinz_Harmel.jpg"
+
+[photo."Lashmer Whistler"]
+file = "whistler.webp"
+credit = "Geoff Charles / National Library of Wales"
+licence = "CC0"
+source = "https://commons.wikimedia.org/wiki/File:Lashner_Whistler.jpg"
+
+[photo."Colin Barber"]
+file = "barber.webp"
+credit = "Elliott & Fry / National Portrait Gallery"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Sir-Colin-Muir-Barber.jpg"
+
+[photo."Robert Ross"]
+file = "ross.webp"
+credit = "A. J. Tanner, War Office / Imperial War Museums, H 24742"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Negative_H24742_(cropped).jpg"
+
+[photo."Gerald Lathbury"]
+file = "lathbury.webp"
+credit = "British official photographer / Imperial War Museums, MAU 261"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Gerald_Lathbury.jpg"
+
+[photo."Stanisław Sosabowski"]
+file = "sosabowski.webp"
+credit = "Unknown photographer / Centralne Archiwum Wojskowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Sosabowski.jpg"
+
+[photo."Howard Johnson"]
+file = "hjohnson.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Col_howard_johnson_501.jpg"
+
+[photo."John Michaelis"]
+file = "michaelis.webp"
+credit = "Mike Musura, 502nd Parachute Infantry / US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Col_John_Michaelis_-_30602600_128258121966.jpg"
+
+[photo."Robert Sink"]
+file = "sink.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Lieutenant_General_Robert_F_Sink506e.png"
+
+[photo."Joseph Harper"]
+file = "harper.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Joseph_H._Harper_(US_Army_major_general).jpg"
+
+[photo."Reuben Tucker"]
+file = "tucker.webp"
+credit = "US War Department"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Reuben_H._Tucker_III.jpg"
+
+[photo."Roy Lindquist"]
+file = "lindquist.webp"
+credit = "US War Department"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Roy_E._Lindquist.jpg"
+
+[photo."Charles Billingslea"]
+file = "billingslea.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Charles_Billingslea_(2).jpg"

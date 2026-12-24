@@ -1,0 +1,272 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+# The road to Moscow, 1941.
+[photo."Fedor von Bock"]
+file = "bock.webp"
+credit = "Bundesarchiv, Bild 146-1977-120-11 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1977-120-11,_Fedor_von_Bock_(cropped).jpg"
+
+[photo."Heinz Guderian"]
+file = "guderian.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Heinz_Guderian_portrait_(cropped).jpg"
+
+[photo."Leo Geyr von Schweppenburg"]
+file = "geyr.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "CC BY-SA 4.0"
+source = "https://commons.wikimedia.org/wiki/File:GeyrvonSchweppenburgLondon_(cropped).jpg"
+
+[photo."Joachim Lemelsen"]
+file = "lemelsen.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Joachim_Lemelsen_(1888-1954).jpg"
+
+[photo."Rudolf Schmidt"]
+file = "schmidt.webp"
+credit = "Bundesarchiv, Bild 183-2005-1017-520 / Mossdorf / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-2005-1017-520,_Rudolf_Schmidt.jpg"
+
+[photo."Heinrich von Vietinghoff"]
+file = "vietinghoff.webp"
+credit = "Bundesarchiv, Bild 101I-313-1019-14 / Gutjahr / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-313-1019-14,_Italien,_Heinrich_von_Vietinghoff.jpg"
+
+[photo."Gotthard Heinrici"]
+file = "heinrici.webp"
+credit = "Ludwig Knobloch / Bundesarchiv / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Gotthard_Heinrici_(cropped)(2).jpg"
+
+[photo."Hermann Geyer"]
+file = "hgeyer.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_der_Infanterie_Hermann_Geyer.jpg"
+
+[photo."Walter Kuntze"]
+file = "kuntze.webp"
+credit = "Office of Military Government for Germany, United States / National Archives"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Walter_Kuntze,_defendant_in_the_Hostages_Trial.jpg"
+
+[photo."Walter Heitz"]
+file = "heitz.webp"
+credit = "Bundesarchiv, Bild 183-2005-0428-501 / Dorneth / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-2005-0428-501,_Walter_Heitz.jpg"
+
+[photo."Karl Weisenberger"]
+file = "weisenberger.webp"
+credit = "Bundesarchiv, Bild 101I-111-1791-10 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-111-1791-10,_Gen._Karl_Weisenberg,_Gen.Oberst_Lothar_Rendulic_(cropped).jpg"
+
+[photo."Georg Stumme"]
+file = "stumme.webp"
+credit = "Bundesarchiv, Bild 146-1980-009-34 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1980-009-34,_Georg_Stumme.jpg"
+
+[photo."Georg-Hans Reinhardt"]
+file = "reinhardt.webp"
+credit = "Bundesarchiv, Bild 101I-209-0076-02 / Tannenberg / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:BUNDESARCHIV,_Georg-Hans_Reinhardt_1.jpg"
+
+[photo."Richard Ruoff"]
+file = "ruoff.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Adolf_Hitler_during_a_conference_with_officers_on_the_Eastern_Front_(cropped).jpg"
+
+[photo."Walther Schroth"]
+file = "schroth.webp"
+credit = "Oberkommando der Wehrmacht, Die Wehrmacht, February 1938"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Generalleutnant_Walther_Schroth.jpg"
+
+[photo."Dmitry Pavlov"]
+file = "pavlov.webp"
+credit = "Unknown author / Ogonyok, 1938"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B9_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%9F%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2_(cropped).jpg"
+
+[photo."Semyon Timoshenko"]
+file = "timoshenko.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Semyon_Timoshenko_(cropped).jpg"
+
+[photo."Georgy Zhukov"]
+file = "zhukov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Georgy_Zhukov_51.jpg"
+
+[photo."Ivan Konev"]
+file = "konev.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Ivan_Stepanovich_Konev_(cropped).jpg"
+
+[photo."Konstantin Rokossovsky"]
+file = "rokossovsky.webp"
+credit = "Unknown author, 1941 / Encyclopedia of Transbaikalia"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:RokossovskyKK.jpg"
+
+[photo."Vasily Kuznetsov"]
+file = "vkuznetsov.webp"
+credit = "Unknown author / Krasnaya Zvezda, 22 December 1942, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Vasily_Kuznetsov_(general).jpg"
+
+[photo."Konstantin Golubev"]
+file = "golubev.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Konstantin_Golubev.jpg"
+
+[photo."Mikhail Khatskilevich"]
+file = "khatskilevich.webp"
+credit = "Unknown author, 1938"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%D0%A5%D0%B0%D1%86%D0%BA%D0%B8%D0%BB%D0%B5%D0%B2%D0%B8%D1%87_%D0%9C%D0%B8%D1%85%D0%B0%D0%B8%D0%BB_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87.jpg"
+
+[photo."Filipp Yershakov"]
+file = "yershakov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Philip_Yershakov.jpg"
+
+[photo."Vasily Gerasimenko"]
+file = "gerasimenko.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Vasily_Gerasimenko.jpg"
+
+[photo."Pavel Kurochkin"]
+file = "kurochkin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Pavel_Kurochkin_1.jpg"
+
+[photo."Ilya Alekseyenko"]
+file = "alekseyenko.webp"
+credit = "Unknown author / Pravda, 10 August 1941"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Major_General_Ilya_Alekseyenko,_c._1940.jpg"
+
+[photo."Stepan Kalinin"]
+file = "skalinin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Stepan_Kalinin.jpg"
+
+[photo."Vasily Khomenko"]
+file = "khomenko.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Vasily_Khomenko.jpg"
+
+[photo."Mikhail Petrov"]
+file = "mpetrov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Mikhail_%D0%A0._Petrov.jpg"
+
+[photo."Ivan Zakharkin"]
+file = "zakharkin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Ivan_Zakharkin.jpg"
+
+[photo."Mikhail Lukin"]
+file = "lukin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Mikhail_Lukin.jpg"
+
+[photo."Leonid Govorov"]
+file = "govorov.webp"
+credit = "Sergey Strunnikov / Unichtozhim Vraga, 5 January 1942"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D0%B2,_%D0%9B%D0%B5%D0%BE%D0%BD%D0%B8%D0%B4_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%B8%D1%87_001.png"
+
+[photo."Mikhail Yefremov"]
+file = "yefremov.webp"
+credit = "Unknown author / Krasny Kavalerist, 23 June 1940"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B8%D1%85%D0%B0%D0%B8%D0%BB_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%95%D1%84%D1%80%D0%B5%D0%BC%D0%BE%D0%B2_001.jpg"
+
+[photo."Filipp Golikov"]
+file = "golikov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%BB%D0%B5%D0%B9%D1%82%D0%B5%D0%BD%D0%B0%D0%BD%D1%82_%D0%A4.%D0%98._%D0%93%D0%BE%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2.jpg"
+
+[photo."Andrey Yeremenko"]
+file = "yeremenko.webp"
+credit = "Unknown author, 1938 / hrono.ru"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:AI_Eremenko_01.jpg"
+
+[photo."Yakov Kreizer"]
+file = "kreizer.webp"
+credit = "Komsomolskaya Pravda, 24 July 1941"
+licence = "CC BY-SA 3.0"
+source = "https://commons.wikimedia.org/wiki/File:%D0%93%D0%A1%D0%A1_%D0%9A%D1%80%D0%B5%D0%B9%D0%B7%D0%B5%D1%80_%D0%AF%D0%BA%D0%BE%D0%B2_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%9A%D0%9F_1941-07-24-all_(page_1_crop).jpg"
+
+[photo."Ivan Boldin"]
+file = "boldin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Coronel_General_Iv%C3%A1n_Boldin.jpg"
+
+[photo."Fyodor Kuznetsov"]
+file = "fkuznetsov.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Fi%C3%B3dor_Kuznetsov.jpg"
+
+[photo."Konstantin Rakutin"]
+file = "rakutin.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Konstantin_Rakutin.jpg"
+
+[photo."Dmitry Onuprienko"]
+file = "onuprienko.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Dmitry_Onuprienko.jpg"
+
+[photo."Friedrich Kirchner"]
+file = "kirchner.webp"
+credit = "Unknown author / Bundesarchiv, Bild 146-1997-018-33"
+licence = "CC BY-SA 3.0 de"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1997-018-33,_Friedrich_Kirchner.jpg"
+
+[photo."Hans-Jürgen von Arnim"]
+file = "arnim.webp"
+credit = "Bundesarchiv, Bild 101I-787-0502-34A / G&NiO"
+licence = "CC BY-SA 3.0 de"
+source = "https://commons.wikimedia.org/wiki/File:Hans-J%C3%BCrgen_von_Arnim.jpg"
+
+[photo."Vasily Yushkevich"]
+file = "yushkevich.webp"
+credit = "Ministry of Defence of the Russian Federation, mil.ru"
+licence = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Vasily_Yushkevich.jpg"
+
+[photo."Dmitry Lelyushenko"]
+file = "lelyushenko.webp"
+credit = "Unknown author / Krasnaya Zvezda, 22 December 1942"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B9_%D0%94%D0%B0%D0%BD%D0%B8%D0%BB%D0%BE%D0%B2%D0%B8%D1%87_%D0%9B%D0%B5%D0%BB%D1%8E%D1%88%D0%B5%D0%BD%D0%BA%D0%BE.jpg"

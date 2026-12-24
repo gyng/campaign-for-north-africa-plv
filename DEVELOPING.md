@@ -65,6 +65,7 @@ Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of
 ## Where things are
 
 - `data/` holds every number. `rules.toml`, `text.toml` and `rulesets.toml` are for all wars. Each folder is a theatre: a country with its own map, units and campaigns. Its files can change any common number by naming the same table.
+- `data/<country>/page/` holds what the page says and shows of a country, and the sim never reads it: `people.toml` (who led what, and who took over when), `photos.toml`, `streets.toml`, `history.toml`, `plans.toml`, `links.toml` (Wikipedia), `doubts.toml` (where the game differs from the record), `kit.toml` (guns and cars), `paper.toml` (its newspapers) and `look.toml` (soils, plants, paints, and which side is blue). None of them has to be there. `node tools/pages.mjs` turns them into `web/src/data/made/`, where the type checker reads them, and Vite does so by itself when one is saved. Do not edit `made/`.
 - `crates/sim/src/data/mod.rs` lists the theatres. New ones go last, because a save knows a campaign by its place. A campaign of the kind `draft` shows in no menu.
 - `[scenario]` in `rules.toml` has what only a war of many months needs: units that are sent away, new tanks, lost divisions that are formed again, and a computer that stops to build up. It is all off unless a campaign turns it on, as `africa/full.toml` does. `cna front 8 scenario=full` shows how far east the front is as such a war goes on.
 - A page is built for one theatre. `web/src/sim/travel.ts` loads the page again for a war in another one.
@@ -73,9 +74,9 @@ Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of
 - `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `catalog.rs` the names and numbers that never change, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.
-- `look` in a theatre's `theatre.toml` picks a row of `COUNTRY` in `web/src/data/look.ts`: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees. Their shapes are in `render/land/flora.ts`: tufts of leaves, cut from the picture that `leaves.ts` draws, over a dark heart. `blow()` in `land/stand.ts` sways whatever has leaves; shadows keep still on purpose. `render/quality.ts` holds the levels of quality, and guesses one from the name of the graphics card; each patch is in random order, so a stand draws fewer by lowering its count.
+- `look` in a theatre's `theatre.toml` picks a land in one of the `page/look.toml` files: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees. Their shapes are in `render/land/flora.ts`: tufts of leaves, cut from the picture that `leaves.ts` draws, over a dark heart. `blow()` in `land/stand.ts` sways whatever has leaves; shadows keep still on purpose. `render/quality.ts` holds the levels of quality, and guesses one from the name of the graphics card; each patch is in random order, so a stand draws fewer by lowering its count.
 - `web/src/data` has the words, the colours, the sound cues and the changelog.
-- `web/src/data/wiki.ts` has the Wikipedia articles. `node tools/wiki.mjs` asks Wikipedia whether they are all still there.
+- `node tools/wiki.mjs` asks Wikipedia whether the articles in `links.toml`, `history.toml` and `kit.toml` are all still there.
 - `art/sfx/cues.json` says how each sound was made. `node tools/sfx.mjs` lists missing ones. Rendering needs `ELEVENLABS_API_KEY`.
 
 ## Rules for the code

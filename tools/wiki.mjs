@@ -1,23 +1,16 @@
-// Asks Wikipedia whether every article in web/src/data/wiki.ts is there, and prints what each is about.
+// Asks Wikipedia whether every article that the game links to is there, and prints what each is about.
 import { HISTORY } from "../web/src/data/calendar.ts";
-import * as pages from "../web/src/data/wiki.ts";
+import { KITS } from "../web/src/data/made/kit.ts";
+import * as links from "../web/src/data/made/links.ts";
+import { KIT } from "../web/src/data/wiki.ts";
 
 const titles = [
   ...new Set([
-    ...[pages.UNIT_PAGES, pages.PERSON_PAGES, pages.TANK_PAGES, pages.WAR_PAGES, pages.TOWN_PAGES].flatMap(
-      (p) => Object.values(p),
-    ),
+    ...Object.values(links).flatMap((p) => Object.values(p)),
     ...Object.values(HISTORY).flatMap((h) => h.flatMap((p) => p.page ?? [])),
-    ...[
-      ...Object.values(pages.KIT),
-      ...Object.values(pages.KIT_1944),
-      ...Object.values(pages.KIT_1945),
-      ...Object.values(pages.KIT_HILLS),
-      ...Object.values(pages.KIT_1950),
-      ...Object.values(pages.KIT_1931),
-      ...Object.values(pages.KIT_1972),
-      ...Object.values(pages.KIT_1939),
-    ].flatMap((k) => Object.values(k).map(([, title]) => title)),
+    ...[...Object.values(KIT), ...Object.values(KITS).flat()].flatMap(({ guns, at, cars }) =>
+      [guns, at, cars].map(([, title]) => title),
+    ),
   ]),
 ];
 let bad = 0;

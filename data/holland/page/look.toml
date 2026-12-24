@@ -1,0 +1,113 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Those with a look, tools and counters of their own. export type Nation = keyof typeof NATION; Label, box and painted block of the counters. export const COUNTER = { german: { base: "#8fa3b2", box: "#dbe3e6", wood: "#435463" }, italian: { base: "#93b98c", box: "#e0ebd3", wood: "#3d6342" }, commonwealth: { base: "#dd8c68", box: "#f6dfc9", wood: "#86402a" }, japanese: { base: "#d8b75c", box: "#f5ebc8", wood: "#75581c" }, american: { base: "#9db06a", box: "#e8edd2", wood: "#4a5a28" }, chinese: { base: "#83aac8", box: "#dce8f0", wood: "#2f4f69" }, soviet: { base: "#cf6f5e", box: "#f3d9d0", wood: "#6e2720" }, northkorean: { base: "#b58ba0", box: "#eddfe6", wood: "#5a2f45" }, northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" }, finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" }, } as const; Grease pencil for arrows on the map. export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" }; Inks of the paper map, after the War Office sheets of 1938 to 1943. export const PRINT = { page: "#f7e6bc", black: "#26211c", brown: "#9a5a30", road: "#b5321f", water: "#2a6f8f", grid: "#5f3f78", sea: "#c2d3cd", coast: "#4f9fb4", hills: "#ecbd78", sand: "#dcae8c", marsh: "#a9bf94", wood: "#a5c186", leaf: "#4a7a40", rice: "#cfdfc2", } as const; The lamp over the paper map. export const BRIGHT = 1.3; Vehicle paint, before the light tint of the side. The patterns are in render/crowd.ts. export const PAINT: Record<Nation, string> = { german: "#757f86", italian: "#c9ab72", commonwealth: "#d0b27c", japanese: "#8a7d4e", american: "#6b6f45", chinese: "#6f7f74", soviet: "#5d6b45", northkorean: "#5f6b47", northvietnamese: "#56633f", finnish: "#6d7565", }; export const UNIFORM: Record<Nation, string> = { german: "#a39c72", italian: "#a5a68a", commonwealth: "#d0ab70", japanese: "#a8955c", american: "#8b8a5c", chinese: "#8a93a0", soviet: "#9a8f66", northkorean: "#a3925f", northvietnamese: "#7c8452", finnish: "#e4e7e2", }; export const CAMO = { slate: "#5d6a66", silver: "#94a496", green: "#5f6b41", sand: "#c4a26c", earth: "#6a5236", stripe: "#c9a94e", }; Coats and cloth of 1944 in north-west Europe, where they are not those of the desert.
+[dress.paint]
+german = "#a3966a"
+commonwealth = "#686a48"
+american = "#62643f"
+
+[dress.uniform]
+german = "#7d8473"
+commonwealth = "#8c7650"
+american = "#80795a"
+
+# Holland in September: long strips of meadow and stubble between ditches, poplars, heath and pines on the sand.
+[land.polder]
+water = { shallow = "#7fa9a0", deep = "#2f5866", foam = "#e4e4d4" }
+ground = [
+  "#46798a",
+  "#90a05a",
+  "#b9a878",
+  "#94835f",
+  "#716c51",
+  "#e0cd9c",
+  "#6b7c51",
+  "#a1ae60",
+  "#8a7c5a",
+  "#6d98a0",
+  "#3f5f3b",
+  "#546d42",
+  "#9baa65",
+  "#5b8ea2",
+]
+bounce = "#6e734c"
+[land.polder.land]
+plainA = "#97a45a"
+plainB = "#7f9154"
+stonyA = "#c0ab7c"
+stonyB = "#a08c62"
+hillA = "#94875f"
+hillB = "#86636c"
+duneA = "#e6d5aa"
+duneB = "#cbb684"
+saltA = "#7a8755"
+saltB = "#5f6d4a"
+fieldA = "#859a58"
+fieldB = "#cdb86c"
+fieldC = "#637c4a"
+rockA = "#b8a37c"
+rockB = "#7d6b4e"
+beachA = "#eadcb6"
+scrubA = "#697549"
+greenA = "#5c6d43"
+roadA = "#5c5852"
+trackA = "#8d7750"
+streetA = "#b9ad86"
+[land.polder.flora]
+palm = "#798b4c"
+palmDry = "#a08a4c"
+trunk = "#6f5c48"
+juniper = "#5d7242"
+olive = "#7b8b51"
+thorn = "#8b6f74"
+stone = "#a89c80"
+[land.polder.town]
+walls = ["#a9654a", "#b87558", "#94563f", "#d8cdb6"]
+roof = "#8f7a55"
+tile = "#a65a42"
+shade = "#efe8d6"
+mole = "#a9a493"
+green = "#5f7466"
+iron = "#4b4f50"
+[land.polder.green]
+lie = [0.32, 0.45]
+rock = 1.4
+wooded = [0.35, 0.6]
+firs = 0.5
+bamboo = 0
+tilled = 1
+flooded = 0.3
+ripe = 0.3
+crops = [0.52, 0.7, 0.93]
+edges = 0.008
+groves = { rows = false, share = 0.07 }
+broad = 1
+spring = 0
+avenues = 0.6
+farms = 0.4
+seasons = false
+[land.polder.green.colours]
+jungleA = "#466332"
+jungleB = "#77894b"
+woodA = "#415839"
+woodB = "#808f4f"
+gloom = "#1d2e20"
+groveA = "#567040"
+groveB = "#859355"
+riceA = "#8da459"
+riceB = "#c9b968"
+riceC = "#8fa6a0"
+bund = "#6c7c4a"
+ploughed = "#8f7352"
+ditch = "#5b8894"
+riverA = "#7f9fa0"
+riverB = "#3f697a"
+bank = "#8f8f62"
+brook = "#5b8894"
+[land.polder.green.plots]
+wide = 10
+blocks = 6
+across = 9
+along = 2
+turned = 0.35
+bent = 0.12

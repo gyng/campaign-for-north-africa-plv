@@ -1,0 +1,351 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed, and
+# `field` who led the army for them. Photographs are in photos.toml.
+
+[people.race]
+axis = { name = "Erwin Rommel", rank = "Lieutenant General" }
+commonwealth = { name = "Archibald Wavell", rank = "General" }
+# Relieved on 16 May by Heinrich Kirchheim.
+light5 = { name = "Johannes Streich", rank = "Major General" }
+recon3 = { name = "Irnfried von Wechmar", rank = "Lieutenant Colonel" }
+# Wounded on 13 May; Maximilian von Herff stood in, then Walter Neumann-Silkow from 26 May.
+panzer15 = { name = "Hans-Karl von Esebeck", rank = "Major General" }
+ariete = { name = "Ettore Baldassarre", rank = "Major General" }
+brescia = { name = "Bortolo Zambon", rank = "Major General" }
+trento = { name = "Luigi Nuvoloni", rank = "Major General" }
+bologna = { name = "Mario Marghinotti", rank = "Major General" }
+# Until 20 April; Umberto Marchesi stood in, then Antonio Franceschini from 18 May.
+pavia = { name = "Pietro Zaglio", rank = "Brigadier General" }
+savona = { name = "Pietro Maggiani", rank = "Major General" }
+# Captured in early April, died of wounds on 10 April.
+armd3 = { name = "Reginald Rimington", rank = "Brigadier" }
+support2 = { name = "Henry Latham", rank = "Brigadier" }
+indian3 = { name = "Edward Vaughan", rank = "Brigadier" }
+aus18 = { name = "George Wootten", rank = "Brigadier" }
+aus20 = { name = "John Murray", rank = "Brigadier" }
+aus24 = { name = "Arthur Godfrey", rank = "Brigadier" }
+aus26 = { name = "Raymond Tovell", rank = "Brigadier" }
+guards22 = { name = "Ian Erskine", rank = "Brigadier" }
+support7 = { name = "William Gott", rank = "Brigadier" }
+indian11 = { name = "Reginald Savory", rank = "Brigadier" }
+armd7 = { name = "Hugh Russell", rank = "Brigadier" }
+polish = { name = "Stanisław Kopański", rank = "Brigadier General" }
+armd4 = { name = "Alexander Gatehouse", rank = "Brigadier" }
+south1 = { name = "Dan Pienaar", rank = "Brigadier" }
+
+[people.compass]
+libyan2 = { name = "Armando Pescatori", rank = "Major General" }
+libyan1 = { name = "Giovanni Cerio", rank = "Major General" }
+blackshirt4 = { name = "Fabio Merzari", rank = "Major General" }
+marmarica = { name = "Ruggero Tracchia", rank = "Major General" }
+blackshirt1 = { name = "Francesco Antonelli", rank = "Major General" }
+blackshirt2 = { name = "Francesco Argentino", rank = "Major General" }
+sirte = { name = "Vincenzo della Mura", rank = "Major General" }
+sabratha = { name = "Guido della Bona", rank = "Major General" }
+maletti = { name = "Pietro Maletti", rank = "Brigadier General" }
+babini = { name = "Valentino Babini", rank = "Brigadier General" }
+cirene = { name = "Alessandro de Guidi", rank = "Brigadier General" }
+catanzaro = { name = "Giuseppe Amico", rank = "Brigadier General" }
+armd4 = { name = "John Caunter", rank = "Brigadier" }
+armd7 = { name = "Hugh Russell", rank = "Brigadier" }
+indian5 = { name = "Wilfrid Lloyd", rank = "Brigadier" }
+indian11 = { name = "Reginald Savory", rank = "Brigadier" }
+british16 = { name = "Cyril Lomax", rank = "Brigadier" }
+selby = { name = "Arthur Selby", rank = "Brigadier" }
+aus16 = { name = "Arthur Allen", rank = "Brigadier" }
+aus17 = { name = "Stanley Savige", rank = "Brigadier" }
+aus19 = { name = "Horace Robertson", rank = "Brigadier" }
+hussars11 = { name = "John Combe", rank = "Lieutenant Colonel" }
+rtr7 = { name = "Roy Jerram", rank = "Lieutenant Colonel" }
+axis = { name = "Rodolfo Graziani", rank = "Marshal" }
+commonwealth = { name = "Archibald Wavell", rank = "General", field = "Richard O'Connor" }
+support7 = { name = "William Gott", rank = "Brigadier" }
+
+[people.crusader]
+panzer15 = { name = "Walter Neumann-Silkow", rank = "Major General" }
+panzer21 = { name = "Johann von Ravenstein", rank = "Major General" }
+light90 = { name = "Max Sümmermann", rank = "Major General" }
+bardia = { name = "Artur Schmitt", rank = "Major General" }
+savona = { name = "Fedele de Giorgis", rank = "Major General" }
+bologna = { name = "Alessandro Gloria", rank = "Major General" }
+brescia = { name = "Bortolo Zambon", rank = "Major General" }
+inf70 = { name = "Ronald Scobie", rank = "Major General" }
+south1 = { name = "George Brink", rank = "Major General" }
+south2 = { name = "Isaac de Villiers", rank = "Major General" }
+nz2 = { name = "Bernard Freyberg", rank = "Major General" }
+indian4 = { name = "Frank Messervy", rank = "Major General" }
+trieste = { name = "Alessandro Piazzoni", rank = "Major General" }
+trento = { name = "Giuseppe de Stefanis", rank = "Major General" }
+ariete = { name = "Mario Balotta", rank = "Brigadier General" }
+pavia = { name = "Antonio Franceschini", rank = "Brigadier General" }
+tank32 = { name = "Arthur Willison", rank = "Brigadier" }
+armd7 = { name = "George Davy", rank = "Brigadier" }
+armd22 = { name = "John Scott-Cockburn", rank = "Brigadier" }
+armd4 = { name = "Alexander Gatehouse", rank = "Brigadier" }
+support7 = { name = "Jock Campbell", rank = "Brigadier" }
+guards22 = { name = "John Marriott", rank = "Brigadier" }
+tank1 = { name = "Harry Watkins", rank = "Brigadier" }
+indian29 = { name = "Denys Reid", rank = "Brigadier" }
+armd2 = { name = "Raymond Briggs", rank = "Brigadier" }
+axis = { name = "Erwin Rommel", rank = "General" }
+commonwealth = { name = "Claude Auchinleck", rank = "General", field = "Alan Cunningham" }
+recon3 = { name = "Irnfried von Wechmar", rank = "Lieutenant Colonel" }
+polish = { name = "Stanisław Kopański", rank = "Brigadier General" }
+
+[people.gazala]
+panzer15 = { name = "Gustav von Vaerst", rank = "Major General" }
+panzer21 = { name = "Georg von Bismarck", rank = "Major General" }
+light90 = { name = "Ulrich Kleemann", rank = "Major General" }
+inf50 = { name = "William Ramsden", rank = "Major General" }
+south2 = { name = "Hendrik Klopper", rank = "Major General" }
+indian5 = { name = "Harold Briggs", rank = "Major General" }
+indian10 = { name = "Thomas Rees", rank = "Major General" }
+ariete = { name = "Giuseppe de Stefanis", rank = "Major General" }
+sabratha = { name = "Mario Soldarelli", rank = "Major General" }
+littorio = { name = "Gervasio Bitossi", rank = "Major General" }
+trieste = { name = "Arnaldo Azzi", rank = "Brigadier General" }
+brescia = { name = "Giacomo Lombardi", rank = "Brigadier General" }
+trento = { name = "Francesco Scotti", rank = "Brigadier General" }
+pavia = { name = "Arturo Torriano", rank = "Brigadier General" }
+french1 = { name = "Pierre Kœnig", rank = "Brigadier General" }
+aus9 = { name = "Leslie Morshead", rank = "Lieutenant General" }
+nz2 = { name = "Bernard Freyberg", rank = "Lieutenant General" }
+british150 = { name = "Cecil Haydon", rank = "Brigadier" }
+indian3 = { name = "Anthony Filose", rank = "Brigadier" }
+motor7 = { name = "Callum Renton", rank = "Brigadier" }
+armd4 = { name = "George Richards", rank = "Brigadier" }
+armd2 = { name = "Raymond Briggs", rank = "Brigadier" }
+armd22 = { name = "William Carr", rank = "Brigadier" }
+guards201 = { name = "John Marriott", rank = "Brigadier" }
+tank1 = { name = "William O'Carroll", rank = "Brigadier" }
+tank32 = { name = "Arthur Willison", rank = "Brigadier" }
+indian29 = { name = "Denys Reid", rank = "Brigadier" }
+indian11 = { name = "Andrew Anderson", rank = "Brigadier" }
+axis = { name = "Erwin Rommel", rank = "Colonel General" }
+commonwealth = { name = "Claude Auchinleck", rank = "General", field = "Neil Ritchie" }
+south1 = { name = "Dan Pienaar", rank = "Major General" }
+
+[people.alamein]
+panzer21 = { name = "Heinz von Randow", rank = "Major General" }
+light90 = { name = "Theodor von Sponeck", rank = "Major General" }
+light164 = { name = "Carl-Hans Lungershausen", rank = "Major General" }
+ramcke = { name = "Bernhard Ramcke", rank = "Major General" }
+inf51 = { name = "Douglas Wimberley", rank = "Major General" }
+indian4 = { name = "Francis Tuker", rank = "Major General" }
+inf50 = { name = "John Nichols", rank = "Major General" }
+inf44 = { name = "Ivor Hughes", rank = "Major General" }
+panzer15 = { name = "Gustav von Vaerst", rank = "Major General" }
+ariete = { name = "Francesco Arena", rank = "Major General" }
+littorio = { name = "Gervasio Bitossi", rank = "Major General" }
+brescia = { name = "Brunetto Brunetti", rank = "Major General" }
+bologna = { name = "Alessandro Gloria", rank = "Major General" }
+folgore = { name = "Enrico Frattini", rank = "Major General" }
+trieste = { name = "Francesco La Ferla", rank = "Brigadier General" }
+trento = { name = "Giorgio Masina", rank = "Brigadier General" }
+pavia = { name = "Nazzareno Scattaglia", rank = "Brigadier General" }
+french1 = { name = "Pierre Kœnig", rank = "Brigadier General" }
+commonwealth = { name = "Bernard Montgomery", rank = "Lieutenant General" }
+aus9 = { name = "Leslie Morshead", rank = "Lieutenant General" }
+nz2 = { name = "Bernard Freyberg", rank = "Lieutenant General" }
+armd9 = { name = "John Currie", rank = "Brigadier" }
+armd22 = { name = "Philip Roberts", rank = "Brigadier" }
+armd4 = { name = "Mark Roddick", rank = "Brigadier" }
+armd2 = { name = "Arthur Fisher", rank = "Brigadier" }
+motor7 = { name = "Thomas Bosvile", rank = "Brigadier" }
+armd8 = { name = "Edward Custance", rank = "Brigadier" }
+armd24 = { name = "Arthur Kenchington", rank = "Brigadier" }
+# Rommel was ill in Austria when the battle began. Stumme died on its first day.
+axis = { name = "Erwin Rommel", rank = "Field Marshal", field = "Georg Stumme" }
+south1 = { name = "Dan Pienaar", rank = "Major General" }
+
+[people.full]
+axis = { name = "Rodolfo Graziani", rank = "Marshal" }
+commonwealth = { name = "Archibald Wavell", rank = "General", field = "Richard O'Connor" }
+leader = { name = "Erwin Rommel", rank = "Lieutenant General" }
+nz4 = { name = "Edward Puttick", rank = "Brigadier" }
+armd1 = { name = "Harold Charrington", rank = "Brigadier" }
+
+[people.earlier]
+pistoia = { name = "Guglielmo Negro", rank = "Major General" }
+fascisti = { name = "Ismaele Di Nisio", rank = "Brigadier General" }
+
+[people.passes]
+panzer15 = { name = "Walter Neumann-Silkow", rank = "Major General" }
+light5 = { name = "Johann von Ravenstein", rank = "Major General" }
+halfaya = { name = "Wilhelm Bach", rank = "Captain" }
+trento = { name = "", rank = "" }
+
+[people.derna]
+ponath = { name = "Gustav Ponath", rank = "Lieutenant Colonel" }
+schwerin = { name = "Gerhard von Schwerin", rank = "Lieutenant Colonel" }
+
+# Those who took over later, and from which day.
+[after.race]
+light5 = [
+  { from = "1941-05-16", name = "Heinrich Kirchheim", rank = "Major General" },
+  { from = "1941-05-31", name = "Johann von Ravenstein", rank = "Major General" },
+]
+panzer15 = [
+  { from = "1941-05-13", name = "Maximilian von Herff", rank = "Colonel" },
+  { from = "1941-05-26", name = "Walter Neumann-Silkow", rank = "Major General" },
+]
+pavia = [
+  { from = "1941-04-21", name = "Umberto Marchesi", rank = "Brigadier General" },
+  { from = "1941-05-18", name = "Antonio Franceschini", rank = "Brigadier General" },
+]
+armd3 = [
+  { from = "1941-04-08", name = "Henry Drew", rank = "Lieutenant Colonel" },
+  { from = "1941-06-02", name = "George Davy", rank = "Colonel" },
+]
+
+# Those who took over later, and from which day.
+[after.crusader]
+panzer21 = [
+  { from = "1941-12-01", name = "Karl Böttcher", rank = "Major General" },
+]
+panzer15 = [
+  { from = "1941-12-06", name = "Erwin Menny", rank = "Colonel" },
+  { from = "1941-12-09", name = "Gustav von Vaerst", rank = "Major General" },
+]
+light90 = [
+  { from = "1941-12-10", name = "Richard Veith", rank = "Major General" },
+]
+trieste = [
+  { from = "1941-12-11", name = "Arnaldo Azzi", rank = "Brigadier General" },
+]
+brescia = [
+  { from = "1942-01-02", name = "Giacomo Lombardi", rank = "Brigadier General" },
+]
+commonwealth = [
+  { from = "1941-11-26", name = "Claude Auchinleck", rank = "General", field = "Neil Ritchie" },
+]
+
+# Those who took over later, and from which day.
+[after.gazala]
+panzer15 = [
+  { from = "1942-05-28", name = "Eduard Crasemann", rank = "Colonel" },
+]
+ariete = [
+  { from = "1942-06-28", name = "Francesco Arena", rank = "Brigadier General" },
+]
+littorio = [
+  { from = "1942-07-08", name = "Emilio Becuzzi", rank = "Brigadier General" },
+]
+guards201 = [
+  { from = "1942-06-17", name = "George Johnson", rank = "Brigadier" },
+]
+armd22 = [
+  { from = "1942-07-07", name = "Arthur Fisher", rank = "Brigadier" },
+]
+axis = [
+  { from = "1942-06-22", name = "Erwin Rommel", rank = "Field Marshal" },
+]
+commonwealth = [
+  { from = "1942-06-25", name = "Claude Auchinleck", rank = "General" },
+]
+
+# Those who took over later, and from which day.
+[after.alamein]
+axis = [
+  { from = "1942-10-25", name = "Erwin Rommel", rank = "Field Marshal" },
+]
+
+# Those who took over later, and from which day.
+[after.full]
+axis = [
+  { from = "1941-02-11", name = "Italo Gariboldi", rank = "General" },
+  { from = "1941-07-19", name = "Ettore Bastico", rank = "General" },
+  { from = "1942-01-30", name = "Erwin Rommel", rank = "Colonel General", under = "Ettore Bastico" },
+  { from = "1942-06-22", name = "Erwin Rommel", rank = "Field Marshal", under = "Ettore Bastico" },
+  { from = "1942-09-23", name = "Erwin Rommel", rank = "Field Marshal", under = "Ettore Bastico", field = "Georg Stumme" },
+  { from = "1942-10-25", name = "Erwin Rommel", rank = "Field Marshal", under = "Ettore Bastico" },
+]
+commonwealth = [
+  { from = "1941-02-11", name = "Archibald Wavell", rank = "General" },
+  { from = "1941-02-27", name = "Archibald Wavell", rank = "General", field = "Philip Neame" },
+  { from = "1941-04-07", name = "Archibald Wavell", rank = "General" },
+  { from = "1941-04-14", name = "Archibald Wavell", rank = "General", field = "Noel Beresford-Peirse" },
+  { from = "1941-07-05", name = "Claude Auchinleck", rank = "General", field = "Noel Beresford-Peirse" },
+  { from = "1941-09-24", name = "Claude Auchinleck", rank = "General", field = "Alan Cunningham" },
+  { from = "1941-11-26", name = "Claude Auchinleck", rank = "General", field = "Neil Ritchie" },
+  { from = "1942-06-25", name = "Claude Auchinleck", rank = "General" },
+  { from = "1942-08-15", name = "Harold Alexander", rank = "General", field = "Bernard Montgomery" },
+]
+catanzaro = [
+  { from = "1940-09-25", name = "Lorenzo Mugnai", rank = "Brigadier General" },
+  { from = "1940-12-06", name = "Giuseppe Amico", rank = "Brigadier General" },
+]
+ariete = [
+  { from = "1941-07-11", name = "Ismaele Di Nisio", rank = "Brigadier General" },
+  { from = "1941-07-22", name = "Mario Balotta", rank = "Brigadier General" },
+  { from = "1942-01-20", name = "Giuseppe de Stefanis", rank = "Major General" },
+  { from = "1942-07-26", name = "Adolfo Infante", rank = "Major General" },
+  { from = "1942-09-17", name = "Francesco Arena", rank = "Major General" },
+]
+trento = [
+  { from = "1941-08-26", name = "Giuseppe de Stefanis", rank = "Major General" },
+  { from = "1942-01-20", name = "Carlo Gotti", rank = "Brigadier General" },
+  { from = "1942-02-18", name = "Francesco Scotti", rank = "Brigadier General" },
+  { from = "1942-10-14", name = "Giorgio Masina", rank = "Brigadier General" },
+]
+brescia = [
+  { from = "1942-07-17", name = "Dino Parri", rank = "Major General" },
+  { from = "1942-08-16", name = "Giovanni Battista Oxilia", rank = "Major General" },
+  { from = "1942-09-09", name = "Alessandro Predieri", rank = "Major General" },
+  { from = "1942-10-19", name = "Brunetto Brunetti", rank = "Major General" },
+]
+pavia = [
+  { from = "1942-04-09", name = "Arturo Torriano", rank = "Brigadier General" },
+  { from = "1942-09-21", name = "Nazzareno Scattaglia", rank = "Brigadier General" },
+]
+bologna = [
+  { from = "1941-09-04", name = "Alessandro Gloria", rank = "Major General" },
+]
+savona = [
+  { from = "1941-11-04", name = "Fedele de Giorgis", rank = "Major General" },
+]
+sabratha = [
+  { from = "1941-05-26", name = "Mario Soldarelli", rank = "Brigadier General" },
+]
+trieste = [
+  { from = "1942-07-31", name = "Francesco La Ferla", rank = "Brigadier General" },
+]
+littorio = [
+  { from = "1942-08-01", name = "Carlo Ceriana-Mayneri", rank = "Major General" },
+  { from = "1942-09-21", name = "Gervasio Bitossi", rank = "Major General" },
+]
+pistoia = [
+  { from = "1942-07-21", name = "Giuseppe Falugi", rank = "Brigadier General" },
+]
+panzer21 = [
+  { from = "1942-02-11", name = "Georg von Bismarck", rank = "Major General" },
+  { from = "1942-09-18", name = "Heinz von Randow", rank = "Major General" },
+]
+panzer15 = [
+  { from = "1942-07-15", name = "Heinz von Randow", rank = "Major General" },
+  { from = "1942-08-25", name = "Gustav von Vaerst", rank = "Major General" },
+]
+light90 = [
+  { from = "1942-04-10", name = "Ulrich Kleemann", rank = "Major General" },
+]
+support7 = [
+  { from = "1941-09-12", name = "Jock Campbell", rank = "Brigadier" },
+]
+hussars11 = [
+  { from = "1941-04-03", name = "W. I. Leetham", rank = "Lieutenant Colonel" },
+]
+guards22 = [
+  { from = "1941-10-20", name = "John Marriott", rank = "Brigadier" },
+]
+armd22 = [
+  { from = "1942-02-08", name = "William Carr", rank = "Brigadier" },
+  { from = "1942-07-27", name = "Philip Roberts", rank = "Brigadier" },
+]
+armd23 = [
+  { from = "1942-07-31", name = "George Richards", rank = "Brigadier" },
+]
+south1 = [
+  { from = "1942-03-10", name = "Dan Pienaar", rank = "Major General" },
+]
+south2 = [
+  { from = "1942-05-14", name = "Hendrik Klopper", rank = "Major General" },
+]

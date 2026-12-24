@@ -175,7 +175,7 @@ function growth(easel: Easel, plots: Record<string, { value: unknown }>) {
 
 /** The shaders that `grain` uses. */
 export const graining = (green: boolean) => [TINTS, SLOPES, DOTS, ...(green ? [CROWNS, PLOTS] : [])];
-export function grain(renderer: THREE.WebGLRenderer, green: Green | null) {
+export function grain(renderer: THREE.WebGLRenderer, green: Green | undefined) {
   const easel = new Easel(renderer);
   const make = (shader: string) => {
     const t = new THREE.WebGLRenderTarget(SIZE, SIZE, {

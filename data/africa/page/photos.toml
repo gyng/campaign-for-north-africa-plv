@@ -1,0 +1,247 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+[photo."Bernard Montgomery"]
+file = "montgomery.webp"
+credit = "Edward Malindine (attributed) / Imperial War Museums, TR 1036"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Sir_Bernard_Montgomery_in_England,_1943_TR1036_(cropped).jpg"
+
+[photo."Claude Auchinleck"]
+file = "auchinleck.webp"
+credit = "Cecil Beaton / Imperial War Museums"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Claude_Auchinleck_Cecil_Beaton_photo.jpg"
+
+[photo."Harold Alexander"]
+file = "alexander.webp"
+credit = "Trievnor, Royal Air Force / Imperial War Museums, CNA 1074"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Alexander,_Deputy_Commander-in-Chief_Allied_Forces_in_North_Africa,_discussing_future_operations_with_the_Supreme_Commander,_General_Eisenhower,_in_Tunisia,_26_July_1943._CNA1074.jpg"
+
+[photo."Italo Gariboldi"]
+file = "gariboldi.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:ItaloGariboldi.jpg"
+
+[photo."Ettore Bastico"]
+file = "bastico.webp"
+credit = "Unknown photographer / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Ettore_Bastico.jpg"
+
+[photo."Rodolfo Graziani"]
+file = "graziani.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Marshal_Rodolfo_Graziani_potrait.jpg"
+
+[photo."Leslie Morshead"]
+file = "morshead.webp"
+credit = "G. Silk / Australian War Memorial, 009517"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Morshead_(AWM_009517).jpg"
+
+[photo."Bernard Freyberg"]
+file = "freyberg.webp"
+credit = "Unknown photographer / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Freyburg_Bernard_Cyril_(2-507).jpg"
+
+[photo."Pierre Kœnig"]
+file = "koenig.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Marie-Pierre_K%C5%93nig.jpg"
+
+[photo."Jock Campbell"]
+file = "campbell.webp"
+credit = "G. Keating, No 1 Army Film & Photographic Unit / Imperial War Museums, E 8263"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:JockCampbell.jpg"
+
+[photo."Frank Messervy"]
+file = "messervy.webp"
+credit = "No 9 Army Film & Photographic Unit / Imperial War Museums, IND 3143"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:British_Generals_1939-1945_IND3143.jpg"
+
+[photo."Hendrik Klopper"]
+file = "klopper.webp"
+credit = "South African National War Museum"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MajGenHBKlopper.JPG"
+
+[photo."Johann von Ravenstein"]
+file = "ravenstein.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Von_Ravenstein_1942_(cropped).jpg"
+
+[photo."Arthur Allen"]
+file = "allen.webp"
+credit = "Matson Collection / Library of Congress"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Arthur_Samuel_Allen_in_Palestine,_February_1940.jpg"
+
+[photo."Horace Robertson"]
+file = "robertson.webp"
+credit = "Bert Winter, RAAF / Burnie Regional Museum"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Japanese_surrender_in_New_Guinea,_WW2,_1945,_Horace_Robertson.jpg"
+
+[photo."Gustav von Vaerst"]
+file = "vaerst.webp"
+credit = "Valtingojer / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Gustav_von_V%C3%A4rst_(cropped).jpg"
+
+[photo."Ronald Scobie"]
+file = "scobie.webp"
+credit = "Tanner, War Office / Imperial War Museums, TR 2736"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:The_Second_World_War-_Personalities_TR2736_(cropped).jpg"
+
+[photo."George Brink"]
+file = "brink.webp"
+credit = "South African National War Museum"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:GenGBrink.JPG"
+
+[photo."Isaac de Villiers"]
+file = "villiers.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Isaac_Pierre_de_Villiers.jpg"
+
+[photo."Stanley Savige"]
+file = "savige.webp"
+credit = "Unknown photographer / Australian War Memorial, 019443"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:6th_Division_Staff_1940_AWM019443.jpg"
+
+[photo."Thomas Rees"]
+file = "rees.webp"
+credit = "Taylor, No 9 Army Film & Photographic Unit / Imperial War Museums, SE 3257"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:The_War_in_the_Far_East-_the_Burma_Campaign_1941-1945_SE3257.jpg"
+
+[photo."Georg von Bismarck"]
+file = "bismarck.webp"
+credit = "Bundesarchiv, Bild 101I-784-0232-37A / Otto / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-784-0232-37A,_Nordafrika,_Erwin_Rommel,_Georg_v._Bismarck.jpg"
+
+[photo."Giuseppe de Stefanis"]
+file = "stefanis.webp"
+credit = "Unknown photographer, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Giuseppe_De_Stefanis.jpg"
+
+[photo."Douglas Wimberley"]
+file = "wimberley.webp"
+credit = "Lockyear, War Office / Imperial War Museums, H 7363"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Douglas_Neil_Wimberley_in_Inverness,_17_February_1941_IWM_H_7363_(cropped).jpg"
+
+[photo."Bernhard Ramcke"]
+file = "ramcke.webp"
+credit = "Bundesarchiv, Bild 101I-548-0725-28 / Stocker / CC-BY-SA 3.0, cropped by MisterBee1966"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-548-0725-28,_Nordafrika,_Bernhard-Hermann_Ramcke_(cropped).jpg"
+
+[photo."Heinz von Randow"]
+file = "randow.webp"
+credit = "Ovrandow, Wikimedia Commons"
+licence = "CC BY-SA 3.0"
+source = "https://commons.wikimedia.org/wiki/File:Portrait_of_Heinz_von_Randow.jpeg"
+
+[photo."Mario Balotta"]
+file = "balotta.webp"
+credit = "Amb2102, Wikimedia Commons"
+licence = "CC BY-SA 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Mario_Balotta_in_alta_uniforme.jpg"
+
+[photo."Erwin Rommel"]
+file = "axis.webp"
+credit = "Valtingojer / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Rommel_Erwin_(2-2013).jpg"
+
+[photo."Archibald Wavell"]
+file = "commonwealth.webp"
+credit = "James Jarche, No 1 Army Film & Photographic Unit / Imperial War Museums, E 5448"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:British_Generals_1939-1945_E5448.jpg"
+
+[photo."Johannes Streich"]
+file = "light5.webp"
+credit = "Bundesarchiv, Bild 146-1993-095-33A / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1993-095-33A,_Johannes_Streich.jpg"
+
+[photo."Irnfried von Wechmar"]
+file = "recon3.webp"
+credit = "Gessl / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Dow%C3%B3dca_batalionu_rozpoznawczego_Freiherr_von_Wechmar_podczas_rozmowy_z_oficerami_(2-2037).jpg"
+
+[photo."Hans-Karl von Esebeck"]
+file = "panzer15.webp"
+credit = "Unknown author / Narodowe Archiwum Cyfrowe"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Hans-Karl_Freiherr_von_Esebeck.jpg"
+
+[photo."Ettore Baldassarre"]
+file = "ariete.webp"
+credit = "Unknown author"
+licence = "Public domain"
+source = "https://en.wikipedia.org/wiki/File:Ettore_Baldassarre.jpg"
+
+[photo."Luigi Nuvoloni"]
+file = "trento.webp"
+credit = "Unknown author"
+licence = "Public domain"
+source = "https://it.wikipedia.org/wiki/File:Luigi_Nuvoloni_generale.jpg"
+
+[photo."George Wootten"]
+file = "aus18.webp"
+credit = "Australian War Memorial, 085558"
+licence = "Public domain"
+source = "https://www.awm.gov.au/collection/085558"
+
+[photo."John Murray"]
+file = "aus20.webp"
+credit = "Thomas Fisher / Australian War Memorial, 020805"
+licence = "Public domain"
+source = "https://www.awm.gov.au/collection/C5169"
+
+[photo."Arthur Godfrey"]
+file = "aus24.webp"
+credit = "Thomas Fisher / Australian War Memorial, 020726"
+licence = "Public domain"
+source = "https://www.awm.gov.au/collection/C5091"
+
+[photo."Raymond Tovell"]
+file = "aus26.webp"
+credit = "Thomas Fisher / Australian War Memorial, 020802"
+licence = "Public domain"
+source = "https://www.awm.gov.au/collection/020802"
+
+[photo."William Gott"]
+file = "support7.webp"
+credit = "William George Vanderson / Imperial War Museums, E 2623"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Lieutenant_General_Gott.jpg"
+
+[photo."Stanisław Kopański"]
+file = "polish.webp"
+credit = "Unknown author"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Kopanski_Stanislaw.jpg"
+
+[photo."Dan Pienaar"]
+file = "south1.webp"
+credit = "Official photographer / Springbok Record"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MajGenDanPienaar1942.JPG"

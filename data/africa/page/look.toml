@@ -1,0 +1,66 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The German army in Africa was told on 17 March 1941 to paint its dark grey vehicles yellow-brown. That took time, so they are
+# grey under the dust in 1941, and brown from 1942.
+[dress.later]
+from = "1942"
+[dress.later.paint]
+german = "#9a8050"
+
+[land.desert]
+water = { shallow = "#5fb8b0", deep = "#1c5068", foam = "#f4f0dd" }
+ground = [
+  "#3a7f93",
+  "#dcbd84",
+  "#c4a677",
+  "#ab9058",
+  "#84894f",
+  "#e6b768",
+  "#d5cfb6",
+  "#7d9a52",
+  "#97714a",
+  "#c0a56e",
+  "#4f6f3a",
+  "#6d7c45",
+  "#8fa25c",
+  "#4b8396",
+]
+bounce = "#8c6f45"
+[land.desert.land]
+plainA = "#dfc391"
+plainB = "#c9a36a"
+stonyA = "#c8ab7e"
+stonyB = "#a88a64"
+hillA = "#8f8a4c"
+hillB = "#877345"
+duneA = "#efc885"
+duneB = "#d49a50"
+saltA = "#ece4d0"
+saltB = "#b9a684"
+fieldA = "#80924e"
+fieldB = "#a8a552"
+fieldC = "#566f40"
+rockA = "#cdb088"
+rockB = "#7d5d40"
+beachA = "#efdcb0"
+scrubA = "#6b6a3c"
+greenA = "#506a31"
+roadA = "#5a5046"
+trackA = "#7a5633"
+streetA = "#e3cda2"
+[land.desert.flora]
+palm = "#7d9a4a"
+palmDry = "#a08a52"
+trunk = "#7a5f43"
+juniper = "#566b39"
+olive = "#8d9866"
+thorn = "#a49a62"
+stone = "#a68c69"
+[land.desert.town]
+walls = ["#fbf3e2", "#f3e6cb", "#ecdab6", "#fffaf0"]
+roof = "#d9c49a"
+tile = "#b8694a"
+shade = "#5c4f42"
+mole = "#cdbd9c"
+green = "#6d9a80"
+iron = "#4d4a44"

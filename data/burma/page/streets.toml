@@ -1,0 +1,25 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Burma
+[town.rangoon]
+from = "1912"
+# Squares along the river, laid out by the British in 1852, and wide roads north to the Shwedagon.
+streets = [
+  "-1.05,0.3 -0.4,0.45 0.4,0.5 1.05,0.62",
+  "-0.05,0.75 -0.05,0.2 -0.1,-0.4 -0.2,-1.05",
+  "-0.95,0.0 0.8,0.2",
+  "-0.75,-0.95 -0.55,0.35",
+]
+quarters = [
+  { area = "-1,0.12 1.05,0.22 1.05,0.85 -1,0.72", turn = 5, gaps = [0.17, 0.15] },
+  { area = "-0.9,-1 0.2,-1 0.15,0.1 -0.9,0", turn = -22, gaps = [0.36, 0.42] },
+]
+
+[town.mandalay]
+# Mindon's city of 1857 is all squares. The palace is in the north-east.
+streets = ["-1,0.1 1,0.1", "-0.15,-1 -0.15,1", "0.4,0.1 0.4,1", "-0.6,-0.8 -0.6,0.9"]
+quarters = [{ area = "-1,-1 1,-1 1,1 -1,1", turn = 0, gaps = [0.22, 0.22] }]
+
+[town.moulmein]
+streets = ["-0.15,-1 -0.1,0 -0.15,1", "0.25,-0.9 0.25,0.9"]
+quarters = [{ area = "-0.5,-1 0.5,-1 0.5,1 -0.5,1", turn = 88, gaps = [0.2, 0.26] }]

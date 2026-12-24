@@ -1,0 +1,14 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "japanese"
+guns = ["75 mm mountain guns", "Type 94 75 mm mountain gun"]
+at = ["37 mm Type 94", "Type 94 37 mm anti-tank gun"]
+cars = ["Type 94 tankette", "Type 94 tankette"]
+
+[[kit]]
+nation = "commonwealth"
+guns = ["3.7-inch howitzers and 25-pounders", "QF 3.7-inch mountain howitzer"]
+at = ["6-pounder", "Ordnance QF 6-pounder"]
+cars = ["Armoured cars and Stuarts", "M3 Stuart"]

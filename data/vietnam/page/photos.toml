@@ -1,0 +1,26 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+# Vietnam
+[photo."Cao Van Vien"]
+file = "caovanvien.webp"
+credit = "Government of the Republic of Vietnam"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Portrait_of_Cao_Văn_Viên,_Commander_of_the_Vietnamese_Armed_Forces_General_Staff.jpg"
+
+[photo."Le Van Hung"]
+file = "levanhung.webp"
+credit = "Embassy of the Republic of Vietnam"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Le_Van_Hung_,_commander_of_the_defense_force_in_An_Loc_,_the_undisputed_hero_of_the_siege.jpg"
+
+[photo."Nguyen Khoa Nam"]
+file = "nguyenkhoanam.webp"
+credit = "Armed Forces of the Republic of Vietnam"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Nguyenkhoanam.jpg"
+
+[photo."Le Quang Luong"]
+file = "lequangluong.webp"
+credit = "General Political Warfare Department, Republic of Vietnam"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Colonel_Le_Quang_Luong_in_An_Lộc,_1972.jpg"

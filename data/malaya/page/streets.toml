@@ -1,0 +1,59 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Malaya
+[town.singapore]
+# After a town map of the 1930s (National University of Singapore, Historical Maps) and the survey sheet of 1935. Beach Road and North Bridge Road run
+# along the sea, Serangoon Road and Orchard Road go inland, and Chinatown lies over the river. The shore of our map runs
+# more to the west here than the real one, and Chinatown is turned with it.
+streets = [
+  "0.1,0.3 0.42,-0.02 0.95,-0.5",
+  "-0.02,0.12 0.25,-0.15 0.8,-0.65",
+  "0.12,-0.1 0.14,-0.55 0.3,-1.1",
+  "0.15,-0.05 -0.15,-0.32 -0.6,-0.5 -1.1,-0.65",
+  "-0.02,0.12 -0.35,0.24 -0.9,0.27",
+  "0,0.25 -0.4,0.25 -1.1,0.27",
+  "-0.1,0.02 -0.5,-0.06 -1.1,-0.12",
+  "0.5,-0.4 0.95,-0.75 1.3,-0.9",
+]
+quarters = [
+  { area = "0,0.12 0.12,0.4 1.1,-0.5 0.75,-0.85 0.1,-0.15", turn = -44, gaps = [0.18, 0.2] },
+  { area = "0,-0.2 0.55,-0.6 0.45,-1.1 0,-1", turn = -80, gaps = [0.18, 0.2] },
+  { area = "-1.1,0.12 0.05,0.12 0.15,0.6 -1.1,0.6", turn = 6, gaps = [0.19, 0.23] },
+  { area = "-1.1,-0.95 0,-0.6 0.05,0.05 -1.1,0.12", turn = 24, gaps = [0.27, 0.34], crooked = 0.5 },
+]
+water = ["-0.8,0.02 -0.7,0.1 -0.5,0.06 -0.3,0.14 -0.12,0.12 0,0.2 0.08,0.3 0.1,0.45 0.1,0.8"]
+dense = 1.7
+
+[town.penang]
+# George Town fills the corner of the island: Light Street and Beach Street meet at the fort.
+streets = [
+  "0.55,-0.6 0.5,0 0.3,0.8",
+  "0.55,-0.6 -0.1,-0.55 -1,-0.65",
+  "0.5,-0.15 0,-0.05 -0.4,0.15",
+  "-0.1,-0.55 -0.35,0.2 -0.6,0.9",
+]
+quarters = [
+  { area = "-0.2,-0.7 0.65,-0.7 0.45,0.7 -0.5,0.4", turn = 14, gaps = [0.18, 0.2] },
+  { area = "-1,-0.7 -0.2,-0.65 -0.5,0.5 -1,0.6", turn = 20, gaps = [0.3, 0.36] },
+]
+
+[town.lumpur]
+# Batu Road runs north from the place where the two rivers meet. High Street and Petaling Street run south.
+streets = ["0,0 -0.05,-0.4 -0.2,-1", "0,0 0.1,0.45 0.2,1", "0,0 0.5,-0.2 1,-0.25"]
+quarters = [
+  { area = "-0.1,0 0.5,-0.1 0.5,0.7 0.05,0.7", turn = 76, gaps = [0.17, 0.2] },
+  { area = "-0.35,-1 0.35,-1 0.25,-0.1 -0.2,-0.1", turn = 80, gaps = [0.22, 0.25] },
+  { area = "-1,-0.6 -0.35,-0.6 -0.25,0.5 -1,0.6", turn = 30, gaps = [0.36, 0.4], crooked = 0.6 },
+]
+
+[town.ipoh]
+# Old Town on the west bank of the Kinta, and New Town on the east.
+streets = ["-0.9,0 0,0.02 0.95,0.08", "-0.35,-0.7 -0.32,0.7", "0.3,-0.7 0.35,0.75"]
+quarters = [{ area = "-0.7,-0.7 0.8,-0.7 0.8,0.7 -0.7,0.7", turn = 6, gaps = [0.18, 0.21] }]
+
+[town.malacca]
+streets = ["-0.8,-0.45 -0.2,-0.1 0,0.05", "0,0.05 0.35,0.35 0.8,0.7", "0,0.05 0.2,-0.8"]
+quarters = [
+  { area = "-0.8,-0.7 0.1,-0.4 0.1,0.15 -0.7,0", turn = 32, gaps = [0.16, 0.24] },
+  { area = "0,-0.2 0.8,0 0.8,0.8 0.2,0.4", turn = 40, gaps = [0.3, 0.34] },
+]
