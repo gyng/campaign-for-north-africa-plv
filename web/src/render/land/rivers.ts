@@ -27,11 +27,23 @@ const OPEN = 5;
 /** Half the width of a deck, and what it is above the banks. */
 const [DECK, RISE] = [0.075, 0.014];
 
+/** Where a river is as wide as a lake. */
+function broads(grid: Grid, terrain: Uint8Array) {
+  const wide = new Set<number>();
+  const wet = (h: number) => h >= 0 && terrain[h] === RIVER;
+  terrain.forEach((_, h) => {
+    if (!wet(h)) return;
+    const beside = around(grid, h);
+    if (beside.filter(wet).length >= OPEN) for (const n of [h, ...beside]) if (wet(n)) wide.add(n);
+  });
+  return wide;
+}
+
 /** Hexes of sea with land all round are a lake, unless there are more than this. */
 const POND = 400;
 /** How soft the shore of a lake is drawn, and what all hexes add up to at that softness. */
 const [MELT, WHOLE] = [2.2, 1.649];
-/** The terrain with every closed piece of sea as fresh water. */
+/** The terrain with every closed piece of sea as fresh water, and with every wide river mouth as sea. */
 export function fresh(grid: Grid, terrain: Uint8Array) {
   const out = terrain.slice();
   const seen = new Uint8Array(terrain.length);
@@ -47,6 +59,19 @@ export function fresh(grid: Grid, terrain: Uint8Array) {
       }
     if (closed && all.length < POND) for (const at of all) out[at] = LAKE;
   }
+  // The rules let units over an estuary, so it is a river there. It looks like the sea that it opens on.
+  const open = [...broads(grid, terrain)];
+  const salt = open.filter((h) =>
+    around(grid, h).some((n) => n >= 0 && terrain[n] === SEA && out[n] === SEA),
+  );
+  const joined = new Set(salt);
+  for (const at of salt)
+    for (const n of around(grid, at))
+      if (open.includes(n) && !joined.has(n)) {
+        joined.add(n);
+        salt.push(n);
+      }
+  for (const h of joined) out[h] = SEA;
   return out;
 }
 
@@ -58,12 +83,8 @@ export function rivers(core: Core, grid: Grid, terrain: Uint8Array, broad: numbe
   const ways = (["road", "track", "rail"] as const).map((l) => core.layer(l));
   const beside = Array.from({ length: terrain.length }, (_, h) => around(grid, h));
   const wet = (h: number) => h >= 0 && terrain[h] === RIVER;
-  const wide = new Set<number>();
-  terrain.forEach((_, h) => {
-    if (terrain[h] === LAKE) wide.add(h);
-    if (wet(h) && beside[h].filter(wet).length >= OPEN)
-      for (const n of [h, ...beside[h]]) if (wet(n)) wide.add(n);
-  });
+  const wide = broads(grid, terrain);
+  terrain.forEach((_, h) => terrain[h] === LAKE && wide.add(h));
   const left = new Set<number>();
   terrain.forEach((_, h) => wet(h) && !wide.has(h) && left.add(h));
   // A town stands on dry ground, so the river has a gap there. It runs past the houses.

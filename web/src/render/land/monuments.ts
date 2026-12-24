@@ -452,6 +452,112 @@ export const MONUMENTS = {
     return kit.done();
   },
 
+  // Singapore.
+  /** The Padang: a lawn by the sea, with the columns of the Municipal Building and the dome of the Supreme Court behind. */
+  padang: ({ shade }: Dyes) => {
+    const kit = new Kit();
+    const [stone, pale, copper] = ["#c9c1ae", "#e6decb", "#6fa08c"];
+    kit.box([2.3, 0.03, 1.05], [0, 0, 0.45], "#7f9a4a");
+    kit.box([2.3, 0.035, 0.05], [0, 0, 0.98], pale);
+    for (const [x, w] of [
+      [-0.62, 1.06],
+      [0.62, 0.98],
+    ]) {
+      kit.box([w, 0.42, 0.5], [x, 0, -0.42], stone);
+      kit.box([w + 0.05, 0.05, 0.55], [x, 0.4, -0.42], pale);
+      windows(kit, w, 0.5, [0.08, 0.25], 8, shade, -0.42);
+      const n = 10;
+      for (let k = 0; k < n; k++)
+        kit.drum(0.018, 0.02, 0.32, [x + ((k + 0.5) / n - 0.5) * w * 0.8, 0.06, -0.14], pale, 6);
+      kit.box([w * 0.84, 0.05, 0.1], [x, 0.38, -0.15], pale);
+    }
+    gable(kit, 0.4, 0.16, [0.62, 0.43, -0.16], 0.09, pale, 0.01, pale);
+    kit.drum(0.17, 0.18, 0.16, [0.62, 0.45, -0.42], pale, 12);
+    onion(kit, 0.19, [0.62, 0.58, -0.42], copper);
+    return kit.done();
+  },
+  /** St. Andrew's: a white church with a thin spire. */
+  whitechurch: () => {
+    const kit = new Kit();
+    const [wall, slate] = ["#f3efe4", "#8b8f8c"];
+    kit.box([1.3, 0.26, 0.7], [0.15, 0, 0], wall);
+    kit.box([1.3, 0.5, 0.36], [0.15, 0, 0], wall);
+    gable(kit, 1.3, 0.36, [0.15, 0.5, 0], 0.24, slate, 0.03, wall);
+    kit.box([0.28, 0.46, 0.84], [0.3, 0, 0], wall);
+    for (let k = 0; k < 6; k++)
+      for (const s of [-1, 1]) {
+        kit.box([0.07, 0.15, 0.02], [-0.4 + k * 0.22, 0.05, s * 0.35], "#6d7a7c");
+        kit.drum(0, 0.025, 0.1, [-0.29 + k * 0.22, 0.26, s * 0.34], wall, 4);
+      }
+    kit.box([0.32, 0.9, 0.32], [-0.62, 0, 0], wall);
+    for (const x of [-0.76, -0.48])
+      for (const z of [-0.14, 0.14]) kit.drum(0, 0.035, 0.2, [x, 0.9, z], wall, 4);
+    kit.drum(0, 0.15, 0.85, [-0.62, 0.9, 0], wall, 8);
+    return kit.done();
+  },
+  /** The Cathay Building of 1939, the first tower in Singapore. */
+  cathay: ({ shade }: Dyes) => {
+    const kit = new Kit();
+    const [wall, band] = ["#d8c6a6", "#efe5cf"];
+    kit.box([1, 0.42, 0.8], [0, 0, 0], wall);
+    kit.box([1.04, 0.05, 0.84], [0, 0.4, 0], band);
+    kit.box([0.62, 1.7, 0.46], [0.05, 0, -0.08], wall);
+    kit.box([0.22, 1.95, 0.5], [-0.3, 0, -0.08], band);
+    windows(kit, 0.6, 0.46, [0.52, 0.74, 0.96, 1.18, 1.4], 5, shade, -0.08);
+    kit.box([0.3, 0.2, 0.3], [0.1, 1.7, -0.08], wall);
+    kit.box([0.5, 0.12, 0.03], [0.1, 0.24, 0.41], "#a8483a");
+    return kit.done();
+  },
+  /** A green hill with a gate, barracks, a flagstaff and a light. */
+  hillfort: ({ roof }: Dyes) => {
+    const kit = new Kit();
+    kit.drum(0.85, 1.15, 0.16, [0, 0, 0], "#74884a", 12);
+    kit.drum(0.5, 0.85, 0.14, [0, 0.16, 0], "#7d9150", 12);
+    for (const s of [-0.14, 0.14]) kit.box([0.12, 0.26, 0.16], [s, 0.14, 0.72], "#e9e2cf");
+    kit.box([0.42, 0.07, 0.17], [0, 0.36, 0.72], "#e9e2cf");
+    kit.box([0.5, 0.17, 0.2], [-0.12, 0.3, -0.12], "#e9e2cf");
+    hip(kit, 0.58, 0.28, [-0.12, 0.47, -0.12], 0.11, roof, 0.34);
+    kit.drum(0.04, 0.055, 0.4, [0.27, 0.3, 0.1], WHITE, 8);
+    kit.drum(0, 0.06, 0.08, [0.27, 0.7, 0.1], "#8a3b2e", 8);
+    return kit.done();
+  },
+  /** The naval base at Sembawang: a dry dock, a great crane, workshops and oil tanks. */
+  navalbase: ({ iron, shade }: Dyes) => {
+    const kit = new Kit();
+    kit.box([2.5, 0.05, 1.5], [0, 0, 0], "#bdb5a2");
+    kit.box([1.7, 0.012, 0.4], [-0.2, 0.05, 0.42], "#2f4a50");
+    for (const z of [0.2, 0.64]) kit.box([1.78, 0.05, 0.05], [-0.2, 0.05, z], "#d6cfbd");
+    kit.box([0.06, 0.09, 0.42], [0.67, 0.05, 0.42], "#5b4a3f");
+    kit.box([0.14, 0.75, 0.14], [0.95, 0.05, 0.1], iron);
+    kit.box([1.05, 0.09, 0.12], [0.85, 0.8, 0.1], iron);
+    kit.box([0.18, 0.14, 0.16], [1.28, 0.7, 0.1], shade);
+    for (const [x, w] of [
+      [-0.85, 0.62],
+      [-0.12, 0.7],
+    ]) {
+      kit.box([w, 0.24, 0.42], [x, 0.05, -0.4], "#cfc4ad");
+      for (const s of [-0.1, 0.1]) gable(kit, w, 0.21, [x, 0.29, -0.4 + s], 0.1, iron, 0.01, "#cfc4ad");
+    }
+    for (let k = 0; k < 4; k++)
+      kit.drum(0.14, 0.14, 0.17, [0.55 + (k % 2) * 0.34, 0.05, -0.55 + (k >> 1) * 0.33], "#d9d3c4", 12);
+    return kit.done();
+  },
+  /** Two 15-inch guns in their pits. They could turn to the land, but had few shells for that. */
+  bigguns: () => {
+    const kit = new Kit();
+    for (const x of [-0.55, 0.55]) {
+      kit.drum(0.46, 0.5, 0.06, [x, 0, 0], "#b9b19d", 14);
+      kit.drum(0.34, 0.34, 0.07, [x, 0.02, 0], "#8f8a78", 14);
+      kit.box([0.36, 0.2, 0.42], [x, 0.09, -0.06], "#68705a");
+      kit.put(
+        new THREE.CylinderGeometry(0.028, 0.05, 0.85, 8).rotateX(Math.PI / 2 - 0.16).translate(x, 0.28, 0.5),
+        "#59604d",
+      );
+    }
+    kit.box([0.34, 0.14, 0.26], [0, 0, -0.5], "#b9b19d");
+    return kit.done();
+  },
+
   // China.
   /** The Bund: the Customs House with its clock, the bank with its dome, and their neighbours. */
   bund: ({ shade }: Dyes) => {
@@ -759,7 +865,7 @@ export const MONUMENTS = {
 /** Which shape stands for a name on the map (see `name` in data/<theatre>/map.toml), how big it is, and the way it faces.
  * `bridge` lays it over the nearest road
  * bridge, `apart` keeps the houses that far away, and `town` puts it in a town that does not lie
- * where it should, because it had to be by the sea. */
+ * where it should, because it had to be by the sea, or whose map is too small for all it has. */
 type Landmark = {
   shape: keyof typeof MONUMENTS | "pagoda" | "domes";
   size: number;
@@ -767,6 +873,8 @@ type Landmark = {
   bridge?: true;
   apart?: number;
   town?: string;
+  /** From the middle of that town, in hexes. */
+  off?: [east: number, south: number];
 };
 export const LANDMARKS: Record<string, Landmark> = {
   "Pyramids of Giza": { shape: "pyramids", size: 0.4, apart: 0.14 },
@@ -786,7 +894,20 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Zahir Mosque": { shape: "zahir", size: 0.19 },
   "Ubudiah Mosque": { shape: "onions", size: 0.18 },
   "Christ Church": { shape: "redchurch", size: 0.17 },
-  "Fullerton Building": { shape: "bank", size: 0.16 },
+  "Fullerton Building": { shape: "bank", size: 0.13, town: "Singapore", off: [0.36, 0.44], turn: 0.5 },
+  "The Padang": { shape: "padang", size: 0.2, town: "Singapore", off: [0.5, 0.2], turn: 0.8 },
+  "St. Andrew's Cathedral": {
+    shape: "whitechurch",
+    size: 0.13,
+    town: "Singapore",
+    off: [0.3, -0.05],
+    turn: 0.8,
+  },
+  "Cathay Building": { shape: "cathay", size: 0.13, town: "Singapore", off: [0.05, -0.4] },
+  "Fort Canning": { shape: "hillfort", size: 0.17, town: "Singapore", off: [-0.62, -0.08] },
+  "Naval Base": { shape: "navalbase", size: 0.24, turn: Math.PI },
+  "Johore Battery": { shape: "bigguns", size: 0.2, turn: 1.2 },
+  "Buona Vista Battery": { shape: "bigguns", size: 0.18, turn: -0.3 },
   "Abu Bakar Mosque": { shape: "victorian", size: 0.15 },
   "Arnhem Bridge": { shape: "bigarch", size: 1, bridge: true },
   "Nijmegen Bridge": { shape: "bigarch", size: 1, bridge: true },

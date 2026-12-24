@@ -58,6 +58,7 @@ function even(points: Point[]): Point[] {
 
 export class Plan {
   readonly streets: Street[] = [];
+  readonly channels: Street[] = [];
   private cells: Uint8Array;
   private n: number;
   private x: number;
@@ -113,15 +114,30 @@ export class Plan {
     }
     end();
   }
+  /** Lets the small rivers of a town run before anything is built. */
+  flood(sketch: Sketch, reach: number) {
+    for (const text of sketch.water ?? []) {
+      const points = even(corners(text).map(([u, v]): Point => [this.x + u * reach, this.z + v * reach]));
+      this.channels.push({ points, half: 0.045, drawn: true });
+      for (const p of points) this.fill(...p, 0.057);
+    }
+  }
+  /** Whether a river of the town flows here. */
+  wet(x: number, z: number) {
+    return this.channels.some(({ points, half }) =>
+      points.some(([a, b]) => Math.hypot(a - x, b - z) < half + 0.02),
+    );
+  }
   /** After the last street, so that no house stands on one. */
   pave() {
     for (const { points, half } of this.streets) for (const [x, z] of points) this.fill(x, z, half * 0.8);
   }
 
   /** The streets of a town that we have a sketch of. Gives back where they need a bridge. */
-  trace(sketch: Sketch, reach: number, roll: () => number, ok: (x: number, z: number) => boolean) {
+  trace(sketch: Sketch, reach: number, roll: () => number, ground: (x: number, z: number) => boolean) {
     const { x, z } = this;
     const at = ([u, v]: Point): Point => [x + u * reach, z + v * reach];
+    const ok = (px: number, pz: number) => ground(px, pz) && !this.wet(px, pz);
     const crossings: Crossing[] = [];
     for (const text of sketch.streets) {
       const line = even(corners(text).map(at));

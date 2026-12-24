@@ -34,9 +34,10 @@ function simple(shape: THREE.BufferGeometry, flat: boolean) {
   const colour = `#${roof.multiplyScalar(1 / Math.max(n, 1)).getHexString()}`;
   const [w, h, d] = [max.x - min.x, max.y, max.z - min.z];
   const [x, z] = [(max.x + min.x) / 2, (max.z + min.z) / 2];
-  const kit = new Kit().box([w * 0.92, h * (flat ? 0.85 : 0.62), d * 0.88], [x, 0, z]);
+  const { wall, slab } = shape.userData;
+  const kit = new Kit().box([w * 0.92, slab ? 0.05 : h * (flat ? 0.85 : 0.62), d * 0.88], [x, 0, z], wall);
   if (flat) kit.box([w * 0.8, 0.015, d * 0.76], [x, h * 0.85, z], colour);
-  else hip(kit, w * 0.94, d * 0.9, [x, h * 0.62, z], h * 0.24, colour, w * 0.6);
+  else if (!slab) hip(kit, w * 0.94, d * 0.9, [x, h * 0.62, z], h * 0.24, colour, w * 0.6);
   const g = kit.done();
   g.userData.built = true;
   return g;
@@ -83,8 +84,10 @@ export class Places {
       if (bay) this.bay.set(i, bay);
     });
     planner.farms();
+    planner.dredges();
     planner.bridges();
     this.group.add(this.pave(planner.streets));
+    if (planner.channels.length) this.group.add(this.pave(planner.channels, true));
     const { town, green } = ground.land.country;
     // Snow lies on the roofs too.
     const { season } = ground.uniforms;
@@ -111,8 +114,8 @@ export class Places {
     this.group.add(...this.stands.map((s) => s.group));
   }
 
-  /** The side streets, as ribbons that lie on the ground. */
-  private pave(streets: Street[]) {
+  /** The side streets, or the small rivers of the towns, as ribbons that lie on the ground. */
+  private pave(streets: Street[], water = false) {
     const { ground } = this;
     const at: number[] = [];
     const to: number[] = [];
@@ -131,10 +134,16 @@ export class Places {
     g.setIndex(to);
     g.computeVertexNormals();
     const { roadA, streetA } = ground.land.country.land;
-    const color = new THREE.Color(roadA).lerp(new THREE.Color(streetA), 0.32);
+    const { shallow, deep } = ground.land.country.water;
+    const color = water
+      ? new THREE.Color(ground.land.country.land.roadA).lerp(
+          new THREE.Color(shallow).lerp(new THREE.Color(deep), 0.6),
+          0.72,
+        )
+      : new THREE.Color(roadA).lerp(new THREE.Color(streetA), 0.32);
     const paved = new THREE.MeshStandardMaterial({
       color,
-      roughness: 1,
+      roughness: water ? 0.4 : 1,
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -2,

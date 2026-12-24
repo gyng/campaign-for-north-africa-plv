@@ -22,6 +22,10 @@ export type Sketch = {
   /** Streets that are part of a circle: how far out, and from and to which direction. */
   rings?: [r: number, from: number, to: number][];
   quarters: Quarter[];
+  /** Its small rivers, towards the sea. */
+  water?: string[];
+  /** How far out it is built like the middle of a town. 1 if not given. */
+  dense?: number;
 };
 
 const ALL = "-1,-1 1,-1 1,1 -1,1";
@@ -301,19 +305,27 @@ export const SKETCHES: Record<string, Sketch> = {
 
   // Malaya
   singapore: {
-    // North Bridge Road crosses the river into Chinatown. Orchard Road goes inland, and the streets stand square to Beach
-    // Road.
+    // After a town map of the 1930s (National University of Singapore, Historical Maps). Beach Road and North Bridge Road run
+    // along the sea, Serangoon Road and Orchard Road go inland, and Chinatown lies over the river. The shore of our map runs
+    // more to the west here than the real one, and Chinatown is turned with it.
     streets: [
-      "0.95,-0.6 0.5,-0.2 0.15,0.15 -0.15,0.4 -0.6,0.65",
-      "0.95,-0.35 0.55,0.0 0.25,0.3",
-      "0.3,0 -0.2,-0.3 -0.9,-0.65",
-      "0.1,0.2 -0.35,0.1 -1,0.05",
+      "0.1,0.3 0.42,-0.02 0.95,-0.5",
+      "-0.02,0.12 0.25,-0.15 0.8,-0.65",
+      "0.12,-0.1 0.14,-0.55 0.3,-1.1",
+      "0.15,-0.05 -0.15,-0.32 -0.6,-0.5 -1.1,-0.65",
+      "-0.02,0.12 -0.35,0.24 -0.9,0.27",
+      "0,0.25 -0.4,0.25 -1.1,0.27",
+      "-0.1,0.02 -0.5,-0.06 -1.1,-0.12",
+      "0.5,-0.4 0.95,-0.75 1.3,-0.9",
     ],
     quarters: [
-      { area: "0.15,-0.15 0.9,-0.85 1.1,-0.4 0.4,0.3", turn: -42, gaps: [0.17, 0.2] },
-      { area: "-0.45,0.2 0.1,0.2 0.25,0.55 -0.35,0.85", turn: -38, gaps: [0.15, 0.17] },
-      { area: "-1,-0.9 0.1,-0.4 0,0 -1,0", turn: 24, gaps: [0.34, 0.42], crooked: 0.4 },
+      { area: "0,0.12 0.12,0.4 1.1,-0.5 0.75,-0.85 0.1,-0.15", turn: -44, gaps: [0.18, 0.2] },
+      { area: "0,-0.2 0.55,-0.6 0.45,-1.1 0,-1", turn: -80, gaps: [0.18, 0.2] },
+      { area: "-1.1,0.12 0.05,0.12 0.15,0.6 -1.1,0.6", turn: 6, gaps: [0.19, 0.23] },
+      { area: "-1.1,-0.95 0,-0.6 0.05,0.05 -1.1,0.12", turn: 24, gaps: [0.27, 0.34], crooked: 0.5 },
     ],
+    water: ["-0.8,0.02 -0.7,0.1 -0.5,0.06 -0.3,0.14 -0.12,0.12 0,0.2 0.08,0.3 0.1,0.45 0.1,0.8"],
+    dense: 1.7,
   },
   penang: {
     // George Town fills the corner of the island: Light Street and Beach Street meet at the fort.

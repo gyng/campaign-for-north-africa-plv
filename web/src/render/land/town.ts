@@ -7,6 +7,7 @@ import type { Ground } from "../ground.ts";
 import { dice } from "../noise.ts";
 import { townReach } from "./bake.ts";
 import { BUILDINGS } from "./buildings.ts";
+import { EAST } from "./east.ts";
 import { COARSE, EDGE, type Point } from "./frame.ts";
 import { LANDMARKS, MONUMENTS } from "./monuments.ts";
 import { SKETCHES } from "../../data/streets.ts";
@@ -16,7 +17,7 @@ import { RAILWAY } from "./railway.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
 
-export const SHAPES = { ...BUILDINGS, ...MONUMENTS, ...RAILWAY };
+export const SHAPES = { ...BUILDINGS, ...EAST, ...MONUMENTS, ...RAILWAY };
 export type Building = keyof typeof SHAPES;
 
 /** The most houses for each size of town. */
@@ -141,25 +142,32 @@ const STYLES: Record<Look, Style> = {
       ["hall", 1],
     ],
   },
-  // Low houses of wood under grey tiles, a temple, and offices in the cities.
+  // Low houses of wood under grey tiles, white storehouses, a temple, and concrete only in the cities.
   island: {
     plans: ["ribbon", "grid", "grid"],
     core: [
-      ["hall", 0.8],
+      ["machiya", 0.76],
+      ["kura", 0.88],
       ["flats", 1],
     ],
     inner: [
-      ["hall", 0.75],
-      ["yard", 1],
+      ["machiya", 0.7],
+      ["yashiki", 0.9],
+      ["kura", 1],
     ],
     outer: [
-      ["hall", 0.85],
-      ["yard", 1],
+      ["yashiki", 0.5],
+      ["machiya", 0.72],
+      ["minka", 0.94],
+      ["kura", 1],
     ],
-    holy: "pagoda",
+    holy: "tera",
     from: 2,
     also: [["works", 3]],
-    farms: [["hall", 1]],
+    farms: [
+      ["minka", 0.75],
+      ["yashiki", 1],
+    ],
   },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
@@ -185,6 +193,49 @@ const STYLES: Record<Look, Style> = {
     ],
   },
 };
+/** Malaya, whose towns were Chinese at heart and whose villages were Malay. */
+const MALAYA: Style = {
+  ...STYLES.jungle,
+  core: [
+    ["terrace3", 0.55],
+    ["terrace", 0.9],
+    ["flats", 1],
+  ],
+  inner: [
+    ["terrace", 0.78],
+    ["bungalow", 0.9],
+    ["kampong", 1],
+  ],
+  outer: [
+    ["kampong", 0.72],
+    ["bungalow", 0.86],
+    ["terrace", 1],
+  ],
+  also: [
+    ["joss", 2],
+    ["offices", 3],
+  ],
+  farms: [["kampong", 1]],
+};
+/**
+ * How much of the middle of a city had burnt down by November 1945, about. Kagoshima lost 44 percent in one night of June and 93
+ * by August, Nobeoka and Oita most of the town, Kumamoto and Fukuoka a fifth but in the middle. The others are estimates.
+ */
+const BURNT: Record<string, number> = {
+  Kagoshima: 0.9,
+  Nobeoka: 0.75,
+  Oita: 0.7,
+  Fukuoka: 0.6,
+  Sasebo: 0.6,
+  Kumamoto: 0.55,
+  Miyakonojo: 0.5,
+  Miyazaki: 0.5,
+  Omuta: 0.5,
+  Nagasaki: 0.5,
+  Kurume: 0.4,
+};
+/** Houses with walls in colours of their own, which are only a little lighter or darker. */
+const OWN: Building[] = ["machiya", "yashiki", "minka", "kura", "ashes"];
 /** Beside a house. */
 const SIZES: Partial<Record<Building, number>> = {
   court: 0.85,
@@ -194,6 +245,8 @@ const SIZES: Partial<Record<Building, number>> = {
   farm: 0.85,
   hall: 0.95,
   yard: 0.95,
+  terrace: 0.92,
+  terrace3: 0.92,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
 const STATIONS: Record<Look, Building> = {
@@ -204,6 +257,8 @@ const STATIONS: Record<Look, Building> = {
   island: "stopIsland",
   steppe: "stopSteppe",
 };
+/** Half the width of a dredge with its pond, in hexes. */
+const DREDGE = 0.19;
 /** Hexes in a span of a bridge, about. */
 const SPAN = 0.15;
 const pick = (from: Shares, luck: number) =>
@@ -221,6 +276,7 @@ export class Planner {
   private white = new THREE.Color("#ffffff");
   private style: Style;
   private holy: Building;
+  private theatre: string;
   /** Where each landmark stands, by its name, and how wide it is from its middle. */
   readonly marks: Marks = new Map();
   /** Landmarks take their place before any house. */
@@ -228,8 +284,8 @@ export class Planner {
   private sizes = new Map<Building, Size>();
 
   constructor(ground: Ground, theatre: string) {
-    this.ground = ground;
-    this.style = STYLES[ground.land.look];
+    [this.ground, this.theatre] = [ground, theatre];
+    this.style = theatre === "malaya" ? MALAYA : STYLES[ground.land.look];
     this.holy = theatre === "burma" ? "zedi" : this.style.holy;
   }
   private dry(x: number, z: number) {
@@ -248,6 +304,8 @@ export class Planner {
     }
     return s;
   }
+  /** Rivers too small for the map that run through a town. */
+  readonly channels: Street[] = [];
   private spanned: Point[] = [];
   private put(
     what: Building,
@@ -269,7 +327,8 @@ export class Planner {
     for (const { text, points } of names) {
       const mark = LANDMARKS[text];
       if (!mark) continue;
-      const [x, z] = towns.get(mark.town ?? "") ?? points[0];
+      const home = towns.get(mark.town ?? "");
+      const [x, z] = home ? [home[0] + (mark.off?.[0] ?? 0), home[1] + (mark.off?.[1] ?? 0)] : points[0];
       const { shape, size, turn = 0 } = mark;
       if (mark.bridge) {
         const far = (b: { x: number; z: number }) => Math.hypot(b.x - x, b.z - z);
@@ -298,7 +357,7 @@ export class Planner {
         if (!plot.every(([u, v]) => this.dry(px + u, pz + v) && land.wayOff(px + u, pz + v) > 0.05)) continue;
         this.kept.push({ x: px, z: pz, r: r + (mark.apart ?? 0) });
         this.put(shape, px, pz, turn, size);
-        const inside = [...towns.values()].some(([tx, tz]) => Math.hypot(tx - px, tz - pz) < 0.6);
+        const inside = !!home || [...towns.values()].some(([tx, tz]) => Math.hypot(tx - px, tz - pz) < 0.6);
         this.marks.set(text, { x: px, z: pz, r, inside });
         break;
       }
@@ -324,6 +383,9 @@ export class Planner {
     const watered = desert && (t.name.startsWith("Bir") || t.oasis);
     const taken: Point[] = this.kept.filter((o) => Math.hypot(o.x - x, o.z - z) < 1).map((o) => [o.x, o.z]);
     const plan = new Plan(x, z, reach * 1.5 + 0.2);
+    const sketch = SKETCHES[t.key];
+    if (sketch) plan.flood(sketch, reach);
+    for (const c of plan.channels) taken.push(...c.points);
     for (const o of this.kept) plan.fill(o.x, o.z, o.r);
     // Tents and crates of a supply dump stand here. See `Places.update`.
     if (t.size > 1) plan.fill(...this.ground.camp(x, z), 0.16);
@@ -359,12 +421,25 @@ export class Planner {
       });
       plan.street(line, KERB, false, () => true);
     }
-    const sketch = SKETCHES[t.key];
-    if (sketch) this.span(plan.trace(sketch, reach, roll, free));
+    if (sketch) this.span(plan.trace(sketch, reach, roll, free), plan);
     else plan.lay(this.style.plans[size < 2 ? 0 : size < 3 ? 1 : 2], reach, street, roll, free);
     plan.pave();
+    // The river of the town ends where the sea begins.
+    for (const c of plan.channels) {
+      const end = c.points.findLastIndex(([px, pz]) => this.dry(px, pz));
+      this.channels.push({ ...c, points: c.points.slice(0, end + 3) });
+    }
     if (bay && size > 1) this.sheds(x, z, bay, plan, size);
-    const homes = this.rows(plan, x, z, size, reach, roll);
+    const homes = this.rows(
+      plan,
+      x,
+      z,
+      size,
+      reach,
+      roll,
+      land.look === "island" ? (BURNT[t.name] ?? 0) : 0,
+      sketch?.dense,
+    );
     // A street ends at its last house.
     const lived = ([px, pz]: Point) => homes.some(([hx, hz]) => Math.hypot(hx - px, hz - pz) < 0.13);
     for (const s of plan.streets) {
@@ -379,7 +454,16 @@ export class Planner {
   }
 
   /** Houses along both sides of every street, close together in the middle and far apart at the edge. */
-  private rows(plan: Plan, x: number, z: number, size: number, reach: number, roll: () => number) {
+  private rows(
+    plan: Plan,
+    x: number,
+    z: number,
+    size: number,
+    reach: number,
+    roll: () => number,
+    burnt = 0,
+    dense = 1,
+  ) {
     const { core, inner, outer } = this.style;
     const { land } = this.ground;
     const fits = (px: number, pz: number) => this.dry(px, pz) && land.wayOff(px, pz) > 0.045;
@@ -401,12 +485,15 @@ export class Planner {
     const homes: Point[] = [];
     for (const f of fronts) {
       if (homes.length >= HOUSES[size]) break;
-      const edge = f.far + (roll() - 0.5) * 0.35;
+      const edge = f.far / dense + (roll() - 0.5) * 0.35;
       // Gaps between the houses grow towards the fields.
       if (edge > 0.7 && roll() < 0.55 + (edge - 0.7)) continue;
       if (size < 2 && roll() < 0.75) continue;
       const shares = size > 2 && edge < 0.36 ? core : size > 1 && edge < 0.66 ? inner : outer;
-      const what = pick(shares, roll());
+      // Fire took the middle first, and jumped over some streets.
+      const lost = burnt > 0 && edge < 0.35 + burnt * 0.6 && roll() < burnt;
+      // Storehouses were left standing, because they had been built for that.
+      const what = lost ? (roll() < 0.1 ? "kura" : "ashes") : pick(shares, roll());
       const scale = HOUSE * (0.86 + roll() * 0.24) * (SIZES[what] ?? 1);
       const { w, d } = this.size(what);
       const back = f.half + (d * scale) / 2 + (edge > 0.7 ? roll() * 0.03 : 0);
@@ -414,7 +501,7 @@ export class Planner {
       // Its door looks at the street.
       const turn = Math.atan2(-f.nx, -f.nz);
       if (!plan.take(px, pz, turn, w * scale, d * scale, fits)) continue;
-      this.put(what, px, pz, turn, scale, this.wall(roll()));
+      this.put(what, px, pz, turn, scale, this.wall(roll(), what));
       homes.push([px, pz]);
     }
     return homes;
@@ -526,7 +613,8 @@ export class Planner {
     }
   }
 
-  private wall(luck: number) {
+  private wall(luck: number, what: Building) {
+    if (OWN.includes(what)) return new THREE.Color().setScalar(0.82 + luck * 0.18);
     const { walls } = this.ground.land.country.town;
     return new THREE.Color(walls[Math.floor(luck * walls.length)]);
   }
@@ -554,17 +642,41 @@ export class Planner {
         if (!this.dry(px, pz) || !this.dry(px, pz + 0.05) || land.wayOff(px, pz) < 0.1) continue;
         const what = pick(this.style.farms, roll());
         const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
-        this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll()));
+        this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll(), what));
       }
     }
   }
+  /** Malaya's tin came from ponds in the valleys, with a dredge on each. */
+  dredges() {
+    if (this.theatre !== "malaya") return;
+    const { land } = this.ground;
+    const roll = dice(1938);
+    const { nx, nz, kindB } = land.coarse;
+    const done: Point[] = [];
+    for (let i = 0; i < nx * nz; i++) {
+      if (kindB[i * 4 + 1] < 0.7 || roll() > 0.12) continue;
+      const [x, z] = [(i % nx) / COARSE - EDGE, Math.floor(i / nx) / COARSE - EDGE];
+      if (land.mark(x, z, 1) > 0 || land.wayOff(x, z) < 0.4) continue;
+      if (done.some(([a, b]) => Math.hypot(a - x, b - z) < 1.3)) continue;
+      const shore = Array.from({ length: 8 }, (_, k): Point => [
+        x + Math.cos(k * 0.785) * DREDGE,
+        z + Math.sin(k * 0.785) * DREDGE,
+      ]);
+      if (!shore.every(([a, b]) => this.dry(a, b))) continue;
+      const high = shore.map(([a, b]) => this.ground.height(a, b));
+      if (Math.max(...high) - Math.min(...high) > DREDGE * 0.14) continue;
+      done.push([x, z]);
+      this.put("dredge", x, z, roll() * 6.28, DREDGE, undefined, Math.max(...high) + 0.002);
+    }
+  }
   /** Stone bridges for the streets of a town, where no way of the map has one already. */
-  private span(crossings: Crossing[]) {
+  private span(crossings: Crossing[], plan: Plan) {
     const { land } = this.ground;
     for (const { from, to } of crossings) {
       const [x, z] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
       // A street also breaks off at a road or a house.
-      if (this.dry(x, z) || land.bridges.some((b) => Math.hypot(b.x - x, b.z - z) < 0.3)) continue;
+      if ((this.dry(x, z) && !plan.wet(x, z)) || land.bridges.some((b) => Math.hypot(b.x - x, b.z - z) < 0.3))
+        continue;
       if (this.spanned.some((b) => Math.hypot(b[0] - x, b[1] - z) < 0.2)) continue;
       this.spanned.push([x, z]);
       const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
