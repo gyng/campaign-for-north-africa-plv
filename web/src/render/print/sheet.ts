@@ -26,7 +26,7 @@ const PENS = {
   road: { colour: PRINT.road, wide: 0.075, least: 2.6, stroke: "road" },
   track: { colour: PRINT.road, wide: 0.03, least: 1.25, stroke: "track" },
   rail: { colour: PRINT.black, wide: 0.13, least: 6, stroke: "rail" },
-  brook: { colour: PRINT.water, wide: 0.022, least: 0.9, strong: 0.75 },
+  brook: { colour: PRINT.water, wide: 0.022, least: 0.9, strong: 0.5 },
   sign: { colour: PRINT.leaf, wide: 0.05, least: 0.8 },
   bridge: { colour: PRINT.black, wide: 0.022, least: 1.1 },
   wadi: { colour: PRINT.water, wide: 0.02, least: 0.9, stroke: "dash", strong: 0.6 },

@@ -6,7 +6,17 @@ import { COUNTRY, type Country, type Green, type Look } from "../../data/look.ts
 import { dice, rough } from "../noise.ts";
 import { chains, CLIFF, cliffs, WADI } from "./chains.ts";
 import { COARSE, EDGE, Field, FINE, type Frame, type Point, TILE } from "./frame.ts";
-import { type Bridge, bridges, decked, fresh, type Rivers, rivers, waters, WATERS } from "./rivers.ts";
+import {
+  type Bridge,
+  bridges,
+  currents,
+  decked,
+  fresh,
+  type Rivers,
+  rivers,
+  waters,
+  WATERS,
+} from "./rivers.ts";
 import { bareOf, carvedOf, PACKED, SHADED, SHORES } from "./shape.glsl.ts";
 import { type Bed, shoreDistance, wadis } from "./water.ts";
 import { WAY_REACH, type Ways } from "./ways.ts";
@@ -146,7 +156,9 @@ export type Land = {
    */
   marks: THREE.Texture;
   marksFine: number;
-  /** Hexes to the shore, on the coarse grid, below zero at sea. Then the even height, for contours. */
+  /**
+   * Hexes to the shore, on the coarse grid, below zero at sea. Then the even height, for contours, and which way
+   * the rivers run. */
   shore: THREE.Texture;
   /** The same shares for the page, four at a time, on the coarse grid. */
   coarse: {
@@ -225,6 +237,8 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
   const wet = green && waters(frame, streams, beds);
   const wetPicture = wet && picture(wet.data, wet.nx, wet.nz, THREE.RGFormat);
 
+  const run = green && currents(frame, streams);
+
   const painted = ways.paint(frame);
   const wayPicture = picture(painted.data, painted.nx, painted.nz);
   const markPicture = picture(marks.data, marks.nx, marks.nz);
@@ -291,10 +305,12 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
     marks: markPicture,
     marksFine: MARKS,
     shore: picture(
-      Float32Array.from({ length: shore.data.length * 2 }, (_, i) => (i & 1 ? smooth : shore).data[i >> 1]),
+      Float32Array.from({ length: shore.data.length * 4 }, (_, i) => {
+        const [at, which] = [i >> 2, i & 3];
+        return which > 1 ? (run?.[at * 2 + which - 2] ?? 0) : (which ? smooth : shore).data[at];
+      }),
       shore.nx,
       shore.nz,
-      THREE.RGFormat,
     ),
     smooth,
     beds,

@@ -58,6 +58,22 @@ uniform float thin;
 uniform vec3 jungleA, jungleB, woodA, woodB, gloom, groveA, groveB, riceA, riceB, riceC, bund, ploughed, ditch, riverA,
   riverB, bank, brook, snowA, turnedA, stubbleA, printWood, printLeaf, printRice;
 const mat2 ROWS = mat2(${Math.cos(ROWS_TURNED).toFixed(4)}, ${(-Math.sin(ROWS_TURNED)).toFixed(4)}, ${Math.sin(ROWS_TURNED).toFixed(4)}, ${Math.cos(ROWS_TURNED).toFixed(4)});
+/**
+ * Water drawn out along its current: noise that is blurred along it, so that it lies in streaks, and is carried down it.
+ * Two copies take turns, because one that went on for ever would be torn apart in the bends. Slopes are in y and z.
+ */
+vec4 afloat(vec2 p, vec2 way, float fast, float fine) {
+  vec4 all = vec4(0.0);
+  for (int k = 0; k < 2; k++) {
+    float beat = fract(time * 0.11 + float(k) * 0.5);
+    vec2 from = p - way * (beat - 0.5) * fast + float(k) * 7.31;
+    vec4 one = vec4(0.0);
+    // Each step is most of a cell of the noise, so the streaks are some four times as long as wide.
+    for (int i = -2; i <= 2; i++) one += texture2D(dots, from * fine + way * float(i) * 0.013);
+    all += one * 0.2 * (1.0 - abs(beat * 2.0 - 1.0));
+  }
+  return all;
+}
 /** What stands on a field. In autumn the grain is cut, and then the land is ploughed. */
 vec3 crop(vec4 plot) {
   vec3 grain_ = mix(fieldB, stubbleA, smoothstep(0.0, 0.3, season.x));
@@ -95,7 +111,8 @@ vec2 ragged = at + (vec2(small.a, small.r) - 0.5) * 0.5 + (tiny.ra - 0.5) * 0.12
 vec2 kindAt = within(ragged, FINE, vec2(textureSize(relief, 0)));
 vec4 a = texture2D(kindA, kindAt), b = texture2D(kindB, kindAt);
 vec4 mark = texture2D(marks, within(at, MARKS, vec2(textureSize(marks, 0))));
-float shoreOff = texture2D(shore, within(at, COARSE, vec2(textureSize(shore, 0)))).r;
+vec4 coast = texture2D(shore, within(at, COARSE, vec2(textureSize(shore, 0))));
+float shoreOff = coast.r;
 float steep = length(shape.xy);
 float height = spot.y;
 
@@ -254,6 +271,16 @@ tilt += vec2(0.93, -0.36) * cos(ripple + sin(ripple) * 0.5) * 0.2 * sandy * smoo
 }
 tilt += lean.xy * 0.22 * sand;
 #ifdef GREEN
+// Rows of corn and furrows, each plot its own way. Meadows have none, and rice stands in shorter ones.
+if (pixel < 0.018 && max(tilled, paddy) > 0.0) {
+  float rowed = max(tilled * step(CROPS.x, plot.r), paddy * (1.0 - under) * 0.6) * (1.0 - lines_) * (1.0 - bunds * paddy);
+  float turn = (paddy > 0.5 ? rice.a : plot.a) * 6.2831853;
+  vec2 across_ = vec2(cos(turn), sin(turn));
+  float furrow = dot(at, across_) * 185.0 + (small.r - 0.5) * 5.0;
+  rowed *= (1.0 - smoothstep(0.007, 0.016, pixel)) * (1.0 - cover) * (1.0 - street);
+  tilt += across_ * cos(furrow) * 0.2 * rowed;
+  land *= 1.0 + 0.08 * sin(furrow) * rowed;
+}
 tilt = mix(tilt, shape.xy * 0.8 + (crown.xy - 0.5) * (2.6 - 1.6 * standing), cover * (1.0 - craggy));
 tilt = mix(tilt, vec2(0.0), mirror * 0.9);
 gloss = mix(gloss, 0.42, max(mirror, pools * 0.8));
@@ -297,9 +324,12 @@ tilt = mix(tilt, shape.xy, white * 0.5);
 vec2 banks = mix(vec2(BANKS.x), vec2(BANKS.y), shores.rg);
 banks += (small.r - 0.5) * 0.022 + (tiny.r - 0.5) * 0.012;
 float broadly = step(banks.g, banks.r + 0.002);
-float mud = 1.0 - smoothstep(0.0, 0.05 + 0.03 * small.a, banks.r);
+// The banks: mud of no even width, and here and there none at all, with wet ground at the water.
+float silt = smoothstep(0.3, 0.75, broad.a * 0.45 + small.r * 0.55);
+float mud = (1.0 - smoothstep(0.0, 0.012 + 0.085 * silt * small.a, banks.r)) * (0.35 + 0.65 * silt);
 land = mix(land, greenA, (1.0 - smoothstep(0.04, 0.2, banks.g)) * 0.35 * (1.0 - road));
-land = mix(land, mix(bank, beachA, 0.3 * tiny.r), mud * broadly * 0.8 * (1.0 - road));
+land = mix(land, mix(bank, beachA, 0.3 * tiny.r), mud * broadly * 0.85 * (1.0 - road));
+land *= 1.0 - 0.42 * (1.0 - smoothstep(0.0, 0.022, banks.r)) * broadly * (1.0 - road);
 #endif
 
 // The shore: dry sand, then wet sand, then foam, shallows and the deep.
@@ -339,17 +369,35 @@ float flows = (1.0 - over(pixel * mix(0.35, 0.8, broadly), banks.r)) * mix((1.0 
 // Its silt is carried a little way out to sea.
 flows *= 1.0 - wet * smoothstep(-0.1, 0.9, -shoreOff + (small.r - 0.5) * 0.5);
 if (flows > 0.0) {
-  vec4 eddy = texture2D(dots, mat2(0.7, -0.71, 0.71, 0.7) * at * vec2(0.5, 0.8) - vec2(time * 0.012, -time * 0.009));
-  vec4 ripples = texture2D(dots, mat2(0.9, 0.43, -0.43, 0.9) * at * 1.3 + vec2(time * 0.02, time * 0.011));
-  float deeper = smoothstep(0.0, 0.13, -banks.r) * broadly;
-  vec3 stream = mix(riverA, riverB, clamp(deeper + (small.a - 0.5) * 0.3, 0.0, 1.0)) * (0.92 + 0.16 * eddy.r);
+  vec2 way = coast.ba * broadly;
+  float swift = min(length(way), 1.0);
+  float into = max(-banks.r, 0.0);
+  float mid = smoothstep(0.0, 0.12, into);
+  // Long slow streaks, and small quick ones that are only worth their price close up.
+  vec4 slow = afloat(at, way, 0.5 + 0.35 * mid, 0.085);
+  vec4 quick = afar < 1.0 ? afloat(at + 3.7, way, 0.3 + 0.3 * mid, 0.33) : vec4(0.5);
+  float streak = (slow.r - 0.5) * 3.0 + (quick.r - 0.5) * 1.3 * (1.0 - afar);
+  // The bed falls away from the banks at once on one side and slowly on another, and silt lies over the shallow part.
+  float deeper = smoothstep(0.0, 0.07 + 0.09 * silt, into + (small.a - 0.5) * 0.03);
+  vec3 shoal = mix(riverA, bank, 0.45) * (0.72 + 0.3 * silt);
+  vec3 stream = mix(shoal, mix(riverA, riverB * 0.62, clamp(0.82 + streak * 0.5, 0.0, 1.0)), deeper) * (1.0 + streak * 0.16);
+  float bar = smoothstep(0.5, 0.6, broad.r * 0.45 + small.a * 0.55 + streak * 0.1) * (1.0 - smoothstep(0.05, 0.11, into)) * broadly;
+  stream = mix(stream, mix(bank, beachA, 0.45), bar * 0.6);
   stream = mix(brook, stream, broadly);
   // The middle of a lake is as clear as the sea.
-  stream = mix(stream, mix(riverB, deep, 0.4 + 0.3 * broad.a) * (0.9 + 0.2 * small.a), smoothstep(-0.2, -0.29, banks.g));
-  stream = mix(stream, foam, (1.0 - smoothstep(0.0, 0.012, abs(banks.r + 0.012))) * 0.18 * broadly * close);
+  float open_ = smoothstep(-0.16, -0.29, banks.g) * (1.0 - swift * 0.8);
+  stream = mix(stream, mix(riverB, deep, 0.4 + 0.3 * broad.a) * (0.85 + 0.3 * small.a), open_);
+  // Broken foam where the water rubs along the bank.
+  float rub = (1.0 - smoothstep(0.003, 0.016, into)) * smoothstep(0.42, 0.62, quick.r * 0.7 + tiny.r * 0.3);
+  stream = mix(stream, foam, rub * 0.4 * broadly * close);
+  // The sky lies on water that is looked at from the side, and more so where the bank shades nothing.
+  vec3 eye = normalize(cameraPosition - spot);
+  vec2 lean = ((slow.yz - 0.5) * 0.6 + (quick.yz - 0.5) * 1.1 * (1.0 - afar)) * (1.0 + swift * 1.4);
+  float facing = clamp(dot(eye, normalize(vec3(-lean.x, 1.0, -lean.y))), 0.0, 1.0);
+  stream = mix(stream, vec3(0.5, 0.62, 0.7), (0.05 + 0.75 * pow(1.0 - facing, 3.0)) * broadly);
   land = mix(land, stream, flows);
-  tilt = mix(tilt, (eddy.yz - 0.5) * 0.16 + (ripples.yz - 0.5) * 0.12 * (1.0 - afar), flows);
-  gloss = mix(gloss, 0.5, flows);
+  tilt = mix(tilt, lean * mix(0.35, 0.8, broadly), flows);
+  gloss = mix(gloss, 0.44, flows);
 }
 #endif
 diffuseColor.rgb = land;
@@ -429,7 +477,7 @@ if (overprint > 0.0) {
   page *= (0.975 + 0.05 * mix(tiny.r, broad.a, 0.5)) * LAMP;
   // Over the land it is ink: the colours of the ground come through, and so do its light and shade.
   float shade = clamp(dot(diffuseColor.rgb, vec3(0.33)) / 0.36, 0.55, 1.25);
-  vec3 laid = mix(diffuseColor.rgb, page * mix(shade, 1.0, 0.25), mix(COVER, min(COVER, 0.5), wet));
+  vec3 laid = mix(diffuseColor.rgb, page * mix(shade, 1.0, 0.25), mix(COVER, INK_WET, wet));
   laid = mix(laid, printBrown * 0.8, drawn * step(-0.5, rise) * (1.0 - wet) * 0.85);
   laid = mix(laid, printWater, shoreline * 0.9);
   laid = mix(laid, printGrid, ruled);
@@ -556,6 +604,8 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
     LAMP: BRIGHT,
     // How much of the land the print covers. Fields and woods are worth seeing, and sand is not.
     COVER: country.green ? 0.34 : 0.68,
+    // Rivers and lakes are too narrow to lose any of their light to it.
+    INK_WET: country.green ? "mix(0.34, 0.12, flows)" : "0.5",
     ...rules(country),
   };
   const colours = dyes({ ...country.land, ...country.water });

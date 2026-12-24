@@ -14,6 +14,19 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.34",
+    date: "2026-12-24",
+    title: "Running water",
+    summary: "Rivers and lakes look like water, and fields are ploughed.",
+    kinds: {
+      Art: [
+        "Rivers run: streaks and ripples follow every bend, with a deep channel, silt along uneven banks and the sun on the water",
+        "Lakes have ripples, and the printed map lets more of the water show",
+        "Close up, corn stands in rows and ploughed fields have furrows, each its own way",
+      ],
+    },
+  },
+  {
     version: "0.33",
     date: "2026-12-24",
     title: "Up the river",

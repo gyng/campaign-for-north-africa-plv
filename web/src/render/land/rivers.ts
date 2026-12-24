@@ -3,7 +3,7 @@
 import type { Core } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
 import { rough } from "../noise.ts";
-import { EDGE, Field, type Frame, type Point, round } from "./frame.ts";
+import { COARSE, EDGE, Field, type Frame, type Point, round } from "./frame.ts";
 import type { Bed } from "./water.ts";
 import { around, type WayKind, type Ways } from "./ways.ts";
 
@@ -144,7 +144,8 @@ export function rivers(core: Core, grid: Grid, terrain: Uint8Array, broad: numbe
       if (!c || c === grid.cols - 1) return [c ? x + 2 : -2, z];
     });
     // Downstream is where the sea is, or where it joins another.
-    if (mouths[0] !== undefined && mouths[1] === undefined && !branch) {
+    const ends = [path[0], path[path.length - 1]].map((h) => beside[h].some(water));
+    if (!branch && mouths[0] !== undefined && (mouths[1] === undefined || (ends[0] && !ends[1]))) {
       path = path.toReversed();
       mouths.reverse();
     }
@@ -214,6 +215,31 @@ function sides(grid: Grid, path: number[], beside: number[][], ways: Uint8Array[
     if (from === null || to === null) return (from ?? to) || 1;
     return from + ((to - from) * (i - a)) / Math.max(b - a, 1);
   });
+}
+
+/** Which way rivers run, east and then south, on the coarse grid. Lakes are still. */
+export function currents(frame: Frame, { lines }: Rivers) {
+  const field = new Field(frame, COARSE, new Float32Array(0));
+  const { nx, nz } = field;
+  const sum = new Float32Array(nx * nz * 2);
+  for (const { points, size } of lines)
+    for (let i = 1; i < points.length; i++) {
+      const [[ax, az], [bx, bz]] = [points[i - 1], points[i]];
+      const long = Math.hypot(bx - ax, bz - az) || 1;
+      const reach = size[i] + 0.4;
+      // Long pieces count for more, or the way would jump where short ones meet.
+      field.along(points[i - 1], points[i], reach, (at, off) => {
+        const w = (1 - off / reach) ** 2 * long;
+        sum[at * 2] += ((bx - ax) / long) * w;
+        sum[at * 2 + 1] += ((bz - az) / long) * w;
+      });
+    }
+  for (let at = 0; at < sum.length; at += 2) {
+    const long = Math.hypot(sum[at], sum[at + 1]) || 1;
+    sum[at] /= long;
+    sum[at + 1] /= long;
+  }
+  return sum;
 }
 
 /** How far each point is from any water, and from rivers and lakes alone, as a picture. */
