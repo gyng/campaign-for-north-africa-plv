@@ -39,12 +39,12 @@ endings = ["Imphal has fallen.",
   "The road is open, with the enemy still in the hills round the plain. So it was in the real war, when it opened on 22 June.",
   "The road is open, and the enemy is back at Tamu and Tiddim.",
   "The road is open, and the enemy is back across the Chindwin."]
-trucks = [140, 400]
-wings = [2, 7]
+trucks = [260, 400]
+wings = [2, 5]
 # The first storms came at the end of April, and the monsoon in the middle of May. On most days transports still flew.
 seasons = [[0, 0.75, 0.15, 0, 0.1], [16, 0.6, 0.05, 0, 0.35], [23, 0.35, 0, 0, 0.65]]
 # Slim and Scoones began their own attacks at the beginning of May.
-sit = [0, 18]
+sit = [0, 20]
 
 # What the computer goes for. The whole country is on the map, and nobody got to most of it before 1945.
 [worth.imphal]
