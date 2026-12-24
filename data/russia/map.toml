@@ -728,6 +728,43 @@ points = [[29.7, 54.75]]
 [name.kolomna]
 text = "Kolomna"
 points = [[38.78, 55.2]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.kremlin]
+text = "Kremlin"
+size = 0.12
+points = [[37.618, 55.752]]
+[name.basil]
+text = "St. Basil's"
+size = 0.12
+points = [[37.623, 55.752]]
+[name.smolensk_fortress]
+text = "Smolensk Fortress"
+size = 0.12
+points = [[32.066, 54.786]]
+[name.tula_kremlin]
+text = "Tula Kremlin"
+size = 0.12
+points = [[37.62, 54.195]]
+[name.brest_fortress]
+text = "Brest Fortress"
+size = 0.12
+points = [[23.658, 52.082]]
+[name.gediminas]
+text = "Gediminas Tower"
+size = 0.12
+points = [[25.291, 54.687]]
+[name.st_peter]
+text = "St. Peter's Church"
+size = 0.12
+points = [[24.109, 56.947]]
+[name.sophia]
+text = "St. Sophia's"
+size = 0.12
+points = [[28.759, 55.486]]
+[name.assumption]
+text = "Assumption Cathedral"
+size = 0.12
+points = [[40.409, 56.127]]
 
 # The German-Soviet line of September 1939, with the changes up to 1941: the Suwalki district was German, Bialystok and
 # Lomza Soviet, and Lithuania and Latvia had been taken into the Soviet Union in August 1940. Drawn through the towns on

@@ -435,6 +435,35 @@ points = [[22.85, 31.42]]
 text = "Giof el Matar"
 kind = "well"
 points = [[20.55, 30.45]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.giza]
+text = "Pyramids of Giza"
+size = 0.12
+points = [[31.133, 29.976]]
+[name.citadel]
+text = "Cairo Citadel"
+size = 0.12
+points = [[31.261, 30.029]]
+[name.qaitbay]
+text = "Fort Qaitbay"
+size = 0.12
+points = [[29.885, 31.213]]
+[name.marble_arch]
+text = "Marble Arch"
+size = 0.12
+points = [[18.781, 30.332]]
+[name.cyrene]
+text = "Ruins of Cyrene"
+size = 0.12
+points = [[21.863, 32.822]]
+[name.duomo]
+text = "Benghazi Cathedral"
+size = 0.12
+points = [[20.059, 32.114]]
+[name.shali]
+text = "Shali"
+size = 0.12
+points = [[25.519, 29.205]]
 
 # Only drawn on the printed map.
 # kind: frontier, or rail for a line that brings nothing in the rules.

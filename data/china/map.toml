@@ -815,6 +815,35 @@ points = [[121.5, 31.65]]
 [name.tungling]
 text = "Tungling"
 points = [[117.9, 30.95]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.bund]
+text = "The Bund"
+size = 0.12
+points = [[121.483, 31.239]]
+[name.customs]
+text = "Hankow Customs House"
+size = 0.12
+points = [[114.29, 30.58]]
+[name.mausoleum]
+text = "Sun Yat-sen Mausoleum"
+size = 0.12
+points = [[118.848, 32.064]]
+[name.six_harmonies]
+text = "Six Harmonies Pagoda"
+size = 0.12
+points = [[120.127, 30.198]]
+[name.tiger_hill]
+text = "Tiger Hill Pagoda"
+size = 0.12
+points = [[120.576, 31.338]]
+[name.zhenfeng]
+text = "Zhenfeng Pagoda"
+size = 0.12
+points = [[117.049, 30.504]]
+[name.yochow_tower]
+text = "Yochow Tower"
+size = 0.12
+points = [[113.088, 29.385]]
 
 # Only drawn on the printed map. No country meets another here, so these are the borders of the provinces. They are
 # after today's, without the municipality of Shanghai, and differ little from those of 1938.

@@ -702,6 +702,39 @@ points = [[131.2, 31.9]]
 text = "Kuma R."
 kind = "well"
 points = [[130.6, 32.35]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.kumamoto_castle]
+text = "Kumamoto Castle"
+size = 0.12
+points = [[130.706, 32.806]]
+[name.oura]
+text = "Oura Church"
+size = 0.12
+points = [[129.87, 32.734]]
+[name.kirishima_mark]
+text = "Kirishima Shrine"
+size = 0.12
+points = [[130.872, 31.859]]
+[name.aoshima]
+text = "Aoshima Shrine"
+size = 0.12
+points = [[131.475, 31.805]]
+[name.udo]
+text = "Udo Shrine"
+size = 0.12
+points = [[131.467, 31.65]]
+[name.takachiho_shrine]
+text = "Takachiho Shrine"
+size = 0.12
+points = [[131.302, 32.707]]
+[name.usa]
+text = "Usa Shrine"
+size = 0.12
+points = [[131.375, 33.526]]
+[name.dazaifu]
+text = "Dazaifu Shrine"
+size = 0.12
+points = [[130.535, 33.521]]
 
 # The prefectures, whose bounds have hardly changed since.
 [border.prefecture_1]

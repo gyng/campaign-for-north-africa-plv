@@ -784,7 +784,27 @@ points = [[97.5, 18.2]]
 text = "Kaladan R."
 kind = "well"
 points = [[92.95, 21.2]]
-
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.shwedagon]
+text = "Shwedagon Pagoda"
+size = 0.12
+points = [[96.15, 16.798]]
+[name.palace]
+text = "Mandalay Palace"
+size = 0.12
+points = [[96.096, 21.993]]
+[name.pagan]
+text = "Temples of Pagan"
+size = 0.12
+points = [[94.868, 21.171]]
+[name.kaunghmudaw]
+text = "Kaunghmudaw Pagoda"
+size = 0.12
+points = [[95.938, 21.933]]
+[name.shwesandaw]
+text = "Shwesandaw Pagoda"
+size = 0.12
+points = [[95.221, 18.818]]
 
 # Burma was cut off from India in 1937, along the line that is still the frontier today, and the one with China is close to it.
 # In August 1943 Japan let Burma call itself independent, and gave Kengtung and Mongpan in the Shan States, east of this

@@ -643,6 +643,35 @@ points = [[102.62, 2.18]]
 text = "Kelantan R."
 kind = "well"
 points = [[102.08, 5.85]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.offices]
+text = "Government Offices"
+size = 0.12
+points = [[101.694, 3.149]]
+[name.kek_lok_si]
+text = "Kek Lok Si"
+size = 0.12
+points = [[100.274, 5.4]]
+[name.zahir]
+text = "Zahir Mosque"
+size = 0.12
+points = [[100.365, 6.12]]
+[name.ubudiah]
+text = "Ubudiah Mosque"
+size = 0.12
+points = [[100.951, 4.764]]
+[name.christ_church]
+text = "Christ Church"
+size = 0.12
+points = [[102.249, 2.194]]
+[name.fullerton]
+text = "Fullerton Building"
+size = 0.12
+points = [[103.853, 1.286]]
+[name.abu_bakar]
+text = "Abu Bakar Mosque"
+size = 0.12
+points = [[103.751, 1.457]]
 
 # Siam's border of 1909, which is the one of today, and the bounds of the states. Siam called itself Thailand from June 1939,
 # and British maps went on writing Siam. The four states in the middle were the Federated Malay States. Penang, Province

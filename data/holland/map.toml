@@ -629,6 +629,23 @@ points = [[5.7, 51.655]]
 [name.pannerden]
 text = "Pannerden ferry"
 points = [[6.06, 51.9]]
+# Landmarks that stood in the year of the campaign. Places: Wikipedia. Their shapes are in web/src/render/land/monuments.ts.
+[name.arnhem_bridge]
+text = "Arnhem Bridge"
+size = 0.12
+points = [[5.912, 51.975]]
+[name.nijmegen_bridge]
+text = "Nijmegen Bridge"
+size = 0.12
+points = [[5.872, 51.851]]
+[name.eusebius]
+text = "St. Eusebius"
+size = 0.12
+points = [[5.91, 51.979]]
+[name.st_john]
+text = "St. John's Cathedral"
+size = 0.12
+points = [[5.308, 51.688]]
 
 # The frontiers of 1944, as they had been since long before the war.
 [border.netherlands_germany]

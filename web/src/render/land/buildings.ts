@@ -4,8 +4,8 @@ import type { Country } from "../../data/look.ts";
 import { Kit } from "./kit.ts";
 
 /** The colours of a town in that country. */
-type Dyes = Country["town"];
-const WHITE = "#ffffff";
+export type Dyes = Country["town"];
+export const WHITE = "#ffffff";
 
 /** A flat roof with a low wall round it, seen as a paler rim. */
 function block({ roof }: Dyes, kit: Kit, w: number, h: number, d: number, x = 0, z = 0) {
@@ -16,9 +16,9 @@ function openings({ shade }: Dyes, kit: Kit, x: number, z: number, at: number[],
   for (const o of at) kit.box([0.1, 0.16, 0.02], [x + o, y, z], shade);
 }
 
-type Spot = [x: number, y: number, z: number];
+export type Spot = [x: number, y: number, z: number];
 /** A roof with its ridge along x. The gables take the colour of the wall. */
-function gable(
+export function gable(
   kit: Kit,
   w: number,
   d: number,
@@ -44,7 +44,7 @@ function gable(
   kit.face([x0, y, z0], [x0, y, z1], [x0, top, z], wall);
 }
 /** A roof that slopes on all four sides up to a ridge `ridge` long. Nothing makes a pyramid. */
-function hip(kit: Kit, w: number, d: number, at: Spot, up: number, colour: string, ridge = 0) {
+export function hip(kit: Kit, w: number, d: number, at: Spot, up: number, colour: string, ridge = 0) {
   const [x, z, r] = [w / 2, d / 2, ridge / 2];
   const p = (dx: number, dy: number, dz: number): Spot => [at[0] + dx, at[1] + dy, at[2] + dz];
   kit.face(p(-x, 0, z), p(x, 0, z), p(r, up, 0), colour);
@@ -57,7 +57,7 @@ function hip(kit: Kit, w: number, d: number, at: Spot, up: number, colour: strin
   kit.face(p(-x, 0, -z), p(-x, 0, z), p(-r, up, 0), colour);
 }
 /** A dome like an onion, with a spike. */
-function onion(kit: Kit, r: number, at: Spot, colour: string) {
+export function onion(kit: Kit, r: number, at: Spot, colour: string) {
   const profile = [
     [0.62, 0],
     [1, 0.55],
