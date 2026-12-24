@@ -14,6 +14,19 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.30",
+    date: "2026-12-24",
+    title: "Have It Your Way",
+    summary: "More say over how the map is drawn.",
+    kinds: {
+      New: [
+        "Settings, Graphics: a level of quality, or your own choice of resolution, shadows, trees, and smoke and dust. Auto goes by the name of your graphics card",
+        "Settings, Screen: brightness, a limit of 30, 60 or 144 frames a second, and a counter for them",
+      ],
+      Fixed: ["On screens with fine points, the lower resolution is now a share of the screen's own"],
+    },
+  },
+  {
     version: "0.29",
     date: "2026-12-24",
     title: "Fewer Trees, If You Like",

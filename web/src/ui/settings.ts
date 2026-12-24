@@ -1,14 +1,14 @@
 // What the player chose, kept in the browser.
 import { type Language, speak } from "../lang/index.ts";
+import { type Graphics, type Quality, SHADES, TREES } from "../render/quality.ts";
 import type { Skill, Temper } from "../sim/session.ts";
 
 export const PIECES = ["models", "counters", "both"] as const;
 export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american", "soviet"] as const;
 export const MAPS = ["land", "both", "paper"] as const;
-/** How many trees are drawn. `auto` goes by the graphics card. */
-export const TREES = ["auto", "all", "fewer", "few"] as const;
-export type Trees = (typeof TREES)[number];
+/** Frames in a second, or no limit. */
+export const RATES = [30, 60, 144, 0] as const;
 export type Signs = (typeof SIGNS)[number];
 /** How much of a foreign newspaper is in its own language: all of it, only what is not news, or nothing. */
 export const PRESSED = ["own", "part", "english"] as const;
@@ -48,11 +48,13 @@ export type Settings = {
   map: (typeof MAPS)[number];
   /** Whether the light changes through the day. */
   day: boolean;
-  /** Draws at the screen's full resolution. */
-  sharp: boolean;
-  shadows: boolean;
-  trees: Trees;
-};
+  quality: Quality;
+  /** 0 to 1. The middle is as we made it. */
+  bright: number;
+  rate: (typeof RATES)[number];
+  /** Shows the frame rate. */
+  meter: boolean;
+} & Graphics;
 const KEY = "africa.settings";
 const FIRST: Settings = {
   language: "en",
@@ -75,21 +77,37 @@ const FIRST: Settings = {
   weather: true,
   map: "both",
   day: true,
-  sharp: true,
-  shadows: true,
-  trees: "auto",
+  quality: "auto",
+  scale: 1,
+  shadows: "high",
+  trees: "all",
+  smoke: "all",
+  bright: 0.5,
+  rate: 0,
+  meter: false,
 };
+
+/** Up to 0.29 shadows and resolution were on or off, and there were no levels. */
+function renew({ sharp, ...old }: Record<string, unknown>) {
+  if (typeof old.shadows === "boolean") {
+    if (!old.shadows || sharp === false || old.trees === "few" || old.trees === "fewer") old.quality = "own";
+    if (sharp === false) old.scale = 0.75;
+    old.shadows = old.shadows ? "high" : "off";
+  }
+  if (!SHADES.some((s) => s === old.shadows)) delete old.shadows;
+  if (!TREES.some((s) => s === old.trees)) delete old.trees;
+  return old;
+}
 
 export function readSettings(): Settings {
   let kept = FIRST;
   try {
-    kept = { ...FIRST, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    kept = { ...FIRST, ...renew(JSON.parse(localStorage.getItem(KEY) ?? "{}")) };
   } catch {
     // A broken store is as good as none.
   }
   // Older versions had another first choice.
   if (!PRESSED.includes(kept.pressed)) kept.pressed = FIRST.pressed;
-  if (!TREES.includes(kept.trees)) kept.trees = FIRST.trees;
   speak(kept.language);
   return kept;
 }

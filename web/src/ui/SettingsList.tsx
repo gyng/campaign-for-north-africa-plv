@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { percent } from "../data/words.ts";
 import { LANGUAGES, t } from "../lang/index.ts";
+import { graphicsOf, QUALITIES, SCALES, SHADES, SMOKE, TREES } from "../render/quality.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Slider, Switch, Tip } from "./kit.tsx";
-import { PIECES, SIGNS, type Settings, type Signs, TREES } from "./settings.ts";
+import { PIECES, SIGNS, RATES, type Settings, type Signs } from "./settings.ts";
 import { icon } from "./sign.ts";
 
 const SHOWN = [
@@ -11,14 +12,59 @@ const SHOWN = [
   { name: "Counters", about: "Only counters, as on a staff map." },
   { name: "Both", about: "Counters, with miniatures beside them when you are close." },
 ];
-const WOODS = [
-  { name: "Automatic", about: "Goes by the name of your graphics card." },
-  { name: "All", about: "Every tree." },
+const LEVEL = [
+  { name: "Auto", about: "Goes by the name of your graphics card." },
+  { name: "Low", about: "For the slowest machines. No shadows, and one tree in three." },
+  { name: "Medium", about: "For a laptop without a graphics card of its own." },
+  { name: "High", about: "Everything." },
+];
+/** What the level of quality is made of. Whoever changes one of these has a level of their own. */
+const PARTS = [
   {
-    name: "Fewer",
-    about: "Two trees in three, which get simpler sooner. For a laptop without a graphics card.",
+    key: "scale",
+    name: "Resolution",
+    values: SCALES,
+    options: [
+      { name: "50%", about: "Coarse, and the fastest." },
+      { name: "75%", about: "A little soft." },
+      { name: "100%", about: "Every point of your screen." },
+    ],
   },
-  { name: "Few", about: "One tree in three, a little bigger. For the slowest machines." },
+  {
+    key: "shadows",
+    name: "Shadows",
+    values: SHADES,
+    options: [
+      { name: "Off", about: "None." },
+      { name: "Low", about: "With softer, coarser edges." },
+      { name: "High", about: "With fine edges." },
+    ],
+  },
+  {
+    key: "trees",
+    name: "Trees",
+    values: TREES,
+    options: [
+      { name: "Few", about: "One tree in three, a little bigger." },
+      { name: "Fewer", about: "Two trees in three, which get simpler sooner." },
+      { name: "All", about: "Every tree." },
+    ],
+  },
+  {
+    key: "smoke",
+    name: "Smoke and dust",
+    values: SMOKE,
+    options: [
+      { name: "Less", about: "Two puffs in five." },
+      { name: "All", about: "Every puff." },
+    ],
+  },
+] as const;
+const SPEEDS = [
+  { name: "30", about: "Pictures in a second. Saves the battery and keeps a laptop cool." },
+  { name: "60", about: "Smooth, and no more than most screens show." },
+  { name: "144", about: "For a fast screen." },
+  { name: "Off", about: "As many as your screen can show." },
 ];
 const DRAWN: Record<Signs, { name: string; about: string }> = {
   nato: { name: "NATO", about: "The boxes that armies and board games use today." },
@@ -66,8 +112,7 @@ const HANDS: Row[] = [
   ["edge", "Scroll at the screen's edge", "Put the mouse against a side of the screen to move the map."],
 ];
 const GRAPHICS: Row[] = [
-  ["shadows", "Shadows", "Turn off for a slower graphics card."],
-  ["sharp", "Full resolution", "Turn off for a slower graphics card."],
+  ["meter", "Show the frame rate", "In a corner: how often the map is drawn in a second."],
 ];
 
 function Part({ name, children }: { name: string; children: ReactNode }) {
@@ -109,9 +154,20 @@ function SignPicker() {
   );
 }
 
+/** A choice with its name before it. */
+function Pick(props: Parameters<typeof Choice>[0]) {
+  return (
+    <div className="pick">
+      <span>{t(props.name)}</span>
+      <Choice {...props} />
+    </div>
+  );
+}
+
 export function SettingsList() {
   const desk = useDesk();
   const { settings } = desk;
+  const drawn = graphicsOf(settings);
   const flips = (rows: Row[]) =>
     rows.map(([key, name, about]) => (
       <Switch
@@ -162,12 +218,34 @@ export function SettingsList() {
       </Part>
       <Part name="Controls">{flips(HANDS)}</Part>
       <Part name="Graphics">
-        <p>{t("Trees")}</p>
-        <Choice
-          name="Trees"
-          options={WOODS}
-          value={TREES.indexOf(settings.trees)}
-          onPick={(i) => desk.choose({ trees: TREES[i] })}
+        <Pick
+          name="Quality"
+          options={LEVEL}
+          value={QUALITIES.findIndex((q) => q === settings.quality)}
+          onPick={(i) => desk.choose({ quality: QUALITIES[i] })}
+        />
+        {PARTS.map(({ key, name, values, options }) => (
+          <Pick
+            key={key}
+            name={name}
+            options={options}
+            value={values.findIndex((v) => v === drawn[key])}
+            onPick={(i) => desk.choose({ ...drawn, quality: "own", [key]: values[i] })}
+          />
+        ))}
+      </Part>
+      <Part name="Screen">
+        <Slider
+          name="Brightness"
+          value={settings.bright}
+          text={percent(settings.bright * 2)}
+          onChange={(bright) => desk.choose({ bright })}
+        />
+        <Pick
+          name="Frame limit"
+          options={SPEEDS}
+          value={RATES.indexOf(settings.rate)}
+          onPick={(i) => desk.choose({ rate: RATES[i] })}
         />
         {flips(GRAPHICS)}
       </Part>

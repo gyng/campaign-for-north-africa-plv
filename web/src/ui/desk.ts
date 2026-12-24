@@ -232,6 +232,8 @@ export class Desk {
   /** What the player has tried, for the first steps. */
   readonly seen = new Set<string>(JSON.parse(localStorage.getItem(LEARNT) ?? "[]"));
   settings = readSettings();
+  /** How many times the map has been drawn. */
+  frames = 0;
   muted = localStorage.getItem("africa.muted") === "on";
   toast: { text: string; id: number } | null = null;
   /** Set by main. */

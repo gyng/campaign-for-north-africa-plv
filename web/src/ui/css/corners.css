@@ -305,3 +305,16 @@
     background: var(--amber);
   }
 }
+
+#meter {
+  position: fixed;
+  left: 50%;
+  top: 6px;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #14110acc;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

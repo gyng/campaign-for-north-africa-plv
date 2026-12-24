@@ -32,7 +32,7 @@ import { Daylight } from "./daylight.ts";
 import { Flags } from "./flags.ts";
 import { Front } from "./front.ts";
 import { blow } from "./land/stand.ts";
-import { strength } from "./strength.ts";
+import { graphicsOf, meet } from "./quality.ts";
 import { type Air, Weather } from "./weather.ts";
 
 /** Days in a stage. */
@@ -43,6 +43,7 @@ const REPAINT = 0.5;
 /** Woods are seen as models only this much nearer when the map is printed over them. */
 const THIN = 1.8;
 
+const EXPOSURE = 1.02;
 /** Texels across the shadow map, and how many of them the edge of a shadow is soft for. */
 const [SHADOWS, SOFT] = [2048, 2.2];
 // Three.js breaks up soft edges with noise that stands still on the screen, so it crawls over the ground when anything
@@ -100,8 +101,6 @@ export class World {
   private air: Air = { sand: 0.06, rain: 0, heat: 0, snow: false };
   private look = { sun: new THREE.Color(), haze: new THREE.Color(), fill: new THREE.Color() };
 
-  /** As many trees as this graphics card is likely to draw with ease. */
-  private able: "all" | "fewer" | "few";
   private even = false;
   /** Whether anything has been drawn yet. */
   private drawn = false;
@@ -114,12 +113,11 @@ export class World {
     this.day = new Daylight(session.catalog.latitude);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.able = strength(this.renderer.getContext());
+    meet(this.renderer.getContext());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
 
     this.grid = new Grid(session.catalog);
     this.ground = new Ground(session.core, this.grid, this.renderer);
@@ -318,7 +316,7 @@ export class World {
     const wide = 1.12 ** Math.ceil(Math.log(reach) / Math.log(1.12));
     [cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far] = [-wide, wide, wide, -wide, 1, 160];
     cam.updateProjectionMatrix();
-    const step = (wide * 2) / SHADOWS;
+    const step = (wide * 2) / shadow.mapSize.x;
     // No more than a texel or two of slack. With more, shadows come loose and vehicles seem to float.
     shadow.normalBias = step * 0.8;
     shadow.bias = (-step * 0.6) / (cam.far - cam.near);
@@ -379,9 +377,22 @@ export class World {
       // Cliffs throw no shadows on paper.
       this.ground.mesh.traverse((o) => (o.castShadow = !paper));
     }
-    this.sun.castShadow = settings.shadows;
-    this.plants.grow(settings.trees === "auto" ? this.able : settings.trees);
-    const ratio = settings.sharp ? Math.min(devicePixelRatio, 2) : 0.75;
+    const { shadows, trees, smoke, scale } = graphicsOf(settings);
+    this.sun.castShadow = shadows !== "off";
+    const { shadow } = this.sun;
+    const wide = shadows === "low" ? SHADOWS / 2 : SHADOWS;
+    if (shadow.mapSize.x !== wide) {
+      shadow.mapSize.set(wide, wide);
+      // It makes a new one of the right size when it is next asked for shadows.
+      shadow.map?.dispose();
+      shadow.map = null;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.plants.grow(trees);
+    this.fx.share = smoke === "all" ? 1 : 0.4;
+    // Newspapers are printed the same for everybody.
+    this.renderer.toneMappingExposure = posed ? EXPOSURE : EXPOSURE * 2 ** ((settings.bright - 0.5) * 1.6);
+    const ratio = Math.min(devicePixelRatio, 2) * scale;
     if (this.renderer.getPixelRatio() === ratio) return;
     this.renderer.setPixelRatio(ratio);
     this.resize();
@@ -688,7 +699,10 @@ export class World {
       this.fit,
       dt,
     );
+    const { toneMappingExposure } = renderer;
+    renderer.toneMappingExposure = EXPOSURE;
     for (const job of this.jobs.splice(0)) this.expose(job);
+    renderer.toneMappingExposure = toneMappingExposure;
     // Who holds the camera in hand sees what the picture will show.
     this.outdoors(this.desk.photo && !this.desk.menu);
     // A small view may have moved the sun.
@@ -697,5 +711,6 @@ export class World {
     this.even = !this.even;
     if (this.even) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera.lens);
+    this.desk.frames++;
   }
 }

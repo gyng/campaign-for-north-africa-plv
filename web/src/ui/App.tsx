@@ -20,6 +20,7 @@ import { LookCard } from "./LookCard.tsx";
 import { Ending } from "./Ending.tsx";
 import { Menu } from "./Menu.tsx";
 import { Layers } from "./Layers.tsx";
+import { Meter } from "./Meter.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { News } from "./News.tsx";
 import { Paper } from "./Paper.tsx";
@@ -108,6 +109,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
       {page}
       {!(desk.menu && !desk.duel.on) && <Chat />}
       {!desk.menu && !desk.bare && !camera && <Beta />}
+      {desk.settings.meter && <Meter />}
       {desk.hood && <Hood />}
       {desk.paper && <Paper />}
     </Tooltip.Provider>

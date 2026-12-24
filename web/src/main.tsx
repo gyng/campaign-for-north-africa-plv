@@ -282,12 +282,20 @@ find("map").addEventListener("webglcontextrestored", () => {
   travel({ scenario: session.scenario, resume: true });
 });
 let last = performance.now();
+/** When the next picture is wanted, with a limit on them. */
+let due = 0;
 function frame(now: number) {
+  requestAnimationFrame(frame);
+  const { rate } = desk.settings;
+  if (rate) {
+    // A little early is on time. What is late does not put off the next, so the average comes out right.
+    if (now < due - 1) return;
+    due = Math.max(due + 1000 / rate, now);
+  }
   // The first frame can be stamped earlier than `last`.
   const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
   last = now;
   pass(dt);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 if (trip?.start) start(trip.start);

@@ -222,8 +222,11 @@ export class Fx {
     this.points.frustumCulled = false;
     this.points.renderOrder = 5;
   }
+  /** The share of all puffs that is drawn. */
+  share = 1;
   /** `push` is a speed of its own, along the ground. */
   add(look: Look, x: number, y: number, z: number, scale = 1, push: [number, number] = [0, 0]) {
+    if (this.share < 1 && Math.random() > this.share) return;
     const l = LOOKS[look];
     const life = l.life * (0.7 + Math.random() * 0.6);
     const big = Math.max(scale, 1);
