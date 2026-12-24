@@ -347,7 +347,7 @@ export class World {
     const reel = !!this.desk.reel;
     const { posed } = this;
     const bare = this.desk.bare && !this.desk.menu && !posed;
-    const photo = this.desk.photo && !this.desk.menu && !posed;
+    const photo = this.desk.filmed && !posed;
     const map = posed ? "paper" : photo ? "land" : settings.map;
     for (const o of [
       this.army.crowd.group,
@@ -407,7 +407,7 @@ export class World {
   private repaint(dt: number) {
     const { desk } = this;
     if (desk.reel) return this.again(desk.reel, dt);
-    const layer = desk.menu || desk.bare || desk.photo ? null : desk.layer;
+    const layer = desk.menu || desk.bare || desk.filmed ? null : desk.layer;
     this.stale += dt;
     const due = !!layer && (layer !== this.painted || this.stale > REPAINT);
     if (due) {
@@ -669,7 +669,7 @@ export class World {
     this.gale += (1 + rough * 1.3 - this.gale) * (1 - Math.exp(-dt));
     blow(this.time, this.calm.matches ? 0 : this.gale);
     this.ground.uniforms.clear.value =
-      this.desk.menu || this.desk.bare || this.desk.photo || this.desk.reel ? 1 : 0;
+      this.desk.menu || this.desk.bare || this.desk.filmed || this.desk.reel ? 1 : 0;
     this.ground.see(session.sight, dt);
     this.ground.date(this.today);
     this.repaint(dt);
@@ -725,7 +725,7 @@ export class World {
     this.fx.trails.forget();
     renderer.toneMappingExposure = toneMappingExposure;
     // Who holds the camera in hand sees what the picture will show.
-    this.outdoors(this.desk.photo && !this.desk.menu);
+    this.outdoors(this.desk.filmed);
     // A small view may have moved the sun.
     this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     // Shadows are half the triangles. Every other frame is enough for them.

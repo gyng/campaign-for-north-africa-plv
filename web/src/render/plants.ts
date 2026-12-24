@@ -161,6 +161,8 @@ const desert = ({ flora: FLORA }: Country): Sort[] => [
   },
 ];
 
+/** From here on the many crowns of the jungle are simpler still. */
+const AFAR = 18;
 /** Near and far shapes of a tree that the painted woods take over from. */
 const woods = (make: (fine: boolean) => THREE.BufferGeometry, fine = 12, to: number = STANDS[1]): Level[] => [
   near(make(true), fine),
@@ -223,7 +225,11 @@ function wet({ flora, green }: Country): Sort[] {
   if (jungly || green.wooded[1] > 0.4)
     for (const seed of [1, 2])
       sorts.push({
-        levels: woods((fine) => canopy(fine, seed, flora), 10),
+        levels: [
+          near(canopy(true, seed, flora), 10),
+          { shape: canopy(false, seed, flora), from: 10, to: AFAR, shadow: true },
+          { shape: canopy(false, seed, flora, true), from: AFAR, to: STANDS[1], shadow: true },
+        ],
         patch: 6,
         rules: [
           {

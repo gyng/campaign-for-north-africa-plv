@@ -6,6 +6,8 @@ const NEAR = 9;
 const FAR = 95;
 /** How near it may come for a photograph. */
 const CLOSE = 3;
+/** A camera held by hand is never nearer to the ground than this. */
+const LOW = 0.35;
 /** Hexes past the north edge that a flight to a place may show. */
 const BEYOND = 2;
 
@@ -20,9 +22,12 @@ export class Camera {
   yaw = 0;
   /** Held by hand for a photograph: where it looks from, and how steeply. */
   hand: { yaw: number; pitch: number } | null = null;
+  /** The height of the land, which a camera held low must not go under. Set by main. */
+  level: (x: number, z: number) => number = () => 0;
   /** How hard the table shakes, 0 to 1. */
   private shaken = 0;
   private clock = 0;
+  private risen = 0;
   private wantAt = new THREE.Vector3(24, 0, 34);
   wantFar = 40;
   readonly edge: [number, number];
@@ -52,7 +57,7 @@ export class Camera {
     // Near the north edge it looks a little south of the place, or the empty margin would fill the screen.
     const [pitch, half] = [this.tilt(far), THREE.MathUtils.degToRad(this.lens.fov / 2)];
     const ahead = (Math.sin(pitch) / Math.tan(pitch - half) - Math.cos(pitch)) * far;
-    this.wantAt.set(x, 0, Math.max(z, Math.min(ahead - BEYOND, this.edge[1] / 2)));
+    this.wantAt.set(x, 0, this.hand ? z : Math.max(z, Math.min(ahead - BEYOND, this.edge[1] / 2)));
     this.pan(0, 0);
     this.wantFar = far;
   }
@@ -93,7 +98,18 @@ export class Camera {
       this.target.y + Math.sin(pitch) * distance,
       this.target.z + Math.cos(yaw) * back,
     );
-    this.lens.lookAt(this.target);
+    if (this.hand) {
+      // It looks at what stands on the ground there, and keeps above any hill that it passes.
+      const { position } = this.lens;
+      const rise = Math.max(this.level(this.target.x, this.target.z), 0);
+      this.risen += (rise - this.risen) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+      const floor = Math.max(this.level(position.x, position.z), 0) + LOW;
+      position.y = Math.max(position.y + this.risen, floor);
+      this.lens.lookAt(this.target.x, this.target.y + this.risen, this.target.z);
+    } else {
+      this.risen = 0;
+      this.lens.lookAt(this.target);
+    }
     this.clock += dt;
     this.shaken *= Math.exp(-dt * 6);
     if (this.shaken > 0.01) {

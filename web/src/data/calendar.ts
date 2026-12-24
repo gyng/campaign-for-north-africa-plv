@@ -467,6 +467,49 @@ export const HISTORY: Partial<Record<string, Past[]>> = {
       page: "Korean War",
     },
   ],
+  // What there really was of this war: plans. Read in December 2026.
+  canada: [
+    {
+      date: "1931-07-01",
+      text: "In the real 1931 nobody marched today. The American plan lay in a safe, and both countries had other worries.",
+      page: "War Plan Red",
+    },
+    {
+      date: "1931-07-02",
+      text: "Canada had once had a plan too. Defence Scheme No. 1 of 1921 sent flying columns over the border first, to win time until Britain could help. It was withdrawn in 1928.",
+      page: "Defence Scheme No. 1",
+    },
+    {
+      date: "1931-07-03",
+      text: "Its author went to spy out Vermont in plain clothes. He found the people of Burlington affable, and thirsty: the United States were dry, and Canada was not.",
+      page: "Defence Scheme No. 1",
+    },
+    {
+      date: "1931-07-05",
+      text: "The American planners wrote of taking Halifax with poison gas. It is not in this game.",
+      page: "War Plan Red",
+    },
+    {
+      date: "1931-07-12",
+      text: "Canada's fleet in the Atlantic has just doubled in strength. The new destroyers Saguenay and Skeena were commissioned on 21 May and 10 June.",
+      page: "HMCS Saguenay (D79)",
+    },
+    {
+      date: "1931-08-02",
+      text: "Red was the British Empire and Crimson was Canada. Other plans had Orange for Japan, Black for Germany and Green for Mexico.",
+      page: "United States color-coded war plans",
+    },
+    {
+      date: "1931-09-15",
+      text: "The Royal Navy has a real crisis today, and no American in it. A thousand sailors at Invergordon refuse orders because of cuts in pay.",
+      page: "Invergordon Mutiny",
+    },
+    {
+      date: "1931-10-20",
+      text: "Ottawa is spending less on its forces each year, not more. In December its chief of staff wrote that attacks across the border were no longer practicable.",
+      page: "Andrew McNaughton",
+    },
+  ],
   // What really happened in these weeks, and why the landing did not. Read in December 2026.
   kyushu: [
     {

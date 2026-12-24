@@ -246,6 +246,52 @@ export const UNIT_PAGES: Record<string, string> = {
   "kyushu: 212th Division": "212th Division (Imperial Japanese Army)",
   "kyushu: 216th Division": "216th Division (Imperial Japanese Army)",
   "303rd Division": "Last batch of Imperial Japanese Army Divisions",
+  // Canada
+  "canada: 18th Infantry Brigade": "9th Infantry Division (United States)",
+  "canada: East Coast Expeditionary Force": "Fleet Marine Force, Atlantic",
+  "canada: 1st Infantry Brigade": "1st Infantry Division (United States)",
+  "canada: 2nd Infantry Brigade": "1st Infantry Division (United States)",
+  "canada: 26th Yankee Division": "26th Infantry Division (United States)",
+  "canada: 3rd Cavalry": "3rd Cavalry Regiment (United States)",
+  "canada: Mechanized Force": "7th Cavalry Brigade (United States)",
+  "canada: 27th Division": "27th Infantry Division (United States)",
+  "canada: 43rd Division": "43rd Infantry Division (United States)",
+  "canada: 44th Division": "44th Infantry Division (United States)",
+  "canada: 2nd Indianhead Division": "2nd Infantry Division (United States)",
+  "canada: 29th Division": "29th Infantry Division (United States)",
+  "canada: 28th Infantry": "28th Infantry Regiment (United States)",
+  "canada: 2nd Infantry": "2nd Infantry Regiment (United States)",
+  "canada: 28th Keystone Division": "28th Infantry Division (United States)",
+  "canada: 32nd Red Arrow Division": "32nd Infantry Division (United States)",
+  "canada: 37th Buckeye Division": "37th Infantry Division (United States)",
+  "canada: 33rd Division": "33rd Infantry Division (United States)",
+  "canada: 38th Division": "38th Infantry Division (United States)",
+  "canada: 103rd Infantry": "103rd Infantry Regiment (United States)",
+  "canada: 30th Old Hickory Division": "30th Infantry Division (United States)",
+  "canada: Royal Canadian Dragoons": "Royal Canadian Dragoons",
+  "canada: Royal 22e Regiment": "Royal 22e Régiment",
+  "canada: Royal Canadian Regiment": "Royal Canadian Regiment",
+  "canada: Royal Canadian Horse Artillery": "Royal Canadian Horse Artillery",
+  "canada: Princess Patricia's Canadian Light Infantry": "Princess Patricia's Canadian Light Infantry",
+  "canada: 1st Division": "1st (United Kingdom) Division",
+  "canada: 2nd Division": "2nd Infantry Division (United Kingdom)",
+  "canada: 3rd Division": "3rd (United Kingdom) Division",
+  "canada: 4th Division": "4th Infantry Division (United Kingdom)",
+  "canada: 2nd Battalion, Royal Tank Corps": "2nd Royal Tank Regiment",
+  "canada: 1st Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 4th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 6th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 7th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 8th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 10th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 11th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 12th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 13th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 14th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 15th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 16th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 17th Militia Brigade": "Non-Permanent Active Militia",
+  "canada: 18th Militia Brigade": "Non-Permanent Active Militia",
   // Burma
   "214th Infantry Regiment": "33rd Division (Imperial Japanese Army)",
   "215th Infantry Regiment": "33rd Division (Imperial Japanese Army)",
@@ -487,6 +533,18 @@ const SAME = [
 ];
 export const PERSON_PAGES: Record<string, string> = {
   ...Object.fromEntries(SAME.map((name) => [name, name])),
+  "Douglas MacArthur": "Douglas MacArthur",
+  "Andrew McNaughton": "Andrew McNaughton",
+  "James Sutherland Brown": "James Sutherland Brown",
+  "Daniel Van Voorhis": "Daniel Van Voorhis",
+  "Erland Fish": "Erland F. Fish",
+  "William Haskell": "William N. Haskell",
+  "Benson Hough": "Benson W. Hough",
+  "Morris Payne": "Morris B. Payne",
+  "Wentworth Harman": "Wentworth Harman",
+  "Henry Jackson": "Henry Jackson (British Army officer)",
+  "Harry Knox": "Harry Knox",
+  "Charles Bonham-Carter": "Charles Bonham-Carter",
   "Harold Alexander": "Harold Alexander, 1st Earl Alexander of Tunis",
   "Harold Taylor": "Harold Burfield Taylor",
   "Yang Sen": "Yang Sen (1884–1977)",
@@ -611,7 +669,6 @@ export const PERSON_PAGES: Record<string, string> = {
   "Tahsin Yazıcı": "Tahsin Yazıcı",
   "Choe Yong-jin": "Choe Yong-jin",
   "Walton Walker": "Walton Walker",
-  "Douglas MacArthur": "Douglas MacArthur",
   "Kim Suk-won": "Kim Suk-won (general)",
   "Oh Paek-ryong": "O Paek-ryong",
   "Oh Jin-woo": "O Jin-u",
@@ -627,6 +684,9 @@ export const PERSON_PAGES: Record<string, string> = {
   "Frank Bowen": "Frank S. Bowen",
 };
 export const TANK_PAGES: Record<string, string> = {
+  M1917: "M1917 light tank",
+  "Carden Loyd Mk VI": "Carden Loyd tankette",
+  "Vickers Medium Mark II": "Vickers Medium Mark II",
   "Panzer III and IV": "Panzer III",
   "Long Panzer III and IV": "Panzer IV",
   "M13/40": "Fiat M13/40",
@@ -756,6 +816,19 @@ export const KIT_1950: Partial<Record<Nation, Tools>> = {
     cars: ["Jeeps", "Willys MB"],
   },
 };
+/** And for the border in 1931, with what the World War had left over. */
+export const KIT_1931: Partial<Record<Nation, Tools>> = {
+  american: {
+    guns: ["75 mm M1897", "Canon de 75 modèle 1897"],
+    at: ["37 mm M1916", "Canon d'Infanterie de 37 modèle 1916 TRP"],
+    cars: ["Armoured cars", "M1 armored car"],
+  },
+  commonwealth: {
+    guns: ["18-pounder", "Ordnance QF 18-pounder"],
+    at: ["Small guns", "Canon d'Infanterie de 37 modèle 1916 TRP"],
+    cars: ["Armoured cars", "Rolls-Royce armoured car"],
+  },
+};
 /** What changed in the desert: the last line that had come by then. After Wikipedia's articles on each weapon and regiment. */
 const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() => {
   const { commonwealth } = KIT;
@@ -774,7 +847,10 @@ const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() 
 /** What a nation had in this theatre, on this day of the war. */
 export const kitOf = (nation: Nation, { key, look }: { key: string; look: string }, date = "") =>
   (key === "africa" ? KIT_DESERT.findLast((k) => k.from <= date)?.kit : undefined)?.[nation] ??
-  (key === "burma" ? KIT_HILLS : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950 }[look])?.[nation] ??
+  (key === "burma"
+    ? KIT_HILLS
+    : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950, maple: KIT_1931 }[look]
+  )?.[nation] ??
   KIT[nation];
 /** By the scenario's key. */
 export const WAR_PAGES: Record<string, string> = {
@@ -791,6 +867,7 @@ export const WAR_PAGES: Record<string, string> = {
   wuhan: "Battle of Wuhan",
   barbarossa: "Operation Barbarossa",
   olympic: "Operation Downfall",
+  red: "War Plan Red",
   imphal: "Operation U-Go",
   full: "Western Desert campaign",
   // Korea
@@ -798,6 +875,53 @@ export const WAR_PAGES: Record<string, string> = {
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {
+  Windsor: "Windsor, Ontario",
+  Sarnia: "Sarnia",
+  London: "London, Ontario",
+  Hamilton: "Hamilton, Ontario",
+  "Niagara Falls": "Niagara Falls, Ontario",
+  Toronto: "Toronto",
+  Kingston: "Kingston, Ontario",
+  Ottawa: "Ottawa",
+  Pembroke: "Pembroke, Ontario",
+  "North Bay": "North Bay, Ontario",
+  Sudbury: "Greater Sudbury",
+  Montreal: "Montreal",
+  "St. Johns": "Saint-Jean-sur-Richelieu",
+  Sherbrooke: "Sherbrooke",
+  "Three Rivers": "Trois-Rivières",
+  Quebec: "Quebec City",
+  Levis: "Lévis, Quebec",
+  "Riviere du Loup": "Rivière-du-Loup",
+  Edmundston: "Edmundston",
+  Woodstock: "Woodstock, New Brunswick",
+  Fredericton: "Fredericton",
+  "Saint John": "Saint John, New Brunswick",
+  Moncton: "Moncton",
+  Truro: "Truro, Nova Scotia",
+  "New Glasgow": "New Glasgow, Nova Scotia",
+  Halifax: "Halifax, Nova Scotia",
+  Yarmouth: "Yarmouth, Nova Scotia",
+  Charlottetown: "Charlottetown",
+  Detroit: "Detroit",
+  "Port Huron": "Port Huron, Michigan",
+  Erie: "Erie, Pennsylvania",
+  Buffalo: "Buffalo, New York",
+  Rochester: "Rochester, New York",
+  Syracuse: "Syracuse, New York",
+  Watertown: "Watertown, New York",
+  Ogdensburg: "Ogdensburg, New York",
+  Plattsburg: "Plattsburgh (city), New York",
+  Whitehall: "Whitehall, New York",
+  Albany: "Albany, New York",
+  Burlington: "Burlington, Vermont",
+  Newport: "Newport (city), Vermont",
+  Springfield: "Springfield, Massachusetts",
+  Boston: "Boston",
+  Portland: "Portland, Maine",
+  Bangor: "Bangor, Maine",
+  Jackman: "Jackman, Maine",
+  Houlton: "Houlton, Maine",
   Nofilia: "Nofaliya",
   "El Agheila": "El Agheila",
   "Mersa Brega": "Brega",

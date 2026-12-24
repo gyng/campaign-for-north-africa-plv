@@ -770,4 +770,38 @@ export const PHOTOS: Record<string, Photo> = {
   "Song Yo-chan": photo("songyochan", "Unknown photographer", PD, "Song_Yo_Chan.jpg"),
   "Lee Hyung-geun": photo("leehyunggeun", "Unknown photographer", PD, "Lee_Hyung_Keun.jpg"),
   "Chae Byong-duk": photo("chae", "Unknown photographer", PD, "Lt_gen_chae.jpg"),
+  // Canada, 1931
+  "Andrew McNaughton": photo(
+    "mcnaughton",
+    "Canadian government / Library and Archives Canada",
+    PD,
+    "McNaughton_E010778731-v8.jpg",
+  ),
+  "James Sutherland Brown": photo(
+    "sutherlandbrown",
+    "Unknown photographer / Library and Archives Canada",
+    PD,
+    "Major-General_A.C._MacDonell_and_staff_officers,_1st_Canadian_Infantry_Division.jpg",
+  ),
+  "Daniel Van Voorhis": photo("vanvoorhis", "US Army", PD, "Daniel_Van_Voorhis.jpg"),
+  "Erland Fish": photo(
+    "fish",
+    "Unknown photographer / Public Officials of Massachusetts, 1921",
+    PD,
+    "Erland_F._Fish.png",
+  ),
+  "William Haskell": photo(
+    "haskell",
+    "Bain / Library of Congress",
+    PD,
+    "William_Nafew_Haskell_Jr._circa_1918.jpg",
+  ),
+  "Benson Hough": photo("hough", "Painting by Lucian L. Breton", PD, "Benson_W._Hough.jpg"),
+  "Morris Payne": photo("payne", "Unknown photographer / The Day, 1922", PD, "Morris_B._Payne.png"),
+  "Henry Jackson": photo(
+    "hjackson",
+    "Bassano Ltd / National Portrait Gallery",
+    PD,
+    "Henry_Cholmondeley_Jackson_(1).jpg",
+  ),
 };

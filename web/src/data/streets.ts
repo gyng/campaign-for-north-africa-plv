@@ -31,6 +31,133 @@ export type Sketch = {
 const ALL = "-1,-1 1,-1 1,1 -1,1";
 
 export const SKETCHES: Record<string, Sketch> = {
+  // Eastern Canada and its neighbours
+  montreal: {
+    // Everybody calls the way to the mountain north, though it is north-west. St Lawrence Boulevard goes there from the
+    // old town, and Sherbrooke and St Catherine Streets cross it. Nobody has built on the mountain.
+    streets: [
+      "0.2,0.42 -0.02,0.05 -0.36,-0.45 -0.7,-1",
+      "-0.9,0.55 -0.3,0.12 0.3,-0.3 0.95,-0.78",
+      "-0.8,0.68 -0.15,0.25 0.35,-0.1 1,-0.55",
+      "-0.45,0.78 0.12,0.42 0.55,0.05 1,-0.3",
+      "0.02,0.55 -0.55,0.1 -0.75,-0.2",
+    ],
+    quarters: [
+      { area: "0,0.3 0.3,0.05 0.5,0.15 0.15,0.52", turn: -34, gaps: [0.15, 0.18], crooked: 0.35 },
+      { area: "-0.1,-0.1 0.75,-0.7 1.1,-0.3 0.2,0.3", turn: -34, gaps: [0.2, 0.34] },
+      { area: "-1,0.7 -0.5,0.3 0,0.3 0.05,0.55 -0.5,1", turn: -34, gaps: [0.21, 0.3] },
+      { area: "-0.9,-0.9 0.1,-1.1 0.5,-0.55 -0.1,-0.15 -0.5,-0.4", turn: -34, gaps: [0.21, 0.36] },
+    ],
+  },
+  toronto: {
+    // Yonge Street runs up from the lake, and the straight streets of a survey cross it: King, Queen, Bloor.
+    streets: [
+      "0.12,0.7 0,0.2 -0.14,-0.35 -0.32,-1.05",
+      "-1,0.42 0,0.13 1,-0.17",
+      "-0.95,0.66 0.05,0.36 0.75,0.12",
+      "-1.05,-0.08 -0.12,-0.36 0.95,-0.66",
+      "-0.18,0.4 -0.26,0.08 -0.3,-0.3",
+    ],
+    quarters: [
+      { area: "-0.7,0.6 0.7,0.15 0.6,-0.2 -0.85,0.2", turn: -17, gaps: [0.17, 0.22] },
+      { area: "-1.1,0.3 0.9,-0.2 0.8,-1.05 -1.1,-0.6", turn: -17, gaps: [0.24, 0.34] },
+    ],
+  },
+  quebec: {
+    // The old town inside its walls on the rock, Grande Allee out along the heights, and St. Roch below on the flat.
+    streets: [
+      "0.45,-0.12 0.12,0.12 -0.35,0.48 -0.95,0.9",
+      "0.4,-0.25 0.02,0.0 -0.45,0.32",
+      "0.32,-0.42 -0.1,-0.22 -0.6,0.05 -1,0.35",
+      "0.05,-0.75 -0.12,-0.24",
+    ],
+    quarters: [
+      { area: "0.1,-0.25 0.5,-0.4 0.62,0 0.2,0.3 0,0.1", turn: -35, gaps: [0.14, 0.17], crooked: 0.8 },
+      { area: "-1,0.1 -0.7,-1 0.7,-1 0.55,-0.42 -0.7,0.2", turn: -30, gaps: [0.17, 0.24] },
+      { area: "0.1,0.15 0.5,0.4 0.4,1 -1,1 -1,0.5 -0.3,0.15", turn: -36, gaps: [0.19, 0.26] },
+    ],
+  },
+  ottawa: {
+    // Wellington and Sparks Streets, Elgin and Bank Streets to the south, and Rideau Street beyond the canal.
+    streets: [
+      "-0.9,0.35 -0.3,-0.02 0.08,-0.24",
+      "0.08,-0.24 0.5,-0.45 1,-0.72",
+      "-0.32,0.0 0.0,0.55 0.3,1",
+      "0.05,-0.2 0.32,0.3 0.55,0.8",
+      "0.2,-0.3 0.05,-0.6 0.02,-1",
+    ],
+    quarters: [
+      { area: "-0.8,0.3 0,-0.2 0.5,0.7 -0.2,1", turn: -30, gaps: [0.18, 0.22] },
+      { area: "0.1,-0.25 0.9,-0.7 0.7,-1.1 0,-0.9", turn: -30, gaps: [0.19, 0.24] },
+      { area: "0.35,-0.3 1,-0.65 1,0.1 0.6,0.3", turn: -30, gaps: [0.23, 0.3] },
+    ],
+  },
+  halifax: {
+    // A small grid of 1749 between the harbour and the Citadel, and straight streets along the peninsula.
+    streets: [
+      "0.55,0.85 0.25,0.2 -0.05,-0.4 -0.35,-0.95",
+      "0.3,0.9 0.0,0.3 -0.3,-0.3 -0.6,-0.9",
+      "0.32,0.1 -0.1,0.25 -0.7,0.55",
+      "-0.02,-0.4 -0.5,-0.2 -0.95,0.05",
+    ],
+    quarters: [
+      { area: "0.05,-0.35 0.3,-0.1 0.6,0.6 0.25,0.75", turn: 65, gaps: [0.14, 0.17] },
+      { area: "0,0.35 0.3,0.8 -0.2,1.05 -0.6,0.6", turn: 65, gaps: [0.22, 0.24] },
+      { area: "-0.05,-0.4 -0.3,-1 -0.9,-0.7 -0.4,0.2", turn: 65, gaps: [0.21, 0.3] },
+      // Dartmouth, across the harbour.
+      { area: "0.3,-0.9 1,-0.7 1,0.3 0.45,0.2", turn: 50, gaps: [0.22, 0.28] },
+    ],
+  },
+  boston: {
+    // The old town grew without a plan. Washington Street leaves it to the south-west, and the Back Bay, which was water
+    // until about 1860, has the only straight streets.
+    streets: [
+      "0.35,-0.4 0.2,-0.05 0.1,0.25 -0.2,0.6 -0.55,1",
+      "0.15,-0.1 -0.25,0.08 -0.7,0.22 -1.05,0.35",
+      "0.1,-0.15 -0.3,-0.02 -0.95,0.16",
+      "0.2,-0.05 0.5,0.4 0.6,0.95",
+      "0.1,-0.2 -0.05,-0.55 -0.3,-1",
+    ],
+    quarters: [
+      { area: "0.0,-0.55 0.6,-0.5 0.6,0.15 0.1,0.3", turn: 30, gaps: [0.15, 0.17], crooked: 0.95 },
+      { area: "-0.95,0 -0.1,-0.2 0,0.2 -0.85,0.45", turn: -15, gaps: [0.14, 0.24] },
+      { area: "-0.1,0.3 0.55,0.3 0.6,1 -0.55,1", turn: -52, gaps: [0.2, 0.26], crooked: 0.3 },
+      { area: "-0.9,-0.95 0,-0.95 0,-0.45 -0.8,-0.25", turn: 25, gaps: [0.23, 0.28], crooked: 0.5 },
+    ],
+  },
+  detroit: {
+    // Five wide avenues meet at the river, as Judge Woodward drew them after the fire of 1805. The rest is a grid.
+    streets: [
+      "0.35,0.5 0.05,0 -0.25,-0.5 -0.55,-1.05",
+      "0.3,0.42 0.5,0.05 0.75,-0.4 1,-0.9",
+      "0.3,0.42 -0.3,0.4 -1,0.42",
+      "0.3,0.42 -0.2,0.02 -0.95,-0.5",
+      "0.35,0.5 0.75,0.22 1.1,-0.05",
+      "0.35,0.5 -0.15,0.8 -0.65,1.05",
+    ],
+    rings: [[0.3, 190, 330]],
+    quarters: [
+      { area: "0.1,0.35 0.4,0.55 0.75,0.2 0.15,-0.1", turn: -30, gaps: [0.16, 0.19] },
+      { area: "-0.95,-1 0.95,-1 0.6,0 -0.3,0.2 -0.95,0", turn: -30, gaps: [0.24, 0.3] },
+      { area: "-1,0.35 0,0.3 0.1,0.6 -0.7,1", turn: -30, gaps: [0.22, 0.28] },
+    ],
+  },
+  buffalo: {
+    // Avenues fan out from Niagara Square. Main Street goes north-east, and Delaware Avenue north past the houses of the rich.
+    streets: [
+      "-0.2,0.6 -0.1,0.1 0.05,-0.5 0.3,-1.05",
+      "-0.2,0.25 -0.16,-0.4 -0.14,-1.05",
+      "-0.2,0.25 -0.45,-0.25 -0.65,-0.95",
+      "-0.12,0.2 0.4,-0.05 1,-0.35",
+      "-0.12,0.22 0.45,0.18 1.05,0.12",
+      "-0.16,0.42 0.4,0.6 1,0.8",
+    ],
+    quarters: [
+      { area: "-0.4,0.45 0.15,0.5 0.15,0 -0.35,0", turn: 8, gaps: [0.16, 0.18] },
+      { area: "-0.8,-1 0.4,-1.05 0.1,0 -0.4,0", turn: 0, gaps: [0.23, 0.24] },
+      { area: "0.1,-0.9 1.05,-0.8 1.05,0.95 0.1,0.6", turn: 0, gaps: [0.26, 0.24] },
+    ],
+  },
   // China
   hankow: {
     from: "AMS",

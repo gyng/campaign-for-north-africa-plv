@@ -300,6 +300,87 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
     "Operation Olympic",
     "This never happened. Japan surrendered in August 1945, after the atomic bombs on Hiroshima and Nagasaki and the Soviet Union's declaration of war, and historians still debate what decided it. The plans and the units are real. Their strengths, and all dates after the first days, are ours. Civilians, gas and atomic weapons are left out. So are the islands off the coast, which were to be taken first, and the Japanese divisions that guarded the north.",
   ],
+  [
+    "War Plan Red",
+    "This never happened. The United States had a plan in a safe for a war with nearly everybody, each with its colour, and this was the one for the British Empire. The Secretaries of War and of the Navy approved it in May 1930. It never went to the President or to Congress, and it was made public in 1974. The units are real. Strengths, dates and the way they move are ours. A change of 1934 is said to have allowed poison gas. There is none here.",
+  ],
+  [
+    "Douglas MacArthur",
+    "He was Chief of Staff of the Army from November 1930. Nothing we read says that he ever thought much about Canada.",
+  ],
+  [
+    "Andrew McNaughton",
+    "Chief of the General Staff since 1929. In 1928 he withdrew Canada's own plan of attack and had its papers destroyed. Here he has to use it.",
+  ],
+  [
+    "James Sutherland Brown",
+    "He wrote Defence Scheme No. 1 in 1921, and went to look at Vermont and New York himself, in plain clothes. In 1931 he commanded the military district of British Columbia, nearly 4,000 km from here. We let him lead his raid after all.",
+  ],
+  [
+    "Mechanized Force",
+    "It stood at Fort Eustis from late 1930 to the autumn of 1931, with some tanks, guns and cars. We have its tanks as they were: slow, and of the pattern of 1917.",
+  ],
+  [
+    "East Coast Expeditionary Force",
+    "The Marines kept it at Quantico. In 1931 it was weaker than here, as many Marines were in Nicaragua and Haiti.",
+  ],
+  [
+    "Royal Canadian Regiment",
+    "It had the first Carden Loyds of the army at London. All twelve that Canada owned in 1931 are with it here.",
+  ],
+  ["3rd Cavalry", "It still rode horses, as nearly all of the cavalry did."],
+  [
+    "Royal Canadian Dragoons",
+    "They still rode horses. The regiment was at St. Johns and at Toronto. Here it is in one place.",
+  ],
+  [
+    "Western Canada Division",
+    "No such division was ever formed. It stands for the regiments of the prairies and British Columbia, if nobody had attacked them at home.",
+  ],
+  [
+    "Princess Patricia's Canadian Light Infantry",
+    "Its companies were at Winnipeg and Esquimalt, far to the west. When it arrives is our guess.",
+  ],
+  [
+    "1st Division",
+    "Britain had no plan to send an army to Canada, and told nobody there. The American planners thought that it would. When this division lands, or if at all, is our guess.",
+  ],
+  [
+    "2nd Division",
+    "Britain had no plan to send an army to Canada, and told nobody there. The American planners thought that it would. When this division lands, or if at all, is our guess.",
+  ],
+  [
+    "3rd Division",
+    "Britain had no plan to send an army to Canada, and told nobody there. The American planners thought that it would. When this division lands, or if at all, is our guess.",
+  ],
+  [
+    "4th Division",
+    "Britain had no plan to send an army to Canada, and told nobody there. The American planners thought that it would. When this division lands, or if at all, is our guess.",
+  ],
+  ["St. Johns", "Now Saint-Jean-sur-Richelieu."],
+  ["Three Rivers", "Now Trois-Rivières, in English too."],
+  ["Plattsburg", "Now Plattsburgh. The town and the post office long differed about the last letter."],
+  ["Sudbury", "Its mines gave about four fifths of the world's nickel, by the American study of 1935."],
+  ["Niagara Falls", "The town on the Canadian side. Its power stations fed Ontario and part of New York."],
+  ...people(
+    "Its name was the same with Infantry in place of Militia. We changed it, so that nobody takes it for an American brigade. Such brigades met only in summer camps, and hardly any had its full number of men.",
+    [
+      "1st Militia Brigade",
+      "4th Militia Brigade",
+      "6th Militia Brigade",
+      "7th Militia Brigade",
+      "8th Militia Brigade",
+      "10th Militia Brigade",
+      "11th Militia Brigade",
+      "12th Militia Brigade",
+      "13th Militia Brigade",
+      "14th Militia Brigade",
+      "15th Militia Brigade",
+      "16th Militia Brigade",
+      "17th Militia Brigade",
+      "18th Militia Brigade",
+    ],
+  ),
   ...Object.entries({
     Sendai: "Now Satsumasendai. It is not the larger Sendai in the north of Japan.",
     Kushikino: "Now Ichikikushikino.",

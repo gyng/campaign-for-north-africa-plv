@@ -13,11 +13,19 @@ import { LANDMARKS, MONUMENTS } from "./monuments.ts";
 import { SKETCHES } from "../../data/streets.ts";
 import { type Pattern, Plan, type Street, type Crossing } from "./plan.ts";
 import { along, type Yard } from "./rails.ts";
+import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
 
-export const SHAPES = { ...BUILDINGS, ...EAST, ...MONUMENTS, ...RAILWAY };
+export const SHAPES = {
+  ...BUILDINGS,
+  ...EAST,
+  ...MONUMENTS,
+  ...RAILWAY,
+  ...NORTH_HOUSES,
+  ...NORTH_MONUMENTS,
+};
 export type Building = keyof typeof SHAPES;
 
 /** The most houses for each size of town. */
@@ -193,6 +201,34 @@ const STYLES: Record<Look, Style> = {
       ["hanok", 1],
     ],
   },
+  // Rows of brick in the cities, painted boards round them, red barns, and grain on its way to Europe.
+  maple: {
+    plans: ["ribbon", "grid", "grid"],
+    core: [
+      ["skyblock", 0.45],
+      ["rowhouse", 0.9],
+      ["offices", 1],
+    ],
+    inner: [
+      ["rowhouse", 0.6],
+      ["clapboard", 1],
+    ],
+    outer: [
+      ["clapboard", 0.86],
+      ["rowhouse", 0.94],
+      ["redbarn", 1],
+    ],
+    holy: "steeple",
+    from: 1,
+    also: [
+      ["works", 3],
+      ["elevator", 4],
+    ],
+    farms: [
+      ["redbarn", 0.5],
+      ["clapboard", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -271,6 +307,8 @@ const SIZES: Partial<Record<Building, number>> = {
   yard: 0.95,
   terrace: 0.92,
   terrace3: 0.92,
+  rowhouse: 0.9,
+  redbarn: 0.95,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
 const STATIONS: Record<Look, Building> = {
@@ -282,6 +320,7 @@ const STATIONS: Record<Look, Building> = {
   // Built by the same railway men from Japan.
   ridges: "stopIsland",
   steppe: "stopSteppe",
+  maple: "stopMaple",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;

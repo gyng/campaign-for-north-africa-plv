@@ -23,12 +23,15 @@ export type Situation =
   | "arrive"
   | "town";
 /** The country that a war is fought in, for lines and sounds that only fit there. */
-export type Place = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges";
+export type Place = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges" | "maple";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the desert. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
-export const fits = ([, , where]: Line, place: Place) =>
-  !where || where === place || (where === "wet" && place !== "desert");
+export const fits = ([text, , where]: Line, place: Place) =>
+  (!where || where === place || (where === "wet" && place !== "desert")) &&
+  !(place === "maple" && LATER.test(text));
+/** What nobody could say in 1931, or in Canada. */
+const LATER = /jeep|bazooka|K rations|chute|dropped us|Germans|Bren|Two pounder|windmill/i;
 export type Script = Record<Situation, Line[]>;
 
 /** Voices by nation. A unit keeps its voice for the whole war. */

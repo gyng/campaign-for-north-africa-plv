@@ -89,6 +89,11 @@ export function dress(look: string, key = "") {
     Object.assign(PAINT, { commonwealth: "#59623f" });
     Object.assign(UNIFORM, { commonwealth: "#69734a" });
   }
+  // Dark green on both sides of the frontier, long before the war, and wool that was brown here and olive there.
+  if (look === "maple") {
+    Object.assign(PAINT, { commonwealth: "#5a6a48", american: "#64683f" });
+    Object.assign(UNIFORM, { commonwealth: "#97805a", american: "#8f8659" });
+  }
   // The yellow lines on Japanese tanks went out of use in 1942.
   if (key === "burma" || look === "island") CAMO.stripe = PAINT.japanese;
   // Dark grey was the only paint of the German army until 1943, but for the desert.
@@ -118,7 +123,7 @@ export const SHOT = {
 export const SIDE = ["#36444f", "#b5472f"] as const;
 
 /** What a country looks like, and which sounds fit there. A theatre says which it is. */
-export type Look = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges";
+export type Look = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges" | "maple";
 
 /** Ground colours of the small map, in the order of the sim's terrain. */
 const DESERT_GROUND = [
@@ -868,6 +873,107 @@ export const COUNTRY: Record<Look, Country> = {
       spring: 16,
       avenues: 0.1,
       farms: 0.3,
+      seasons: true,
+    },
+  },
+  // The St Lawrence and New England in summer: maples and spruce to the edge of every field, long strips of hay and oats
+  // down to the river, grey rock where the ice has been, and thousands of lakes.
+  maple: {
+    land: {
+      plainA: "#92a058",
+      plainB: "#75894d",
+      stonyA: "#a89f84",
+      stonyB: "#857f6b",
+      hillA: "#6f7f4e",
+      hillB: "#5d6d46",
+      duneA: "#e2d3ab",
+      duneB: "#c4b083",
+      saltA: "#6f8050",
+      saltB: "#566644",
+      fieldA: "#8ba357",
+      fieldB: "#d0bd6f",
+      fieldC: "#66824a",
+      rockA: "#a8a296",
+      rockB: "#6a6660",
+      beachA: "#d6c8a4",
+      scrubA: "#5c6e44",
+      greenA: "#4e6540",
+      roadA: "#6a655c",
+      trackA: "#947a56",
+      streetA: "#b0a68a",
+    },
+    flora: {
+      palm: "#6f8a48",
+      palmDry: "#a08a4c",
+      trunk: "#6a5a4a",
+      juniper: "#47603c",
+      olive: "#6f8a4c",
+      thorn: "#7f8a52",
+      stone: "#a5a096",
+    },
+    town: {
+      walls: ["#f4efe2", "#e9e2cf", "#a65f4a", "#d9c795", "#b9c2b8", "#efe9da"],
+      roof: "#77736b",
+      tile: "#5b6266",
+      shade: "#4a4640",
+      mole: "#a8a294",
+      green: "#6f9c86",
+      iron: "#4b4f50",
+    },
+    water: { shallow: "#6f9ea0", deep: "#224d63", foam: "#e6e8df" },
+    ground: [
+      "#3f7488",
+      "#8b9c55",
+      "#a39a80",
+      "#6c7c4c",
+      "#58694a",
+      "#dccba0",
+      "#5f7049",
+      "#a9ac5c",
+      "#7f7a62",
+      "#63929c",
+      "#35543a",
+      "#466440",
+      "#93a758",
+      "#4f8299",
+    ],
+    bounce: "#68714a",
+    green: {
+      colours: {
+        jungleA: "#345639",
+        jungleB: "#6d8a48",
+        woodA: "#3f6440",
+        woodB: "#7d9a4c",
+        gloom: "#17281e",
+        groveA: "#5b7a42",
+        groveB: "#86974f",
+        riceA: "#8ba357",
+        riceB: "#d2bd6a",
+        riceC: "#8fa6a0",
+        bund: "#6b7a46",
+        ploughed: "#86694a",
+        ditch: "#56683f",
+        riverA: "#6a97a2",
+        riverB: "#2b5b74",
+        bank: "#8a8a60",
+        brook: "#5b8896",
+      },
+      lie: [0.5, 0.9],
+      rock: 1.05,
+      wooded: [0.8, 0.95],
+      firs: 0.5,
+      bamboo: 0,
+      tilled: 0.6,
+      flooded: 0,
+      ripe: 0.45,
+      crops: [0.42, 0.68, 0.94],
+      plots: { wide: 10, blocks: 6, across: 8, along: 2, turned: 0.4, bent: 0.06 },
+      edges: 0.01,
+      groves: { rows: false, share: 0.2 },
+      broad: 1.1,
+      spring: 10,
+      avenues: 0.25,
+      farms: 0.34,
       seasons: true,
     },
   },

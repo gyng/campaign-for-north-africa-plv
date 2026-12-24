@@ -992,6 +992,28 @@ AFTER.korea = {
     next("1950-09-01", "Song Yo-chan", "Brigadier General"),
   ],
 };
+/** Who would have led in July 1931: those in post then, after Wikipedia. The two at the top planned for this war or against
+ * it. That Sutherland Brown leads a raid of his own is our choice, and would have been his. */
+LATER.red = {
+  axis: { name: "Douglas MacArthur", rank: "General" },
+  commonwealth: { name: "Andrew McNaughton", rank: "Major General" },
+  ...all("Major General", {
+    us26: "Erland Fish",
+    us27: "William Haskell",
+    us28: "William Price",
+    us29: "Anton Stephan",
+    us30: "Ephraim Peyton",
+    us33: "Roy Keehn",
+    us37: "Benson Hough",
+    us43: "Morris Payne",
+    uk1: "Wentworth Harman",
+    uk2: "Henry Jackson",
+    uk3: "Harry Knox",
+    uk4: "Charles Bonham-Carter",
+  }),
+  mech: { name: "Daniel Van Voorhis", rank: "Colonel" },
+  rcd: { name: "James Sutherland Brown", rank: "Brigadier" },
+};
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {

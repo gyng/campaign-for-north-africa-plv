@@ -1,6 +1,7 @@
 // The newspapers' own languages: the text that is ready before anything happens. News is always in English.
 // Each has its English beside it, for the reader who asks. The slogans marked "real" hung on walls in those years.
 import type { Style } from "./paper.ts";
+import { NOTICES_1931 } from "./thirties.ts";
 
 /** Text in the paper's language and in English, or only in English. */
 export type Words = string | readonly [own: string, english: string];
@@ -341,7 +342,7 @@ const NOTICES: Partial<Record<Style, Notice[]>> = {
   ],
 };
 /** Six of them, others each week. */
-export function notices(style: Style, number: number): Notice[] {
-  const all = NOTICES[style] ?? BRITISH;
+export function notices(style: Style, number: number, look = ""): Notice[] {
+  const all = (look === "maple" && NOTICES_1931[style]) || (NOTICES[style] ?? BRITISH);
   return Array.from({ length: 6 }, (_, i) => all[(number * 5 + i) % all.length]);
 }

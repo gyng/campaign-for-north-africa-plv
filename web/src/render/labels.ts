@@ -1,4 +1,5 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
+import { rope } from "../ui/pull.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
@@ -36,8 +37,6 @@ const BESIDE = [13, 0.34];
 const ROOM = 14;
 /** Further off than this only trouble is written on the map. */
 const FAR = 62;
-/** Steps between a lost and a won fight, over the whole bar. */
-const LEAN = 24;
 /** The red burst that marks a battle on a map, with crossed swords. */
 const BURST = `<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path class="star" d="${star(11, 19.5, 13.5)}"/><path class="swords" d="M12 11.5L26 26M28 11.5L14 26M23.5 28.5l5-5M16.5 28.5l-5-5M26.5 26.5l2.5 2.5M13.5 26.5L11 29"/></svg>`;
 /** What a unit is doing, as a small sign. */
@@ -342,10 +341,16 @@ export class Labels {
       // Two that attack each other are in one fight, not two.
       if (shown.some((s) => from.some((u) => u.hex === s.hex) && s.from.includes(b.hex))) continue;
       shown.push({ hex: b.hex, from: from.map((u) => u.hex) });
-      const lean = Math.round(Math.min(Math.max(0.5 + b.edge / LEAN, 0.06), 0.94) * 20) * 5;
-      const html = `${BURST}<i class="${b.side ? "cw" : "ax"}" style="--v:${lean}%"></i>`;
-      const [x, z] = [(first.x + b.x) / 2, Math.max(first.z, b.z)];
-      this.put(`fight:${b.hex}`, "clash", html, x, this.clear(x, z + Math.max(0.5, far * 0.016)), 0, 46);
+      // The end of each side is where that side stands.
+      const [look, style] = rope(b, first.x > b.x ? 1 - b.side : b.side);
+      const css = Object.entries(style).map((s) => s.join(":"));
+      const html = `${BURST}<i class="${look}" style="${css.join(";")}"><b></b></i>`;
+      // Above all who fight, and what is written over them.
+      const { placed, size, group } = this.counters;
+      const spots = [...from, ...to].map((u) => (group.visible && placed.get(u.id)) || u);
+      const top = Math.min(...spots.map((p) => p.z)) - (group.visible ? size * 0.52 : 0.3);
+      const x = (Math.min(...spots.map((p) => p.x)) + Math.max(...spots.map((p) => p.x))) / 2;
+      this.put(`fight:${b.hex}`, "clash", html, x, top, 0, this.desk.settings.info && far < FAR ? -20 : -4);
     }
   }
   /** Above each unit: what it does. For yours also trouble in words, or else cohesion and what it carries. */

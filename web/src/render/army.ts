@@ -616,7 +616,11 @@ export class Army {
     const who = catalog.units[s.unit.row];
     const kick = i.kick * 0.45;
     // They ride on a road and push their bicycles aside for a fight.
-    const rides = who.nation === "japanese" && who.stride > 1 && theatre.key === "malaya" && i.moving > 0.02;
+    // In 1931 cavalry still had horses, and got off them to fight.
+    const rides =
+      theatre.look === "maple"
+        ? who.stride >= 1.65 && !(fights && i.moving < 0.06 && n % 3)
+        : who.nation === "japanese" && who.stride > 1 && theatre.key === "malaya" && i.moving > 0.02;
     if (men) return crowd.put(manOf(who, n, fights && i.moving < 0.06, theatre, rides), i.hull, s.cloth);
     crowd.put(model, i.hull, s.colour, kick);
     const turret: ModelName | undefined = turretOf(model);

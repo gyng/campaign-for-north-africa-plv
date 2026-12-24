@@ -14,6 +14,36 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.43",
+    date: "2026-12-25",
+    title: "War Plan Red, and a war to watch",
+    summary:
+      "The American plan for a war with the British Empire, tried out in the summer of 1931. And whoever only watches a war now gets it told as a story, filmed from among the men.",
+    kinds: {
+      New: [
+        "War Plan Red, 1931: American columns go for Halifax, Montreal, Quebec, the power stations of Niagara and the nickel of Sudbury, while Canada holds on until British divisions land. The strengths and the arrival dates of the British are our guess, because Britain had no plan to send any.",
+        "Watching a war: a story at the side says what happens and why it matters, and how the war would end now. The full stop key hides it.",
+        "The camera director picks what matters most, stays with a big fight from several sides, and says why it shows it. It films from low angles, and B or the clapperboard puts it back above the map.",
+        "A tug of war for every fight, over it on the map, on its card and under the director's picture: the longer colour is ahead, and the arrows run the way it is going.",
+        "Speeds of 8\u00d7 and Max, side by side in a wide window. Against another player 8\u00d7 is the fastest.",
+        "The hour next to the date, in local time.",
+        "Land, Both and Paper: the three maps are named buttons over the small map now.",
+      ],
+      Faster: [
+        "Up to 40% fewer triangles in the jungle. Trees at the border between two levels of detail are no longer sent to the graphics card twice, and distant jungle has a simpler shape.",
+      ],
+      Art: [
+        "Canada and New England with maples that turn in autumn, the Chateau Frontenac, the Quebec Bridge and the Horseshoe Falls, and the tanks, lorries, cavalry and biplanes of 1931.",
+        "The map of the world on the campaign page now reaches America.",
+      ],
+      Fixed: [
+        "The brush paints 'the World' from the loading screen on, and goes on in the menu.",
+        "The page of a new campaign keeps still when you choose a side, a clock or a level.",
+        "A newspaper no longer writes 'attacked An enemy unit'.",
+      ],
+    },
+  },
+  {
     version: "0.42",
     date: "2026-12-25",
     title: "Korea, 1950",

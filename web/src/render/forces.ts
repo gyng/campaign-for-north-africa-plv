@@ -73,7 +73,14 @@ const RIDGES: typeof WEST = {
   at: { american: "gun57", commonwealth: "gun57" },
   car: { american: "jeep", commonwealth: "jeep" },
 };
-const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC, ridges: RIDGES };
+/** And for 1931, with what was left over from the World War on both sides. */
+const THIRTIES: typeof WEST = {
+  truck: { american: "libertyTruck", commonwealth: "fordAA" },
+  gun: { american: "french75", commonwealth: "pounder18" },
+  at: { american: "gun37", commonwealth: "gun37" },
+  car: { american: "scoutCar", commonwealth: "scoutCar" },
+};
+const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC, ridges: RIDGES, maple: THIRTIES };
 /** What they had in the hills round Imphal, where it differs: guns that mules could carry, and the 6-pounder. */
 const HILLS: { gun: Partial<Kit>; at: Partial<Kit> } = {
   gun: { commonwealth: "howitzer37", japanese: "mountain75" },
@@ -89,6 +96,9 @@ const ARMOUR = 0;
 const RECON = 3;
 
 function tankOf(name: string, n: number): ModelName {
+  if (/^m1917/i.test(name)) return "m1917";
+  if (/carden/i.test(name)) return "carden";
+  if (/vickers medium/i.test(name)) return "medium";
   if (/panther/i.test(name)) return "panther";
   if (/tiger/i.test(name)) return "tiger";
   if (/su-76/i.test(name)) return "su76";
@@ -129,6 +139,7 @@ export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day:
   if (key === "burma" && (nation === "japanese" ? id % 3 : id % 3 === 2)) return "mules";
   if (look === "island" && nation === "american") return "dukw";
   if (look === "ridges" && nation !== "northkorean") return id % 4 === 3 ? "jeep" : "gmc";
+  if (look === "maple") return nation === "american" ? "libertyTruck" : "fordAA";
   return nation === "german" && look === "desert" && (id % 2 || day < GERMANS) ? "lancia" : TRUCK[nation];
 };
 /** What guards, and what attacks what is on the ground. */
@@ -157,6 +168,10 @@ export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air 
           fighter: day < HURRICANES ? "buffalo" : "hurricane",
           bomber: day < LAST_BIPLANES ? "blenheim" : "vildebeest",
         };
+  if (look === "maple")
+    return nation === "american"
+      ? { fighter: "p12", bomber: "keystone" }
+      : { fighter: "siskin", bomber: "atlas" };
   if (nation === "japanese") return alone(key === "china" ? "a5m" : "ki43");
   if (nation === "chinese") return alone("i16");
   if (nation === "soviet") return { fighter: "polikarpov", bomber: "il2" };
@@ -246,11 +261,13 @@ export function manOf(
   { key: country, look }: Theatre,
   rides = false,
 ): ModelName {
+  if (rides && look === "maple") return nation === "american" ? "trooper" : "dragoon";
   if (rides && !fights) return "japaneseRider";
   const west = look === "polder" && side === 1;
   // Long trousers against mosquitoes and leeches. One battalion in three was Gurkha, and Chindits wore their hat too.
   const felt =
     country === "burma" && (key.startsWith("chindit") || (key.startsWith("indian") && n % 3 === 0));
+  if (look === "maple") return `tommy${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}`;
   const own: Partial<Record<Nation, string>> = {
     commonwealth: felt ? "slouch" : west || country === "burma" || look === "ridges" ? "tommy" : "allied",
     japanese: "japanese",

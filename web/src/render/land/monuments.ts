@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { type Dyes, gable, hip, onion, type Spot, WHITE } from "./buildings.ts";
 import { Kit } from "./kit.ts";
+import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 
 const GOLD = "#dba83a";
 const BRICK = "#8c5343";
@@ -964,7 +965,12 @@ export const MONUMENTS = {
  * bridge, `apart` keeps the houses that far away, and `town` puts it in a town that does not lie
  * where it should, because it had to be by the sea, or whose map is too small for all it has. */
 type Landmark = {
-  shape: keyof typeof MONUMENTS | "pagoda" | "domes";
+  shape:
+    | keyof typeof MONUMENTS
+    | keyof typeof NORTH_MONUMENTS
+    | keyof typeof NORTH_HOUSES
+    | "pagoda"
+    | "domes";
   size: number;
   turn?: number;
   bridge?: true;
@@ -1041,4 +1047,15 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Taedong Gate": { shape: "gatehouse", size: 0.2 },
   "Pulguk Temple": { shape: "sachal", size: 0.2 },
   "Haein Temple": { shape: "sachal", size: 0.2 },
+  "Chateau Frontenac": { shape: "frontenac", size: 0.2 },
+  "Citadelle of Quebec": { shape: "citadelle", size: 0.16 },
+  "Quebec Bridge": { shape: "cantilever", size: 1, bridge: true },
+  "Parliament Hill": { shape: "parliament", size: 0.19 },
+  "Horseshoe Falls": { shape: "falls", size: 0.17, turn: 3.6 },
+  "Halifax Citadel": { shape: "halifaxCitadel", size: 0.13 },
+  "Notre-Dame Church": { shape: "twintowers", size: 0.18 },
+  "Fort Henry": { shape: "citadelle", size: 0.11 },
+  "Fort Ticonderoga": { shape: "citadelle", size: 0.12 },
+  "Massachusetts State House": { shape: "statehouse", size: 0.18 },
+  "Copper Cliff Smelter": { shape: "smelter", size: 0.17 },
 };

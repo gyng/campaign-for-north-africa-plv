@@ -83,7 +83,8 @@ export class Convoys {
     this.clock += dt;
     wakes.material.uniforms.time.value += dt;
     const scale = 0.24 * magnify(far);
-    const shut = this.session.theatre.look === "island";
+    const { look } = this.session.theatre;
+    const shut = look === "island";
     const river = this.session.theatre.look === "river";
     let used = 0;
     // Ships roll about their own length, whichever way they point.
@@ -98,7 +99,8 @@ export class Convoys {
         at.rotation.set(Math.sin(time * 0.8 + i) * 0.03, b.turn, 0);
         at.scale.setScalar(scale * (i < 3 ? 1 : 0.85));
         at.updateMatrix();
-        crowd.put(i < 3 ? "lander" : shut ? "liberty" : "ship", at.matrix, "#ffffff");
+        // Nobody had ships with doors in the bow in 1931.
+        crowd.put(i < 3 && look !== "maple" ? "lander" : shut ? "liberty" : "ship", at.matrix, "#ffffff");
       });
     }
     const foam = (x: number, z: number, turn: number, size: number) => {

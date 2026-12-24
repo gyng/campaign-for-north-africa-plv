@@ -135,6 +135,12 @@ const cross = (big: number, x: number, z: number): Badge => [
 ];
 export const redStar = (r: number, x: number, z: number): Badge =>
   star(r, x, z).map((p): Badge[number] => [p, "#b3261c"]);
+/** On a blue disc, with a red centre: the mark of American aircraft up to May 1942. */
+export const starDisc = (r: number, x: number, z: number): Badge => [
+  [disc(r, 12, x, z), "#2f4a86"],
+  ...star(r * 0.96, x, z).map((p): Badge[number] => [p, PALE]),
+  [disc(r * 0.3, 8, x, z), RED],
+];
 /** A white star between two bars. */
 export const starBar = (r: number, x: number, z: number, along: boolean): Badge => [
   ...star(r, x, z).map((p): Badge[number] => [p, PALE]),

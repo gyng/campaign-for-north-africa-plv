@@ -1,5 +1,6 @@
 // Soldiers: walking, kneeling to fire, and a machine-gun team. The helmet tells the armies apart.
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
+import { horse } from "./soviet.ts";
 
 /** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
  * the paratroops, `pot` the Soviet one of 1940, `slouch` the felt hat of Gurkhas and Chindits, and `fur` the padded cap
@@ -249,6 +250,24 @@ function team(helmet: Helmet, bare: boolean) {
   head(k, -0.32, 0.86, -0.5, helmet);
   arm(k, [-0.36, 0.76, -0.34], [-0.14, 0.58, -0.3], [0.08, 0.42, -0.1]);
   k.box(0.32, 0.22, 0.14, 0.12, 0.12, -0.42, "#5c5f45");
+  return k;
+}
+/** On a horse, with his rifle in its boot beside the saddle. */
+export function mounted(helmet: Helmet) {
+  const k = new Kit(PLAIN);
+  horse(k, 0, 0, "#63452f", 0.22);
+  k.box(0.6, 0.1, 0.62, -0.08, 1.5, 0, WEB).box(0.44, 0.1, 0.36, -0.06, 1.58, 0, "#5b3d28");
+  k.box(0.2, 0.2, 0.7, -0.5, 1.5, 0, WEB);
+  for (const s of [1, -1]) {
+    leg(k, [-0.06, 1.62, s * 0.14], [0.2, 1.3, s * 0.34], [0.08, 0.86, s * 0.36], false);
+    k.rod([0.12, 1.24, s * 0.35], [0.08, 0.9, s * 0.36], 0.07, 0.06, 5, BOOT);
+  }
+  trunk(k, -0.06, 1.6, 0, 0.06);
+  head(k, 0.03, 2.18, 0, helmet);
+  arm(k, [0, 2.06, 0.2], [0.12, 1.82, 0.26], [0.4, 1.78, 0.08]);
+  arm(k, [0, 2.06, -0.2], [0.08, 1.8, -0.27], [0.36, 1.78, -0.06]);
+  k.rod([0.4, 1.78, 0], [1.22, 1.66, 0.08], 0.015, 0.015, 3, BOOT);
+  k.rod([-0.55, 1.1, 0.38], [0.5, 1.46, 0.36], 0.05, 0.035, 5, WOOD);
   return k;
 }
 /** On a bicycle, with his rifle and his pack on it. */

@@ -1,7 +1,7 @@
 // The world map of the campaign page: what part of the world it shows, and where a place is on it.
 
-/** Degrees: west, south, east, north. From the Atlantic to Japan. */
-export const FRAME = [-18, -11, 148, 66] as const;
+/** Degrees: west, south, east, north. From the Great Lakes to Japan. */
+export const FRAME = [-100, -11, 148, 66] as const;
 /** Its width, in units of the drawing. */
 export const WIDE = 1600;
 const RAD = Math.PI / 180;

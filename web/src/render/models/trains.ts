@@ -319,6 +319,17 @@ const ENGINES = {
   },
   /** JNR 9600, 2-8-0, with its boiler high above small wheels. */
   j9600: { lead: 1, drive: 4, trail: 0, wheel: 0.62, boiler: [0.8, 2.6], lamp: true, wide: 1.3 },
+  /** A 2-8-2 as both railways of Canada and those of New England had for goods. */
+  mikado: {
+    lead: 1,
+    drive: 4,
+    trail: 1,
+    wheel: 0.8,
+    boiler: [0.98, 2.95],
+    lamp: true,
+    grid: true,
+    wide: 1.5,
+  },
   /** Class KF, 4-8-4. */
   kf: { lead: 2, drive: 4, trail: 2, wheel: 0.87, boiler: [1.0, 3.0], lamp: true, wide: 1.5 },
   /** Prussian G 10, later class 57, 0-10-0. */
@@ -347,6 +358,7 @@ const BRITAIN: Stock = { long: 6.4, body: "#6f6e69", roof: "#b9b5a6" };
 const SOVIET: Stock = { long: 7.2, body: "#7a3a2a", roof: "#5f6a5c" };
 const JAPAN: Stock = { long: 7.2, body: "#4b423a", roof: "#6a6760" };
 const COLONY: Stock = { long: 9.2, body: "#73706a", roof: "#a9a79b", bogies: true };
+const AMERICA: Stock = { long: 11, body: "#7d3f30", roof: "#55524d", bogies: true };
 const CHINA: Stock = { long: 9.6, body: "#5b3b30", roof: "#6d6a63", bogies: true };
 
 /** The last is painted on the wagons: the railway, and a number that we made up. */
@@ -360,6 +372,7 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - holland: Dutch railwaymen went on strike on 17 September 1944, and Germans ran the trains. Which classes is a guess.
  * - china: Japan sent 251 of its 9600s, changed to the standard gauge. The KF was built for the line from Canton to Hankow.
  * - russia: the E was the most common engine of the country. Germany relaid the lines and brought its own.
+ * - canada: goods engines with eight driving wheels were usual on both sides of the frontier. The model is of no one class.
  * - kyushu: the D51 pulled Japan's goods trains.
  * - korea: both sides ran the engines that the railway had before the country was divided.
  */
@@ -387,6 +400,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   russia: [
     ["g10", 6.4, EUROPE, "Deutsche Reichsbahn|Kassel 23 817"],
     ["e", 7, SOVIET, "НКПС|615-204"],
+  ],
+  canada: [
+    ["mikado", 9, AMERICA, "B & M|72 418"],
+    ["mikado", 9, { ...AMERICA, body: "#8a4a34" }, "CANADIAN NATIONAL|481 206"],
   ],
   kyushu: [
     ["d51", 7, JAPAN, "ワム|23817"],

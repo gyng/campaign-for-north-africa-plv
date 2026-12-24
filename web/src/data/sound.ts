@@ -116,6 +116,7 @@ export const LAND: Record<
   river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },
   island: { day: { river: 0.5, wind: 0.4 }, night: { night: 0.7, river: 0.5 }, rain: "monsoon" },
   ridges: { day: { river: 0.4, wind: 0.5 }, night: { night: 0.7, river: 0.4 }, rain: "monsoon" },
+  maple: { day: { polder: 0.8, river: 0.4 }, night: { night: 0.8, river: 0.4 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },
 };
 /** Seconds at both ends of a loop that repeat the other end. The same as in tools/sfx.mjs. */

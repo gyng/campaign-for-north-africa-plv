@@ -16,6 +16,7 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   river: [2.2, 0.5, 0.25],
   island: [2.4, 0.6, 0.3],
   ridges: [2.4, 0.6, 0.3],
+  maple: [1.9, 0.5, 0.22],
   // Leaves swallow it.
   jungle: [1.1, 0.5, 0.12],
 };

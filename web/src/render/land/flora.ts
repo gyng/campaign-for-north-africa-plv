@@ -118,6 +118,8 @@ type Crown = {
   heart?: number;
   /** How light it is. The crowns in the shade of others are darker. */
   light?: number;
+  /** How much larger its tufts are, where there are few. */
+  broad?: number;
 };
 /**
  * A crown: tufts of leaves that lie over a dark heart, each tipped its own way. The light falls on them as on the
@@ -125,7 +127,7 @@ type Crown = {
  */
 function crown(
   kit: Kit,
-  { at, wide, tall, seed, tile, tufts, light = 1, heart: full = 0.84 }: Crown,
+  { at, wide, tall, seed, tile, tufts, light = 1, heart: full = 0.84, broad = 1 }: Crown,
   fine: boolean,
 ) {
   const roll = dice(seed * 57 + 3);
@@ -151,7 +153,7 @@ function crown(
     face.normalize();
     const along = new THREE.Vector3(roll() - 0.5, roll() - 0.5, roll() - 0.5).cross(face).normalize();
     const across = face.clone().cross(along);
-    const half = wide * (fine ? 0.44 : 0.72) * (0.82 + roll() * 0.36);
+    const half = wide * broad * (fine ? 0.44 : 0.72) * (0.82 + roll() * 0.36);
     const spot = (t: number, s: number): Spot => {
       const [a, b] = [(t * 2 - 1) * half, s * half];
       return [
@@ -185,7 +187,7 @@ function stem(kit: Kit, to: Spot, foot: number, top: number, colour: string, sid
  * A piece of closed forest, about one wide. Broad heads with gaps between them, as the big trees of the rainforest
  * keep from touching, and smaller ones in their shade.
  */
-export function canopy(fine: boolean, seed: number, dyes: Dyes) {
+export function canopy(fine: boolean, seed: number, dyes: Dyes, distant = false) {
   const kit = new Kit();
   const roll = dice(seed * 31 + 7);
   for (let k = 0; k < 5; k++) {
@@ -195,12 +197,23 @@ export function canopy(fine: boolean, seed: number, dyes: Dyes) {
     const wide = low ? 0.13 + roll() * 0.06 : 0.2 + roll() * 0.1;
     const high = low ? 0.24 + roll() * 0.12 : 0.42 + roll() * 0.3;
     const at: Spot = [Math.cos(turn) * far, high, Math.sin(turn) * far];
+    // From far off the crowns in the shade of the others are not missed.
+    if (distant && low) continue;
     if (fine && !low) stem(kit, at, 0.02, 0.014, dyes.trunk, 3);
     const tile = (k + seed) % 2 ? TILE.small : TILE.broad;
     const tall = wide * (low ? 0.95 : 0.62 + roll() * 0.25);
     crown(
       kit,
-      { at, wide, tall, seed: seed + k * 3, tile, tufts: low ? [8, 2] : [17, 4], light: low ? 0.72 : 1 },
+      {
+        at,
+        wide,
+        tall,
+        seed: seed + k * 3,
+        tile,
+        tufts: low ? [8, 2] : [17, distant ? 3 : 4],
+        light: low ? 0.72 : 1,
+        broad: distant ? 1.08 : 1,
+      },
       fine,
     );
   }

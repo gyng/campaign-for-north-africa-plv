@@ -2,6 +2,7 @@
 import type { Press } from "../lang/press/press.ts";
 import type { Session } from "../sim/session.ts";
 import { type Advert, GOODS, needs } from "./goods.ts";
+import { GOODS_1931 } from "./thirties.ts";
 import type { Style } from "./paper.ts";
 import { isThin, shortest } from "./stock.ts";
 import { fullName, nearest } from "./words.ts";
@@ -35,7 +36,7 @@ function timely(s: Session, style: Style, press: Press): Advert[] {
 
 export function adverts(s: Session, style: Style, number: number, press: Press): Advert[] {
   const now = timely(s, style, press).slice(0, 2);
-  const shelf = GOODS[style];
+  const shelf = (s.theatre.look === "maple" && !s.watching && GOODS_1931[style]) || GOODS[style];
   const rest = Array.from({ length: COUNT - now.length }, (_, i) => shelf[(number * 3 + i) % shelf.length]);
   return [...now, ...rest];
 }

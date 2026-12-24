@@ -1,6 +1,7 @@
 // Warships off the coast. They sail in, train their turrets on the target, fire together, and leave again.
 // The sim only knows that a fleet shells a hex.
 import * as THREE from "three";
+import type { Look } from "../data/look.ts";
 import type { Session } from "../sim/session.ts";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
@@ -14,7 +15,15 @@ export type Berth = { x: number; z: number; turn: number };
 /** One gun turret: how far it has turned from the bow, how far its guns are back, and when it fires. */
 type Turret = { yaw: number; back: number; fires: number };
 type Ship = { berth: Berth; way: number; turrets: Turret[]; puff: number; fired: number };
-type Station = { ships: Ship[]; x: number; z: number; here: number; due: number; gone: boolean };
+type Station = {
+  name: keyof typeof WARSHIPS;
+  ships: Ship[];
+  x: number;
+  z: number;
+  here: number;
+  due: number;
+  gone: boolean;
+};
 
 /** Seconds between broadsides, between two turrets of one, and that a ship takes to sail in. */
 const SALVO = 5.5;
@@ -25,6 +34,11 @@ const TRAINS = 0.55;
 const ARC = 2.45;
 /** Parts of a ship's own size: how high the guns are, how long, and how far they jump back. */
 const [HIGH, MUZZLE, JUMP] = [0.4, 0.5, 0.11];
+/** Which ship stands for the fleet of a side in that country. */
+const shipOf = (look: Look, side: number): keyof typeof WARSHIPS => {
+  if (look === "maple") return side ? "danae" : "wyoming";
+  return look === "island" || look === "ridges" ? "carolina" : look === "river" ? "patrol" : "queen";
+};
 const near = (r: number) => (Math.random() - 0.5) * 2 * r;
 /** The short way round from one angle to another. */
 const between = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -65,14 +79,13 @@ export class Fleet {
     const { session, stations } = this;
     const kind = session.catalog.things.indexOf("fleet");
     const { look } = session.theatre;
-    const name = look === "island" || look === "ridges" ? "carolina" : look === "river" ? "patrol" : "queen";
     const now = new Set<number>();
     for (const f of session.things) {
       if (f.kind !== kind) continue;
       now.add(f.hex);
       const s = stations.get(f.hex);
       if (s) s.gone = false;
-      else stations.set(f.hex, this.arrive(f.x, f.z, name));
+      else stations.set(f.hex, this.arrive(f.x, f.z, shipOf(look, f.side)));
     }
     for (const [hex, s] of stations) {
       if (!now.has(hex)) s.gone = true;
@@ -81,8 +94,8 @@ export class Fleet {
         stations.delete(hex);
         continue;
       }
-      this.fire(s, name, scale, dt);
-      s.ships.forEach((ship, i) => this.sail(s, ship, i, name, time, scale, dt, crowd, wake));
+      this.fire(s, s.name, scale, dt);
+      s.ships.forEach((ship, i) => this.sail(s, ship, i, s.name, time, scale, dt, crowd, wake));
     }
   }
 
@@ -102,7 +115,7 @@ export class Fleet {
       }));
       return { berth, way, turrets, puff: 0, fired: -99 };
     });
-    return { ships, x, z, here: 0, due: this.clock + COMES + 1.5, gone: false };
+    return { name, ships, x, z, here: 0, due: this.clock + COMES + 1.5, gone: false };
   }
 
   /** Gives the order to all turrets, one just after the other. */

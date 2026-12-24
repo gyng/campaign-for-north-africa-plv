@@ -198,6 +198,35 @@ export const WARSHIPS = {
     [-0.4, -0.64],
     9,
   ),
+  wyoming: armed(
+    "twinTurret",
+    "twinBarrels",
+    [
+      [1.12, 0.27, 1],
+      [0.8, 0.37, 1],
+      [-0.12, 0.33, -1],
+      [-0.44, 0.25, -1],
+      [-0.86, 0.33, -1],
+      [-1.18, 0.25, -1],
+    ],
+    [0.2],
+    8,
+  ),
+  danae: armed(
+    "shield",
+    "gun",
+    [
+      [0.98, 0.19, 1],
+      [0.76, 0.27, 1],
+      [0.2, 0.23, 1],
+      [-0.5, 0.23, -1],
+      [-0.8, 0.27, -1],
+      [-1.08, 0.19, -1],
+    ],
+    [0.34, 0.12],
+    6,
+    0.5,
+  ),
 };
 /** Boats in their davits on both sides. */
 const boats = (at: number[], y: number, z: number, colour = "#b9b39c") =>
@@ -342,6 +371,79 @@ function carolina() {
   g.computeVertexNormals();
   return g;
 }
+/** Wyoming class, as Arkansas was after 1927: 171 m long and 32 m wide over her new bulges, six twin 12-inch turrets, one
+ * funnel, a mast on three legs before it, and a light one aft between the turrets. */
+function wyoming() {
+  const [hull, house, deck] = ["#8b959a", "#959fa3", "#7c6a50"];
+  const parts = [
+    plan(-1.65, 1.62, 0.31, -0.1, 0.03, BOOT),
+    plan(-1.65, 1.68, 0.27, 0.03, 0.19, hull),
+    plan(-1.6, 1.62, 0.24, 0.19, 0.21, deck),
+    box([1.3, 0.09, 0.42], [0.16, 0.24, 0], house),
+    box([0.2, 0.26, 0.26], [0.5, 0.4, 0], house),
+    box([0.22, 0.04, 0.36], [0.5, 0.54, 0], "#39424a"),
+    rod(0.085, 0.42, [0.2, 0.48, 0], house),
+    rod(0.088, 0.05, [0.2, 0.68, 0], "#2d3236"),
+    box([0.24, 0.12, 0.3], [0.02, 0.33, 0], house),
+    // The barbettes under the turrets that stand higher.
+    rod(0.13, 0.12, [0.8, 0.28, 0], house),
+    rod(0.13, 0.1, [-0.12, 0.26, 0], house),
+    rod(0.13, 0.1, [-0.86, 0.26, 0], house),
+    // Three legs, and the top from which the guns were directed.
+    pole(0.016, 0.72, [0.4, 0.74, 0]),
+    ...[-1, 1].map((s) =>
+      tinted(
+        new THREE.CylinderGeometry(0.013, 0.013, 0.74, 5)
+          .rotateZ(-0.16)
+          .rotateX(s * 0.16)
+          .translate(0.34, 0.72, s * 0.06),
+        "#4a5258",
+      ),
+    ),
+    box([0.15, 0.1, 0.17], [0.4, 1.08, 0], house),
+    pole(0.008, 0.3, [0.4, 1.26, 0]),
+    pole(0.014, 0.5, [-0.64, 0.5, 0]),
+    box([0.1, 0.05, 0.12], [-0.64, 0.74, 0], house),
+    ...boats([0.05, 0.28], 0.34, 0.25),
+  ];
+  for (const side of [-1, 1])
+    for (const x of [0.62, 0.44, 0.26, 0.08])
+      parts.push(
+        tinted(
+          new THREE.CylinderGeometry(0.009, 0.009, 0.13, 5).rotateX(1.5).translate(x, 0.25, side * 0.26),
+          "#3a4248",
+        ),
+      );
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
+/** The D class of cruisers, three of which were on the station at Bermuda in 1931: 144 m long and 14 m wide, six single
+ * 6-inch guns in a row, and two funnels close together. */
+function danae() {
+  const [hull, house, deck] = ["#a2aaac", "#aab2b4", "#7c6a50"];
+  const parts = [
+    plan(-1.4, 1.38, 0.145, -0.08, 0.02, BOOT),
+    plan(-1.4, 1.42, 0.14, 0.02, 0.16, hull),
+    plan(0.55, 1.44, 0.125, 0.16, 0.21, hull),
+    plan(-1.36, 1.36, 0.12, 0.16, 0.17, deck),
+    box([0.2, 0.2, 0.18], [0.54, 0.3, 0], house),
+    box([0.18, 0.03, 0.24], [0.54, 0.41, 0], "#39424a"),
+    rod(0.05, 0.36, [0.34, 0.36, 0], house),
+    rod(0.05, 0.36, [0.12, 0.36, 0], house),
+    ...[0.34, 0.12].map((x) => rod(0.052, 0.03, [x, 0.53, 0], "#2d3236")),
+    pole(0.012, 0.8, [0.44, 0.62, 0]),
+    box([0.08, 0.06, 0.1], [0.44, 0.66, 0], house),
+    pole(0.01, 0.55, [-0.42, 0.46, 0]),
+    box([0.34, 0.06, 0.18], [-0.66, 0.2, 0], house),
+    ...boats([0.02, -0.18], 0.24, 0.12),
+    // Torpedo tubes on both sides.
+    ...[-1, 1].map((s) => box([0.24, 0.04, 0.07], [-0.3, 0.2, s * 0.08], "#6b757a")),
+  ];
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
 /** Liberty ship: 134.6 m long and 17.3 wide, all in grey: five holds, three masts with two of them before the house,
  * and the funnel in the middle. After photographs of John W. Brown at sea and of Jeremiah O'Brien. */
 function liberty() {
@@ -480,6 +582,8 @@ export const SHIPS = {
   junk: junk(),
   queen: queen(),
   carolina: carolina(),
+  wyoming: wyoming(),
+  danae: danae(),
   twinTurret: turret("#a3adb0", 0.23),
   twinBarrels: barrels(2),
   tripleTurret: turret("#7f8b94", 0.29),
