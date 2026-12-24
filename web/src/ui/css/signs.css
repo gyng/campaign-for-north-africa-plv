@@ -25,14 +25,6 @@
 .brief small {
   color: var(--dim);
 }
-.lean {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #6f93ad var(--v), #d4603f var(--v));
-}
-.lean.side1 {
-  background: linear-gradient(90deg, #d4603f var(--v), #6f93ad var(--v));
-}
 .status small {
   white-space: nowrap;
 }

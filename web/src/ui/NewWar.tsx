@@ -7,7 +7,7 @@ import type { Catalog } from "../sim/core.ts";
 import { type Skill, type Temper, WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
-import { Choice, Switch } from "./kit.tsx";
+import { Choice, Switch, Steady } from "./kit.tsx";
 import { linkTo } from "./link.ts";
 import { savedWar } from "./resume.ts";
 import { Share } from "./Share.tsx";
@@ -153,6 +153,7 @@ export function Briefing({ scenario }: { scenario: number }) {
   );
 }
 
+const WATCH = "The computer plays both sides, and the camera follows the story.";
 /** Whose side to take: a flag, a name, and below them what that side has to do. */
 export function Sides({
   scenario,
@@ -168,6 +169,7 @@ export function Sides({
   const { scenarios, theatres } = useDesk().session.catalog;
   const { goal, theatre } = scenarios[scenario];
   const { sides, flags } = theatres[theatre];
+  const told = goal.map((g) => `${g}.`);
   return (
     <div className="sides">
       <div role="radiogroup" aria-label="Side">
@@ -183,12 +185,7 @@ export function Sides({
           </button>
         )}
       </div>
-      <p>
-        {value === WATCHER
-          ? "The computer plays both sides, and the camera follows the action."
-          : goal[value]}
-        .
-      </p>
+      <Steady texts={watch ? [...told, WATCH] : told} now={value} />
     </div>
   );
 }
@@ -217,13 +214,13 @@ export function Terms({ rival = false }: { rival?: boolean }) {
             value={sort}
             onPick={(i) => desk.agree({ temper: SORTS[i].temper })}
           />
-          <p>{SORTS[sort].about}</p>
+          <Steady texts={SORTS.map((s) => s.about)} now={sort} />
         </>
       )}
       <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.agree({ clock: i ? 1 : 0 })} />
-      <p>{CLOCKS[clock].about}</p>
+      <Steady texts={CLOCKS.map((c) => c.about)} now={clock} />
       <Choice name="Rules" options={rulesets} value={ruleset} onPick={(ruleset) => desk.agree({ ruleset })} />
-      <p>{rulesets[ruleset].about}</p>
+      <Steady texts={rulesets.map((r) => r.about)} now={ruleset} />
     </div>
   );
 }
@@ -250,7 +247,7 @@ function Level() {
           </button>
         ))}
       </div>
-      <p>{LEVELS.find((l) => l.skill === skill)?.about}</p>
+      <Steady texts={LEVELS.map((l) => l.about)} now={LEVELS.findIndex((l) => l.skill === skill)} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { Chart } from "./newsmap.ts";
 import type { Lamp } from "./flight.ts";
 import type { Layer } from "../data/layers.ts";
 import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
+import { Story } from "../data/story.ts";
 import { latest, mapWeek, perIssue, fetchNews } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
 import { fullName, nearest, shelling, sideName } from "../data/words.ts";
@@ -284,8 +285,15 @@ export class Desk {
   voice: (unit: Unit, situation: Situation) => void = () => {};
   /** The camera goes where the war is worth watching. */
   directed = false;
-  /** What the director shows. */
-  caption = "";
+  /** What the director shows, why, and the fight that it is about. */
+  scene: { title: string; why: string; hex: number } | null = null;
+  /** The director holds the camera low, among the men. */
+  low = false;
+  /** The land shows as it would to somebody who stands there: with a sky, and without the lines of the map. */
+  get filmed() {
+    return (this.photo || this.low) && !this.menu;
+  }
+  readonly story = new Story();
   direct(on: boolean) {
     if (this.directed === on) return;
     this.directed = on;
@@ -433,6 +441,7 @@ export class Desk {
     this.line = null;
     this.log.entries = [];
     this.album.clear();
+    this.story.reset();
     const { session: s } = this;
     if (!s.demo) {
       const { key, seed, side } = s.save;

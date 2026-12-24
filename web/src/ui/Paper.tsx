@@ -479,7 +479,7 @@ export function Paper() {
   const own = fixed(style);
   const day = dateline(style, new Date(Date.parse(session.scene.from) + page.days[1] * 86400000));
   // A sober paper has only news.
-  const [ear, other, ...little] = head.sober ? [] : notices(style, at);
+  const [ear, other, ...little] = head.sober ? [] : notices(style, at, session.theatre.look);
   // They answer to the war as it stands, but do not change while the page is read.
   // oxlint-disable-next-line react/exhaustive-deps
   const ads = useMemo(

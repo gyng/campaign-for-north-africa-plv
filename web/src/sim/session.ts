@@ -275,7 +275,12 @@ export const WATCHER = 2;
 /** Two hexes that touch are closer than this. */
 const BESIDE = 1.3;
 const DEMO_TICKS = 2400;
-export const SPEEDS = [1, 2, 4];
+export const SPEEDS = [1, 2, 4, 8];
+/** As fast as the machine can, up to this many times. Only for a war without another player. */
+export const FULL = 64;
+export const PACES = [...SPEEDS, FULL];
+/** Milliseconds in a frame that the clock may take at full speed, so that the picture still moves. */
+const SPARE = 10;
 /** Milliseconds in a frame for catching up. */
 const HASTE = 30;
 /** Turns behind from which a page catches up without telling the news of each moment: half a minute. */
@@ -646,12 +651,16 @@ export class Session {
     if (this.link && !this.over) return this.together(this.link, seconds);
     if (this.paused || this.over) return;
     this.debt += Math.min(seconds, 0.1) * this.speed * this.catalog.tickHz;
-    const before = this.debt;
+    const was = this.hud.tick;
+    const until = performance.now() + SPARE;
     while (this.debt >= 1 && !this.over) {
       this.debt -= 1;
       this.tick();
+      // What does not fit into this frame is left out, and not owed.
+      if (this.speed > SPEEDS.at(-1)! && performance.now() > until) this.debt = 0;
     }
-    if (before >= 1 && (this.over || this.hud.tick % 3 === 0)) this.touch();
+    const { tick } = this.hud;
+    if (tick !== was && (this.over || Math.floor(tick / 3) !== Math.floor(was / 3))) this.touch();
   }
 
   /** Ticks between two moments of the small graphs. */

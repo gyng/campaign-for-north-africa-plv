@@ -3,7 +3,7 @@ import { ORDER } from "../data/layers.ts";
 import { chance } from "../ui/odds.ts";
 import { MAPS } from "../ui/settings.ts";
 import type { World } from "../render/world.ts";
-import { SPEEDS, type Unit } from "../sim/session.ts";
+import { PACES, SPEEDS, type Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
 import { worry } from "../ui/worry.ts";
 import { type Kind, Pointer } from "./pointer.ts";
@@ -377,8 +377,9 @@ export class Controls {
     if (PAN[e.code] && !(classic && e.code.startsWith("Key"))) this.keys.add(e.code);
     if (e.repeat) return;
     const faster = (by: number) => {
-      const at = SPEEDS.indexOf(session.speed) + by;
-      if (SPEEDS[at]) session.setSpeed(SPEEDS[at]);
+      const paces = session.link ? SPEEDS : PACES;
+      const at = paces.indexOf(session.speed) + by;
+      if (paces[at]) session.setSpeed(paces[at]);
     };
     const act: Record<string, () => void> = {
       Space: () => session.setPaused(!session.paused),
@@ -394,13 +395,13 @@ export class Controls {
       KeyP: () => desk.choose({ map: MAPS[(MAPS.indexOf(desk.settings.map) + 1) % MAPS.length] }),
       KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
       KeyV: () => session.ships && desk.open("ships"),
-      KeyB: () => !session.watching && desk.open("air"),
+      KeyB: () => (session.watching ? desk.choose({ film: !desk.settings.film }) : desk.open("air")),
       KeyG: () => desk.headline && desk.goTo(desk.headline.x, desk.headline.z, 24),
       KeyN: () => desk.open("stats"),
       KeyE: () => desk.open("log"),
       KeyI: () => desk.set({ hood: true }),
       Comma: () => desk.open("places"),
-      Period: () => !session.watching && desk.open("staff"),
+      Period: () => (session.watching ? desk.choose({ story: !desk.settings.story }) : desk.open("staff")),
       Slash: () => desk.open("keys"),
       KeyM: () => desk.mute(),
       KeyH: () => desk.each("halt"),

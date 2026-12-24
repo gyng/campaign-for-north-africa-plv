@@ -74,6 +74,7 @@ await loading(0.9, "Boiling the water");
 const controls = new Controls(find("map"), find("labels"), desk, world);
 const director = new Director(desk, world.camera);
 director.dogfight = () => world.flights.dogfight;
+director.level = world.camera.level = (x, z) => world.ground.height(x, z);
 desk.goTo = (x, z, far) => {
   desk.direct(false);
   world.camera.goTo(x, z, far);
@@ -210,6 +211,7 @@ session.onEvent = (e) => {
   if (!session.demo) desk.log.hear(session, e);
   if (e.type === "retreat") session.flee(e.a, e);
   if (e.type === "surrendered" || e.type === "destroyed") session.lose(e.a, e.type, e);
+  if (session.watching && !session.demo) desk.story.hear(session, e);
   director.hear(e);
   if (e.type === "over" && !session.demo && !session.shared && !session.lesson) clearSave();
   if (desk.menu) return;
@@ -266,6 +268,7 @@ function pass(dt: number) {
   if (session.demo && session.over) demo();
   world.camera.ease = director.active ? director.ease : 11;
   controls.update(dt);
+  if (session.watching && !session.demo && !desk.menu) desk.story.update(session, dt);
   director.update(dt);
   world.frame(dt);
   sound.night = world.night;

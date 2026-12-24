@@ -57,6 +57,7 @@ const KEYS: List = {
     ["F9", "Only the land: hides units, names and panels"],
     ["0", "The camera follows the action by itself"],
     ["F, V, B, .", "Supply, ships, aircraft, your general"],
+    ["B, . when you watch", "Low camera angles, the story"],
     ["` below Esc", "Dev menu and console"],
     ["E, N, I", "Log, numbers, under the hood"],
     ["F4, F7", "Calendar, newspaper"],

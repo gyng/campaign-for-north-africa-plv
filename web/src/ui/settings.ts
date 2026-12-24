@@ -35,6 +35,10 @@ export type Settings = {
   wary: boolean;
   /** Your staff speak up, above the to-do list. */
   advice: boolean;
+  /** Who watches gets the war as a story, at the side. */
+  story: boolean;
+  /** The camera director uses low angles, as in a film, and not only the view of the map. */
+  film: boolean;
   /** Cohesion and supply above each unit. */
   info: boolean;
   /** A attacks, S halts and D holds, as in other real-time games. The arrows and the screen's edge move the map. */
@@ -70,6 +74,8 @@ const FIRST: Settings = {
   away: true,
   wary: false,
   advice: true,
+  story: true,
+  film: true,
   info: true,
   classic: false,
   edge: false,

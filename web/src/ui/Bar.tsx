@@ -1,7 +1,9 @@
 // The top of the screen: the date in the middle, everything you can open on the right.
 import {
+  BookOpen,
   ChartLine,
   CircleHelp,
+  Clapperboard,
   CloudRain,
   CloudSun,
   MapPin,
@@ -21,9 +23,9 @@ import {
   VolumeX,
   Wind,
 } from "lucide-react";
-import { DAYS, SKIES, SKY_ABOUT, date, days, weatherNow } from "../data/words.ts";
+import { DAYS, SKIES, SKY_ABOUT, clock, date, days, weatherNow } from "../data/words.ts";
 import { frosty } from "../data/look.ts";
-import { SPEEDS } from "../sim/session.ts";
+import { FULL, PACES } from "../sim/session.ts";
 import { type Panel, useDesk } from "./desk.ts";
 import { Icon, Tip } from "./kit.tsx";
 
@@ -39,6 +41,8 @@ export function When() {
       keys="F4"
       text={
         <>
+          The hour is local time.
+          <br />
           {days(session.scene.stages - hud.stage - hud.part)} left.
           <br />
           {weatherNow(hud.sky, hud.region)}: {SKY_ABOUT[hud.sky]}
@@ -47,7 +51,8 @@ export function When() {
     >
       <h2 id="when">
         <button aria-expanded={desk.panel === "calendar"} onClick={() => desk.open("calendar")}>
-          {date(hud.stage, hud.part, session.scene.from)}
+          <span className="day">{date(hud.stage, hud.part, session.scene.from)}</span>
+          <time>{clock(session)}</time>
           {hud.sky > 0 && <Sky size={18} aria-label={SKIES[hud.sky]} />}
         </button>
       </h2>
@@ -55,11 +60,14 @@ export function When() {
   );
 }
 
+const paceName = (n: number) => (n === FULL ? "Max" : `${n}×`);
+
 export function Tools() {
   const desk = useDesk();
   const { session } = desk;
   const { paused, speed } = session;
   const { hud, watching } = session;
+  const paces = session.link ? PACES.filter((n) => n !== FULL) : PACES;
   const open = (panel: Panel) => () => desk.open(panel);
   return (
     <div id="tools">
@@ -80,11 +88,28 @@ export function Tools() {
             <button
               className="icon speed"
               aria-label={`Speed ${speed} times`}
-              onClick={() => session.setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
+              onClick={() => session.setSpeed(paces[(paces.indexOf(speed) + 1) % paces.length])}
             >
-              {speed}×
+              {paceName(speed)}
             </button>
           </Tip>
+          <div className="paces" role="radiogroup" aria-label="Speed">
+            {paces.map((n) => (
+              <Tip
+                key={n}
+                keys="− +"
+                text={
+                  n === FULL
+                    ? "As fast as this computer can."
+                    : `One day takes about ${Math.max(1, Math.round(session.catalog.stageSecs / DAYS / n))} seconds.`
+                }
+              >
+                <button role="radio" aria-checked={speed === n} onClick={() => session.setSpeed(n)}>
+                  {paceName(n)}
+                </button>
+              </Tip>
+            ))}
+          </div>
         </>
       )}
       <Icon
@@ -146,6 +171,28 @@ export function Tools() {
           onClick={() => desk.direct(!desk.directed)}
         >
           <Video />
+        </Icon>
+      )}
+      {session.watching && (
+        <Icon
+          name="Film angles"
+          about="The director films from among the men. Turn it off to see everything from above."
+          keys="B"
+          on={desk.settings.film}
+          onClick={() => desk.choose({ film: !desk.settings.film })}
+        >
+          <Clapperboard />
+        </Icon>
+      )}
+      {session.watching && (
+        <Icon
+          name="Story"
+          about="What happens and why it matters, at the side."
+          keys="."
+          on={desk.settings.story}
+          onClick={() => desk.choose({ story: !desk.settings.story })}
+        >
+          <BookOpen />
         </Icon>
       )}
       <Icon

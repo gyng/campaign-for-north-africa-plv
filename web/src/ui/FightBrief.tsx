@@ -6,9 +6,7 @@ import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
 import { chance, expect } from "./odds.ts";
 import { Rich } from "./Rich.tsx";
-
-/** Steps between a lost and a won fight, over the whole bar. */
-const LEAN = 24;
+import { Rope } from "./Tug.tsx";
 
 export function FightBrief({ u }: { u: Unit }) {
   const desk = useDesk();
@@ -29,8 +27,6 @@ export function FightBrief({ u }: { u: Unit }) {
     held.some((d) => d.fuel >= 0 && d.stance === 0),
   );
   const [own, theirs] = attacks ? [cost.attacker, cost.defender] : [cost.defender, cost.attacker];
-  // How far it leans this unit's way.
-  const lean = Math.min(Math.max(0.5 + ((attacks ? 1 : -1) * b.edge) / LEAN, 0.04), 0.96);
   return (
     <Tip text="What a round costs each side, on average. Click for all the sums.">
       <button className="brief" onClick={() => desk.inspect("fight", b.hex)}>
@@ -42,7 +38,7 @@ export function FightBrief({ u }: { u: Unit }) {
         </span>
         {b.rounds > 0 && (
           <>
-            <i className={`lean side${u.side}`} style={{ "--v": `${lean * 100}%` } as React.CSSProperties} />
+            <Rope b={b} left={u.side} />
             <small>
               {chance(b.edge)[0]}. −{own.toFixed(1)}% a round, them −{theirs.toFixed(1)}%
             </small>

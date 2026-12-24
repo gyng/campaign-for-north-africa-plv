@@ -1,6 +1,10 @@
+import { brush } from "./brush.ts";
+
 // The page that shows before the map does. It is plain HTML in index.html, so it is there at once.
 const el = document.getElementById("loading") as HTMLElement;
 const [bar, text] = [el.querySelector("i") as HTMLElement, el.querySelector("p") as HTMLElement];
+
+brush(el.querySelector("canvas") as HTMLCanvasElement);
 
 /** Says what comes next, and waits until that is on the screen. */
 export function loading(share: number, what: string) {

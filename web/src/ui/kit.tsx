@@ -116,6 +116,19 @@ export function Choice({
 /** Milliseconds after which an order that changed nothing lets go of the thumb. */
 const SETTLE = 900;
 
+/** One of several texts, in the room that the longest needs, so that nothing moves when another is chosen. */
+export function Steady({ texts, now }: { texts: string[]; now: number }) {
+  return (
+    <p className="steady">
+      {texts.map((text, i) => (
+        <span key={text} aria-hidden={i !== now}>
+          {text}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function Slider({
   name,
   value,

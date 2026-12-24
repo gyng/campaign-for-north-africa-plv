@@ -4,18 +4,18 @@ import { LAYERS, type Layer, ORDER, soils } from "../data/layers.ts";
 import { SIDES } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
-import { Icon } from "./kit.tsx";
+import { Icon, Tip } from "./kit.tsx";
 import { MAPS } from "./settings.ts";
 
 const SIGNS = { plan: Swords, held: Flag, ground: Mountain, going: Truck, fed: Fuel };
 
 const LINES = "Red is a road, dashed red a track, and black with ticks a railway.";
-/** What the button says for the map in view. */
-const printed = (blue: string) => ({
-  land: ["Printed map", "Lays a staff map of the time over the land. Once more for the paper alone."],
-  both: ["Printed over the land", `${LINES} ${blue} Once more for the paper alone.`],
-  paper: ["Paper map", `${LINES} ${blue} Once more for the land itself.`],
-});
+/** The three maps, by name. */
+const PRINTED = {
+  land: ["Land", "The land itself, without a printed map."],
+  both: ["Both", "A staff map of the time, printed over the land."],
+  paper: ["Paper", "The staff map alone."],
+} as const;
 
 /** The key to a layer, with this theatre's sides and its kinds of ground. */
 function keyOf(session: Session, layer: Layer): [colour: string, name: string][] {
@@ -33,7 +33,7 @@ export function Layers() {
   const desk = useDesk();
   const { map } = desk.settings;
   const { theatre } = desk.session;
-  const PRINTED = printed(theatre.look === "desert" ? "Dashed blue is a dry river bed." : "Blue is water.");
+  const blue = theatre.look === "desert" ? "Dashed blue is a dry river bed." : "Blue is water.";
   // What changed hands in the last week, to the nearest hundred.
   const area = (side: number) =>
     `${(Math.round(desk.session.territory.area(side) / 100) * 100).toLocaleString("en")} km²`;
@@ -68,16 +68,17 @@ export function Layers() {
           ))}
         </ul>
       )}
+      <div className="maps" role="radiogroup" aria-label="Map">
+        <Sheet size={16} aria-hidden />
+        {MAPS.map((m) => (
+          <Tip key={m} keys="P" text={`${PRINTED[m][1]}${m === "land" ? "" : ` ${LINES} ${blue}`}`}>
+            <button role="radio" aria-checked={map === m} onClick={() => desk.choose({ map: m })}>
+              {PRINTED[m][0]}
+            </button>
+          </Tip>
+        ))}
+      </div>
       <nav>
-        <Icon
-          name={PRINTED[map][0]}
-          about={PRINTED[map][1]}
-          keys="P"
-          on={map !== "land"}
-          onClick={() => desk.choose({ map: MAPS[(MAPS.indexOf(map) + 1) % MAPS.length] })}
-        >
-          <Sheet size={16} />
-        </Icon>
         {ORDER.map((l) => {
           const Sign = SIGNS[l];
           const on = desk.layer === l;

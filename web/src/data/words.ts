@@ -7,7 +7,13 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  ["Japan", "China", "Germany"].includes(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
+  /^(Japan|China|Germany|North Korea)/.test(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
+/** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
+export function does(side: number, verb: string, bare = false) {
+  const many = /Allies|Nations| and /.test(SIDES[side]);
+  const does = many ? verb : verb === "have" ? "has" : `${verb}s`;
+  return bare ? does : `${sideName(side)} ${does}`;
+}
 export const REGIONS: [string, string, string] = ["", "", ""];
 export const BASES = ["Dump", "Port", "", "Depot", "Railhead", "Drop zone", "Beach"];
 /** Days in a stage, and kilometres across a hex. */
@@ -75,6 +81,15 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "Little lands on the beaches, and new units wait at sea. Roads are slow. Two in five aircraft stay down.",
     ],
   },
+  maple: {
+    names: ["Clear", "Heat wave", "Gale", "Rain"],
+    about: [
+      "Normal supply and movement.",
+      "Units drink twice as much, and tanks break down more.",
+      "Movement costs double there. Everywhere, two in five aircraft stay down.",
+      WET,
+    ],
+  },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {
     names: ["Clear", "Hot", "Hard frost", "Rain"],
@@ -139,6 +154,11 @@ export function moment({ hud, scene }: Session) {
   const day = (hud.stage + hud.part) * DAYS;
   return `${date(hud.stage, hud.part, scene.from)}, ${String(Math.floor((day % 1) * 24)).padStart(2, "0")}:00`;
 }
+/** The hour of the day as armies write it, 1430, to the last ten minutes. */
+export function clock({ hud }: Session) {
+  const tens = Math.floor((((hud.stage + hud.part) * DAYS) % 1) * 144);
+  return `${String(Math.floor(tens / 6)).padStart(2, "0")}${tens % 6}0`;
+}
 /** Whole days since the campaign began. */
 export const dayOf = (stage: number, part = 0, days = DAYS) => Math.floor((stage + part) * days);
 /** The date in a war, as 1941-03-24. */
@@ -176,6 +196,7 @@ export function shortName(s: Session, u: Pick<Unit, "row" | "group">) {
 export function echelon(name: string, group: number) {
   if (group) return "III";
   if (/ Army(,|$)/.test(name)) return "XXXX";
+  if (name.includes("Battalion,")) return "II";
   if (name.endsWith(" Corps")) return "XXX";
   if (name.includes("Division")) return "XX";
   if (/Brigade|Support Group/.test(name)) return "X";
@@ -226,8 +247,8 @@ export function news(s: Session, e: GameEvent): News | null {
     // A watcher hears it told from outside, and only the news that matters.
     const lines: Record<string, () => string> = {
       town: () => {
-        const who = sideName(e.b);
-        return `${who[0].toUpperCase()}${who.slice(1)} ${SIDES[e.b] === "Allies" ? "take" : "takes"} ${catalog.towns[e.a].name}.`;
+        const text = does(e.b, "take");
+        return `${text[0].toUpperCase()}${text.slice(1)} ${catalog.towns[e.a].name}.`;
       },
       arrived: () => `${who()} arrives at ${near()}.`,
       destroyed: () => `${who()} is destroyed near ${near()}.`,

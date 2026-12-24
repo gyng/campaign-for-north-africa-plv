@@ -31,6 +31,7 @@ import { PlacesPanel } from "./PlacesPanel.tsx";
 import { ShipsPanel } from "./ShipsPanel.tsx";
 import { StaffPanel } from "./StaffPanel.tsx";
 import { StatsPanel } from "./StatsPanel.tsx";
+import { StoryList } from "./StoryList.tsx";
 import { Strip } from "./Strip.tsx";
 import { Subtitle } from "./Subtitle.tsx";
 import { Todo } from "./Todo.tsx";
@@ -86,7 +87,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
       <When />
       <Banner />
       <Line />
-      <News />
+      {desk.session.watching && desk.settings.story ? <StoryList /> : <News />}
       <Tools />
       <Right />
       <Strip />
@@ -105,6 +106,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
   document.body.classList.toggle("bare", desk.bare && !desk.menu);
   const camera = desk.photo && !desk.menu;
   document.body.classList.toggle("photo", camera);
+  document.body.classList.toggle("low", desk.low && !desk.menu);
   document.body.dataset.film = camera ? desk.film : "";
   return (
     <Tooltip.Provider delayDuration={350}>

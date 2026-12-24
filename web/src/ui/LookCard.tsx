@@ -6,8 +6,9 @@ import { Wiki } from "./Wiki.tsx";
 import { Shell } from "./Coast.tsx";
 import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
-import { FightSums } from "./FightSums.tsx";
 import { chance } from "./odds.ts";
+import { FightSums } from "./FightSums.tsx";
+import { Tug } from "./Tug.tsx";
 import { Rich } from "./Rich.tsx";
 
 function Units({ list }: { list: Unit[] }) {
@@ -89,14 +90,12 @@ function Fight({ hex }: { hex: number }) {
     );
   const from = session.attackers(b).filter((u) => u.side === b.side);
   const to = [...session.units.values()].filter((u) => u.side !== b.side && u.hex === hex);
-  const [text] = chance(b.edge);
   return (
     <section className="card">
       <h2>Fight</h2>
-      <p>
-        {b.rounds
-          ? `${text}, round ${b.rounds}. Attackers have lost ${Math.round(b.hurtAttacker)}%, defenders ${Math.round(b.hurtDefender)}%.`
-          : "About to start"}
+      <Tug b={b} />
+      <p className="dim">
+        {b.rounds ? `${chance(b.edge)[0]}, round ${b.rounds}, with the losses so far.` : "About to start."}
       </p>
       <h3>Attackers</h3>
       <Units list={from} />

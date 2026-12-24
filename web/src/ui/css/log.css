@@ -185,24 +185,6 @@
 .clash:hover .star {
   fill: #e8402c;
 }
-.clash i {
-  --a: var(--german);
-  --b: var(--commonwealth);
-  width: 34px;
-  height: 4px;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #1b1a15;
-  background: linear-gradient(
-    90deg,
-    var(--a) calc(var(--v) - 1px),
-    #3a2f22 0 calc(var(--v) + 1px),
-    var(--b) 0
-  );
-}
-.clash i.cw {
-  --a: var(--commonwealth);
-  --b: var(--german);
-}
 .burst {
   width: 34px;
   height: 34px;

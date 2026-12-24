@@ -168,6 +168,7 @@ const ABROAD = {
 /** Peoples with a flag of their own beside the camp that they fought in. */
 const OWN: Record<string, string> = {
   ina: "azad",
+  canadian: "canadian",
   southkorean: "southkorean",
   turkish: "turkish",
   volunteer: "volunteer",
