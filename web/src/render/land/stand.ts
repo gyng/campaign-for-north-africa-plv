@@ -39,7 +39,7 @@ export const lookFrom = (at: THREE.Vector3) => void eye.value.copy(at);
 /** Copies differ this much in where they change over. */
 const SPREAD = 0.24;
 
-/** What plants in a wet country do. */
+/** What a country does to its plants, and to its roofs in the snow. */
 export type Habit = {
   /** Autumn and snow, as the ground has them. */
   season: { value: THREE.Vector2 };
@@ -56,7 +56,7 @@ export type Habit = {
 /** The last level sinks as it fades. The others give way to the next at once. */
 function faded(m: THREE.Material, from: number, to: number, last: boolean, sways: boolean, habit?: Habit) {
   // Two shaders that differ only in what they are given here would otherwise be taken for one.
-  m.customProgramCacheKey = () => `plants ${!!habit} ${!!habit?.turned} ${sways}`;
+  m.customProgramCacheKey = () => `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { eye, breeze, span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) } });
     s.vertexShader = s.vertexShader
@@ -141,14 +141,14 @@ export class Stand {
     const looks = levels.map((l, i) => {
       const last = i === levels.length - 1;
       const side = THREE.DoubleSide;
-      const leaves = l.shape.hasAttribute("uv")
-        ? { map: leafPicture(), alphaTest: CUT, alphaToCoverage: true }
-        : {};
+      // Other shapes may have a place in a picture too, but none that is about leaves.
+      const leafy = !!l.shape.userData.leafy;
+      const leaves = leafy ? { map: leafPicture(), alphaTest: CUT, alphaToCoverage: true } : {};
       const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side, ...leaves });
       const dark = new THREE.MeshDepthMaterial({ side });
       return {
         ...l,
-        look: faded(plain, l.from, l.to, last, l.shape.hasAttribute("uv"), habit),
+        look: faded(plain, l.from, l.to, last, leafy, habit),
         shade: faded(dark, l.from, l.to, last, false, habit),
       };
     });

@@ -81,8 +81,8 @@ const WHITE = "#ffffff";
 const desert = ({ flora: FLORA }: Country): Sort[] => [
   {
     levels: [
-      near(palm(15, 4, 5, FLORA), 23),
-      { shape: palm(8, 2, 3, FLORA), from: 23, to: FOREVER, shadow: true },
+      near(palm(15, 4, 5, FLORA), 17),
+      { shape: palm(8, 2, 3, FLORA), from: 17, to: FOREVER, shadow: true },
     ],
     patch: 24,
     rules: [

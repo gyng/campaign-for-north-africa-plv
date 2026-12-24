@@ -123,6 +123,8 @@ export class Kit {
     ] as const)
       g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
     if (this.leafy) g.setAttribute("uv", new THREE.Float32BufferAttribute(this.cut, 2));
+    // Tells a stand to draw it with the picture of leaves.
+    g.userData.leafy = this.leafy;
     return g;
   }
 }

@@ -5,7 +5,7 @@ import { dice } from "../noise.ts";
 
 /** Wood and other solid things use the first tile, which has no holes. */
 export const TILE = { solid: 0, broad: 1, small: 2, frond: 3, needle: 4 } as const;
-const [TILES, SIZE] = [8, 128];
+const [TILES, SIZE] = [5, 128];
 /** Leaves are cut where the picture is less solid than this. */
 export const CUT = 0.45;
 

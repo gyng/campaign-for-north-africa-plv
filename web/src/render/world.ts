@@ -553,12 +553,15 @@ export class World {
         army.pieces = pieces;
         back();
         this.size(camera.distance, camera.target);
+        this.weather.about(camera.target, camera.distance);
         this.outdoors(false);
       };
       const mid = (job.unit !== undefined && army.middle(job.unit)) || job.aim;
       // From far off there are no miniatures on the map, but the photographer sees them.
       army.pieces = pieces === "counters" ? "both" : pieces;
       this.size(VIEWS[view].far, { x: mid.x, y: 0, z: mid.z });
+      // Rain and snow fall in front of the subject too.
+      this.weather.about(mid, VIEWS[view].far * 0.45);
       const { x, z } = (job.unit !== undefined && army.sitter(job.unit)) || mid;
       this.outdoors(true);
       eye.fov = camera.lens.fov;

@@ -161,14 +161,20 @@ export class Weather {
     u.sand.value += (want.sand - u.sand.value) * k;
     u.rain.value += (want.rain - u.rain.value) * k;
     u.snow.value = want.snow ? 1 : 0;
-    u.centre.value.copy(camera.target);
-    u.reach.value = camera.distance * 0.75 + 3;
-    u.scale.value = 0.5 + camera.distance / 26;
+    this.about(camera.target, camera.distance);
     this.wander(dt, camera, want);
+  }
+  /** Where it is seen from. In steps, or every flake would jump about while the camera zooms. */
+  about({ x, z }: { x: number; z: number }, distance: number) {
+    const u = this.uniforms;
+    const far = 1.25 ** Math.ceil(Math.log(distance) / Math.log(1.25));
+    u.centre.value.set(x, 0, z);
+    u.reach.value = far * 0.75 + 3;
+    u.scale.value = 0.5 + far / 26;
   }
   /** Small spinning columns of dust. They like it hot and die in the rain. */
   private wander(dt: number, camera: Camera, want: Air) {
-    if (camera.distance > 45 || want.rain > 0) return;
+    if (camera.distance > 45 || want.rain > 0 || !want.sand || !this.group.visible) return;
     for (const d of this.devils) {
       if (d.left <= 0) {
         if ((d.wait -= dt) > 0) continue;
