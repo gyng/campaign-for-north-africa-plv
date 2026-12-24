@@ -137,17 +137,12 @@ async function opening(at) {
   await page.getByRole("radio", { name: "First", exact: true }).click();
   check("a dump takes a priority", await run(() => cna.session.dumps.get(cna.desk.dump).priority === 2));
   await button("Aircraft").click();
-  const roads = await run(() => cna.session.hud.roads);
   await page.getByRole("button", { name: "Fewer: Cover" }).click();
+  // Until this click the staff share out the wings, and may do so again at any second.
+  await soon(() => cna.session.hud.autoAir === 0);
+  const roads = await run(() => cna.session.hud.roads);
   await page.getByRole("button", { name: "More: Roads" }).click();
-  // A busy machine may take a while to draw what the click did.
-  const moved = await page
-    .waitForFunction((n) => cna.session.hud.roads === n, roads + 1, { timeout: 5000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  check("a wing changes its job", moved);
+  check("a wing changes its job", await soon((n) => cna.session.hud.roads === n, roads + 1));
   const auto = () => run(() => cna.session.hud.autoAir);
   const by = await auto();
   await page.keyboard.press("t");
