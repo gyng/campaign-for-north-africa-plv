@@ -15,11 +15,13 @@ import {
   NAVAL,
   PLANE,
   SHIPS,
+  SMALL,
   THUNDER,
 } from "../data/sound.ts";
 import type { Camera } from "../render/camera.ts";
 import type { GameEvent, Session } from "../sim/session.ts";
 import type { SoundName } from "../ui/desk.ts";
+import { cutoff, depthOf, Distance } from "./distance.ts";
 import { placeOf } from "./place.ts";
 import { type Air, KEY, onAir } from "./radio.ts";
 
@@ -39,6 +41,8 @@ const HUSH = 0.6;
 const RAIN = 3;
 const STORM = 2;
 type Near = (x: number, z: number) => number;
+/** Loops of things that stand or drive somewhere. The others are all around. */
+const AFAR: Bed[] = ["tanks", "trucks", "battle", "town", "shore"];
 type How = { near?: number; vary?: number; pan?: number; gap?: number; out?: AudioNode; done?: () => void };
 
 export class Sound {
@@ -51,8 +55,13 @@ export class Sound {
   /** The map and the loops go through a compressor. Answers to the player do not, so a battle cannot bury them. */
   private field!: DynamicsCompressorNode;
   private trim!: GainNode;
+  private land!: Distance;
+  /** From the camera to the middle of the view. */
+  private height = 40;
   private files = new Map<string, Promise<AudioBuffer>>();
   private beds = new Map<Bed, GainNode>();
+  /** The air between the camera and the loops that come from one place. */
+  private airs = new Map<Bed, BiquadFilterNode>();
   private asked = new Set<Bed>();
   private last = new Map<string, number>();
   private shots = 0;
@@ -87,6 +96,7 @@ export class Sound {
     this.trim = ctx.createGain();
     this.trim.gain.value = TRIM;
     this.field.connect(this.trim).connect(this.out);
+    this.land = new Distance(ctx, this.field);
     const singles = [
       ...Object.values(DESK).flat(),
       ...Object.values(FIGHT).flat(),
@@ -125,11 +135,19 @@ export class Sound {
     // Decoders drop a few samples at the end. The packed length is always whole 20 ms packets.
     source.loopEnd = Math.round(buffer.duration * 50) / 50 - LOOP_PAD * 1.5;
     gain.gain.value = 0;
-    source.connect(gain).connect(this.field);
+    if (AFAR.includes(bed)) {
+      const air = ctx.createBiquadFilter();
+      air.type = "lowpass";
+      air.frequency.value = cutoff(depthOf(this.height));
+      this.airs.set(bed, air);
+      source.connect(air).connect(gain).connect(this.field);
+    } else source.connect(gain).connect(this.field);
     source.start(0, LOOP_PAD + Math.random() * (buffer.duration - LOOP_PAD * 3));
     this.beds.set(bed, gain);
   }
-  /** `near` is 1 in the middle of the view. Far sounds are quieter and duller. */
+  /** `near` is 1 in the middle of the view, and says how loud. How it sounds depends on the way to the camera.
+   * With `out` it goes there as it is. */
+  // Thunder and far guns are recorded from far away.
   private async cue(c: Cue, { near = 1, vary = 0, pan = 0, gap = GAP, out, done }: How = {}) {
     const { ctx } = this;
     if (!ctx || near < 0.04 || document.hidden) return done?.();
@@ -138,20 +156,20 @@ export class Sound {
     this.last.set(name, ctx.currentTime);
     const buffer = await this.load(c.files[(Math.random() * c.files.length) | 0]);
     const source = ctx.createBufferSource();
-    const [dull, side, gain] = [ctx.createBiquadFilter(), ctx.createStereoPanner(), ctx.createGain()];
     source.buffer = buffer;
     source.playbackRate.value = (c.rate ?? 1) + (Math.random() - 0.5) * vary;
-    dull.type = "lowpass";
-    dull.frequency.value = 500 * 40 ** near;
-    side.pan.value = pan;
-    gain.gain.value = c.gain * near;
-    source
-      .connect(dull)
-      .connect(side)
-      .connect(gain)
-      .connect(out ?? this.field);
     if (done) source.onended = done;
-    source.start();
+    if (out) {
+      const [side, gain] = [ctx.createStereoPanner(), ctx.createGain()];
+      side.pan.value = pan;
+      gain.gain.value = c.gain * near;
+      source.connect(side).connect(gain).connect(out);
+      return source.start();
+    }
+    // The same measure as `nearness` in main.tsx, turned round.
+    const aside = (1 - near) * (this.height * 0.9 + 8);
+    const late = this.land.through(source, Math.hypot(this.height, aside), c.gain * near, pan);
+    source.start(ctx.currentTime + late);
   }
   play(name: SoundName) {
     const gap = name === "good" || name === "bad" ? NEWS_GAP : GAP;
@@ -269,7 +287,11 @@ export class Sound {
       void this.cue(FIGHT.always[1], { near: Math.max(near, 0.25), pan: pan * 0.6 });
     else if (BANG[e.type]) this.bang(e.type, Math.max(near, 0.25), pan);
     else if (MAP[e.type])
-      void this.cue(MAP[e.type], { near: Math.max(near, 0.25), vary: 0.1, pan: pan * 0.6 });
+      void this.cue(MAP[e.type], {
+        near: SMALL.has(e.type) ? near : Math.max(near, 0.25),
+        vary: 0.1,
+        pan: pan * 0.6,
+      });
   }
   private level(bed: Bed, to: number) {
     if (to > 0.01 && !this.asked.has(bed)) void this.loop(bed);
@@ -291,6 +313,10 @@ export class Sound {
     const loud = muted || document.hidden ? 0 : this.volume * (menu ? 0.4 : 1);
     this.out.gain.setTargetAtTime(loud, this.ctx.currentTime, 0.15);
     const running = !session.paused && !session.over;
+    this.height = camera.distance;
+    this.land.land = placeOf(session);
+    for (const air of this.airs.values())
+      air.frequency.setTargetAtTime(cutoff(depthOf(this.height)), this.ctx.currentTime, 0.3);
     const close = Math.min(24 / camera.distance, 1);
     const { sky, region } = session.hud;
     const third = session.catalog.cols / 3;
@@ -339,11 +365,11 @@ export class Sound {
       this.nextFar = 5 + Math.random() * 12;
       const b = session.battles[(Math.random() * session.battles.length) | 0];
       const pan = b && Math.max(-0.8, Math.min(0.8, (b.x - camera.target.x) / camera.distance));
-      if (b && near(b.x, b.z) < 0.3) void this.cue(FAR, { near: 0.5, vary: 0.2, pan });
+      if (b && near(b.x, b.z) < 0.3) void this.cue(FAR, { near: 0.5, vary: 0.2, pan, out: this.field });
     }
     if ((this.nextThunder -= dt) < 0) {
       this.nextThunder = 9 + Math.random() * 16;
-      if (sky === RAIN) void this.cue(THUNDER, { near: here, vary: 0.15 });
+      if (sky === RAIN) void this.cue(THUNDER, { near: here, vary: 0.15, out: this.field });
     }
   }
 }

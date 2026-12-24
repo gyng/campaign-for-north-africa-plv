@@ -307,6 +307,116 @@
       "takes": 2,
       "max": 1.4,
       "text": "Red wine swirled once around in a small glass tumbler held in the hand. A soft liquid slosh and a tiny clink of glass, close up."
+    },
+    "unfold": {
+      "s": 1.8,
+      "takes": 2,
+      "max": 1.6,
+      "text": "A large broadsheet newspaper picked up and opened wide with both hands, crisp dry rustle of thin newsprint, close up."
+    },
+    "leaf": {
+      "s": 1.0,
+      "takes": 3,
+      "max": 0.85,
+      "text": "One large page of a broadsheet newspaper turned over, a single light rustling sweep of thin newsprint, close up."
+    },
+    "fold": {
+      "s": 1.6,
+      "takes": 2,
+      "max": 1.4,
+      "text": "A broadsheet newspaper closed, folded twice with quick rustles and dropped flat on a wooden table, close up."
+    },
+    "shutter": {
+      "s": 0.9,
+      "takes": 2,
+      "max": 0.8,
+      "text": "The shutter of a 1940s folding press camera: one crisp mechanical click, then the film wound on with a short ratchet."
+    },
+    "flag": {
+      "s": 2.4,
+      "takes": 2,
+      "max": 2.2,
+      "text": "A flag run up a pole: rope squeaking through a small pulley, then cloth snapping twice in the wind."
+    },
+    "dig": {
+      "s": 2.0,
+      "takes": 2,
+      "max": 1.8,
+      "text": "Two strokes of an army spade cutting into stony ground and throwing the earth aside."
+    },
+    "well": {
+      "s": 2.4,
+      "takes": 2,
+      "max": 2.2,
+      "text": "A metal bucket pulled up from a deep stone well and water poured from it into a steel can."
+    },
+    "mine": {
+      "s": 2.6,
+      "takes": 2,
+      "max": 2.4,
+      "text": "An anti-tank mine goes off under a truck: one sharp hard blast close to the ground, then stones and bits of metal raining down."
+    },
+    "wrench": {
+      "s": 1.8,
+      "takes": 2,
+      "max": 1.6,
+      "text": "A tank mechanic at work: a heavy wrench turns with a ratchet, one hammer blow on a steel track link."
+    },
+    "scout": {
+      "s": 2.8,
+      "takes": 2,
+      "max": 2.6,
+      "text": "One 1940s army motorcycle rides past quickly on a dirt road and away."
+    },
+    "flee": {
+      "s": 2.8,
+      "takes": 2,
+      "max": 2.6,
+      "text": "Several army trucks start up in a hurry, gears grinding, and drive off over gravel."
+    },
+    "dry": {
+      "s": 2.2,
+      "takes": 2,
+      "max": 2.0,
+      "text": "A 1940s petrol truck engine coughs, sputters and dies out of fuel, then silence."
+    },
+    "bolt": {
+      "s": 0.9,
+      "takes": 2,
+      "max": 0.8,
+      "text": "An empty bolt-action rifle: the trigger clicks on nothing, then the bolt is worked once."
+    },
+    "canteen": {
+      "s": 1.2,
+      "takes": 2,
+      "max": 1.0,
+      "text": "An empty tin army water bottle turned over and shaken, its cap rattling on a small chain, no water."
+    },
+    "tin": {
+      "s": 1.2,
+      "takes": 2,
+      "max": 1.0,
+      "text": "A spoon scrapes the bottom of an empty tin mess bowl, two scrapes."
+    },
+    "won": {
+      "s": 4,
+      "takes": 1,
+      "max": 3.9,
+      "bare": true,
+      "text": "A lone army bugler plays a short bright triumphant call outdoors, five rising notes, 1940s, natural open air. No other instruments, no voices."
+    },
+    "lost": {
+      "s": 4.5,
+      "takes": 1,
+      "max": 4.4,
+      "bare": true,
+      "text": "A lone army bugler far off plays a slow sad falling call at dusk, five long notes, natural open air. No other instruments, no voices."
+    },
+    "siren": {
+      "s": 5,
+      "takes": 1,
+      "max": 4.8,
+      "text": "A hand-cranked 1940s air-raid siren in a harbour town, heard from a few streets away: it winds up, wails once and starts to fall."
     }
   }
 }

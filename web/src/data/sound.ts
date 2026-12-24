@@ -20,6 +20,14 @@ export const DESK: Record<SoundName, Cue[]> = {
   order: [cue("arrow", -11), cue("order", -4)],
   no: [cue("no", -4)],
   page: [cue("page", -12)],
+  // The newspaper: opened, a leaf turned, and folded up.
+  unfold: [cue("unfold", -10, 2)],
+  leaf: [cue("leaf", -12, 3)],
+  fold: [cue("fold", -12, 2)],
+  shutter: [cue("shutter", -2, 2)],
+  // The bugle at the end of a war.
+  won: [cue("won", -8)],
+  lost: [cue("lost", -8)],
   done: [cue("done", -5)],
   good: [cue("good", -10)],
   bad: [cue("bad", -9)],
@@ -38,14 +46,26 @@ export const MAP: Record<string, Cue> = {
   dumpTaken: cue("dump", -7, 2),
   dumpFounded: cue("dump", -10, 2),
   columnLost: cue("wreck", -7, 2),
-  portHit: cue("bombs", -2, 4),
   arrived: cue("arrive", -13),
-  workDone: cue("dump", -13, 2),
+  workDone: cue("dig", -9, 2),
+  well: cue("well", -9, 2),
+  rearmed: cue("wrench", -10, 2),
+  scouted: cue("scout", -11, 2),
+  town: cue("flag", 0, 2),
+  retreat: cue("flee", -11, 2),
+  noFuel: cue("dry", -8, 2),
+  noAmmo: cue("bolt", -2, 2),
+  noWater: cue("canteen", -9, 2),
+  noFood: cue("tin", -7, 2),
+  noPasta: cue("tin", -7, 2),
 };
+/** Small sounds, which are only heard where the camera is. */
+export const SMALL = new Set(["workDone", "well", "rearmed", "retreat"]);
 /** The same, for what takes more than one of them. */
 export const BANG: Record<string, Cue[]> = {
-  // Sharp and close to the ground, and then the pieces come down.
-  mines: [at(1.5, cue("blow", -7)), at(1.2, cue("wreck", -6, 2))],
+  mines: [cue("mine", -4, 2)],
+  // The siren, and the bombs after it.
+  portHit: [cue("siren", -11), cue("bombs", -2, 4)],
   raid: [at(1.1, cue("blow", -4)), cue("wreck", -8, 2)],
   // Fifteen-inch guns, and what they do on shore.
   salvo: [at(0.62, cue("naval", -3, 2)), at(0.7, cue("blow", -10))],

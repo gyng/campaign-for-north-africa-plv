@@ -1,7 +1,7 @@
 // Recorded sound, from the cues in art/sfx/cues.json.
 //   node tools/sfx.mjs                  lists what is missing
 //   node tools/sfx.mjs render [cue…]    buys missing takes from ElevenLabs (needs ELEVENLABS_API_KEY)
-//   node tools/sfx.mjs pack             trims, joins and levels the takes and rewrites web/public/sfx
+//   node tools/sfx.mjs pack [cue…]      trims, joins and levels the takes and rewrites web/public/sfx
 // A take that exists is never bought again, and a call that may have been charged is never repeated.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { FLOOR, RATE, amp, asked, buy, bytes, db, ff, left, loudness, peak, raw, samples } from "./audio.mjs";
@@ -14,6 +14,8 @@ const [SINGLE, BED] = [-16, -20];
 const [TOP, SHAVE] = [-2, 4];
 /** Seconds, the same as in web/src/data/sound.ts. */
 const LOOP_PAD = 0.1;
+/** Credits for a second of sound, a little more than nine takes have cost. The answers name a far lower price. */
+const PRICE = 240;
 const { dry, bed, cues } = JSON.parse(readFileSync("art/sfx/cues.json", "utf8"));
 const [mode = "list", ...only] = process.argv.slice(2);
 
@@ -26,8 +28,11 @@ async function render() {
   mkdirSync(RAW, { recursive: true });
   const start = await left();
   console.log(`${missing.length} takes to buy, ${start} credits left`);
-  for (const [n, { c, file }] of missing.entries()) {
-    if (n % 6 === 0 && (await left()) < FLOOR) throw Error("Stopped at the credit floor");
+  let spent = 0;
+  for (const { c, file } of missing) {
+    // The account counts some minutes late, so the takes are counted here too.
+    if (Math.min(await left(), start - spent) - c.s * PRICE < FLOOR)
+      throw Error("Stopped at the credit floor");
     await buy(
       "sound-generation?output_format=mp3_44100_192",
       {
@@ -39,8 +44,9 @@ async function render() {
       },
       file,
     );
+    spent += c.s * PRICE;
   }
-  console.log(`${start - (await left())} credits used`);
+  console.log(`About ${spent} credits used, ${await left()} left`);
 }
 
 /** From the first sound to `max` seconds later, faded out at the end. */
@@ -110,9 +116,10 @@ function loop(c, takes) {
 
 function pack() {
   mkdirSync(OUT, { recursive: true });
-  for (const f of readdirSync(OUT)) rmSync(`${OUT}/${f}`);
+  if (!only.length) for (const f of readdirSync(OUT)) rmSync(`${OUT}/${f}`);
   const all = readdirSync(RAW);
   for (const [id, c] of Object.entries(cues)) {
+    if (only.length && !only.includes(id)) continue;
     const takes = all.filter((f) => new RegExp(`^${id}-(${c.use?.join("|") ?? "\\d+"})\\.\\w+$`).test(f));
     const channels = c.loop ? 2 : 1;
     const got = takes.map((f) => samples(`${RAW}/${f}`, channels));
