@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.50",
+    date: "2026-12-25",
+    title: "Labels",
+    summary: "Short labels on the card of a fight.",
+    kinds: {
+      New: [
+        "What helps each side has its name beside its sign, for example morale or defences.",
+        "Every die has a label, such as good fire or nerve, and next to it what it did. The rules are behind the (i).",
+      ],
+    },
+  },
+  {
     version: "0.49",
     date: "2026-12-25",
     title: "What the dice mean",
