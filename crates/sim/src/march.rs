@@ -300,13 +300,19 @@ impl Game {
             return;
         }
         if let Some(t) = self.map.town(hex) {
-            if self.owner[t] != side {
-                self.owner[t] = side;
-                self.changed_hands(t);
-                self.tell(What::TownTaken, 2, hex, t as f32, side as f32);
-                self.take_port(t, side);
-            }
+            self.seize(t, side);
         }
+    }
+    /// A town changes hands, unless it is that side's already.
+    pub(crate) fn seize(&mut self, t: usize, side: usize) {
+        if self.owner[t] == side {
+            return;
+        }
+        self.owner[t] = side;
+        self.changed_hands(t);
+        let hex = self.map.towns[t].hex;
+        self.tell(What::TownTaken, 2, hex, t as f32, side as f32);
+        self.take_port(t, side);
     }
 
     /// Room for one more on this hex. Units pass through each other, but cannot all stop there. [9.0]

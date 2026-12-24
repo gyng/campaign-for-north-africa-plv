@@ -119,3 +119,30 @@ test("the end of a war is told, with its film", async () => {
   frames(s, 1);
   assert.equal(s.hud.tick, tick, "nothing runs on");
 });
+
+test("the dev menu's orders are part of the war, and of its save", async () => {
+  const s = await session();
+  s.begin(9, 0);
+  s.run(50);
+  assert.equal(s.cheats.used, false);
+  // Somewhere that nobody holds by standing there. The page does not see everybody, so it asks.
+  const free = s.towns.findIndex((t, i) => t.side === 0 && s.send("give", i, 1) === 0);
+  assert.equal(s.send("drop", 0, s.catalog.towns[free].hex), 0);
+  assert.equal(s.units.get(0).hex, s.catalog.towns[free].hex);
+  assert.equal(s.send("weather", 3), 0);
+  const few = s.units.size;
+  assert.equal(s.send("reveal", 0, 1), 0);
+  s.run(1);
+  assert.ok(s.units.size > few, "the enemy is seen");
+  assert.ok(s.cheats.used && s.cheats.bare[0] && s.cheats.led[1]);
+  s.run(200);
+  const [digest, save] = [s.core.digest(), structuredClone(s.save)];
+  const again = await session();
+  again.load(save);
+  assert.equal(again.core.digest(), digest);
+  assert.deepEqual(again.cheats, s.cheats);
+  assert.equal(s.send("finish", 2), 0);
+  assert.equal(s.hud.over, 2);
+  s.begin(9, 0);
+  assert.equal(s.cheats.used, false, "a new war is clean");
+});

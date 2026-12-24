@@ -5,6 +5,7 @@
 mod air;
 pub mod brain;
 pub mod catalog;
+mod cheat;
 mod command;
 pub mod data;
 mod digest;
@@ -31,6 +32,7 @@ mod weather;
 pub mod works;
 
 pub use air::Mission;
+pub use cheat::Cheat;
 pub use command::{Command, Refusal};
 pub use events::{Event, What};
 pub use game::{Game, Outcome};

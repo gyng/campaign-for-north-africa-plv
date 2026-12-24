@@ -98,6 +98,10 @@ impl Game {
         {
             h.num(*on as usize);
         }
+        // Only then, so that every other war keeps its number.
+        if self.bare != [false; 2] {
+            self.bare.iter().for_each(|&b| h.num(b as usize));
+        }
         h.all(&self.level);
         h.all(&self.trucks);
         h.all(&self.mix);

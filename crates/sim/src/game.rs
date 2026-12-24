@@ -86,6 +86,8 @@ pub struct Game {
     pub fallen: [f32; 2],
     /// For the end of the war, by side: towns taken, whole units lost, retreats, and truck points lost.
     pub tally: [[f32; 4]; 2],
+    /// Sides that see everything, by a cheat.
+    pub bare: [bool; 2],
     /// Hexes each side can see now.
     pub sight: [Vec<bool>; 2],
     /// Hexes where each side sees an enemy, and the hexes round them.
@@ -196,6 +198,7 @@ impl Game {
             film: vec![],
             computer: [false, true],
             over: None,
+            bare: [false; 2],
             forming: vec![],
             without: [0; 2],
             told: 0,
@@ -616,7 +619,7 @@ impl Game {
         for side in 0..2 {
             let more = self.lookout(side);
             let mut sight = std::mem::take(&mut self.sight[side]);
-            sight.fill(false);
+            sight.fill(self.bare[side]);
             let eyes = self
                 .units
                 .iter()

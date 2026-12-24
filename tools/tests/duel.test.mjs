@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { SETUP, ask, clear, env, page, pass, restart, until } from "./rooms.mjs";
 import { SHUT } from "../../web/src/net/protocol.ts";
+import { OPS } from "../../web/src/sim/session.ts";
 
 afterEach(clear);
 const say = (p, m) => p.do(({ duel }) => duel.room.send(m));
@@ -348,4 +349,26 @@ test("a room is gone when its host closes it before the war", async () => {
   const late = await page();
   late.do(({ duel }) => duel.join(code));
   assert.ok(await until(() => /closed/.test(late.duel.over ?? "")));
+});
+
+test("the dev menu's orders reach both pages, which both hear of them", async () => {
+  const { a, b } = await war();
+  const heard = [[], []];
+  [a, b].forEach((p, i) => (p.session.onCheat = (side, [op]) => heard[i].push([side, op])));
+  go(a);
+  await pass(1500);
+  a.do(({ session }) => {
+    session.send("refit", -1);
+    session.send("reveal", session.side, 1);
+    session.send("finish", 9, 9);
+  });
+  assert.ok(await until(() => a.session.over && b.session.over), "the war ends for both");
+  const { side } = a.session;
+  assert.deepEqual(
+    heard[0],
+    [OPS.refit, OPS.reveal, OPS.finish].map((op) => [side, op]),
+  );
+  assert.deepEqual(heard[1], heard[0]);
+  assert.ok(b.session.cheats.used);
+  same(a, b, 1);
 });

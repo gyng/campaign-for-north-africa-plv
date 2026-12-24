@@ -1,4 +1,5 @@
 //! The only way into a war. Each command carries its side, so two people could send them.
+use crate::cheat::Cheat;
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
@@ -124,6 +125,8 @@ pub enum Command {
         side: usize,
         sort: usize,
     },
+    /// From the dev menu.
+    Cheat(Cheat),
 }
 
 impl Command {
@@ -167,7 +170,7 @@ impl Command {
             },
             19 => Command::Fleet { hex: x },
             20 => Command::Raid { dump: x },
-            _ => return None,
+            _ => return Cheat::decode(op, a, b).map(Command::Cheat),
         })
     }
 }
@@ -345,6 +348,7 @@ impl Game {
                 self.auto_fleet[side] = false;
                 self.sail_fleet(side, hex);
             }
+            Command::Cheat(c) => self.cheat(side, c)?,
             Raid { dump } => {
                 if dump >= self.dumps.len() {
                     self.auto_raids[side] = true;
