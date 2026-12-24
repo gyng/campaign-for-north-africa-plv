@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.26",
+    date: "2026-12-24",
+    title: "Wind and Snow",
+    summary:
+      "Trees move in the wind, snow falls in the Russian winter, and two more plants tell the countries apart.",
+    kinds: {
+      Art: [
+        "Trees near the camera sway in the wind, and harder in bad weather. They keep still if your system asks for less motion",
+        "Snow falls in Russia when the great cold comes. It used to lie on the ground without ever falling",
+        "Bamboo grows in Burma, Malaya, China and Kyushu, and mangroves in the swamps by the sea",
+      ],
+      Fixed: ["In a narrow window, the date no longer runs into the pause button"],
+    },
+  },
+  {
     version: "0.25",
     date: "2026-12-24",
     title: "Into the Trees",
