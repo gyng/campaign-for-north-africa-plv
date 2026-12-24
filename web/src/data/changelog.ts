@@ -14,6 +14,20 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.46",
+    date: "2026-12-25",
+    title: "The dice",
+    summary: "What was rolled in each round of a fight, and signs on the map for what helps each side.",
+    kinds: {
+      New: [
+        "Dice beside a fight show how well each side shot in the last round. They are the rolls that the rules made.",
+        "The sign over a fight is one plate now, dark behind and with flames that grow with the size of the fight. Signs beside the swords show what helps each side: ground, defences, morale, numbers, aircraft or firepower.",
+        "The card of a fight has all three rolls of the last round, also the one that decides whether the defenders have to go.",
+      ],
+      Fixed: ["The page's title and description name all the campaigns now, not only the desert."],
+    },
+  },
+  {
     version: "0.45",
     date: "2026-12-25",
     title: "Fights that explain themselves",
