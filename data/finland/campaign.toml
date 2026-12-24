@@ -1,0 +1,1027 @@
+# The Winter War from the attack of 30 November 1939 to the peace of 13 March 1940. All of it is new.
+# Units, commanders and dates: https://en.wikipedia.org/wiki/Winter_War, https://en.wikipedia.org/wiki/Battle_of_Suomussalmi,
+# https://en.wikipedia.org/wiki/Battle_of_Raate_Road, https://en.wikipedia.org/wiki/Battle_of_Tolvajärvi,
+# https://en.wikipedia.org/wiki/Battle_of_Kollaa, https://en.wikipedia.org/wiki/Battle_of_Kuhmo, and the articles on the divisions in
+# the Finnish and on the 7th, 8th, 9th, 13th and 15th Armies in the Russian Wikipedia.
+# A point is about 700 men, twenty tanks or two batteries of guns. All strengths and all morale are our estimates, and so is
+# the day of arrival where the article gives only a month.
+[scenario]
+origin = ""
+kind = "campaign"
+warships = [0, 0]
+# Fair, and hard frost with snow.
+weather = [0.75, 0, 0.25, 0]
+seasons = [[0, 0.85, 0, 0.15, 0], [10, 0.6, 0, 0.4, 0], [20, 0.7, 0, 0.3, 0]]
+dug = [0, 1]
+sit = [0, 0]
+build = [0, 0]
+drive = [0, 0]
+# Timoshenko took over on 7 January and let nobody attack on the Isthmus until the guns were there. On the other side Mannerheim
+# had too few men to follow up what he won.
+lull = [[7, 21], [0, 0]]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+rebuild = [10, 0]
+rebuilt = 0.6
+gives_up = 3
+beaten = [["leningrad"], ["helsinki"]]
+# Bunkers of concrete and logs, trenches, stones and wire. See the towns with a `fort` in map.toml for the works in them.
+forts = [["@29.18,60.53", "@29.32,60.56", "@29.65,60.6", "@29.85,60.68", "@30.3,60.68", "viipuri", "tali"], ["muolaa", "kiviniemi", "taipale"], ["summa"]]
+
+[scenario.winter]
+name = "The Winter War, 1939"
+about = "The Red Army crosses the frontier with four armies and expects to be in Helsinki in three weeks. Finland has skis, forests and one line of bunkers, and has to hold until there is a peace."
+from = "1939-11-30"
+to = "1940-03-13"
+stages = 35
+goal = ["Take Viipuri and hold it at the end, and Sortavala, Oulu or Helsinki if you can", "Hold Viipuri at the end, and lose as little as you can behind the Mannerheim Line"]
+axis = ["leningrad", "kronstadt", "beloostrov", "vaskelovo", "volkhovstroy", "lodeynoye", "olonets", "vidlitsa", "vedlozero", "petrozavodsk", "medgora", "porosozero", "reboly", "rugozero", "kochkoma", "soroka", "kem", "ukhta", "voknavolok", "kontokki"]
+results = [["viipuri", "2 of kouvola lappeenranta mikkeli helsinki"],
+  ["viipuri", "1 of sortavala kakisalmi oulu joensuu"],
+  ["viipuri"],
+  ["4 of summa muolaa kiviniemi taipale kamara tali antrea koivisto"],
+  ["2 of koivisto pitkaranta salmi suojarvi suomussalmi kuhmo"]]
+endings = ["The Red Army is behind the lakes, and Finland cannot go on. There will be a government from Terijoki in Helsinki.",
+  "Viipuri has fallen, and with it the east of Karelia. Finland has to take whatever peace it is given.",
+  "Viipuri has fallen. Finland keeps its government, and gives up the Isthmus.",
+  "The Mannerheim Line is broken, but Viipuri holds. Finland signs a hard peace in Moscow, and stays a free country.",
+  "The Mannerheim Line holds. The Red Army has some towns behind the frontier, and nothing that is worth the price.",
+  "The Red Army has been thrown back nearly everywhere. Nobody in Europe had thought it possible."]
+trucks = [520, 130]
+trucks_new = [6, 1]
+trucks_later = [[18, 14, 2]]
+# About 2,500 aircraft against 114. The Finns had 100 more from abroad in February, and few of them came in time.
+wings = [9, 2]
+wings_later = [[20, 16, 3]]
+
+# What lay ready on 30 November. How much is a guess.
+[stock.winter.leningrad]
+side = 0
+base = "edge"
+at = "leningrad"
+goods = [6000, 12000, 7000, 400]
+[stock.winter.beloostrov]
+side = 0
+base = "railhead"
+at = "beloostrov"
+goods = [2500, 6000, 3500, 400]
+[stock.winter.vaskelovo]
+side = 0
+base = "railhead"
+at = "vaskelovo"
+goods = [2000, 5000, 3000, 400]
+[stock.winter.petrozavodsk]
+side = 0
+base = "edge"
+at = "petrozavodsk"
+goods = [4000, 7000, 5000, 400]
+[stock.winter.lodeynoye]
+side = 0
+base = "railhead"
+at = "lodeynoye"
+goods = [2000, 3000, 2500, 400]
+[stock.winter.olonets]
+side = 0
+base = "field"
+at = "olonets"
+goods = [1500, 3500, 2400, 400]
+[stock.winter.vedlozero]
+side = 0
+base = "field"
+at = "vedlozero"
+goods = [900, 2500, 1600, 400]
+[stock.winter.porosozero]
+side = 0
+base = "field"
+at = "porosozero"
+goods = [400, 1000, 800, 400]
+[stock.winter.kochkoma]
+side = 0
+base = "railhead"
+at = "kochkoma"
+goods = [1500, 2500, 2000, 400]
+[stock.winter.kem]
+side = 0
+base = "edge"
+at = "kem"
+goods = [3000, 5000, 4000, 400]
+[stock.winter.ukhta]
+side = 0
+base = "field"
+at = "ukhta"
+goods = [500, 900, 700, 400]
+[stock.winter.reboly]
+side = 0
+base = "field"
+at = "reboly"
+goods = [300, 900, 700, 400]
+[stock.winter.helsinki]
+side = 1
+base = "port"
+at = "helsinki"
+goods = [2500, 3000, 4000, 400]
+[stock.winter.oulu]
+side = 1
+base = "port"
+at = "oulu"
+goods = [600, 1000, 1500, 400]
+[stock.winter.kouvola]
+side = 1
+base = "railhead"
+at = "kouvola"
+goods = [800, 1500, 2000, 400]
+[stock.winter.viipuri]
+side = 1
+base = "railhead"
+at = "viipuri"
+goods = [1000, 3000, 3000, 400]
+[stock.winter.antrea]
+side = 1
+base = "railhead"
+at = "antrea"
+goods = [400, 1400, 1500, 400]
+[stock.winter.kamara]
+side = 1
+base = "railhead"
+at = "kamara"
+goods = [300, 1400, 1200, 400]
+[stock.winter.hiitola]
+side = 1
+base = "railhead"
+at = "hiitola"
+goods = [300, 800, 1000, 400]
+[stock.winter.kiviniemi]
+side = 1
+base = "railhead"
+at = "kiviniemi"
+goods = [300, 1300, 1200, 400]
+[stock.winter.kakisalmi]
+side = 1
+base = "railhead"
+at = "kakisalmi"
+goods = [200, 700, 900, 400]
+[stock.winter.sortavala]
+side = 1
+base = "railhead"
+at = "sortavala"
+goods = [400, 1200, 1500, 400]
+[stock.winter.loimola]
+side = 1
+base = "railhead"
+at = "loimola"
+goods = [200, 900, 900, 400]
+[stock.winter.varstila]
+side = 1
+base = "railhead"
+at = "varstila"
+goods = [200, 700, 900, 400]
+[stock.winter.joensuu]
+side = 1
+base = "railhead"
+at = "joensuu"
+goods = [200, 600, 1000, 400]
+[stock.winter.nurmes]
+side = 1
+base = "railhead"
+at = "nurmes"
+goods = [150, 500, 900, 400]
+[stock.winter.kajaani]
+side = 1
+base = "railhead"
+at = "kajaani"
+goods = [200, 600, 1000, 400]
+[stock.winter.hyrynsalmi]
+side = 1
+base = "railhead"
+at = "hyrynsalmi"
+goods = [150, 600, 800, 400]
+[stock.winter.kuopio]
+side = 1
+base = "railhead"
+at = "kuopio"
+goods = [200, 500, 1000, 400]
+
+# --- The 7th Army on the Isthmus: Yakovlev, and from 9 December Meretskov. A rifle division had about 17,000 men, a battalion
+# of light tanks and three times the guns of a Finnish one. Most had been filled up with reservists in the autumn. ---
+# Along the coast to Terijoki. Kirponos took it over at the end of December.
+[unit.winter.sd70]
+name = "70th Rifle Division"
+short = "70 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = 0
+at = "@29.93,60.17"
+aim = "koivisto"
+[unit.winter.sd24]
+name = "24th Rifle Division"
+short = "24 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = 0
+at = "@30.05,60.2"
+aim = "muolaa"
+[unit.winter.sd43]
+name = "43rd Rifle Division"
+short = "43 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@30.15,60.28"
+aim = "kivennapa"
+# It failed at Summa in December, and broke through there on 11 February.
+[unit.winter.sd123]
+name = "123rd Rifle Division"
+short = "123 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "beloostrov"
+aim = "summa"
+[unit.winter.sd90]
+name = "90th Rifle Division"
+short = "90 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@30.2,60.33"
+aim = "kiviniemi"
+[unit.winter.sd142]
+name = "142nd Rifle Division"
+short = "142 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@30.35,60.42"
+aim = "kiviniemi"
+[unit.winter.sd49]
+name = "49th Rifle Division"
+short = "49 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@30.7,60.42"
+aim = "taipale"
+# Two brigades of fast tanks and one of motorized infantry, on roads where they could not be fast.
+[unit.winter.tk10]
+name = "10th Tank Corps"
+short = "10 TkC"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "bt7"
+force = [8, 16, 2, 1, 2]
+morale = 0
+size = 4
+at = "beloostrov"
+aim = "kiviniemi"
+# With T-28s, the only heavy tanks in numbers.
+[unit.winter.tk20]
+name = "20th Heavy Tank Brigade"
+short = "20 HTk"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t28"
+force = [2, 7, 0, 0, 1]
+morale = 1
+size = 2
+at = "beloostrov"
+aim = "summa"
+[unit.winter.tk35]
+name = "35th Light Tank Brigade"
+short = "35 LTk"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t26"
+force = [2, 8, 0, 0, 1]
+morale = 0
+size = 2
+at = "beloostrov"
+aim = "summa"
+[unit.winter.sd138]
+name = "138th Rifle Division"
+short = "138 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 3
+at = "leningrad"
+aim = "summa"
+# With Grendal's group on the Taipale, which became the 13th Army at the end of December.
+[unit.winter.sd150]
+name = "150th Rifle Division"
+short = "150 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 4
+at = "leningrad"
+aim = "taipale"
+[unit.winter.sd4]
+name = "4th Rifle Division"
+short = "4 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 7
+at = "leningrad"
+aim = "kiviniemi"
+
+# --- The North-Western Front of Timoshenko, from 7 January. A month of drill on bunkers built like the Finnish ones, and then
+# twice as many divisions as in December. ---
+[unit.winter.sd100]
+name = "100th Rifle Division"
+short = "100 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 2
+stage = 9
+at = "leningrad"
+aim = "summa"
+[unit.winter.sd113]
+name = "113th Rifle Division"
+short = "113 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 1
+stage = 12
+at = "leningrad"
+aim = "kamara"
+[unit.winter.sd51]
+name = "51st Rifle Division"
+short = "51 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 2
+stage = 16
+at = "leningrad"
+aim = "viipuri"
+[unit.winter.sd80]
+name = "80th Rifle Division"
+short = "80 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 1
+stage = 17
+at = "leningrad"
+aim = "kamara"
+[unit.winter.sd42]
+name = "42nd Rifle Division"
+short = "42 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 0
+stage = 22
+at = "leningrad"
+aim = "koivisto"
+[unit.winter.sd91]
+name = "91st Motor Rifle Division"
+short = "91 MRD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 0
+stage = 24
+at = "leningrad"
+aim = "viipuri"
+[unit.winter.tk39]
+name = "39th Light Tank Brigade"
+short = "39 LTk"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t26"
+force = [2, 8, 0, 0, 1]
+morale = 0
+size = 2
+stage = 12
+at = "leningrad"
+aim = "kiviniemi"
+[unit.winter.tk1]
+name = "1st Light Tank Brigade"
+short = "1 LTk"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "bt7"
+force = [2, 9, 0, 0, 1]
+morale = 1
+size = 2
+stage = 17
+at = "leningrad"
+aim = "tali"
+[unit.winter.sd17]
+name = "17th Motor Rifle Division"
+short = "17 MRD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bt7"
+force = [18, 2, 4, 2, 1]
+morale = 0
+stage = 20
+at = "leningrad"
+aim = "viipuri"
+# It went over the ice of the Bay of Viipuri in March. On foot here, for its lorries could not.
+[unit.winter.sd86]
+name = "86th Motor Rifle Division"
+short = "86 MRD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [20, 1, 4, 2, 0]
+morale = 0
+stage = 24
+at = "leningrad"
+aim = "sakkijarvi"
+[unit.winter.sd95]
+name = "95th Rifle Division"
+short = "95 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 1
+stage = 24
+at = "leningrad"
+aim = "tali"
+
+# --- The 8th Army north of Ladoga: Khabarov, and from the middle of December Shtern. ---
+# Along the shore of Ladoga. Shut in at Kitelä from January to the peace, and fed over the ice.
+[unit.winter.sd168]
+name = "168th Rifle Division"
+short = "168 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "vidlitsa"
+aim = "sortavala"
+# Shut in at Lemetti with the tank brigade, and destroyed in February.
+[unit.winter.sd18]
+name = "18th Rifle Division"
+short = "18 RD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+at = "@32.45,61.6"
+aim = "kitela"
+[unit.winter.tk34]
+name = "34th Light Tank Brigade"
+short = "34 LTk"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "bt7"
+force = [2, 7, 0, 0, 1]
+morale = -1
+size = 2
+stage = 3
+at = "vedlozero"
+aim = "lemetti"
+[unit.winter.sd56]
+name = "56th Rifle Division"
+short = "56 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@32.85,62.05"
+aim = "kollaa"
+# Beaten at Tolvajärvi on 12 December, the first Finnish victory of the war.
+[unit.winter.sd139]
+name = "139th Rifle Division"
+short = "139 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -1
+at = "@32.7,62.25"
+aim = "tolvajarvi"
+[unit.winter.sd155]
+name = "155th Rifle Division"
+short = "155 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+at = "@31.9,62.6"
+aim = "ilomantsi"
+[unit.winter.sd75]
+name = "75th Rifle Division"
+short = "75 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 3
+at = "petrozavodsk"
+aim = "aglajarvi"
+[unit.winter.sd164]
+name = "164th Rifle Division"
+short = "164 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 9
+at = "petrozavodsk"
+aim = "kollaa"
+[unit.winter.sd128]
+name = "128th Rifle Division"
+short = "128 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 16
+at = "petrozavodsk"
+aim = "kollaa"
+# With the 15th Army, which was formed on 12 February to get the shut-in divisions out.
+[unit.winter.sd11]
+name = "11th Rifle Division"
+short = "11 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [24, 1.8, 7, 3, 0.5]
+morale = 1
+stage = 21
+at = "petrozavodsk"
+aim = "kitela"
+
+# --- The 9th Army, from the Murmansk railway to cut Finland in two at Oulu: Dukhanov, and from 22 December Chuikov. ---
+# It took Suomussalmi on 7 December, and was destroyed there at the end of the month.
+[unit.winter.sd163]
+name = "163rd Rifle Division"
+short = "163 RD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "t26"
+force = [20, 1, 4, 2, 0.5]
+morale = -1
+at = "@29.95,65.18"
+aim = "suomussalmi"
+# From the Ukraine, without winter clothes, strung out along the Raate road. Destroyed in the first week of January.
+[unit.winter.sd44]
+name = "44th Rifle Division"
+short = "44 RD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "t26"
+force = [20, 2, 5, 3, 0.5]
+morale = -1
+stage = 5
+at = "ukhta"
+aim = "suomussalmi"
+# Shut in east of Kuhmo from the end of January. It held out until the peace.
+[unit.winter.sd54]
+name = "54th Mountain Rifle Division"
+short = "54 MtRD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "none"
+force = [19, 0, 4, 2, 0]
+morale = 0
+at = "@30.35,64.05"
+aim = "kuhmo"
+# 2,000 men, sent to break the ring round the 54th. The Finns destroyed it in the middle of February.
+[unit.winter.skb]
+name = "Dolin's Ski Brigade"
+short = "Dolin"
+side = 0
+nation = "soviet"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [3.5, 0, 0, 0, 0]
+morale = 0
+size = 1
+stage = 23
+at = "reboly"
+aim = "kuhmo"
+[unit.winter.sd23]
+name = "23rd Rifle Division"
+short = "23 RD"
+side = 0
+nation = "soviet"
+kind = "foot"
+tank = "t26"
+force = [17, 1, 4, 3, 0.5]
+morale = -2
+stage = 21
+at = "kochkoma"
+aim = "kuhmo"
+
+# --- The Army of the Isthmus: Österman, and from 19 February Heinrichs. A division had 14,200 men on paper, 36 old field guns and
+# hardly a gun against tanks. The men knew the woods and each other, for a company came from one parish. ---
+# On the coast between Koivisto and Kuolemajärvi.
+[unit.winter.fd4]
+name = "4th Division"
+short = "4 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 2
+at = "koivisto"
+aim = "koivisto"
+# At Summa, where the line was strongest and the ground most open.
+[unit.winter.fd5]
+name = "5th Division"
+short = "5 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 3
+at = "summa"
+aim = "summa"
+# The 2nd from January.
+[unit.winter.fd11]
+name = "11th Division"
+short = "11 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 2
+at = "muolaa"
+aim = "muolaa"
+[unit.winter.fd8]
+name = "8th Division"
+short = "8 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 2
+at = "kiviniemi"
+aim = "kiviniemi"
+# The 7th from January. It held Taipale from the first day to the last.
+[unit.winter.fd10]
+name = "10th Division"
+short = "10 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 3
+at = "taipale"
+aim = "taipale"
+# In reserve behind the line.
+[unit.winter.fd1]
+name = "1st Division"
+short = "1 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 2
+at = "viipuri"
+aim = "viipuri"
+# The four covering groups between the frontier and the line, jaegers and frontier guards. They fell back for a week.
+[unit.winter.grpu]
+name = "Uusikirkko Group"
+short = "U Grp"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [5, 0, 0.4, 0.2, 0]
+morale = 2
+size = 1
+at = "terijoki"
+aim = "koivisto"
+[unit.winter.grpm]
+name = "Muolaa Group"
+short = "M Grp"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [5, 0, 0.4, 0.2, 0]
+morale = 2
+size = 1
+at = "kivennapa"
+aim = "muolaa"
+# With the Lipola Group in it.
+[unit.winter.grpr]
+name = "Rautu Group"
+short = "R Grp"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [5, 0, 0.3, 0.2, 0]
+morale = 2
+size = 1
+at = "rautu"
+aim = "taipale"
+[unit.winter.cavb]
+name = "Cavalry Brigade"
+short = "Cav Bde"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [6, 0, 0.6, 0.3, 0.4]
+morale = 3
+size = 2
+at = "tali"
+aim = "kiviniemi"
+# Mannerheim's reserve, the 3rd from January. It was digging a second line until 19 December.
+[unit.winter.fd6]
+name = "6th Division"
+short = "6 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [18, 0, 1.8, 0.8, 0]
+morale = 2
+at = "lappeenranta"
+aim = "kamara"
+# Raised in December from reservists. It had hardly any guns.
+[unit.winter.fd21]
+name = "21st Division"
+short = "21 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [15, 0, 0.8, 0.4, 0]
+morale = 0
+stage = 20
+at = "kouvola"
+aim = "kakisalmi"
+# Older men and boys, sent in when the line was broken.
+[unit.winter.fd23]
+name = "23rd Division"
+short = "23 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [15, 0, 0.8, 0.4, 0]
+morale = 0
+stage = 23
+at = "kouvola"
+aim = "viipuri"
+# Thirteen Vickers tanks, all that Finland could put into the field.
+[unit.winter.tkbn]
+name = "4th Tank Company"
+short = "4 Tk Coy"
+side = 1
+nation = "finnish"
+kind = "armour"
+tank = "vickers"
+force = [0.5, 0.8, 0, 0, 0]
+morale = 1
+size = 1
+stage = 28
+at = "viipuri"
+# Oesch had it from 3 March, on the west shore of the Bay of Viipuri: coast guards, home guards and whoever could be spared.
+[unit.winter.cst]
+name = "Coast Group"
+short = "Coast"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [9, 0, 1.2, 0.3, 0]
+morale = 0
+size = 2
+stage = 29
+at = "kotka"
+aim = "sakkijarvi"
+
+# --- IV Corps north of Ladoga: Heiskanen, and from 4 December Hägglund. ---
+[unit.winter.fd13]
+name = "13th Division"
+short = "13 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [18, 0, 1.8, 0.8, 0]
+morale = 3
+at = "kitela"
+aim = "kitela"
+# "Kollaa holds" was what its commander was told, and it did.
+[unit.winter.fd12]
+name = "12th Division"
+short = "12 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [18, 0, 1.8, 0.8, 0]
+morale = 3
+at = "loimola"
+aim = "kollaa"
+# Forts and old guns on the islands and the shore. Strength is a guess.
+[unit.winter.ladc]
+name = "Ladoga Coast Defence"
+short = "Lad CD"
+side = 1
+nation = "finnish"
+kind = "foot"
+force = [5, 0, 1.5, 0.3, 0]
+morale = 2
+size = 1
+at = "sortavala"
+aim = "sortavala"
+[unit.winter.rasa]
+name = "Räsänen's Detachment"
+short = "Räsänen"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [4, 0, 0.2, 0.1, 0]
+morale = 0
+size = 1
+at = "aglajarvi"
+aim = "tolvajarvi"
+# Pajari's regiment, the core of Group Talvela, which won at Tolvajärvi and Ägläjärvi.
+[unit.winter.jr16]
+name = "Infantry Regiment 16"
+short = "JR 16"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [7, 0, 0.6, 0.2, 0]
+morale = 4
+size = 2
+stage = 2
+at = "varstila"
+aim = "tolvajarvi"
+[unit.winter.ekh]
+name = "Ekholm's Detachment"
+short = "Ekholm"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [7, 0, 0.4, 0.2, 0]
+morale = 3
+size = 2
+at = "ilomantsi"
+aim = "ilomantsi"
+# It came from Suomussalmi when the 44th was beaten, on orders of 12 January.
+[unit.winter.jr64]
+name = "Infantry Regiment 64"
+short = "JR 64"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [6, 0, 0.4, 0.2, 0]
+morale = 2
+size = 2
+stage = 15
+at = "sortavala"
+
+# --- North Finland Group: Tuompo. ---
+# Fewer than a thousand men, and all there was at Suomussalmi in the first week.
+[unit.winter.er15]
+name = "Independent Battalion 15"
+short = "ErP 15"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [2.5, 0, 0, 0, 0]
+morale = 3
+size = 1
+at = "suomussalmi"
+aim = "suomussalmi"
+# Siilasvuo came with Infantry Regiment 27 on 9 December. It was a division from the 22nd. Then it went to Kuhmo.
+[unit.winter.jr27]
+name = "9th Division"
+short = "9 Div"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [13, 0, 0.5, 0.3, 0]
+morale = 4
+size = 3
+stage = 3
+at = "hyrynsalmi"
+aim = "suomussalmi"
+# With the guns of the 9th Division.
+[unit.winter.jr65]
+name = "Infantry Regiment 65"
+short = "JR 65"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [6, 0, 0.4, 0.2, 0]
+morale = 3
+size = 2
+stage = 7
+at = "kajaani"
+aim = "suomussalmi"
+# Independent Battalion 14 at first, and a regiment and more by Christmas.
+[unit.winter.vuok]
+name = "Brigade Vuokko"
+short = "Vuokko"
+side = 1
+nation = "finnish"
+kind = "foot"
+skis = true
+stride = 1.5
+force = [6, 0, 0.3, 0.1, 0]
+morale = 3
+size = 2
+at = "kuhmo"
+aim = "kuhmo"

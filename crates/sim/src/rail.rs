@@ -170,14 +170,20 @@ impl Game {
             }
             while let Some(h) = open.pop() {
                 for n in self.joined(h) {
-                    if !free[n] && self.map.is_land(n) && !shut[n] {
+                    if !free[n] && self.firm(n) && !shut[n] {
                         free[n] = true;
                         open.push(n);
                     }
                 }
             }
-            for u in self.units.iter_mut().filter(|u| !u.gone && u.side == side) {
-                u.ringed = !free[u.hex] && self.map.is_land(u.hex);
+            for i in 0..self.units.len() {
+                let hex = self.units[i].hex;
+                let ringed = !free[hex] && self.firm(hex);
+                let u = &mut self.units[i];
+                if u.gone || u.side != side {
+                    continue;
+                }
+                u.ringed = ringed;
                 if u.ringed {
                     u.cohesion -= r.supply.ringed * part;
                 }

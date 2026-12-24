@@ -2,9 +2,9 @@
 // What has no article of its own has no line here.
 import type { Nation } from "./look.ts";
 
-/** `title` is an English article, or "it:" or "de:" and the title of one in that language. */
+/** `title` is an English article, or "it:", "de:", "fi:" or "ru:" and the title of one in that language. */
 export const wiki = (title: string) => {
-  const [, tongue = "en", name] = /^(?:(it|de):)?(.+)$/.exec(title) ?? [];
+  const [, tongue = "en", name] = /^(?:(it|de|fi|ru):)?(.+)$/.exec(title) ?? [];
   return `https://${tongue}.wikipedia.org/wiki/${encodeURIComponent((name ?? title).replaceAll(" ", "_"))}`;
 };
 
@@ -425,6 +425,61 @@ export const UNIT_PAGES: Record<string, string> = {
   "vietnam: ARVN 7th Division": "7th Division (South Vietnam)",
   "vietnam: Territorial troops of Pleiku": "South Vietnamese Regional Force",
   "vietnam: Territorial troops of Saigon": "South Vietnamese Regional Force",
+  // Finland
+  "finland: 70th Rifle Division": "70th Rifle Division",
+  "finland: 43rd Rifle Division": "43rd Rifle Division",
+  "finland: 123rd Rifle Division": "123rd Rifle Division",
+  "finland: 90th Rifle Division": "90th Rifle Division",
+  "finland: 142nd Rifle Division": "142nd Rifle Division",
+  "finland: 138th Rifle Division": "138th Rifle Division",
+  "finland: 150th Rifle Division": "150th Rifle Division",
+  "finland: 100th Rifle Division": "100th Rifle Division",
+  "finland: 113th Rifle Division": "113th Rifle Division",
+  "finland: 51st Rifle Division": "51st Rifle Division",
+  "finland: 80th Rifle Division": "80th Rifle Division",
+  "finland: 42nd Rifle Division": "42nd Rifle Division",
+  "finland: 95th Rifle Division": "95th Rifle Division",
+  "finland: 168th Rifle Division": "168th Rifle Division",
+  "finland: 18th Rifle Division": "18th Rifle Division",
+  "finland: 56th Rifle Division": "56th Rifle Division",
+  "finland: 139th Rifle Division": "139th Rifle Division",
+  "finland: 155th Rifle Division": "155th Rifle Division",
+  "finland: 75th Rifle Division": "75th Rifle Division",
+  "finland: 164th Rifle Division": "164th Rifle Division",
+  "finland: 128th Rifle Division": "128th Rifle Division",
+  "finland: 163rd Rifle Division": "163rd Rifle Division",
+  "finland: 44th Rifle Division": "44th Rifle Division",
+  "finland: 23rd Rifle Division": "23rd Rifle Division",
+  "finland: 24th Rifle Division": "ru:24-я стрелковая дивизия (1-го формирования)",
+  "finland: 4th Rifle Division": "4th Rifle Division (Soviet Union)",
+  "finland: 11th Rifle Division": "11th Rifle Division (Soviet Union)",
+  "finland: 49th Rifle Division": "49th Rifle Division (Soviet Union)",
+  "finland: 17th Motor Rifle Division": "17th Rifle Division",
+  "finland: 86th Motor Rifle Division": "86th Rifle Division",
+  "finland: 91st Motor Rifle Division": "91st Rifle Division",
+  "finland: 54th Mountain Rifle Division": "54th Rifle Division",
+  "finland: 10th Tank Corps": "10th Tank Corps",
+  "finland: 20th Heavy Tank Brigade": "ru:20-я тяжёлая танковая бригада",
+  "finland: 35th Light Tank Brigade": "ru:35-я легкотанковая бригада",
+  "finland: 1st Light Tank Brigade": "ru:1-я легкотанковая бригада",
+  "finland: Dolin's Ski Brigade": "ru:Разгром лыжной бригады Долина",
+  "finland: 4th Division": "4th Division (Finland)",
+  "finland: 5th Division": "5th Division (Finland, Winter War)",
+  "finland: 11th Division": "fi:11. divisioona (talvisota)",
+  "finland: 8th Division": "fi:8. divisioona (talvisota)",
+  "finland: 10th Division": "fi:10. divisioona (talvisota)",
+  "finland: 1st Division": "fi:1. divisioona (talvisota)",
+  "finland: 6th Division": "6th Division (Finland, Winter War)",
+  "finland: 21st Division": "fi:21. divisioona (talvisota)",
+  "finland: 23rd Division": "fi:23. divisioona (talvisota)",
+  "finland: 13th Division": "fi:13. divisioona (talvisota)",
+  "finland: 12th Division": "fi:12. divisioona (talvisota)",
+  "finland: 9th Division": "fi:9. divisioona (talvisota)",
+  "finland: Infantry Regiment 16": "fi:Jalkaväkirykmentti 16 (talvisota)",
+  "finland: Infantry Regiment 64": "fi:Jalkaväkirykmentti 64 (talvisota)",
+  "finland: Infantry Regiment 65": "fi:Jalkaväkirykmentti 65 (talvisota)",
+  "finland: Coast Group": "fi:Rannikkoryhmä",
+  "finland: Cavalry Brigade": "fi:Ratsuväkiprikaati",
 };
 /** By name. These articles go by the name that the game uses, those below by another. */
 const SAME = [
@@ -737,6 +792,39 @@ export const PERSON_PAGES: Record<string, string> = {
   "Nguyen Khoa Nam": "Nguyễn Khoa Nam",
   "Joseph McDonough": "Joseph C. McDonough",
   "James Hamlet": "James F. Hamlet",
+  // Finland
+  "Mikhail Kirponos": "Mikhail Kirponos",
+  "Kirill Meretskov": "Kirill Meretskov",
+  "Carl Gustaf Mannerheim": "Carl Gustaf Emil Mannerheim",
+  "Hjalmar Siilasvuo": "Hjalmar Siilasvuo",
+  "Aaro Pajari": "Aaro Pajari",
+  "Karl Lennart Oesch": "Karl Lennart Oesch",
+  "Taavetti Laatikainen": "Taavetti Laatikainen",
+  "Pavel Ponedelin": "Pavel Ponedelin",
+  "Aleksei Vinogradov": "Alexei Vinogradov",
+  "Filipp Alyabushev": "Filipp Alyabushev",
+  "Andrei Bondarev": "ru:Бондарев, Андрей Леонтьевич",
+  "Arkady Yermakov": "ru:Ермаков, Аркадий Николаевич",
+  "Semyon Borzilov": "ru:Борзилов, Семён Васильевич",
+  "Stepan Kondratyev": "ru:Кондратьев, Степан Иванович",
+  "Andrei Zelentsov": "ru:Зеленцов, Андрей Иванович",
+  "Yuri Novoselsky": "ru:Новосельский, Юрий Владимирович",
+  "Bjarne Nordenswan": "fi:Oscar Nordenswan",
+  "Auno Kaila": "fi:Auno Kaila",
+  "Selim Isakson": "fi:Selim Isakson",
+  "Eino Koskimies": "fi:Eino Koskimies",
+  "Claes Winell": "fi:Claës Winell",
+  "Viljo Kauppila": "fi:Viljo Kauppila",
+  "Aarne Blick": "fi:Aarne Blick",
+  "Einar Vihma": "fi:Einar Vihma",
+  "Paavo Paalu": "fi:Paavo Paalu",
+  "Niilo Hersalo": "fi:Niilo Hersalo",
+  "Woldemar Oinonen": "fi:Woldemar Oinonen",
+  "Hannu Hannuksela": "fi:Hannu Hannuksela",
+  "Lauri Tiainen": "fi:Lauri Tiainen",
+  "Antero Svensson": "fi:Antero Svensson",
+  "Per Ekholm": "fi:Per Ekholm",
+  "Aksel Vuokko": "fi:Aksel Vuokko",
 };
 export const TANK_PAGES: Record<string, string> = {
   M1917: "M1917 light tank",
@@ -779,6 +867,10 @@ export const TANK_PAGES: Record<string, string> = {
   M41: "M41 Walker Bulldog",
   M48A3: "M48 Patton",
   M113: "M113 armored personnel carrier",
+  // Finland
+  "T-28": "T-28 (medium tank)",
+  "BT-7": "BT-7",
+  "Vickers 6-ton": "Vickers 6-ton",
 };
 /** The rest of what a unit has, as its miniatures show it. */
 type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
@@ -827,6 +919,11 @@ export const KIT: Record<Nation, Tools> = {
     guns: ["130 mm M-46 and 122 mm guns", "130 mm towed field gun M1954 (M-46)"],
     at: ["Recoilless guns and guided missiles", "9M14 Malyutka"],
     cars: ["K-63 and BTR-50", "Type 63 (armoured personnel carrier)"],
+  },
+  finnish: {
+    guns: ["76 K/02", "76 mm divisional gun M1902"],
+    at: ["37 PstK/36", "Bofors 37 mm anti-tank gun"],
+    cars: ["Armoured cars", "Landsverk L-180"],
   },
 } as const;
 /** The same for Holland in 1944. */
@@ -903,6 +1000,10 @@ export const KIT_1972: Partial<Record<Nation, Tools>> = {
     cars: ["M113", "M113 armored personnel carrier"],
   },
 };
+/** And for the winter of 1939, when most Soviet divisions still had a gun of the Tsar's army, made new. */
+export const KIT_1939: Partial<Record<Nation, Tools>> = {
+  soviet: { ...KIT.soviet, guns: ["76 mm M1902/30", "76 mm divisional gun M1902/30"] },
+};
 /** What changed in the desert: the last line that had come by then. After Wikipedia's articles on each weapon and regiment. */
 const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() => {
   const { commonwealth } = KIT;
@@ -923,7 +1024,14 @@ export const kitOf = (nation: Nation, { key, look }: { key: string; look: string
   (key === "africa" ? KIT_DESERT.findLast((k) => k.from <= date)?.kit : undefined)?.[nation] ??
   (key === "burma"
     ? KIT_HILLS
-    : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950, maple: KIT_1931, monsoon: KIT_1972 }[look]
+    : {
+        polder: KIT_1944,
+        island: KIT_1945,
+        ridges: KIT_1950,
+        maple: KIT_1931,
+        monsoon: KIT_1972,
+        taiga: KIT_1939,
+      }[look]
   )?.[nation] ??
   KIT[nation];
 /** By the scenario's key. */
@@ -948,6 +1056,8 @@ export const WAR_PAGES: Record<string, string> = {
   korea: "Korean War",
   // Vietnam
   vietnam: "Easter Offensive",
+  // Finland
+  winter: "Winter War",
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {
@@ -1483,4 +1593,72 @@ export const TOWN_PAGES: Record<string, string> = {
   "Tan An": "Tân An (city)",
   "My Tho": "Mỹ Tho",
   "Moc Hoa": "Mộc Hóa",
+  // Finland, by the names of 1939
+  Helsinki: "Helsinki",
+  Porvoo: "Porvoo",
+  Lahti: "Lahti",
+  Kotka: "Kotka",
+  Kouvola: "Kouvola",
+  Mikkeli: "Mikkeli",
+  Lappeenranta: "Lappeenranta",
+  Imatra: "Imatra",
+  Säkkijärvi: "fi:Säkkijärvi",
+  Viipuri: "Vyborg",
+  Koivisto: "Primorsk, Leningrad Oblast",
+  Summa: "Battle of Summa",
+  Kämärä: "fi:Kämärä",
+  Muolaa: "Pravdino, Vyborgsky District",
+  Uusikirkko: "Polyany, Leningrad Oblast",
+  Kivennapa: "Pervomayskoye, Leningrad Oblast",
+  Terijoki: "Zelenogorsk, Saint Petersburg",
+  Rautu: "Sosnovo, Priozersky District, Leningrad Oblast",
+  Kiviniemi: "fi:Kiviniemi (Sakkola)",
+  Taipale: "Battle of Taipale",
+  Käkisalmi: "Priozersk",
+  Antrea: "fi:Antrea",
+  Hiitola: "Khiytola",
+  Sortavala: "Sortavala",
+  Impilahti: "fi:Impilahti",
+  Pitkäranta: "Pitkyaranta",
+  Suojärvi: "Suoyarvi",
+  Kollaa: "Battle of Kollaa",
+  Loimola: "fi:Loimola",
+  Värtsilä: "Vyartsilya",
+  Tolvajärvi: "Battle of Tolvajärvi",
+  Ägläjärvi: "fi:Ägläjärvi",
+  Ilomantsi: "Ilomantsi",
+  Joensuu: "Joensuu",
+  Savonlinna: "Savonlinna",
+  Pieksämäki: "Pieksämäki",
+  Kuopio: "Kuopio",
+  Iisalmi: "Iisalmi",
+  Nurmes: "Nurmes",
+  Lieksa: "Lieksa",
+  Kajaani: "Kajaani",
+  Kuhmo: "Kuhmo",
+  Hyrynsalmi: "Hyrynsalmi",
+  Suomussalmi: "Suomussalmi",
+  Raate: "Battle of Raate Road",
+  Juntusranta: "fi:Juntusranta",
+  Puolanka: "Puolanka",
+  Vaala: "Vaala",
+  Oulu: "Oulu",
+  Leningrad: "Saint Petersburg",
+  Kronstadt: "Kronstadt",
+  Beloostrov: "Beloostrov",
+  Vaskelovo: "Vaskelovo",
+  Volkhovstroy: "Volkhov",
+  "Lodeynoye Pole": "Lodeynoye Pole",
+  Olonets: "Olonets",
+  Vedlozero: "Vedlozero",
+  Petrozavodsk: "Petrozavodsk",
+  "Medvezhya Gora": "Medvezhyegorsk",
+  Porosozero: "Porosozero",
+  Reboly: "Reboly",
+  Rugozero: "Rugozero",
+  Kochkoma: "Kochkoma",
+  Belomorsk: "Belomorsk",
+  Kem: "Kem, Russia",
+  Ukhta: "Kalevala, Russia",
+  Voknavolok: "Voknavolok",
 };

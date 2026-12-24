@@ -37,7 +37,8 @@ async function sheet() {
     scene.background = scene.background ?? world.scene.background.clone().set("#d9c08d");
     const crowd = new Crowd(4, FIGHTER_NAMES);
     scene.add(crowd.group);
-    const soviet = /^(t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
+    const finnish = /^(fokker|blenheimBare|sledge|finn)/;
+    const soviet = /^(t28|sb2|winter|t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
       /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn/;
     const japanese =
@@ -53,31 +54,33 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = northvietnamese.test(name)
-        ? "northvietnamese"
-        : northkorean.test(name)
-          ? "northkorean"
-          : soviet.test(name)
-            ? "soviet"
-            : british.test(name)
-              ? "commonwealth"
-              : japanese.test(name)
-                ? "japanese"
-                : italian.test(name)
-                  ? "italian"
-                  : chinese.test(name)
-                    ? "chinese"
-                    : american.test(name)
-                      ? "american"
-                      : "german";
+      const nation = finnish.test(name)
+        ? "finnish"
+        : northvietnamese.test(name)
+          ? "northvietnamese"
+          : northkorean.test(name)
+            ? "northkorean"
+            : soviet.test(name)
+              ? "soviet"
+              : british.test(name)
+                ? "commonwealth"
+                : japanese.test(name)
+                  ? "japanese"
+                  : italian.test(name)
+                    ? "italian"
+                    : chinese.test(name)
+                      ? "chinese"
+                      : american.test(name)
+                        ? "american"
+                        : "german";
       const colour = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name)
         ? 3
         : /superfortress|stratofortress/.test(name)
           ? 0.16
-          : /dakota|ki21|ki67|b25|blenheim|vildebeest/.test(name)
+          : /dakota|ki21|ki67|b25|blenheim|vildebeest|sb2/.test(name)
             ? 0.3
-            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas/.test(
+            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas|fokker/.test(
                   name,
                 )
               ? 0.55

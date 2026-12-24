@@ -21,7 +21,7 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" => nation,
+        | "northvietnamese" | "finnish" => nation,
         // So had South Vietnam, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" => "american",
         "nlf" => "northvietnamese",
@@ -92,7 +92,7 @@ pub fn catalog(g: &Game) -> String {
     let theatres = theatres().map(|t| {
         let (p, m) = (&t.place, &t.map);
         format!(
-            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","source":"{}","frame":[{},{},{},{}]}}"#,
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","ice":[{},{}],"source":"{}","frame":[{},{},{},{}]}}"#,
             t.key,
             p.name,
             words(p.sides.iter().map(String::as_str)),
@@ -105,6 +105,8 @@ pub fn catalog(g: &Game) -> String {
             words(p.regions.iter().map(String::as_str)),
             t.weather.wide,
             p.look,
+            t.ice.from,
+            t.ice.reach,
             p.source,
             m.west,
             m.north - m.rows as f32 * ROW * m.hex_km / m.km_lat,

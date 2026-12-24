@@ -51,6 +51,8 @@ export type Theatre = {
   /** Rain and storms cover the whole map. */
   wide: boolean;
   look: Look;
+  /** From which stage the ice bears an army, or never, and how many hexes from the land. */
+  ice: [from: number, reach: number];
   source: string;
   /** Its map in degrees: west, south, east, north. */
   frame: [number, number, number, number];

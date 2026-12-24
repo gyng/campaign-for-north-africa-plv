@@ -16,6 +16,7 @@ import { type Pattern, Plan, type Street, type Crossing } from "./plan.ts";
 import { along, type Yard } from "./rails.ts";
 import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
+import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
 
@@ -27,6 +28,8 @@ export const SHAPES = {
   ...NORTH_HOUSES,
   ...NORTH_MONUMENTS,
   ...VIETNAM,
+  ...TAIGA_HOUSES,
+  ...TAIGA_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -261,6 +264,33 @@ const STYLES: Record<Look, Style> = {
       ["tiled", 1],
     ],
   },
+  // Houses of logs and boards, a church of wood with its bell tower apart, and stone only in the cities.
+  taiga: {
+    plans: ["ribbon", "grid", "grid"],
+    core: [
+      ["jugend", 0.7],
+      ["puutalo", 1],
+    ],
+    inner: [
+      ["puutalo", 0.72],
+      ["jugend", 0.8],
+      ["tupa", 1],
+    ],
+    outer: [
+      ["tupa", 0.55],
+      ["puutalo", 0.8],
+      ["lato", 0.9],
+      ["hirsi", 1],
+    ],
+    holy: "puukirkko",
+    from: 1,
+    also: [["works", 3]],
+    farms: [
+      ["tupa", 0.42],
+      ["hirsi", 0.72],
+      ["lato", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -309,6 +339,25 @@ const MALAYA: Style = {
   ],
   farms: [["kampong", 1]],
 };
+/** East of the frontier of 1939: Karelian and Russian villages of bare logs, with chapels of wood. */
+const KARELIA: Style = {
+  ...STYLES.taiga,
+  core: STYLES.steppe.core,
+  inner: [
+    ["izba", 0.5],
+    ["hirsi", 0.8],
+    ["offices", 1],
+  ],
+  outer: [
+    ["hirsi", 0.5],
+    ["izba", 0.88],
+    ["lato", 1],
+  ],
+  holy: "tsasouna",
+};
+/** Soviet towns by their keys, in the winter of 1939. The great cities among them keep the look of the rest of Russia. */
+const EASTERN =
+  /^(leningrad|kronstadt|beloostrov|vaskelovo|volkhovstroy|lodeynoye|olonets|vidlitsa|vedlozero|petrozavodsk|medgora|porosozero|reboly|rugozero|kochkoma|soroka|kem|ukhta|voknavolok|kontokki)$/;
 /**
  * How much of the middle of a city had burnt down by November 1945, about. Kagoshima lost 44 percent in one night of June and 93
  * by August, Nobeoka and Oita most of the town, Kumamoto and Fukuoka a fifth but in the middle. The others are estimates.
@@ -357,6 +406,7 @@ const STATIONS: Record<Look, Building> = {
   monsoon: "stopJungle",
   steppe: "stopSteppe",
   maple: "stopMaple",
+  taiga: "stopTaiga",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;
@@ -467,6 +517,10 @@ export class Planner {
 
   /** Builds one town, and gives back where its ships lie. */
   town(t: TownKind, x: number, z: number, seed: number): Point | null {
+    if (this.theatre === "finland") {
+      this.style = EASTERN.test(t.key) ? KARELIA : STYLES.taiga;
+      this.holy = t.size > 2 && EASTERN.test(t.key) ? "domes" : this.style.holy;
+    }
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
     // Streets follow the road.
@@ -502,6 +556,9 @@ export class Planner {
     if (watered) middle("well", 0.1, 0.11);
     if (t.size >= this.style.from || watered) middle(this.holy, 0.13, 0.1);
     if (t.size > 1) middle("market", 0.12, 0.13);
+    // The Mannerheim Line had villages in it, and its bunkers stood round them.
+    if (this.theatre === "finland" && t.fort > 0)
+      for (let k = 0; k < Math.min(t.fort, 3) + 1; k++) middle("bunker", 0.24 + 0.1 * k, 0.13);
     for (const [what, least] of this.style.also ?? []) if (t.size >= least) middle(what, 0.13, 0.095);
 
     const free = (px: number, pz: number) => this.dry(px, pz) && land.wayOff(px, pz) > 0.045;
@@ -722,6 +779,7 @@ export class Planner {
 
   /** Farms and hamlets on the open land and between the fields. */
   farms() {
+    if (this.theatre === "finland") this.style = STYLES.taiga;
     const { land } = this.ground;
     const { green } = land.country;
     if (!green) return;

@@ -39,5 +39,5 @@ pub use events::{Event, Rolled, What};
 pub use game::{Game, Outcome};
 pub use map::{Map, Terrain};
 pub use supply::{Base, Column, Dump, Leg};
-pub use unit::{Pace, Stance, State, Unit};
+pub use unit::{Gait, Pace, Stance, State, Unit};
 pub use weather::Sky;

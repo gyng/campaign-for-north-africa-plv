@@ -101,7 +101,7 @@ pub struct Game {
     /// Distance from each side's safe end, for retreats.
     pub(crate) home: [Vec<f32>; 2],
     /// Effort for each step in this weather, six to a hex: on foot, then on wheels.
-    pub(crate) steps: [Vec<f32>; 2],
+    pub(crate) steps: [Vec<f32>; 3],
     /// The `ground_mark` that `steps` is for.
     pub(crate) priced: Option<usize>,
     /// What each side's supply lines were last worked out from.

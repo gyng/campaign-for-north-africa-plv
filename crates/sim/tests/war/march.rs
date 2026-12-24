@@ -261,3 +261,66 @@ fn a_full_place_on_the_way_does_not_end_the_march() {
     fair(&mut g, 400);
     assert_eq!(g.units[unit].hex, to);
 }
+
+#[test]
+fn skis_go_through_the_woods_and_boots_do_not() {
+    let mut g = quiet("winter");
+    let row = |g: &Game, skis: bool| {
+        let same =
+            |u: &cna_sim::Unit| u.arm == Arm::Foot && !u.gone && rules().units[u.row].skis == skis;
+        g.units.iter().position(same).unwrap()
+    };
+    let (finn, guard) = (row(&g, true), row(&g, false));
+    assert_eq!(g.units[finn].gait(), cna_sim::Gait::Skis);
+    assert_eq!(g.units[guard].gait(), cna_sim::Gait::Foot);
+    // Two hexes of forest without a way between them.
+    let grid = g.map.grid;
+    let wild = |h: usize| {
+        g.map.terrain[h] == cna_sim::Terrain::Wood && g.map.road[h] | g.map.track[h] == 0
+    };
+    let pair = (0..grid.len()).filter(|&h| wild(h)).find_map(|a| {
+        let b = grid.around(a).into_iter().flatten().find(|&b| wild(b));
+        b.map(|b| (a, b))
+    });
+    let (a, b) = pair.unwrap();
+    let cost = |gait| g.step_effort(gait, a, b);
+    let (skis, boots) = (cost(cna_sim::Gait::Skis), cost(cna_sim::Gait::Foot));
+    assert!(skis > 0.0 && skis * 3.0 < boots, "{skis} against {boots}");
+    // No way at all for lorries.
+    assert_eq!(cost(cna_sim::Gait::Wheels), 0.0);
+    // Nobody has skis where `[way]` does not price them.
+    g = quiet("compass");
+    assert!(g.units.iter().all(|u| u.gait() != cna_sim::Gait::Skis));
+}
+
+#[test]
+fn an_army_walks_over_the_ice_once_it_bears() {
+    let mut g = quiet("winter");
+    let viipuri = place(&g, "viipuri");
+    let bay = |g: &Game| {
+        let disc = g.map.grid.disc(viipuri, 4).flatten();
+        disc.into_iter()
+            .find(|&h| g.map.terrain[h] == cna_sim::Terrain::Sea)
+            .unwrap()
+    };
+    let to = bay(&g);
+    let unit = first(&g, CW);
+    put(&mut g, unit, viipuri);
+    let go = Command::Move { unit, to };
+    assert!(!g.firm(to));
+    assert_eq!(g.command(CW, go), Err(Refusal::NoWay));
+    let secs = rules().time.stage_secs;
+    g.tick = (rules().ice.from as f32 * secs * 10.0) as u32 - 5;
+    // The ways are priced again when the stage begins.
+    run(&mut g, 1.0);
+    assert!(g.frozen(to));
+    g.command(CW, go).unwrap();
+    run(&mut g, 90.0);
+    assert_eq!(g.units[unit].hex, to);
+    // The open sea stays open, and so does the water of every other country.
+    let far = |h: &usize| g.map.terrain[*h] == cna_sim::Terrain::Sea && !g.firm(*h);
+    assert!((0..g.map.grid.len()).any(|h| far(&h)));
+    let mut g = quiet("korea");
+    g.tick = 1_000_000;
+    assert!((0..g.map.grid.len()).all(|h| !g.frozen(h)));
+}

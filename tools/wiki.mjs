@@ -16,15 +16,16 @@ const titles = [
       ...Object.values(pages.KIT_1950),
       ...Object.values(pages.KIT_1931),
       ...Object.values(pages.KIT_1972),
+      ...Object.values(pages.KIT_1939),
     ].flatMap((k) => Object.values(k).map(([, title]) => title)),
   ]),
 ];
 let bad = 0;
-const tongues = Object.groupBy(titles, (t) => /^(it|de):/.exec(t)?.[1] ?? "en");
+const tongues = Object.groupBy(titles, (t) => /^(it|de|fi|ru):/.exec(t)?.[1] ?? "en");
 for (const [tongue, all] of Object.entries(tongues))
   await ask(
     tongue,
-    all.map((t) => t.replace(/^(it|de):/, "")),
+    all.map((t) => t.replace(/^(it|de|fi|ru):/, "")),
   );
 process.exit(bad ? 1 : 0);
 

@@ -1,4 +1,5 @@
 // Everything the client says, apart from names and refusals, which come from the sim.
+import { tell } from "./look.ts";
 import type { Why } from "../sim/core.ts";
 import type { Catalog, Theatre } from "../sim/core.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
@@ -25,6 +26,7 @@ let wide = false;
 export function settle({ theatres, theatre, hexKm }: Catalog) {
   const t = theatres[theatre];
   SIDES.splice(0, 2, ...t.sides);
+  tell(t.flags);
   REGIONS.splice(0, 3, ...t.regions);
   BASES[2] = t.edge;
   const sky = SKY_IN[t.look] ?? DRY;
@@ -101,6 +103,15 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       ...DRY.about.slice(0, 2),
       "Movement is slow, tanks break down more, and units outside a town lose cohesion. Two in five aircraft stay down.",
       "Roads are slow, and rivers rise. Two in five aircraft stay down.",
+    ],
+  },
+  taiga: {
+    names: ["Clear", "Hot", "Hard frost", "Snow"],
+    about: [
+      "Normal supply and movement, in deep snow.",
+      DRY.about[1],
+      "Movement is slow, tanks break down more, and units outside a town lose cohesion, the Red Army most. Two in five aircraft stay down.",
+      WET,
     ],
   },
   steppe: {

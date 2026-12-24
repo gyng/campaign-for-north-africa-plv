@@ -74,7 +74,7 @@ pub extern "C" fn plan(unit: i32, to: i32) {
             return;
         };
         let to = to as usize;
-        if to >= g.map.grid.len() || !g.map.is_land(to) {
+        if to >= g.map.grid.len() || !g.firm(to) {
             return;
         }
         if let Some((way, stages)) = g.sailing(unit as usize, to) {
@@ -83,7 +83,7 @@ pub extern "C" fn plan(unit: i32, to: i32) {
         } else if let Some(way) = g.route(unit as usize, u.hex, to) {
             let effort: f32 = way
                 .windows(2)
-                .map(|p| g.step_effort(u.wheels(), p[0], p[1]))
+                .map(|p| g.step_effort(u.gait(), p[0], p[1]))
                 .sum();
             h.route.extend(way.iter().map(|&x| x as f32));
             h.route.push(effort);

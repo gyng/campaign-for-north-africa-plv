@@ -54,6 +54,8 @@ float calm(vec2 p) {
 uniform highp sampler2DArray growth;
 /** How far the leaves have turned, and how much snow lies. */
 uniform vec2 season;
+// Hexes from the land that are under ice now, and how much of a river is.
+uniform vec2 ice;
 uniform float thin;
 uniform vec3 jungleA, jungleB, woodA, woodB, gloom, groveA, groveB, riceA, riceB, riceC, bund, ploughed, ditch, riverA,
   riverB, bank, brook, snowA, turnedA, stubbleA, printWood, printLeaf, printRice;
@@ -362,6 +364,20 @@ if (wet > 0.0) {
   sea = mix(sea, foam, surf * 0.8);
   tilt = mix(tilt, (swell.yz - 0.5) * 0.3 + (chop.yz - 0.5) * 0.26 * (1.0 - afar * 0.6), wet);
   gloss = mix(0.96, 0.62, wet);
+#ifdef GREEN
+  if (ice.x > 0.0) {
+    // Snow blown thin over grey ice, with cracks, and floes along the open water.
+    float out_ = max(-shoreOff, 0.0) + (broad.r - 0.5) * 0.7 + (small.r - 0.5) * 0.35;
+    float floes = smoothstep(0.06, -0.06, out_ - ice.x + (tiny.r - 0.5) * 0.3);
+    float blown = smoothstep(0.32, 0.62, texture2D(dots, mat2(0.86, 0.5, -0.5, 0.86) * at * vec2(0.09, 0.3)).r * 0.6 + small.a * 0.4);
+    vec3 sheet = mix(vec3(0.60, 0.70, 0.76), snowA * 0.98, 0.35 + 0.6 * blown);
+    float crack = 1.0 - smoothstep(0.004, 0.012 + pixel * 0.5, abs(small.r - 0.5) * 0.5 + abs(broad.a - 0.5) * 0.08);
+    sheet *= 1.0 - 0.16 * crack * (1.0 - afar * 0.7);
+    sea = mix(sea, sheet, floes);
+    tilt = mix(tilt, vec2(0.0), floes * wet);
+    gloss = mix(gloss, 0.8, floes * wet);
+  }
+#endif
   land = mix(land, sea, wet);
 }
 #ifdef GREEN
@@ -395,6 +411,10 @@ if (flows > 0.0) {
   vec2 lean = ((slow.yz - 0.5) * 0.6 + (quick.yz - 0.5) * 1.1 * (1.0 - afar)) * (1.0 + swift * 1.4);
   float facing = clamp(dot(eye, normalize(vec3(-lean.x, 1.0, -lean.y))), 0.0, 1.0);
   stream = mix(stream, vec3(0.5, 0.62, 0.7), (0.05 + 0.75 * pow(1.0 - facing, 3.0)) * broadly);
+  vec3 cap = snowA * (0.88 + 0.12 * smoothstep(0.3, 0.7, small.r));
+  float shut = ice.y * smoothstep(1.0 - ice.y, 1.2 - ice.y, 0.35 + 0.65 * small.a);
+  stream = mix(stream, cap, shut);
+  lean *= 1.0 - shut;
   land = mix(land, stream, flows);
   tilt = mix(tilt, lean * mix(0.35, 0.8, broadly), flows);
   gloss = mix(gloss, 0.44, flows);

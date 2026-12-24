@@ -8,10 +8,12 @@ use crate::unit::*;
 use crate::weather::Sky;
 
 /// Effort to go from one hex to the next, and the wear on a vehicle. `None` is no way. [8.37]
-pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32)> {
+pub fn step_cost(g: &Game, gait: Gait, a: usize, b: usize) -> Option<(f32, f32)> {
     let map = &g.map;
     let t = map.terrain[b];
-    if t == Terrain::Sea {
+    let wheels = gait == Gait::Wheels;
+    let ice = g.frozen(b);
+    if t == Terrain::Sea && !ice {
         return None;
     }
     let (r, way) = (rules(), &rules().way);
@@ -52,10 +54,20 @@ pub fn step_cost(g: &Game, wheels: bool, a: usize, b: usize) -> Option<(f32, f32
         )
     } else {
         // A wadi in flood lets nobody over without a road. [29.55]
-        let cost = if wheels { row.motor } else { row.foot };
+        let cost = match (wheels, ice) {
+            (true, false) => row.motor,
+            (false, false) => row.foot,
+            (true, true) => r.ice.motor,
+            (false, true) => r.ice.foot,
+        };
         if cost <= 0.0 || (t == Terrain::Wadi && sky == Sky::Rain) {
             return None;
         }
+        let cost = if gait == Gait::Skis {
+            cost.min(way.ski)
+        } else {
+            cost
+        };
         (cost, row.wear)
     };
     Some(((cost + extra) * storm, wear))
@@ -70,8 +82,12 @@ impl Game {
         }
         self.priced = Some(self.ground_mark());
         let grid = self.map.grid;
-        self.steps = [false, true].map(|wheels| {
-            let one = |h: usize, n: Option<usize>| n.and_then(|n| step_cost(self, wheels, h, n));
+        self.steps = [Gait::Foot, Gait::Wheels, Gait::Skis].map(|gait| {
+            // Only a country with snow needs the third.
+            if gait == Gait::Skis && rules().way.ski <= 0.0 {
+                return vec![];
+            }
+            let one = |h: usize, n: Option<usize>| n.and_then(|n| step_cost(self, gait, h, n));
             (0..grid.len())
                 .flat_map(|h| grid.around(h).map(|n| one(h, n).map_or(f32::MAX, |c| c.0)))
                 .collect()
@@ -79,22 +95,36 @@ impl Game {
     }
     /// Changes when the weather changes what a step costs.
     pub(crate) fn ground_mark(&self) -> usize {
-        match self.sky {
+        let sky = match self.sky {
             Sky::Normal | Sky::Hot => 0,
             sky => sky as usize * 4 + self.sky_region,
-        }
+        };
+        sky + if self.winter() { 100 } else { 0 }
     }
-    pub(crate) fn price(&self, wheels: bool, a: usize, side: usize) -> Option<f32> {
-        Some(self.steps[wheels as usize][a * 6 + side]).filter(|&c| c < f32::MAX)
+    /// Whether the ice of this country bears an army by now.
+    pub fn winter(&self) -> bool {
+        let from = rules().ice.from;
+        from > 0 && self.stage() >= from
+    }
+    /// Water that an army can walk over.
+    pub fn frozen(&self, h: usize) -> bool {
+        self.winter() && self.map.shallow.get(h) == Some(&true)
+    }
+    /// Where troops can stand: on land, or on ice.
+    pub fn firm(&self, h: usize) -> bool {
+        self.map.is_land(h) || self.frozen(h)
+    }
+    pub(crate) fn price(&self, gait: Gait, a: usize, side: usize) -> Option<f32> {
+        Some(self.steps[gait as usize][a * 6 + side]).filter(|&c| c < f32::MAX)
     }
 
     /// The way a unit would take. It goes round enemies it knows of, unless it is sent at one.
     pub fn route(&self, u: usize, from: usize, to: usize) -> Option<Vec<usize>> {
         let unit = &self.units[u];
-        let (wheels, side) = (unit.wheels(), unit.side);
+        let (gait, side) = (unit.gait(), unit.side);
         let mined = self.mine_map(side);
         path::find(&self.map.grid, from, to, 0.5, |a, b, way| {
-            let cost = self.price(wheels, a, way)?;
+            let cost = self.price(gait, a, way)?;
             if b != to && self.known[side][b] {
                 return None;
             }
@@ -230,7 +260,7 @@ impl Game {
             self.units[u].stand();
             return;
         }
-        let Some((cost, wear)) = step_cost(self, unit.wheels(), hex, next) else {
+        let Some((cost, wear)) = step_cost(self, unit.gait(), hex, next) else {
             // The weather shut the way.
             let to = unit.goal.unwrap_or(hex);
             let unit = &mut self.units[u];
@@ -343,7 +373,7 @@ impl Game {
 
 impl Game {
     /// Effort for one step, for a forecast.
-    pub fn step_effort(&self, wheels: bool, a: usize, b: usize) -> f32 {
-        step_cost(self, wheels, a, b).map_or(0.0, |c| c.0)
+    pub fn step_effort(&self, gait: Gait, a: usize, b: usize) -> f32 {
+        step_cost(self, gait, a, b).map_or(0.0, |c| c.0)
     }
 }

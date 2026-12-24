@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.51",
+    date: "2026-12-25",
+    title: "The Winter War",
+    summary: "A new campaign: the Soviet attack on Finland, from 30 November 1939 to 13 March 1940.",
+    kinds: {
+      New: [
+        "The Winter War, 1939. The Red Army attacks on the Karelian Isthmus and through the forests north of Lake Ladoga. Finland has to hold until there is a peace.",
+        "The units in a fight have their flags beside them.",
+        "The period signs on counters now include the Italian and Turkish ones, after a manual of 1942.",
+        "Troops on skis move well through snow, and sledges carry supply. Late in the winter lakes and bays freeze, and armies can cross them.",
+      ],
+      Art: ["Spruce forest, frozen lakes, log houses, wooden churches, the T-28, and men in snow smocks."],
+      Fixed: [
+        "Your staff no longer calls a town in danger when no enemy is anywhere near it.",
+        "Graphs, fight signs and arrows have the same colours as the counters. In China they were the other way round.",
+      ],
+    },
+  },
+  {
     version: "0.50",
     date: "2026-12-25",
     title: "Labels",

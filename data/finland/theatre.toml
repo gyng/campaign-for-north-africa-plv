@@ -1,0 +1,117 @@
+# The Winter War, 30 November 1939 to 13 March 1940. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Finland"
+sides = ["Soviet Union", "Finland"]
+flags = ["soviet", "finnish"]
+nations = ["soviet", "finnish"]
+ends = ["leningrad petrozavodsk kem", "helsinki oulu"]
+# 35 stages are the 105 days from the bombs on Helsinki to the peace of Moscow.
+days = 3
+edge = "Main line"
+fleet = false
+leader = ""
+regions = ["the south", "the middle", "the east"]
+look = "taiga"
+source = "Units, commanders and dates after Wikipedia in English, Finnish and Russian. Coasts and lakes by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Fields under snow"
+foot = 3
+motor = 5
+[terrain.wood]
+name = "Snowed-in forest"
+foot = 10
+motor = 0
+shift = 1
+[terrain.rough]
+name = "Wooded ridges"
+foot = 11
+motor = 0
+shift = 2
+[terrain.marsh]
+name = "Frozen bog"
+foot = 8
+motor = 0
+shift = 0
+[terrain.river]
+name = "River"
+foot = 9
+motor = 0
+shift = 2
+
+[way]
+road_foot = 1.25
+road_motor = 0.8
+track_foot = 1.5
+track_motor = 2
+# On skis a man goes through the woods nearly as fast as along the road. [way] has no such thing elsewhere.
+ski = 2
+
+# The Soviet command had ice roads built over the Bay of Viipuri and round the islands in Ladoga in February. The lakes
+# bore men sooner, in December. One date for all of them is ours.
+[ice]
+from = 21
+reach = 2
+foot = 3
+motor = 4
+
+[effort]
+# A stage here is 72 hours, not 56.
+foot = 7
+motor = 14
+armour = 15
+recon = 20
+
+[weather]
+# A storm here is hard frost with snow. On 16 January it was 43 below zero. The Red Army had few white coats and hardly a
+# ski that anybody could use before February.
+rain_reach = 0
+wide = true
+storm_cost = 1.5
+frost = [4, 1]
+
+[supply]
+# Snow, and wood to melt it with.
+water = 0.02
+stores = 0.8
+ammo = 1
+# Finns had shells for a few weeks in all.
+carry = [1.6, 8, 3, 3]
+pack = [1, 1.6]
+reach = 10
+haul = 48
+# A sledge behind a horse, or behind a man, from the end of the road. The Red Army stayed on it.
+sledges = [1, 4]
+trains = [0, 0]
+dumps = 14
+dump_gap = 3
+# Finland had called up nearly everybody by February.
+drafts = [1, 0.35]
+refit = 0.02
+ringed = 4
+# A division that was cut off burned its lorries for warmth and ate its horses.
+starve = [9, 0.06]
+parachute = [0.04, 0]
+capture = [0.8, 0.5, 0.6, 1]
+rail = 1500
+
+[rail]
+relay = [5, 10]
+trains = [7000, 3000]
+ride = [25, 45]
+# From Helsinki and Oulu, where the ships from Sweden came in.
+ports = true
+
+[ships]
+# The Red Banner Baltic Fleet lay in the ice from the end of December, and the Finns kept the way to Sweden open.
+open = [false, true]
+
+[air]
+interdict = 0.04
+
+[command]
+garrison = 40
+# Both attacked against odds: the one on orders from Moscow, the other because it had no choice.
+nerve = [0.05, 0]

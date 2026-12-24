@@ -193,7 +193,7 @@ impl Game {
             }
             Move { unit, to } => {
                 self.mine(side, unit)?;
-                if to >= self.map.grid.len() || !self.map.is_land(to) {
+                if to >= self.map.grid.len() || !self.firm(to) {
                     return Err(Refusal::NoWay);
                 }
                 if !self.units[unit].can_act() {
@@ -328,7 +328,7 @@ impl Game {
                 if self.units[unit].goal.is_none() && self.units[unit].order.is_none() {
                     return self.command(side, Move { unit, to });
                 }
-                if to >= self.map.grid.len() || !self.map.is_land(to) {
+                if to >= self.map.grid.len() || !self.firm(to) {
                     return Err(Refusal::NoWay);
                 }
                 self.units[unit].then.push(to);

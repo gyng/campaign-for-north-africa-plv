@@ -348,6 +348,8 @@ const ENGINES = {
   },
   /** The Mikado of the Korean railways, 2-8-2, built for the standard gauge from 1927 on. */
   mika: { lead: 1, drive: 4, trail: 1, wheel: 0.7, boiler: [0.92, 2.75], lamp: true, grid: true, wide: 1.5 },
+  /** Finnish class Tk3, 2-8-0. */
+  tk3: { lead: 1, drive: 4, trail: 0, wheel: 0.64, boiler: [0.72, 2.45], lamp: true, wide: 1.4 },
   /** JNR D51, 2-8-2. */
   d51: { lead: 1, drive: 4, trail: 1, wheel: 0.7, boiler: [0.82, 2.55], ears: true, lamp: true, wide: 1.35 },
 } satisfies Record<string, Engine>;
@@ -376,6 +378,7 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - kyushu: the D51 pulled Japan's goods trains.
  * - vietnam: the railway of South Vietnam ran small American diesels. We have no model of one, so an engine of the metre gauge from the
  *   colonies stands for them. No trains of the North reach this map.
+ * - finland: the Tk3 was the usual goods engine of the Finnish State Railways, and both countries have the same gauge.
  * - korea: both sides ran the engines that the railway had before the country was divided.
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
@@ -418,6 +421,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   korea: [
     ["mika", 7.4, CHINA, "조선|20 417"],
     ["mika", 7.4, CHINA, "KNR|20417"],
+  ],
+  finland: [
+    ["e", 7, SOVIET, "НКПС|615-204"],
+    ["tk3", 6, { ...SOVIET, body: "#7d4030" }, "V. R.|G 41 208"],
   ],
 };
 export const EARLY: Set_ = ["mogul", 5.8, BRITAIN, "E.S.R.|18342"];

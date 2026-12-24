@@ -32,13 +32,16 @@ export type Place =
   | "island"
   | "ridges"
   | "maple"
-  | "monsoon";
+  | "monsoon"
+  | "taiga";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the desert. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
 export const fits = ([text, , where]: Line, place: Place) =>
   (!where || where === place || (where === "wet" && place !== "desert")) &&
-  !(place === "maple" && LATER.test(text));
+  !(place === "maple" && LATER.test(text)) &&
+  // The wells are empty nowhere in a country of snow and lakes.
+  !(place === "taiga" && /Колодцы/.test(text));
 /** What nobody could say in 1931, or in Canada. */
 const LATER = /jeep|bazooka|K rations|chute|dropped us|Germans|Bren|Two pounder|windmill/i;
 export type Script = Record<Situation, Line[]>;
@@ -60,6 +63,8 @@ const VOICES = {
   ina: ["in1"],
   // We have no Korean or Turkish voice, so these say nothing.
   northkorean: ["none"],
+  // Nor a Finnish one.
+  finnish: ["none"],
   southkorean: ["none"],
   turkish: ["none"],
   // Our Chinese voice says "sir" and "brothers", as in the army of 1938. That does not fit the men of 1950.

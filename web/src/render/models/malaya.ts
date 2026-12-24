@@ -119,7 +119,8 @@ function ki21() {
 }
 
 /** The first Blenheim: all its crew behind one short nose of glass, hardly ahead of the engines. */
-function blenheim() {
+/** `marked` is with the roundels of the RAF. The Finns had bought theirs, and those fly without any mark here. */
+export function blenheim(marked = true) {
   const k = new Kit(PLAIN);
   k.tube(
     [
@@ -195,9 +196,11 @@ function blenheim() {
     0.62,
     0.02,
   );
-  onWings(k, mid, tip, roundel(0.85, 0.2, 5.6));
-  onSides(k, flank(0.42, -3.6, 0.16), 0.38, 0.08, -3.6);
-  flash(k, -6.35, 1.2, 0.09, 0.62);
+  if (marked) {
+    onWings(k, mid, tip, roundel(0.85, 0.2, 5.6));
+    onSides(k, flank(0.42, -3.6, 0.16), 0.38, 0.08, -3.6);
+    flash(k, -6.35, 1.2, 0.09, 0.62);
+  }
   panel(k, [-5.5, -7.1, 0.42, 0.08, 0.16], [-5.95, -6.95, 0.42, 2.85, 0.07]);
   k.side(
     [

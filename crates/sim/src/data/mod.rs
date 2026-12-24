@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 10] = [
+const THEATRES: [(&str, &str); 11] = [
     (
         "africa",
         files!(
@@ -109,6 +109,15 @@ const THEATRES: [(&str, &str); 10] = [
             "vietnam/map",
             "vietnam/units",
             "vietnam/campaign"
+        ),
+    ),
+    (
+        "finland",
+        files!(
+            "finland/theatre",
+            "finland/map",
+            "finland/units",
+            "finland/campaign"
         ),
     ),
 ];
@@ -217,6 +226,13 @@ row!(Way {
     track_wear: f32,
     cliff_extra: f32,
     cliff_track: f32,
+    ski: f32,
+});
+row!(Ice {
+    from: u32,
+    reach: u8,
+    foot: f32,
+    motor: f32,
 });
 row!(Effort {
     foot: f32,
@@ -321,6 +337,7 @@ row!(Supply {
     pack: [f32; 2],
     starve: [f32; 2],
     parachute: [f32; 2],
+    sledges: [i32; 2],
 });
 row!(RailRow {
     relay: [f32; 2],
@@ -464,6 +481,7 @@ row!(SceneRow {
     tins: u32,
     build: [u32; 2],
     drive: [u32; 2],
+    lull: [[u32; 2]; 2],
     fit: [f32; 2],
     mines: [Vec<String>; 2],
     forts: [Vec<String>; 3],
@@ -514,6 +532,8 @@ pub struct UnitRow {
     pub size: f32,
     /// Its effort in a stage against others of its kind. More than 1 is men on bicycles.
     pub stride: f32,
+    /// It goes on skis, and deep snow does not hold it up.
+    pub skis: bool,
     pub stage: u32,
     /// It comes by air, and waits for the weather.
     pub lift: bool,
@@ -555,6 +575,7 @@ pub struct Rules {
     /// In the order of `map::Terrain`.
     pub terrain: Vec<TerrainRow>,
     pub way: Way,
+    pub ice: Ice,
     pub effort: Effort,
     pub command: CommandRow,
     pub fight: Fight,
@@ -638,6 +659,7 @@ impl Rules {
                 morale: t.get("morale")?,
                 size: t.get("size")?,
                 stride: t.get("stride")?,
+                skis: t.get("skis")?,
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
                 leaves: t.get("leaves")?,
@@ -750,6 +772,7 @@ impl Rules {
                 .map(|t| TerrainRow::read(&one(&format!("terrain.{t}"))?))
                 .collect::<Result<_, _>>()?,
             way: Way::read(&one("way")?)?,
+            ice: Ice::read(&one("ice")?)?,
             effort: Effort::read(&one("effort")?)?,
             command: CommandRow::read(&one("command")?)?,
             fight: Fight::read(&one("fight")?)?,

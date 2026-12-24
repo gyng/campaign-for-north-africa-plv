@@ -535,7 +535,8 @@ impl Game {
         }
         self.plans.minds[side].keeps = keeps;
         // A side that sits tight keeps the rest where they stand. They still hit whoever comes close.
-        if self.stage() < self.scene().sit[side] {
+        let lull = self.scene().lull[side];
+        if self.stage() < self.scene().sit[side] || (lull[0]..lull[1]).contains(&self.stage()) {
             for (p, &u) in post.iter_mut().zip(mine) {
                 if *p == usize::MAX {
                     *p = self.units[u].hex;

@@ -20,6 +20,7 @@ const PAPERS = {
   korea: [],
   canada: [],
   vietnam: [],
+  finland: [],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

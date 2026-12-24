@@ -382,7 +382,7 @@ impl Game {
         let side = self.units[u].side;
         let mut at = start;
         for _ in 0..hexes {
-            let wheels = self.units[u].wheels();
+            let gait = self.units[u].gait();
             let next = self
                 .map
                 .grid
@@ -391,7 +391,7 @@ impl Game {
                 .flatten()
                 .filter(|&n| {
                     n != start
-                        && crate::march::step_cost(self, wheels, at, n).is_some()
+                        && crate::march::step_cost(self, gait, at, n).is_some()
                         && !self.enemy_on(n, side)
                 })
                 .map(|n| {
@@ -408,7 +408,7 @@ impl Game {
                     } else {
                         4.0
                     };
-                    let way = crate::march::step_cost(self, wheels, at, n).map_or(9.0, |c| c.0);
+                    let way = crate::march::step_cost(self, gait, at, n).map_or(9.0, |c| c.0);
                     (
                         n,
                         foes as f32 * 5.0 + crowd + way * 0.4 + self.home[side][n] * 0.8,

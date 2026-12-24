@@ -1,0 +1,48 @@
+# Who fought in the Winter War. Most units are whole divisions. A point is about 700 men, twenty tanks or two batteries of
+# guns. The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside the ones of the Russian theatre.
+[tank.t26]
+name = "T-26"
+gun = 3.5
+armour = 1.6
+attack = 2.6
+defence = 2.4
+fuel = 2
+wear = 1.4
+[tank.bt7]
+name = "BT-7"
+gun = 3.5
+armour = 1.6
+attack = 2.8
+defence = 2.4
+fuel = 2.6
+wear = 1.8
+[tank.t28]
+name = "T-28"
+gun = 4.5
+armour = 3
+attack = 4
+defence = 3.4
+fuel = 4
+wear = 1.8
+# Thirteen 6-ton tanks with guns of 37 mm went into the one Finnish attack with tanks, at Honkaniemi on 26 February.
+[tank.vickers]
+name = "Vickers 6-ton"
+gun = 3
+armour = 1.5
+attack = 2.4
+defence = 2.2
+fuel = 2
+wear = 1.6

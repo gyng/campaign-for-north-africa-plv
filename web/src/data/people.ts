@@ -1056,6 +1056,59 @@ LATER.vietnam = {
     arvn23: [next("1972-05-10", "Ly Tong Ba", "Colonel", highlands)],
   };
 }
+/**
+ * Finland, 1939. Soviet generals still had the ranks of 1935. After Wikipedia's articles on each division in Finnish and
+ * Russian. A unit is left out when we did not find who led it.
+ */
+LATER.winter = {
+  axis: { name: "Kirill Meretskov", rank: "Komandarm 2nd rank" },
+  commonwealth: { name: "Carl Gustaf Mannerheim", rank: "Field Marshal" },
+  sd70: { name: "Fyodor Prokhorov", rank: "Colonel" },
+  sd123: { name: "Viktor Stenshinsky", rank: "Colonel" },
+  tk20: { name: "Semyon Borzilov", rank: "Kombrig" },
+  sd100: { name: "Arkady Yermakov", rank: "Kombrig" },
+  sd86: { name: "Yuri Novoselsky", rank: "Kombrig" },
+  sd168: { name: "Andrei Bondarev", rank: "Colonel" },
+  sd18: { name: "Grigory Kondrashov", rank: "Kombrig" },
+  tk34: { name: "Stepan Kondratyev", rank: "Kombrig" },
+  sd139: { name: "Nikolai Belyaev", rank: "Kombrig" },
+  sd155: { name: "Pyotr Aleksandrov", rank: "Kombrig" },
+  sd163: { name: "Andrei Zelentsov", rank: "Kombrig" },
+  sd44: { name: "Aleksei Vinogradov", rank: "Kombrig" },
+  sd54: { name: "Nikolai Gusevsky", rank: "Kombrig" },
+  skb: { name: "V. D. Dolin", rank: "Colonel" },
+  fd4: { name: "Bjarne Nordenswan", rank: "Colonel" },
+  fd5: { name: "Selim Isakson", rank: "Colonel" },
+  fd11: { name: "Eino Koskimies", rank: "Colonel" },
+  fd8: { name: "Claes Winell", rank: "Colonel" },
+  fd10: { name: "Viljo Kauppila", rank: "Colonel" },
+  fd1: { name: "Taavetti Laatikainen", rank: "Major General" },
+  fd6: { name: "Paavo Paalu", rank: "Colonel" },
+  fd21: { name: "Niilo Hersalo", rank: "Colonel" },
+  fd23: { name: "Woldemar Oinonen", rank: "Colonel" },
+  cavb: { name: "Georg Palmroth", rank: "Major General" },
+  cst: { name: "Karl Lennart Oesch", rank: "Lieutenant General" },
+  fd13: { name: "Hannu Hannuksela", rank: "Colonel" },
+  fd12: { name: "Lauri Tiainen", rank: "Colonel" },
+  jr16: { name: "Aaro Pajari", rank: "Lieutenant Colonel" },
+  ekh: { name: "Per Ekholm", rank: "Colonel" },
+  jr65: { name: "Karl Mandelin", rank: "Lieutenant Colonel" },
+  jr27: { name: "Hjalmar Siilasvuo", rank: "Colonel" },
+  vuok: { name: "Aksel Vuokko", rank: "Lieutenant Colonel" },
+};
+AFTER.winter = {
+  axis: [next("1940-01-07", "Semyon Timoshenko", "Komandarm 1st rank")],
+  sd70: [next("1939-12-25", "Mikhail Kirponos", "Komdiv")],
+  // For Alyabushev we know only the month, December.
+  sd123: [
+    next("1940-01-01", "Filipp Alyabushev", "Colonel"),
+    next("1940-02-25", "Sergei Ogurtsov", "Colonel"),
+  ],
+  sd139: [next("1939-12-15", "Pavel Ponedelin", "Kombrig")],
+  fd4: [next("1939-12-06", "Auno Kaila", "Colonel")],
+  fd10: [next("1939-12-21", "Aarne Blick", "Colonel"), next("1940-01-09", "Einar Vihma", "Colonel")],
+  fd12: [next("1940-02-02", "Antero Svensson", "Colonel")],
+};
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {

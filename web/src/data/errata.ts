@@ -677,4 +677,78 @@ export const ERRATA: Record<string, string> = Object.fromEntries([
   ["Phu Cuong", "Now Thu Dau Mot."],
   ["Saigon", "Now Ho Chi Minh City."],
   ["Tan Canh", "Now in Dak To district."],
+  // Finland, 1939
+  [
+    "The Winter War, 1939",
+    "The map ends in the north above Suomussalmi. There was fighting at Salla and Petsamo too, but that would double the map for five divisions in an empty country. A stage is three days, the war lasts 105 days, and the peace of 13 March comes whatever happens. Strengths and morale are our estimates. The game does not count the civilians who were killed, or the more than 400,000 who lost their homes.",
+  ],
+  [
+    "Vickers 6-ton",
+    "The model is a T-26, which was built after it. Finland had one company of them at the front, and six tanks fought at Honkaniemi on 26 February.",
+  ],
+  [
+    "Kirill Meretskov",
+    "He led the Leningrad Military District, and from 9 December the 7th Army. The picture is from 1945.",
+  ],
+  ["Grigory Kondrashov", "We are not sure of his rank."],
+  ["Nikolai Gusevsky", "We are not sure of his rank."],
+  [
+    "V. D. Dolin",
+    "He was killed on the second or third day of his raid near Kuhmo. Our source gives only his initials.",
+  ],
+  ["Karl Lennart Oesch", "The picture is from 1918."],
+  ["Auno Kaila", "The picture is from 1924."],
+  [
+    "Woldemar Oinonen",
+    "The picture is from his years with the Jägers, during the World War. He had the division from 27 February.",
+  ],
+  ["Lauri Tiainen", "The picture is from his youth."],
+  ["finland: 10th Division", "The 7th Division from January. We keep the first number."],
+  ["finland: 11th Division", "The 2nd Division from January. We keep the first number."],
+  ["finland: 6th Division", "The 3rd Division from January. We keep the first number."],
+  [
+    "finland: 9th Division",
+    "A brigade round Infantry Regiment 27 until the last days of December. We call it a division from the start.",
+  ],
+  [
+    "70th Rifle Division",
+    "It had Kirponos from 25 December. In March it crossed the ice of the Bay of Viipuri.",
+  ],
+  [
+    "10th Tank Corps",
+    "It was kept together here. In the war its brigades were soon given to the rifle corps.",
+  ],
+  [
+    "Uusikirkko Group",
+    "One of four groups that fell back from the frontier to the line. Strength is our estimate.",
+  ],
+  [
+    "Räsänen's Detachment",
+    "Four battalions that fell back from Suojärvi to Tolvajärvi. Strength is our estimate.",
+  ],
+  ["Ladoga Coast Defence", "Forts and old guns on the islands and the shore. Strength is our estimate."],
+  ["Viipuri", "Now Vyborg."],
+  ["Terijoki", "Now Zelenogorsk."],
+  ["Koivisto", "Now Primorsk."],
+  ["Käkisalmi", "Now Priozersk."],
+  ["Antrea", "Now Kamennogorsk."],
+  ["Uusikirkko", "Now Polyany."],
+  ["Muolaa", "Now Pravdino."],
+  ["Kivennapa", "Now Pervomayskoye."],
+  ["Rautu", "Now Sosnovo."],
+  ["Medvezhya Gora", "Now Medvezhyegorsk."],
+  ["Volkhovstroy", "Now Volkhov."],
+  ["Ukhta", "Now Kalevala."],
+  [
+    "finland: 1st Division",
+    "In reserve behind the line at first. Strength is our estimate, as for every division here.",
+  ],
+  [
+    "finland: 4th Division",
+    "On the coast and the west end of the line. Strength is our estimate, as for every division here.",
+  ],
+  [
+    "Fokker D.XXI",
+    "The Finnish Air Force had a blue hakaristi on white as its marking from 1918 to 1945. We leave it out, so its aircraft are bare here.",
+  ],
 ]);

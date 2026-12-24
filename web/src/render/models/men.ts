@@ -5,8 +5,23 @@ import { horse } from "./soviet.ts";
 /** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
  * the paratroops, `pot` the Soviet one of 1940, `slouch` the felt hat of Gurkhas and Chindits, and `fur` the padded cap
  * of the Chinese with its flaps down. `pith` is the sun helmet of North Vietnam, `bush` the soft hat with a brim of the men
- * from the South who fought beside it, and `m1` the American helmet in its cloth cover. */
-type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch" | "fur" | "pith" | "bush" | "m1";
+ * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
+ * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
+ * spike, which most of its men still wore in the winter of 1939. */
+type Helmet =
+  | "steel"
+  | "bowl"
+  | "round"
+  | "dome"
+  | "cap"
+  | "pot"
+  | "slouch"
+  | "fur"
+  | "pith"
+  | "bush"
+  | "m1"
+  | "hood"
+  | "point";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -127,6 +142,42 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
     );
     for (const s of [-1, 1]) k.box(0.12, 0.2, 0.04, x - 0.01, y + 0.06, z + s * 0.12, "#6d5a43");
     k.box(0.05, 0.09, 0.2, x + 0.13, y + 0.23, z, "#6d5a43");
+  } else if (helmet === "hood") {
+    k.loft(
+      circle(0.15, 9),
+      [
+        [y - 0.04, 1.2, -0.03],
+        [y + 0.1, 1.06, -0.03],
+        [y + 0.22, 1, -0.02],
+        [y + 0.29, 0.66, -0.03],
+        [y + 0.31, 0.2, -0.03],
+      ],
+      1.04,
+      [x, z],
+    );
+    k.box(0.05, 0.13, 0.16, x + 0.115, y + 0.11, z, SKIN);
+  } else if (helmet === "point") {
+    k.loft(
+      circle(0.13, 9),
+      [
+        [y + 0.05, 1.08, -0.02],
+        [y + 0.16, 1.1, -0.01],
+        [y + 0.25, 0.8, -0.01],
+        [y + 0.32, 0.26, -0.01],
+        [y + 0.4, 0.08, -0.01],
+      ],
+      0.86,
+      [x, z],
+    );
+    k.box(0.05, 0.08, 0.16, x + 0.125, y + 0.12, z, SKIN).box(
+      0.03,
+      0.06,
+      0.06,
+      x + 0.125,
+      y + 0.2,
+      z,
+      "#a8342a",
+    );
   } else if (helmet === "slouch") {
     // A wide brim, turned up on the left, and a dent along the crown.
     k.loft(
@@ -251,6 +302,47 @@ function kneeler(helmet: Helmet, bare: boolean, roll = false) {
     4,
     STEEL,
   );
+  return k;
+}
+/** On skis, in a white smock, his rifle on his back and a stick in each hand. */
+function skier() {
+  const k = new Kit(PLAIN);
+  for (const [x, z] of [
+    [0.34, 0.12],
+    [-0.16, -0.12],
+  ]) {
+    k.box(2.0, 0.035, 0.09, x, 0.03, z, "#c9a56a");
+    k.rod([x + 1.0, 0.035, z], [x + 1.22, 0.14, z], 0.035, 0.02, 4, "#c9a56a");
+  }
+  leg(k, [0, 0.88, 0.1], [0.34, 0.54, 0.12], [0.3, 0.1, 0.12], false);
+  leg(k, [0, 0.88, -0.1], [-0.06, 0.48, -0.12], [-0.34, 0.12, -0.12], false);
+  trunk(k, 0, 0.84, 0, 0.16);
+  // The smock hangs down over the hips.
+  k.loft(
+    circle(0.2, 7),
+    [
+      [0.66, 1.14],
+      [0.98, 1, 0.02],
+    ],
+    1,
+  );
+  head(k, 0.19, 1.4, 0, "hood");
+  arm(k, [0.12, 1.3, 0.2], [0.28, 1.06, 0.3], [0.52, 1.12, 0.3]);
+  arm(k, [0.12, 1.3, -0.2], [-0.06, 1.06, -0.3], [0.02, 0.86, -0.32]);
+  for (const [a, b] of [
+    [
+      [0.52, 1.18, 0.3],
+      [0.3, 0.02, 0.36],
+    ],
+    [
+      [0.04, 0.94, -0.32],
+      [-0.6, 0.06, -0.38],
+    ],
+  ] as [[number, number, number], [number, number, number]][]) {
+    k.rod(a, b, 0.016, 0.014, 4, "#c9a56a");
+    k.rod([b[0], b[1] + 0.05, b[2]], [b[0], b[1] + 0.06, b[2]], 0.08, 0.08, 6, "#8a6f4c", true);
+  }
+  k.rod([-0.16, 0.8, 0.16], [0.02, 1.62, -0.16], 0.035, 0.02, 4, WOOD);
   return k;
 }
 /** A gunner lying behind the gun, and his mate kneeling with the belt. */
@@ -392,4 +484,10 @@ export const MEN = {
   sovietWalker: walker("pot", false, true),
   sovietKneeler: kneeler("pot", false, true),
   sovietTeam: team("pot", false),
+  finnWalker: skier(),
+  finnKneeler: kneeler("hood", false),
+  finnTeam: team("hood", false),
+  winterWalker: walker("point", false, true),
+  winterKneeler: kneeler("point", false, true),
+  winterTeam: team("point", false),
 };

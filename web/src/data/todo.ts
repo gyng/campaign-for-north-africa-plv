@@ -427,6 +427,26 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       calm: "Your airborne troops, marines and rangers can go from front to front. Send them where a city is about to fall.",
     },
   ],
+  winter: [
+    {
+      key: "viipuri",
+      first: ["take", "terijoki"],
+      advance: {
+        title: "Through the Isthmus",
+        why: "Viipuri decides the war",
+        towns: ["terijoki", "kivennapa", "muolaa", "summa", "kamara", "tali", "viipuri"],
+      },
+      hurry:
+        "The peace comes on 13 March. The fresh divisions of January and February are for the last push.",
+      calm: "In the forest your divisions live off one road each. If somebody cuts it, turn back and open it before you go on.",
+    },
+    {
+      key: "viipuri",
+      first: ["back", "summa"],
+      hold: { title: "Hold Viipuri", why: "On 13 March there is peace", watch: "summa" },
+      calm: "On skis you can go round through the woods. Cut the road behind a column, and hunger does the rest. Spare your men on the Isthmus.",
+    },
+  ],
   mechili: both("mechili", "Mechili"),
   passes: both("capuzzo", "Fort Capuzzo"),
   derna: both("derna", "Derna"),

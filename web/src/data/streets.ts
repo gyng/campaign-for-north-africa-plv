@@ -750,4 +750,84 @@ export const SKETCHES: Record<string, Sketch> = {
       { area: "-0.2,-0.6 0.6,-1 1,-0.3 0.4,0.6", turn: -48, gaps: [0.21, 0.24] },
     ],
   },
+
+  // Finland and the Soviet north, all from general knowledge
+  viipuri: {
+    // The castle stands on its island in the west, the old town with its crooked lanes on the cape beside it. East of them
+    // lies the straight town of the 1860s round the Torkkeli park, with the station in the north.
+    streets: [
+      "-0.95,-0.35 -0.55,-0.15 -0.1,0 0.5,0.12 1,0.3",
+      "0.05,-0.9 0,-0.4 -0.05,0 -0.1,0.6",
+      "-0.1,-0.45 0.45,-0.35 0.95,-0.3",
+      "0.45,-0.7 0.4,-0.1 0.35,0.7",
+    ],
+    quarters: [
+      { area: "-0.65,-0.45 -0.12,-0.4 -0.12,0.45 -0.6,0.35", turn: 14, gaps: [0.14, 0.16], crooked: 0.9 },
+      { area: "-0.1,-0.85 0.95,-0.75 0.95,0.75 -0.1,0.7", turn: 8, gaps: [0.21, 0.24] },
+    ],
+  },
+  helsinki: {
+    // The Esplanades run from the South Harbour to the wide road that leaves for the north-west past the station. The blocks
+    // of Engel's town by the cathedral are square, and those in the south-west stand at another angle.
+    streets: [
+      "0.5,0.1 -0.1,0.22",
+      "0.52,0.16 -0.08,0.28",
+      "-0.02,0.35 -0.15,0.05 -0.3,-0.4 -0.5,-1",
+      "-0.05,0.02 0.6,-0.1",
+      "0.1,0 0.2,-0.45 0.35,-1",
+      "-0.05,0.3 -0.35,0.55 -0.6,0.9",
+    ],
+    quarters: [
+      { area: "-0.1,-0.25 0.75,-0.35 0.8,0.05 -0.05,0.2", turn: -11, gaps: [0.17, 0.2] },
+      { area: "-0.8,-0.1 -0.15,0.1 -0.05,0.35 -0.4,0.95 -0.9,0.7", turn: 38, gaps: [0.18, 0.21] },
+      { area: "-0.05,0.3 0.5,0.2 0.5,0.9 -0.3,0.9", turn: -16, gaps: [0.19, 0.22] },
+      { area: "0.1,-1 0.8,-1 0.75,-0.4 0.2,-0.35", turn: 24, gaps: [0.21, 0.25] },
+      { area: "-0.95,-0.9 -0.5,-0.95 -0.25,-0.3 -0.9,-0.2", turn: 66, gaps: [0.21, 0.25] },
+    ],
+  },
+  leningrad: {
+    // Three straight streets start at the Admiralty, and the canals and the Garden Street cross them in half circles. The
+    // lines of Vasilyevsky Island lie over the river in the north-west.
+    streets: [
+      "-0.2,-0.1 0.3,0.05 0.9,0.2",
+      "-0.2,-0.1 0.15,0.3 0.4,0.65",
+      "-0.2,-0.1 -0.1,0.35 -0.1,0.9",
+      "0.3,0.05 0.3,-0.75",
+      "0.4,0.65 0.35,1",
+      "-0.3,-0.35 -0.2,-0.9",
+    ],
+    rings: [
+      [0.38, -20, 100],
+      [0.62, -20, 100],
+    ],
+    quarters: [
+      { area: "-0.2,-0.2 0.95,-0.1 0.95,0.4 0.35,0.35 -0.2,-0.05", turn: 15, gaps: [0.18, 0.21] },
+      { area: "-0.2,-0.05 0.35,0.35 0.4,1 -0.6,0.9 -0.55,0.1", turn: 52, gaps: [0.18, 0.21] },
+      { area: "-1,-0.6 -0.45,-0.5 -0.4,-0.05 -1,0.1", turn: -28, gaps: [0.17, 0.24] },
+      { area: "-0.4,-1 0.4,-1 0.3,-0.4 -0.35,-0.35", turn: -12, gaps: [0.21, 0.24] },
+    ],
+  },
+  oulu: {
+    // Straight streets south of the river mouth, laid out after the fire of 1822, with the market on the water.
+    streets: ["-0.5,-0.5 0.6,0.55", "-0.75,-0.2 0.3,0.85", "0.35,-0.45 -0.45,0.5"],
+    quarters: [{ area: "-0.7,-0.6 0.2,-0.8 0.95,0.3 0.3,0.95 -0.9,0.2", turn: 44, gaps: [0.21, 0.24] }],
+  },
+  petrozavodsk: {
+    // The main street comes down from the station to Lake Onega. South of the river is the works that gave the town its name.
+    streets: ["-0.8,-0.15 0,-0.1 0.75,0.05", "0.45,-0.8 0.35,0 0.3,0.8", "-0.15,-0.7 -0.1,0.6"],
+    quarters: [
+      { area: "-0.9,-0.8 0.6,-0.8 0.6,0.2 -0.9,0.15", turn: 7, gaps: [0.22, 0.26] },
+      { area: "-0.8,0.25 0.6,0.3 0.5,0.95 -0.7,0.95", turn: 22, gaps: [0.24, 0.28], crooked: 0.4 },
+    ],
+  },
+  sortavala: {
+    // On both sides of a narrow bay of Lake Ladoga, with the square by the shore.
+    streets: ["-0.8,-0.2 0,-0.05 0.8,0.1", "0,-0.75 0,0.7", "-0.4,-0.6 -0.35,0.4"],
+    quarters: [{ area: "-0.8,-0.8 0.8,-0.75 0.85,0.7 -0.75,0.6", turn: 10, gaps: [0.21, 0.24] }],
+  },
+  kuopio: {
+    // A plain chessboard on its cape, where every second street was a narrow lane for people on foot.
+    streets: ["-0.8,0 0.85,0", "0,-0.8 0,0.8"],
+    quarters: [{ area: "-0.85,-0.85 0.9,-0.85 0.9,0.85 -0.85,0.85", turn: 0, gaps: [0.19, 0.19] }],
+  },
 };

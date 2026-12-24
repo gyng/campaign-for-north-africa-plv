@@ -9,6 +9,7 @@ export const NATION = {
   soviet: "#b8433a",
   northkorean: "#b5574a",
   northvietnamese: "#b06a3f",
+  finnish: "#5b86b5",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -23,9 +24,10 @@ export const COUNTER = {
   soviet: { base: "#cf6f5e", box: "#f3d9d0", wood: "#6e2720" },
   northkorean: { base: "#b58ba0", box: "#eddfe6", wood: "#5a2f45" },
   northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" },
+  finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" },
 } as const;
 /** Grease pencil for arrows on the map. */
-export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
+export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" };
 /** Inks of the paper map, after the War Office sheets of 1938 to 1943. */
 export const PRINT = {
   page: "#f7e6bc",
@@ -56,6 +58,7 @@ export const PAINT: Record<Nation, string> = {
   soviet: "#5d6b45",
   northkorean: "#5f6b47",
   northvietnamese: "#56633f",
+  finnish: "#6d7565",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -67,6 +70,7 @@ export const UNIFORM: Record<Nation, string> = {
   soviet: "#9a8f66",
   northkorean: "#a3925f",
   northvietnamese: "#7c8452",
+  finnish: "#e4e7e2",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -98,6 +102,8 @@ export function dress(look: string, key = "") {
     Object.assign(PAINT, { commonwealth: "#5a6a48", american: "#64683f" });
     Object.assign(UNIFORM, { commonwealth: "#97805a", american: "#8f8659" });
   }
+  // Brown greatcoats in the snow. The Red Army had hardly any white smocks until February.
+  if (look === "taiga") UNIFORM.soviet = "#8a7f66";
   // The yellow lines on Japanese tanks went out of use in 1942.
   if (key === "burma" || look === "island") CAMO.stripe = PAINT.japanese;
   // Dark grey was the only paint of the German army until 1943, but for the desert.
@@ -129,7 +135,15 @@ export const SHOT = {
   shell: "#2a2622",
   scorch: "#3a2c1e",
 } as const;
-export const SIDE = ["#36444f", "#b5472f"] as const;
+export const SIDE = ["#36444f", "#b5472f"];
+let swapped = false;
+/** The first side is blue and the second red, unless the counters of the second side are the blue ones. */
+export function tell(flags: readonly string[]) {
+  const swap = flags[1] === "finnish" || flags[1] === "chinese";
+  if (swap !== swapped) for (const pair of [SIDE, PENCIL.move]) pair.reverse();
+  swapped = swap;
+  globalThis.document?.documentElement?.classList.toggle("swapped", swap);
+}
 
 /** What a country looks like, and which sounds fit there. A theatre says which it is. */
 export type Look =
@@ -141,7 +155,8 @@ export type Look =
   | "island"
   | "ridges"
   | "maple"
-  | "monsoon";
+  | "monsoon"
+  | "taiga";
 
 /** Ground colours of the small map, in the order of the sim's terrain. */
 const DESERT_GROUND = [
@@ -241,6 +256,8 @@ export type Green = {
   wooded: [rough: number, mountain: number];
   /** The share of woods that is conifers. */
   firs: number;
+  /** Fewer trees than usual in a wood, below 1, where nearly all of the land is one. */
+  thick?: number;
   /** How much bamboo grows in the hills and round the villages. */
   bamboo: number;
   /** The share of open ground that is fields, and how much of a rice field is under water, and how much is ripe. */
@@ -1093,6 +1110,109 @@ export const COUNTRY: Record<Look, Country> = {
       spring: 10,
       avenues: 0.25,
       farms: 0.34,
+      seasons: true,
+    },
+  },
+  // Finland and Karelia: spruce, pine and birch over low ridges of granite, small fields in clearings, and a lake behind
+  // every wood. All of it lies under snow from the first day of this war to the last.
+  taiga: {
+    land: {
+      plainA: "#98995f",
+      plainB: "#7d8350",
+      stonyA: "#a7a194",
+      stonyB: "#7f7b72",
+      hillA: "#6d7650",
+      hillB: "#5c6648",
+      duneA: "#e2d3ab",
+      duneB: "#c4b083",
+      saltA: "#7a7350",
+      saltB: "#5c5a40",
+      fieldA: "#8f9858",
+      fieldB: "#c8b66e",
+      fieldC: "#6d7f4c",
+      rockA: "#aaa59c",
+      rockB: "#6d6964",
+      beachA: "#cfc5a8",
+      scrubA: "#59643f",
+      greenA: "#4c5d3c",
+      roadA: "#8f8b84",
+      trackA: "#8c8172",
+      streetA: "#aaa69a",
+    },
+    flora: {
+      palm: "#6f8a48",
+      palmDry: "#a08a4c",
+      trunk: "#6a5a4a",
+      juniper: "#3f573d",
+      olive: "#66784a",
+      thorn: "#8a8458",
+      stone: "#a19d95",
+    },
+    town: {
+      walls: ["#dcc88a", "#e6e0cf", "#c9b27c", "#d9b9a0", "#cfd6cf", "#e9dfc2"],
+      roof: "#6b6762",
+      tile: "#6f4a40",
+      shade: "#4a4640",
+      mole: "#a8a294",
+      green: "#6f9c86",
+      iron: "#4b4f50",
+    },
+    water: { shallow: "#6b9096", deep: "#23465a", foam: "#e6e8df" },
+    // Under snow, as the whole campaign is.
+    ground: [
+      "#4c7488",
+      "#dfe5e6",
+      "#c3c9ca",
+      "#7f9489",
+      "#6a7f78",
+      "#e3e2d8",
+      "#b9c4bf",
+      "#d6dcd6",
+      "#8a8780",
+      "#7ba0b4",
+      "#3f5c4e",
+      "#5a7568",
+      "#d6dcd6",
+      "#7ba0b4",
+    ],
+    bounce: "#8b969c",
+    green: {
+      colours: {
+        jungleA: "#2c4a37",
+        jungleB: "#4c6a45",
+        woodA: "#2e4f3c",
+        woodB: "#7e8c52",
+        gloom: "#15241c",
+        groveA: "#5b7a42",
+        groveB: "#86974f",
+        riceA: "#8ba357",
+        riceB: "#d2bd6a",
+        riceC: "#8fa6a0",
+        bund: "#6b7a46",
+        ploughed: "#7a6248",
+        ditch: "#56683f",
+        riverA: "#5f8590",
+        riverB: "#274a5e",
+        bank: "#8a8a60",
+        brook: "#58808c",
+      },
+      lie: [0.45, 0.6],
+      rock: 1.1,
+      wooded: [0.9, 0.95],
+      firs: 0.72,
+      thick: 0.6,
+      bamboo: 0,
+      tilled: 0.55,
+      flooded: 0,
+      ripe: 0.45,
+      crops: [0.55, 0.78, 0.92],
+      plots: { wide: 10, blocks: 6, across: 8, along: 2, turned: 0.4, bent: 0.06 },
+      edges: 0.01,
+      groves: { rows: false, share: 0.24 },
+      broad: 1,
+      spring: 14,
+      avenues: 0.05,
+      farms: 0.2,
       seasons: true,
     },
   },

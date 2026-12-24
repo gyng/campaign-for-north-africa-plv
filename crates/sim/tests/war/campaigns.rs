@@ -56,7 +56,7 @@ fn play_out(scene: usize, s: &cna_sim::data::Scenario) -> usize {
     while g.over.is_none() {
         g.step();
         for u in g.units.iter().filter(|u| !u.gone) {
-            assert!(g.map.is_land(u.hex) || !u.train.is_empty(), "{key}");
+            assert!(g.firm(u.hex) || !u.train.is_empty(), "{key}");
             let mut all = u.stock.iter().chain(&u.force);
             assert!(all.all(|v| *v >= 0.0 && v.is_finite()), "{key}");
             if let Some(centre) = centre {

@@ -51,6 +51,8 @@ pub struct Map {
     pub from_sea: Vec<u8>,
     /// On water that joins a theatre's river, and on the banks: the row of `river` of the nearest town. 255 is elsewhere.
     pub stream: Vec<u8>,
+    /// Water that can freeze, and rivers. Empty in a country without ice. See `[ice]`.
+    pub shallow: Vec<bool>,
     /// The town on each hex, plus one.
     town_at: Vec<u8>,
 }
@@ -122,6 +124,23 @@ impl Map {
         }
         *sea = open;
     }
+    fn find_shallows(&mut self) {
+        let ice = &rules().ice;
+        if ice.from == 0 {
+            return;
+        }
+        let near = |h: usize| {
+            let disc = self.grid.disc(h, i32::from(ice.reach));
+            disc.into_iter().flatten().any(|n| self.terrain[n] != Sea)
+        };
+        self.shallow = (0..self.grid.len())
+            .map(|h| match self.terrain[h] {
+                River => true,
+                Sea => near(h),
+                _ => false,
+            })
+            .collect();
+    }
     /// Out from every river town at once, over water alone, and then one hex up the banks.
     fn follow_river(&mut self) {
         let mut line = std::collections::VecDeque::new();
@@ -163,6 +182,7 @@ impl Map {
             towns: vec![],
             from_sea: vec![255; grid.len()],
             stream: vec![255; grid.len()],
+            shallow: vec![],
             town_at: vec![0; grid.len()],
         };
         for h in 0..grid.len() {
@@ -214,6 +234,7 @@ impl Map {
             });
         }
         map.follow_river();
+        map.find_shallows();
         for w in &r.ways {
             let stops: Vec<usize> = w.stops.iter().map(|s| map.place(s)).collect();
             for pair in stops.windows(2) {

@@ -5,6 +5,7 @@ import { type Dyes, gable, hip, onion, type Spot, WHITE } from "./buildings.ts";
 import { Kit } from "./kit.ts";
 import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
+import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
 const GOLD = "#dba83a";
 const BRICK = "#8c5343";
@@ -971,6 +972,7 @@ type Landmark = {
     | keyof typeof NORTH_MONUMENTS
     | keyof typeof NORTH_HOUSES
     | keyof typeof VIETNAM
+    | keyof typeof TAIGA_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1077,4 +1079,9 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Cao Dai Temple": { shape: "caodai", size: 0.17, turn: 0.4 },
   "Kontum Cathedral": { shape: "woodchurch", size: 0.12 },
   "Rong House": { shape: "rong", size: 0.13 },
+  "Viipuri Castle": { shape: "viipuriCastle", size: 0.17 },
+  Olavinlinna: { shape: "olavinlinna", size: 0.16 },
+  "Helsinki Cathedral": { shape: "suurkirkko", size: 0.17 },
+  "St. Isaac's Cathedral": { shape: "isaac", size: 0.18 },
+  "Valaam Monastery": { shape: "valaam", size: 0.17 },
 };

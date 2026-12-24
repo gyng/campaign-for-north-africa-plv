@@ -145,6 +145,26 @@ const BORDER: [Masthead, Masthead] = [
     over: "From the Department of National Defence",
   },
 ];
+/** People who were children in the bombed towns of 1939 are still alive, so these two only report. They are in English, as we have
+ * no news in Finnish. */
+const TAIGA: [Masthead, Masthead] = [
+  {
+    style: "american",
+    name: "The Leningrad Front Bulletin",
+    motto: "News of the war",
+    price: "Free to the troops",
+    over: "From the staff of the Leningrad Military District",
+    sober: true,
+  },
+  {
+    style: "british",
+    name: "The Karelian Messenger",
+    motto: "News of the war",
+    price: "Free to the troops",
+    over: "From headquarters",
+    sober: true,
+  },
+];
 const DESERT: Masthead = {
   style: "italian",
   name: "Il Corriere della Pasta",
@@ -166,6 +186,7 @@ const NEUTRAL: Masthead = {
 export function masthead(s: Session): Masthead {
   if (s.watching) return NEUTRAL;
   if (s.theatre.look === "maple") return BORDER[s.side];
+  if (s.theatre.look === "taiga") return TAIGA[s.side];
   const flag = s.theatre.flags[s.side];
   return s.theatre.look === "desert" && s.side === 0 ? DESERT : (PAPERS[flag] ?? NEUTRAL);
 }

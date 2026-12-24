@@ -14,7 +14,7 @@ const FIRST: [f32; 3] = [0.3, 0.5, 0.3];
 
 impl Game {
     fn sea(&self, h: usize) -> bool {
-        self.map.terrain[h] == Terrain::Sea
+        self.map.terrain[h] == Terrain::Sea && !self.frozen(h)
     }
     /// Whether a unit is on a ship, or in a port about to leave on one.
     pub fn afloat(&self, u: usize) -> bool {

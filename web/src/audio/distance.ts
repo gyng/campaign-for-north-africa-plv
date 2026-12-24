@@ -18,6 +18,8 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   ridges: [2.4, 0.6, 0.3],
   maple: [1.9, 0.5, 0.22],
   monsoon: [2.4, 0.6, 0.3],
+  // Snow takes the ring out of it.
+  taiga: [1.7, 0.35, 0.16],
   // Leaves swallow it.
   jungle: [1.1, 0.5, 0.12],
 };

@@ -17,6 +17,14 @@ pub enum Stance {
     /// Leave before the enemy closes.
     FallBack,
 }
+/// How a unit gets over the ground: a row of `Game::steps`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Gait {
+    Foot,
+    Wheels,
+    Skis,
+}
+
 /// What a unit is doing, for the client.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(u8)]
@@ -200,6 +208,15 @@ impl Unit {
     }
     pub fn wheels(&self) -> bool {
         self.arm != Arm::Foot
+    }
+    pub fn gait(&self) -> Gait {
+        if self.wheels() {
+            Gait::Wheels
+        } else if rules().way.ski > 0.0 && rules().units[self.row].skis {
+            Gait::Skis
+        } else {
+            Gait::Foot
+        }
     }
     pub fn points(&self) -> f32 {
         self.force.iter().sum()

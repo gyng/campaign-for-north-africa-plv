@@ -279,7 +279,8 @@ impl Game {
         }
         let next = col.way[if out { col.at + 1 } else { col.at - 1 }];
         // Trucks wait rather than drive into the enemy.
-        let step = step_cost(self, true, col.hex, next).filter(|_| !self.shut(next, col.side));
+        let step =
+            step_cost(self, Gait::Wheels, col.hex, next).filter(|_| !self.shut(next, col.side));
         let Some((cost, _)) = step else {
             return self.wait(c);
         };
@@ -372,6 +373,20 @@ impl Game {
 
     // --- Units ---
 
+    /// The effort to bring goods from a dump to a hex: by truck, and the last of the way by sledge if the side has any.
+    fn drawn_from(&self, d: &Dump, hex: usize, side: usize) -> f32 {
+        let by_truck = |h: usize| d.reach.get(h).copied().unwrap_or(f32::MAX);
+        let there = by_truck(hex);
+        let sledges = rules().supply.sledges[side];
+        if sledges == 0 || there < f32::MAX {
+            return there;
+        }
+        let grid = &self.map.grid;
+        let disc = grid.disc(hex, sledges).flatten();
+        disc.filter(|&h| by_truck(h) < f32::MAX)
+            .map(|h| by_truck(h) + grid.distance(h, hex) as f32)
+            .fold(f32::MAX, f32::min)
+    }
     /// Units draw from the nearest dump, use what they need, and feel it when there is none.
     pub(crate) fn eat(&mut self, secs: f32) {
         let r = rules();
@@ -386,13 +401,14 @@ impl Game {
             }
             let (hex, side) = (self.units[u].hex, self.units[u].side);
             let carries = self.units[u].carries();
-            let near = |d: &Dump| d.reach.get(hex).copied().unwrap_or(f32::MAX);
+            let near = |d: &Dump| self.drawn_from(d, hex, side);
             let dump = (0..self.dumps.len())
                 .filter(|&d| {
                     let dump = &self.dumps[d];
                     !dump.gone && dump.side == side && near(dump) <= s.reach
                 })
                 .min_by(|&a, &b| near(&self.dumps[a]).total_cmp(&near(&self.dumps[b])));
+            let far = dump.map_or(0.0, |d| near(&self.dumps[d]));
             self.units[u].dump = dump;
             let mut use_up = self.units[u].daily();
             if self.sky == Sky::Hot {
@@ -404,7 +420,7 @@ impl Game {
             }
             if let Some(d) = dump {
                 let dump = &mut self.dumps[d];
-                let share = part * s.draw * (1.0 - 0.6 * dump.reach[hex] / s.reach);
+                let share = part * s.draw * (1.0 - 0.6 * far / s.reach);
                 for i in 0..4 {
                     let want = (carries[i] - unit.stock[i])
                         .max(0.0)

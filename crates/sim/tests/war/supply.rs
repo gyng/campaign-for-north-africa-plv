@@ -423,3 +423,38 @@ fn a_load_for_a_lost_dump_comes_back() {
     let now = g.columns.iter().find(|o| o.id == c.id).unwrap();
     assert!(now.leg == cna_sim::Leg::Back && now.cargo == c.cargo);
 }
+
+#[test]
+fn a_sledge_goes_on_where_the_road_ends() {
+    let mut g = quiet("winter");
+    let sledges = rules().supply.sledges;
+    assert!(sledges[0] < sledges[1]);
+    // As far from the ways round Viipuri as a sledge of the Finns can go, and further than one of the others.
+    let viipuri = place(&g, "viipuri");
+    run(&mut g, 1.0);
+    let d = g.dumps.iter().position(|d| d.hex == viipuri).unwrap();
+    let by_truck = |g: &Game, h: usize| g.dumps[d].reach[h] < f32::MAX;
+    let grid = g.map.grid;
+    let gap = |g: &Game, h: usize| {
+        (1..=sledges[1]).find(|&n| {
+            let mut disc = grid.disc(h, n).flatten();
+            disc.any(|o| by_truck(g, o))
+        })
+    };
+    let hex = (0..grid.len())
+        .filter(|&h| g.map.is_land(h) && !by_truck(&g, h) && grid.distance(h, viipuri) < 7)
+        .find(|&h| gap(&g, h) == Some(sledges[0] + 1))
+        .unwrap();
+    let fed = |g: &mut Game, unit: usize| {
+        put(g, unit, hex);
+        run(g, 1.0);
+        g.units[unit].dump.is_some()
+    };
+    let (finn, other) = (first(&g, CW), first(&g, AXIS));
+    assert!(fed(&mut g, finn));
+    g.units[finn].gone = true;
+    for d in g.dumps.iter_mut().filter(|d| d.hex == viipuri) {
+        d.side = AXIS;
+    }
+    assert!(!fed(&mut g, other));
+}

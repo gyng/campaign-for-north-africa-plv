@@ -113,6 +113,16 @@ cliff_extra = 2
 # The same for vehicles on a track. In the book they pay 8 on the way down and cannot go up. Here the map does not say
 # which side is high, so both ways cost the same, and less, or nobody would fight for the passes. [8.42]
 cliff_track = 4
+# What a step off the roads costs troops on skis at most, where the ground is dear on foot. 0 is a country without snow. new
+ski = 0
+
+# Water near the shore that freezes, and rivers with it: the stage from which it bears an army, or 0 for never, how many
+# hexes out from land, and what a step on it costs on foot and by vehicle. new
+[ice]
+from = 0
+reach = 0
+foot = 2
+motor = 3
 
 [effort]
 # What a unit can spend in one stage without harm. [6.1]
@@ -148,6 +158,8 @@ floor = -999
 # More than 1 is infantry on bicycles. new
 [unit]
 stride = 1
+# Whether it goes on skis. See `ski` under [way]. new
+skis = false
 # The stage in which it is sent away to another front, 0 for never. It goes as soon as it is out of the fight, and
 # not while the enemy is all round it. If it comes back it does so as another row with a later stage. new
 leaves = 0
@@ -195,6 +207,8 @@ raiders = [0, 0]
 # In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
 build = [0, 0]
 drive = [0, 0]
+# From one stage until another a side only holds what it has, on orders from its capital. 0 to 0 is never.
+lull = [[0, 0], [0, 0]]
 # The share of its strength it wants before it goes, and the share at which it stops.
 fit = [0.8, 0.55]
 
@@ -329,6 +343,9 @@ ringed = 0
 pack = [1, 1]
 # What a unit without food loses in a stage: cohesion, and the share of its men who starve or fall sick. new
 starve = [1.5, 0]
+# Hexes that the sledges of each side bring goods over, from where trucks get to. 0 is none, and then a unit draws only
+# where trucks reach it. new
+sledges = [0, 0]
 # The share of a full load that aircraft drop in a stage to a unit with no dump in reach, for each side. The sky
 # matters as it does for `drop`. new
 parachute = [0, 0]
