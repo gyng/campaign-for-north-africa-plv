@@ -5,7 +5,7 @@ import type { Layer } from "../data/layers.ts";
 import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
 import { latest, mapWeek, perIssue, fetchNews } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
-import { fullName, nearest, shelling } from "../data/words.ts";
+import { fullName, nearest, shelling, sideName } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
 import type { Situation } from "../data/barks.ts";
@@ -13,7 +13,7 @@ import type { Aim } from "../render/pip.ts";
 import { Log } from "../data/log.ts";
 import { useSyncExternalStore } from "react";
 import type { Odds } from "../sim/core.ts";
-import type { Note, Op, Session, Unit } from "../sim/session.ts";
+import { type Note, type Op, opName, type Session, type Unit } from "../sim/session.ts";
 import { type Settings, readSettings, writeSettings } from "./settings.ts";
 import { Duel } from "../net/duel.ts";
 import { Apm } from "./apm.ts";
@@ -57,6 +57,20 @@ const LEARNT = "africa.learnt";
 const REFRESH = 240;
 /** Hexes from an event to somebody who can stand for it in a picture. */
 const SUBJECT = 2.5;
+/** What the other player is told of a cheat. Not where a unit is, for that may be hidden. */
+const CHEATS: Partial<Record<Op, string>> = {
+  refit: "units made fresh",
+  drop: "a unit moved at once",
+  kill: "a unit destroyed",
+  stock: "dumps filled",
+  give: "a town given away",
+  weather: "the weather changed",
+  reveal: "the fog lifted or put back",
+  computer: "a side handed to the computer or taken back",
+  finish: "the war ended",
+};
+/** Between two times that the other player hears of the dev menu, in milliseconds. */
+const HUSH = 15_000;
 const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
 
 export class Desk {
@@ -226,6 +240,27 @@ export class Desk {
     if (!this.plans) return own.notes.length && this.settings.info ? [own] : [];
     return [...this.minds(), this.staff() ?? own];
   }
+  /** The dev menu is open. */
+  dev = false;
+  private lastSaid = -Infinity;
+  /** Another player is told, though not twice for a slip of the finger. */
+  openDev = (on = !this.dev) => {
+    this.dev = on;
+    if (!on) this.dropping = false;
+    const now = performance.now();
+    if (on && this.duel.on && now - this.lastSaid > HUSH && this.duel.say("opened the dev menu."))
+      this.lastSaid = now;
+    this.touch();
+  };
+  /** The next click puts the units that are picked down there. */
+  dropping = false;
+  /** What the picture costs. Set by main. */
+  cost: () => { calls: number; triangles: number; programs: number; textures: number } = () => ({
+    calls: 0,
+    triangles: 0,
+    programs: 0,
+    textures: 0,
+  });
   /** The page with every number is open. */
   hood = false;
   news: (News & { id: number; tick: number })[] = [];
@@ -277,6 +312,13 @@ export class Desk {
   constructor(session: Session) {
     this.session = session;
     this.duel = new Duel(session, this.touch);
+    session.onCheat = (side, [op]) => {
+      const who = side === this.duel.side ? "You" : sideName(side).replace("the", "The");
+      const text = `${who} used the dev menu: ${CHEATS[opName(op) ?? "refit"]}.`;
+      // Thirty units made fresh are one line, not thirty.
+      const { said } = this.duel;
+      if (said[said.length - 1]?.text !== text) this.duel.note(text);
+    };
     session.onRefused = (no) => {
       this.say(`${session.catalog.refusals[no]}.`);
       this.sound("no");
@@ -327,6 +369,7 @@ export class Desk {
         | "panel"
         | "menu"
         | "hood"
+        | "dropping"
         | "dump"
       >
     >,

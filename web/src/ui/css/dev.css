@@ -1,0 +1,155 @@
+/* The dev menu, bottom left over everything but the pages. */
+.dev {
+  position: fixed;
+  z-index: 40;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  box-sizing: border-box;
+  width: min(580px, calc(100vw - 24px));
+  height: min(440px, calc(100vh - 80px));
+  padding: 10px 14px 12px;
+  border-radius: 4px;
+  background: #17160f;
+}
+.dev > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  grid-row: 1;
+}
+.dev > header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.dev > header [role="tablist"] {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.dev [role="tab"] {
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: var(--dim);
+}
+.dev [role="tab"]:hover {
+  color: var(--ivory);
+}
+.dev [role="tab"][data-state="active"] {
+  background: #4a4636;
+  color: var(--ivory);
+}
+.dev > p {
+  grid-row: 2;
+  margin: 6px 0 0;
+}
+.dev [role="tabpanel"] {
+  grid-row: 3;
+  min-height: 0;
+  margin-top: 8px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4dc44 transparent;
+}
+.dev [role="tabpanel"][data-state="active"]:has(form) {
+  display: grid;
+  grid-template-rows: 1fr 24px auto;
+  overflow: hidden;
+}
+.dev ol {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4dc44 transparent;
+}
+.dev ol,
+.dev input,
+.dev output,
+.dev .offers {
+  font-family: "Geist Mono", ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.dev li,
+.dev output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dev .said {
+  margin-top: 6px;
+  color: var(--amber);
+}
+.dev .said::before {
+  content: "> ";
+}
+.dev .bad {
+  color: var(--bad);
+}
+.dev .offers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dev .offers button {
+  color: var(--dim);
+}
+.dev .offers button:first-child,
+.dev .offers button:hover {
+  color: var(--ivory);
+}
+.dev input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: #ffffff14;
+  color: var(--ivory);
+}
+.dev section {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.dev section h3 {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+.dev .row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.dev .row .big {
+  height: 32px;
+  min-height: 0;
+  padding: 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dev .big[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.dev output {
+  position: sticky;
+  bottom: 0;
+  display: block;
+  max-height: 110px;
+  overflow: auto;
+  padding: 6px 0;
+  background: #17160f;
+}
+/* The chat stays in sight beside it, over the row of units. */
+body:has(.dev) #chat {
+  left: min(604px, calc(100vw - 260px));
+  bottom: 118px;
+}

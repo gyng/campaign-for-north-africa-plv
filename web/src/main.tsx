@@ -77,6 +77,15 @@ desk.goTo = (x, z, far) => {
 desk.duel.onQuit = demo;
 desk.photograph = world.photograph;
 desk.chart = world.ground;
+desk.cost = () => {
+  const { render, memory, programs } = world.renderer.info;
+  return {
+    calls: render.calls,
+    triangles: render.triangles,
+    programs: programs?.length ?? 0,
+    textures: memory.textures,
+  };
+};
 desk.lamp = () => world.day.sun;
 desk.hold = (hand) => world.camera.hold(hand);
 desk.middle = () => world.camera.target;
@@ -157,7 +166,7 @@ const start: Start = (war) => {
   if (!session.core.here(scenario)) return travel({ scenario, start: war });
   // A lesson does not touch the campaign that is saved.
   part();
-  session.begin((Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
+  session.begin(war.seed ?? (Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
   if (!session.lesson) session.appoint(desk.settings.skill, desk.settings.temper);
   enter();
 };

@@ -12,7 +12,13 @@ import { savedWar } from "./resume.ts";
 import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
 
-export type Start = (o: { side: number; strict: boolean; scenario: number; ruleset?: number }) => void;
+export type Start = (o: {
+  side: number;
+  strict: boolean;
+  scenario: number;
+  ruleset?: number;
+  seed?: number;
+}) => void;
 type Kind = Catalog["scenarios"][number]["kind"];
 export const CLOCKS = [
   { name: "Pausable", about: "Stop the clock to think and give orders." },

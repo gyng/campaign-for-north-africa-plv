@@ -7,7 +7,7 @@ import { type Order, PAUSE, type Setup, SPEED, TURN } from "../net/protocol.ts";
 import { EACH, Tracks } from "./tracks.ts";
 import { Core, type Catalog, type ViewName, type Why } from "./core.ts";
 
-const OPS = {
+export const OPS = {
   move: 0,
   halt: 1,
   pace: 2,
@@ -33,7 +33,19 @@ const OPS = {
   fleet: 19,
   /** Raiders go for dump `a`, or the staff decide when it is -1. */
   raid: 20,
+  // From here on they are cheats of the dev menu. See `cheat.rs`.
+  refit: 40,
+  drop: 41,
+  kill: 42,
+  stock: 43,
+  give: 44,
+  weather: 45,
+  reveal: 46,
+  computer: 47,
+  finish: 48,
 } as const;
+export const isCheat = (op: number) => op >= OPS.refit && op <= OPS.finish;
+export const opName = (op: number) => (Object.keys(OPS) as Op[]).find((k) => OPS[k] === op);
 export type Op = keyof typeof OPS;
 /** As the sim numbers them. */
 export const SKILLS = ["easy", "normal", "hard"] as const;
@@ -426,6 +438,18 @@ export class Session {
     for (const f of this.watchers) f();
   }
 
+  /** What the dev menu has changed in this war: whether it was used at all, who sees everything, and whom the computer
+   * leads. */
+  cheats = { used: false, bare: [false, false], led: [false, false] };
+  /** An order of the other player as well, once it has worked. */
+  onCheat: (side: number, order: Order) => void = () => {};
+  private cheated(op: number, a: number, b: number) {
+    if (!isCheat(op)) return;
+    this.cheats.used = true;
+    if (op === OPS.reveal) this.cheats.bare[a] = b > 0;
+    if (op === OPS.computer) this.cheats.led[a] = b > 0;
+  }
+
   begin(seed: number, side: number, { strict = false, demo = false, scenario = 0, ruleset = 0 } = {}) {
     Object.assign(this, {
       seed: seed >>> 0,
@@ -444,6 +468,8 @@ export class Session {
       settle(this.catalog);
       this.territory = new Territory(this);
     }
+    const led = [side !== 0, side !== 1].map((on) => on || demo);
+    this.cheats = { used: false, bare: [false, false], led };
     // Else units of the last war keep their places in the order, and the first is no longer the lead.
     this.units.clear();
     this.dumps.clear();
@@ -468,6 +494,7 @@ export class Session {
     this.begin(seed, side, { strict, scenario, ruleset });
     this.shared = true;
     for (const s of [0, 1]) this.core.computer(s, false);
+    this.cheats.led = [false, false];
     this.paused = !strict;
   }
 
@@ -500,6 +527,7 @@ export class Session {
     const refusal = this.core.command(this.side, OPS[op], a, b);
     if (refusal === 0) {
       this.log.push([this.hud.tick, OPS[op], a, b]);
+      this.cheated(OPS[op], a, b);
       this.read(false);
     }
     this.touch();
@@ -589,6 +617,10 @@ export class Session {
     } else {
       const refusal = this.core.command(side, op, a, b);
       if (refusal && side === this.side) this.onRefused(refusal);
+      if (!refusal && isCheat(op)) {
+        this.cheated(op, a, b);
+        this.onCheat(side, [op, a, b]);
+      }
     }
     if (side === this.side) this.link?.settle();
     this.read(false);
@@ -656,7 +688,7 @@ export class Session {
     for (let now = 0; now <= tick; now++) {
       for (; log[next]?.[0] === now; next++) {
         const [, op, a, b] = log[next];
-        this.core.command(side, op, a, b);
+        if (!this.core.command(side, op, a, b)) this.cheated(op, a, b);
       }
       if (now === tick) break;
       this.core.step();

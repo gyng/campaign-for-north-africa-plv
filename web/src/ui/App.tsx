@@ -6,6 +6,7 @@ import { Tools, When } from "./Bar.tsx";
 import { CalendarPanel } from "./CalendarPanel.tsx";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
+import { Dev } from "./dev/Dev.tsx";
 import { DumpCard } from "./DumpCard.tsx";
 import { Banner } from "./Banner.tsx";
 import { Beta } from "./Beta.tsx";
@@ -112,6 +113,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
       {!desk.menu && !desk.bare && !camera && <Beta />}
       {desk.settings.meter && <Meter />}
       {desk.hood && <Hood />}
+      {desk.dev && <Dev start={start} />}
       {desk.paper && <Paper />}
     </Tooltip.Provider>
   );

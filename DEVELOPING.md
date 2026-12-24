@@ -21,6 +21,10 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
 - `GENERAL=1:5 npm run sweep -- 24` gives side 1 another sort of general: its temper (steady, bold, careful) plus four times its skill (easy, normal, hard).
 
+## The dev menu
+
+The key below Esc opens it, in every build. `web/src/ui/dev/commands.ts` has the commands, and the buttons call the same ones. Commands that change the war are orders, `Cheat` in `crates/sim/src/cheat.rs`: they go into the save, and in a war of two players through the room to both pages, which both say so in the chat. `start <campaign> <side> <seed>` begins the same war each time, `info` shows the digest, and `copy` puts the seed and every order on the clipboard for a bug report.
+
 ## Tests
 
 Put a check in the first of these that can hold it. Each one is slower than the one before.

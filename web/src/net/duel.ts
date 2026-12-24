@@ -126,7 +126,8 @@ export class Duel {
     this.note(why);
     if (!this.begun) this.close();
   }
-  private note(text: string) {
+  /** A line of the game's own, for this player. */
+  note(text: string) {
     this.said = [...this.said.slice(1 - LINES), { id: ++this.ids, side: NOBODY, text }];
   }
   private hear(m: FromRoom) {

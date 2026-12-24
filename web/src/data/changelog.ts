@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.38",
+    date: "2026-12-24",
+    title: "A dev menu",
+    summary:
+      "The key below Esc opens a console and a page of tools for testing the game: skip time, move and mend units, change the weather, lift the fog.",
+    kinds: {
+      New: [
+        "The key below Esc, `, opens the dev menu. Its console completes words with Tab and explains its commands with help. Its tools have buttons for the same things.",
+        "It works in a war against another player too. The other player reads in the chat that you opened it, and both read what it changed. Skipping time is only for wars against the computer.",
+        "A campaign can begin from a number, so the same war can be played again: start crusader 0 42.",
+      ],
+      "Under the hood": [
+        "What the dev menu changes in a war is an order like any other, so saves keep it and two players stay in step.",
+        "Everyone in view is picked with Shift + F2 now.",
+      ],
+    },
+  },
+  {
     version: "0.37",
     date: "2026-12-24",
     title: "Real streets",

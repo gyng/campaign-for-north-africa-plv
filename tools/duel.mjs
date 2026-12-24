@@ -136,7 +136,24 @@ try {
     "chat arrives as plain text",
     await until(b, () => document.querySelector("#chat")?.textContent.includes("<b>there</b>")),
   );
+  // By hand, for the console is a part of the page that nothing else opens.
+  await a.keyboard.press("Backquote");
+  await a.fill(".dev input", "skip 1");
+  await a.press(".dev input", "Enter");
+  check(
+    "the console says what it cannot do in this war",
+    await until(a, () => /Not against/.test(document.querySelector(".dev .bad")?.textContent)),
+  );
+  await a.fill(".dev input", "refit all");
+  await a.press(".dev input", "Enter");
+  const heard = () => {
+    const chat = document.querySelector("#chat")?.textContent ?? "";
+    return /opened the dev menu/.test(chat) && /used the dev menu: units made fresh/.test(chat);
+  };
+  check("both hear of the dev menu", (await until(a, heard)) && (await until(b, heard)));
   await a.screenshot({ path: ".shots/duel.png" });
+  await a.keyboard.press("Escape");
+  check("and Esc closes it", await until(a, () => !document.querySelector(".dev")));
 
   await a.evaluate(() => {
     window.old = cna.desk.duel.room.socket;

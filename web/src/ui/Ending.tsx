@@ -126,6 +126,7 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
             : "None of your units are left."}
           {apm.orders > 0 && ` You gave ${apm.orders} orders, ${apm.mean} actions a minute.`}
         </p>
+        {session.cheats.used && <p className="dim">The dev menu was used in this war.</p>}
         {longest && <p className="dim">{fought(session, longest)}</p>}
       </div>
       <Table />

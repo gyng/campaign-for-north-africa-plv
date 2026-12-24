@@ -165,6 +165,12 @@ export class Controls {
     if (food) return desk.sound(food);
     const id = this.under(e.clientX, e.clientY);
     const there = desk.session.units.get(id);
+    if (desk.dropping) {
+      const hex = this.hex(e.clientX, e.clientY);
+      desk.set({ dropping: false });
+      if (drag.button === LEFT && hex >= 0) for (const u of desk.units) desk.session.send("drop", u.id, hex);
+      return;
+    }
     if (desk.aiming) {
       const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
       if (drag.button === LEFT && hex >= 0) this.pointer.splash(e.clientX, e.clientY);
@@ -334,6 +340,11 @@ export class Controls {
     const at = e.target as HTMLElement;
     // A list or a slider has keys of its own, and a row of choices has a few.
     if (at.closest?.("input, textarea, [role=menu], [role=slider]")) return;
+    if (e.code === "Backquote" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (!e.repeat) desk.openDev();
+      return;
+    }
     if (/^(Arrow|Home|End)/.test(e.code) && at.closest?.("[role=radiogroup]")) return;
     // The result page has the keyboard. Escape first leaves a view that hides the names on the map.
     const buttons = ["Tab", "Enter", "Space"].includes(e.code);
@@ -400,9 +411,13 @@ export class Controls {
       KeyY: () => desk.each("stance", 1),
       KeyU: () => desk.each("stance", 2),
       KeyK: () => u && this.split(u),
-      Backquote: () => desk.pickAll(this.inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight })),
       F1: () => this.next(e.shiftKey),
-      F2: () => desk.pickAll(session.mine.map((v) => v.id)),
+      F2: () =>
+        desk.pickAll(
+          e.shiftKey
+            ? this.inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight })
+            : session.mine.map((v) => v.id),
+        ),
       F3: () => this.fight(),
       F4: () => desk.open("calendar"),
       Enter: () => desk.talk(),
@@ -418,6 +433,7 @@ export class Controls {
       Escape: () => {
         if (desk.photo) desk.set({ photo: false });
         else if (desk.bare) desk.set({ bare: false });
+        else if (desk.dropping) desk.set({ dropping: false });
         else if (desk.aiming) desk.aim(false);
         else if (desk.panel) desk.set({ panel: null });
         else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();
