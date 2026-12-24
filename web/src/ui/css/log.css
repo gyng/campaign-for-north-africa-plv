@@ -230,6 +230,24 @@
 .rounds p {
   margin: 0;
 }
+.rounds h4 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rounds h4 button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+.rounds ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 16px;
+}
 .rounds .heads {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -3,10 +3,7 @@ import type { CSSProperties } from "react";
 import { SIDES } from "../data/words.ts";
 import type { Battle } from "../sim/session.ts";
 import { BLAZE, heat } from "./blaze.ts";
-import { Tip } from "./kit.tsx";
 import { rope } from "./pull.ts";
-import { Die } from "./Rolls.tsx";
-import { LUCK, face } from "./dice.ts";
 import { NAMES, SIGNS, ahead, helps } from "./verdict.ts";
 
 export function Rope({ b, left = b.side }: { b: Battle; left?: number }) {
@@ -35,29 +32,24 @@ export function Tug({ b }: { b: Battle }) {
 }
 
 function Corner({ b, side }: { b: Battle; side: number }) {
+  const all = b.rounds ? helps(b, side, 3) : [];
   return (
     <div>
       <strong>{SIDES[side]}</strong>
-      <span>
-        {b.rounds > 0 &&
-          helps(b, side, 3).map((f) => (
-            <Tip key={f} text={`${NAMES[f]} helps the ${SIDES[side]}`}>
-              <svg
-                className={`helps side${side} by-${f}`}
-                viewBox="0 0 16 16"
-                role="img"
-                aria-label={NAMES[f]}
-              >
-                <path d={SIGNS[f]} />
-              </svg>
-            </Tip>
-          ))}
-      </span>
+      <small>{side === b.side ? "attacks" : "defends"}</small>
+      {all.map((f) => (
+        <span key={f}>
+          <svg className={`helps side${side} by-${f}`} viewBox="0 0 16 16" aria-hidden="true">
+            <path d={SIGNS[f]} />
+          </svg>
+          {NAMES[f]}
+        </span>
+      ))}
     </div>
   );
 }
 
-/** The head of the card of a fight: the same as the sign on the map, laid flat, with a word to every die and number. */
+/** The head of the card of a fight: the same as the sign on the map, laid flat, with a word to everything on it. */
 export function Clash({ b }: { b: Battle }) {
   const foe = 1 - b.side;
   return (
@@ -73,16 +65,6 @@ export function Clash({ b }: { b: Battle }) {
             <span>Lost {Math.round(b.hurtDefender)}%</span>
           </p>
           <p className="lead">{ahead(b.edge, b.side)}.</p>
-          <Tip text="The dice are not rolled against each other. Each says how well that side shot, and so how much the other one lost.">
-            <div className="shots">
-              <small>Dice of round {b.rounds}</small>
-              {[b.diceAttacker, b.diceDefender].map((roll, i) => (
-                <span key={i ? -b.rounds : b.rounds}>
-                  <Die roll={roll} side={i ? foe : b.side} /> Shot {LUCK[face(roll) - 1]}
-                </span>
-              ))}
-            </div>
-          </Tip>
         </>
       )}
     </div>

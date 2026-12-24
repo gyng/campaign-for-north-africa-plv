@@ -2,7 +2,7 @@
 import { BLAZE, heat } from "../ui/blaze.ts";
 import { rope } from "../ui/pull.ts";
 import { LUCK, dieOf, face } from "../ui/dice.ts";
-import { type Factor, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
+import { type Factor, NAMES, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
@@ -70,7 +70,10 @@ function fill(el: Element, key: string, html: string) {
 /** What helps a side, as small signs in its colour. */
 const signs = (all: Factor[], side: number) =>
   all
-    .map((f) => `<svg class="helps side${side} by-${f}" viewBox="0 0 16 16"><path d="${SIGNS[f]}"/></svg>`)
+    .map(
+      (f) =>
+        `<svg class="helps side${side} by-${f}" viewBox="0 0 16 16"><title>${NAMES[f]} helps the ${SIDES[side]}</title><path d="${SIGNS[f]}"/></svg>`,
+    )
     .join("");
 /** What a unit is doing, as a small sign. */
 const sign = (d: string) => `<svg class="does" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;

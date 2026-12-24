@@ -624,25 +624,30 @@ body.low #labels {
 .bout > .blaze {
   justify-self: center;
 }
-.bout > div:not(.shots),
+.bout > div {
+  display: grid;
+  justify-items: start;
+  align-self: start;
+  gap: 3px;
+}
+.bout > div > small {
+  margin-bottom: 2px;
+  color: var(--dim);
+}
 .bout > div > span {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.bout > div > strong {
-  flex-basis: 100%;
-}
-.bout > div > span {
-  min-height: 19px;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
 }
 .bout > div:nth-of-type(2) {
-  justify-content: flex-end;
-  text-align: right;
+  justify-items: end;
+}
+.bout > div:nth-of-type(2) > span {
+  flex-direction: row-reverse;
 }
 .bout > .tug,
-.bout > p,
-.bout > .shots {
+.bout > p {
   grid-column: 1 / -1;
 }
 .bout > p {
@@ -654,32 +659,6 @@ body.low #labels {
 .bout > .lead {
   margin-top: 4px;
   font-weight: 700;
-}
-.bout > .shots {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.shots small {
-  grid-column: 1 / -1;
-  color: var(--dim);
-}
-.shots span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.shots span:last-child {
-  flex-direction: row-reverse;
-}
-.bout .die {
-  width: 22px;
-  height: 22px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bout .die {
-    animation: tumble 0.55s cubic-bezier(0.2, 1.3, 0.5, 1) both;
-  }
 }
 .helps {
   width: 19px;
@@ -721,7 +700,7 @@ body.low #labels {
 }
 .rolls p {
   display: grid;
-  grid-template-columns: 22px 1fr;
+  grid-template-columns: 22px 1fr auto;
   align-items: center;
   gap: 8px;
   margin: 3px 0;

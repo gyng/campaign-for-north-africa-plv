@@ -1,10 +1,12 @@
 // A fight told round by round: how both sides shrink, and in words what happened in the round that is picked.
 import { useState } from "react";
+import { Info } from "lucide-react";
 import type { Entry, Roll } from "../data/log.ts";
 import { SIDES, does, sideName } from "../data/words.ts";
+import { Tip } from "./kit.tsx";
 import { Die, hundred } from "./Rolls.tsx";
-import { ahead, start } from "./verdict.ts";
-import { LUCK, face } from "./dice.ts";
+import { start } from "./verdict.ts";
+import { face, times } from "./dice.ts";
 import { Pennant } from "./hood/Who.tsx";
 
 type Fight = NonNullable<Entry["fight"]>;
@@ -12,6 +14,8 @@ type Fight = NonNullable<Entry["fight"]>;
 const FEW = 8;
 const whole = (v: number) => (v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`);
 const minus = (v: number) => (v > 0 && v < 1 ? whole(v) : `−${whole(v)}`);
+/** What the same shots cost with an average roll. */
+const average = (cost: number, dice: number) => `${minus(cost / times(dice))} with an average roll`;
 /** Whether the defenders had to go in that round. */
 const went = ([, , , , , stay, need]: Roll) => need === -2 || stay < need;
 
@@ -28,42 +32,36 @@ function left({ rolls = [], hurt }: Fight) {
     .toReversed();
 }
 
-/** One round in words: who was ahead, how each side shot and what that did, and whether the defenders stood. */
+const FIRE = ["Poor fire", "Poor fire", "Fair fire", "Fair fire", "Good fire", "Very good fire"];
+
+/** One round: the die of each side with what it did to the other, and whether the defenders stood. */
 function Told({ roll, side }: { roll: Roll; side: number }) {
-  const [edge, costA, costD, diceA, diceD, stay, need] = roll;
+  const [, costA, costD, diceA, diceD, stay, need] = roll;
   const foe = 1 - side;
-  const gone = went(roll);
+  const lines = [
+    [diceA, side, FIRE[face(diceA) - 1], `${SIDES[foe]} ${minus(costD)}`, average(costD, diceA)],
+    [diceD, foe, FIRE[face(diceD) - 1], `${SIDES[side]} ${minus(costA)}`, average(costA, diceD)],
+    [
+      stay,
+      foe,
+      "Nerve",
+      went(roll) ? "Fell back" : "Held",
+      need > 0 ? `Rolled ${hundred(stay)}, needed ${Math.round(need * 100)}` : "",
+    ],
+  ] as const;
   return (
     <div className="rolls">
-      <p>
-        <span />
-        <span>{ahead(edge, side)}</span>
-      </p>
-      {(
-        [
-          [diceA, side, costD],
-          [diceD, foe, costA],
-        ] as const
-      ).map(([dice, who, cost]) => (
-        <p key={who}>
-          <Die roll={dice} side={who} />
-          <span>
-            {start(sideName(who))} shot {LUCK[face(dice) - 1]}: {does(1 - who, "lose")} <b>{whole(cost)}</b>
-          </span>
-        </p>
+      {lines.map(([dice, who, label, effect, why], i) => (
+        // Always these three, in this order.
+        // oxlint-disable-next-line react/no-array-index-key
+        <Tip key={i} text={why || `${SIDES[who]}: ${label}`}>
+          <p>
+            <Die roll={dice} side={who} />
+            <span>{label}</span>
+            <b>{effect}</b>
+          </p>
+        </Tip>
       ))}
-      <p>
-        <Die roll={stay} side={foe} />
-        <span>
-          {start(sideName(foe))} {gone ? "had to fall back" : "stood firm"}
-          {need > 0 && (
-            <small>
-              {" "}
-              (rolled {hundred(stay)}, needed {Math.round(need * 100)})
-            </small>
-          )}
-        </span>
-      </p>
     </div>
   );
 }
@@ -73,6 +71,7 @@ export function Rounds({ fight, over, bare }: { fight: Fight; over?: boolean; ba
   const { rolls = [], rounds, side = 0, hurt } = fight;
   const [picked, setPicked] = useState(0);
   const [all, setAll] = useState(false);
+  const [rules, setRules] = useState(false);
   if (!rolls.length) return null;
   const foe = 1 - side;
   const last = rolls[rolls.length - 1];
@@ -127,8 +126,28 @@ export function Rounds({ fight, over, bare }: { fight: Fight; over?: boolean; ba
           );
         })}
       </ol>
-      <small className="dim">The bars show what is left of each side.</small>
-      <h4>What happened in round {at}</h4>
+      <small className="dim">Strength left</small>
+      <h4>
+        Round {at}
+        <button
+          className="link"
+          aria-label="How a round works"
+          aria-expanded={rules}
+          onClick={() => setRules(!rules)}
+        >
+          <Info size={15} />
+        </button>
+      </h4>
+      {rules && (
+        <ul className="dim">
+          <li>The stronger side does more damage.</li>
+          <li>
+            Fire: each side rolls. A good roll adds up to half to the other side's losses, a poor one takes
+            off up to half.
+          </li>
+          <li>Nerve: the defenders roll to hold. If they roll too low, they fall back.</li>
+        </ul>
+      )}
       <Told roll={rolls[at - first]} side={side} />
     </div>
   );
