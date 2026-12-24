@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.48",
+    date: "2026-12-25",
+    title: "Round by round",
+    summary: "How a fight went, round by round, while it lasts and afterwards.",
+    kinds: {
+      New: [
+        "The card of a fight shows how both sides shrink, round by round. Pick a round to read what happened in it: who was ahead, how each side shot, what it cost, and whether the defenders stood.",
+        "A fight in the log has a button with dice. It opens the same account, also when the fight is long over.",
+      ],
+      Fixed: [
+        "Defenders who are told to hold lose more. The map, the card and the log now show that; before, they showed the smaller number. The losses themselves have not changed.",
+        "The losses of a whole fight no longer add up to too much. Two rounds of 50% are 75%, not 100%.",
+      ],
+    },
+  },
+  {
     version: "0.47",
     date: "2026-12-25",
     title: "Fire and steel",
