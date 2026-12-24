@@ -63,7 +63,8 @@ pub extern "C" fn command(side: i32, op: i32, a: i32, b: i32) -> i32 {
         })
     })
 }
-/// Fills `route` with the hexes a unit would take, then the effort it would cost, last.
+/// Fills `route` with the hexes a unit would take, then the effort it would cost, last. By sea that is the stages it takes,
+/// below zero.
 #[no_mangle]
 pub extern "C" fn plan(unit: i32, to: i32) {
     HOST.with_borrow_mut(|h| {
@@ -76,7 +77,10 @@ pub extern "C" fn plan(unit: i32, to: i32) {
         if to >= g.map.grid.len() || !g.map.is_land(to) {
             return;
         }
-        if let Some(way) = g.route(unit as usize, u.hex, to) {
+        if let Some((way, stages)) = g.sailing(unit as usize, to) {
+            h.route.extend(way.iter().map(|&x| x as f32));
+            h.route.push(-stages);
+        } else if let Some(way) = g.route(unit as usize, u.hex, to) {
             let effort: f32 = way
                 .windows(2)
                 .map(|p| g.step_effort(u.wheels(), p[0], p[1]))

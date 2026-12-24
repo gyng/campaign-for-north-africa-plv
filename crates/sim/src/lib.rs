@@ -23,6 +23,7 @@ pub mod purpose;
 mod rail;
 pub mod rear;
 mod rng;
+mod sealift;
 mod ships;
 mod staff;
 mod supply;

@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 7] = [
+const THEATRES: [(&str, &str); 8] = [
     (
         "africa",
         files!(
@@ -82,6 +82,15 @@ const THEATRES: [(&str, &str); 7] = [
             "burma/map",
             "burma/units",
             "burma/campaign"
+        ),
+    ),
+    (
+        "korea",
+        files!(
+            "korea/theatre",
+            "korea/map",
+            "korea/units",
+            "korea/campaign"
         ),
     ),
 ];
@@ -287,6 +296,7 @@ row!(Supply {
     beach_bad: f32,
     fuel_in: [f32; 2],
     refit: f32,
+    drafts: [f32; 2],
     workshop: f32,
     workshop_field: f32,
     ringed: f32,
@@ -300,6 +310,13 @@ row!(RailRow {
     station: usize,
     ride: [f32; 2],
     least: i32,
+    ports: bool,
+});
+row!(Sealift {
+    pace: [f32; 2],
+    room: f32,
+    least: i32,
+    beaches: Vec<String>,
 });
 row!(Rear {
     well: f32,
@@ -333,6 +350,7 @@ row!(Ships {
     risk: [f32; 3],
     relief: f32,
     mend: f32,
+    open: [bool; 2],
 });
 row!(Air {
     strike: f32,
@@ -488,6 +506,8 @@ pub struct UnitRow {
     pub at: String,
     /// The town its orders name, a row of `towns`. Only the computer looks at it.
     pub aim: Option<usize>,
+    /// It comes only while the other side holds one of these, rows of `towns`, and not before its stage.
+    pub roused: Vec<usize>,
 }
 
 pub struct Rules {
@@ -520,6 +540,7 @@ pub struct Rules {
     pub fight: Fight,
     pub supply: Supply,
     pub rail: RailRow,
+    pub sealift: Sealift,
     pub ships: Ships,
     pub air: Air,
     pub weather: WeatherRow,
@@ -606,6 +627,12 @@ impl Rules {
                 aim: match t.get::<String>("aim")?.as_str() {
                     "" => None,
                     town => Some(row(&table, town)?),
+                },
+                roused: {
+                    let towns = t.get::<Vec<String>>("roused")?.into_iter();
+                    towns
+                        .map(|town| row(&table, &town))
+                        .collect::<Result<_, _>>()?
                 },
             };
             t.done()?;
@@ -708,6 +735,7 @@ impl Rules {
             fight: Fight::read(&one("fight")?)?,
             supply: Supply::read(&one("supply")?)?,
             rail: RailRow::read(&one("rail")?)?,
+            sealift: Sealift::read(&one("sealift")?)?,
             ships: Ships::read(&one("ships")?)?,
             air: Air::read(&one("air")?)?,
             weather: WeatherRow::read(&one("weather")?)?,

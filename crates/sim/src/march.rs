@@ -138,7 +138,11 @@ impl Game {
             return;
         }
         if !unit.train.is_empty() {
-            return self.ride(u);
+            return if self.afloat(u) {
+                self.voyage(u)
+            } else {
+                self.ride(u)
+            };
         }
         if let Some(order) = &mut unit.order {
             order.wait -= DT;
@@ -148,7 +152,7 @@ impl Game {
             }
             if order.wait <= 0.0 {
                 let to = order.to;
-                if unit.step == 0.0 && self.board(u, to) {
+                if unit.step == 0.0 && (self.embark(u, to) || self.board(u, to)) {
                     return;
                 }
                 let unit = &mut self.units[u];

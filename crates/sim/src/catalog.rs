@@ -18,9 +18,14 @@ fn words<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
 /// Whose look, tools and flag a people shares.
 pub fn camp(nation: &str) -> &str {
     match nation {
-        // The Indian National Army fought beside the Japanese.
+        // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
-        "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" => nation,
+        "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean" => {
+            nation
+        }
+        "southkorean" | "turkish" => "american",
+        // The Chinese People's Volunteers of 1950, who had another flag than the army of 1938.
+        "volunteer" => "chinese",
         _ => "commonwealth",
     }
 }
@@ -28,7 +33,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}],"leaves":{},"rearm":{}}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}],"leaves":{},"rearm":{},"roused":{}}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -40,7 +45,8 @@ pub fn catalog(g: &Game) -> String {
             u.stride,
             u.force.map(|f| f.to_string()).join(","),
             u.leaves,
-            list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]")))
+            list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]"))),
+            words(u.roused.iter().map(|&t| r.towns[t].1.name.as_str()))
         )
     });
     let scenarios = theatres().flat_map(|t| t.scenarios.iter().enumerate().map(move |s| (t, s)));

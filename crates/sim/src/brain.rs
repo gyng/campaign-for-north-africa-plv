@@ -544,6 +544,7 @@ impl Game {
             self.plans.minds[side].mood = Mood::Sits;
             self.plans.minds[side].wants.clear();
             self.plans.minds[side].purpose = self.plans.purpose[side].clone();
+            self.sail_orders(mine, &mut post);
             return post;
         }
         // The rest go for the best town the enemy has.
@@ -608,7 +609,16 @@ impl Game {
         (mind.free, mind.known, mind.dare, mind.mood) = (free, known, dare, mood);
         mind.wants = wants;
         mind.purpose = self.plans.purpose[side].clone();
+        self.sail_orders(mine, &mut post);
         post
+    }
+    /// Who is to land from the sea does nothing else until then, whatever the others do.
+    fn sail_orders(&self, mine: &[usize], post: &mut [usize]) {
+        for (&u, p) in mine.iter().zip(post) {
+            if let Some(hex) = self.sails_for(u) {
+                *p = hex;
+            }
+        }
     }
 
     /// Looks for an enemy that the units close by could beat together.
@@ -727,6 +737,13 @@ impl Game {
         }
         // A second thought waits until the train is there.
         if !unit.train.is_empty() {
+            return (Why::Goes, PLAIN);
+        }
+        // To the ships, and no thinking about what stands on the beach.
+        if self.sails_for(u) == Some(post) {
+            if !self.going(u, post) {
+                let _ = self.command(side, Command::Move { unit: u, to: post });
+            }
             return (Why::Goes, PLAIN);
         }
         let danger: f32 = close(NEAR).map(|f| f.attack).sum();

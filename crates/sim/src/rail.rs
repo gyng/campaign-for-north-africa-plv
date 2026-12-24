@@ -57,7 +57,8 @@ impl Game {
         let from = self
             .dumps
             .iter()
-            .filter(|d| !d.gone && d.side == side && d.base == Base::Edge);
+            .filter(|d| !d.gone && d.side == side)
+            .filter(|d| d.base == Base::Edge || rules().rail.ports && d.base == Base::Port);
         let mut open: Vec<usize> = from.map(|d| d.hex).filter(|&h| good(h)).collect();
         for &h in &open {
             seen[h] = true;
@@ -176,7 +177,7 @@ impl Game {
                 }
             }
             for u in self.units.iter_mut().filter(|u| !u.gone && u.side == side) {
-                u.ringed = !free[u.hex];
+                u.ringed = !free[u.hex] && self.map.is_land(u.hex);
                 if u.ringed {
                     u.cohesion -= r.supply.ringed * part;
                 }

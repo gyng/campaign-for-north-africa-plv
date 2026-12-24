@@ -187,8 +187,10 @@ fn front(n: u32, scene: Scene) {
 }
 
 /// When the first side first takes each town of worth, in days from the start, and how alive the war is on the way: to
-/// hold against what really happened. A town that falls in fewer than a tenth of the wars is left out.
+/// hold against what really happened. A town that falls in fewer than a tenth of the wars is left out. With `SIDE=1` it is
+/// the second side that takes them.
 fn pace(n: u32, scene: Scene) {
+    let who = if var("SIDE") == "1" { 1.0 } else { 0.0 };
     let runs = many(n, |seed| {
         let mut g = both(seed, scene);
         let day = cna_sim::data::campaign(scene.0, scene.1).0.place.days;
@@ -208,7 +210,7 @@ fn pace(n: u32, scene: Scene) {
             for e in &g.events {
                 match e.what {
                     What::Round => weeks[week][2] += 1.0,
-                    What::TownTaken if e.b == 0.0 => {
+                    What::TownTaken if e.b == who => {
                         let t = e.a as usize;
                         weeks[week][3] += 1.0;
                         if first[t].is_nan() {
@@ -249,7 +251,7 @@ fn pace(n: u32, scene: Scene) {
     }
     rows.sort_by(|a, b| a.0.total_cmp(&b.0));
     rows.iter().for_each(|r| println!("{}", r.1));
-    println!("week   force          rounds  towns taken by the first side");
+    println!("week   force          rounds  towns taken by that side");
     for w in 0..runs.iter().map(|r| r.3.len()).max().unwrap_or(0) {
         let there: Vec<_> = runs.iter().filter_map(|r| r.3.get(w)).collect();
         let mean = |i: usize| there.iter().map(|v| v[i]).sum::<f32>() / there.len() as f32;
@@ -265,7 +267,7 @@ fn pace(n: u32, scene: Scene) {
     let count = |v: i32| runs.iter().filter(|r| r.0 == v).count();
     let back = runs.iter().map(|r| r.2).sum::<usize>() as f32 / runs.len() as f32;
     println!(
-        "{}: from +3 to -3 {:?}. Towns taken back: {back:.1} a war",
+        "{}: from +3 to -3 {:?}. Towns taken by the other side: {back:.1} a war",
         keys(scene.0),
         [3, 2, 1, -1, -2, -3].map(count)
     );

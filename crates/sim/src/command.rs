@@ -203,8 +203,11 @@ impl Game {
                     self.units[unit].halt();
                     return Ok(());
                 }
-                self.route(unit, self.units[unit].hex, to)
-                    .ok_or(Refusal::NoWay)?;
+                if self.route(unit, self.units[unit].hex, to).is_none()
+                    && self.by_sea(unit, to).is_none()
+                {
+                    return Err(Refusal::NoWay);
+                }
                 let led = self.rommel == Some(unit);
                 let wait = if led {
                     0.0
@@ -217,7 +220,10 @@ impl Game {
             }
             Halt { unit } => {
                 self.mine(side, unit)?;
-                self.units[unit].halt();
+                // Nobody gets off a ship at sea.
+                if !self.afloat(unit) {
+                    self.units[unit].halt();
+                }
             }
             Pace { unit, pace } => {
                 self.mine(side, unit)?;
@@ -415,7 +421,7 @@ impl Game {
     /// What a battlegroup would take, or why there cannot be one.
     pub fn split(&self, unit: usize, group: usize) -> Result<[f32; 5], Refusal> {
         let u = &self.units[unit];
-        if u.group > 0 || group >= GROUPS.len() || u.size < 3.0 {
+        if u.group > 0 || group >= GROUPS.len() || u.size < 3.0 || self.afloat(unit) {
             return Err(Refusal::NothingLeft);
         }
         let out = self

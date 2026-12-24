@@ -435,6 +435,10 @@ impl Game {
     /// Whether a unit arrives in this stage. One that comes by air tries again and again until the sky is good.
     fn due(&self, row: usize, stage: u32) -> bool {
         let r = &rules().units[row];
+        if !r.roused.is_empty() {
+            let roused = r.roused.iter().any(|&t| self.owner[t] != r.side);
+            return stage >= r.stage && roused && !self.units.iter().any(|u| u.row == row);
+        }
         if !r.lift {
             return r.stage == stage;
         }

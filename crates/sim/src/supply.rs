@@ -162,7 +162,7 @@ impl Game {
     fn base_at(&self, hex: usize, side: usize, port: bool, railhead: bool) -> Base {
         if rules().supply.trains[side] > 0.0 && railhead && self.map.rail[hex] != 0 {
             Base::Railhead
-        } else if port {
+        } else if port && rules().ships.open[side] {
             Base::Port
         } else {
             Base::Field
@@ -524,7 +524,7 @@ impl Game {
                 let more = if unit.fake {
                     0.0
                 } else {
-                    unit.full[i] * r.supply.refit * part
+                    unit.full[i] * r.supply.refit * r.supply.drafts[unit.side] * part
                 };
                 unit.force[i] += more.min(room);
             }
@@ -597,6 +597,9 @@ impl Game {
     pub fn can_found(&self, side: usize, hex: usize) -> Result<(), Refusal> {
         let s = &rules().supply;
         let mine = || self.dumps.iter().filter(|d| !d.gone && d.side == side);
+        if !self.map.is_land(hex) {
+            return Err(Refusal::BadGround);
+        }
         if self.enemy_near(hex, side) {
             return Err(Refusal::TooClose);
         }

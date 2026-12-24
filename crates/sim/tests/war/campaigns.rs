@@ -56,7 +56,7 @@ fn play_out(scene: usize, s: &cna_sim::data::Scenario) -> usize {
     while g.over.is_none() {
         g.step();
         for u in g.units.iter().filter(|u| !u.gone) {
-            assert!(g.map.is_land(u.hex), "{key}");
+            assert!(g.map.is_land(u.hex) || !u.train.is_empty(), "{key}");
             let mut all = u.stock.iter().chain(&u.force);
             assert!(all.all(|v| *v >= 0.0 && v.is_finite()), "{key}");
             if let Some(centre) = centre {
@@ -230,4 +230,20 @@ fn a_long_war_can_end_before_its_last_day() {
     assert_eq!(g.over, None, "it takes a week");
     run(&mut g, 180.0);
     assert_eq!(g.over, Some(3));
+}
+
+#[test]
+fn some_armies_come_only_when_a_town_is_lost() {
+    let there = |lost: bool| {
+        let mut g = quiet("korea");
+        let hex = place(&g, "pyongyang");
+        let t = g.map.town(hex).unwrap();
+        while g.stage() < 32 && g.over.is_none() {
+            g.owner[t] = if lost { CW } else { AXIS };
+            g.step();
+        }
+        unit_of(&g, "cn40").is_some()
+    };
+    assert!(!there(false));
+    assert!(there(true));
 }

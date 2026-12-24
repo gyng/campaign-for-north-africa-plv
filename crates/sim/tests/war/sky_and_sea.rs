@@ -115,3 +115,38 @@ fn gunboats_go_up_the_river_to_the_first_town_of_the_enemy() {
     g.owner[town("hukow")] = AXIS;
     assert!(g.in_reach(AXIS, kiukiang));
 }
+
+#[test]
+fn a_division_goes_by_sea_and_is_fed_over_the_beach() {
+    let mut g = quiet("korea");
+    let u = unit_of(&g, "rok1").unwrap();
+    let (pusan, inchon) = (place(&g, "pusan"), place(&g, "inchon"));
+    put(&mut g, u, pusan);
+    let north = unit_of(&g, "nk4").unwrap();
+    let sinuiju = place(&g, "sinuiju");
+    let sail = |unit, to| Command::Move { unit, to };
+    // The North has no ships, and nobody lands where there is no beach.
+    put(&mut g, north, sinuiju);
+    assert!(!g.landing(CW, place(&g, "seoul")));
+    let town = g.map.town(inchon).unwrap();
+    g.owner[town] = AXIS;
+    g.command(CW, sail(u, inchon)).unwrap();
+    run(&mut g, 5.0);
+    assert!(g.afloat(u));
+    let mut secs = 0;
+    while g.units[u].hex != inchon && secs < 400 {
+        run(&mut g, 1.0);
+        secs += 1;
+    }
+    assert_eq!(g.units[u].hex, inchon);
+    assert!(!g.afloat(u));
+    assert_eq!(g.owner[town], CW);
+    let beach = |d: &cna_sim::Dump| d.side == CW && d.base != Base::Field && d.hex == inchon;
+    assert!(g.dumps.iter().any(beach));
+    // The other way round: the North stays on land.
+    let wonsan = place(&g, "wonsan");
+    put(&mut g, north, wonsan);
+    let _ = g.command(AXIS, sail(north, place(&g, "samchok")));
+    run(&mut g, 20.0);
+    assert!(!g.afloat(north));
+}
