@@ -121,6 +121,88 @@ export const MONUMENTS = {
     hip(kit, 0.78, 0.5, [0, 1.17, 0], 0.22, tile, 0.42);
     return kit.done();
   },
+  /** Korea: a gate of a walled town, a pavilion of painted wood on an arch of stone. */
+  gatehouse: ({ tile }: Dyes) => {
+    const kit = new Kit();
+    kit.box([1.0, 0.34, 0.5], [0, 0, 0], "#b0a58f");
+    for (const z of [-0.26, 0.26]) kit.box([0.26, 0.24, 0.02], [0, 0, z], "#2e2a26");
+    for (const x of [-0.36, -0.12, 0.12, 0.36])
+      for (const z of [-0.15, 0.15]) kit.box([0.04, 0.24, 0.04], [x, 0.34, z], "#8c3b2e");
+    kit.box([0.84, 0.05, 0.42], [0, 0.56, 0], "#4d7566");
+    hip(kit, 1.16, 0.72, [0, 0.61, 0], 0.13, tile, 0.86);
+    gable(kit, 0.8, 0.34, [0, 0.7, 0], 0.16, tile, 0.05, "#8c3b2e");
+    return kit.done();
+  },
+  /** The South Gate of Seoul: two roofs on a base of big stones. */
+  namdaemun: ({ tile }: Dyes) => {
+    const kit = new Kit();
+    const [stone, red, green] = ["#b8ad97", "#8c3b2e", "#4d7566"];
+    kit.box([1.9, 0.52, 0.92], [0, 0, 0], stone);
+    for (const z of [-0.47, 0.47]) kit.box([0.36, 0.4, 0.02], [0, 0, z], "#2a2622");
+    kit.box([1.9, 0.09, 0.06], [0, 0.52, 0.43], stone).box([1.9, 0.09, 0.06], [0, 0.52, -0.43], stone);
+    for (const x of [-0.92, 0.92]) kit.box([0.06, 0.09, 0.92], [x, 0.52, 0], stone);
+    kit.box([1.3, 0.28, 0.5], [0, 0.52, 0], red);
+    kit.box([1.38, 0.06, 0.58], [0, 0.78, 0], green);
+    hip(kit, 1.86, 1.02, [0, 0.83, 0], 0.17, tile, 1.2);
+    kit.box([1.18, 0.2, 0.4], [0, 0.97, 0], red);
+    kit.box([1.26, 0.06, 0.48], [0, 1.15, 0], green);
+    hip(kit, 1.7, 0.86, [0, 1.2, 0], 0.13, tile, 1.24);
+    gable(kit, 1.16, 0.4, [0, 1.3, 0], 0.2, tile, 0.05, red);
+    return kit.done();
+  },
+  /** The Capitol in Seoul: granite, with a green dome over the middle. Japan built it as the seat of its governor. */
+  capitol: ({ shade }: Dyes) => {
+    const kit = new Kit();
+    const pale = "#d5cfc0";
+    kit.box([2.2, 0.62, 0.9], [0, 0, 0], pale);
+    kit.box([2.28, 0.05, 0.98], [0, 0.6, 0], "#e6e1d3");
+    for (const x of [-0.98, 0.98]) kit.box([0.36, 0.72, 1.02], [x, 0, 0], pale);
+    kit.box([0.6, 0.76, 1.06], [0, 0, 0], pale);
+    for (let i = 0; i < 6; i++) kit.drum(0.028, 0.03, 0.5, [-0.25 + i * 0.1, 0.1, 0.56], "#e6e1d3", 6);
+    windows(kit, 2.0, 0.92, [0.12, 0.38], 11, shade);
+    kit.drum(0.24, 0.27, 0.2, [0, 0.76, 0], pale, 12);
+    kit.dome(0.25, [0, 0.95, 0], "#6f9184", 12);
+    kit.drum(0.04, 0.05, 0.14, [0, 1.18, 0], "#6f9184", 6);
+    return kit.done();
+  },
+  /** Suwon: a wall of stone and brick round a town, with a gate. */
+  hwaseong: ({ tile }: Dyes) => {
+    const kit = new Kit();
+    const stone = "#ada28c";
+    walls(kit, [1.7, 1.5], 0.2, stone, (x, z) => {
+      kit.box([0.2, 0.28, 0.2], [x, 0, z], stone);
+      hip(kit, 0.34, 0.34, [x, 0.36, z], 0.12, tile, 0.1);
+      kit.box([0.16, 0.1, 0.16], [x, 0.28, z], "#8c3b2e");
+    });
+    for (const z of [-0.75, 0.75]) {
+      kit.box([0.5, 0.3, 0.26], [0, 0, z], stone);
+      kit.box([0.14, 0.2, 0.28], [0, 0, z], "#2a2622");
+      kit.box([0.36, 0.14, 0.16], [0, 0.3, z], "#8c3b2e");
+      hip(kit, 0.6, 0.36, [0, 0.43, z], 0.16, tile, 0.36);
+    }
+    return kit.done();
+  },
+  /** A temple in the hills: halls on terraces, and two small pagodas of stone. */
+  sachal: ({ tile }: Dyes) => {
+    const kit = new Kit();
+    const [stone, red] = ["#b0a58f", "#8c3b2e"];
+    kit.box([1.7, 0.1, 1.3], [0, 0, 0], stone).box([1.4, 0.1, 0.6], [0, 0.1, -0.3], stone);
+    for (const [x, z, w, y] of [
+      [0, -0.32, 0.72, 0.2],
+      [-0.6, 0.22, 0.4, 0.1],
+      [0.6, 0.22, 0.4, 0.1],
+    ]) {
+      kit.box([w, 0.24, 0.34], [x, y, z], red);
+      hip(kit, w + 0.26, 0.6, [x, y + 0.24, z], 0.12, tile, w);
+      gable(kit, w * 0.85, 0.34, [x, y + 0.31, z], 0.15, tile, 0.05, red);
+    }
+    for (const x of [-0.22, 0.22])
+      for (let i = 0; i < 3; i++) {
+        kit.box([0.12 - i * 0.025, 0.09, 0.12 - i * 0.025], [x, 0.1 + i * 0.12, 0.3], "#cfc6b1");
+        kit.box([0.18 - i * 0.03, 0.025, 0.18 - i * 0.03], [x, 0.19 + i * 0.12, 0.3], "#cfc6b1");
+      }
+    return kit.done();
+  },
   /** Burma: a small white pagoda with a gold top. */
   zedi: () => {
     const kit = new Kit();
@@ -506,6 +588,21 @@ export const MONUMENTS = {
     windows(kit, 0.6, 0.46, [0.52, 0.74, 0.96, 1.18, 1.4], 5, shade, -0.08);
     kit.box([0.3, 0.2, 0.3], [0.1, 1.7, -0.08], wall);
     kit.box([0.5, 0.12, 0.03], [0.1, 0.24, 0.41], "#a8483a");
+    return kit.done();
+  },
+  /** Kallang Airport of 1937: a round grass field by the sea, a white terminal with a glass drum, and a hangar. */
+  airfield: ({ iron }: Dyes) => {
+    const kit = new Kit();
+    const wall = "#efe8d6";
+    kit.drum(1.1, 1.14, 0.03, [0, 0, 0], "#86a052", 24);
+    kit.box([1.7, 0.006, 0.12], [0, 0.03, 0.1], "#a9b070");
+    kit.box([0.12, 0.006, 1.7], [0, 0.03, 0.1], "#a9b070");
+    kit.box([0.95, 0.15, 0.2], [0, 0.03, -0.82], wall);
+    kit.drum(0.14, 0.14, 0.34, [0, 0.03, -0.8], wall, 12);
+    kit.drum(0.11, 0.11, 0.08, [0, 0.37, -0.8], "#6d8b90", 12);
+    kit.drum(0.13, 0.13, 0.02, [0, 0.45, -0.8], wall, 12);
+    kit.box([0.5, 0.22, 0.34], [0.82, 0.03, -0.62], "#c9c1ae", -0.6);
+    kit.box([0.52, 0.03, 0.36], [0.82, 0.25, -0.62], iron, -0.6);
     return kit.done();
   },
   /** A green hill with a gate, barracks, a flagstaff and a light. */
@@ -905,6 +1002,7 @@ export const LANDMARKS: Record<string, Landmark> = {
   },
   "Cathay Building": { shape: "cathay", size: 0.13, town: "Singapore", off: [0.05, -0.4] },
   "Fort Canning": { shape: "hillfort", size: 0.17, town: "Singapore", off: [-0.62, -0.08] },
+  "Kallang Airport": { shape: "airfield", size: 0.17, town: "Singapore", off: [1.0, -0.3], turn: 0.4 },
   "Naval Base": { shape: "navalbase", size: 0.24, turn: Math.PI },
   "Johore Battery": { shape: "bigguns", size: 0.2, turn: 1.2 },
   "Buona Vista Battery": { shape: "bigguns", size: 0.18, turn: -0.3 },
@@ -937,4 +1035,10 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Takachiho Shrine": { shape: "shrine", size: 0.17 },
   "Usa Shrine": { shape: "shrine", size: 0.2 },
   "Dazaifu Shrine": { shape: "shrine", size: 0.17 },
+  "South Gate": { shape: "namdaemun", size: 0.17 },
+  Capitol: { shape: "capitol", size: 0.17 },
+  "Suwon Fortress": { shape: "hwaseong", size: 0.2 },
+  "Taedong Gate": { shape: "gatehouse", size: 0.2 },
+  "Pulguk Temple": { shape: "sachal", size: 0.2 },
+  "Haein Temple": { shape: "sachal", size: 0.2 },
 };
