@@ -341,6 +341,89 @@ body.low #labels {
   color: var(--ink);
   background: var(--amber);
 }
+/* A few words under the bar, what the last round cost, and how it ended. */
+.clash > span,
+.outcome {
+  padding: 1px 6px 2px;
+  border-radius: 3px;
+  color: #fff4dc;
+  background: #14110ae0;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.clash > span {
+  margin-top: 2px;
+}
+.clash > span:empty {
+  display: none;
+}
+.clash > span.good,
+.outcome.good {
+  color: #b9e08a;
+}
+.clash > span.bad,
+.outcome.bad {
+  color: #ff9d80;
+}
+.outcome {
+  font-size: 13.5px;
+  padding: 3px 9px 4px;
+  animation: outcome 4.5s both;
+}
+/* Beside the bar, on the side of whoever lost it. */
+#labels .loss {
+  display: flex;
+  justify-content: space-between;
+  width: 184px;
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#labels .loss > b:empty {
+  visibility: hidden;
+}
+#labels .loss > b {
+  width: 40px;
+  color: #ffc9b5;
+  background: #14110ae0;
+  border-radius: 3px;
+  text-align: center;
+  animation: loss 2.3s ease-out both;
+}
+@keyframes loss {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  15% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@keyframes outcome {
+  from,
+  to {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #labels .loss > b {
+    animation: none;
+  }
+}
 .clash .tug {
   width: 92px;
   height: 9px;

@@ -1,7 +1,7 @@
 // What is drawn over the map: who is picked, where they are going, fights and supply lines.
 import { PENCIL, SIDE } from "../data/look.ts";
 import type { Grid } from "../sim/hex.ts";
-import type { Unit } from "../sim/session.ts";
+import type { Battle, Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import type { Convoys } from "./convoys.ts";
@@ -116,11 +116,39 @@ export class Overlay {
     this.pinged(w);
     for (const b of session.battles) {
       if (!desk.menu && !session.sight[b.hex]) continue;
+      if (!desk.menu && desk.layer !== "plan") this.assault(b, time, w);
       const part = 1 - b.wait / session.catalog.roundSecs;
       strokes.ring(b.x, b.z, 0.62 * Math.max(w, 0.8), 0.07 * w, "#2a1a12", 0.45);
       strokes.ring(b.x, b.z, 0.62 * Math.max(w, 0.8), 0.07 * w, ATTACK, 0.95, Math.min(Math.max(part, 0), 1));
     }
     strokes.done();
+  }
+
+  /** Arrows from those who attack: the more of them there are, the broader. They run while it goes their way. */
+  private assault(b: Battle, time: number, w: number) {
+    const { session } = this.desk;
+    const strong = Math.max(...session.attackers(b).map((u) => u.strength), 1);
+    for (const u of session.attackers(b)) {
+      const at = this.army.units.get(u.id);
+      if (!at || u.side !== b.side) continue;
+      const long = Math.hypot(b.x - at.x, b.z - at.z);
+      if (long < 0.3) continue;
+      // As far as the ring round the fight.
+      const t = Math.max(0.35, 1 - (0.62 * Math.max(w, 0.8)) / long);
+      const tip: Spot = [at.x + (b.x - at.x) * t, at.z + (b.z - at.z) * t];
+      const wide = (0.09 + 0.08 * (u.strength / strong)) * w;
+      const [from, head] = [[at.x, at.z] as Spot, wide * 3.6];
+      // Up to the head, or the line would stick out of it.
+      const neck = Math.max(0, 1 - (head * 0.8) / (long * t));
+      const end: Spot = [at.x + (tip[0] - at.x) * neck, at.z + (tip[1] - at.z) * neck];
+      this.strokes.line([from, end], wide * 2, PICK, 0.95);
+      this.strokes.arrow(from, tip, head * 1.3, PICK, 0.95);
+      this.strokes.line([from, end], wide, PENCIL.move[u.side], 1);
+      this.strokes.arrow(from, tip, head, PENCIL.move[u.side], 1);
+      // No road has these. They stand still when the attack gets nowhere.
+      const runs = b.rounds && b.edge >= 1 ? time * w * 0.9 : 0;
+      this.strokes.chevrons([from, end], wide * 0.42, 0.45 * w, runs, PICK, 0.95);
+    }
   }
 
   /** Mines, forts, prisoners and spoiled wells, with the marks of staff maps. */

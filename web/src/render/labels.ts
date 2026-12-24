@@ -1,5 +1,6 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
 import { rope } from "../ui/pull.ts";
+import { outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
@@ -8,7 +9,7 @@ import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
 import { Grid } from "../sim/hex.ts";
-import type { Town } from "../sim/session.ts";
+import type { Battle, Town } from "../sim/session.ts";
 import type { Camera } from "./camera.ts";
 import type { Ground } from "./ground.ts";
 
@@ -24,6 +25,25 @@ type Tag = {
   on: boolean;
   under: boolean;
 };
+/** What the map remembers of a fight, to tell what the last round cost and how it ended. */
+type Known = {
+  side: number;
+  rounds: number;
+  hurt: [number, number];
+  defenders: number[];
+  x: number;
+  z: number;
+  down: number;
+  /** When the last round was fought, and when the fight ended. */
+  struck: number;
+  ended: number;
+  cost: [number, number];
+  how: [string, string];
+};
+/** Milliseconds that the losses of a round, and the end of a fight, stay on the map. */
+const [LOSSES, ENDED] = [2300, 4500];
+/** Faster than this the rounds come too fast to read. */
+const READABLE = 8;
 /** On the screen: left, top, right, bottom. */
 type Box = [number, number, number, number];
 const HUD = "#left, #when, #news .news, #tools, .card, #strip, #mini, .menu";
@@ -39,6 +59,8 @@ const ROOM = 14;
 const FAR = 62;
 /** The red burst that marks a battle on a map, with crossed swords. */
 const BURST = `<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path class="star" d="${star(11, 19.5, 13.5)}"/><path class="swords" d="M12 11.5L26 26M28 11.5L14 26M23.5 28.5l5-5M16.5 28.5l-5-5M26.5 26.5l2.5 2.5M13.5 26.5L11 29"/></svg>`;
+/** Over a fight: the burst, the bar, and a few words. */
+const CLASH = `${BURST}<i><b></b></i><span></span>`;
 /** What a unit is doing, as a small sign. */
 const sign = (d: string) => `<svg class="does" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
 const DOES: Record<string, string> = {
@@ -79,6 +101,8 @@ export class Labels {
   private over = false;
   /** Where each town's name went the last time: below, right, left, above, or further down. */
   private spots: number[] = [];
+  private fights = new Map<string, Known>();
+  private war = -1;
   private desk: Desk;
   private camera: Camera;
   private ground: Ground;
@@ -106,6 +130,7 @@ export class Labels {
     const tag = this.tag(key, kind, html);
     const [px, py, front] = this.camera.screen(x, this.ground.height(x, z) + lift, z);
     this.show(tag, px, py + down, front);
+    return tag;
   }
   /** The tag of this name, made if need be, with its text and look. */
   private tag(key: string, kind: string, html: string) {
@@ -331,6 +356,9 @@ export class Labels {
   /** Over each fight: who is in it, which way it leans, and what it has cost so far. A click opens its card. */
   private clashes(far: number) {
     const { session } = this.desk;
+    const now = performance.now();
+    if (this.war !== this.desk.wars) this.fights.clear();
+    this.war = this.desk.wars;
     const shown: { hex: number; from: number[] }[] = [];
     for (const b of session.battles) {
       if (!session.sight[b.hex]) continue;
@@ -343,14 +371,72 @@ export class Labels {
       shown.push({ hex: b.hex, from: from.map((u) => u.hex) });
       // The end of each side is where that side stands.
       const [look, style] = rope(b, first.x > b.x ? 1 - b.side : b.side);
-      const css = Object.entries(style).map((s) => s.join(":"));
-      const html = `${BURST}<i class="${look}" style="${css.join(";")}"><b></b></i>`;
       // Above all who fight, and what is written over them.
       const { placed, size, group } = this.counters;
       const spots = [...from, ...to].map((u) => (group.visible && placed.get(u.id)) || u);
       const top = Math.min(...spots.map((p) => p.z)) - (group.visible ? size * 0.52 : 0.3);
       const x = (Math.min(...spots.map((p) => p.x)) + Math.max(...spots.map((p) => p.x))) / 2;
-      this.put(`fight:${b.hex}`, "clash", html, x, top, 0, this.desk.settings.info && far < FAR ? -20 : -4);
+      const words = this.desk.settings.info && far < FAR;
+      const down = words ? -33 : -4;
+      const tag = this.put(`fight:${b.hex}`, "clash", CLASH, x, top, 0, down);
+      // Only what changed, so that the bar slides from round to round.
+      const [bar, text] = [tag.el.children[1] as HTMLElement, tag.el.children[2] as HTMLElement];
+      if (bar.className !== look) bar.className = look;
+      for (const [k, v] of Object.entries(style))
+        if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v);
+      const [say, tone] = words ? verdict(b, session.watching ? -1 : session.side) : ["", ""];
+      if (text.textContent !== say) text.textContent = say;
+      if (text.className !== tone) text.className = tone;
+      this.remember(b, `${b.hex}:${b.side}`, { x, z: top, down, defenders: to.map((u) => u.id) }, now);
+      // The end of each side is where that side stands, for what it lost too.
+      const known = this.fights.get(`${b.hex}:${b.side}`)!;
+      if (!words || session.speed > READABLE || now - known.struck > LOSSES) continue;
+      const cost = look.includes(`left${b.side}`) ? known.cost : [known.cost[1], known.cost[0]];
+      const html = cost.map((c) => `<b>${c < 0.5 ? "" : `−${Math.round(c)}%`}</b>`).join("");
+      this.put(`loss:${b.hex}:${b.side}:${b.rounds}`, "loss", html, x, top, 0, down - 15);
+    }
+    this.finished(now, far);
+  }
+  private remember(b: Battle, key: string, at: Pick<Known, "x" | "z" | "down" | "defenders">, now: number) {
+    const was = this.fights.get(key);
+    const again = was && !was.ended && was.rounds <= b.rounds;
+    const known: Known = again
+      ? Object.assign(was, at)
+      : {
+          ...at,
+          side: b.side,
+          rounds: b.rounds,
+          hurt: [b.hurtAttacker, b.hurtDefender],
+          struck: -LOSSES,
+          ended: 0,
+          cost: [0, 0],
+          how: ["", ""],
+        };
+    if (b.rounds > known.rounds) {
+      known.cost = [b.hurtAttacker - known.hurt[0], b.hurtDefender - known.hurt[1]];
+      [known.rounds, known.hurt, known.struck] = [b.rounds, [b.hurtAttacker, b.hurtDefender], now];
+    }
+    this.fights.set(key, known);
+  }
+  /** Says for a while how a fight came out. */
+  private finished(now: number, far: number) {
+    const { session, settings } = this.desk;
+    const on = new Set(session.battles.map((b) => `${b.hex}:${b.side}`));
+    for (const [key, f] of this.fights) {
+      if (on.has(key)) continue;
+      const hex = Number(key.split(":")[0]);
+      if (!f.ended) {
+        f.ended = now;
+        const held = f.defenders.some((id) => session.units.get(id)?.hex === hex);
+        f.how = outcome(f.side, held, session.watching ? -1 : session.side);
+      }
+      // Of what we cannot see we know no end, and one without a round is not worth a word.
+      if (now - f.ended > ENDED || !f.rounds || !session.sight[hex] || session.speed > READABLE) {
+        this.fights.delete(key);
+        continue;
+      }
+      if (settings.info && far < FAR)
+        this.put(`end:${key}`, `outcome ${f.how[1]}`, f.how[0], f.x, f.z, 0, f.down);
     }
   }
   /** Above each unit: what it does. For yours also trouble in words, or else cohesion and what it carries. */
