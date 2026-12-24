@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.49",
+    date: "2026-12-25",
+    title: "What the dice mean",
+    summary: "The card of a fight says in words who is stronger, and what each side's die means.",
+    kinds: {
+      New: [
+        "The card of a fight says which side is stronger, and apart from that how well each side shot. The dice are not rolled against each other.",
+        "Point at a die on the map to read what it means.",
+      ],
+    },
+  },
+  {
     version: "0.48",
     date: "2026-12-25",
     title: "Round by round",
