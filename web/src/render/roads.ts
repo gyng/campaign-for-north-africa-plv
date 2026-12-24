@@ -53,8 +53,15 @@ function laid(rails: boolean) {
         vec3 steel = mix(vec3(0.16, 0.1, 0.07), vec3(0.6, 0.59, 0.56), 1.0 - smoothstep(0.02, 0.075, abs(off - 0.78)) * (1.0 - smoothstep(0.03, 0.12, px)));
         diffuseColor = vec4(mix(wood, steel, rail), max(bar * 0.92, rail));`
           : `#include <color_fragment>
-        vec2 stone = floor(metres * 4.0);
-        float grain = mix(chip(stone), 0.5, smoothstep(0.1, 0.3, fwidth(metres.x)));
+        vec2 p = metres * 5.5, cell = floor(p);
+        // Each stone is nearest to a point of its own.
+        float near = 9.0, grain = 0.5;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+          vec2 c = cell + vec2(i, j);
+          float d = distance(p, c + vec2(chip(c), chip(c + 17.0)));
+          if (d < near) { near = d; grain = chip(c + 31.0); }
+        }
+        grain = mix(grain * (1.1 - 0.5 * near), 0.5, smoothstep(0.1, 0.3, fwidth(metres.x)));
         diffuseColor.rgb *= 0.72 + 0.5 * grain;
         // Oil between the rails, and dust from the land at the foot.
         diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.2, 0.75, abs(metres.x)));`,

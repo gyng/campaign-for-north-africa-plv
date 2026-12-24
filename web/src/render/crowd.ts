@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { CAMO } from "../data/look.ts";
 import { MODELS, type ModelName } from "./models.ts";
 import { SHIPS } from "./models/ships.ts";
+import { WEAR } from "./patina.ts";
 
 type Set_ = { mesh: THREE.InstancedMesh; state: THREE.InstancedBufferAttribute | null; used: number };
 
@@ -76,6 +77,16 @@ function coated() {
           coat = band < 0.2 ? mix(hue, silver, 0.85) : band < 0.45 ? mix(hue, slate, 0.8) : hue;
         }
         diffuseColor.rgb *= vColor.rgb * mix(vec3(1.0), coat, step(0.5, pattern));
+        // Plates and their edges, paint that has faded, and bare metal where boots and stones have been.
+        vec3 bent = abs(normalize(cross(dFdx(own), dFdy(own))));
+        vec2 flat_ = bent.y > 0.6 ? own.xz : bent.x > bent.z ? own.zy : own.xy;
+        vec2 e = fwidth(flat_ / 0.9), d = abs(fract(flat_ / 0.9 - 0.27) - 0.5);
+        vec2 gap = 0.5 - d;
+        float line = max((1.0 - smoothstep(0.01, 0.01 + e.x, gap.x)) * (1.0 - smoothstep(0.2, 0.6, e.x)), (1.0 - smoothstep(0.01, 0.01 + e.y, gap.y)) * (1.0 - smoothstep(0.2, 0.6, e.y)));
+        float mine = step(0.5, pattern);
+        diffuseColor.rgb *= 1.0 - 0.3 * line * mine;
+        diffuseColor.rgb *= 1.0 + mine * (0.26 * blot(own * vec3(2.3, 1.7, 2.3)) - 0.13);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.29, 0.27), 0.45 * mine * smoothstep(0.74, 0.86, blot(own * 5.5 + 9.0)) * (1.0 - smoothstep(0.1, 0.5, e.x)));
         float low = (1.0 - smoothstep(0.1, 1.3, own.y)) * step(0.01, own.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, sand, low * (0.12 + 0.18 * dry));
         float burnt = soot * smoothstep(0.1, 0.45, blot(own * 1.7) + soot * 0.35);
@@ -98,21 +109,9 @@ function plated() {
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 own;")
       .replace("#include <begin_vertex>", "vec3 transformed = position; own = position;");
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>
-        varying vec3 own;
-        float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-        float soft2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
-        /** 1 on the lines between whole numbers, as wide as \`w\`. */
-        float seam(float v, float w) { float d = abs(fract(v - 0.5) - 0.5), e = fwidth(v);
-          return (1.0 - smoothstep(w, w + e, d)) * (1.0 - smoothstep(0.25, 0.7, e)); }`,
-      )
-      .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${WEAR}`).replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
         vec3 face = abs(normalize(cross(dFdx(own), dFdy(own))));
         vec3 paint = diffuseColor.rgb;
         float wood = smoothstep(1.35, 1.7, paint.r / max(paint.b, 0.001));
@@ -145,7 +144,7 @@ function plated() {
           paint *= 0.86 + 0.22 * soft2(vec2(along * 3.0, own.y * 9.0));
         }
         diffuseColor.rgb = paint;`,
-      );
+    );
   };
   return m;
 }

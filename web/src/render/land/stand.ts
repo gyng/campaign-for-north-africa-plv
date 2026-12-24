@@ -1,6 +1,7 @@
 // Many copies of things that never move: trees and houses. Each copy picks its own level of detail by its
 // distance, so nothing pops: near ones are swapped one by one, and the last level sinks into the ground.
 import * as THREE from "three";
+import { BUILT, WEAR } from "../patina.ts";
 import { CUT, leafPicture } from "./leaves.ts";
 
 export type Level = {
@@ -94,13 +95,20 @@ function faded(
       );
     if (habit) dress(s, habit);
     // Only the walls take the colour of the house. No two roofs are quite alike.
-    if (built)
-      s.vertexShader = s.vertexShader.replace(
-        "#include <color_vertex>",
-        `float walled = smoothstep(0.86, 0.93, min(color.r, min(color.g, color.b)));
-        float own = fract(sin(dot(instanceMatrix[3].xz, vec2(39.3, 11.1))) * 917.3);
-        vColor = vec4(color * mix(vec3(0.84 + 0.3 * own), instanceColor.rgb, walled), 1.0);`,
-      );
+    if (built) {
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 own; varying vec2 own2;")
+        .replace(
+          "#include <color_vertex>",
+          `float walled = smoothstep(0.86, 0.93, min(color.r, min(color.g, color.b)));
+        float apart = fract(sin(dot(instanceMatrix[3].xz, vec2(39.3, 11.1))) * 917.3);
+        own = position; own2 = vec2(apart);
+        vColor = vec4(color * mix(vec3(0.84 + 0.3 * apart), instanceColor.rgb, walled), 1.0);`,
+        );
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", `#include <common>\nvarying vec2 own2;\n${WEAR}`)
+        .replace("#include <color_fragment>", `#include <color_fragment>\n${BUILT}`);
+    }
     if (sways)
       s.vertexShader = s.vertexShader.replace(
         "vec3 transformed = position * grown;",

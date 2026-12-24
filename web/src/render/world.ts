@@ -352,6 +352,7 @@ export class World {
     for (const o of [
       this.army.crowd.group,
       this.convoys.group,
+      this.trains.group,
       this.flights.group,
       this.flags.group,
       this.fx.points,

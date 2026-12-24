@@ -343,11 +343,12 @@ type EngineName = keyof typeof ENGINES;
 const EUROPE: Stock = { long: 8.4, body: "#6b3d2c", roof: "#77756d" };
 const BRITAIN: Stock = { long: 6.4, body: "#6f6e69", roof: "#b9b5a6" };
 const SOVIET: Stock = { long: 7.2, body: "#7a3a2a", roof: "#5f6a5c" };
-const JAPAN: Stock = { long: 7.2, body: "#33312f", roof: "#4a4845" };
+const JAPAN: Stock = { long: 7.2, body: "#4b423a", roof: "#6a6760" };
 const COLONY: Stock = { long: 9.2, body: "#73706a", roof: "#a9a79b", bogies: true };
 const CHINA: Stock = { long: 9.6, body: "#5b3b30", roof: "#6d6a63", bogies: true };
 
-type Set_ = [engine: EngineName, tender: number, stock: Stock];
+/** The last is painted on the wagons: the railway, and a number that we made up. */
+type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
 /**
  * The trains of each side in each theatre, the first side first.
  * - africa: LMS 8Fs worked in Egypt from the end of 1941. Before that a 2-6-0 stands for Egypt's own engines. The Italian
@@ -361,35 +362,35 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock];
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
   africa: [
-    ["italian", 0, { ...EUROPE, long: 7 }],
-    ["stanier", 6.2, BRITAIN],
+    ["italian", 0, { ...EUROPE, long: 7 }, "F.S.|1 042 617"],
+    ["stanier", 6.2, BRITAIN, "E.S.R.|18342"],
   ],
   malaya: [
-    ["pacific", 6.6, COLONY],
-    ["pacific", 6.6, COLONY],
+    ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
+    ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
   ],
   burma: [
-    ["c56", 5.6, COLONY],
-    ["yd", 6.6, COLONY],
+    ["c56", 5.6, COLONY, "B.R.|21408"],
+    ["yd", 6.6, COLONY, "B.R.|21408"],
   ],
   holland: [
-    ["br50", 7.4, EUROPE],
-    ["austerity", 6.4, BRITAIN],
+    ["br50", 7.4, EUROPE, "Deutsche Reichsbahn|Kassel 23 817"],
+    ["austerity", 6.4, BRITAIN, "W.D.|70318"],
   ],
   china: [
-    ["j9600", 6, JAPAN],
-    ["kf", 9, CHINA],
+    ["j9600", 6, JAPAN, "ワム|23817"],
+    ["kf", 9, CHINA, "粤漢鐵路|1038"],
   ],
   russia: [
-    ["g10", 6.4, EUROPE],
-    ["e", 7, SOVIET],
+    ["g10", 6.4, EUROPE, "Deutsche Reichsbahn|Kassel 23 817"],
+    ["e", 7, SOVIET, "НКПС|615-204"],
   ],
   kyushu: [
-    ["d51", 7, JAPAN],
-    ["d51", 7, JAPAN],
+    ["d51", 7, JAPAN, "ワム|23817"],
+    ["d51", 7, JAPAN, "ワム|23817"],
   ],
 };
-export const EARLY: Set_ = ["mogul", 5.8, BRITAIN];
+export const EARLY: Set_ = ["mogul", 5.8, BRITAIN, "E.S.R.|18342"];
 
 export const CARS = [
   "engine",
