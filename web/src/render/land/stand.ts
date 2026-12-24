@@ -21,6 +21,19 @@ export type Copy = { x: number; y: number; z: number; turn: number; size: number
 const SHADE_REACH = 50;
 /** Where the camera is. One for all, because shadows are drawn from the sun and must pick the same. */
 const eye = { value: new THREE.Vector3(0, 40, 0) };
+/** The hour for the wind in the leaves, and how strong it blows. */
+const breeze = { value: new THREE.Vector2(0, 1) };
+export const blow = (time: number, strength: number) => void breeze.value.set(time, strength);
+/**
+ * Trees lean with the gusts that go over the land. Only what is seen does so, and only near the camera: their shadows
+ * keep still, because shadows that crawl look like flicker.
+ */
+const SWAY = `
+  float tall = length(instanceMatrix[1].xyz);
+  float gust = 0.5 + 0.5 * sin(breeze.x * 0.55 - root.x * 0.5 - root.z * 0.23);
+  float shiver = sin(breeze.x * 2.3 + luck * 6.28 + position.x * 5.0 + position.z * 4.0);
+  float bend = position.y * position.y * (0.05 * gust + 0.012 * shiver) * breeze.y * (1.0 - smoothstep(12.0, 20.0, away));
+  transformed += transpose(mat3(instanceMatrix)) * vec3(0.9, 0.0, 0.42) * bend / max(tall, 0.001) * grown;`;
 /** Call this first in each frame, then `update` on every stand. */
 export const lookFrom = (at: THREE.Vector3) => void eye.value.copy(at);
 /** Copies differ this much in where they change over. */
@@ -41,13 +54,16 @@ export type Habit = {
   snow: string;
 };
 /** The last level sinks as it fades. The others give way to the next at once. */
-function faded(m: THREE.Material, from: number, to: number, last: boolean, habit?: Habit) {
+function faded(m: THREE.Material, from: number, to: number, last: boolean, sways: boolean, habit?: Habit) {
   // Two shaders that differ only in what they are given here would otherwise be taken for one.
-  m.customProgramCacheKey = () => `plants ${!!habit} ${!!habit?.turned}`;
+  m.customProgramCacheKey = () => `plants ${!!habit} ${!!habit?.turned} ${sways}`;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { eye, span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) } });
+    Object.assign(s.uniforms, { eye, breeze, span: { value: new THREE.Vector3(from, to, last ? 0.85 : 1) } });
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 eye;\nuniform vec3 span;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform vec3 eye;\nuniform vec3 span;\nuniform vec2 breeze;",
+      )
       .replace(
         "#include <begin_vertex>",
         `vec3 root = instanceMatrix[3].xyz;
@@ -58,6 +74,11 @@ function faded(m: THREE.Material, from: number, to: number, last: boolean, habit
         vec3 transformed = position * grown;`,
       );
     if (habit) dress(s, habit);
+    if (sways)
+      s.vertexShader = s.vertexShader.replace(
+        "vec3 transformed = position * grown;",
+        `vec3 transformed = position * grown;${SWAY}`,
+      );
     // Leaves are lit by the way their plant bulges there, whichever side of them is seen.
     s.fragmentShader = s.fragmentShader.replace(
       "#include <normal_fragment_begin>",
@@ -127,8 +148,8 @@ export class Stand {
       const dark = new THREE.MeshDepthMaterial({ side });
       return {
         ...l,
-        look: faded(plain, l.from, l.to, last, habit),
-        shade: faded(dark, l.from, l.to, last, habit),
+        look: faded(plain, l.from, l.to, last, l.shape.hasAttribute("uv"), habit),
+        shade: faded(dark, l.from, l.to, last, false, habit),
       };
     });
     const squares = new Map<string, Copy[]>();

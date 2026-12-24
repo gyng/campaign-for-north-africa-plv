@@ -31,6 +31,7 @@ import { Flights } from "./flights.ts";
 import { Daylight } from "./daylight.ts";
 import { Flags } from "./flags.ts";
 import { Front } from "./front.ts";
+import { blow } from "./land/stand.ts";
 import { type Air, Weather } from "./weather.ts";
 
 /** Days in a stage. */
@@ -93,7 +94,9 @@ export class World {
   private sheet: Sheet | null = null;
   private desk: Desk;
   private time = 0;
-  private air: Air = { sand: 0.06, rain: 0, heat: 0 };
+  /** How hard the wind shakes the trees. */
+  private gale = 1;
+  private air: Air = { sand: 0.06, rain: 0, heat: 0, snow: false };
   private look = { sun: new THREE.Color(), haze: new THREE.Color(), fill: new THREE.Color() };
 
   private even = false;
@@ -219,7 +222,7 @@ export class World {
   private light(dt: number) {
     const { theatre } = this.desk.session;
     const now = this.now;
-    /** Frost: no wind and no dust, only the light. */
+    /** Frost: snow and a pale light, and no dust. */
     const cold = theatre.look === "steppe" && now === STORM;
     // A storm or rain covers a third of the map, or all of it, so the light follows what is under the camera.
     const third = this.ground.width / 3;
@@ -252,7 +255,7 @@ export class World {
     sun.intensity =
       day.power *
       (1 + (sky.power / 3.1 - 1) * this.share) *
-      (1 + this.lightning(dt, now === RAIN && near) * 1.6);
+      (1 + this.lightning(dt, now === RAIN && near && !this.air.snow) * 1.6);
     // What the ground throws back is sunlight too, so it goes with the sun.
     fill.groundColor.set(this.ground.land.country.bounce).multiplyScalar(0.55 + 0.17 * day.power);
     fill.intensity = day.low;
@@ -276,7 +279,9 @@ export class World {
     this.air = {
       // Only a dry country has dust in the air.
       sand: now === STORM && near && !cold ? 1 : theatre.look === "desert" ? 0.06 : 0,
-      rain: now === RAIN && near ? 0.8 : 0,
+      rain: now === RAIN && near ? 0.8 : cold ? 0.9 : 0,
+      // The great cold brings snow, and so does a wet day in winter.
+      snow: cold || this.ground.uniforms.season.value.y > 0.5,
       heat: now === HOT ? 1 : 0,
     };
     this.shine(target.x, target.z, 5 + distance * 0.62, this.pins.main);
@@ -627,6 +632,9 @@ export class World {
     this.time += dt;
     this.camera.update(dt);
     this.ground.uniforms.time.value = this.time;
+    const rough = this.air.sand + this.air.rain;
+    this.gale += (1 + rough * 1.3 - this.gale) * (1 - Math.exp(-dt));
+    blow(this.time, this.calm.matches ? 0 : this.gale);
     this.ground.uniforms.clear.value =
       this.desk.menu || this.desk.bare || this.desk.photo || this.desk.reel ? 1 : 0;
     this.ground.see(session.sight, dt);

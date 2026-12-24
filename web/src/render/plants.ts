@@ -5,7 +5,20 @@ import * as THREE from "three";
 import { type Country, type Green, SEASON } from "../data/look.ts";
 import type { Ground } from "./ground.ts";
 import { ROWS_TURNED } from "./land/bake.ts";
-import { canopy, fir, giant, leafy, oilPalm, palm, planted, stone, thorn, tree } from "./land/flora.ts";
+import {
+  bamboo,
+  canopy,
+  fir,
+  giant,
+  leafy,
+  mangrove,
+  oilPalm,
+  palm,
+  planted,
+  stone,
+  thorn,
+  tree,
+} from "./land/flora.ts";
 import { COARSE, EDGE } from "./land/frame.ts";
 import { type Copy, type Habit, type Level, lookFrom, Stand } from "./land/stand.ts";
 import { ROW, STANDS } from "./land/surface.ts";
@@ -221,8 +234,42 @@ function wet({ flora, green }: Country): Sort[] {
           },
         ],
       });
+  if (green.bamboo)
+    sorts.push({
+      levels: woods((fine) => bamboo(fine), 13),
+      patch: 6,
+      rules: [
+        {
+          tries: 14,
+          size: [0.17, 0.26],
+          colour: "#8fa65a",
+          other: "#b3ad62",
+          // Where a wood ends, on slopes, and behind houses.
+          chance: (s) =>
+            green.bamboo *
+            Math.min(s.town * 0.8 + s.garden * (0.35 + s.rough + s.mountain) + s.rough * 0.3, 1) *
+            (1 - s.marsh),
+          suits: (p) => (p.way < 0.1 ? 0 : smoothstep(p.clump, 0.58, 0.72)),
+        },
+      ],
+    });
   if (jungly) {
     sorts.push(
+      // Swamps by the sea.
+      {
+        levels: woods((fine) => mangrove(fine, flora), 11),
+        patch: 6,
+        rules: [
+          {
+            tries: 46,
+            size: [0.13, 0.2],
+            colour: "#46643a",
+            other: "#6f8246",
+            chance: (s) => (s.shore < 5 && s.town < 0.3 ? smoothstep(s.marsh, 0.25, 0.7) * 0.9 : 0),
+            suits: (p) => (under(p) ? 0.35 + 0.65 * smoothstep(p.clump, 0.25, 0.5) : 0),
+          },
+        ],
+      },
       // Wild palms, whose heads come up between the trees.
       {
         levels: woods((fine) => palm(fine ? 9 : 6, fine ? 2 : 1, 3, flora), 11, 26),

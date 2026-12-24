@@ -312,3 +312,56 @@ export function oilPalm(fine: boolean, dyes: Dyes) {
     frond(kit, [0, 0.42, 0], k * TURN, 0.74 - k * 0.02, k / count, 0.4, fine ? 2 : 1, false, dyes);
   return kit.done();
 }
+/** A clump of bamboo: stems from one root that lean apart, and bow under their leaves. */
+export function bamboo(fine: boolean) {
+  const kit = new Kit();
+  const roll = dice(23);
+  const count = fine ? 18 : 9;
+  for (let k = 0; k < count; k++) {
+    const turn = k * TURN + roll() * 0.4;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const out = 0.08 + (0.3 * (k + 1)) / count + roll() * 0.08;
+    const tall = 1.15 - out * 0.7 + roll() * 0.16;
+    const wide = fine ? 0.11 : 0.16;
+    const at = (t: number, s: number): Spot => {
+      const far = 0.04 + out * t * t;
+      const y = tall * (0.16 + 1.02 * t - 0.3 * t ** 4) - Math.abs(s) * wide * 0.35;
+      return [cos * far - sin * s * wide, y, sin * far + cos * s * wide];
+    };
+    const lean: Spot = [cos * 0.6, 0.75, sin * 0.6];
+    const light = 0.86 + roll() * 0.3;
+    kit.card(
+      TILE.small,
+      at,
+      WHITE,
+      (t) => light * (0.55 + 0.8 * t),
+      () => lean,
+      fine ? 3 : 2,
+    );
+  }
+  return kit.done();
+}
+/** A mangrove: a low dense head on roots that stand in the mud like legs. */
+export function mangrove(fine: boolean, dyes: Dyes) {
+  const kit = new Kit();
+  if (fine)
+    for (let k = 0; k < 6; k++) {
+      const [cos, sin] = [Math.cos(k * 1.047), Math.sin(k * 1.047)];
+      const edge = 0.03;
+      kit.face(
+        [cos * 0.3 - sin * edge, 0, sin * 0.3 + cos * edge],
+        [cos * 0.3 + sin * edge, 0, sin * 0.3 - cos * edge],
+        [cos * 0.06, 0.42, sin * 0.06],
+        dyes.trunk,
+        [0.5, 0.5, 0.85],
+      );
+    }
+  const tile = TILE.broad;
+  crown(kit, { at: [0.04, 0.5, 0], wide: 0.42, tall: 0.36, seed: 3, tile, tufts: [14, 4] }, fine);
+  crown(
+    kit,
+    { at: [-0.28, 0.4, 0.2], wide: 0.27, tall: 0.26, seed: 8, tile, tufts: [8, 2], light: 0.85 },
+    fine,
+  );
+  return kit.done();
+}

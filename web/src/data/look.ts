@@ -209,6 +209,8 @@ export type Green = {
   wooded: [rough: number, mountain: number];
   /** The share of woods that is conifers. */
   firs: number;
+  /** How much bamboo grows in the hills and round the villages. */
+  bamboo: number;
   /** The share of open ground that is fields, and how much of a rice field is under water, and how much is ripe. */
   tilled: number;
   flooded: number;
@@ -344,6 +346,7 @@ export const COUNTRY: Record<Look, Country> = {
       rock: 1.05,
       wooded: [0.85, 1],
       firs: 0,
+      bamboo: 0.5,
       tilled: 0.25,
       flooded: 0.4,
       ripe: 0.25,
@@ -443,6 +446,7 @@ export const COUNTRY: Record<Look, Country> = {
       rock: 1.4,
       wooded: [0.35, 0.6],
       firs: 0.5,
+      bamboo: 0,
       tilled: 1,
       flooded: 0.3,
       ripe: 0.3,
@@ -542,6 +546,7 @@ export const COUNTRY: Record<Look, Country> = {
       rock: 0.9,
       wooded: [0.22, 0.5],
       firs: 0.45,
+      bamboo: 0.35,
       tilled: 0.9,
       flooded: 0.42,
       ripe: 0.18,
@@ -641,6 +646,7 @@ export const COUNTRY: Record<Look, Country> = {
       rock: 1,
       wooded: [0.72, 0.9],
       firs: 0.55,
+      bamboo: 0.4,
       tilled: 0.85,
       flooded: 0.12,
       ripe: 0.6,
@@ -740,6 +746,7 @@ export const COUNTRY: Record<Look, Country> = {
       rock: 1.3,
       wooded: [0.2, 0.5],
       firs: 0.55,
+      bamboo: 0,
       tilled: 0.62,
       flooded: 0.3,
       ripe: 0.3,
