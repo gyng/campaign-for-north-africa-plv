@@ -16,8 +16,9 @@ const PAPERS = {
   malaya: ["ja"],
   burma: ["ja"],
   kyushu: ["ja"],
-  // Both papers there are set in English.
+  // The papers there are set in English.
   korea: [],
+  canada: [],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

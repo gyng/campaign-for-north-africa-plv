@@ -1,0 +1,102 @@
+# Eastern Canada and the northern states in the summer of 1931. A war that never happened, and that nobody wanted. The plans
+# of both sides are real: Joint War Plan Red (1930) and Defence Scheme No. 1 (1921). Every day of the war itself is ours.
+# Why 1931: the American plan was one year old, the American Mechanized Force and Canada's first Carden Loyds were there,
+# the two new Canadian destroyers had come over, and it was before the cuts of 1932 and before the Statute of Westminster
+# of December 1931, so that a war of Britain's was a war of Canada's without a question. Not in the 1979 board game. new
+[theatre]
+name = "Canada"
+sides = ["United States", "British Empire"]
+flags = ["american", "canadian"]
+nations = ["american", "commonwealth"]
+# A beaten American unit goes to the nearest. The first is also the port of the American warships.
+ends = ["boston albany buffalo detroit bangor", "halifax quebec toronto ottawa"]
+# 41 stages are the 123 days from 1 July to the end of October. The Army War College thought operations hardly possible after that.
+days = 3
+edge = "Main line"
+fleet = false
+leader = ""
+regions = ["Ontario", "Quebec and New England", "the Maritimes"]
+look = "maple"
+source = "A what-if. War Plan Red after Wikipedia and the Army War College study of 1935. Defence Scheme No. 1 after extracts printed by Eayrs. Coasts by Natural Earth. Strengths, ratings and dates are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Farmland"
+wear = 3
+[terrain.rough]
+name = "Wooded hills"
+foot = 4
+motor = 7
+shift = 2
+[terrain.mountain]
+name = "Mountains"
+foot = 5
+motor = 0
+shift = 3
+[terrain.wood]
+name = "Forest"
+foot = 3
+motor = 6
+shift = 1
+[terrain.marsh]
+name = "Marsh"
+# The St. Lawrence is a kilometre wide and more, and nobody had boats enough for an army with its lorries.
+[terrain.river]
+foot = 9
+motor = 0
+shift = 3
+
+# Gravel for the most part. A few main roads had been paved since the war.
+[way]
+road_foot = 1.25
+road_motor = 0.6
+road_wear = 0.6
+
+[weather]
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+
+[supply]
+water = 0.03
+carry = [2.2, 8, 6, 12]
+stores = 0.6
+ammo = 1.2
+beach = 380
+beach_bad = 0.4
+capture = [0.8, 0.3, 0.6, 1]
+trains = [1, 1]
+lift_wait = 1
+rail = 900
+dumps = 14
+dump_gap = 5
+refit = 0.012
+
+[rail]
+# The gauge is the same on both sides of the frontier. What takes time is torn track, blown culverts and finding engines.
+relay = [6, 8]
+trains = [3000, 2400]
+# Three days in a train.
+ride = [36, 36]
+least = 8
+station = 1
+
+[ships]
+tripoli = 5400
+relief = 0.6
+mend = 0.35
+
+[fleet]
+range = 110
+# No warships on the Great Lakes, by the treaty of 1817, which even this war respects. Lake Huron has some 550 hexes here.
+lake = 900
+
+[air]
+# Both air forces are small, and carry little.
+interdict = 0.04
+strike = 0.5
+
+[command]
+garrison = 14
+nerve = [0.7, 0.8]

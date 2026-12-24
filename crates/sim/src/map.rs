@@ -73,6 +73,7 @@ impl Map {
         let mut edge: Vec<usize> = (0..self.grid.len())
             .filter(|&h| self.terrain[h] == Sea)
             .collect();
+        self.leave_lakes(&mut edge);
         for &h in &edge {
             self.from_sea[h] = 0;
         }
@@ -90,6 +91,36 @@ impl Map {
                 }
             }
         }
+    }
+    /// Keeps only the waters that are large enough for warships. new
+    fn leave_lakes(&self, sea: &mut Vec<usize>) {
+        let least = rules().fleet.lake;
+        if least == 0 {
+            return;
+        }
+        let mut seen = vec![false; self.grid.len()];
+        let mut open = vec![];
+        for &h in sea.iter() {
+            if seen[h] {
+                continue;
+            }
+            seen[h] = true;
+            let mut water = vec![h];
+            let mut i = 0;
+            while i < water.len() {
+                for n in self.grid.around(water[i]).into_iter().flatten() {
+                    if self.terrain[n] == Sea && !seen[n] {
+                        seen[n] = true;
+                        water.push(n);
+                    }
+                }
+                i += 1;
+            }
+            if water.len() >= least {
+                open.extend(water);
+            }
+        }
+        *sea = open;
     }
     /// Out from every river town at once, over water alone, and then one hex up the banks.
     fn follow_river(&mut self) {

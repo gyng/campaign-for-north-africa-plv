@@ -1,0 +1,44 @@
+# Who would have fought. A point is about two companies of men, six tanks or carriers, or two batteries of guns.
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside the desert ones. The M1917 was an American Renault: 7 tons, two men, 9 km an hour, with a
+# 37 mm gun or a machine gun. It was tired, but there was hardly another tank on the continent, and hardly a gun made to stop one.
+# https://en.wikipedia.org/wiki/M1917_light_tank
+[tank.m1917]
+name = "M1917"
+gun = 2
+armour = 2
+attack = 2.6
+defence = 2.6
+fuel = 1.6
+wear = 2.2
+# Two men and a Vickers gun behind 9 mm of plate. Canada bought six in 1930 and six in 1931, and had nothing else until 1938.
+# https://losthistory.net/steelchariots/carden.htm
+[tank.carden]
+name = "Carden Loyd Mk VI"
+gun = 1
+armour = 1
+attack = 2
+defence = 1.8
+fuel = 1.2
+wear = 1.6
+# Britain's tank of the time: 12 tons, a 3-pounder in a turret that turns. https://en.wikipedia.org/wiki/Vickers_Medium_Mark_II
+[tank.medium]
+name = "Vickers Medium Mark II"
+gun = 3
+armour = 2
+attack = 3.6
+defence = 3
+fuel = 2.4
+wear = 1.5

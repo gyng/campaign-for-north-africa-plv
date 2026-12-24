@@ -460,6 +460,8 @@ train = 6
 # Hexes from their port, and stages in it after each stage at sea. [30.15, 30.25]
 range = 100
 refit = 2
+# Waters of fewer hexes than this are lakes, and no warship is on them. new
+lake = 0
 # Share of a unit that a point of guns destroys in a stage, and points of guns that an enemy wing on `sea` takes off
 # them in one. new
 harm = 0.006

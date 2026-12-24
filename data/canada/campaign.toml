@@ -1,0 +1,774 @@
+# War Plan Red, 1 July to 31 October 1931. It never took place. The Joint Board of the Army and the Navy approved the plan in
+# May 1930, and so did the two secretaries. No president ever did. It was made public in 1974.
+# The plan: https://en.wikipedia.org/wiki/War_Plan_Red. The roads, the forces and the days of mobilization: the study of the
+# Army War College of 1935, Supplement No. 3, https://en.wikisource.org/wiki/War_Plan_Red/Supplement_No._3 (written for another
+# year, so only as a guide). The Canadian side: Defence Scheme No. 1 of 12 April 1921, in extracts,
+# http://www.taoyue.com/stacks/articles/defence-scheme-one.html, and https://en.wikipedia.org/wiki/Defence_Scheme_No._1. It had
+# been withdrawn in 1928, and we have taken it out of the drawer again. The militia: Report No. 22 of the Historical Section,
+# Army Headquarters. The American divisions and regiments: their articles on Wikipedia.
+# A point is two companies of men, six tanks or two batteries of guns. All strengths, all morale and all dates are our estimates.
+[scenario]
+# Our estimate: old battleships and cruisers at Boston. The Canadian destroyers and the British cruisers from Bermuda.
+warships = [14, 6]
+origin = ""
+kind = "campaign"
+trucks_new = [10, 6]
+# Fair, hot, storm, rain.
+weather = [0.72, 0.06, 0.03, 0.19]
+seasons = [[24, 0.68, 0, 0.06, 0.26], [34, 0.56, 0, 0.12, 0.32]]
+dug = [0, 0]
+sit = [0, 0]
+build = [1, 0]
+drive = [4, 0]
+forts = [["niagara", ], ["halifax", "quebec"], []]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+
+[scenario.red]
+name = "War Plan Red"
+about = "A what-if: the plan was real, and the war never came. The United States must take Halifax, Montreal and Quebec before the winter, and the British are at sea."
+from = "1931-07-01"
+to = "1931-10-31"
+stages = 41
+goal = ["Take Halifax, Montreal and Quebec, the Niagara power stations and Sudbury", "Still hold two of Halifax, Montreal and Quebec at the end"]
+axis = ["detroit", "porthuron", "erie", "buffalo", "rochester", "syracuse", "watertown", "ogdensburg", "plattsburg", "whitehall", "albany", "burlington", "newport", "springfield", "boston", "portland", "bangor", "jackman", "houlton"]
+results = [["halifax", "montreal", "quebec", "niagara"],
+  ["2 of halifax montreal quebec", "niagara", "3 of hamilton toronto ottawa moncton sherbrooke sudbury"],
+  ["2 of halifax montreal quebec"],
+  ["1 of halifax montreal quebec", "niagara"],
+  ["2 of halifax montreal quebec niagara toronto saintjohn moncton sherbrooke windsor"]]
+endings = ["Halifax, Montreal, Quebec and the Niagara are in American hands. The plan has worked, which surprises the people who wrote it.",
+  "Two of the three great cities have fallen, with the Niagara and much else. What is left of Canada is cut in pieces.",
+  "Two of the three great cities have fallen, but the rest of Canada still fights.",
+  "Two of Halifax, Montreal and Quebec held. The Americans have the third, and the power stations.",
+  "Canada has held its great cities and lost some of its border. The winter is on its side.",
+  "The Americans have next to nothing to show for a summer. In Washington somebody asks whose plan this was."]
+trucks = [320, 200]
+wings = [5, 2]
+wings_later = [[5, 9, 3], [10, 12, 4], [15, 12, 7]]
+
+# How the stores were shared out is a guess. Canada had arsenals at Quebec and Lindsay and little in them.
+[stock.red.beach]
+side = 0
+base = "beach"
+at = "@-63.93,44.68"
+goods = [500, 1500, 1500, 300]
+[stock.red.boston]
+side = 0
+base = "port"
+at = "boston"
+goods = [2000, 3000, 3500, 600]
+[stock.red.albany]
+side = 0
+base = "edge"
+at = "albany"
+goods = [2500, 4500, 4500, 600]
+[stock.red.plattsburg]
+side = 0
+base = "railhead"
+at = "plattsburg"
+goods = [300, 900, 900, 200]
+[stock.red.burlington]
+side = 0
+base = "railhead"
+at = "burlington"
+goods = [300, 900, 900, 200]
+[stock.red.buffalo]
+side = 0
+base = "edge"
+at = "buffalo"
+goods = [2000, 4000, 4000, 600]
+[stock.red.detroit]
+side = 0
+base = "edge"
+at = "detroit"
+goods = [2000, 4000, 4000, 600]
+[stock.red.bangor]
+side = 0
+base = "edge"
+at = "bangor"
+goods = [800, 1800, 2000, 300]
+[stock.red.halifax]
+side = 1
+base = "edge"
+at = "halifax"
+goods = [1500, 3500, 3500, 600]
+[stock.red.saintjohn]
+side = 1
+base = "railhead"
+at = "saintjohn"
+goods = [400, 1200, 1400, 300]
+[stock.red.fredericton]
+side = 1
+base = "railhead"
+at = "fredericton"
+goods = [200, 600, 700, 200]
+[stock.red.moncton]
+side = 1
+base = "railhead"
+at = "moncton"
+goods = [300, 900, 900, 200]
+[stock.red.truro]
+side = 1
+base = "railhead"
+at = "truro"
+goods = [200, 600, 600, 200]
+[stock.red.quebec]
+side = 1
+base = "edge"
+at = "quebec"
+goods = [900, 3000, 3000, 500]
+[stock.red.montreal]
+side = 1
+base = "edge"
+at = "montreal"
+goods = [1500, 3500, 3500, 600]
+[stock.red.stjohns]
+side = 1
+base = "railhead"
+at = "stjohns"
+goods = [300, 900, 900, 200]
+[stock.red.sherbrooke]
+side = 1
+base = "railhead"
+at = "sherbrooke"
+goods = [200, 700, 700, 200]
+[stock.red.ottawa]
+side = 1
+base = "railhead"
+at = "ottawa"
+goods = [400, 1200, 1500, 300]
+[stock.red.kingston]
+side = 1
+base = "railhead"
+at = "kingston"
+goods = [300, 1200, 1000, 300]
+[stock.red.toronto]
+side = 1
+base = "edge"
+at = "toronto"
+goods = [1200, 3500, 3500, 500]
+[stock.red.niagara]
+side = 1
+base = "railhead"
+at = "niagara"
+goods = [300, 900, 900, 300]
+[stock.red.london]
+side = 1
+base = "railhead"
+at = "london"
+goods = [300, 900, 900, 200]
+[stock.red.northbay]
+side = 1
+base = "edge"
+at = "northbay"
+goods = [500, 1500, 2000, 300]
+
+# The Halifax expedition: out of Boston for St. Margarets Bay, 26 km west of the city by road. The plan wanted it
+# quickly, before help could come. Who sails is our choice of what was near: regulars of New England and New York, the
+# Marines, then the Yankee Division.
+# The 5th Infantry from Portland and the 13th from Camp Devens: the active part of the 9th Division.
+[unit.red.bde18]
+name = "18th Infantry Brigade"
+short = "18 Bde"
+side = 0
+nation = "american"
+kind = "foot"
+force = [13, 0, 2, 1, 0]
+morale = 2
+size = 3
+aim = "halifax"
+at = "@-63.93,44.68"
+# Marines from Quantico. The Fleet Marine Force of 1933 grew out of it. Its strength in 1931 is our guess.
+[unit.red.marines]
+name = "East Coast Expeditionary Force"
+short = "ECEF"
+side = 0
+nation = "american"
+kind = "foot"
+force = [8, 0, 1, 1, 0]
+morale = 3
+size = 3
+stage = 2
+lift = true
+aim = "halifax"
+at = "@-63.93,44.68"
+# The 16th and 18th Infantry, from the forts round New York.
+[unit.red.bde1]
+name = "1st Infantry Brigade"
+short = "1 Bde"
+side = 0
+nation = "american"
+kind = "foot"
+force = [13, 0, 2, 1, 0]
+morale = 2
+size = 3
+stage = 4
+lift = true
+aim = "halifax"
+at = "@-63.93,44.68"
+# The National Guard of Massachusetts. Its men could see the troopships from home.
+[unit.red.us26]
+name = "26th Yankee Division"
+short = "26 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [22, 0, 5, 2, 0]
+morale = 0
+stage = 8
+lift = true
+aim = "halifax"
+at = "@-63.93,44.68"
+
+# The Champlain gate: Albany to Montreal, the old road of every war here since 1690.
+# The 26th Infantry lay at Plattsburg Barracks. The 1st Artillery Brigade had its guns across the lake in Vermont.
+[unit.red.bde2]
+name = "2nd Infantry Brigade"
+short = "2 Bde"
+side = 0
+nation = "american"
+kind = "foot"
+force = [9, 0, 2, 1, 0]
+morale = 2
+size = 3
+aim = "plattsburg"
+at = "plattsburg"
+# One squadron and the headquarters at Fort Ethan Allen, on horses.
+[unit.red.cav3]
+name = "3rd Cavalry"
+short = "3 Cav"
+side = 0
+nation = "american"
+kind = "foot"
+force = [4, 0, 1, 0, 0]
+morale = 2
+size = 2
+stride = 1.8
+aim = "burlington"
+at = "burlington"
+# Formed at Fort Eustis in November 1930 and broken up in October 1931: a tank company, armoured cars, machine guns and
+# guns in lorries, under Colonel Van Voorhis. Here with the tanks of the 1st Tank Regiment from Fort Meade.
+[unit.red.mech]
+name = "Mechanized Force"
+short = "Mech"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "m1917"
+force = [2, 5, 1, 1, 2]
+morale = 2
+size = 2
+stage = 3
+aim = "montreal"
+at = "albany"
+# The National Guard of New York, under William N. Haskell.
+[unit.red.us27]
+name = "27th Division"
+short = "27 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [22, 0, 5, 2, 0]
+morale = 1
+stage = 4
+aim = "montreal"
+at = "albany"
+# The Guard of Connecticut, Rhode Island and Vermont. Its regiment from Maine is below.
+[unit.red.us43]
+name = "43rd Division"
+short = "43 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [21, 0, 5, 2, 0]
+morale = 0
+stage = 6
+aim = "quebec"
+at = "burlington"
+# New Jersey, New York and Delaware.
+[unit.red.us44]
+name = "44th Division"
+short = "44 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [20, 0, 4, 2, 0]
+morale = 0
+stage = 13
+aim = "montreal"
+at = "albany"
+# Regulars from Fort Sam Houston in Texas, the fullest division in the army.
+[unit.red.us2]
+name = "2nd Indianhead Division"
+short = "2 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [22, 0, 5, 3, 1]
+morale = 3
+stage = 16
+aim = "montreal"
+at = "albany"
+# Virginia, Maryland and the District of Columbia.
+[unit.red.us29]
+name = "29th Division"
+short = "29 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [21, 0, 5, 2, 0]
+morale = 0
+stage = 19
+aim = "quebec"
+at = "albany"
+
+# The lakes. The Niagara bridges, and the tunnels and the new bridge at Detroit.
+# At Fort Niagara and Fort Ontario.
+[unit.red.inf28]
+name = "28th Infantry"
+short = "28 Regt"
+side = 0
+nation = "american"
+kind = "foot"
+force = [6, 0, 1, 0, 0]
+morale = 2
+size = 2
+aim = "buffalo"
+at = "buffalo"
+# One battalion was at Fort Wayne in Detroit. The rest came from Chicago.
+[unit.red.inf2]
+name = "2nd Infantry"
+short = "2 Regt"
+side = 0
+nation = "american"
+kind = "foot"
+force = [5, 0, 1, 0, 0]
+morale = 2
+size = 2
+aim = "detroit"
+at = "detroit"
+# The National Guard of Pennsylvania, under William G. Price.
+[unit.red.us28]
+name = "28th Keystone Division"
+short = "28 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [22, 0, 5, 2, 0]
+morale = 1
+stage = 6
+aim = "niagara"
+at = "buffalo"
+# Michigan and Wisconsin.
+[unit.red.us32]
+name = "32nd Red Arrow Division"
+short = "32 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [21, 0, 5, 2, 0]
+morale = 1
+stage = 8
+aim = "london"
+at = "detroit"
+# Ohio.
+[unit.red.us37]
+name = "37th Buckeye Division"
+short = "37 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [21, 0, 5, 2, 0]
+morale = 0
+stage = 10
+aim = "toronto"
+at = "buffalo"
+# From the Mexican border, with some 6,000 horses and a long way in trains. The number of horses is our estimate.
+[unit.red.cav1]
+name = "1st Cavalry Division"
+short = "1 Cav"
+side = 0
+nation = "american"
+kind = "foot"
+force = [12, 0, 3, 1, 1]
+morale = 3
+size = 4
+stage = 12
+stride = 1.7
+at = "detroit"
+# Illinois.
+[unit.red.us33]
+name = "33rd Division"
+short = "33 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [21, 0, 5, 2, 0]
+morale = 0
+stage = 23
+aim = "detroit"
+at = "detroit"
+# Indiana, Kentucky and West Virginia.
+[unit.red.us38]
+name = "38th Division"
+short = "38 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [19, 0, 4, 2, 0]
+morale = 0
+stage = 30
+aim = "montreal"
+at = "albany"
+
+# Maine.
+# The National Guard of Maine, a part of the 43rd Division.
+[unit.red.inf103]
+name = "103rd Infantry"
+short = "103 Regt"
+side = 0
+nation = "american"
+kind = "foot"
+force = [7, 0, 1, 0, 0]
+morale = 0
+size = 2
+stage = 2
+aim = "bangor"
+at = "bangor"
+# The Carolinas, Georgia and Tennessee. They had been told that the summers were pleasant.
+[unit.red.us30]
+name = "30th Old Hickory Division"
+short = "30 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [20, 0, 4, 2, 0]
+morale = 0
+stage = 16
+aim = "saintjohn"
+at = "bangor"
+
+# The Permanent Force of Canada: about 3,700 men in all, and it knew every one by name.
+# One squadron was at St. Johns, the other at Toronto. With them ride the militia hussars of Montreal.
+[unit.red.rcd]
+name = "Royal Canadian Dragoons"
+short = "RCD"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [4, 0, 1, 0, 0]
+morale = 3
+size = 2
+stride = 1.8
+aim = "plattsburg"
+at = "stjohns"
+# The garrison of the Citadelle.
+[unit.red.r22]
+name = "Royal 22e Regiment"
+short = "R22eR"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [5, 0, 1, 0, 0]
+morale = 3
+size = 2
+at = "quebec"
+# With all twelve of the armoured vehicles in Canada. The regiment had its first at London in 1931.
+[unit.red.rcr]
+name = "Royal Canadian Regiment"
+short = "RCR"
+side = 1
+nation = "canadian"
+kind = "motor"
+tank = "carden"
+force = [4, 2, 1, 0, 0]
+morale = 3
+size = 2
+aim = "windsor"
+at = "london"
+# 18-pounders from Tete-de-Pont Barracks.
+[unit.red.rcha]
+name = "Royal Canadian Horse Artillery"
+short = "RCHA"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [2, 0, 4, 0, 0]
+morale = 3
+size = 2
+stage = 1
+stride = 1.4
+at = "kingston"
+# From Winnipeg by train, with Lord Strathcona's Horse on foot.
+[unit.red.ppcli]
+name = "Princess Patricia's Canadian Light Infantry"
+short = "PPCLI"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [6, 0, 1, 0, 0]
+morale = 3
+size = 2
+stage = 5
+at = "northbay"
+
+# The militia, called up by districts. In June 1930 it had 53,160 men of the 124,241 on paper. The numbers of the
+# brigades are the real ones. The days are ours, set after the American study: 60,000 men after two weeks and 126,000
+# after a month.
+
+# The flying columns of Defence Scheme No. 1. They cannot win the war. They can win three weeks.
+# Montreal: the regiments with the most men and the best bands. Our choice for the column down Lake Champlain.
+[unit.red.bde12]
+name = "12th Militia Brigade"
+short = "12 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = 2
+size = 3
+aim = "plattsburg"
+at = "stjohns"
+# Quebec and Levis.
+[unit.red.bde15]
+name = "15th Militia Brigade"
+short = "15 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [9, 0, 1, 0, 0]
+morale = 1
+size = 3
+aim = "newport"
+at = "sherbrooke"
+# New Brunswick.
+[unit.red.bde16]
+name = "16th Militia Brigade"
+short = "16 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [9, 0, 1, 0, 0]
+morale = 1
+size = 3
+aim = "houlton"
+at = "fredericton"
+# Hamilton and the Niagara country.
+[unit.red.bde4]
+name = "4th Militia Brigade"
+short = "4 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 2, 0, 0]
+morale = 2
+size = 3
+aim = "niagara"
+at = "niagara"
+
+# Those who hold.
+# Halifax, with the coast gunners of the Permanent Force.
+[unit.red.bde17]
+name = "17th Militia Brigade"
+short = "17 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [11, 0, 2, 1, 0]
+morale = 1
+size = 3
+aim = "halifax"
+at = "halifax"
+# Western Ontario.
+[unit.red.bde1c]
+name = "1st Militia Brigade"
+short = "1 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = 1
+size = 3
+aim = "london"
+at = "london"
+# Pictou, Colchester and Cape Breton: the Highlanders of Nova Scotia.
+[unit.red.bde18c]
+name = "18th Militia Brigade"
+short = "18 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = 1
+size = 3
+stage = 1
+aim = "halifax"
+at = "truro"
+# Montreal.
+[unit.red.bde11]
+name = "11th Militia Brigade"
+short = "11 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 2, 1, 0]
+morale = 1
+size = 3
+stage = 2
+aim = "montreal"
+at = "montreal"
+# Toronto: the Queen's Own, the Grenadiers and the Highlanders.
+[unit.red.bde6]
+name = "6th Militia Brigade"
+short = "6 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [11, 0, 2, 1, 0]
+morale = 2
+size = 3
+stage = 3
+aim = "toronto"
+at = "toronto"
+# Ottawa and the St. Lawrence.
+[unit.red.bde8]
+name = "8th Militia Brigade"
+short = "8 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = 1
+size = 3
+stage = 3
+aim = "ottawa"
+at = "ottawa"
+[unit.red.bde13]
+name = "13th Militia Brigade"
+short = "13 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 2, 1, 0]
+morale = 1
+size = 3
+stage = 4
+aim = "quebec"
+at = "quebec"
+[unit.red.bde14]
+name = "14th Militia Brigade"
+short = "14 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 1
+size = 3
+stage = 5
+aim = "toronto"
+at = "toronto"
+[unit.red.bde7]
+name = "7th Militia Brigade"
+short = "7 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = 1
+size = 3
+stage = 6
+aim = "kingston"
+at = "kingston"
+[unit.red.bde10]
+name = "10th Militia Brigade"
+short = "10 Bde"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [11, 0, 2, 1, 0]
+morale = 1
+size = 3
+stage = 7
+aim = "montreal"
+at = "montreal"
+# The militia of the prairies, by the two railways round Lake Superior. The plan of the Americans was to cut them. Its
+# make-up is our guess.
+[unit.red.west]
+name = "Western Canada Division"
+short = "West"
+side = 1
+nation = "canadian"
+kind = "foot"
+force = [18, 0, 4, 2, 0]
+morale = 1
+stage = 10
+aim = "toronto"
+at = "northbay"
+
+# Help from Britain. The Americans reckoned with eight divisions after two months, and with the first after one if all
+# went well. In London nobody had promised any. The divisions are the regular ones at home in 1931. The days are our
+# guess.
+# Aldershot.
+[unit.red.uk1]
+name = "1st Division"
+short = "1 Br"
+side = 1
+nation = "commonwealth"
+kind = "foot"
+force = [19, 0, 6, 2, 1]
+morale = 3
+stage = 11
+aim = "halifax"
+at = "halifax"
+# Aldershot.
+[unit.red.uk2]
+name = "2nd Division"
+short = "2 Br"
+side = 1
+nation = "commonwealth"
+kind = "foot"
+force = [19, 0, 6, 2, 1]
+morale = 3
+stage = 15
+at = "halifax"
+# Farnborough. Forty-eight tanks or so.
+[unit.red.uktank]
+name = "2nd Battalion, Royal Tank Corps"
+short = "2 RTC"
+side = 1
+nation = "commonwealth"
+kind = "armour"
+tank = "medium"
+force = [1, 8, 0, 0, 1]
+morale = 3
+size = 2
+stage = 15
+at = "halifax"
+# Salisbury Plain.
+[unit.red.uk3]
+name = "3rd Division"
+short = "3 Br"
+side = 1
+nation = "commonwealth"
+kind = "foot"
+force = [18, 0, 5, 2, 1]
+morale = 2
+stage = 20
+at = "halifax"
+# Colchester.
+[unit.red.uk4]
+name = "4th Division"
+short = "4 Br"
+side = 1
+nation = "commonwealth"
+kind = "foot"
+force = [17, 0, 5, 2, 1]
+morale = 2
+stage = 28
+at = "halifax"
