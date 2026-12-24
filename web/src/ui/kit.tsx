@@ -1,7 +1,7 @@
 // The controls every panel is made from. Behaviour and accessibility come from Radix, looks from the files in css.
 import { Settings as Cog } from "lucide-react";
 import { Slider as Slide, Switch as Flip, ToggleGroup, Tooltip } from "radix-ui";
-import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { t } from "../lang/index.ts";
 
 export function Tip({ text, keys, children }: { text: ReactNode; keys?: string; children: ReactElement }) {
@@ -113,6 +113,9 @@ export function Choice({
   );
 }
 
+/** Milliseconds after which an order that changed nothing lets go of the thumb. */
+const SETTLE = 900;
+
 export function Slider({
   name,
   value,
@@ -121,24 +124,40 @@ export function Slider({
 }: {
   name: string;
   value: number;
-  text: string;
+  /** With a function the slider is an order: it goes out once, when the thumb is let go. */
+  text: string | ((v: number) => string);
   onChange: (v: number) => void;
 }) {
+  const order = typeof text === "function";
+  /** Where the thumb is until the war has caught up with it. */
+  const [held, hold] = useState<number | null>(null);
+  useEffect(() => hold(null), [value]);
+  const [sent, send] = useState(0);
+  useEffect(() => {
+    const timer = setTimeout(() => hold(null), SETTLE);
+    return () => clearTimeout(timer);
+  }, [sent]);
+  const shown = held ?? value;
   return (
     <div className="slide">
       <span>{t(name)}</span>
       <Slide.Root
-        value={[Math.round(value * 100)]}
+        value={[Math.round(shown * 100)]}
         max={100}
         step={5}
-        onValueChange={([v]) => onChange(v / 100)}
+        onValueChange={([v]) => (order ? hold(v / 100) : onChange(v / 100))}
+        onValueCommit={([v]) => {
+          if (!order) return;
+          onChange(v / 100);
+          send((n) => n + 1);
+        }}
       >
         <Slide.Track>
           <Slide.Range />
         </Slide.Track>
         <Slide.Thumb aria-label={name} />
       </Slide.Root>
-      <span>{text}</span>
+      <span>{order ? text(shown) : text}</span>
     </div>
   );
 }

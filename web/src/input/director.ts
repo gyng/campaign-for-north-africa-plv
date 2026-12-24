@@ -163,6 +163,7 @@ export class Director {
     return s.worth - TIRED * Math.max(0, 1 - ago / REST);
   }
 
+  private glance = 0;
   private take(shot: Shot) {
     const spot = shot.at();
     if (!spot) return;
@@ -205,7 +206,10 @@ export class Director {
     const now = this.shot?.at() ?? null;
     if (this.shot && now) this.shown.set(this.shot.key, this.clock);
     const over = !this.shot || !now || this.age > this.length;
-    if (over || this.age > SHORTEST) {
+    // Something better is looked for a few times a second.
+    this.glance -= dt;
+    if (over || (this.age > SHORTEST && this.glance < 0)) {
+      this.glance = 0.25;
       const wide = over && this.count % WIDE === WIDE - 1 ? this.wide() : null;
       const best =
         wide ??

@@ -1,6 +1,6 @@
 // The front page, over a war that the computer plays against itself.
 import { ArrowLeft } from "lucide-react";
-import { type ReactNode, createContext, useContext, useEffect, useState } from "react";
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
 import { CHANGES, dayOf, kindsOf } from "../data/changelog.ts";
 import { date } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
@@ -39,7 +39,8 @@ export function Menu({ start }: { start: Start }) {
   useEffect(() => {
     if (page === "home") return;
     const press = (e: KeyboardEvent) => {
-      if (e.code === "Escape" && !desk.hood) back();
+      const typing = (e.target as HTMLElement).matches?.("input, textarea");
+      if (e.code === "Escape" && !desk.hood && !typing) back();
     };
     addEventListener("keydown", press);
     return () => removeEventListener("keydown", press);
@@ -97,7 +98,9 @@ function Item({ to, children }: { to: Page; children: ReactNode }) {
 function Home({ start }: { start: Start }) {
   const desk = useDesk();
   const { session } = desk;
-  const save = session.demo ? savedWar(session) : null;
+  const { demo } = session;
+  // A long war is a long save, and this page is drawn again several times a second.
+  const save = useMemo(() => (demo ? savedWar(session) : null), [demo, session]);
   const running = !session.demo && !session.over;
   const { tickHz, stageSecs } = session.catalog;
   const side = save?.side ?? session.side;

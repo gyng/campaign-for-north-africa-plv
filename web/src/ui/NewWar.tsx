@@ -1,7 +1,7 @@
 // The menu page that starts a war against the computer: which campaign, and which side. The clock and the rules are
 // behind one line, because most players never change them.
 import { SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { WAR_PAGES } from "../data/wiki.ts";
 import type { Catalog } from "../sim/core.ts";
 import { WATCHER } from "../sim/session.ts";
@@ -255,6 +255,8 @@ export type Steps = { picked: number | null; pick: (scenario: number) => void };
 export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; kind: Kind }) {
   const { session, settings } = useDesk();
   const [side, setSide] = useState(0);
+  const { demo } = session;
+  const saved = useMemo(() => demo && !!savedWar(session), [demo, session]);
   if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
   const lost = !session.demo && !session.over;
   const war = { side, strict: settings.clock === 1, scenario: picked, ruleset: settings.ruleset };
@@ -267,7 +269,7 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
       <button className="big main" onClick={() => start(war)}>
         Start
       </button>
-      {(lost || savedWar(session)) && <p className="dim">This replaces the campaign you have now.</p>}
+      {(lost || saved) && <p className="dim">This replaces the campaign you have now.</p>}
     </>
   );
 }

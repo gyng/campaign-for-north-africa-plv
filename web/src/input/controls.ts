@@ -59,7 +59,7 @@ export class Controls {
     addEventListener("pointercancel", (e) => {
       this.fingers.delete(e.pointerId);
       this.drag = null;
-      desk.set({ box: null });
+      desk.point({ box: null });
     });
     addEventListener("keydown", this.key);
     for (const kind of ["keydown", "keyup", "pointermove"] as const)
@@ -117,7 +117,7 @@ export class Controls {
       const [a, b] = [camera.ground(drag.x, drag.y), camera.ground(e.clientX, e.clientY)];
       desk.direct(false);
       if (a && b) camera.pan(a.x - b.x, a.z - b.z);
-    } else this.desk.set({ box: { x0: drag.x0, y0: drag.y0, x1: e.clientX, y1: e.clientY } });
+    } else this.desk.point({ box: { x0: drag.x0, y0: drag.y0, x1: e.clientX, y1: e.clientY } });
     Object.assign(drag, { x: e.clientX, y: e.clientY });
   };
   private up = (e: PointerEvent) => {
@@ -127,7 +127,7 @@ export class Controls {
     if (!drag) return;
     if (desk.box) {
       const ids = this.inside(desk.box);
-      desk.set({ box: null });
+      desk.point({ box: null });
       const more = e.shiftKey || e.ctrlKey || e.metaKey;
       return desk.pickAll(more ? [...new Set([...desk.picked, ...ids])] : ids);
     }
@@ -286,7 +286,11 @@ export class Controls {
     const { desk } = this;
     const { session } = desk;
     const u = desk.units[0];
-    if ((e.target as HTMLElement).matches?.("input, textarea")) return;
+    const at = e.target as HTMLElement;
+    // A list or a slider has keys of its own, and a row of choices has a few.
+    if (at.closest?.("input, textarea, [role=menu], [role=slider]")) return;
+    if (/^(Arrow|Home|End)/.test(e.code) && at.closest?.("[role=radiogroup]")) return;
+    if (session.over && ["Tab", "Enter", "Space"].includes(e.code)) return;
     if (desk.hood) {
       if (e.code === "Escape" || e.code === "KeyI") desk.set({ hood: false });
       return;
@@ -438,10 +442,10 @@ export class Controls {
       return;
     }
     this.hovered = key;
-    if (hex < 0) return desk.set({ hover: null });
+    if (hex < 0) return desk.point({ hover: null });
     const { core } = desk.session;
     const [x, z] = world.grid.centre(hex);
     const [plan, odds] = [core.plan(unit.id, hex), core.odds(unit.id, hex)];
-    desk.set({ hover: { hex, x, z, px: mouse.x, py: mouse.y, plan, odds } });
+    desk.point({ hover: { hex, x, z, px: mouse.x, py: mouse.y, plan, odds } });
   }
 }

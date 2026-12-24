@@ -48,7 +48,10 @@ export function DuelPage({ picked, pick }: Steps) {
         className="join"
         onSubmit={(e) => {
           e.preventDefault();
-          if (CODE.test(code)) duel.join(code);
+          if (!CODE.test(code)) return;
+          duel.join(code);
+          // Used up. Else the menu would open here for ever.
+          history.replaceState(null, "", location.pathname + location.search);
         }}
       >
         <input
@@ -118,7 +121,7 @@ function Lobby() {
       <button className={`big ${mine ? "" : "main"}`} aria-pressed={mine} onClick={() => duel.prepare(!mine)}>
         {mine ? "Wait, not ready" : "Ready"}
       </button>
-      <button className="big" onClick={() => duel.leave()}>
+      <button className="big" onClick={() => duel.quit()}>
         {side === setup.side ? "Close the room" : "Leave the room"}
       </button>
       {mine && (

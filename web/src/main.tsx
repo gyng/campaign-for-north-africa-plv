@@ -71,6 +71,7 @@ desk.goTo = (x, z, far) => {
   desk.direct(false);
   world.camera.goTo(x, z, far);
 };
+desk.duel.onQuit = demo;
 desk.photograph = world.photograph;
 desk.chart = world.ground;
 desk.lamp = () => world.day.sun;
@@ -137,7 +138,6 @@ barks.onLine = traffic.onLine = (line: Spoken) => {
 
 /** Everything that a new war clears away. */
 const enter = () => {
-  world.army.reset();
   desk.clear();
   desk.set({ menu: false });
   desk.direct(session.watching);
@@ -214,7 +214,7 @@ session.onEvent = (e) => {
   if (e.type === "over") {
     const won = session.watching || session.hud.over > 0 === (session.side === 0);
     desk.sound(won ? "won" : "lost");
-    if (!session.link) clearSave();
+    if (!session.shared && !session.lesson) clearSave();
   }
   sound.happen(e, nearness(e.x, e.z), panned(e.x, e.z));
   // One report of each thing is enough.
@@ -255,11 +255,30 @@ function pass(dt: number) {
   barks.update(nearness, desk.muted, desk.menu, dt);
   traffic.update(air, desk.muted, desk.menu, dt);
   const tick = Math.floor(session.hud.tick / 100);
-  if (tick === saved || session.demo || session.over || session.link || session.lesson) return;
+  if (tick === saved || !own()) return;
   saved = tick;
+  store();
+}
+/** Whether the war is one that is saved. */
+const own = () => !session.demo && !session.over && !session.shared && !session.lesson && !session.loading;
+// Orders given while the war stands still would be lost with the page.
+// A page where nothing has changed keeps quiet, because the player may have gone on in another.
+const part = () => own() && mark() !== kept && store();
+addEventListener("pagehide", part);
+document.addEventListener("visibilitychange", () => document.hidden && part());
+const mark = () => `${session.save.seed} ${session.hud.tick} ${session.log.length}`;
+let kept = "";
+function store() {
+  kept = mark();
   writeSave(session.save);
   writeLog(desk.log.keep(session));
 }
+// A graphics driver that starts again loses the land, which is painted only once. The page paints it when it loads.
+find("map").addEventListener("webglcontextrestored", () => {
+  if (!own()) return location.reload();
+  store();
+  travel({ scenario: session.scenario, resume: true });
+});
 let last = performance.now();
 function frame(now: number) {
   // The first frame can be stamped earlier than `last`.

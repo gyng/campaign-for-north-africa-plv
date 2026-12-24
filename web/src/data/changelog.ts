@@ -14,6 +14,40 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.24",
+    date: "2026-12-24",
+    title: "Orders Are Orders",
+    summary:
+      "A thorough check of the rules, the enemy generals, the pictures and the page, with many small repairs.",
+    kinds: {
+      Fixed: [
+        "A unit that goes part of its way by train remembers where it was told to go next. If the enemy blocks the line it gets out and marches",
+        "A new order reaches a unit on a train at the next station",
+        "A battlegroup finds its division again even if that has moved on, or shares its hex with others",
+        "A full hex on the way no longer ends a march. The unit stops beside it and goes on to the next place",
+        "Supply dumps far forward get enough again: each side's staff used to wipe out half of what the other had worked out",
+        "When the staff closes a dump to open another, it takes the emptiest",
+        "Breaking off an attack and starting it again no longer gives extra rounds",
+        "Engineers' work is not done twice when part of the division is detached",
+        "A saved campaign is safe while you play a two-player war or the tutorial, and orders given during a pause are saved",
+        "Two-player wars go on when the room has slept or a message was lost",
+        "Arrow keys on a slider no longer move the map, and a slider gives one order when you let go",
+        "The tutorial and the to-do list keep their place",
+        "If the graphics card drops the page, the war is saved and comes back",
+      ],
+      Balance: [
+        "The enemy general counts only units that can really come before it attacks. It no longer mistakes its own dummy tanks for lost battalions, and knows no more about you than it has seen",
+        "Crusader, Gazala and the frontier passes are more even",
+        "In the dash for Derna, the German vanguard starts a little closer",
+      ],
+      Art: [
+        "Photographs in the newspaper show the woods and the thorn, with smoke of the right size",
+        "Tents in the camps have a ridge and canvas of their own",
+      ],
+      Faster: ["The map is drawn faster in most places, with fewer short stalls while you move over it"],
+    },
+  },
+  {
     version: "0.23",
     date: "2026-12-24",
     title: "Yesterday's Papers",

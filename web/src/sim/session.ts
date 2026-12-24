@@ -279,6 +279,8 @@ export class Session {
   scenario = 0;
   ruleset = 0;
   /** Another person plays the other side, over the network. */
+  /** Begun by two people. Their orders are in the room and not in `log`, so it cannot be saved, even when one is left. */
+  shared = false;
   link: Lockstep | null = null;
   /** An order was turned down only when its turn came. */
   onRefused: (refusal: number) => void = () => {};
@@ -436,7 +438,7 @@ export class Session {
       paused: false,
       speed: 1,
     });
-    Object.assign(this, { link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
+    Object.assign(this, { shared: false, link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
     if (this.roams && !this.core.here(scenario)) {
       this.core.visit(scenario);
       settle(this.catalog);
@@ -464,6 +466,7 @@ export class Session {
   /** Begins a war between two people. It stands still until one of them starts the clock. */
   meet({ strict, scenario, ruleset }: Setup, seed: number, side: number) {
     this.begin(seed, side, { strict, scenario, ruleset });
+    this.shared = true;
     for (const s of [0, 1]) this.core.computer(s, false);
     this.paused = !strict;
   }
@@ -608,7 +611,7 @@ export class Session {
       this.debt -= 1;
       this.tick();
     }
-    if (before >= 1 && this.hud.tick % 3 === 0) this.touch();
+    if (before >= 1 && (this.over || this.hud.tick % 3 === 0)) this.touch();
   }
 
   /** Ticks between two moments of the small graphs. */

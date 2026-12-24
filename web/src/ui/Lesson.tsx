@@ -56,7 +56,7 @@ function isDone(step: LessonStep, desk: Desk, was: Moment, pauses: number): bool
 export function Lesson({ start }: { start: Start }) {
   const desk = useDesk();
   const { session } = desk;
-  const [at, setAt] = useState(0);
+  const at = desk.lesson;
   const [ticked, tick] = useState(false);
   const pauses = useRef({ paused: session.paused, count: 0 });
   const was = useRef<Moment | null>(null);
@@ -90,10 +90,10 @@ export function Lesson({ start }: { start: Start }) {
     if (!ticked) return;
     const timer = setTimeout(() => {
       tick(false);
-      setAt((n) => n + 1);
+      desk.teach(at + 1);
     }, LINGER);
     return () => clearTimeout(timer);
-  }, [ticked]);
+  }, [desk, at, ticked]);
 
   const first = (kind: string) => session.catalog.scenarios.findIndex((s) => s.kind === kind);
   if (!step)
@@ -126,7 +126,7 @@ export function Lesson({ start }: { start: Start }) {
       <h2 className={ticked ? "good" : ""}>{title}</h2>
       <p>{how}</p>
       <p>
-        <button className="link dim" onClick={() => setAt(at + 1)}>
+        <button className="link dim" onClick={() => (tick(false), desk.teach(at + 1))}>
           Skip
         </button>
       </p>

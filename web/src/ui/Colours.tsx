@@ -4,6 +4,7 @@ import { ALONG, BUNTING, DOWN, KINDS, LONG, TALL, buntings } from "../render/bun
 import { calm } from "../render/spring.ts";
 import type { Session } from "../sim/session.ts";
 import { flagOf } from "./Flag.tsx";
+import { dye, link, net, part } from "./webgl.ts";
 
 /** Poles in the row. The flags come round again until each has one. */
 const POLES = 14;
@@ -98,59 +99,11 @@ const load = (flag: string) =>
 /** Draws them until the function that comes back is called. */
 function fly(canvas: HTMLCanvasElement, pictures: HTMLImageElement[]) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true });
-  const program = gl?.createProgram();
+  const program = gl && link(gl, VERTEX, FRAGMENT);
   if (!gl || !program) return () => {};
-  for (const [kind, text] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(kind);
-    if (!shader) return () => {};
-    gl.shaderSource(shader, text);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program));
-    return () => {};
-  }
-  gl.useProgram(program);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const [spots, faces]: number[][] = [[], []];
-  for (let j = 0; j < DOWN; j++)
-    for (let i = 0; i < ALONG; i++) {
-      spots.push(i / (ALONG - 1), j / (DOWN - 1));
-      const at = j * ALONG + i;
-      if (i + 1 < ALONG && j + 1 < DOWN)
-        faces.push(at, at + 1, at + ALONG, at + ALONG, at + 1, at + ALONG + 1);
-    }
-  /** Points of the net, or those of a cloth, which are new in every frame. */
-  const part = (name: string, size: number) => {
-    const buffer = gl.createBuffer();
-    const where = gl.getAttribLocation(program, name);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(where);
-    gl.vertexAttribPointer(where, size, gl.FLOAT, false, 0, 0);
-    return (data: Float32Array) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-    };
-  };
-  part("spot", 2)(new Float32Array(spots));
-  const [setAt, setFace] = [part("at", 3), part("face", 4)];
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(faces), gl.STATIC_DRAW);
-  const dyes = pictures.map((picture) => {
-    const cloth = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, cloth);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return cloth;
-  });
+  const corners = net(gl, program, ALONG, DOWN);
+  const [setAt, setFace] = [part(gl, program, "at", 3), part(gl, program, "face", 4)];
+  const dyes = pictures.map((picture) => dye(gl, picture));
   const names = ["room", "top", "kind", "thick", "dim", "metre", "squat"] as const;
   const [room, top, kind, thick, dim, metre, squat] = names.map((n) => gl.getUniformLocation(program, n));
   const dense = Math.min(devicePixelRatio, 1.5);
@@ -182,7 +135,7 @@ function fly(canvas: HTMLCanvasElement, pictures: HTMLImageElement[]) {
       gl.uniform1f(dim, 0.35 + 0.65 * near);
       const draw = (what: number) => {
         gl.uniform1f(kind, what);
-        gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
       };
       draw(1);
       draw(2);

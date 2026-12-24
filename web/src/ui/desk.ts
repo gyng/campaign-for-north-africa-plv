@@ -74,6 +74,14 @@ export class Desk {
   /** Something else on the map that is being looked at: a town by number, a fight by hex, or a truck column by id. */
   look: Look | null = null;
   readonly log = new Log();
+  /** What of the to-do list is done. `picked` is the chain in hand, or none while the player picks. */
+  chores = newChores();
+  /** The step that the tutorial is at. */
+  lesson = 0;
+  teach(step: number) {
+    this.lesson = step;
+    this.touch();
+  }
   hover: Hover | null = null;
   box: Drag | null = null;
   /** Units kept under 1 to 9. */
@@ -282,6 +290,19 @@ export class Desk {
     return () => void this.watchers.delete(f);
   };
   now = () => this.rev;
+  /** What hangs on the pointer changes with every move of it, and only what is drawn beside it has to follow. */
+  point(change: Partial<Pick<Desk, "hover" | "box">>) {
+    Object.assign(this, change);
+    this.moves++;
+    for (const f of this.followers) f();
+  }
+  private moves = 0;
+  private followers = new Set<() => void>();
+  follow = (f: () => void) => {
+    this.followers.add(f);
+    return () => void this.followers.delete(f);
+  };
+  moved = () => this.moves;
   touch = () => {
     this.told = performance.now();
     this.rev++;
@@ -304,9 +325,7 @@ export class Desk {
         | "panel"
         | "menu"
         | "hood"
-        | "hover"
         | "dump"
-        | "box"
       >
     >,
   ) {
@@ -324,6 +343,7 @@ export class Desk {
   forget = () => {
     this.seen.clear();
     localStorage.removeItem(LEARNT);
+    this.chores = newChores();
     this.wars++;
     this.touch();
   };
@@ -366,6 +386,8 @@ export class Desk {
     this.groups = [];
     this.apm = new Apm();
     this.aiming = false;
+    this.chores = newChores();
+    this.lesson = 0;
     this.wars++;
     Object.assign(this, {
       dump: null,
@@ -580,10 +602,22 @@ export class Desk {
   }
 }
 
+/** `done`: when each step was finished. Finished stays finished, whatever is lost later. */
+const newChores = () => ({
+  picked: "first" as string | null,
+  done: new Map<string, number>(),
+  fresh: true,
+});
+
 export let desk: Desk;
 export const openDesk = (session: Session) => (desk = new Desk(session));
 /** Draws the panel again whenever the desk or the war changes. */
 export function useDesk() {
   useSyncExternalStore(desk.watch, desk.now);
   return desk;
+}
+/** The same for what is drawn beside the pointer. */
+export function usePointer() {
+  useSyncExternalStore(desk.follow, desk.moved);
+  return useDesk();
 }

@@ -36,18 +36,8 @@ function Convoys() {
         </p>
       )}
       <h3>Cargo</h3>
-      <Slider
-        name="Fuel"
-        value={hud.fuelMix}
-        text={percent(hud.fuelMix)}
-        onChange={(v) => mix(v, hud.ammoMix)}
-      />
-      <Slider
-        name="Ammunition"
-        value={hud.ammoMix}
-        text={percent(hud.ammoMix)}
-        onChange={(v) => mix(hud.fuelMix, v)}
-      />
+      <Slider name="Fuel" value={hud.fuelMix} text={percent} onChange={(v) => mix(v, hud.ammoMix)} />
+      <Slider name="Ammunition" value={hud.ammoMix} text={percent} onChange={(v) => mix(hud.fuelMix, v)} />
       <div className="slide">
         <span>Stores</span>
         <span className="dim">the rest</span>
@@ -59,7 +49,7 @@ function Convoys() {
           key={t.i}
           name={t.name}
           value={t.ships}
-          text={percent(t.ships)}
+          text={percent}
           onChange={(v) => desk.send("ship", t.i, Math.round(v * 100))}
         />
       ))}

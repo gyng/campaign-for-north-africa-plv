@@ -22,11 +22,14 @@ export class Cloth {
   readonly at = new Float32Array(COUNT * 3);
   private old = new Float32Array(COUNT * 3);
   private home = new Float32Array(COUNT * 3);
-  private threads: [a: number, b: number, long: number][] = [];
+  /** The first place of two points in `at`, and the distance they keep. */
+  private ends: Int32Array;
+  private long: Float32Array;
   private calm = 0;
 
   constructor({ x, y, wide, high, tilt }: Spread) {
-    const { home, at, old, threads } = this;
+    const { home, at, old } = this;
+    const [ends, long]: number[][] = [[], []];
     const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
     for (let i = 0; i < COUNT; i++) {
       const [u, v] = [(i % COLS) / (COLS - 1), Math.floor(i / COLS) / (ROWS - 1)];
@@ -41,8 +44,10 @@ export class Cloth {
       );
     }
     old.set(at);
-    const tie = (a: number, b: number) =>
-      threads.push([a, b, Math.hypot(...[0, 1, 2].map((k) => home[a * 3 + k] - home[b * 3 + k]))]);
+    const tie = (a: number, b: number) => {
+      ends.push(a * 3, b * 3);
+      long.push(Math.hypot(...[0, 1, 2].map((k) => home[a * 3 + k] - home[b * 3 + k])));
+    };
     for (let r = 0; r < ROWS; r++)
       for (let q = 0; q < COLS; q++) {
         const i = r * COLS + q;
@@ -51,6 +56,7 @@ export class Cloth {
         if (q + 1 < COLS && r + 1 < ROWS) tie(i, i + COLS + 1);
         if (q && r + 1 < ROWS) tie(i, i + COLS - 1);
       }
+    [this.ends, this.long] = [new Int32Array(ends), new Float32Array(long)];
   }
 
   /** A hand passes over it from one spot to the next. True if it touched the cloth. */
@@ -74,20 +80,20 @@ export class Cloth {
 
   /** One step. False once it lies still. */
   step() {
-    const { at, old, home, threads } = this;
-    let most = 0;
+    const { at, old, home, ends, long } = this;
     for (let i = 0; i < at.length; i++) {
       const now = at[i];
-      const go = (now - old[i]) * GLIDE + (home[i] - now) * HOLD;
+      at[i] = now + (now - old[i]) * GLIDE + (home[i] - now) * HOLD;
       old[i] = now;
-      at[i] = now + go;
-      most = Math.max(most, Math.abs(go));
     }
     for (let k = 0; k < 4; k++)
-      for (const [a, b, long] of threads) {
-        const [i, j] = [a * 3, b * 3];
-        const [dx, dy, dz] = [at[j] - at[i], at[j + 1] - at[i + 1], at[j + 2] - at[i + 2]];
-        const off = (1 - long / (Math.hypot(dx, dy, dz) || 1)) * 0.3;
+      for (let t = 0; t < long.length; t++) {
+        const i = ends[t * 2];
+        const j = ends[t * 2 + 1];
+        const dx = at[j] - at[i];
+        const dy = at[j + 1] - at[i + 1];
+        const dz = at[j + 2] - at[i + 2];
+        const off = (1 - long[t] / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1)) * 0.3;
         at[i] += dx * off;
         at[i + 1] += dy * off;
         at[i + 2] += dz * off;
@@ -97,6 +103,9 @@ export class Cloth {
       }
     // The table is under it.
     for (let i = 2; i < at.length; i += 3) at[i] = Math.max(at[i], 0);
+    // Counted at the end, because its weight and the threads always pull a little against each other.
+    let most = 0;
+    for (let i = 0; i < at.length; i++) most = Math.max(most, Math.abs(at[i] - old[i]));
     this.calm = most < STILL ? this.calm + 1 : 0;
     return this.calm < 10;
   }

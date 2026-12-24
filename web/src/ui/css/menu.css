@@ -282,6 +282,9 @@ a.link {
   justify-content: end;
 }
 .tally {
+  /* The flags hang behind it on a low screen. */
+  background: #14110a9e;
+  box-shadow: 0 0 26px 26px #14110a9e;
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;

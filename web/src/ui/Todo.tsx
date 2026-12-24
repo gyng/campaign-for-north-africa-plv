@@ -1,5 +1,5 @@
 // The list `steps.ts` works out, with boxes to tick. When a chain is finished the player picks the next one.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { NEXT, OTHER } from "../data/todo.ts";
 import { useDesk } from "./desk.ts";
 import { MOST, issues } from "./issues.ts";
@@ -24,25 +24,27 @@ export function Todo() {
   const bad = issues(desk);
   const told = bad.slice(0, MOST).find((i) => i.id === asked) ?? bad[0];
   /** The chain in hand, or none while the player picks. */
-  const [picked, pick] = useState<string | null>("first");
-  /** When each step was finished. Finished stays finished, whatever is lost later. */
-  const done = useRef(new Map<string, number>());
-  const fresh = useRef(true);
+  const { chores } = desk;
+  const { picked } = chores;
+  const pick = (id: string | null) => {
+    chores.picked = id;
+    desk.touch();
+  };
 
   const now = performance.now() / 1000;
   const { trouble, first, more, goal } = steps(desk);
   const chains = [first, ...more];
-  const isDone = (s: Step) => done.current.has(s.id);
+  const isDone = (s: Step) => chores.done.has(s.id);
   const open = (c: Chain) => c.steps.some((s) => !isDone(s));
   let ticked = false;
   let mine = chains.find((c) => c.id === picked);
   for (const s of [...chains.flatMap((c) => c.steps), goal]) {
     if (s.have < s.want || isDone(s)) continue;
-    done.current.set(s.id, fresh.current ? -LINGER : now);
-    ticked ||= !fresh.current && !!mine?.steps.includes(s);
+    chores.done.set(s.id, chores.fresh ? -LINGER : now);
+    ticked ||= !chores.fresh && !!mine?.steps.includes(s);
   }
-  fresh.current = false;
-  const lingers = (s: Step) => isDone(s) && now - (done.current.get(s.id) ?? 0) < LINGER;
+  chores.fresh = false;
+  const lingers = (s: Step) => isDone(s) && now - (chores.done.get(s.id) ?? 0) < LINGER;
   // A finished chain stays until its last tick has been seen.
   if (mine && !open(mine) && !mine.steps.some(lingers)) mine = undefined;
   const offers = mine ? [] : more.filter(open).slice(0, LINES);

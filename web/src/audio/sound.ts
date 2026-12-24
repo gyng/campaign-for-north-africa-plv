@@ -110,23 +110,26 @@ export class Sound {
       ALARM,
       BURST,
     ];
-    for (const c of singles) for (const f of c.files) void this.load(f);
+    for (const c of singles) for (const f of c.files) this.load(f).catch(() => {});
   }
   private load(file: string) {
     let got = this.files.get(file);
     if (!got) {
       const { ctx } = this;
       got = fetch(file.includes("/") ? `./${file}` : `./sfx/${file}`)
-        .then((r) => r.arrayBuffer())
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`No sound: ${file}`))))
         .then((b) => (ctx as AudioContext).decodeAudioData(b));
       this.files.set(file, got);
+      // It is asked for again next time.
+      got.catch(() => this.files.delete(file));
     }
     return got;
   }
   /** Loops are fetched when they are first heard. */
   private async loop(bed: Bed) {
     this.asked.add(bed);
-    const buffer = await this.load(BEDS[bed].files[0]);
+    const buffer = await this.load(BEDS[bed].files[0]).catch(() => null);
+    if (!buffer) return void setTimeout(() => this.asked.delete(bed), 30_000);
     const ctx = this.ctx as AudioContext;
     const [source, gain] = [ctx.createBufferSource(), ctx.createGain()];
     source.buffer = buffer;
@@ -154,7 +157,8 @@ export class Sound {
     const [name] = c.files;
     if (ctx.currentTime - (this.last.get(name) ?? -9) < gap) return done?.();
     this.last.set(name, ctx.currentTime);
-    const buffer = await this.load(c.files[(Math.random() * c.files.length) | 0]);
+    const buffer = await this.load(c.files[(Math.random() * c.files.length) | 0]).catch(() => null);
+    if (!buffer) return done?.();
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = (c.rate ?? 1) + (Math.random() - 0.5) * vary;

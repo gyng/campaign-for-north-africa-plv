@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDesk } from "./desk.ts";
 import type { UnitKind } from "../sim/core.ts";
 import { COLS, Cloth, ROWS } from "./cloth.ts";
+import { dye, link, net, part } from "./webgl.ts";
 
 const [WIDE, HIGH] = [290, 190];
 const SPREAD = { x: 112, y: 28, wide: 250, high: 150, tilt: -0.42 };
@@ -55,52 +56,12 @@ void main() {
 function painter(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true });
   if (!gl) return null;
-  const program = gl.createProgram();
-  for (const [kind, text] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(kind);
-    if (!shader) return null;
-    gl.shaderSource(shader, text);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program));
-    return null;
-  }
-  gl.useProgram(program);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const program = link(gl, VERTEX, FRAGMENT);
+  if (!program) return null;
   const count = COLS * ROWS;
-  const part = (name: string, size: number) => {
-    const buffer = gl.createBuffer();
-    const where = gl.getAttribLocation(program, name);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(where);
-    gl.vertexAttribPointer(where, size, gl.FLOAT, false, 0, 0);
-    return (data: Float32Array) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-    };
-  };
-  const [setAt, setSlope, setSpot] = [part("at", 3), part("slope", 2), part("spot", 2)];
-  const [spots, faces] = [new Float32Array(count * 2), [] as number[]];
-  for (let i = 0; i < count; i++) {
-    const [q, r] = [i % COLS, Math.floor(i / COLS)];
-    spots.set([q / (COLS - 1), r / (ROWS - 1)], i * 2);
-    if (q + 1 < COLS && r + 1 < ROWS) faces.push(i, i + 1, i + COLS, i + COLS, i + 1, i + COLS + 1);
-  }
-  setSpot(spots);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(faces), gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const corners = net(gl, program, COLS, ROWS);
+  const [setAt, setSlope] = [part(gl, program, "at", 3), part(gl, program, "slope", 2)];
+  dye(gl, picture);
   gl.uniform2f(gl.getUniformLocation(program, "room"), WIDE, HIGH);
   gl.uniform2f(gl.getUniformLocation(program, "size"), SPREAD.wide, SPREAD.high);
   const [shift, shade] = [gl.getUniformLocation(program, "shift"), gl.getUniformLocation(program, "shade")];
@@ -124,7 +85,7 @@ function painter(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
     ]) {
       gl.uniform2f(shift, dx, dy);
       gl.uniform1f(shade, dark);
-      gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
+      gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
     }
   };
 }

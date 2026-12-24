@@ -1,11 +1,11 @@
 // What an order would do, beside the pointer.
 import { days, mention } from "../data/words.ts";
-import { useDesk } from "./desk.ts";
+import { useDesk, usePointer } from "./desk.ts";
 import { Rich } from "./Rich.tsx";
 import { FACTORS, chance, expect } from "./odds.ts";
 
 export function Forecast() {
-  const desk = useDesk();
+  const desk = usePointer();
   const { hover, session } = desk;
   const u = desk.units[0];
   if (!hover || !u || hover.hex === u.hex) return null;
@@ -70,7 +70,7 @@ export function Toast() {
 }
 /** The box being dragged round units. */
 export function Box() {
-  const { box } = useDesk();
+  const { box } = usePointer();
   if (!box) return null;
   const [x, y] = [Math.min(box.x0, box.x1), Math.min(box.y0, box.y1)];
   return (
