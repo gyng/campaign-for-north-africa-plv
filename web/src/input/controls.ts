@@ -24,7 +24,20 @@ const LEFT = 0;
 const RIGHT = 2;
 /** Pixels before a press counts as a drag. */
 const SLIP = 5;
-type Drag = { x: number; y: number; x0: number; y0: number; moved: boolean; button: number; pans: boolean };
+/** A finger is not as steady. */
+const WOBBLE = 10;
+/** Milliseconds until a finger that stays put does what Shift does with a mouse. */
+const HOLD = 450;
+type Drag = {
+  x: number;
+  y: number;
+  x0: number;
+  y0: number;
+  moved: boolean;
+  button: number;
+  pans: boolean;
+  held?: boolean;
+};
 
 /** Keys that work while the camera is in hand, besides those that move the map. */
 const CAMERA = new Set(["Escape", "Enter", "Space", "Equal", "Minus", "F7", "F8"]);
@@ -85,10 +98,20 @@ export class Controls {
   private down = (e: PointerEvent) => {
     if (this.desk.menu) return;
     this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // A second finger zooms, so the box that the first one drew goes away.
+    if (this.desk.box) this.desk.point({ box: null });
     // A finger moves the map. A mouse draws a box with the left button and moves the map with the others.
     const pans = e.pointerType === "touch" || e.button !== LEFT || this.desk.photo;
     const [x, y] = [e.clientX, e.clientY];
-    this.drag = { x, y, x0: x, y0: y, moved: false, button: e.button, pans };
+    const drag: Drag = { x, y, x0: x, y0: y, moved: false, button: e.button, pans };
+    this.drag = drag;
+    if (e.pointerType !== "touch" || this.desk.photo) return;
+    setTimeout(() => {
+      if (this.drag !== drag || drag.moved || this.fingers.size !== 1) return;
+      // From here it draws a box, or adds what it lies on.
+      Object.assign(drag, { held: true, pans: false });
+      navigator.vibrate?.(12);
+    }, HOLD);
   };
   private move = (e: PointerEvent) => {
     const over = e.target as HTMLElement;
@@ -110,7 +133,11 @@ export class Controls {
     if (finger) Object.assign(finger, { x: e.clientX, y: e.clientY });
     const { desk, drag } = this;
     if (!drag || other) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < SLIP) return;
+    if (
+      !drag.moved &&
+      Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === "touch" ? WOBBLE : SLIP)
+    )
+      return;
     drag.moved = true;
     if (drag.pans) {
       const { camera } = this.world;
@@ -149,6 +176,7 @@ export class Controls {
       return hex >= 0 ? desk.move(hex, e.shiftKey) : undefined;
     }
     if (drag.button !== LEFT) return;
+    if (e.pointerType === "touch" && desk.units.length && this.tap(e, drag, there)) return;
     const dump = this.dump(e);
     if (dump >= 0) return desk.pickDump(dump);
     const town = (e.target as HTMLElement).closest?.<HTMLElement>("[data-town]");
@@ -159,14 +187,31 @@ export class Controls {
     if (fight) return desk.inspect("fight", Number(fight.dataset.fight));
     if (there && (e.ctrlKey || e.metaKey)) return this.alike(e.clientX, e.clientY);
     if (there) {
+      if (drag.held) return desk.pick(id, true);
       if (e.pointerType === "mouse") this.pointer.splash(e.clientX, e.clientY);
       return desk.pick(id, e.shiftKey);
     }
     // With a finger there is no right button, so a tap on open ground is the order.
-    if (e.pointerType === "touch" && desk.units.length) return desk.move(this.hex(e.clientX, e.clientY));
+    if (e.pointerType === "touch" && desk.units.length)
+      return desk.move(this.hex(e.clientX, e.clientY), drag.held);
     if (this.look(e.clientX, e.clientY)) return;
     if (!e.shiftKey) desk.drop();
   };
+  /** A finger while units are picked: there is no right button, so what it touches is where they go. */
+  private tap(e: PointerEvent, drag: Drag, there: Unit | undefined) {
+    const { desk } = this;
+    const { session, units } = desk;
+    if (there?.side === session.side) {
+      if (drag.held || units.length > 1 || units[0].id !== there.id) return false;
+      desk.drop();
+      return true;
+    }
+    const town = (e.target as HTMLElement).closest?.<HTMLElement>("[data-town]");
+    const hex = there?.hex ?? (town ? session.catalog.towns[Number(town.dataset.town)].hex : -1);
+    if (hex < 0) return false;
+    desk.move(hex, drag.held);
+    return true;
+  }
   /** Opens the card of a fight or a truck column at a point on the screen. */
   private look(px: number, py: number) {
     const { desk } = this;

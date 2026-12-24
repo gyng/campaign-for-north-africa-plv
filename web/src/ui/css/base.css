@@ -7,6 +7,8 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  /* Two fingers zoom the map, never the page: that would leave the buttons off the screen. */
+  touch-action: pan-x pan-y;
   background: var(--ink);
   color: var(--ivory);
   font: 400 14px/1.35 var(--sans);

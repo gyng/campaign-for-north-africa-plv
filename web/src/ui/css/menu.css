@@ -9,8 +9,12 @@
   background: linear-gradient(90deg, #14110ae6 0, #14110ab3 380px, #14110a00 820px);
 }
 .menu {
+  /* The size of the title. Everything on the box goes by it. */
+  --box: 57px;
   display: grid;
   gap: 8px;
+  /* The last line stands clear of the small pages at the foot. */
+  padding-bottom: 64px;
   width: 380px;
   max-width: calc(100vw - 40px);
   margin: auto auto auto clamp(20px, 7vw, 120px);
@@ -70,10 +74,10 @@ a.link {
 }
 /* The promise on the box of 1979, in its olive. */
 .menu .boast {
-  width: 461px;
+  width: calc(8.09 * var(--box));
   margin: 0 0 10px;
   color: #c9bd5c;
-  font: 700 21px/1.05 var(--poster);
+  font: 700 calc(0.368 * var(--box)) / 1.05 var(--poster);
   text-align: center;
 }
 /* Lines of one width, as on the box. */
@@ -85,18 +89,18 @@ a.link {
   padding-top: 12px;
   border-top: 7px double var(--ivory);
   color: #f4552b;
-  font: 1000 57px/0.86 var(--poster);
+  font: 1000 var(--box) / 0.86 var(--poster);
   letter-spacing: -0.012em;
   text-transform: uppercase;
   -webkit-text-stroke: 0.022em currentColor;
 }
 .title span + span {
-  font-size: 73.5px;
+  font-size: 1.2895em;
 }
 .title small {
   margin-top: 9px;
   color: var(--amber);
-  font-size: 34px;
+  font-size: 0.5965em;
   font-weight: 1000;
 }
 .menu > .dim {
@@ -361,6 +365,15 @@ a.link {
   .flag {
     display: none;
   }
+  /* The card of a unit lies where the list is. */
+  #ui:has(.card) :is(#todo, #layers) {
+    display: none;
+  }
+  #ui .subtitle {
+    top: 238px;
+    bottom: auto;
+    max-width: 90vw;
+  }
   .card {
     top: auto;
     bottom: 110px;
@@ -374,6 +387,8 @@ a.link {
     left: 0;
     right: 0;
     transform: none;
+    /* Room above for the card that stands out. */
+    padding-top: 14px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -388,6 +403,32 @@ a.link {
     background: var(--amber);
   }
 }
+/* A low window, such as a telephone on its side. */
+@media (max-height: 620px) and (min-width: 521px) {
+  .menu {
+    --box: 40px;
+    gap: 4px;
+    padding-top: 16px;
+  }
+}
+@media (max-height: 480px) and (min-width: 521px) {
+  .menu {
+    --box: 30px;
+  }
+  /* The row of units keeps clear of the list. */
+  #strip {
+    left: auto;
+    right: var(--edge);
+    max-width: calc(100vw - 300px);
+    overflow-x: auto;
+    padding-top: 14px;
+    transform: none;
+    scrollbar-width: none;
+  }
+  .card {
+    max-height: calc(100vh - 170px);
+  }
+}
 /* The menu has its own shade. */
 #shade:has(~ #ui .veil) {
   display: none;
@@ -395,6 +436,9 @@ a.link {
 
 /* A telephone held upright. All the buttons do not fit in one row, and everything else goes under them. */
 @media (max-width: 520px) {
+  .menu {
+    --box: calc((100vw - 40px) / 8.15);
+  }
   #tools {
     left: var(--edge);
     flex-wrap: wrap;

@@ -14,6 +14,30 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.32",
+    date: "2026-12-24",
+    title: "By hand",
+    summary:
+      "The game can be played with fingers. Two campaigns are fairer, so one of those saved in an older version may play out differently.",
+    kinds: {
+      New: [
+        "On a telephone or tablet, tap an enemy or a town to send the picked units there. Hold on the map for a second stop, hold on a unit to add it, and hold and drag for a box",
+        "The hints, the tutorial and the list of keys speak of fingers where there is no mouse",
+      ],
+      Fixed: [
+        "Two fingers on a telephone no longer enlarge the whole page and leave the buttons off the screen",
+        "The title fits a telephone, and the unit's card, the map's buttons and the to-do list no longer lie over each other",
+        "Taps go through the words of the adviser to the map",
+        "In low windows the menu and the settings no longer run into the line at the foot",
+        "The brightness setting shows the true percentage",
+      ],
+      Balance: [
+        "The frontier passes: more British trucks and aircraft, and a smaller garrison at Halfaya",
+        "Imphal and Kohima: more Japanese trucks, fewer Allied aircraft, and the Allied attacks begin a few days later",
+      ],
+    },
+  },
+  {
     version: "0.31",
     date: "2026-12-24",
     title: "Inspection",

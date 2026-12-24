@@ -1,7 +1,27 @@
+import { TOUCH } from "../data/touch.ts";
 import { useDesk } from "./desk.ts";
 import { SignKey } from "./SignKey.tsx";
 
-const KEYS = {
+type List = Record<string, [key: string, what: string][]>;
+/** The same with fingers. */
+const FINGERS: List = {
+  Pick: [
+    ["Tap", "Pick one. Again lets go of it"],
+    ["Hold on a unit", "Add it to them, or take it out"],
+    ["Hold, then drag", "Pick several in a box"],
+  ],
+  Orders: [
+    ["Tap the map", "Go there"],
+    ["Tap an enemy", "Attack"],
+    ["Hold on the map", "Then go there"],
+  ],
+  Map: [
+    ["Drag", "Move the map"],
+    ["Two fingers", "Zoom"],
+  ],
+};
+
+const KEYS: List = {
   Pick: [
     ["Click, drag", "Pick one or several"],
     ["Shift + click or drag", "Add to them"],
@@ -42,13 +62,13 @@ const KEYS = {
     ["Space, + and \u2212", "Pause and speed"],
     ["Enter", "Talk, with two players"],
   ],
-} as const;
+};
 
 export function Keys() {
   const { leader } = useDesk().session.theatre;
   return (
     <>
-      {Object.entries(KEYS).map(([name, list]) => (
+      {Object.entries(TOUCH ? FINGERS : KEYS).map(([name, list]) => (
         <section key={name}>
           <h3>{name}</h3>
           <dl className="keys">
@@ -64,7 +84,9 @@ export function Keys() {
         </section>
       ))}
       <SignKey />
-      <p className="dim">Classic RTS keys, in the settings, put attack, halt and hold on A, S and D.</p>
+      {!TOUCH && (
+        <p className="dim">Classic RTS keys, in the settings, put attack, halt and hold on A, S and D.</p>
+      )}
     </>
   );
 }

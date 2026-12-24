@@ -1,4 +1,5 @@
 import { Tooltip } from "radix-ui";
+import { hint } from "../data/touch.ts";
 import { Advisor } from "./Advisor.tsx";
 import { AirPanel } from "./AirPanel.tsx";
 import { Tools, When } from "./Bar.tsx";
@@ -56,7 +57,7 @@ function Right() {
       <section className="card">
         <Delegate />
         <h2>Supply</h2>
-        <p className="dim">Click a dump to see what it holds.</p>
+        <p className="dim">{hint("Click a dump to see what it holds.")}</p>
       </section>
     );
   return Panel ? <Panel /> : desk.dump === null ? <UnitCard /> : <DumpCard />;

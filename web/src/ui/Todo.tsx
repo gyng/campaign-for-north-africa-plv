@@ -1,5 +1,6 @@
 // The list `steps.ts` works out, with boxes to tick. When a chain is finished the player picks the next one.
 import { useEffect, useState } from "react";
+import { hint } from "../data/touch.ts";
 import { NEXT, OTHER } from "../data/todo.ts";
 import { useDesk } from "./desk.ts";
 import { MOST, issues } from "./issues.ts";
@@ -151,7 +152,7 @@ function Line({ step, done, how, urgent }: { step: Step; done: boolean; how?: bo
           {done ? want : have} of {want}
         </span>
       )}
-      {how && <p>{step.how}</p>}
+      {how && <p>{hint(step.how)}</p>}
     </button>
   );
   return (

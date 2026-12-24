@@ -238,7 +238,7 @@ export function SettingsList() {
         <Slider
           name="Brightness"
           value={settings.bright}
-          text={percent(settings.bright * 2)}
+          text={percent(2 ** ((settings.bright - 0.5) * 1.6))}
           onChange={(bright) => desk.choose({ bright })}
         />
         <Pick

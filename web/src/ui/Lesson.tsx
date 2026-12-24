@@ -1,6 +1,7 @@
 // The tutorial: one step at a time, in a small war that nothing can spoil.
 import { useEffect, useRef, useState } from "react";
 import { DONE, LESSON, type LessonStep } from "../data/lesson.ts";
+import { hint } from "../data/touch.ts";
 import type { Desk } from "./desk.ts";
 import { useDesk } from "./desk.ts";
 import type { Start } from "./NewWar.tsx";
@@ -133,7 +134,7 @@ export function Lesson({ start }: { start: Start }) {
         {at + 1} of {ORDER.length}
       </p>
       <h2 className={ticked ? "good" : ""}>{title}</h2>
-      <p>{how}</p>
+      <p>{hint(how)}</p>
       <p>
         <button className="link dim" onClick={() => (tick(false), desk.teach(at + 1))}>
           Skip
