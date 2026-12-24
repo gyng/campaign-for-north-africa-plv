@@ -37,6 +37,12 @@ const SWAY = `
   transformed += transpose(mat3(instanceMatrix)) * vec3(0.9, 0.0, 0.42) * bend / max(tall, 0.001) * grown;`;
 /** Call this first in each frame, then `update` on every stand. */
 export const lookFrom = (at: THREE.Vector3) => void eye.value.copy(at);
+/** The copies of one square, in no order. */
+type Square = { places: THREE.InstancedBufferAttribute; tints: THREE.InstancedBufferAttribute; all: number };
+type Own = Omit<Square, "all">;
+/** The camera moves this far, in hexes, before copies are sorted again. */
+const STEP = 0.35;
+
 /** Copies differ this much in where they change over. */
 const SPREAD = 0.24;
 
@@ -170,8 +176,13 @@ export class Stand {
     x: number;
     z: number;
     last: boolean;
-    all: number;
+    square: Square;
+    /** Its own copies, for a square that lies over a border between two levels. */
+    own: Own | null;
   })[] = [];
+  /** Where the camera was when the copies were last sorted into their levels. */
+  private sorted = new THREE.Vector3(Infinity, 0, 0);
+  private rule = "";
   private half: number;
   private thin: { value: number };
   private lush: Lush;
@@ -219,6 +230,7 @@ export class Stand {
         new THREE.InstancedBufferAttribute(matrix, 16),
         new THREE.InstancedBufferAttribute(tint, 3),
       ];
+      const square = { places, tints, all: list.length };
       for (const l of looks) {
         const mesh = new THREE.InstancedMesh(l.shape, l.look, 0);
         [mesh.instanceMatrix, mesh.instanceColor, mesh.count] = [places, tints, list.length];
@@ -226,24 +238,79 @@ export class Stand {
         mesh.receiveShadow = true;
         mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 0.4, z), this.half + 0.5);
         const last = l === looks.at(-1);
-        this.patches.push({ mesh, x, z, from: l.from, to: l.to, shadow: l.shadow, last, all: list.length });
+        const { from, to, shadow } = l;
+        this.patches.push({ mesh, x, z, from, to, shadow, last, square, own: null });
         this.group.add(mesh);
       }
     }
     settle(this.group);
   }
-  /** Leaves out the patches that no copy of a level can be seen in. */
+  /**
+   * Leaves out the patches that no copy of a level can be seen in. Where a border between two levels goes through a
+   * square, each level gets the copies on its side of it, and a few more, so that this needs to be done only now and
+   * then. The shader still draws the line itself.
+   */
   update() {
     const at = eye.value;
     const { x: share, y: soon } = this.lush.value;
-    for (const p of this.patches) {
-      const far = Math.hypot(p.x - at.x, at.y, p.z - at.z);
-      const [slack, thin] = [1 + SPREAD / 2, this.thin.value];
-      p.mesh.visible =
-        (far + this.half) * slack * thin * soon > p.from &&
-        ((far - this.half) * thin * (p.last ? 1 : soon)) / slack < p.to;
-      p.mesh.count = Math.ceil(p.all * share);
-      p.mesh.castShadow = p.shadow && (far - this.half) * soon * soon < SHADE_REACH;
+    const thin = this.thin.value;
+    const rule = `${share} ${soon} ${thin}`;
+    const again = this.sorted.distanceTo(at) > STEP || this.rule !== rule;
+    if (again) {
+      this.sorted.copy(at);
+      this.rule = rule;
     }
+    for (const p of this.patches) {
+      const { mesh, square } = p;
+      const far = Math.hypot(p.x - at.x, at.y, p.z - at.z);
+      const slack = 1 + SPREAD / 2;
+      // The last level ends where the woods end, however soon the others change.
+      const [near, end] = [thin * soon, thin * (p.last ? 1 : soon)];
+      const was = mesh.visible;
+      mesh.visible = (far + this.half) * slack * near > p.from && ((far - this.half) * end) / slack < p.to;
+      mesh.castShadow = p.shadow && (far - this.half) * soon * soon < SHADE_REACH;
+      if (!mesh.visible || (was && !again)) {
+        if (!p.own) mesh.count = Math.ceil(square.all * share);
+        continue;
+      }
+      const whole =
+        (far - this.half - STEP) * (1 - SPREAD / 2) * near > p.from &&
+        (far + this.half + STEP) * slack * end < p.to;
+      if (whole) {
+        [mesh.instanceMatrix, mesh.instanceColor, p.own] = [square.places, square.tints, null];
+        mesh.count = Math.ceil(square.all * share);
+      } else this.sort(p, Math.ceil(square.all * share), p.from / near, p.to / end);
+    }
+  }
+  /** Gives a level those of the first `count` copies that stand between these distances. */
+  private sort(p: (typeof this.patches)[number], count: number, from: number, to: number) {
+    const { mesh, square } = p;
+    const own = (p.own ??= {
+      places: new THREE.InstancedBufferAttribute(new Float32Array(square.all * 16), 16),
+      tints: new THREE.InstancedBufferAttribute(new Float32Array(square.all * 3), 3),
+    });
+    const [spots, dyes] = [square.places.array, square.tints.array];
+    const [mine, hues] = [own.places.array as Float32Array, own.tints.array as Float32Array];
+    const { x, y, z } = this.sorted;
+    // Luck moves the border of each copy by this much at most, and the camera moves on before the next time.
+    const [least, most] = [from / (1 + SPREAD / 2) - STEP, to / (1 - SPREAD / 2) + STEP];
+    let n = 0;
+    for (let i = 0; i < count; i++) {
+      const k = i * 16;
+      const far = Math.hypot(spots[k + 12] - x, spots[k + 13] - y, spots[k + 14] - z);
+      if (far < least || far > most) continue;
+      for (let j = 0; j < 16; j++) mine[n * 16 + j] = spots[k + j];
+      for (let j = 0; j < 3; j++) hues[n * 3 + j] = dyes[i * 3 + j];
+      n++;
+    }
+    for (const [a, size] of [
+      [own.places, 16],
+      [own.tints, 3],
+    ] as const) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, n * size);
+      a.needsUpdate = true;
+    }
+    [mesh.instanceMatrix, mesh.instanceColor, mesh.count] = [own.places, own.tints, n];
   }
 }
