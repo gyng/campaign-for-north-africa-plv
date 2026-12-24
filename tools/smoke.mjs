@@ -140,7 +140,14 @@ async function opening(at) {
   const roads = await run(() => cna.session.hud.roads);
   await page.getByRole("button", { name: "Fewer: Cover" }).click();
   await page.getByRole("button", { name: "More: Roads" }).click();
-  check("a wing changes its job", (await run(() => cna.session.hud.roads)) === roads + 1);
+  // A busy machine may take a while to draw what the click did.
+  const moved = await page
+    .waitForFunction((n) => cna.session.hud.roads === n, roads + 1, { timeout: 5000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  check("a wing changes its job", moved);
   const auto = () => run(() => cna.session.hud.autoAir);
   const by = await auto();
   await page.keyboard.press("t");
