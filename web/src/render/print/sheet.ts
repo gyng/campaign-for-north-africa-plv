@@ -368,6 +368,6 @@ export class Sheet {
   /** Over the land the pen presses harder, because the ground shows through. */
   update(paper: boolean) {
     this.lines.update(paper ? 0 : 1);
-    this.letters.update(0);
+    this.letters.update(0, !paper);
   }
 }

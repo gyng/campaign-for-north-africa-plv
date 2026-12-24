@@ -127,6 +127,8 @@ export class Ground {
       const at = row * cols * 2 + (h % cols) * 2 + (row & 1);
       to[at] = from[h];
       if (at + 1 < (row + 1) * cols * 2) to[at + 1] = from[h];
+      // Odd rows start half a hex in, and that half belongs to their first hex.
+      if (row & 1 && h % cols === 0) to[at - 1] = from[h];
     }
     this.paint.needsUpdate = true;
   }
@@ -156,6 +158,7 @@ export class Ground {
       const at = row * cols * 2 + (h % cols) * 2 + (row & 1);
       pixels[at] = seen[h] * 255;
       if (at + 1 < (row + 1) * cols * 2) pixels[at + 1] = pixels[at];
+      if (row & 1 && h % cols === 0) pixels[at - 1] = pixels[at];
     }
     this.fog.needsUpdate = true;
   }

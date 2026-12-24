@@ -347,14 +347,20 @@ export class Army {
   private muster(s: Squad) {
     const { catalog } = this.session;
     const u = s.unit;
-    const key = [u.tanks, u.men, u.cars, u.guns, u.at].map((v) => Math.ceil(v)).join();
+    const key = [
+      u.row,
+      u.tank,
+      this.day,
+      ...[u.tanks, u.men, u.cars, u.guns, u.at].map((v) => Math.ceil(v)),
+    ].join();
     if (key === s.key) return;
     s.key = key;
     const want = roster(u, catalog.units[u.row], catalog.tanks[u.tank], this.session.theatre, this.day);
     const kept: Item[] = [];
     for (const post of want) {
       const old = s.items.find((i) => i.post.kind === post.kind && i.post.n === post.n);
-      if (old) kept.push(old);
+      // New equipment stands where the old did.
+      if (old) kept.push(Object.assign(old, { post }));
       else kept.push(this.item(post, s));
     }
     // Lost in a fight: it burns where it stood.

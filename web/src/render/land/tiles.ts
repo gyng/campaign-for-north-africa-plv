@@ -6,7 +6,7 @@ import { settle } from "./stand.ts";
 /** Points for each hex, and the camera distance from which a tile is drawn that way. */
 const LEVELS = [
   { fine: 16, from: 0 },
-  { fine: 8, from: 30 },
+  { fine: 8, from: 20 },
   { fine: 4, from: 72 },
 ];
 /** Tiles hang down at the rim, so no gap shows between a fine and a coarse one. */

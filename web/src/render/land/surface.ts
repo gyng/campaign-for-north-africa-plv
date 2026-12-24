@@ -35,6 +35,8 @@ uniform sampler2D falls;
 vec2 tilt = vec2(0.0);
 float gloss = 0.96;
 float grain(vec2 p) { return texture2D(dots, p / 64.0).r; }
+// The same from close by, where a branch may skip it.
+float fine_(vec2 p) { return textureLod(dots, p / 64.0, 0.0).r; }
 vec2 within(vec2 p, float fine, vec2 points) { return ((p + ${EDGE}.0) * fine + 0.5) / points; }
 /** The height with the small stuff rubbed out, between sixteen points, so that contours have no corners. */
 float calm(vec2 p) {
@@ -244,9 +246,12 @@ lean2.zw = lean2.zw * mat2(0.8, 0.6, -0.6, 0.8);
 tilt = shape.xy * (1.0 + 0.35 * afar + 0.5 * sand);
 tilt += (lean.xy * (0.35 + 0.75 * gravel) + lean2.xy * 0.4) * loose * (1.0 - street * 0.5);
 tilt += (lean.zw * 1.1 + lean2.zw * 0.9) * craggy;
-float ripple = (at.x * 0.93 - at.y * 0.36 + grain(at * 1.7) * 0.09 + grain(at * 0.5 + 5.0) * 0.4) * 88.0;
+// From afar there are no ripples to work out.
+if (pixel < 0.02) {
+float ripple = (at.x * 0.93 - at.y * 0.36 + fine_(at * 1.7) * 0.09 + fine_(at * 0.5 + 5.0) * 0.4) * 88.0;
 float sandy = max(sand, STONY * (1.0 - gravel) * loose * smoothstep(0.55, 0.75, broad.a) * 0.4 * (1.0 - hills)) * (1.0 - smoothstep(0.008, 0.02, pixel));
 tilt += vec2(0.93, -0.36) * cos(ripple + sin(ripple) * 0.5) * 0.2 * sandy * smoothstep(0.25, 0.65, small.a);
+}
 tilt += lean.xy * 0.22 * sand;
 #ifdef GREEN
 tilt = mix(tilt, shape.xy * 0.8 + (crown.xy - 0.5) * (2.6 - 1.6 * standing), cover * (1.0 - craggy));
@@ -457,7 +462,7 @@ if (painted > 0.01) {
 }
 
 // Under a sandstorm: long snakes of sand along the ground, and the shade in front of the wall.
-float front = at.x + (grain(at * 0.13 + time * 0.02) - 0.5) * 9.0;
+float front = storm.x + shower.x > 0.0 ? at.x + (grain(at * 0.13 + time * 0.02) - 0.5) * 9.0 : at.x;
 float band = storm.x * smoothstep(storm.y - 4.0, storm.y + 4.0, front) * (1.0 - smoothstep(storm.z - 4.0, storm.z + 4.0, front));
 if (storm.x > 0.01) {
   float ahead = storm.x * max(smoothstep(storm.y - 7.0, storm.y - 1.0, front) * (1.0 - smoothstep(storm.y - 1.0, storm.y + 3.0, front)),
@@ -473,7 +478,7 @@ if (storm.x > 0.01) {
 // Rain makes the ground dark and smooth. Close up there are puddles, with rings where drops hit them.
 float soaked = shower.x * smoothstep(shower.y - 4.0, shower.y + 3.0, front) * (1.0 - smoothstep(shower.z - 3.0, shower.z + 4.0, front));
 #ifndef GREEN
-soaked *= smoothstep(0.1, 0.8, texture2D(falls, tex).r);
+if (shower.x > 0.0) soaked *= smoothstep(0.1, 0.8, texture2D(falls, tex).r);
 #endif
 if (soaked > 0.0) {
   float dry = 1.0 - soaked * (0.36 + 0.16 * grain(at * 0.5 + 3.0));

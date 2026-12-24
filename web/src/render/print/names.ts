@@ -61,6 +61,6 @@ export class Names {
     const inks = { land: LAND, both: OVER, paper: PRINT }[map];
     if (inks !== this.inks) this.letters.dye(inks);
     this.inks = inks;
-    this.letters.update(map === "land" ? night : 0);
+    this.letters.update(map === "land" ? night : 0, false);
   }
 }

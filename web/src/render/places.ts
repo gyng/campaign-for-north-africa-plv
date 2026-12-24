@@ -12,10 +12,17 @@ import { Planner } from "./land/town.ts";
 /** Small things are left out beyond this distance from the camera. */
 const REACH: Partial<Record<Building, number>> = { wire: 46, post: 62, well: 50 };
 
+/** Hexes across a square of houses that is left out as a whole when it is out of view. */
+const PATCH = 24;
+
 export class Places {
   readonly group = new THREE.Group();
   private stands: Stand[] = [];
   private moving = new Crowd(80, ["crates", "tent"]);
+  /** Canvas, with a little of the side's colour. */
+  private canvas = SIDE.map(
+    (c) => `#${new THREE.Color("#c4b68e").lerp(new THREE.Color(c), 0.16).getHexString()}`,
+  );
   private session: Session;
   private ground: Ground;
   /** Open sea beside each port. */
@@ -51,15 +58,18 @@ export class Places {
     };
     for (const [what, copies] of planner.laid) {
       const level = { shape: BUILDINGS[what](town), from: 0, to: REACH[what] ?? 1e6, shadow: true };
-      this.stands.push(new Stand([level], copies, 200, green?.seasons ? roofs : undefined));
+      this.stands.push(new Stand([level], copies, PATCH, green?.seasons ? roofs : undefined));
     }
     this.group.add(...this.stands.map((s) => s.group));
   }
 
+  /** Picks the houses to draw, from where the plants were last looked at. */
+  look() {
+    for (const s of this.stands) s.update();
+  }
   update(far: number) {
     const { session, ground, moving } = this;
     const scale = magnify(far);
-    for (const s of this.stands) s.update();
     moving.clear();
     for (const d of session.dumps.values()) {
       const [x, z] = [d.x + 0.42, d.z + 0.3];
@@ -71,7 +81,7 @@ export class Places {
         z,
         d.id * 2,
         0.24 * scale,
-        SIDE[d.side],
+        this.canvas[d.side],
       );
     }
     moving.done();

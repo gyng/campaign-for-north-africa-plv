@@ -238,10 +238,17 @@ export class Fx {
     p.vz = (Math.random() - 0.5) * 0.2 * big + push[1];
     this.next = (this.next + 1) % MOST;
   }
+  /** Puffs are sized in pixels, so they have to know the lens and how high its picture is. The answer undoes it. */
+  aim(lens: THREE.PerspectiveCamera, height: number) {
+    const { zoom } = this.uniforms;
+    const was = zoom.value;
+    zoom.value = height / (2 * Math.tan((lens.fov * Math.PI) / 360));
+    return () => void (zoom.value = was);
+  }
   /** `wind` pushes everything along the ground. */
   update(dt: number, height: number, lens: THREE.PerspectiveCamera, wind: number) {
     this.trails.done();
-    this.uniforms.zoom.value = height / (2 * Math.tan((lens.fov * Math.PI) / 360));
+    this.aim(lens, height);
     const [pos, tint, size] = ["position", "tint", "size"].map(
       (n) => this.g.getAttribute(n) as THREE.BufferAttribute,
     );

@@ -3,7 +3,6 @@
 import * as THREE from "three";
 import type { Army } from "./army.ts";
 import type { Camera } from "./camera.ts";
-import type { Fx } from "./fx.ts";
 
 /** What a view looks at: a place, or a unit that it follows. */
 export type Aim = { x: number; z: number } | { unit: number };
@@ -23,7 +22,8 @@ export class Pip {
   private lens = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 300);
   private at = new THREE.Vector3();
   private time = 0;
-  private odd = false;
+  /** It begins on the frame in which the main view draws its shadows too. */
+  private odd = true;
 
   /** Without a frame the view is gone. */
   show(name: string, frame: HTMLCanvasElement | null, aim?: Aim) {
@@ -40,11 +40,12 @@ export class Pip {
     renderer: THREE.WebGLRenderer,
     scene: THREE.Scene,
     camera: Camera,
-    fx: Fx,
     army: Army,
     clutter: THREE.Object3D[],
     sky: THREE.Object3D,
     shine: (x: number, z: number, reach: number) => void,
+    /** Fits what depends on the lens to this one. The answer puts it back. */
+    fit: (lens: THREE.PerspectiveCamera, high: number) => () => void,
     dt: number,
   ) {
     this.time += dt;
@@ -81,10 +82,7 @@ export class Pip {
       const ground = army.level(spot.x, spot.z);
       lens.position.y += ground;
       lens.lookAt(at.set(spot.x, ground, spot.z));
-      // Dots are sized for the whole screen, and this view is much smaller.
-      const zoom = (fx.points.material as THREE.ShaderMaterial).uniforms.zoom;
-      const was = zoom?.value;
-      if (zoom) zoom.value = was * (h / innerHeight);
+      const back = fit(lens, h * renderer.getPixelRatio());
       renderer.setViewport(0, 0, w, h);
       renderer.setScissor(0, 0, w, h);
       renderer.setScissorTest(true);
@@ -96,7 +94,7 @@ export class Pip {
       renderer.setViewport(0, 0, innerWidth, innerHeight);
       sky.visible = cloudy;
       clutter.forEach((c, i) => (c.visible = were[i]));
-      if (zoom) zoom.value = was;
+      back();
 
       const ratio = renderer.getPixelRatio();
       const [pw, ph] = [Math.round(w * ratio), Math.round(h * ratio)];

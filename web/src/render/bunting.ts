@@ -11,9 +11,9 @@ const GRAVITY = 9.8;
 /** Half the weight of air over that of the cloth: how hard wind pushes on it. */
 const PUSH = 2.6;
 /** Share of the speed that a step keeps. Air and threads take the rest. */
-const KEEP = 0.988;
+const KEEP = 0.982;
 /** Steps in a second, and how often each step pulls the threads back to their length. */
-const [RATE, PULLS] = [90, 4];
+const [RATE, PULLS] = [60, 4];
 
 class Bunting {
   /** x, y and z of each point, now and one step ago. */
@@ -114,20 +114,26 @@ class Bunting {
         const fx = f * nx + vx * 0.11;
         const fy = f * ny;
         const fz = f * nz;
-        for (let n = 0; n < 4; n++) {
-          const k = n === 0 ? a : n === 1 ? b : n === 2 ? c : d;
-          push[k] += fx;
-          push[k + 1] += fy;
-          push[k + 2] += fz;
-        }
+        push[a] += fx;
+        push[a + 1] += fy;
+        push[a + 2] += fz;
+        push[b] += fx;
+        push[b + 1] += fy;
+        push[b + 2] += fz;
+        push[c] += fx;
+        push[c + 1] += fy;
+        push[c + 2] += fz;
+        push[d] += fx;
+        push[d + 1] += fy;
+        push[d + 2] += fz;
       }
-    for (let k = 0; k < at.length; k++) {
-      // The first column is laced to the pole.
-      if (k % (ALONG * 3) < 3) continue;
-      const now = at[k];
-      at[k] = now + (now - was[k]) * KEEP + (push[k] + (k % 3 === 1 ? GRAVITY : 0)) * dt * dt;
-      was[k] = now;
-    }
+    // The first column is laced to the pole.
+    for (let j = 0; j < DOWN; j++)
+      for (let k = (j * ALONG + 1) * 3; k < (j + 1) * ALONG * 3; k++) {
+        const now = at[k];
+        at[k] = now + (now - was[k]) * KEEP + (push[k] + (k % 3 === 1 ? GRAVITY : 0)) * dt * dt;
+        was[k] = now;
+      }
     for (let i = 0; i < PULLS; i++) this.pull();
   }
   /** Brings threads that have got too long or too short back to their length. */
@@ -156,11 +162,19 @@ class Bunting {
     for (let j = 0; j < DOWN; j++)
       for (let i = 0; i < ALONG; i++) {
         const k = (j * ALONG + i) * 3;
-        const [l, r] = [i ? k - 3 : k, i + 1 < ALONG ? k + 3 : k];
-        const [u, d] = [j ? k - ALONG * 3 : k, j + 1 < DOWN ? k + ALONG * 3 : k];
-        const [ax, ay, az] = [at[r] - at[l], at[r + 1] - at[l + 1], at[r + 2] - at[l + 2]];
-        const [bx, by, bz] = [at[d] - at[u], at[d + 1] - at[u + 1], at[d + 2] - at[u + 2]];
-        const [nx, ny, nz] = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+        const l = i ? k - 3 : k;
+        const r = i + 1 < ALONG ? k + 3 : k;
+        const u = j ? k - ALONG * 3 : k;
+        const d = j + 1 < DOWN ? k + ALONG * 3 : k;
+        const ax = at[r] - at[l];
+        const ay = at[r + 1] - at[l + 1];
+        const az = at[r + 2] - at[l + 2];
+        const bx = at[d] - at[u];
+        const by = at[d + 1] - at[u + 1];
+        const bz = at[d + 2] - at[u + 2];
+        const nx = ay * bz - az * by;
+        const ny = az * bx - ax * bz;
+        const nz = ax * by - ay * bx;
         const all = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
         // Against the middle of its neighbours along the flag, which is the way that folds run.
         const deep =
@@ -169,7 +183,11 @@ class Bunting {
             : (at[k] - (at[l] + at[r]) / 2) * nx +
               (at[k + 1] - (at[l + 1] + at[r + 1]) / 2) * ny +
               (at[k + 2] - (at[l + 2] + at[r + 2]) / 2) * nz;
-        face.set([nx / all, ny / all, nz / all, (deep / all) * 40], (j * ALONG + i) * 4);
+        const to = (j * ALONG + i) * 4;
+        face[to] = nx / all;
+        face[to + 1] = ny / all;
+        face[to + 2] = nz / all;
+        face[to + 3] = (deep / all) * 40;
       }
   }
 }

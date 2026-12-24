@@ -459,13 +459,17 @@ export class Plants {
 
   /** Runs before the places, which are seen from the same spot. */
   update(eye: THREE.Vector3, units: Iterable<{ x: number; z: number }>, far: number, dt: number) {
-    lookFrom(eye);
     this.wait -= dt;
     // Beyond that there are no trees to make room.
     if (this.wait < 0 && far < STANDS[1] * 1.6) {
       this.wait = LOOK;
       this.tread(units, far);
     }
+    this.look(eye);
+  }
+  /** Picks the plants to draw for a lens that stands here. */
+  look(eye: THREE.Vector3) {
+    lookFrom(eye);
     for (const s of this.stands) s.update();
   }
 }

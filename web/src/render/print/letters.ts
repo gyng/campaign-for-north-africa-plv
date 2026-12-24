@@ -11,7 +11,7 @@ const [SMALL, READ] = [6.5, 9.5];
 
 const VERTEX = /* glsl */ `
 attribute vec3 root; attribute vec2 off; attribute vec4 fit; attribute float ink;
-uniform float tall, night;
+uniform float tall, night, over;
 uniform vec4 inks[COUNT], halos[COUNT], nights[COUNT];
 varying vec2 at; varying vec4 body, rim; varying float em;
 void main() {
@@ -24,6 +24,8 @@ void main() {
   float seen = fit.x * projectionMatrix[1][1] * tall * 0.5 / max(name.w, 1.0);
   float shown = fit.y > 0.0 ? 1.0 : smoothstep(${SMALL}, ${READ}, seen);
   if (fit.y < 0.0) shown *= 1.0 - smoothstep(-fit.y * 0.65, -fit.y, seen);
+  // On the land itself a sign gives way to the houses that can be seen instead.
+  if (fit.y > 0.0) shown *= 1.0 - over * smoothstep(fit.y * 1.3, fit.y * 2.2, seen);
   int i = int(ink);
   body = mix(inks[i], nights[i], night); rim = mix(halos[i], vec4(0.05, 0.04, 0.03, halos[i].a), night);
   body.a *= shown; rim.a *= shown;
@@ -77,6 +79,7 @@ export class Letters {
         picture: { value: glyphs.picture },
         tall: { value: 900 },
         night: { value: 0 },
+        over: { value: 0 },
         inks: { value: [] },
         halos: { value: [] },
         nights: { value: [] },
@@ -222,11 +225,12 @@ export class Letters {
     this.roots = this.offs = this.uvs = this.fits = this.inks = [];
     return this.mesh;
   }
-  /** `night` 0 to 1. */
-  update(night: number) {
+  /** `night` 0 to 1. `over` when they lie on the land and not on paper. */
+  update(night: number, over: boolean) {
     const { uniforms } = this.mesh.material;
     uniforms.tall.value = innerHeight;
     uniforms.night.value = night;
+    uniforms.over.value = Number(over);
   }
 }
 

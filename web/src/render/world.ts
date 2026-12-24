@@ -123,7 +123,7 @@ export class World {
     this.clouds = new Clouds(this.ground, soft);
     this.front = new Front(this.ground, soft);
     this.high.add(this.clouds.mesh, this.front.mesh);
-    const roads = new Roads(this.ground);
+    const roads = (this.roads = new Roads(this.ground));
     this.army = new Army(session, this.ground, roads, this.fx);
     this.places = new Places(session, this.ground);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
@@ -355,7 +355,7 @@ export class World {
     this.army.pieces = photo ? "models" : paper ? "counters" : settings.pieces;
     this.counters.group.visible = !bare && !reel && !photo && (paper || settings.pieces !== "models");
     this.weather.group.visible = this.high.visible = settings.weather && !paper && !bare && !reel;
-    this.places.group.visible = this.plants.group.visible = !paper;
+    this.places.group.visible = this.plants.group.visible = this.roads.group.visible = !paper;
     if (this.sheet) this.sheet.group.visible = printed && !bare;
     // Nothing is written on the land behind the menu.
     if (this.names) this.names.mesh.visible = !this.desk.menu && !bare && !photo;
@@ -475,8 +475,26 @@ export class World {
     const { sun, fill } = this;
     this.army.update(0, far, false, view);
     this.places.update(far);
+    this.convoys.update(0, this.time, far);
+    this.flights.update(0, far);
     this.flags.update(0, far, this.day.from, sun.color, sun.intensity, fill.color);
   }
+  /** Fits what depends on where the lens stands, and on how high its picture is. The answer goes back to the main view. */
+  private fit = (lens: THREE.PerspectiveCamera, high: number) => {
+    const back = this.fx.aim(lens, high);
+    this.pick(lens.position);
+    return () => {
+      back();
+      this.pick(this.camera.lens.position);
+    };
+  };
+  /** Picks the plants, houses and sleepers that a lens can see from here. */
+  private pick(from: THREE.Vector3) {
+    this.plants.look(from);
+    this.places.look();
+    this.roads.look();
+  }
+  private roads: Roads;
   private mist = new THREE.FogExp2(0, 0);
   /**
    * A sky in place of the dark room round the table, and haze that hides more the further one looks. The table itself
@@ -498,6 +516,8 @@ export class World {
   }
   /** The paper map is out for one picture, whatever map the player has. */
   private posed = false;
+  /** The war whose miniatures are on the map. */
+  private war = 0;
   /** Pictures to take with the next frame. */
   private jobs: Job[] = [];
   private eye = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
@@ -513,6 +533,8 @@ export class World {
       overlay.strokes.mesh,
       names?.mesh,
       sheet?.group,
+      // Clouds are drawn for whoever looks down on the map from above them.
+      job.aim ? this.high : null,
     ].filter((o) => !!o);
     const seen = writing.map((o) => o.visible);
     const were = [overprint.value, thin.value, clear.value, painted.value];
@@ -541,10 +563,13 @@ export class World {
       eye.copy(camera.lens);
       this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     }
+    const back = this.fit(eye, job.high);
     job.done(expose(this.renderer, this.scene, eye, job));
     after();
+    // Last of all, for it is the thinning of the woods that decides which are drawn.
     writing.forEach((o, i) => (o.visible = seen[i]));
     [overprint.value, thin.value, clear.value, painted.value] = were;
+    back();
   }
 
   /** The map on the table, with nobody's lines on it and no room for a sky. */
@@ -609,11 +634,15 @@ export class World {
     this.repaint(dt);
     this.light(dt);
     const far = this.camera.distance;
+    if (this.war !== this.desk.wars) this.army.reset();
+    this.war = this.desk.wars;
     this.army.focus = this.pip.followed;
     this.army.update(dt, far, running, this.camera.target);
     this.ground.rainfall.update(dt, this.now === RAIN, this.army.units.values());
     this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
+    this.places.look();
+    this.roads.look();
     this.convoys.update(running ? dt : 0, this.time, far);
     this.flights.update(running ? dt : 0, far);
     this.counters.update(dt, far, this.army.units);
@@ -627,7 +656,7 @@ export class World {
     if (this.desk.reel) this.replay.update(this.desk.reel);
     else this.labels.update();
     if (this.plain) return;
-    const { renderer, scene, camera, fx, army, counters } = this;
+    const { renderer, scene, camera, army, counters } = this;
     // Asked for all at once, the shaders are made side by side. Else each is waited for when its thing is first drawn,
     // and the first look from close by would stop the game.
     if (!this.drawn) renderer.compile(scene, camera.lens);
@@ -636,11 +665,11 @@ export class World {
       renderer,
       scene,
       camera,
-      fx,
       army,
       [counters.group, this.overlay.strokes.mesh],
       this.high,
       this.shine,
+      this.fit,
       dt,
     );
     for (const job of this.jobs.splice(0)) this.expose(job);

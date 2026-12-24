@@ -13,13 +13,15 @@ const [FIRST, FULL] = [16, 38];
 const THICKEST = 0.62;
 /** Cells across the noise, which repeats. */
 const CELLS = 32;
+/** Steps through the cloud, and how many are enough when the whole map is in view. */
 const STEPS = 9;
+const [FEW, WHOLE] = [6, 60];
 
 const VERTEX = `varying vec3 at;
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); at = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAGMENT = `precision highp sampler3D;
 uniform sampler2D dots; uniform sampler3D puffs;
-uniform float time, strength; uniform vec3 rain; uniform vec2 size, screen; uniform vec3 sun, light, glow, low;
+uniform float time, strength, steps; uniform vec3 rain; uniform vec2 size, screen; uniform vec3 sun, light, glow, low;
 varying vec3 at;
 const float LOW = ${LOW.toFixed(2)}, HIGH = ${HIGH.toFixed(2)};
 ${ZONE}
@@ -45,14 +47,15 @@ void main() {
   float clear = mix(0.22, 1.0, smoothstep(0.2, 0.56, length(mid * vec2(1.0, 1.15))));
   float power = strength * clear;
   if (power < 0.01) discard;
-  float leap = (HIGH - LOW) / -dir.y / float(${STEPS});
+  float leap = (HIGH - LOW) / -dir.y / steps;
   // Uneven starts hide the steps.
   float start = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
   float through = 1.0, bright = 0.0, damp = 0.0;
   for (int i = 0; i < ${STEPS}; i++) {
+    if (float(i) >= steps) break;
     vec3 p = at + dir * leap * (float(i) + start);
     float edge = smoothstep(0.0, 3.0, min(min(p.x, p.z), min(size.x - p.x, size.y - p.z)));
-    float wet = wetAt(rain, p.xz, time);
+    float wet = rain.x > 0.0 ? wetAt(rain, p.xz, time) : 0.0;
     float d = body(p, wet) * edge;
     if (d < 0.01) continue;
     float shade = exp(-body(p + light * 0.4, wet) * 0.9);
@@ -107,6 +110,7 @@ export class Clouds {
         puffs: { value: soft },
         time: ground.uniforms.time,
         strength: { value: 0 },
+        steps: { value: STEPS },
         rain: ground.uniforms.shower,
         falls: ground.uniforms.falls,
         land: ground.uniforms.size,
@@ -130,6 +134,7 @@ export class Clouds {
     const k = 1 - Math.exp(-dt * 3);
     this.strength += (want - this.strength) * k;
     uniforms.strength.value = this.strength;
+    uniforms.steps.value = camera.distance > WHOLE ? FEW : STEPS;
     renderer.getDrawingBufferSize(uniforms.screen.value);
     this.mesh.visible = this.strength > 0.01;
   }
