@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.25",
+    date: "2026-12-24",
+    title: "Into the Trees",
+    summary:
+      "The jungles of Malaya and Burma, and every other wood in the game, have leaves now. The way they grow comes from our game Afterpost.",
+    kinds: {
+      Art: [
+        "Trees have crowns of leaf tufts with shade between them, on stems that you can see. They used to be smooth green balls",
+        "The rainforest has broad heads that keep apart, smaller trees in their shade, wild palms, and giants on buttresses above them all",
+        "Plantations in Malaya and Burma grow rubber trees, and on some estates oil palms",
+        "Firs have hanging boughs, and palms have feathered leaves, in the desert as well",
+      ],
+    },
+  },
+  {
     version: "0.24",
     date: "2026-12-24",
     title: "Orders Are Orders",
