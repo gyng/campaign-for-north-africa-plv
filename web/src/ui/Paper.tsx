@@ -1,7 +1,16 @@
 // The newspaper of the week, set as the papers of that side were: narrow columns between rules, filled to the foot.
 // Its pictures come from the war itself: the player's own first, then the press's.
-import { ChevronLeft, ChevronRight, Languages, X } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Languages, LayoutGrid, X, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { adverts } from "../data/adverts.ts";
 import type { Entry } from "../data/log.ts";
 import {
@@ -18,9 +27,10 @@ import {
   masthead,
   pressOf,
   sidesOf,
+  weekOf,
 } from "../data/paper.ts";
 import { smalls } from "../data/goods.ts";
-import { LANG, type Notice, dateline, fixed, notices } from "../data/tongues.ts";
+import { type Words, LANG, type Notice, dateline, fixed, notices } from "../data/tongues.ts";
 import { Advert, InEnglish, Say, SmallPrint } from "./Advert.tsx";
 import type { Press } from "../lang/press/press.ts";
 import { DULL, type Print } from "./album.ts";
@@ -28,6 +38,10 @@ import { useDesk } from "./desk.ts";
 import { Icon } from "./kit.tsx";
 import { PRESSED } from "./settings.ts";
 import { newsmap } from "./newsmap.ts";
+import { Gloss } from "./Gloss.tsx";
+import { useFlight } from "./useFlight.ts";
+import { useSheet } from "./Sheet.tsx";
+import { Shelf } from "./Shelf.tsx";
 import { Wiki } from "./Wiki.tsx";
 
 /** Hexes between a story and a picture that still shows it. */
@@ -101,12 +115,12 @@ const PLANS: Record<Style, { banner: boolean; groups: Group[] }> = {
 };
 const COLUMNS = (style: Style) => PLANS[style].groups.reduce((n, g) => n + g.span, 0);
 /** How much of a foreign paper is in its own language. */
-const TONGUES = ["News in English", "All in its own language", "All in English"];
+const TONGUES = ["All in its own language", "News in English", "All in English"];
 /** What the vertical strip says: "Headquarters announces", and "telegram from the front". */
 const STRIPS: Partial<Record<Style, string>> = { japanese: "大本營發表", chinese: "前線電訊" };
 
 /** The large picture and a small one, which shows something else or the same from elsewhere. */
-function picturesFor(prints: Print[], page: Issue, weekOf: (p: Print) => number): [Print?, Print?] {
+export function picturesFor(prints: Print[], page: Issue, weekOf: (p: Print) => number): [Print?, Print?] {
   const week = prints.filter((p) => weekOf(p) === page.number);
   const entry = page.lead?.entry;
   const near = (p: Print) => !!entry && Math.hypot(p.x - entry.x, p.z - entry.z) < CLOSE;
@@ -183,30 +197,50 @@ function FrontMap({
   return (
     <figure>
       <canvas ref={canvas} className="map" role="img" aria-label={`Map of the front near ${name}`} />
-      <figcaption>{text}</figcaption>
+      <figcaption data-plain={press === ENGLISH ? undefined : ENGLISH.map(name)}>{text}</figcaption>
     </figure>
   );
 }
 
-function Picture({ print, press }: { print: Print; press: Press }) {
+/** Pixels that an arrow key moves a large page. */
+const PAN = 90;
+
+/** Its place is kept from the start, so nothing on the page moves when it comes. `none` is what stands there without one. */
+function Picture({ print, press, none }: { print?: Print; press: Press; none?: Words }) {
+  if (!print)
+    return (
+      <figure>
+        <div className="photo none">{none && <Say>{none}</Say>}</div>
+        <figcaption />
+      </figure>
+    );
   const { own, view, who, where, url } = print;
   const by = own ? "reader" : view === "air" || view === "map" ? view : "ground";
   const caption = capital(press.photo(press.town(where), by, who && press.unit(who)));
   return (
     <figure>
       <Halftone src={url} alt={caption} />
-      <figcaption>{caption}</figcaption>
+      <figcaption data-plain={press === ENGLISH ? undefined : capital(ENGLISH.photo(where, by, who))}>
+        {caption}
+      </figcaption>
     </figure>
   );
 }
 
 type Go = (e: Entry) => void;
-function Head({ story: { entry, head }, go }: { story: Story; go: Go }) {
+function Head({ story: { entry, head, plain }, go }: { story: Story; go: Go }) {
+  // In a foreign paper a click, which `Gloss` hears, shows the English, and the way to the map is there.
+  if (plain) return <button aria-haspopup="true">{head}</button>;
   return entry?.at ? <button onClick={() => go(entry)}>{head}</button> : head;
 }
+/** For `Gloss`. */
+const inEnglish = ({ plain, entry }: Story) => ({
+  "data-plain": plain,
+  "data-entry": entry?.at ? entry.id : undefined,
+});
 const Body = ({ story }: { story: Story }) => (
   <p>
-    <b>{story.line}</b> <span title={story.plain}>{story.text}</span> <Wiki page={story.page} />
+    <b>{story.line}</b> {story.text} <Wiki page={story.page} />
   </p>
 );
 
@@ -322,10 +356,18 @@ export function Paper() {
   const foreign = !LANG[style].startsWith("en");
   const [press, typeset] = useState(ENGLISH);
   const [ready, arrive] = useState(false);
+  /** The words and the type are here, so the page can be seen without anything on it moving. */
+  const [set, show] = useState(false);
   useEffect(() => {
     const own = pressed === "own" ? pressOf(style) : Promise.resolve(ENGLISH);
     void Promise.all([own.then(typeset), fetchNews()]).finally(() => arrive(true));
   }, [style, pressed]);
+  useEffect(() => {
+    if (!ready) return;
+    const slow = setTimeout(show, 1500, true);
+    void document.fonts.ready.then(() => show(true));
+    return () => clearTimeout(slow);
+  }, [ready]);
   const [at, turn] = useState(() =>
     front(
       session,
@@ -333,28 +375,100 @@ export function Paper() {
       album.prints.some((p) => p.own && desk.issueOf(p) === newest),
     ),
   );
+  // The war goes on behind the paper, but what is printed is printed until the page is turned.
+  // oxlint-disable-next-line react/exhaustive-deps
+  const entries = useMemo(() => [...desk.log.entries], [desk, at]);
   const page = useMemo(
-    () => issue(session, desk.log.entries, at, press),
-    // The log only grows, and the week in hand ends with the stage.
+    () => issue(session, entries, at, press),
+    // `ready` brings the news from abroad.
     // oxlint-disable-next-line react/exhaustive-deps
-    [session, at, desk.log.entries.length, newest, ready, press],
+    [session, entries, at, ready, press],
+  );
+  // The figures and the weather in English.
+  const plain = useMemo(
+    () => (press === ENGLISH ? null : issue(session, entries, at)),
+    // oxlint-disable-next-line react/exhaustive-deps
+    [session, entries, at, ready, press],
   );
   const { lead } = page;
-  const [print, small] = picturesFor(album.prints, page, desk.issueOf);
+  // A picture that is printed stays, though a better one may come in while the page is being read.
+  const printed = useRef<{ at: number; prints: [Print?, Print?] }>({ at, prints: [] });
+  const [large, second] = picturesFor(album.prints, page, desk.issueOf);
+  const before = (printed.current.at === at ? printed.current.prints : []).map((p) =>
+    p && album.prints.includes(p) ? p : undefined,
+  );
+  const print = before[0] ?? large;
+  const small = [before[1], second, large].find((p) => p && p !== print);
+  printed.current = { at, prints: [print, small] };
   const event = lead?.entry;
+  /** Photographers who are still out. */
+  const [out, sent] = useState(0);
+  const none = out || !album.ready ? undefined : fixed(style).withheld;
   // After a reload there are no pictures, so the photographer goes back to the place.
   useEffect(() => {
-    if (!print && event?.at) void desk.cover(event);
-  }, [desk, print, event]);
+    if (print || !event?.at || !album.ready) return;
+    sent((n) => n + 1);
+    void desk.cover(event).finally(() => sent((n) => n - 1));
+  }, [desk, print, event, album.ready]);
   useEffect(() => desk.readPaper(newest), [desk, newest]);
+  const room = useRef<HTMLDivElement>(null);
+  const { shelf } = desk;
+  const { landed, leave } = useFlight(
+    room,
+    set,
+    `${at} ${shelf} ${pressed} ${press === ENGLISH}`,
+    `${print?.id} ${small?.id}`,
+  );
+  const leaf = useCallback(
+    (by: number) => {
+      const to = Math.min(Math.max(at + by, 0), newest);
+      if (to === at) return;
+      leave(to > at ? "next" : "last");
+      turn(to);
+    },
+    [at, newest, leave],
+  );
+  // It is heard when it opens and closes, at another issue, and when the front pages are laid out.
+  const heard = useRef("");
+  useEffect(() => {
+    const now = `${at} ${shelf}`;
+    if (heard.current && heard.current !== now) desk.sound("leaf");
+    heard.current = now;
+  }, [desk, at, shelf]);
+  useEffect(() => {
+    desk.sound("unfold");
+    return () => desk.sound("fold");
+  }, [desk]);
+  const { size, most, step, zoom, wrap } = useSheet(room, `${at} ${shelf}`, leaf);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.code === "ArrowLeft") turn((n) => Math.max(n - 1, 0));
-      if (e.code === "ArrowRight") turn((n) => Math.min(n + 1, newest));
+      // The shelf has keys of its own.
+      if (desk.shelf || e.ctrlKey || e.metaKey || e.altKey) return;
+      // A large page is moved with the arrows, and a long one is read upwards.
+      const whole = size === 1;
+      const pan = (left: number, top: number) => room.current?.scrollBy({ left, top });
+      const does: Record<string, (() => void) | false> = {
+        ArrowDown: !whole && (() => pan(0, PAN)),
+        ArrowUp: !whole ? () => pan(0, -PAN) : !room.current?.scrollTop && (() => desk.set({ shelf: true })),
+        ArrowLeft: () => (whole ? leaf(-1) : pan(-PAN, 0)),
+        ArrowRight: () => (whole ? leaf(1) : pan(PAN, 0)),
+        Home: () => leaf(-newest),
+        End: () => leaf(newest),
+        "+": () => step(1),
+        "=": () => step(1),
+        "-": () => step(-1),
+        "0": () => zoom(1),
+      };
+      const now = does[e.key];
+      if (!now) return;
+      e.preventDefault();
+      now();
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [newest]);
+  }, [desk, newest, leaf, size, step, zoom]);
+  // The next time, the paper opens at an issue again.
+  useEffect(() => () => void (desk.shelf = false), [desk]);
   const go = (entry: Entry) => {
     desk.set({ paper: false });
     desk.goTo(entry.x, entry.z, 24);
@@ -402,7 +516,7 @@ export function Paper() {
   // The second story is a feature over two columns. Its headline also stands under the main one.
   const [feature, ...rest] = page.stories;
   const headline = lead && (
-    <div className="headline">
+    <div className="headline" {...inEnglish(lead)}>
       <p className="over">
         <Say>{lead.entry ? head.over : own.abroad}</Say>
       </p>
@@ -428,7 +542,7 @@ export function Paper() {
     if (b === "lead")
       return (
         lead && (
-          <section className="lead">
+          <section className="lead" {...inEnglish(lead)}>
             {!banner && headline}
             <Body story={lead} />
           </section>
@@ -437,7 +551,7 @@ export function Paper() {
     if (b === "feature")
       return (
         feature && (
-          <section className="feature">
+          <section className="feature" {...inEnglish(feature)}>
             <h3>
               <Head story={feature} go={go} />
             </h3>
@@ -445,20 +559,26 @@ export function Paper() {
           </section>
         )
       );
-    return print && <Picture print={print} press={press} />;
+    return (print || event?.at) && <Picture print={print} press={press} none={none} />;
   };
   const used = PLANS[style].groups.some((g) => g.top.includes("feature"));
   const pieces = [
     ...(used ? rest : page.stories).map((s, i) => (
-      <article key={s.key} data-face={i % 4}>
+      <article key={s.key} data-face={i % 4} {...inEnglish(s)}>
         <h3>
           <Head story={s} go={go} />
         </h3>
         <Body story={s} />
       </article>
     )),
-    ...(small ? [<Picture key="small" print={small} press={press} />] : []),
-    <article key="sums" data-face={0}>
+    ...(small || event?.at
+      ? [
+          <div className="small" key="small">
+            <Picture print={small} press={press} none={none} />
+          </div>,
+        ]
+      : []),
+    <article key="sums" data-face={0} data-plain={plain?.sums.map(([what, n]) => `${what}: ${n}`).join(". ")}>
       <h3>
         <Say>{own.figures}</Say>
       </h3>
@@ -471,24 +591,24 @@ export function Paper() {
         ))}
       </dl>
     </article>,
-    <article key="sky" data-face={1}>
+    <article key="sky" data-face={1} data-plain={plain?.weather}>
       <h3>
         <Say>{own.weather}</Say>
       </h3>
       <p>{page.weather}</p>
     </article>,
     ...page.briefs.map((b) => (
-      <article key={b} data-face={5}>
-        <p>{b}</p>
+      <article key={b.text} data-face={5} data-plain={b.plain}>
+        <p>{b.text}</p>
       </article>
     )),
     ...page.history.map((h) => (
-      <article key={h.text} data-face={2}>
+      <article key={h.text} data-face={2} data-plain={h.plain}>
         <h3>
           <Say>{own.history}</Say>
         </h3>
         <p>
-          <span title={h.plain}>{h.text}</span> <Wiki page={h.page} />
+          {h.text} <Wiki page={h.page} />
         </p>
       </article>
     )),
@@ -506,14 +626,47 @@ export function Paper() {
   const inside = PLANS[style].groups.some((g) => g.top.includes("name"));
   return (
     <InEnglish value={english}>
-      <div className="newsroom" role="dialog" aria-label="Newspaper">
+      <div className="newsroom" ref={room} role="dialog" aria-label="Newspaper">
+        {!shelf && (
+          <Gloss
+            key={`${at} ${pressed}`}
+            room={room}
+            go={(id) => {
+              const entry = entries.find((e) => e.id === id);
+              if (entry) go(entry);
+            }}
+          />
+        )}
         <nav>
-          <Icon name="Last week" keys="←" onClick={() => turn(Math.max(at - 1, 0))}>
+          {!shelf && (
+            <p className="week">
+              <b>Week {at + 1}</b> {weekOf(session, at)}
+            </p>
+          )}
+          <Icon name="All issues" keys="↑" on={desk.shelf} onClick={() => desk.set({ shelf: !desk.shelf })}>
+            <LayoutGrid />
+          </Icon>
+          <Icon name="Last week" keys="←" onClick={() => leaf(-1)}>
             <ChevronLeft />
           </Icon>
-          <Icon name="Next week" keys="→" onClick={() => turn(Math.min(at + 1, newest))}>
+          <Icon name="Next week" keys="→" onClick={() => leaf(1)}>
             <ChevronRight />
           </Icon>
+          {!desk.shelf && (
+            <>
+              <Icon name="Smaller" keys="−" onClick={() => step(-1)}>
+                <ZoomOut opacity={size > 1 ? 1 : 0.35} />
+              </Icon>
+              <Icon
+                name="Larger"
+                about="Or a double click. Pull the page with the mouse."
+                keys="+"
+                onClick={() => step(1)}
+              >
+                <ZoomIn opacity={size < most ? 1 : 0.35} />
+              </Icon>
+            </>
+          )}
           {foreign && (
             <Icon
               name={TONGUES[PRESSED.indexOf(pressed)]}
@@ -529,25 +682,51 @@ export function Paper() {
             <X />
           </Icon>
         </nav>
-        <main
-          className="newspaper"
-          data-style={style}
-          data-english={english || undefined}
-          data-press={press === ENGLISH ? "en" : LANG[style].slice(0, 2)}
-          lang={press === ENGLISH ? "en" : LANG[style]}
-          key={at}
-        >
-          <div className="through" aria-hidden>
-            {page.stories.map((s) => s.text).join(" ")}
-          </div>
-          {!inside && name}
-          {banner && headline}
-          <Columns style={style} press={press} blocks={blocks} pieces={pieces} />
-          <footer>
-            <Say>{own.censor}</Say> {press === ENGLISH && `News of ${sidesOf(session)}. `}
-            {press.foot}
-          </footer>
-        </main>
+        {!desk.shelf && (
+          <>
+            <button className="leaf" aria-label="Last week" disabled={at === 0} onClick={() => leaf(-1)}>
+              <ChevronLeft />
+              {at > 0 && <span>{weekOf(session, at - 1)}</span>}
+            </button>
+            <button className="leaf" aria-label="Next week" disabled={at === newest} onClick={() => leaf(1)}>
+              <ChevronRight />
+              {at < newest && <span>{weekOf(session, at + 1)}</span>}
+            </button>
+          </>
+        )}
+        {desk.shelf ? (
+          <Shelf
+            at={at}
+            press={press}
+            open={(n) => {
+              turn(n);
+              desk.set({ shelf: false });
+            }}
+          />
+        ) : (
+          wrap(
+            <main
+              className="newspaper"
+              data-unset={!set || !landed || undefined}
+              data-style={style}
+              data-english={english || undefined}
+              data-press={press === ENGLISH ? "en" : LANG[style].slice(0, 2)}
+              lang={press === ENGLISH ? "en" : LANG[style]}
+              key={at}
+            >
+              <div className="through" aria-hidden>
+                {page.stories.map((s) => s.text).join(" ")}
+              </div>
+              {!inside && name}
+              {banner && headline}
+              <Columns style={style} press={press} blocks={blocks} pieces={pieces} />
+              <footer>
+                <Say>{own.censor}</Say> {press === ENGLISH && `News of ${sidesOf(session)}. `}
+                {press.foot}
+              </footer>
+            </main>,
+          )
+        )}
       </div>
     </InEnglish>
   );

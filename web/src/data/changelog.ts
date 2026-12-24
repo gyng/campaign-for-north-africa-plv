@@ -14,6 +14,28 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.23",
+    date: "2026-12-24",
+    title: "Yesterday's Papers",
+    summary: "All issues of your newspaper side by side, with the pictures they were printed with.",
+    kinds: {
+      New: [
+        "The newspaper has an archive: the button with four squares, or ↑, shows the front page of every week so far. Click one to read it",
+        "Foreign newspapers are all in their own language. Rest the mouse on a piece or click it, and a card gives you the English, for the news of your own war too",
+        "The newspaper can be made larger: + and −, Ctrl and the wheel, or a double click. Pull it with the mouse to read on",
+        "Large arrows beside the newspaper turn to the week before or after, and so does a finger. Home and End go to the first and the newest issue",
+        "The newspaper is a real sheet of paper. It is unfolded when you open it, its leaves curl over when you turn them, and it is folded up again, in the light of the day outside and with shadows and print on both sides",
+        "Every issue has its week and date, in the archive, on the arrows and in the bar above the page",
+        "The newspaper rustles when you open it, turn to another week and fold it up",
+        "Sounds change with distance: from high up or far off a gun is a dull thump that arrives late and rolls over the land, and each country echoes in its own way",
+        "New sounds: an air-raid siren over a bombed port, a flag that goes up over a captured town, spades, wells, mines, scouts and retreats, trucks out of fuel, empty rifles, water bottles and mess tins, the shutter of the camera, and a bugle at the end of a war",
+        "The browser keeps the photographs of your last three wars, so an old issue still has its own pictures when you come back",
+      ],
+      Art: ["Each week keeps up to twelve press photographs, also in the longest war"],
+      Fixed: ["The page of the newspaper no longer moves about while its pictures come in"],
+    },
+  },
+  {
     version: "0.22",
     date: "2026-12-24",
     title: "Quicker off the Mark",

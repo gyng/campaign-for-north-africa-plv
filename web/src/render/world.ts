@@ -76,7 +76,7 @@ export class World {
   private flags: Flags;
   /** Clouds and storms, which the small views leave out. */
   private high = new THREE.Group();
-  private day: Daylight;
+  readonly day: Daylight;
   private share = 0;
   private flash = 0;
   private next = 4;

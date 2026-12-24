@@ -76,7 +76,7 @@ export function Say({ children }: { children: Words }) {
   return english ? (
     <span lang="en">{plain}</span>
   ) : (
-    <span title={plain} data-own>
+    <span data-plain={plain} data-own>
       {own}
     </span>
   );

@@ -7,8 +7,8 @@ export type Pieces = (typeof PIECES)[number];
 export const SIGNS = ["nato", "period", "german", "british", "japanese", "american", "soviet"] as const;
 export const MAPS = ["land", "both", "paper"] as const;
 export type Signs = (typeof SIGNS)[number];
-/** How much of a foreign newspaper is in its own language: only what is not news, all of it, or nothing. */
-export const PRESSED = ["mixed", "own", "english"] as const;
+/** How much of a foreign newspaper is in its own language: all of it, only what is not news, or nothing. */
+export const PRESSED = ["own", "part", "english"] as const;
 export type Settings = {
   language: Language;
   pressed: (typeof PRESSED)[number];
@@ -52,7 +52,7 @@ export type Settings = {
 const KEY = "africa.settings";
 const FIRST: Settings = {
   language: "en",
-  pressed: "mixed",
+  pressed: "own",
   skill: "normal",
   temper: "any",
   pieces: "both",
@@ -82,6 +82,8 @@ export function readSettings(): Settings {
   } catch {
     // A broken store is as good as none.
   }
+  // Older versions had another first choice.
+  if (!PRESSED.includes(kept.pressed)) kept.pressed = FIRST.pressed;
   speak(kept.language);
   return kept;
 }

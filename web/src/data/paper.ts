@@ -8,7 +8,7 @@ import type { Words } from "./tongues.ts";
 import type { World } from "./world.ts";
 
 /** From the war itself, with its `entry`, or real news of those days from elsewhere, with its `page`. */
-/** `line` is the dateline: where and when. `plain`: the English of a piece from abroad in another language. */
+/** `line` is the dateline: where and when. `plain`: the English of a piece in another language. */
 export type Story = {
   key: string;
   head: string;
@@ -26,7 +26,7 @@ export type Issue = {
   early: boolean;
   lead: Story | null;
   stories: Story[];
-  briefs: string[];
+  briefs: { text: string; plain?: string }[];
   sums: [name: string, count: number][];
   history: { day: number; text: string; page?: string; plain?: string }[];
   weather: string;
@@ -208,6 +208,22 @@ const short = (s: Session, press: Press, day: number) =>
 
 /** Stages in one issue. */
 export const perIssue = () => Math.max(1, Math.round(7 / DAYS));
+/** The first and last day of an issue, counted from the start of the war. */
+export const daysOf = (number: number): Issue["days"] => {
+  const per = perIssue();
+  return [Math.round(number * per * DAYS), Math.round((number + 1) * per * DAYS) - 1];
+};
+const WEEK = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+/** The days that an issue tells of, for the reader of the game and not of the paper: "8 – 14 Oct 1940". */
+export function weekOf(s: Session, number: number) {
+  const [from, to] = daysOf(number).map((d) => Date.parse(s.scene.from) + d * 86400000);
+  return WEEK.formatRange(from, to);
+}
 export const latest = (s: Session) => Math.floor(s.hud.stage / perIssue());
 
 const amount = (n: number) => ["", "one", "two", "three", "four", "five", "six"][n] ?? `${n}`;
@@ -289,12 +305,14 @@ function story(s: Session, press: Press, entry: Entry): Story | null {
   const place = press.town(nearest(s, entry).name);
   const adds = s.watching ? undefined : press.adds[entry.tone];
   const more = adds ? ` ${adds[entry.id % adds.length]}` : "";
+  const plain = press === ENGLISH ? null : story(s, ENGLISH, entry);
   return {
     key: `e${entry.id}`,
     entry,
     head: head(place, press.unit(whoIn(s, entry))),
     line: `${place.toUpperCase()}, ${short(s, press, dayOf(entry.stage, entry.part))}`,
     text: tell(s, press, entry) + more,
+    plain: plain ? `${plain.head}. ${plain.text}` : undefined,
   };
 }
 /** How far up the page an entry belongs. */
@@ -365,11 +383,13 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
     const close = ranked
       .filter((t) => t.entry && t !== first && Math.hypot(t.entry.x - entry.x, t.entry.z - entry.z) < AROUND)
       .slice(0, 3);
-    first.text += close.map((t) => ` ${t.entry ? tell(s, press, t.entry) : ""}`).join("");
+    const also = (of: Press) => close.map((t) => ` ${t.entry ? tell(s, of, t.entry) : ""}`).join("");
+    first.text += also(press);
+    if (first.plain) first.plain += also(ENGLISH);
     // What it has told is not told again.
     ranked = ranked.filter((t) => !close.includes(t));
   }
-  const days: Issue["days"] = [Math.round(from * DAYS), Math.round(to * DAYS) - 1];
+  const days = daysOf(number);
   // Two items from abroad always have their place. The rest only fills the page.
   const world = abroad(s, press, days);
   const own = ranked.slice(0, FULL - 1);
@@ -399,7 +419,7 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
       .filter((t) => !t.entry?.fight)
       .filter((t, i, all) => all.findIndex((o) => o.text === t.text) === i)
       .slice(0, 5)
-      .map((t) => t.text),
+      .map(({ text, plain }) => ({ text, plain })),
     sums: [...sums, [press.sums.fights, week.filter((e) => e.fight).length]],
     history: past(s.theatre.key, s.scene)
       .filter((h) => h.day >= days[0] && h.day <= days[1])

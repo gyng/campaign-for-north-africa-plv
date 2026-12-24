@@ -14,6 +14,7 @@ export function PhotoMode() {
   const mine = album.prints.filter((p) => p.own).slice(-6);
   const shoot = () => {
     setFlash(flash + 1);
+    desk.sound("shutter");
     void desk.shoot();
   };
   return (

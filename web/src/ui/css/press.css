@@ -142,7 +142,7 @@
   position: absolute;
   z-index: 30;
   inset: 0;
-  overflow-y: auto;
+  overflow: auto;
   padding: 28px 16px 60px;
   background: #14110ac8;
 }
@@ -152,6 +152,122 @@
   top: 14px;
   right: var(--edge);
   display: flex;
+  border-radius: 6px;
+  background: #1b1a15d9;
+}
+/* The English of a piece, beside it. */
+.newspaper[data-press]:not([data-press="en"]) [data-plain],
+.newspaper [data-own] {
+  cursor: help;
+}
+.newspaper [data-plain]:not([data-own]):hover {
+  background: #7a552214;
+}
+.gloss {
+  position: fixed;
+  z-index: 2;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: #1b1a15f5;
+  box-shadow: 0 6px 22px #0009;
+  color: var(--ivory);
+  font-size: 13.5px;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.gloss[data-kept] {
+  pointer-events: auto;
+}
+.gloss button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--amber);
+}
+/* Turns the page, beside it. */
+.newsroom > .leaf {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 84px;
+  height: 140px;
+  margin-top: -70px;
+  color: var(--ivory);
+  opacity: 0.55;
+}
+.newsroom > .leaf + .leaf {
+  right: 14px;
+  left: auto;
+}
+.newsroom > .leaf span {
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+/* The date as the game writes it, beside what the paper prints. */
+.newsroom .week {
+  margin: 0;
+  color: var(--ivory);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.newsroom .week b {
+  margin-right: 6px;
+  color: var(--amber);
+}
+.newsroom > nav .week {
+  align-self: center;
+  padding: 0 10px 0 12px;
+}
+@media (max-width: 520px) {
+  .newsroom > nav .week b {
+    display: none;
+  }
+}
+.shelf .issue {
+  display: grid;
+  gap: 9px;
+}
+.shelf .week {
+  text-align: center;
+}
+.newsroom > .leaf svg {
+  width: 44px;
+  height: 44px;
+}
+.newsroom > .leaf:hover {
+  opacity: 1;
+}
+.newsroom > .leaf:disabled {
+  visibility: hidden;
+}
+/* With no room beside the page there is the bar above it, and a finger. */
+@media (max-width: 1250px) {
+  .newsroom > .leaf {
+    display: none;
+  }
+}
+.newsroom .sheet {
+  touch-action: pan-y;
+}
+.newsroom .sheet[data-large] {
+  margin: 0 auto;
+  cursor: grab;
+  touch-action: auto;
+  user-select: none;
+}
+.newsroom .sheet[data-large]:active {
+  cursor: grabbing;
 }
 /* A real sheet: fibres, stains, folds, the other side showing through, and ink that is not quite black. */
 .newspaper {
@@ -169,7 +285,23 @@
     serif;
   text-shadow: 0 0 0.6px #221d1888;
   transform: rotate(-0.35deg);
+}
+/* Where no sheet can move. */
+.newsroom[data-plain] .newspaper {
   animation: laid 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The sheet while it moves, over everything. */
+.moving-paper {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.newsroom .newspaper[data-unset] {
+  visibility: hidden;
+  animation: none;
 }
 @keyframes laid {
   from {
@@ -343,6 +475,8 @@
 /* Narrow columns, a rule between each two, and every column full to its foot. */
 .newspaper .columns {
   position: relative;
+  /* The pieces that are laid out only to be measured reach far down. */
+  overflow-y: clip;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 0 15px;
@@ -425,8 +559,18 @@
   width: 100%;
   border: 1px solid var(--ink);
 }
-.newspaper canvas.photo {
+.newspaper .photo {
+  box-sizing: border-box;
   aspect-ratio: 12 / 7;
+}
+.newspaper .photo.none {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(45deg, #221d1812 0 1px, #0000 1px 6px);
+  font-style: italic;
+  text-align: center;
 }
 .newspaper canvas.map {
   aspect-ratio: 1 / 0.86;
@@ -434,9 +578,19 @@
 .newspaper figcaption {
   margin-top: 3px;
   font-weight: 700;
+  /* Always as high as the longest that is usual, so that nothing moves when a picture comes. */
+  display: -webkit-box;
+  height: 2.3em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 11.5px;
   line-height: 1.15;
   text-align: center;
+}
+.newspaper .small figcaption {
+  height: 4.6em;
+  -webkit-line-clamp: 4;
 }
 .newspaper dl,
 .newspaper dd {
@@ -697,6 +851,12 @@
   font-size: 14px;
 }
 
+.shelf h1 {
+  font-family: "UnifrakturCook", serif;
+}
+.shelf :is(h2, h3) {
+  font-family: "Tinos", serif;
+}
 /* British, after a colonial daily of 1941: a blackletter name between two boxes, and many faces in one page. */
 [data-style="british"] :is(.headline h2, .decks) {
   text-transform: uppercase;
@@ -1141,4 +1301,95 @@ body[data-film="old"] #map {
 .places small {
   grid-column: 2;
   color: var(--dim);
+}
+
+/* All issues side by side. */
+.newsroom:has(.shelf) {
+  background: #14110aec;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 22px;
+  max-width: 1130px;
+  margin: 24px auto 0;
+}
+.shelf .cover {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  height: 268px;
+  overflow: hidden;
+  padding: 10px 12px;
+  background: radial-gradient(130% 100% at 50% 46%, #0000 58%, #7a552238) #e4d8b8;
+  box-shadow: 0 8px 22px #0009;
+  color: #221d18;
+  font:
+    400 10.5px/1.25 "Tinos",
+    serif;
+  text-align: center;
+  text-shadow: none;
+  transition: transform 0.15s;
+}
+.shelf .cover:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+  transform: translateY(-4px) rotate(-0.4deg);
+}
+.shelf .cover[aria-current] {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.shelf .cover :is(h1, h2, h3, p) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  writing-mode: horizontal-tb;
+}
+.shelf .cover h1 {
+  border: 0;
+  background: none;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  font-size: min(27px, calc(150cqi / var(--letters)));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.shelf .cover p {
+  overflow: hidden;
+  margin: 3px 0 6px;
+  border-block: 1px solid;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf .cover .text {
+  height: 78px;
+  border: 0;
+  text-align: justify;
+  white-space: normal;
+}
+.shelf .cover img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  margin-bottom: 6px;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: multiply;
+}
+.shelf .cover h2 {
+  font-size: 16px;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+.shelf .cover h3 {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #221d1866;
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
 }

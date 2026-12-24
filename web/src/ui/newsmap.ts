@@ -138,7 +138,9 @@ export function newsmap(
   pen.font = '600 25px "Jost Variable", Jost, "Yu Mincho", "Songti TC", "MingLiU", sans-serif';
   const main = nearest(session, at).name;
   // The town in the news gets its name first, then the large ones. A name with no room is left out.
-  const full: [l: number, t: number, r: number, b: number][] = [];
+  const [ax, ay] = [(at.x - left) * k, (at.z - top) * k];
+  // No name runs into the ring round the news.
+  const full: [l: number, t: number, r: number, b: number][] = [[ax - 49, ay - 49, ax + 49, ay + 49]];
   const towns = catalog.towns
     .map((t, i) => ({ ...t, x: session.towns[i].x, z: session.towns[i].z }))
     .sort((a, b) => Number(b.name === main) - Number(a.name === main) || b.size - a.size);
@@ -169,7 +171,6 @@ export function newsmap(
     pen.fillText(text, spot, foot);
   }
   // An arrow to the news.
-  const [ax, ay] = [(at.x - left) * k, (at.z - top) * k];
   pen.beginPath();
   pen.arc(ax, ay, 46, 0, 7);
   pen.lineWidth = 6;

@@ -1,7 +1,9 @@
 // The photographs of a war: the player's own, and those that the newspaper's photographer takes of what happens.
-// They last as long as the page is open.
+// `prints.ts` keeps them for the next visit.
 
+import { perIssue } from "../data/paper.ts";
 import type { View } from "../render/photo.ts";
+import { dropPrint, keepPrint, printsOf } from "./prints.ts";
 
 export const FILMS = {
   colour: { name: "Colour", css: "none", old: false },
@@ -26,10 +28,14 @@ export type Print = {
   own: boolean;
   /** How much there is to see in it, from `detail`. */
   detail: number;
+  /** Its place in the store, or 0. */
+  key: number;
 };
-type Facts = Omit<Print, "id" | "url">;
-/** How many of each kind are kept. */
-const [OWN, PRESS] = [40, 60];
+export type Facts = Omit<Print, "id" | "url" | "key">;
+/** How many of each kind are kept, and how many of the press's for one issue. */
+const [OWN, PRESS, ISSUE] = [40, 600, 12];
+/** Pictures from less than this many hexes apart are of the same place. */
+const SAME = 3;
 
 /** What the film and the lens do to a picture: tones, grain, and corners that are a little darker. */
 export function develop(picture: HTMLCanvasElement, film: Film) {
@@ -86,27 +92,75 @@ export function detail(picture: HTMLCanvasElement) {
 export class Album {
   prints: Print[] = [];
   private ids = 0;
-  private war = 0;
+  /** The name of the war in the store. Without one, as behind the menu, nothing is kept. */
+  private war = "";
+  /** The pictures that the war already had are here. */
+  ready = true;
+  /** Goes up with each war, also with the same one again. */
+  private wars = 0;
 
   /** Keeps a picture. The oldest of its kind goes when there are too many. */
   async add(picture: HTMLCanvasElement, facts: Facts) {
-    const { war } = this;
-    const type = facts.own ? "image/png" : "image/jpeg";
-    const blob = await new Promise<Blob | null>((done) => picture.toBlob(done, type, 0.85));
+    const { war, wars } = this;
+    const file = (type: string, quality?: number) =>
+      new Promise<Blob | null>((done) => picture.toBlob(done, type, quality));
+    const blob = await (facts.own ? file("image/png") : file("image/jpeg", 0.85));
     // Another war may have begun meanwhile.
-    if (!blob || war !== this.war) return null;
-    const print = { ...facts, id: ++this.ids, url: URL.createObjectURL(blob) };
+    if (!blob || wars !== this.wars) return null;
+    const print = this.put(facts, blob);
+    // The player's own are large, and take less room in the store than on the screen.
+    if (war) {
+      const small = facts.own ? await file("image/jpeg", 0.92) : blob;
+      const key = small ? await keepPrint(war, facts, small) : 0;
+      if (this.prints.includes(print)) print.key = key;
+      else if (key && wars === this.wars) void dropPrint(key);
+    }
+    return print;
+  }
+  private put(facts: Facts, blob: Blob, key = 0) {
+    const print: Print = { ...facts, id: ++this.ids, url: URL.createObjectURL(blob), key };
     this.prints.push(print);
     const same = this.prints.filter((p) => p.own === facts.own);
+    const week = Math.floor(facts.stage / perIssue());
+    const issue = facts.own ? [] : same.filter((p) => Math.floor(p.stage / perIssue()) === week);
+    if (issue.length > ISSUE) {
+      // Of places with more than one, the picture that shows least.
+      const old = issue.filter((p) => p !== print);
+      const near = (p: Print) => issue.some((o) => o !== p && Math.hypot(o.x - p.x, o.z - p.z) < SAME);
+      const twice = old.filter(near);
+      this.drop((twice.length ? twice : old).reduce((a, b) => (b.detail < a.detail ? b : a)));
+    }
     if (same.length > (facts.own ? OWN : PRESS)) this.drop(same[0]);
     return print;
   }
   private drop(print: Print) {
     URL.revokeObjectURL(print.url);
     this.prints = this.prints.filter((p) => p !== print);
+    if (print.key) void dropPrint(print.key);
   }
   clear() {
-    this.war++;
-    for (const p of this.prints) this.drop(p);
+    this.wars++;
+    this.war = "";
+    this.ready = true;
+    for (const p of this.prints) URL.revokeObjectURL(p.url);
+    this.prints = [];
+  }
+  /** Goes on with the pictures that a war already has, up to where it is now. */
+  async open(war: string, stage: number, part: number) {
+    const { wars } = this;
+    this.war = war;
+    this.ready = false;
+    const kept = await printsOf(war);
+    if (wars !== this.wars) return;
+    this.ready = true;
+    const fresh = this.prints;
+    this.prints = [];
+    for (const { key, facts, blob } of kept) {
+      if (fresh.some((p) => p.key === key)) continue;
+      // Taken after the last save, so it has not happened yet.
+      if (facts.stage > stage || (facts.stage === stage && facts.part > part)) void dropPrint(key);
+      else this.put(facts, blob, key);
+    }
+    this.prints.push(...fresh);
   }
 }

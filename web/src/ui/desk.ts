@@ -1,8 +1,9 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
 import type { Chart } from "./newsmap.ts";
+import type { Lamp } from "./flight.ts";
 import type { Layer } from "../data/layers.ts";
 import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
-import { latest, mapWeek, perIssue } from "../data/paper.ts";
+import { latest, mapWeek, perIssue, fetchNews } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
 import { fullName, nearest } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
@@ -31,7 +32,22 @@ export type Hover = {
 /** Somewhere, and when something happened there. Without a time it is now. */
 type Spot = { x: number; z: number; stage?: number; part?: number };
 export type Panel = "air" | "ships" | "staff" | "places" | "stats" | "keys" | "log" | "calendar" | null;
-export type SoundName = "pick" | "order" | "no" | "done" | "page" | "good" | "bad" | "pasta" | "wine";
+export type SoundName =
+  | "pick"
+  | "order"
+  | "no"
+  | "done"
+  | "page"
+  | "unfold"
+  | "leaf"
+  | "fold"
+  | "shutter"
+  | "won"
+  | "lost"
+  | "good"
+  | "bad"
+  | "pasta"
+  | "wine";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 
 export type Look = { what: "town" | "fight" | "column"; id: number };
@@ -78,10 +94,14 @@ export class Desk {
   view = { turn: 0.5, lift: 0.35 };
   /** The newspaper is open. */
   paper = false;
+  /** All its issues side by side. */
+  shelf = false;
   readonly album = new Album();
   photograph: (shot: Shot) => Promise<HTMLCanvasElement> = () => Promise.reject(new Error("no camera yet"));
   /** The land and its ways, for the map in the newspaper. */
   chart: Chart | null = null;
+  /** The colour of the light outside. */
+  lamp: () => Lamp = () => ({ r: 1, g: 0.9, b: 0.76 });
   hold: (hand: { yaw: number; pitch: number } | null) => void = () => {};
   /** What the main camera looks at. */
   middle: () => { x: number; z: number } = () => ({ x: 0, z: 0 });
@@ -101,9 +121,13 @@ export class Desk {
     this.touch();
   }
   private async take(shot: Shot, film: Film, at: Spot, own: boolean, more: Pick<Print, "view" | "who"> = {}) {
+    const { wars } = this;
     const { stage, part } = { ...this.session.hud, ...at };
     const where = nearest(this.session, at).name;
-    const picture = develop(await this.photograph(shot), film);
+    const plate = await this.photograph(shot);
+    // It shows a war that is over.
+    if (wars !== this.wars) return null;
+    const picture = develop(plate, film);
     const facts = { stage, part, x: at.x, z: at.z, where, own, detail: detail(picture), ...more };
     const print = await this.album.add(picture, facts);
     this.touch();
@@ -137,6 +161,8 @@ export class Desk {
   /** An event in pictures: from close by if somebody is there, from the air, and from a rise if those show little. */
   cover = async (aim: Spot) => {
     const { wars } = this;
+    // There will be a paper to read soon.
+    void fetchNews().catch(() => {});
     /** False if another war began meanwhile. */
     const wait = async (ms: number) => {
       await pause(ms);
@@ -271,6 +297,7 @@ export class Desk {
         | "photo"
         | "film"
         | "paper"
+        | "shelf"
         | "spy"
         | "plans"
         | "reel"
@@ -328,6 +355,13 @@ export class Desk {
     this.line = null;
     this.log.entries = [];
     this.album.clear();
+    const { session: s } = this;
+    if (!s.demo) {
+      const { key, seed, side } = s.save;
+      // Against another player the war is played again from the start, and has not caught up yet.
+      const stage = this.duel.playing ? Infinity : s.hud.stage;
+      void this.album.open(`${key}.${seed}.${side}`, stage, s.hud.part).then(() => this.touch());
+    }
     this.read = 0;
     this.groups = [];
     this.apm = new Apm();

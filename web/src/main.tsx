@@ -73,6 +73,7 @@ desk.goTo = (x, z, far) => {
 };
 desk.photograph = world.photograph;
 desk.chart = world.ground;
+desk.lamp = () => world.day.sun;
 desk.hold = (hand) => world.camera.hold(hand);
 desk.middle = () => world.camera.target;
 /** What the press takes pictures of, and how long it waits between two, in milliseconds. */
@@ -86,7 +87,10 @@ const press = (e: GameEvent) => {
     return;
   pressed = now;
   // Shells take a moment to land.
-  setTimeout(() => void desk.cover({ x: e.x, z: e.z }), 700);
+  const { wars } = desk;
+  setTimeout(() => {
+    if (wars === desk.wars) void desk.cover({ x: e.x, z: e.z });
+  }, 700);
 };
 desk.pip = (name, frame, aim) => world.pip.show(name, frame, aim);
 desk.frame = () =>
@@ -203,11 +207,15 @@ session.onEvent = (e) => {
   const n = news(session, e);
   if (n) {
     desk.tell(n);
-    if (n.tone !== "plain") desk.sound(n.tone);
+    if (n.tone !== "plain" && e.type !== "over") desk.sound(n.tone);
     if (n.tone === "bad" && desk.settings.wary && !session.link) session.setPaused(true);
   }
   if (e.type === "town" && e.b === session.side) desk.seen.add("town");
-  if (e.type === "over" && !session.link) clearSave();
+  if (e.type === "over") {
+    const won = session.watching || session.hud.over > 0 === (session.side === 0);
+    desk.sound(won ? "won" : "lost");
+    if (!session.link) clearSave();
+  }
   sound.happen(e, nearness(e.x, e.z), panned(e.x, e.z));
   // One report of each thing is enough.
   if (!traffic.happen(e)) barks.happen(e);

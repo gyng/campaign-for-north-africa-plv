@@ -292,7 +292,8 @@ export class Controls {
       return;
     }
     if (desk.paper) {
-      if (e.code === "Escape" || e.code === "F7") desk.set({ paper: false });
+      if (e.code === "Escape" && desk.shelf) desk.set({ shelf: false });
+      else if (e.code === "Escape" || e.code === "F7") desk.set({ paper: false });
       if (e.code === "F7") e.preventDefault();
       return;
     }

@@ -22,6 +22,8 @@ type Fixed = {
   weather: Words;
   history: Words;
   censor: Words;
+  /** Stands where there is no picture. */
+  withheld: Words;
   /** Heads the lines of small print. */
   small: Words;
   number: (n: number) => Words;
@@ -32,6 +34,7 @@ const ENGLISH: Fixed = {
   weather: "The weather",
   history: "As the history books have it",
   censor: "Passed by the censor.",
+  withheld: "Photograph withheld by the censor.",
   small: "Small advertisements",
   number: (n) => `Year 1, No. ${n}`,
 };
@@ -48,6 +51,7 @@ const FIXED: Partial<Record<Style, Fixed>> = {
     weather: ["Il tempo che fa", "The weather"],
     history: ["Dai libri di storia", "From the history books"],
     censor: ["Visto dalla censura.", "Seen by the censor."],
+    withheld: ["Fotografia trattenuta dalla censura.", "Photograph withheld by the censor."],
     small: ["Piccola pubblicità", "Small advertisements"],
     number: (n) => [`Anno I - N. ${n}`, `Year 1, No. ${n}`],
   },
@@ -57,6 +61,7 @@ const FIXED: Partial<Record<Style, Fixed>> = {
     weather: ["Das Wetter", "The weather"],
     history: ["Aus den Geschichtsbüchern", "From the history books"],
     censor: ["Von der Zensur geprüft.", "Checked by the censor."],
+    withheld: ["Bild von der Zensur zurückgehalten.", "Picture held back by the censor."],
     small: ["Kleine Anzeigen", "Small advertisements"],
     number: (n) => [`1. Jahrgang / Nr. ${n}`, `Year 1, No. ${n}`],
   },
@@ -66,6 +71,7 @@ const FIXED: Partial<Record<Style, Fixed>> = {
     weather: ["Погода", "The weather"],
     history: ["Из книг по истории", "From the history books"],
     censor: ["Проверено военной цензурой.", "Checked by the military censor."],
+    withheld: ["Снимок задержан военной цензурой.", "Picture held back by the military censor."],
     small: ["Объявления", "Notices"],
     number: (n) => [`№ ${n}`, `No. ${n}`],
   },
@@ -75,6 +81,7 @@ const FIXED: Partial<Record<Style, Fixed>> = {
     weather: ["天氣", "The weather"],
     history: ["歷史の書より", "From the history books"],
     censor: ["檢閲濟。", "Passed by the censor."],
+    withheld: ["寫眞不許可", "Photograph not permitted"],
     small: ["案内廣告", "Small advertisements"],
     number: (n) => [`第${kanji(n)}號`, `No. ${n}`],
   },
@@ -84,6 +91,7 @@ const FIXED: Partial<Record<Style, Fixed>> = {
     weather: ["天氣報告", "Weather report"],
     history: ["史書所載", "What the history books say"],
     censor: ["本報已經檢查。", "This paper has been inspected."],
+    withheld: ["照片奉檢免登", "Photograph left out by order of the censor"],
     small: ["分類小廣告", "Small advertisements"],
     number: (n) => [`第${kanji(n)}號`, `No. ${n}`],
   },
