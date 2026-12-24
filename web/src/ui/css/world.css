@@ -341,73 +341,288 @@ body.low #labels {
   color: var(--ink);
   background: var(--amber);
 }
-/* A few words under the bar, what the last round cost, and how it ended. */
-.clash > span,
-.outcome {
-  padding: 1px 6px 2px;
-  border-radius: 3px;
+/* A fight: one plate, with the swords and the flames on its upper edge. */
+.clash {
+  width: 212px;
+  gap: 3px;
+  justify-items: stretch;
+  padding: 0 7px 5px;
+}
+.clash::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 17px 0 0;
+  border-radius: 7px;
+  background: linear-gradient(#3b2c1cf2, #14100af5 60%);
+  box-shadow:
+    0 0 0 1px #0a0805,
+    inset 0 1px #ffe2a838,
+    0 3px 14px 3px #100c0699;
+}
+.clash > .top {
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  align-items: end;
+}
+.clash > .top > span:not(.blaze) {
+  display: flex;
+  gap: 3px;
+}
+.clash > .top > span:last-child {
+  justify-content: flex-end;
+}
+.clash > .mid,
+.clash > .says {
+  display: grid;
+  grid-template-columns: 20px 1fr 20px;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+.clash > .says {
+  grid-template-columns: 38px 1fr 38px;
+  gap: 0;
+  min-height: 16px;
   color: #fff4dc;
-  background: #14110ae0;
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 15px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
   white-space: nowrap;
+  text-align: center;
 }
-.clash > span {
-  margin-top: 2px;
+.clash > .says > b {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
 }
-.clash > span:empty {
-  display: none;
+.clash > .says > b:last-child {
+  text-align: right;
 }
-.clash > span.good,
+.clash u {
+  display: inline-block;
+  color: #ffb59c;
+  text-decoration: none;
+}
+.clash em {
+  font-style: normal;
+}
+.clash em.good {
+  color: #b9e08a;
+}
+.clash em.bad {
+  color: #ff9d80;
+}
+.clash em.side0 {
+  color: #a9cbe2;
+}
+.clash em.side1 {
+  color: #ffab90;
+}
+.outcome {
+  padding: 4px 11px 5px;
+  border-radius: 7px;
+  color: #fff4dc;
+  background: linear-gradient(#3b2c1cf2, #14100af5 60%);
+  box-shadow:
+    0 0 0 1px #0a0805,
+    inset 0 1px #ffe2a838,
+    0 3px 14px 3px #100c0699;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: outcome 4.5s both;
+}
 .outcome.good {
   color: #b9e08a;
 }
-.clash > span.bad,
 .outcome.bad {
   color: #ff9d80;
 }
-.outcome {
-  font-size: 13.5px;
-  padding: 3px 9px 4px;
-  animation: outcome 4.5s both;
+/* From far off only the swords and the bar. */
+.clash.plain {
+  width: 92px;
+  padding: 0;
 }
-/* Beside the bar, on the side of whoever lost it. */
-#labels .loss {
-  display: flex;
-  justify-content: space-between;
-  width: 184px;
-  font-size: 14px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
+.clash.plain::before,
+.clash.plain > .says,
+.clash.plain > .mid > span,
+.clash.plain > .top > span:not(.blaze) {
+  display: none;
 }
-#labels .loss > b:empty {
-  visibility: hidden;
+.clash.plain > .top,
+.clash.plain > .mid {
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+  min-height: 0;
 }
-#labels .loss > b {
-  width: 40px;
-  color: #ffc9b5;
-  background: #14110ae0;
-  border-radius: 3px;
-  text-align: center;
-  animation: loss 2.3s ease-out both;
+/* The dice fall anew in each round, and what it cost flares up. */
+@media (prefers-reduced-motion: no-preference) {
+  .clash .die {
+    animation: tumble 0.55s cubic-bezier(0.2, 1.3, 0.5, 1) both;
+  }
+  .clash u {
+    animation: cost 1.1s ease-out both;
+  }
 }
-@keyframes loss {
+@keyframes tumble {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-14px) rotate(-220deg);
   }
-  15% {
-    opacity: 1;
-    transform: none;
+}
+@keyframes cost {
+  from,
+  25% {
+    color: #fff;
+    transform: scale(1.3);
   }
-  70% {
-    opacity: 1;
+}
+/* Flames behind the swords, higher where more is thrown into it. */
+.blaze {
+  position: relative;
+  display: grid;
+  place-items: end center;
+}
+.blaze .burst {
+  position: relative;
+}
+.fire {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 78px;
+  height: 46px;
+  margin-left: -39px;
+  transform: scaleY(var(--heat, 1));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.fire svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) * 1px);
+  width: calc(var(--big) * 26px);
+  height: calc(var(--big) * 46px);
+  transform-origin: 50% 100%;
+}
+.fire .out {
+  fill: #e8501cd9;
+}
+.fire .in {
+  fill: #ffc24a;
+  transform: translate(5px, 17px) scale(0.55);
+}
+.fire .f0 {
+  --at: 0;
+  --big: 0.6;
+  --beat: 0.83s;
+}
+.fire .f1 {
+  --at: 13;
+  --big: 0.86;
+  --beat: 0.71s;
+}
+.fire .f2 {
+  --at: 26;
+  --big: 1;
+  --beat: 0.93s;
+}
+.fire .f3 {
+  --at: 43;
+  --big: 0.82;
+  --beat: 0.77s;
+}
+.fire .f4 {
+  --at: 61;
+  --big: 0.62;
+  --beat: 0.89s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fire svg {
+    animation: flame var(--beat) ease-in-out infinite alternate;
+  }
+  body.still .fire svg {
+    animation-play-state: paused;
+  }
+}
+@keyframes flame {
+  from {
+    transform: scale(1.06, 0.8) skewX(-5deg);
+  }
+  45% {
+    transform: scale(0.94, 1.1) skewX(3deg);
   }
   to {
-    opacity: 0;
-    transform: translateY(-20px);
+    transform: scale(1, 0.92) skewX(7deg);
   }
+}
+.helps {
+  width: 19px;
+  height: 19px;
+  padding: 2.5px;
+  border-radius: 3px;
+  outline: 1px solid #14110ac0;
+  fill: #fff4dc;
+  stroke: #fff4dc;
+  stroke-linejoin: round;
+  background: #35566e;
+}
+.helps.by-dug {
+  fill: none;
+  stroke-width: 1.6;
+}
+.helps.side1 {
+  background: #a63c25;
+}
+.die {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.die rect {
+  fill: #35566e;
+  stroke: #fff4dc;
+  stroke-width: 1;
+}
+.die.side1 rect {
+  fill: #a63c25;
+}
+.die path {
+  fill: #fff4dc;
+}
+.rolls h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+.rolls p {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+}
+.rolls .die {
+  width: 22px;
+  height: 22px;
+}
+.rolls b {
+  font-variant-numeric: tabular-nums;
+}
+/* Below the line they have to go. The mark is what came up. */
+.nerve {
+  position: relative;
+  display: block;
+  height: 7px;
+  margin: 5px 0 8px 30px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b5452c var(--need), #5d7d45 var(--need));
+}
+.nerve::after {
+  content: "";
+  position: absolute;
+  inset: -3px auto -3px calc(var(--roll) - 1.5px);
+  width: 3px;
+  background: #fff4dc;
+  outline: 1px solid #14110a;
 }
 @keyframes outcome {
   from,
@@ -419,16 +634,14 @@ body.low #labels {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #labels .loss > b {
-    animation: none;
-  }
-}
 .clash .tug {
-  width: 92px;
-  height: 9px;
-  margin: -3px auto 0;
-  outline: 1.5px solid #14110ac0;
+  height: 11px;
+  border-radius: 6px;
+  outline: 1.5px solid #14110ae0;
+  /* Round like a rope, with the light from above. */
+  box-shadow:
+    inset 0 3px 2px -1px #fff6,
+    inset 0 -3px 3px -1px #0009;
 }
 @media (max-width: 950px) {
   #story {

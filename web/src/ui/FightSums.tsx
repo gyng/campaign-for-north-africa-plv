@@ -3,6 +3,7 @@ import type { Battle } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Meter } from "./kit.tsx";
 import { expect } from "./odds.ts";
+import { Rolls } from "./Rolls.tsx";
 import { type Part, Sums } from "./Sums.tsx";
 
 export function FightSums({ b }: { b: Battle }) {
@@ -63,6 +64,7 @@ export function FightSums({ b }: { b: Battle }) {
         total="Difference"
         sides={[b.side, 1 - b.side]}
       />
+      <Rolls b={b} />
       <p className="dim">What a round costs at that difference, give or take half:</p>
       <Meter
         name="Attackers"

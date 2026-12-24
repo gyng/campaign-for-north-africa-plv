@@ -1,34 +1,54 @@
-// A fight in a few words for the map: who is ahead, and what does most to put them there.
+// A fight for the map, in a word and in signs: who is ahead, and what puts them there.
 import { SIDES } from "../data/words.ts";
 import type { Battle } from "../sim/session.ts";
 
-/** What tips a fight, in one word. What is left over is the weight of fire. */
-const WORDS = {
-  ground: "ground",
-  dug: "defences",
-  spirit: "morale",
-  size: "numbers",
-  air: "aircraft",
-  fire: "firepower",
-} as const;
+/** What tips a fight. What nothing else explains is the weight of fire. */
+export type Factor = "ground" | "dug" | "spirit" | "size" | "air" | "fire";
+/** The same as pictures, on a field of 16. */
+export const SIGNS: Record<Factor, string> = {
+  ground: "M1.5 13L6 4.5l2.6 4.3 1.9-2.8 4 7z",
+  dug: "M2 3.5h12v9H2zM2 8h12M6 3.5V8M10 8v4.5",
+  spirit: "M8 13.5C3 10 2 7.6 2.4 5.6 3 3.2 6.3 2.8 8 5.3c1.7-2.5 5-2.1 5.6.3.4 2-.6 4.4-5.6 7.9z",
+  size: "M5.5 7a2 2 0 100-4 2 2 0 000 4zM1.5 13c0-5 8-5 8 0zM11 7.5a1.7 1.7 0 100-3.4M11.2 9.3c2.3 0 3.3 1.6 3.3 3.7",
+  air: "M7 1h2l.6 5L15 8v2l-5.6-.8L9 13l2 1.2V15H5v-.8L7 13l-.4-3.8L1 10V8l5.4-2z",
+  fire: "M8 1.5l1.6 4 4-1.6-1.6 4 2.5 2.1-4 .5.5 4-3-2.9-3 2.9.5-4-4-.5L4 7.9l-1.6-4 4 1.6z",
+};
 type Sums = Pick<Battle, "side" | "edge" | "rounds" | "ground" | "dug" | "spirit" | "size" | "air">;
 
 /** Steps of advantage from which a side is ahead, and from which it is winning. */
 const [AHEAD, WINNING] = [1, 4];
 
+const FACTORS = Object.keys(SIGNS) as Factor[];
+/** What each of these adds for the attacker. */
+const sums = (b: Sums): Record<Factor, number> => ({
+  ground: b.ground,
+  dug: b.dug,
+  spirit: b.spirit,
+  size: b.size,
+  air: b.air,
+  fire: b.edge - b.ground - b.dug - b.spirit - b.size - b.air,
+});
+/** What helps a side enough to be worth a picture, the most first. */
+export function helps(b: Sums, side: number, most = 2): Factor[] {
+  if (!b.rounds) return [];
+  const all = sums(b);
+  const worth = (f: Factor) => (side === b.side ? all[f] : -all[f]);
+  return FACTORS.filter((f) => worth(f) >= 0.5)
+    .sort((a, c) => worth(c) - worth(a))
+    .slice(0, most);
+}
+
+/** What a side is called where there is little room. */
+const brief = (side: number) => SIDES[side].split(" and ")[0];
 /** For the side that looks on, or for nobody's when it is below zero. `tone` is good, bad, or neither. */
 export function verdict(b: Sums, viewer: number): [text: string, tone: string] {
   if (!b.rounds) return ["First shots", ""];
   if (Math.abs(b.edge) < AHEAD) return ["Even", ""];
-  const attacks = b.edge > 0;
-  const fire = b.edge - b.ground - b.dug - b.spirit - b.size - b.air;
-  const parts = Object.entries({ ...b, fire }).filter(([k]) => k in WORDS) as [keyof typeof WORDS, number][];
-  const [why] = parts.reduce((a, p) => ((p[1] - a[1]) * (attacks ? 1 : -1) > 0 ? p : a));
-  const leader = attacks ? b.side : 1 - b.side;
+  const leader = b.edge > 0 ? b.side : 1 - b.side;
   const sure = Math.abs(b.edge) >= WINNING;
-  if (viewer < 0) return [`${SIDES[leader]} ${sure ? "winning" : "ahead"}: ${WORDS[why]}`, ""];
-  if (leader === viewer) return [`${sure ? "Winning" : "Ahead"}: our ${WORDS[why]}`, "good"];
-  return [`${sure ? "Losing" : "Behind"}: their ${WORDS[why]}`, "bad"];
+  if (viewer < 0) return [`${brief(leader)} ${sure ? "winning" : "ahead"}`, `side${leader}`];
+  if (leader === viewer) return [sure ? "Winning" : "Ahead", "good"];
+  return [sure ? "Losing" : "Behind", "bad"];
 }
 /** How it came out, once it is over. `held` is whether the defenders are still there. */
 export function outcome(side: number, held: boolean, viewer: number): [text: string, tone: string] {

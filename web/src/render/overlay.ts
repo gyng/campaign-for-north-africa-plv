@@ -146,6 +146,7 @@ export class Overlay {
       this.strokes.line([from, end], wide, PENCIL.move[u.side], 1);
       this.strokes.arrow(from, tip, head, PENCIL.move[u.side], 1);
       // No road has these. They stand still when the attack gets nowhere.
+      if (long * t * neck < 0.9 * w) continue;
       const runs = b.rounds && b.edge >= 1 ? time * w * 0.9 : 0;
       this.strokes.chevrons([from, end], wide * 0.42, 0.45 * w, runs, PICK, 0.95);
     }

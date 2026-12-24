@@ -1,6 +1,7 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
 import { rope } from "../ui/pull.ts";
-import { outcome, verdict } from "../ui/verdict.ts";
+import { dieOf } from "../ui/dice.ts";
+import { type Factor, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
@@ -34,14 +35,13 @@ type Known = {
   x: number;
   z: number;
   down: number;
-  /** When the last round was fought, and when the fight ended. */
-  struck: number;
+  /** When it was over, and what the last round cost: the attackers, the defenders. */
   ended: number;
   cost: [number, number];
   how: [string, string];
 };
-/** Milliseconds that the losses of a round, and the end of a fight, stay on the map. */
-const [LOSSES, ENDED] = [2300, 4500];
+/** Milliseconds that the end of a fight stays on the map. */
+const ENDED = 4500;
 /** Faster than this the rounds come too fast to read. */
 const READABLE = 8;
 /** On the screen: left, top, right, bottom. */
@@ -59,8 +59,23 @@ const ROOM = 14;
 const FAR = 62;
 /** The red burst that marks a battle on a map, with crossed swords. */
 const BURST = `<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path class="star" d="${star(11, 19.5, 13.5)}"/><path class="swords" d="M12 11.5L26 26M28 11.5L14 26M23.5 28.5l5-5M16.5 28.5l-5-5M26.5 26.5l2.5 2.5M13.5 26.5L11 29"/></svg>`;
-/** Over a fight: the burst, the bar, and a few words. */
-const CLASH = `${BURST}<i><b></b></i><span></span>`;
+const tongue = "M10 40C2 38 0 29 3 22c1.5 3 3 4 4 4C5 16 9 8 12 1c0 8 8 13 8 25 0 8-4 13-10 14z";
+/** Flames for behind the swords. */
+const FIRE = `<span class="fire">${[0, 1, 2, 3, 4].map((i) => `<svg class="f${i}" viewBox="0 0 22 40"><path class="out" d="${tongue}"/><path class="in" d="${tongue}"/></svg>`).join("")}</span>`;
+/** Over a fight: what helps each side beside the burst, the bar between their dice, and what the round cost them. */
+const CLASH = `<div class="top"><span></span><span class="blaze">${FIRE}${BURST}</span><span></span></div><div class="mid"><span></span><i><b></b></i><span></span></div><div class="says"><b></b><span></span><b></b></div>`;
+/** Writes a part of a tag if it is new. A part that is written again also plays its animation again. */
+function fill(el: Element, key: string, html: string) {
+  const part = el as HTMLElement;
+  if (part.dataset.is === key) return;
+  part.dataset.is = key;
+  part.innerHTML = html;
+}
+/** What helps a side, as small signs in its colour. */
+const signs = (all: Factor[], side: number) =>
+  all
+    .map((f) => `<svg class="helps side${side} by-${f}" viewBox="0 0 16 16"><path d="${SIGNS[f]}"/></svg>`)
+    .join("");
 /** What a unit is doing, as a small sign. */
 const sign = (d: string) => `<svg class="does" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
 const DOES: Record<string, string> = {
@@ -377,27 +392,34 @@ export class Labels {
       const top = Math.min(...spots.map((p) => p.z)) - (group.visible ? size * 0.52 : 0.3);
       const x = (Math.min(...spots.map((p) => p.x)) + Math.max(...spots.map((p) => p.x))) / 2;
       const words = this.desk.settings.info && far < FAR;
-      const down = words ? -33 : -4;
-      const tag = this.put(`fight:${b.hex}`, "clash", CLASH, x, top, 0, down);
+      const down = words ? -40 : -4;
+      const tag = this.put(`fight:${b.hex}`, `clash${words ? "" : " plain"}`, CLASH, x, top, 0, down);
       // Only what changed, so that the bar slides from round to round.
-      const [bar, text] = [tag.el.children[1] as HTMLElement, tag.el.children[2] as HTMLElement];
+      const [helpers, middle, says] = tag.el.children;
+      const bar = middle.children[1] as HTMLElement;
       if (bar.className !== look) bar.className = look;
-      for (const [k, v] of Object.entries(style))
-        if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v);
-      const [say, tone] = words ? verdict(b, session.watching ? -1 : session.side) : ["", ""];
-      if (text.textContent !== say) text.textContent = say;
-      if (text.className !== tone) text.className = tone;
-      this.remember(b, `${b.hex}:${b.side}`, { x, z: top, down, defenders: to.map((u) => u.id) }, now);
-      // The end of each side is where that side stands, for what it lost too.
-      const known = this.fights.get(`${b.hex}:${b.side}`)!;
-      if (!words || session.speed > READABLE || now - known.struck > LOSSES) continue;
-      const cost = look.includes(`left${b.side}`) ? known.cost : [known.cost[1], known.cost[0]];
-      const html = cost.map((c) => `<b>${c < 0.5 ? "" : `−${Math.round(c)}%`}</b>`).join("");
-      this.put(`loss:${b.hex}:${b.side}:${b.rounds}`, "loss", html, x, top, 0, down - 15);
+      const heat = Math.min(1.35, 0.6 + (b.attack + b.defence) / 60).toFixed(2);
+      for (const [k, v] of Object.entries({ ...style, "--heat": heat }))
+        if (tag.el.style.getPropertyValue(k) !== v) tag.el.style.setProperty(k, v);
+      this.remember(b, `${b.hex}:${b.side}`, { x, z: top, down, defenders: to.map((u) => u.id) });
+      if (!words) continue;
+      const [say, tone] = verdict(b, session.watching ? -1 : session.side);
+      fill(says.children[1], say, `<em class="${tone}">${say}</em>`);
+      const { cost } = this.fights.get(`${b.hex}:${b.side}`)!;
+      // The end of each side is where that side stands.
+      const left = look.includes("left1") ? 1 : 0;
+      [left, 1 - left].forEach((side, i) => {
+        const [roll, lost] = side === b.side ? [b.diceAttacker, cost[0]] : [b.diceDefender, cost[1]];
+        const signed = helps(b, side);
+        const round = `${b.rounds}`;
+        fill(helpers.children[i * 2], `${side}${signed.join()}`, signs(signed, side));
+        fill(middle.children[i * 2], round, b.rounds ? dieOf(roll, side) : "");
+        fill(says.children[i * 2], round, lost < 0.5 ? "" : `<u>−${Math.round(lost)}%</u>`);
+      });
     }
     this.finished(now, far);
   }
-  private remember(b: Battle, key: string, at: Pick<Known, "x" | "z" | "down" | "defenders">, now: number) {
+  private remember(b: Battle, key: string, at: Pick<Known, "x" | "z" | "down" | "defenders">) {
     const was = this.fights.get(key);
     const again = was && !was.ended && was.rounds <= b.rounds;
     const known: Known = again
@@ -407,14 +429,13 @@ export class Labels {
           side: b.side,
           rounds: b.rounds,
           hurt: [b.hurtAttacker, b.hurtDefender],
-          struck: -LOSSES,
           ended: 0,
           cost: [0, 0],
           how: ["", ""],
         };
     if (b.rounds > known.rounds) {
       known.cost = [b.hurtAttacker - known.hurt[0], b.hurtDefender - known.hurt[1]];
-      [known.rounds, known.hurt, known.struck] = [b.rounds, [b.hurtAttacker, b.hurtDefender], now];
+      [known.rounds, known.hurt] = [b.rounds, [b.hurtAttacker, b.hurtDefender]];
     }
     this.fights.set(key, known);
   }
