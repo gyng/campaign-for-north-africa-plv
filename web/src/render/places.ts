@@ -154,15 +154,16 @@ export class Places {
     const scale = magnify(far);
     moving.clear();
     for (const d of session.dumps.values()) {
-      const [x, z] = [d.x + 0.42, d.z + 0.3];
-      moving.add("crates", x, ground.height(x, z), z, d.id, 0.2 * scale, "#ffffff");
+      const [cx, z] = ground.camp(d.x, d.z);
+      const x = cx + 0.08;
+      moving.add("crates", x, ground.height(x, z), z, d.id, 0.14 * scale, "#ffffff");
       moving.add(
         "tent",
-        x - 0.24 * scale,
-        ground.height(x - 0.24, z),
+        x - 0.17 * scale,
+        ground.height(x - 0.17, z),
         z,
         d.id * 2,
-        0.24 * scale,
+        0.17 * scale,
         this.canvas[d.side],
       );
     }

@@ -412,7 +412,10 @@ export class Army {
     const most = grow < 1.2 ? 99 : Math.round(THREE.MathUtils.clamp(16 * (1.2 / grow) ** 2.4, 1, 16));
     const fights = s.foes.length > 0;
     const goes = u.state === MOVING || march.speed > 0.05;
-    const shown = s.items.filter((i, n) => n < most && (i.post.kind !== "men" || fights || u.arm === 2));
+    // Whoever is on a train is not on the road.
+    const shown = s.items.filter(
+      (i, n) => !u.train && n < most && (i.post.kind !== "men" || fights || u.arm === 2),
+    );
     const posts = shown.map((i) => i.post);
     const road = goes && !fights && !!this.onRoad[u.hex];
     const slots = fights ? line(posts) : road ? column(posts) : block(posts);

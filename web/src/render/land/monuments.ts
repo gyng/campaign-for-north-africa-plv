@@ -84,20 +84,6 @@ export const MONUMENTS = {
     }
     return kit.done();
   },
-  /** A railway station: the hall with its clock, and a roof over the platform. */
-  station: ({ tile, iron, mole, shade }: Dyes) => {
-    const kit = new Kit();
-    kit.box([1.9, 0.07, 0.3], [0, 0, 0.42], mole);
-    kit.box([1.3, 0.42, 0.42], [0, 0, 0]);
-    gable(kit, 1.3, 0.42, [0, 0.42, 0], 0.22, tile, 0.05);
-    kit.box([0.38, 0.62, 0.5], [0, 0, 0]);
-    gable(kit, 0.38, 0.5, [0, 0.62, 0], 0.2, tile, 0.04);
-    kit.box([0.12, 0.12, 0.02], [0, 0.46, 0.26], "#f5efdc");
-    windows(kit, 1.3, 0.42, [0.14], 8, shade);
-    kit.box([1.7, 0.03, 0.3], [0, 0.34, 0.42], iron);
-    for (const x of [-0.8, -0.4, 0.4, 0.8]) kit.box([0.03, 0.3, 0.03], [x, 0.05, 0.52], iron);
-    return kit.done();
-  },
   /** Long sheds by the quay. */
   shed: ({ iron, shade }: Dyes) => {
     const kit = new Kit();

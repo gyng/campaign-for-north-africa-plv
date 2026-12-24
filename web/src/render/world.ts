@@ -20,6 +20,7 @@ import { Pip } from "./pip.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
 import { Roads } from "./roads.ts";
+import { Trains } from "./trains.ts";
 import { Glyphs } from "./print/glyphs.ts";
 import { HAND, Names } from "./print/names.ts";
 import { Sheet, wording } from "./print/sheet.ts";
@@ -130,6 +131,8 @@ export class World {
     this.high.add(this.clouds.mesh, this.front.mesh);
     const roads = (this.roads = new Roads(this.ground));
     this.army = new Army(session, this.ground, roads, this.fx);
+    this.trains = new Trains(session, this.grid, this.ground, this.fx, () => this.today.getTime());
+    roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
@@ -520,9 +523,9 @@ export class World {
   private pick(from: THREE.Vector3) {
     this.plants.look(from);
     this.places.look();
-    this.roads.look();
   }
   private roads: Roads;
+  private trains: Trains;
   private mist = new THREE.FogExp2(0, 0);
   /**
    * A sky in place of the dark room round the table, and haze that hides more the further one looks. The table itself
@@ -673,6 +676,7 @@ export class World {
     const far = this.camera.distance;
     if (this.war !== this.desk.wars) {
       this.army.reset();
+      this.trains.reset();
       this.fx.reset();
     }
     this.war = this.desk.wars;
@@ -682,7 +686,7 @@ export class World {
     this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
     this.places.look();
-    this.roads.look();
+    this.trains.update(running ? dt : 0, far);
     this.convoys.update(running ? dt : 0, this.time, far);
     this.flights.update(running ? dt : 0, far);
     this.counters.update(dt, far, this.army.units);

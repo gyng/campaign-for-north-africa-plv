@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.36",
+    date: "2026-12-24",
+    title: "Railways",
+    summary: "Real track, stations with yards, and trains of the time in every country.",
+    kinds: {
+      New: [
+        "Supply trains run from the edge of the map or a depot to your railheads, and back empty. Elsewhere trains run between your own stations, away from the enemy.",
+        "A unit that goes by rail now rides on a train of its own, tank units with their tanks on flat wagons.",
+        "Thirteen engines after real classes, among them the Stanier 8F in Egypt, the class O in Malaya, the C56 and YD in Burma, the 9600 in China, the class E in Russia and the D51 in Japan. For some armies the choice is our guess.",
+      ],
+      Art: [
+        "Track has a bed of stones, sleepers and two rails. It curves through towns and joins at junctions, where it used to meet in sharp corners.",
+        "Stations are built in the style of each country, with platforms, sidings, a goods shed, coal and water. Big cities have an engine shed and a turntable.",
+        "The tents of a supply dump are smaller, and no longer stand on houses.",
+      ],
+    },
+  },
+  {
     version: "0.35",
     date: "2026-12-24",
     title: "Towns and landmarks",

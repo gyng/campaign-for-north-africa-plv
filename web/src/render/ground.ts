@@ -4,7 +4,7 @@ import { COUNTRY } from "../data/look.ts";
 import type { Core } from "../sim/core.ts";
 import type { Grid } from "../sim/hex.ts";
 import { bake, baking, type Land, prepare } from "./land/bake.ts";
-import { frameOf } from "./land/frame.ts";
+import { frameOf, type Point } from "./land/frame.ts";
 import { grain, graining } from "./land/grain.ts";
 import { surface } from "./land/surface.ts";
 import { Rainfall } from "./rainfall.ts";
@@ -25,6 +25,7 @@ export class Ground {
   private paint: THREE.DataTexture;
   /** What was last asked for, and the hexes still on their way there. */
   private aim: Uint8Array;
+  private camps = new Map<string, Point>();
   private last: Uint8Array | null = null;
   private seen: Float32Array;
   private fading = new Set<number>();
@@ -71,6 +72,8 @@ export class Ground {
     this.ways = new Ways(core, grid);
     const frame = frameOf(grid);
     this.land = bake(renderer, core, grid, frame, this.ways);
+    const { land } = this;
+    this.ways.rails.drain((x, z) => land.bank(x, z, true) > 0.05 && this.height(x, z) > 0.012);
 
     // Two texels to a hex, so the half step of every other row fits.
     const hexes = grid.cols * grid.rows;
@@ -103,6 +106,28 @@ export class Ground {
 
   height(x: number, z: number) {
     return this.land.height.at(x, z);
+  }
+
+  /** Where the tents of a dump in this hex stand: near its middle, dry, and off the railway. */
+  camp(x: number, z: number): Point {
+    const key = `${x},${z}`;
+    let spot = this.camps.get(key);
+    if (!spot) {
+      const { lines, yards } = this.ways.rails;
+      const rails = [...lines, ...yards.flatMap((y) => y.tracks)]
+        .flat()
+        .filter(([px, pz]) => Math.abs(px - x) < 1 && Math.abs(pz - z) < 1);
+      const room = ([sx, sz]: Point) => {
+        const dry = this.height(sx, sz) > 0.012 && this.land.bank(sx, sz, true) > 0.03;
+        return dry ? Math.min(0.2, ...rails.map(([px, pz]) => Math.hypot(px - sx, pz - sz))) : 0;
+      };
+      const spots: Point[] = [[x + 0.34, z + 0.3]];
+      for (const r of [0.45, 0.58])
+        for (let k = 0; k < 12; k++) spots.push([x + r * Math.cos(k * 0.5236), z + r * Math.sin(k * 0.5236)]);
+      spot = spots.reduce((best, s) => (room(s) > room(best) ? s : best));
+      this.camps.set(key, spot);
+    }
+    return spot;
   }
 
   /** Autumn and snow, where there are any. The first snow of 1941 fell in October, and the frost came in November. */

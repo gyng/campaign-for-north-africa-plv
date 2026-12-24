@@ -10,10 +10,12 @@ import { BUILDINGS } from "./buildings.ts";
 import { COARSE, EDGE, type Point } from "./frame.ts";
 import { LANDMARKS, MONUMENTS } from "./monuments.ts";
 import { type Pattern, Plan, type Street } from "./plan.ts";
+import { along, type Yard } from "./rails.ts";
+import { RAILWAY } from "./railway.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
 
-export const SHAPES = { ...BUILDINGS, ...MONUMENTS };
+export const SHAPES = { ...BUILDINGS, ...MONUMENTS, ...RAILWAY };
 export type Building = keyof typeof SHAPES;
 
 /** The most houses for each size of town. */
@@ -193,6 +195,14 @@ const SIZES: Partial<Record<Building, number>> = {
   yard: 0.95,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
+const STATIONS: Record<Look, Building> = {
+  desert: "stopDesert",
+  jungle: "stopJungle",
+  polder: "stopPolder",
+  river: "stopRiver",
+  island: "stopIsland",
+  steppe: "stopSteppe",
+};
 /** Hexes in a span of a bridge, about. */
 const SPAN = 0.15;
 const pick = (from: Shares, luck: number) =>
@@ -313,6 +323,10 @@ export class Planner {
     const taken: Point[] = this.kept.filter((o) => Math.hypot(o.x - x, o.z - z) < 1).map((o) => [o.x, o.z]);
     const plan = new Plan(x, z, reach * 1.5 + 0.2);
     for (const o of this.kept) plan.fill(o.x, o.z, o.r);
+    // Tents and crates of a supply dump stand here. See `Places.update`.
+    if (t.size > 1) plan.fill(...this.ground.camp(x, z), 0.16);
+    const yard = this.ground.ways.rails.yards.find((y) => y.hex === t.hex);
+    if (yard) this.station(yard, plan);
     const middle = (what: Building, room: number, size: number) => {
       const [px, pz] = this.beside(x, z, room, taken);
       const { w, d } = this.size(what);
@@ -329,8 +343,8 @@ export class Planner {
     const walled = WALLED.includes(t.name);
     if (walled) this.ramparts(x, z, street, reach, plan);
     // The roads of the map are its main streets.
-    let stops = false;
     for (const { kind, points } of this.ground.ways.lines) {
+      if (kind === "rail") continue;
       const near = points.filter(([px, pz]) => Math.hypot(px - x, pz - z) < reach * 1.25);
       if (near.length < 2) continue;
       const line = near.slice(1).flatMap(([bx, bz], i) => {
@@ -341,9 +355,7 @@ export class Planner {
           az + ((bz - az) * k) / n,
         ]);
       });
-      if (kind === "rail") {
-        if (size > 1 && !stops) stops = this.station(line, x, z, plan);
-      } else plan.street(line, KERB, false, () => true);
+      plan.street(line, KERB, false, () => true);
     }
     plan.lay(this.style.plans[size < 2 ? 0 : size < 3 ? 1 : 2], reach, street, roll, free);
     plan.pave();
@@ -404,29 +416,66 @@ export class Planner {
     return homes;
   }
 
-  /** The station stands beside the line, on the side away from the road. */
-  private station(line: Point[], x: number, z: number, plan: Plan) {
+  /** The station: its hall on the side of the town, platforms between the tracks, and goods and coal beyond them. */
+  private station({ main, out, tracks, stub, size }: Yard, plan: Plan) {
     const { land } = this.ground;
     const scale = 0.12;
-    const { w, d } = this.size("station");
-    const spots = line.slice(1).map((p, i) => ({ p, was: line[i], far: Math.hypot(p[0] - x, p[1] - z) }));
-    for (const { p, was } of spots.toSorted((a, b) => Math.abs(a.far - 0.36) - Math.abs(b.far - 0.36))) {
-      const long = Math.hypot(p[0] - was[0], p[1] - was[1]) || 1;
-      const [nx, nz] = [-(p[1] - was[1]) / long, (p[0] - was[0]) / long];
-      for (const s of [-1, 1]) {
-        const back = 0.045 + (d * scale) / 2;
-        const [px, pz] = [p[0] + nx * s * back, p[1] + nz * s * back];
-        const turn = Math.atan2(-nx * s, -nz * s);
-        const ok = (a: number, b: number) => this.dry(a, b) && land.wayOff(a, b) > 0.03;
-        if (!plan.take(px, pz, turn, w * scale, d * scale, ok)) continue;
-        this.put("station", px, pz, turn, scale);
-        const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-        const [tx, tz] = [px + cos * 0.16, pz - sin * 0.16];
-        if (plan.take(tx, tz, turn, 0.06, 0.06, ok)) this.put("tower", tx, tz, turn, 0.1);
-        return true;
+    for (const line of [main, ...tracks]) for (const p of line) plan.fill(...p, 0.042);
+    const ok = (x: number, z: number) => this.dry(x, z);
+    const mid = (main.length - 1) / 2;
+    /** Puts something beside the main line: `u` along it from the middle, -1 to 1, and `off` away from the town. */
+    const place = (what: Building, u: number, off: number, face: 1 | -1, size = scale, free = false) => {
+      const i = Math.round(mid * (1 + u));
+      if (!main[i]) return false;
+      const [dx, dz] = along(main, i);
+      const [x, z] = [main[i][0] - dz * out * off, main[i][1] + dx * out * off];
+      // It faces the track.
+      const turn = Math.atan2(dz * out * face, -dx * out * face);
+      const { w, d } = this.size(what);
+      if (!ok(x, z) || (!free && !plan.take(x, z, turn, w * size, d * size, ok))) return false;
+      this.put(what, x, z, turn, size);
+      return true;
+    };
+    const halt = size < 2;
+    const hall = STATIONS[land.look];
+    const big = halt ? 0.075 : size > 3 ? 0.15 : scale;
+    const back = 0.044 + 0.5 * big;
+    // On a bend it needs to stand further back.
+    const spots = [0, 0.012, 0.026].flatMap((more) => [0, 0.2, -0.2, 0.4, -0.4, 0.6].map((u) => [u, more]));
+    spots.some(([u, more]) => place(hall, u, -back - more, 1, big));
+    if (halt) return;
+    // The island between the first two tracks.
+    if (tracks.length) {
+      const long = main.length * 0.03;
+      const n = Math.max(Math.floor((long * 0.5) / scale), 1);
+      for (let k = 0; k < n; k++) {
+        const u = (((k + 0.5) / n - 0.5) * n * scale * 2) / long;
+        place(
+          size > 2 && Math.abs(k + 0.5 - n / 2) < n / 3 ? "shelter" : "platform",
+          u,
+          0.065,
+          1,
+          scale,
+          true,
+        );
       }
     }
-    return false;
+    const far = tracks.length ? [0, 0.13, 0.205, 0.28][tracks.length] : 0;
+    if (size > 2 && tracks.length) place("footbridge", 0.3, 0.062, 1, 0.11, true);
+    place("goods", -0.3, far + 0.085, -1);
+    place("tower", 0.62, far + 0.07, -1, 0.1);
+    place("coal", 0.3, far + 0.075, -1, 0.11);
+    for (const u of [-0.96, 0.96]) place("signal", u, -0.058, 1, 0.12, true);
+    const last = tracks[tracks.length - 1];
+    if (stub && last) {
+      const i = last.length - 1;
+      const [dx, dz] = along(last, i);
+      this.put("buffer", ...last[i], -Math.atan2(dz, dx), 0.13);
+    }
+    if (size > 3) {
+      place("turntable", 0.82, far + 0.13, -1, 0.15);
+      place("roundhouse", -0.75, far + 0.12, -1, 0.17);
+    }
   }
 
   /** Long sheds behind the quay. */
