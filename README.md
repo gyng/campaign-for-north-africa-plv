@@ -48,4 +48,6 @@ Rust compiled to WebAssembly, TypeScript, React and three.js, with a small Cloud
 
 Photographs and flags come from Wikimedia Commons and other public archives, named in the game under Credits. Voices and most sounds were made with ElevenLabs and imitate nobody.
 
+The code is free to use under the [MIT licence](LICENSE). Photographs, flags, fonts and recordings keep the terms of their own sources, and the licence gives no rights to the board game.
+
 Found a bug? [Open an issue](https://github.com/gyng/campaign-for-north-africa-plv/issues).
