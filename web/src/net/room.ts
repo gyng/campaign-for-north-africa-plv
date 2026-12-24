@@ -5,7 +5,7 @@ import { type FromRoom, PING, PONG, SHUT, type Setup, type ToRoom } from "./prot
 const HOST = import.meta.env.DEV
   ? "http://127.0.0.1:8787"
   : ((import.meta.env.VITE_ROOMS as string | undefined) ??
-    "https://dev.campaignfornorthafrika.games.awoo.party");
+    "https://dev.campaignfortheworld.games.awoo.party");
 const KEY = "africa.room";
 const TRIES = 12;
 /** Milliseconds between two pings, and of silence after which the line is dead. */

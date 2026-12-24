@@ -9,7 +9,7 @@ import { core, session } from "./war.mjs";
 const { catalog } = await core();
 const row = (key) => catalog.scenarios.findIndex((s) => s.key === key);
 const usual = { clock: 0, ruleset: 0, skill: "normal", temper: "any" };
-const PAGE = "https://gyng.github.io/campaign-for-north-africa-plv/";
+const PAGE = "https://gyng.github.io/campaign-for-the-world/";
 const read = (query) => readLink(query, catalog);
 
 test("a link says what was chosen, and nothing that is usual", () => {

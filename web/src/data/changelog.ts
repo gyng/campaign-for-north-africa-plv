@@ -14,6 +14,19 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.40",
+    date: "2026-12-24",
+    title: "A new address",
+    summary:
+      "The project is now called Campaign for the World, because most of its countries are far from North Africa. The game has moved to a new address with it.",
+    kinds: {
+      Docs: [
+        "The game is at gyng.github.io/campaign-for-the-world, and its mirror at dev.campaignfortheworld.games.awoo.party. The old addresses are gone. Campaigns saved on the first are still there, but not those saved on the old mirror.",
+        "The page about the project says what comes from the board game The Campaign for North Africa, and what does not.",
+      ],
+    },
+  },
+  {
     version: "0.39",
     date: "2026-12-24",
     title: "Malaya, Kyushu and a link to share",

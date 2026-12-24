@@ -1,13 +1,13 @@
-// The copy of the game at dev.campaignfornorthafrika.games.awoo.party, and the rooms for two players, also for the copy on GitHub Pages.
+// The copy of the game at dev.campaignfortheworld.games.awoo.party, and the rooms for two players, also for the copy on GitHub Pages.
 {
   "name": "campaignfornorthafrika",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-12",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "routes": [{ "pattern": "dev.campaignfornorthafrika.games.awoo.party", "custom_domain": true }],
+  "routes": [{ "pattern": "dev.campaignfortheworld.games.awoo.party", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
-  "vars": { "ORIGINS": "https://dev.campaignfornorthafrika.games.awoo.party,https://gyng.github.io" },
+  "vars": { "ORIGINS": "https://dev.campaignfortheworld.games.awoo.party,https://gyng.github.io" },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },

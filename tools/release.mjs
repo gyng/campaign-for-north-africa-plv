@@ -49,7 +49,7 @@ const page = `<!doctype html>
     </style>
   </head>
   <body>
-    <p><a href="./">Play</a> · <a href="https://github.com/gyng/campaign-for-north-africa-plv">Source</a> · <a href="https://games.awoo.party/">More games</a></p>
+    <p><a href="./">Play</a> · <a href="https://github.com/gyng/campaign-for-the-world">Source</a> · <a href="https://games.awoo.party/">More games</a></p>
     <h1>What changed</h1>
 ${CHANGES.map(entry).join("\n")}
   </body>
@@ -87,9 +87,9 @@ writeFileSync(
       commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
       links: [
         { label: "Play", url: "./" },
-        { label: "Mirror", url: "https://dev.campaignfornorthafrika.games.awoo.party/" },
+        { label: "Mirror", url: "https://dev.campaignfortheworld.games.awoo.party/" },
         { label: "Changelog", url: "changelog" },
-        { label: "Source", url: "https://github.com/gyng/campaign-for-north-africa-plv" },
+        { label: "Source", url: "https://github.com/gyng/campaign-for-the-world" },
       ],
       previewImage: {
         url: `preview.webp?v=${mark}`,
