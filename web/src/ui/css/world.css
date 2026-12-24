@@ -624,7 +624,7 @@ body.low #labels {
 .bout > .blaze {
   justify-self: center;
 }
-.bout > div,
+.bout > div:not(.shots),
 .bout > div > span {
   display: flex;
   flex-wrap: wrap;
@@ -640,23 +640,36 @@ body.low #labels {
   justify-content: flex-end;
   text-align: right;
 }
-.bout > p {
+.bout > .tug,
+.bout > p,
+.bout > .shots {
   grid-column: 1 / -1;
+}
+.bout > p {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  justify-content: space-between;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
-.bout .tug {
-  flex: 1;
+.bout > .lead {
+  margin-top: 4px;
+  font-weight: 700;
 }
-.toll {
+.bout > .shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.shots small {
+  grid-column: 1 / -1;
+  color: var(--dim);
+}
+.shots span {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-variant-numeric: tabular-nums;
 }
-.toll:last-child {
+.shots span:last-child {
   flex-direction: row-reverse;
 }
 .bout .die {

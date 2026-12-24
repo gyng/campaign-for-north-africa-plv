@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { face, times } from "../../web/src/ui/dice.ts";
-import { helps, outcome, verdict } from "../../web/src/ui/verdict.ts";
+import { SIDES } from "../../web/src/data/words.ts";
+import { ahead, helps, outcome, verdict } from "../../web/src/ui/verdict.ts";
 
 const even = { side: 0, edge: 0, rounds: 1, ground: 0, dug: 0, spirit: 0, size: 0, air: 0 };
 
@@ -36,4 +37,14 @@ test("before the first round nobody is ahead", () => {
 });
 test("the end of a fight is good for one side only", () => {
   for (const held of [true, false]) assert.notEqual(outcome(0, held, 0)[1], outcome(0, held, 1)[1]);
+});
+
+test("the stronger side is named, whichever of the two attacks", () => {
+  // A campaign brings the names.
+  [SIDES[0], SIDES[1]] = ["Axis", "Allies"];
+  assert.equal(ahead(12, 0), "The Axis is far stronger");
+  assert.equal(ahead(-5, 0), "The Allies are stronger");
+  assert.equal(ahead(12, 0), ahead(-12, 1));
+  assert.notEqual(ahead(12, 0), ahead(12, 1));
+  assert.equal(ahead(0.5, 0), "Both sides are about equally strong");
 });

@@ -6,7 +6,6 @@ import { Wiki } from "./Wiki.tsx";
 import { Shell } from "./Coast.tsx";
 import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
-import { chance } from "./odds.ts";
 import { FightSums } from "./FightSums.tsx";
 import { Rounds } from "./Rounds.tsx";
 import { Clash } from "./Tug.tsx";
@@ -101,13 +100,11 @@ function Fight({ hex }: { hex: number }) {
     <section className="card">
       <h2>Fight</h2>
       <Clash b={b} />
-      <p className="dim">
-        {b.rounds ? `${chance(b.edge)[0]}, round ${b.rounds}, with the losses so far.` : "About to start."}
-      </p>
+      {!b.rounds && <p className="dim">About to start.</p>}
       {b.rounds > 0 && told && (
         <>
           <h3>Round by round</h3>
-          <Rounds fight={told} />
+          <Rounds fight={told} bare />
         </>
       )}
       <h3>Attackers</h3>

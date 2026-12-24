@@ -1,5 +1,5 @@
 // A fight for the map, in a word and in signs: who is ahead, and what puts them there.
-import { SIDES } from "../data/words.ts";
+import { SIDES, does } from "../data/words.ts";
 import type { Battle } from "../sim/session.ts";
 
 /** What tips a fight. What nothing else explains is the weight of fire. */
@@ -65,4 +65,12 @@ export function outcome(side: number, held: boolean, viewer: number): [text: str
   if (viewer < 0) return [held ? "Attack stopped" : `${SIDES[side]} breaks through`, ""];
   if (side === viewer) return held ? ["Our attack stopped", "bad"] : ["Enemy driven out", "good"];
   return [held ? "Attack held off" : "Driven out", winner === viewer ? "good" : "bad"];
+}
+
+export const start = (text: string) => text[0].toUpperCase() + text.slice(1);
+/** Who is the stronger, ground and morale and all, before anybody shoots. */
+export function ahead(edge: number, side: number) {
+  const by = Math.abs(edge);
+  if (by < 1) return "Both sides are about equally strong";
+  return `${start(does(edge > 0 ? side : 1 - side, "be"))} ${by >= 10 ? "far stronger" : by >= 4 ? "stronger" : "a little stronger"}`;
 }

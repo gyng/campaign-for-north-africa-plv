@@ -9,6 +9,4 @@ export function Die({ roll, side }: { roll: number; side: number }) {
     </svg>
   );
 }
-/** How a side shot, by what its die shows. */
-export const LUCK = ["badly", "badly", "below average", "above average", "well", "very well"];
 export const hundred = (v: number) => Math.min(99, Math.floor(v * 100));

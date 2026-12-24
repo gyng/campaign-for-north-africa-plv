@@ -2,8 +2,9 @@
 import { useState } from "react";
 import type { Entry, Roll } from "../data/log.ts";
 import { SIDES, does, sideName } from "../data/words.ts";
-import { Die, LUCK, hundred } from "./Rolls.tsx";
-import { face } from "./dice.ts";
+import { Die, hundred } from "./Rolls.tsx";
+import { ahead, start } from "./verdict.ts";
+import { LUCK, face } from "./dice.ts";
 import { Pennant } from "./hood/Who.tsx";
 
 type Fight = NonNullable<Entry["fight"]>;
@@ -11,7 +12,6 @@ type Fight = NonNullable<Entry["fight"]>;
 const FEW = 8;
 const whole = (v: number) => (v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`);
 const minus = (v: number) => (v > 0 && v < 1 ? whole(v) : `−${whole(v)}`);
-const start = (text: string) => text[0].toUpperCase() + text.slice(1);
 /** Whether the defenders had to go in that round. */
 const went = ([, , , , , stay, need]: Roll) => need === -2 || stay < need;
 
@@ -26,13 +26,6 @@ function left({ rolls = [], hurt }: Fight) {
       return after;
     })
     .toReversed();
-}
-
-/** Who had the better of it before anybody shot. */
-function ahead(edge: number, side: number) {
-  const by = Math.abs(edge);
-  if (by < 1) return "Both sides are about even";
-  return `${start(does(edge > 0 ? side : 1 - side, "be"))} ${by >= 10 ? "far ahead" : by >= 4 ? "ahead" : "slightly ahead"}`;
 }
 
 /** One round in words: who was ahead, how each side shot and what that did, and whether the defenders stood. */
@@ -75,7 +68,8 @@ function Told({ roll, side }: { roll: Roll; side: number }) {
   );
 }
 
-export function Rounds({ fight, over = false }: { fight: Fight; over?: boolean }) {
+/** `over` adds how it ended. `bare` leaves out who fights, where that is said above it. */
+export function Rounds({ fight, over, bare }: { fight: Fight; over?: boolean; bare?: boolean }) {
   const { rolls = [], rounds, side = 0, hurt } = fight;
   const [picked, setPicked] = useState(0);
   const [all, setAll] = useState(false);
@@ -97,17 +91,19 @@ export function Rounds({ fight, over = false }: { fight: Fight; over?: boolean }
             : `The fighting ends after ${many}.`}
         </p>
       )}
-      <div className="heads">
-        {[side, foe].map((s, i) => (
-          <span key={s}>
-            <Pennant side={s} />
-            <strong>{SIDES[s]}</strong>
-            <small>
-              {i ? "defends" : "attacks"}, lost {whole(hurt[i])}
-            </small>
-          </span>
-        ))}
-      </div>
+      {!bare && (
+        <div className="heads">
+          {[side, foe].map((s, i) => (
+            <span key={s}>
+              <Pennant side={s} />
+              <strong>{SIDES[s]}</strong>
+              <small>
+                {i ? "defends" : "attacks"}, lost {whole(hurt[i])}
+              </small>
+            </span>
+          ))}
+        </div>
+      )}
       {from > 0 && (
         <button className="link" onClick={() => setAll(true)}>
           {from} earlier round{from > 1 ? "s" : ""}

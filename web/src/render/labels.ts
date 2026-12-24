@@ -1,12 +1,12 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
 import { BLAZE, heat } from "../ui/blaze.ts";
 import { rope } from "../ui/pull.ts";
-import { dieOf } from "../ui/dice.ts";
+import { LUCK, dieOf, face } from "../ui/dice.ts";
 import { type Factor, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
-import { WHY, days, fullName, shortName, tons } from "../data/words.ts";
+import { SIDES, WHY, days, fullName, shortName, tons } from "../data/words.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
@@ -399,7 +399,11 @@ export class Labels {
         const signed = helps(b, side);
         const round = `${b.rounds}`;
         fill(helpers.children[i * 2], `${side}${signed.join()}`, signs(signed, side));
-        fill(middle.children[i * 2], round, b.rounds ? dieOf(roll, side) : "");
+        fill(
+          middle.children[i * 2],
+          round,
+          b.rounds ? dieOf(roll, side, `${SIDES[side]}: shot ${LUCK[face(roll) - 1]} in the last round`) : "",
+        );
         fill(says.children[i * 2], round, lost < 0.5 ? "" : `<u>−${Math.round(lost)}%</u>`);
       });
     }

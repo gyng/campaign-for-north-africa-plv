@@ -39,8 +39,10 @@ const SPOTS: Record<number, [number, number][]> = {
 /** The spots of a die on a field of 16. */
 export const spots = (n: number) =>
   SPOTS[n].map(([x, y]) => `M${x - 1.4} ${y}a1.4 1.4 0 102.8 0 1.4 1.4 0 10-2.8 0`).join("");
-/** As text, for the names on the map. */
-export const dieOf = (roll: number, side: number) =>
-  `<svg class="die side${side}" viewBox="0 0 16 16" aria-hidden="true"><rect x=".8" y=".8" width="14.4" height="14.4" rx="3"/><path d="${spots(face(roll))}"/></svg>`;
+/** As text, for the names on the map. `say` is for who points at it. */
+export const dieOf = (roll: number, side: number, say: string) =>
+  `<svg class="die side${side}" viewBox="0 0 16 16" aria-hidden="true"><title>${say}</title><rect x=".8" y=".8" width="14.4" height="14.4" rx="3"/><path d="${spots(face(roll))}"/></svg>`;
 /** How a roll turns a loss: from half as much to half as much again. */
 export const times = (roll: number) => 0.5 + roll;
+/** How a side shot, by what its die shows. */
+export const LUCK = ["badly", "badly", "below average", "above average", "well", "very well"];

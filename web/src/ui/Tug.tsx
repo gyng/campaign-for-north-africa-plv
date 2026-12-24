@@ -6,7 +6,8 @@ import { BLAZE, heat } from "./blaze.ts";
 import { Tip } from "./kit.tsx";
 import { rope } from "./pull.ts";
 import { Die } from "./Rolls.tsx";
-import { NAMES, SIGNS, helps } from "./verdict.ts";
+import { LUCK, face } from "./dice.ts";
+import { NAMES, SIGNS, ahead, helps } from "./verdict.ts";
 
 export function Rope({ b, left = b.side }: { b: Battle; left?: number }) {
   const [look, style] = rope(b, left);
@@ -56,28 +57,34 @@ function Corner({ b, side }: { b: Battle; side: number }) {
   );
 }
 
-/** The head of the card of a fight: the same as the sign on the map, laid flat, with names and all that it has cost. */
+/** The head of the card of a fight: the same as the sign on the map, laid flat, with a word to every die and number. */
 export function Clash({ b }: { b: Battle }) {
   const foe = 1 - b.side;
-  const end = (roll: number, side: number, hurt: number) =>
-    b.rounds > 0 && (
-      <Tip text={`What the ${SIDES[side]} rolled in round ${b.rounds}, and lost in the whole fight`}>
-        <span className="toll">
-          <Die key={b.rounds} roll={roll} side={side} />
-          <b>−{Math.round(hurt)}%</b>
-        </span>
-      </Tip>
-    );
   return (
     <div className="bout" style={{ "--heat": heat(b) } as CSSProperties}>
       <Corner b={b} side={b.side} />
       <span className="blaze" aria-hidden="true" dangerouslySetInnerHTML={{ __html: BLAZE }} />
       <Corner b={b} side={foe} />
-      <p>
-        {end(b.diceAttacker, b.side, b.hurtAttacker)}
-        <Rope b={b} />
-        {end(b.diceDefender, foe, b.hurtDefender)}
-      </p>
+      <Rope b={b} />
+      {b.rounds > 0 && (
+        <>
+          <p>
+            <span>Lost {Math.round(b.hurtAttacker)}%</span>
+            <span>Lost {Math.round(b.hurtDefender)}%</span>
+          </p>
+          <p className="lead">{ahead(b.edge, b.side)}.</p>
+          <Tip text="The dice are not rolled against each other. Each says how well that side shot, and so how much the other one lost.">
+            <div className="shots">
+              <small>Dice of round {b.rounds}</small>
+              {[b.diceAttacker, b.diceDefender].map((roll, i) => (
+                <span key={i ? -b.rounds : b.rounds}>
+                  <Die roll={roll} side={i ? foe : b.side} /> Shot {LUCK[face(roll) - 1]}
+                </span>
+              ))}
+            </div>
+          </Tip>
+        </>
+      )}
     </div>
   );
 }
