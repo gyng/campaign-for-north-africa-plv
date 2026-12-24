@@ -169,6 +169,14 @@
   left: 50%;
   transform: translateX(-50%);
 }
+/* In a narrow window the middle is where the buttons begin. */
+@media (max-width: 1100px) {
+  #when {
+    left: auto;
+    right: 428px;
+    transform: none;
+  }
+}
 #when button {
   display: flex;
   align-items: center;
