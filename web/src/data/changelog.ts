@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.41",
+    date: "2026-12-25",
+    title: "Singapore, properly",
+    summary: "Singapore is a city now, and Malaya and Kyushu have their own houses, aircraft and vehicles.",
+    kinds: {
+      Art: [
+        "Singapore fills the south of its island. Its streets follow a town map of the 1930s, and it has its river, the Padang, St. Andrew's Cathedral, the Cathay Building, Fort Canning, the naval base and the 15-inch guns.",
+        "The towns of Malaya have rows of shophouses, houses on stilts and Chinese temples, and there are tin dredges near Ipoh and Kuala Lumpur.",
+        "The towns of Kyushu are of wood, with white storehouses and thatched farms. The cities that had burnt down by November 1945 lie in ashes.",
+        "Blenheims, Vildebeests, Ki-21s, Mitchells and Ki-67s fly the bombing raids, and Hurricanes reach Singapore on 20 January 1942.",
+        "Commonwealth brigades in Malaya have carriers, and some have Lanchester armoured cars.",
+      ],
+      Fixed: [
+        "Wide river mouths look like the sea that they open on. The strait at Singapore looked like a round lake.",
+      ],
+    },
+  },
+  {
     version: "0.40",
     date: "2026-12-24",
     title: "A new address",
