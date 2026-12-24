@@ -20,7 +20,7 @@ impl Game {
 
     /// What each dump must pass on as well as what it hands out.
     fn add_up(&mut self, side: usize) {
-        for d in &mut self.dumps {
+        for d in self.dumps.iter_mut().filter(|d| d.side == side) {
             d.through = d.need;
         }
         for d in 0..self.dumps.len() {
@@ -96,7 +96,7 @@ impl Game {
             if have < dump.want && idle >= s.column {
                 idle -= s.column;
                 self.columns.push(Column {
-                    id: self.tick * 16 + d as u32 % 16,
+                    id: self.tick * 64 + d as u32 % 64,
                     side,
                     from,
                     to: d,
@@ -118,7 +118,7 @@ impl Game {
             let on = |d: &&crate::supply::Dump| !d.gone && d.side == side && d.base == Base::Field;
             g.dumps.iter().filter(on).count()
         };
-        // Close the quietest one when they are nearly all in use.
+        // Close the emptiest that nobody uses when they are nearly all taken.
         if field(self) + 1 >= s.dumps {
             let quiet = (0..self.dumps.len())
                 .filter(|&d| {
@@ -130,7 +130,10 @@ impl Game {
                         && x.idle > rules().time.stage_secs
                         && !feeds
                 })
-                .max_by(|&a, &b| self.dumps[a].idle.total_cmp(&self.dumps[b].idle));
+                .min_by(|&a, &b| {
+                    let tons = |d: usize| self.dumps[d].goods.iter().sum::<f32>();
+                    tons(a).total_cmp(&tons(b))
+                });
             if let Some(d) = quiet {
                 self.dumps[d].gone = true;
             }

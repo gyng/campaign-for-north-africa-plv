@@ -292,3 +292,38 @@ fn a_new_division_learns_its_trade_behind_the_front() {
     assert_eq!(g.units[u].green, 0.0);
     assert!((g.units[u].morale - morale - 1.0).abs() < 0.01);
 }
+
+#[test]
+fn breaking_off_and_coming_again_wins_no_rounds() {
+    let rounds = |again: bool| {
+        let mut g = still();
+        let (unit, foe) = (g.rommel.unwrap(), 9);
+        only(&mut g, &[unit, foe]);
+        let hex = place(&g, "brega");
+        let beside = g.map.grid.around(hex).into_iter().flatten();
+        let mut beside = beside.filter(|&h| g.map.is_land(h));
+        let from = beside.find(|&h| g.route(unit, h, hex).is_some()).unwrap();
+        put(&mut g, foe, hex);
+        put(&mut g, unit, from);
+        g.units[foe].stance = Stance::Hold;
+        g.units[foe].force = [60.0, 0.0, 20.0, 20.0, 0.0];
+        g.step();
+        g.command(AXIS, Command::Move { unit, to: hex }).unwrap();
+        let mut n = 0;
+        for _ in 0..300 {
+            g.step();
+            if g.events.iter().any(|e| e.what == What::Round) {
+                n += 1;
+                if again {
+                    g.command(AXIS, Command::Halt { unit }).unwrap();
+                    g.step();
+                    let _ = g.command(AXIS, Command::Move { unit, to: hex });
+                }
+            }
+        }
+        n
+    };
+    let fair = rounds(false);
+    assert!(fair > 1);
+    assert!(rounds(true) <= fair);
+}

@@ -135,7 +135,7 @@ impl Game {
             if r.leaves > 0 && r.leaves <= stage {
                 continue;
             }
-            let hex = self.map.place(&rules().place.ends[r.side]);
+            let hex = self.safe_end(r.side);
             if self.enemy_on(hex, r.side) {
                 self.forming.push((stage + 1, row, share));
                 continue;

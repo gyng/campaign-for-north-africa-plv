@@ -92,12 +92,13 @@ impl Game {
     pub fn route(&self, u: usize, from: usize, to: usize) -> Option<Vec<usize>> {
         let unit = &self.units[u];
         let (wheels, side) = (unit.wheels(), unit.side);
+        let mined = self.mine_map(side);
         path::find(&self.map.grid, from, to, 0.5, |a, b, way| {
             let cost = self.price(wheels, a, way)?;
             if b != to && self.known[side][b] {
                 return None;
             }
-            let mines = if self.known_mines(b, side) {
+            let mines = if mined.get(b) == Some(&true) {
                 self.through(unit, b)
             } else {
                 0.0
@@ -162,6 +163,7 @@ impl Game {
                 let way = self.route(u, begun.unwrap_or(from), to);
                 let unit = &mut self.units[u];
                 unit.goal = way.as_ref().map(|_| to);
+                unit.joining &= way.is_some();
                 unit.way = way.unwrap_or_default();
                 unit.way.reverse();
                 if begun.is_none() {
@@ -186,8 +188,18 @@ impl Game {
             let unit = &mut self.units[u];
             unit.state = state;
             unit.goal = None;
+            // Its division may have moved on, or it came here by train.
+            if unit.joining && !self.merge(u) {
+                let parent = self.units[u].parent.filter(|&p| !self.units[p].gone);
+                let to = parent.map(|p| self.units[p].hex);
+                let unit = &mut self.units[u];
+                unit.joining = to.is_some();
+                unit.order = to.map(|to| Order { to, wait: 1.0 });
+                return;
+            }
             // On to the next place it was told of.
-            if !unit.then.is_empty() {
+            let unit = &mut self.units[u];
+            if !unit.gone && !unit.then.is_empty() {
                 let to = unit.then.remove(0);
                 unit.order = Some(Order { to, wait: 0.5 });
             }
@@ -208,8 +220,10 @@ impl Game {
             return;
         }
         let last = unit.way.len() == 1;
-        if last && !self.room(next, side, unit.size, u) {
-            self.units[u].halt();
+        // Who comes back to its division takes no room of its own.
+        let home = unit.joining && unit.parent.is_some_and(|p| self.units[p].hex == next);
+        if last && !home && !self.room(next, side, unit.size, u) {
+            self.units[u].stand();
             return;
         }
         let Some((cost, wear)) = step_cost(self, unit.wheels(), hex, next) else {

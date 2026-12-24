@@ -85,6 +85,18 @@ impl Game {
     pub(crate) fn known_mines(&self, hex: usize, side: usize) -> bool {
         self.field(hex).is_some_and(|f| f.side != side && f.found)
     }
+    /// `known_mines` for every hex, or nothing if there are no fields.
+    pub(crate) fn mine_map(&self, side: usize) -> Vec<bool> {
+        if self.fields.is_empty() {
+            return vec![];
+        }
+        let mut all = vec![false; self.map.grid.len()];
+        // The first field on a hex is the one that counts.
+        for f in self.fields.iter().rev() {
+            all[f.hex] = f.side != side && f.found;
+        }
+        all
+    }
     /// Effort on top of the ground to enter a minefield. [8.37]
     pub(crate) fn through(&self, u: &Unit, hex: usize) -> f32 {
         let w = &rules().works;

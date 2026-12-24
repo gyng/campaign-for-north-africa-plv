@@ -64,7 +64,8 @@ impl Game {
                 None => self.battles.push(Battle {
                     hex,
                     side,
-                    wait: 2.0,
+                    // Who breaks off and comes again gets no more rounds for it.
+                    wait: (self.units[u].hot - 2.0).max(2.0),
                     rounds: 0,
                     edge: 0.0,
                     odds: Odds::default(),

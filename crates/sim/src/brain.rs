@@ -212,7 +212,7 @@ impl Game {
                         u.glimpse[TANKS] * tank.defence,
                     )
                 } else {
-                    (u.attack(), u.defence())
+                    (u.attack_of(&u.glimpse), u.defence_of(&u.glimpse))
                 };
                 Some(Foe {
                     id,
@@ -276,7 +276,8 @@ impl Game {
             return;
         }
         let (mut have, mut full) = (0.0, 0.0);
-        for u in self.units.iter().filter(|u| !u.gone && u.side == side) {
+        let real = |u: &&Unit| !u.gone && !u.fake && u.side == side;
+        for u in self.units.iter().filter(real) {
             have += u.points();
             full += u.full_points();
         }
@@ -642,12 +643,18 @@ impl Game {
             if ready.is_empty() {
                 continue;
             }
+            // Only those count who can come: not who attacks somebody else, or has just been called back. Who only
+            // marches to a post can be called from the road.
+            ready.retain(|&u| self.going(u, f.hex) || self.at_hand(u));
+            if ready.is_empty() {
+                continue;
+            }
             let edge = self.odds(&ready, f.hex, side).total;
             if edge < bent.good {
                 continue;
             }
             for u in ready {
-                if self.units[u].goal != Some(f.hex) && self.plans.busy[u] <= self.tick {
+                if !self.going(u, f.hex) {
                     let _ = self.command(
                         side,
                         Command::Pace {
@@ -665,6 +672,19 @@ impl Game {
                 }
             }
         }
+    }
+
+    fn going(&self, u: usize, to: usize) -> bool {
+        let unit = &self.units[u];
+        unit.order.map_or(unit.goal, |o| Some(o.to)) == Some(to)
+    }
+    /// Whether a unit can be sent somewhere now.
+    fn at_hand(&self, u: usize) -> bool {
+        let tied = matches!(
+            self.plans.why[u].0,
+            Why::Strikes | Why::FallsBack | Why::BreaksOff
+        );
+        self.units[u].train.is_empty() && (self.plans.busy[u] <= self.tick || !tied)
     }
 
     /// A garrison that is where it should be stays there, however good the chance looks.
@@ -701,6 +721,10 @@ impl Game {
                 return (Why::BreaksOff, [edge, poor]);
             }
             return (Why::Strikes, [edge, poor]);
+        }
+        // A second thought waits until the train is there.
+        if !unit.train.is_empty() {
+            return (Why::Goes, PLAIN);
         }
         let danger: f32 = close(NEAR).map(|f| f.attack).sum();
         let friends: f32 = (0..self.units.len())

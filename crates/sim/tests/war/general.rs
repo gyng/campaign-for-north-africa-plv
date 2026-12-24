@@ -69,3 +69,24 @@ fn the_general_wants_what_the_campaign_asks_for() {
         assert!(aims(0) || aims(1), "nobody wants anything in {}", s.key);
     }
 }
+
+#[test]
+fn units_that_the_computer_leads_stay_on_their_train() {
+    let mut g = quiet("olympic");
+    g.computer = [true, true];
+    let (mut rides, mut short) = (0, 0);
+    let mut left = vec![0; g.units.len()];
+    while g.over.is_none() {
+        g.step();
+        left.resize(g.units.len(), 0);
+        for (u, was) in g.units.iter().zip(&mut left) {
+            let now = u.train.len();
+            rides += (*was == 0 && now > 0) as u32;
+            // It got out with some way to go.
+            short += (*was > 1 && now == 0 && !u.gone) as u32;
+            *was = now;
+        }
+    }
+    assert!(rides > 5, "{rides} rides");
+    assert!(short * 4 < rides, "{short} of {rides} rides were cut short");
+}

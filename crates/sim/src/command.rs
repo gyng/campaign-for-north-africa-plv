@@ -283,6 +283,7 @@ impl Game {
                 self.air[side][job] = wings;
                 self.auto_air[side] = false;
             }
+            Mix { .. } | Ship { .. } if side != 0 => return Err(Refusal::NotYours),
             Mix { fuel, ammo } => {
                 self.auto_mix = fuel < 0;
                 if fuel >= 0 {
@@ -292,15 +293,16 @@ impl Game {
                 }
             }
             Ship { town, share } => {
-                self.auto_ships = share < 0;
                 if share >= 0 {
-                    let good = side == 0 && town < self.ship_to.len() && self.owner[town] == 0;
+                    let good = town < self.ship_to.len() && self.owner[town] == 0;
                     if !good || self.map.towns[town].port <= 0.0 {
                         return Err(Refusal::NotYourPort);
                     }
+                    self.auto_ships = false;
                     let others: f32 = self.ship_to.iter().sum::<f32>() - self.ship_to[town];
                     self.ship_to[town] = (share as f32 / 100.0).min(1.0 - others).max(0.0);
                 } else {
+                    self.auto_ships = true;
                     self.plan_ships();
                 }
             }
@@ -448,6 +450,8 @@ impl Game {
         let part = self.split(unit, group)?;
         let mut g = self.units[unit].clone();
         g.halt();
+        // The engineers who are at work stay with the division.
+        g.work = None;
         (g.group, g.parent, g.size) = (group + 1, Some(unit), 1.0);
         (g.force, g.broken) = (part, 0.0);
         for (i, share) in GROUPS[group].1.into_iter().enumerate() {

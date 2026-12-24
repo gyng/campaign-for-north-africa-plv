@@ -276,20 +276,27 @@ impl Unit {
 
     /// Raw strength in an assault. Tanks without as many men beside them count half. [15.4]
     pub fn attack(&self) -> f32 {
+        self.attack_of(&self.force)
+    }
+    /// The same if it were as strong as `force`, which is how an enemy knows it.
+    pub(crate) fn attack_of(&self, force: &[f32; 5]) -> f32 {
         let f = &rules().fight;
-        let backed = self.force[TANKS].min(self.force[MEN]);
-        let alone = self.force[TANKS] - backed;
-        self.force[MEN] * f.men_attack
+        let backed = force[TANKS].min(force[MEN]);
+        let alone = force[TANKS] - backed;
+        force[MEN] * f.men_attack
             + (backed + alone * 0.5) * rules().tanks[self.tank].attack
-            + self.force[CARS] * f.car_attack
+            + force[CARS] * f.car_attack
     }
     pub fn defence(&self) -> f32 {
+        self.defence_of(&self.force)
+    }
+    pub(crate) fn defence_of(&self, force: &[f32; 5]) -> f32 {
         let f = &rules().fight;
-        let raw = self.force[MEN] * f.men_defence
-            + self.force[TANKS] * rules().tanks[self.tank].defence
-            + self.force[GUNS] * f.gun_defence
-            + self.force[AT] * f.at_defence
-            + self.force[CARS] * f.car_defence;
+        let raw = force[MEN] * f.men_defence
+            + force[TANKS] * rules().tanks[self.tank].defence
+            + force[GUNS] * f.gun_defence
+            + force[AT] * f.at_defence
+            + force[CARS] * f.car_defence;
         raw * if self.stock[WATER] <= 0.0 {
             f.thirsty
         } else {
@@ -329,12 +336,16 @@ impl Unit {
         }
     }
     pub fn halt(&mut self) {
-        self.way.clear();
-        self.train.clear();
-        self.goal = None;
+        self.stand();
         self.order = None;
         self.then.clear();
         self.joining = false;
+    }
+    /// Stops where it is, but remembers what it was told to do next.
+    pub(crate) fn stand(&mut self) {
+        self.way.clear();
+        self.train.clear();
+        self.goal = None;
         self.step = 0.0;
     }
 }

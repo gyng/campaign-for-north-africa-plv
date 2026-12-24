@@ -81,3 +81,18 @@ fn a_well_runs_dry_and_a_poisoned_one_gives_nothing() {
     fair(&mut g, 70);
     assert!(!g.poisoned[t]);
 }
+
+#[test]
+fn a_battlegroup_does_not_copy_the_work_of_its_division() {
+    let mut g = still();
+    let groups = |g: &Game, u: usize| (0..4).filter(|&k| g.split(u, k).is_ok()).count();
+    let unit = (0..g.units.len())
+        .find(|&u| g.units[u].side == CW && groups(&g, u) > 1 && g.can_work(u, Work::Fort).is_ok())
+        .unwrap();
+    g.command(CW, work(unit, Work::Fort)).unwrap();
+    for group in 0..4 {
+        let _ = g.command(CW, Command::Detach { unit, group });
+    }
+    let busy = g.units.iter().filter(|u| !u.gone && u.work.is_some());
+    assert_eq!(busy.count(), 1);
+}

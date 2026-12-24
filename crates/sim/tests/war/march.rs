@@ -160,3 +160,100 @@ fn troops_go_by_train_when_it_saves_a_long_march() {
     fair(&mut g, 5);
     assert!(g.units[u].train.is_empty());
 }
+
+/// One unit of the Commonwealth and one of the enemy, who is far away.
+fn alone(from: &str) -> (Game, usize, usize) {
+    let mut g = still();
+    let u = g.units.iter().position(|u| u.side == CW).unwrap();
+    let foe = first(&g, AXIS);
+    only(&mut g, &[u, foe]);
+    let hex = place(&g, from);
+    put(&mut g, u, hex);
+    (g, u, foe)
+}
+
+#[test]
+fn a_train_journey_keeps_the_orders_after_it() {
+    let (mut g, u, _) = alone("alexandria");
+    let (to, on) = (place(&g, "matruh"), place(&g, "barrani"));
+    g.command(CW, Command::Move { unit: u, to }).unwrap();
+    g.command(CW, Command::Then { unit: u, to: on }).unwrap();
+    fair(&mut g, 12);
+    assert!(!g.units[u].train.is_empty(), "it goes by train");
+    fair(&mut g, 600);
+    assert_eq!(g.units[u].hex, on);
+}
+
+#[test]
+fn a_unit_goes_on_when_its_train_cannot() {
+    let (mut g, u, foe) = alone("alexandria");
+    let to = place(&g, "matruh");
+    g.command(CW, Command::Move { unit: u, to }).unwrap();
+    fair(&mut g, 12);
+    let ahead = g.units[u].train[g.units[u].train.len() - 3];
+    let mut beside = g.map.grid.around(ahead).into_iter().flatten();
+    let beside = beside
+        .find(|&h| g.map.is_land(h) && g.map.rail[h] == 0)
+        .unwrap();
+    put(&mut g, foe, beside);
+    fair(&mut g, 3);
+    assert!(g.units[u].train.is_empty(), "it got out");
+    let home = place(&g, "nofilia");
+    put(&mut g, foe, home);
+    fair(&mut g, 600);
+    assert_eq!(g.units[u].hex, to);
+}
+
+#[test]
+fn a_new_order_reaches_a_unit_on_a_train() {
+    let (mut g, u, _) = alone("alexandria");
+    let (from, to) = (g.units[u].hex, place(&g, "matruh"));
+    g.command(CW, Command::Move { unit: u, to }).unwrap();
+    fair(&mut g, 12);
+    let to = *g.units[u].train.last().unwrap();
+    g.command(CW, Command::Move { unit: u, to: from }).unwrap();
+    fair(&mut g, 200);
+    assert_ne!(to, from);
+    assert_eq!(g.units[u].hex, from);
+}
+
+#[test]
+fn a_battlegroup_finds_its_division() {
+    let mut g = still();
+    let big = |u: &usize| g.units[*u].side == CW && g.units[*u].size >= 3.0;
+    let all: Vec<usize> = (0..g.units.len()).filter(big).collect();
+    let (whole, other, foe) = (all[0], all[1], first(&g, AXIS));
+    only(&mut g, &[whole, other, foe]);
+    let (hex, to) = (place(&g, "barrani"), place(&g, "sollum"));
+    put(&mut g, whole, hex);
+    let group = (0..4).find(|&k| g.split(whole, k).is_ok()).unwrap();
+    g.command(CW, Command::Detach { unit: whole, group })
+        .unwrap();
+    let part = g.units.len() - 1;
+    // It goes elsewhere meanwhile, and another division fills the hex.
+    let far = place(&g, "matruh");
+    put(&mut g, part, far);
+    g.command(CW, Command::Join { unit: part }).unwrap();
+    g.command(CW, Command::Move { unit: whole, to }).unwrap();
+    fair(&mut g, 100);
+    let full = g.units[whole].hex;
+    put(&mut g, other, full);
+    fair(&mut g, 900);
+    assert!(g.units[part].gone, "it is part of its division again");
+}
+
+#[test]
+fn a_full_place_on_the_way_does_not_end_the_march() {
+    let mut g = still();
+    let big = |u: &usize| g.units[*u].side == AXIS && g.units[*u].size >= 3.0;
+    let all: Vec<usize> = (0..g.units.len()).filter(big).take(3).collect();
+    only(&mut g, &all);
+    let (hex, to) = (place(&g, "brega"), place(&g, "agedabia"));
+    put(&mut g, all[1], hex);
+    put(&mut g, all[2], hex);
+    let unit = all[0];
+    g.command(AXIS, Command::Move { unit, to: hex }).unwrap();
+    g.command(AXIS, Command::Then { unit, to }).unwrap();
+    fair(&mut g, 400);
+    assert_eq!(g.units[unit].hex, to);
+}

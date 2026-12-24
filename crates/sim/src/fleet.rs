@@ -263,12 +263,13 @@ impl Game {
             return false;
         };
         let unit = &mut self.units[u];
-        unit.halt();
+        unit.stand();
+        unit.order = None;
         let end = way[0];
         unit.train = way;
         unit.goal = Some(end);
         if end != to {
-            unit.then.push(to);
+            unit.then.insert(0, to);
         }
         true
     }
@@ -280,8 +281,13 @@ impl Game {
             return;
         };
         if self.enemy_on(next, side) || self.enemy_near(next, side) {
-            self.units[u].train.clear();
-            self.units[u].goal = None;
+            // Everybody out, and on by another way.
+            // Nobody told it to attack a station that is only on its way.
+            let past = |to: &usize| self.units[u].then.is_empty() || !self.enemy_on(*to, side);
+            let to = self.units[u].goal.filter(past);
+            let unit = &mut self.units[u];
+            unit.stand();
+            unit.order = unit.order.or(to.map(|to| Order { to, wait: 1.0 }));
             return;
         }
         let unit = &mut self.units[u];
@@ -295,8 +301,9 @@ impl Game {
         unit.step = 0.0;
         (unit.hex, unit.from) = (next, next);
         unit.train.pop();
-        if unit.train.is_empty() {
-            unit.goal = None;
+        // The last station, or a new order: then it gets out here.
+        if unit.train.is_empty() || unit.order.is_some() {
+            unit.stand();
         }
     }
 }

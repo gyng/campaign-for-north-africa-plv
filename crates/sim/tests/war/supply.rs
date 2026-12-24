@@ -313,3 +313,16 @@ fn raiders_come_out_of_the_desert_and_burn_a_dump() {
     }
     assert!((4..=26).contains(&hits), "{hits} of 40");
 }
+
+#[test]
+fn a_refused_convoy_order_changes_nothing() {
+    let mut g = still();
+    let before = g.digest();
+    let theirs = |&t: &usize| g.owner[t] == CW && g.map.towns[t].port > 0.0;
+    let town = (0..g.owner.len()).find(theirs).unwrap();
+    assert!(g.command(AXIS, Command::Ship { town, share: 50 }).is_err());
+    // The convoys are the Axis's own.
+    assert!(g.command(CW, Command::Ship { town, share: -1 }).is_err());
+    assert!(g.command(CW, Command::Mix { fuel: 0, ammo: 0 }).is_err());
+    assert_eq!(g.digest(), before);
+}

@@ -212,7 +212,7 @@ impl Game {
         let pace = s.convoy_effort * DT / rules().time.stage_secs;
         for c in 0..self.columns.len() {
             let (side, hex) = (self.columns[c].side, self.columns[c].hex);
-            if self.enemy_near(hex, side) && self.shut(hex, side) {
+            if self.shut(hex, side) {
                 // Caught by the enemy. Some get away, without their loads.
                 let lost = (self.columns[c].trucks * s.caught).ceil();
                 self.columns[c].trucks = 0.0;

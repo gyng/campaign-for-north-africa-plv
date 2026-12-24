@@ -412,7 +412,7 @@ impl Game {
     }
 
     /// The first end of a side with no enemy on it, or else its first one.
-    fn safe_end(&self, side: usize) -> usize {
+    pub(crate) fn safe_end(&self, side: usize) -> usize {
         let ends = rules().place.ends[side]
             .split(' ')
             .map(|e| self.map.place(e));
