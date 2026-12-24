@@ -16,6 +16,7 @@ export function DuelPage({ picked, pick }: Steps) {
   const [wrong, setWrong] = useState("");
   const [busy, setBusy] = useState(false);
 
+  if (duel.playing) return <AtWar />;
   if (duel.room) return <Lobby />;
   const open = async (scenario: number) => {
     setBusy(true);
@@ -69,6 +70,23 @@ export function DuelPage({ picked, pick }: Steps) {
       {problem && <p className="bad">{problem}</p>}
       <p className="dim">Or pick a war, and send somebody the link.</p>
       <Campaigns kinds={["campaign", "skirmish"]} onPick={pick} />
+    </>
+  );
+}
+
+/** The way back to a war that goes on behind the menu, and out of it. */
+function AtWar() {
+  const desk = useDesk();
+  const [sure, ask] = useState(false);
+  return (
+    <>
+      <p>Your war against the other player goes on.</p>
+      <button className="big main" onClick={() => desk.set({ menu: false })}>
+        Back to the war
+      </button>
+      <button className="big" onClick={() => (sure ? desk.duel.quit() : ask(true))}>
+        {sure ? "Yes, end it for both" : "Leave the war"}
+      </button>
     </>
   );
 }

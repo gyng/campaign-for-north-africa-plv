@@ -35,6 +35,7 @@ import { Advert, InEnglish, Say, SmallPrint } from "./Advert.tsx";
 import type { Press } from "../lang/press/press.ts";
 import { DULL, type Print } from "./album.ts";
 import { useDesk } from "./desk.ts";
+import { useDialog } from "./dialog.ts";
 import { Icon } from "./kit.tsx";
 import { PRESSED } from "./settings.ts";
 import { newsmap } from "./newsmap.ts";
@@ -412,6 +413,7 @@ export function Paper() {
   }, [desk, print, event, album.ready]);
   useEffect(() => desk.readPaper(newest), [desk, newest]);
   const room = useRef<HTMLDivElement>(null);
+  useDialog(room);
   const { shelf } = desk;
   const { landed, leave } = useFlight(
     room,
@@ -626,7 +628,7 @@ export function Paper() {
   const inside = PLANS[style].groups.some((g) => g.top.includes("name"));
   return (
     <InEnglish value={english}>
-      <div className="newsroom" ref={room} role="dialog" aria-label="Newspaper">
+      <div className="newsroom" ref={room} role="dialog" aria-modal aria-label="Newspaper">
         {!shelf && (
           <Gloss
             key={`${at} ${pressed}`}

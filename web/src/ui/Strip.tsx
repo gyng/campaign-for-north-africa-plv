@@ -20,6 +20,13 @@ export function Strip() {
     known.current.set(id, was);
     return was.hits;
   };
+  /** The key that picks it: its group's, or its place in the row if no group has that key. */
+  const number = (id: number, place: number) => {
+    const group = desk.groups.findIndex((g) => g?.includes(id));
+    if (group >= 0) return group + 1;
+    const taken = desk.groups[place]?.some((g) => session.units.has(g));
+    return place < 9 && !taken ? place + 1 : 0;
+  };
   return (
     <nav
       id="strip"
@@ -28,7 +35,6 @@ export function Strip() {
     >
       {all.map((u, i) => {
         const bad = worry(u, catalog.states, catalog.brokenAt);
-        const key = desk.groups.findIndex((g) => g?.includes(u.id));
         const hit = hits(u.id, u.strength);
         const side = i > 0 && all[i - 1].side !== u.side ? "apart" : "";
         return (
@@ -51,7 +57,7 @@ export function Strip() {
             >
               <img key={hit} className={hit ? "hit" : ""} src={picture(desk, u)} alt="" draggable={false} />
               {u.delegated > 0 && !session.watching && <Gear on />}
-              {(key >= 0 || i < 9) && !session.watching && <kbd>{key >= 0 ? key + 1 : i + 1}</kbd>}
+              {number(u.id, i) > 0 && !session.watching && <kbd>{number(u.id, i)}</kbd>}
             </button>
           </Tip>
         );

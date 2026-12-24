@@ -101,7 +101,13 @@ export class Weather {
   private fx: Fx;
   private ground: Ground;
   private blown = 0;
-  private devils = Array.from({ length: DEVILS }, () => ({ x: 0, z: 0, left: 0, wait: Math.random() * 8 }));
+  private devils = Array.from({ length: DEVILS }, () => ({
+    x: 0,
+    z: 0,
+    left: 0,
+    due: 0,
+    wait: Math.random() * 8,
+  }));
   private uniforms = {
     centre: { value: new THREE.Vector3() },
     map: { value: new THREE.Vector2() },
@@ -153,7 +159,7 @@ export class Weather {
     return mesh;
   }
 
-  update(dt: number, camera: Camera, want: Air) {
+  update(dt: number, camera: Camera, want: Air, running: boolean) {
     const u = this.uniforms;
     const k = 1 - Math.exp(-dt * 0.9);
     this.blown += dt * (0.75 + 0.25 * Math.sin(u.time.value * 0.31));
@@ -162,7 +168,8 @@ export class Weather {
     u.rain.value += (want.rain - u.rain.value) * k;
     u.snow.value = want.snow ? 1 : 0;
     this.about(camera.target, camera.distance);
-    this.wander(dt, camera, want);
+    // In a pause the smoke stands still, and more of it would pile up.
+    if (running) this.wander(dt, camera, want);
   }
   /** Where it is seen from. In steps, or every flake would jump about while the camera zooms. */
   about({ x, z }: { x: number; z: number }, distance: number) {
@@ -190,7 +197,8 @@ export class Weather {
       const y = this.ground.height(d.x, d.z);
       if (y < 0.02) d.left = 0;
       const turn = d.left * 9;
-      for (let i = 0; i < 2; i++) {
+      // As many a second at any frame rate.
+      for (d.due += dt * 120; d.due >= 1; d.due--) {
         const up = Math.random();
         const wide = 0.04 + up * 0.2;
         this.fx.add(

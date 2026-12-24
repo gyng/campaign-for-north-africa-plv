@@ -335,3 +335,18 @@ button.terms:hover {
   box-shadow: inset 0 0 0 2px var(--amber);
   color: var(--amber);
 }
+
+/* Under the two rows of buttons on a telephone. Word of the other player goes over everything else there. */
+@media (max-width: 520px) {
+  #lesson {
+    top: 124px;
+  }
+  #line {
+    z-index: 4;
+    top: 116px;
+    width: calc(100vw - 2 * var(--edge));
+    padding: 10px;
+    border-radius: 4px;
+    background: #14130ff2;
+  }
+}

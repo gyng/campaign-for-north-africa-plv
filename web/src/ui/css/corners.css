@@ -308,13 +308,19 @@
 
 #meter {
   position: fixed;
-  left: 50%;
-  top: 6px;
+  right: 0;
+  bottom: 0;
   z-index: 5;
-  padding: 1px 6px;
-  border-radius: 3px;
+  padding: 0 6px;
+  border-radius: 3px 0 0;
   background: #14110acc;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 14px;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+.hood:focus,
+.newsroom:focus {
+  outline: none;
 }

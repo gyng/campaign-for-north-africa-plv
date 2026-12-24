@@ -1,6 +1,6 @@
 // What the player chose, kept in the browser.
 import { type Language, speak } from "../lang/index.ts";
-import { type Graphics, type Quality, SHADES, TREES } from "../render/quality.ts";
+import { type Graphics, isFine, type Quality, SHADES, TREES } from "../render/quality.ts";
 import type { Skill, Temper } from "../sim/session.ts";
 
 export const PIECES = ["models", "counters", "both"] as const;
@@ -88,10 +88,13 @@ const FIRST: Settings = {
 };
 
 /** Up to 0.29 shadows and resolution were on or off, and there were no levels. */
-function renew({ sharp, ...old }: Record<string, unknown>) {
+export function renew({ sharp, ...old }: Record<string, unknown>) {
   if (typeof old.shadows === "boolean") {
-    if (!old.shadows || sharp === false || old.trees === "few" || old.trees === "fewer") old.quality = "own";
-    if (sharp === false) old.scale = 0.75;
+    const slow = !old.shadows || sharp === false;
+    if (slow || TREES.some((s) => s === old.trees)) old.quality = "own";
+    // Who asked for less must not get more. The lower resolution was the same on every screen.
+    if (sharp === false) old.scale = isFine() ? 0.5 : 0.75;
+    if (slow && !TREES.some((s) => s === old.trees)) old.trees = "fewer";
     old.shadows = old.shadows ? "high" : "off";
   }
   if (!SHADES.some((s) => s === old.shadows)) delete old.shadows;

@@ -58,6 +58,10 @@ export class Trails {
       }
     }
   }
+  /** Drops what was added for a look from elsewhere. */
+  forget() {
+    this.used = 0;
+  }
   /** Shows what was added, and starts over. */
   done() {
     this.mesh.geometry.setDrawRange(0, this.used);

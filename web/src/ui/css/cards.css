@@ -179,9 +179,12 @@
 }
 .pick {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: 104px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+}
+.pick .choice button {
+  padding-inline: 4px;
 }
 .settings h3 {
   margin: 0 0 8px;

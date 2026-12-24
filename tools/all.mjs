@@ -29,8 +29,8 @@ const run = ([name, command]) =>
     for (const s of [child.stdout, child.stderr]) s.on("data", (d) => (said += d));
     child.on("exit", (code) => {
       const took = `${((performance.now() - start) / 1000).toFixed(1)} s`;
-      console.log(`${code ? "FAIL" : "ok  "} ${name} ${took}`);
-      if (code) console.log(said);
+      console.log(`${code === 0 ? "ok  " : "FAIL"} ${name} ${took}`);
+      if (code !== 0) console.log(said);
       done(code === 0);
     });
   });

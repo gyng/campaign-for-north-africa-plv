@@ -1,8 +1,10 @@
 // Under the hood: every number behind the war that this side can know, and the rules that use them.
 import { X } from "lucide-react";
 import { Tabs } from "radix-ui";
+import { useRef } from "react";
 import { moment } from "../../data/words.ts";
 import { useDesk } from "../desk.ts";
+import { useDialog } from "../dialog.ts";
 import { Icon } from "../kit.tsx";
 import { LogList } from "../LogPanel.tsx";
 import { Stats } from "../StatsPanel.tsx";
@@ -28,8 +30,17 @@ export function Hood() {
   const desk = useDesk();
   // The war behind the menu is only a show, so there the rules come first.
   const first = desk.session.demo ? "Rules" : desk.session.battles.length ? "Fights" : "Units";
+  const page = useRef<HTMLDivElement>(null);
+  useDialog(page);
   return (
-    <Tabs.Root className="hood" defaultValue={first} role="dialog" aria-label="Under the hood">
+    <Tabs.Root
+      ref={page}
+      className="hood"
+      defaultValue={first}
+      role="dialog"
+      aria-modal
+      aria-label="Under the hood"
+    >
       <header>
         <h2>Under the hood</h2>
         <Tabs.List>

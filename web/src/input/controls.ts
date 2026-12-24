@@ -290,7 +290,10 @@ export class Controls {
     // A list or a slider has keys of its own, and a row of choices has a few.
     if (at.closest?.("input, textarea, [role=menu], [role=slider]")) return;
     if (/^(Arrow|Home|End)/.test(e.code) && at.closest?.("[role=radiogroup]")) return;
-    if (session.over && ["Tab", "Enter", "Space"].includes(e.code)) return;
+    // The result page has the keyboard. Escape first leaves a view that hides the names on the map.
+    const buttons = ["Tab", "Enter", "Space"].includes(e.code);
+    const stays = e.code === "Escape" && !desk.photo && !desk.bare;
+    if (session.over && !desk.hood && !desk.paper && (buttons || stays)) return;
     if (desk.hood) {
       if (e.code === "Escape" || e.code === "KeyI") desk.set({ hood: false });
       return;
@@ -359,7 +362,7 @@ export class Controls {
       F4: () => desk.open("calendar"),
       Enter: () => desk.talk(),
       KeyO: () => u && desk.send("found", u.id),
-      KeyL: () => u && session.side === 0 && desk.send("lead", u.id),
+      KeyL: () => u && session.theatre.leader && session.side === 0 && desk.send("lead", u.id),
       KeyJ: () => desk.rejoin(),
       KeyC: () => {
         const at = session.units.get(desk.picked[0] ?? -1);

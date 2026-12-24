@@ -113,7 +113,7 @@ const fight = (hold = true) =>
     const { session, start, desk } = window.cna;
     delete session.advance;
     desk.settings.pieces = "both";
-    start(2, false);
+    start({ side: 2, strict: false, scenario: 0 });
     desk.set({ panel: null });
     session.paused = false;
     const armour = (b, side) =>
@@ -176,7 +176,7 @@ if (wants("march")) {
     const { session, start, desk } = window.cna;
     delete session.advance;
     desk.settings.pieces = "both";
-    start(2, false);
+    start({ side: 2, strict: false, scenario: 0 });
     desk.set({ panel: null });
     session.paused = false;
   });

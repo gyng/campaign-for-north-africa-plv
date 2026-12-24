@@ -64,6 +64,9 @@ type Squad = {
   foes: Squad[];
   calm: number;
   drawn: boolean;
+  /** The size for which its miniatures were last put in place, and how many battlegroups its division had. */
+  laid: number;
+  groups: number;
   colour: THREE.Color;
   cloth: THREE.Color;
 };
@@ -171,7 +174,9 @@ export class Army {
         const near = Math.abs(s.march.x - view.x) < reach && Math.abs(s.march.z - view.z) < reach * 0.8;
         const inView = followed || (show > 0 && near);
         // Those that come into view are put in place at once.
-        if (inView) this.squad(s, step, !s.drawn);
+        // So are all in a pause, when the zoom has changed their size. They do not drive then.
+        const resized = step <= 0 && Math.abs(this.grow / s.laid - 1) > 0.04;
+        if (inView) this.squad(s, step, !s.drawn || resized);
         s.drawn = inView;
       }
       this.show = show;
@@ -184,9 +189,17 @@ export class Army {
 
   /** Before a look from elsewhere. Call what it gives back after it, or all in the main view would be put in place anew. */
   glance() {
-    const were = [...this.squads.values()].map((s) => [s, s.drawn] as const);
+    const spot = ({ x, z, tx, tz, ox, oz, turn, aim, size, moving }: Item) => {
+      return { x, z, tx, tz, ox, oz, turn, aim, size, moving };
+    };
+    const were = [...this.squads.values()].map((s) => {
+      return { s, drawn: s.drawn, laid: s.laid, items: s.items.map((i) => [i, spot(i)] as const) };
+    });
     return () => {
-      for (const [s, drawn] of were) s.drawn = drawn;
+      for (const { s, drawn, laid, items } of were) {
+        Object.assign(s, { drawn, laid });
+        for (const [i, was] of items) Object.assign(i, was);
+      }
     };
   }
 
@@ -269,6 +282,8 @@ export class Army {
           foes: [],
           calm: 99,
           drawn: false,
+          laid: 1,
+          groups: 1,
           colour,
           cloth,
         };
@@ -284,8 +299,9 @@ export class Army {
     }
     for (const [id, s] of squads) {
       if (session.units.has(id)) continue;
-      // A unit that is destroyed in a fight leaves some of its vehicles behind.
-      if (s.calm < 3 && s.drawn) for (const i of s.items.slice(0, 5)) this.wreck(s, i);
+      // A unit that is destroyed in a fight leaves some of its vehicles behind. One that slipped out of sight does not.
+      if (s.calm < 3 && s.drawn && session.graves.some((g) => g.id === id))
+        for (const i of s.items.slice(0, 5)) this.wreck(s, i);
       squads.delete(id);
       units.delete(id);
     }
@@ -363,8 +379,10 @@ export class Army {
       if (old) kept.push(Object.assign(old, { post }));
       else kept.push(this.item(post, s));
     }
-    // Lost in a fight: it burns where it stood.
-    for (const i of s.items) if (!kept.includes(i) && s.calm < 3) this.wreck(s, i);
+    // Lost in a fight: it burns where it stood. What went off with a battlegroup, or came back with one, does not.
+    const groups = [...this.session.units.values()].filter((o) => o.row === u.row).length;
+    if (groups === s.groups) for (const i of s.items) if (!kept.includes(i) && s.calm < 3) this.wreck(s, i);
+    s.groups = groups;
     s.items = kept;
   }
   private item(post: Post, s: Squad): Item {
@@ -389,6 +407,7 @@ export class Army {
       jump = true;
     }
     const { grow } = this;
+    if (jump || dt > 0) s.laid = grow;
     // Seen from far away a few big ones read better than many.
     const most = grow < 1.2 ? 99 : Math.round(THREE.MathUtils.clamp(16 * (1.2 / grow) ** 2.4, 1, 16));
     const fights = s.foes.length > 0;
@@ -424,6 +443,7 @@ export class Army {
         goes && !fights ? march.back(-f) : [march.x + Math.cos(face) * f, march.z - Math.sin(face) * f, face];
       let [x, z] = [bx + s.ox + Math.sin(along) * r, bz + s.oz + Math.cos(along) * r];
       [x, z] = this.clear(x, z, mid, road);
+      if (jump) [i.fresh, i.ox, i.oz] = [true, 0, 0];
       const home = Math.exp(-dt * 0.15);
       i.ox *= home;
       i.oz *= home;
@@ -431,7 +451,6 @@ export class Army {
       if (this.ground.height(px, pz) > 0.014) [x, z] = [px, pz];
       [i.tx, i.tz] = [x, z];
       this.crowded.push(i);
-      if (jump) i.fresh = true;
       const rest = along + (fights || road ? a * 0.12 : a * 0.5) + (slot.towed ? Math.PI : 0);
       if (jump) {
         [i.x, i.z, i.turn, i.aim, i.moving] = [x, z, rest, rest, 0];

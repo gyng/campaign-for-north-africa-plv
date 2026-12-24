@@ -16,9 +16,9 @@ const WAITING = "Going through the war diary";
 /** Ticks from which a save takes long enough to say so: about a month of the war. */
 const LONG = 8000;
 
-export async function resume(desk: Desk) {
+export async function resume(desk: Desk, saved = desk.session.demo) {
   const { session } = desk;
-  const save = session.demo ? savedWar(session) : null;
+  const save = saved ? savedWar(session) : null;
   if (save) {
     const scenario = placeOf(save, session.catalog);
     if (!session.core.here(scenario)) return travel({ scenario, resume: true });

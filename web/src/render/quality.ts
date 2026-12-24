@@ -17,9 +17,10 @@ export type Graphics = {
 /** `own` is for whoever changed one of the parts. */
 export type Quality = (typeof QUALITIES)[number] | "own";
 
+export const isFine = () => globalThis.devicePixelRatio > 1.4;
 export function graphicsAt(level: Level): Graphics {
   // A screen with fine points has so many of them that three in four are still sharp.
-  const fine = globalThis.devicePixelRatio > 1.4;
+  const fine = isFine();
   if (level === "high") return { scale: 1, shadows: "high", trees: "all", smoke: "all" };
   if (level === "medium") return { scale: fine ? 0.75 : 1, shadows: "low", trees: "fewer", smoke: "all" };
   return { scale: fine ? 0.5 : 0.75, shadows: "off", trees: "few", smoke: "less" };
@@ -35,12 +36,23 @@ export function graphicsOf(s: Graphics & { quality: Quality }): Graphics {
 
 /** Drawn without a graphics card at all. */
 const NONE = /swiftshader|llvmpipe|basic render|software/i;
-/** Chips that share the memory of the processor, and those in phones. Intel's Arc is a card of its own. */
+/** Chips that share the memory of the processor, and those in phones. Intel's Arc is a card of its own only with a number such as A770. */
 const SMALL =
-  /intel(?!.*\barc\b)|mali|adreno|powervr|videocore|radeon(\(tm\))? (graphics|vega)|radeon(\(tm\))? \d+m\b/i;
+  /intel(?!.*\barc\b.*\b(pro )?[ab]\d{2,3}m?\b)|mali|adreno|powervr|videocore|radeon(\(tm\))? ((r\d|(rx )?vega \d+) )?graphics|amd custom gpu|radeon(\(tm\))? \d+m\b/i;
 
 export function strengthOf(name: string) {
   return NONE.test(name) ? "low" : SMALL.test(name) ? "medium" : "high";
+}
+/** Frames come when the screen wants them. This lets through as many in a second as `rate` says, or all with none. */
+export function limiter() {
+  let due = 0;
+  return (now: number, rate: number) => {
+    if (!rate) return true;
+    // A little early is on time. What is late does not put off the next, so the average comes out right.
+    if (now < due - 1) return false;
+    due = Math.max(due + 1000 / rate, now);
+    return true;
+  };
 }
 /** Browsers that hide the name of the card get everything. */
 export function meet(gl: WebGLRenderingContext | WebGL2RenderingContext) {

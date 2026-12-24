@@ -29,7 +29,7 @@ export async function frozen(port) {
   const out = join(tmpdir(), `africa-${port}`);
   const build = ["node_modules/vite/bin/vite.js", "build", "--outDir", out, "--emptyOutDir"];
   const built = spawnSync("node", build, { stdio: ["ignore", "ignore", "pipe"], encoding: "utf8" });
-  if (built.status)
+  if (built.status !== 0)
     throw new Error(`the build failed
 ${built.stderr}`);
   const server = createServer((req, res) => {

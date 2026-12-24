@@ -39,12 +39,15 @@ export class Raid {
   }
   begin(side: number, x: number, z: number, paint: string, model: ModelName) {
     Object.assign(this, { busy: true, side, x, z, paint, model, s: -RUN, bomb: 1, next: -2.2 });
+    this.floor = this.ground.height(x, z);
     // Axis aircraft come from the west, the others from the east.
     this.way = (side ? Math.PI : 0) + (Math.random() - 0.5) * 1.4;
   }
+  /** How high the ground is where they strike. */
+  private floor = 0;
   private high(s: number) {
-    if (this.side) return 0.75 + 1.9 * (1 - ease(-5.5, -1.8, s)) + 2 * ease(-0.2, 5, s);
-    return 1 + 2.5 * (1 - ease(-2.6, -0.5, s)) + 2.4 * ease(-0.3, 5, s);
+    if (this.side) return this.floor + 0.75 + 1.9 * (1 - ease(-5.5, -1.8, s)) + 2 * ease(-0.2, 5, s);
+    return this.floor + 1 + 2.5 * (1 - ease(-2.6, -0.5, s)) + 2.4 * ease(-0.3, 5, s);
   }
   private spot(s: number) {
     return [this.x + Math.cos(this.way) * s, this.z - Math.sin(this.way) * s] as const;
@@ -82,7 +85,7 @@ export class Raid {
     if (side) this.strafe(s, x, y, z);
     else this.dive(s, crowd);
     // Prop wash over the sand when it is low.
-    if (y < 1.1 && dt > 0 && Math.random() < dt * 12)
+    if (y - this.floor < 1.1 && dt > 0 && Math.random() < dt * 12)
       this.fx.add("trail", x, ground.height(x, z) + 0.02, z, 1.6 * combat.size);
   }
   private dive(s: number, crowd: Crowd) {
@@ -92,12 +95,11 @@ export class Raid {
       if (t >= 1) {
         this.bomb = 0;
         this.combat.burst(this.x, this.z, 2.3);
-        for (let i = 0; i < 5; i++) this.fx.add("smoke", this.x, 0.2, this.z, 1.8);
+        for (let i = 0; i < 5; i++) this.fx.add("smoke", this.x, this.floor + 0.2, this.z, 1.8);
         return;
       }
       const [x, z] = this.spot(drop * (1 - t));
-      const floor = this.ground.height(this.x, this.z);
-      this.at.position.set(x, this.high(drop) * (1 - t * t) + floor * t, z);
+      this.at.position.set(x, this.high(drop) * (1 - t * t) + this.floor * t, z);
       this.at.rotation.set(0, this.way, -0.5 - t * 0.8);
       this.at.scale.setScalar(METRE * 1.3);
       this.at.updateMatrix();

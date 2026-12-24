@@ -4,6 +4,7 @@ import { DONE, LESSON, type LessonStep } from "../data/lesson.ts";
 import type { Desk } from "./desk.ts";
 import { useDesk } from "./desk.ts";
 import type { Start } from "./NewWar.tsx";
+import { resume, savedWar } from "./resume.ts";
 
 type Moment = { x: number; wide: number; pauses: number };
 const ORDER = Object.keys(LESSON) as LessonStep[];
@@ -96,7 +97,8 @@ export function Lesson({ start }: { start: Start }) {
   }, [desk, at, ticked]);
 
   const first = (kind: string) => session.catalog.scenarios.findIndex((s) => s.kind === kind);
-  if (!step)
+  if (!step) {
+    const saved = !!savedWar(session);
     return (
       <section id="lesson" aria-label="Tutorial">
         <h2>{DONE[0]}</h2>
@@ -114,9 +116,16 @@ export function Lesson({ start }: { start: Start }) {
           >
             Play a skirmish
           </button>
+          {saved && (
+            <button className="big" onClick={() => void resume(desk, true)}>
+              Back to your campaign
+            </button>
+          )}
         </div>
+        {saved && <p className="dim">A new war replaces the campaign you have now.</p>}
       </section>
     );
+  }
   const [title, how] = LESSON[step];
   return (
     <section id="lesson" aria-label="Tutorial" aria-live="polite">

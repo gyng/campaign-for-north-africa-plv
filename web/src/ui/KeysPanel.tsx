@@ -1,3 +1,4 @@
+import { useDesk } from "./desk.ts";
 import { SignKey } from "./SignKey.tsx";
 
 const KEYS = {
@@ -22,7 +23,7 @@ const KEYS = {
     ["T", "Delegate what is open to its staff"],
     ["K, J", "Send off a battlegroup, or rejoin"],
     ["O", "Open a dump"],
-    ["L", "Send Rommel here"],
+    ["L", "Send your leader here"],
   ],
   Map: [
     ["Right-drag, W A S D", "Move the map"],
@@ -44,18 +45,21 @@ const KEYS = {
 } as const;
 
 export function Keys() {
+  const { leader } = useDesk().session.theatre;
   return (
     <>
       {Object.entries(KEYS).map(([name, list]) => (
         <section key={name}>
           <h3>{name}</h3>
           <dl className="keys">
-            {list.map(([key, what]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{what}</dd>
-              </div>
-            ))}
+            {list.map(([key, what]) =>
+              key === "L" && !leader ? null : (
+                <div key={key}>
+                  <dt>{key}</dt>
+                  <dd>{key === "L" ? `Send ${leader} here` : what}</dd>
+                </div>
+              ),
+            )}
           </dl>
         </section>
       ))}

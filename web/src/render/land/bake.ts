@@ -86,12 +86,14 @@ export class Easel {
   }
 }
 
+/** Telephones cannot blend between full floats, and read nothing at all from a picture that asks for it. */
 function target(w: number, h: number, type: THREE.TextureDataType, count = 1) {
+  const filter = type === THREE.FloatType ? THREE.NearestFilter : THREE.LinearFilter;
   return new THREE.WebGLRenderTarget(w, h, {
     count,
     type,
-    minFilter: THREE.LinearFilter,
-    magFilter: THREE.LinearFilter,
+    minFilter: filter,
+    magFilter: filter,
     depthBuffer: false,
   });
 }
@@ -102,8 +104,14 @@ export function picture(
   format: THREE.PixelFormat = THREE.RGBAFormat,
   filter: THREE.MagnificationTextureFilter = THREE.LinearFilter,
 ) {
-  const type = data instanceof Float32Array ? THREE.FloatType : THREE.UnsignedByteType;
-  const t = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, nx, nz, format, type);
+  const halves = data instanceof Float32Array && filter === THREE.LinearFilter;
+  const type = halves
+    ? THREE.HalfFloatType
+    : data instanceof Float32Array
+      ? THREE.FloatType
+      : THREE.UnsignedByteType;
+  const texels = halves ? Uint16Array.from(data, (v) => THREE.DataUtils.toHalfFloat(v)) : data;
+  const t = new THREE.DataTexture(texels as Uint8Array<ArrayBuffer>, nx, nz, format, type);
   t.magFilter = t.minFilter = filter;
   t.needsUpdate = true;
   return t;

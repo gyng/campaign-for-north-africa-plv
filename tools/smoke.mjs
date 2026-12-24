@@ -355,9 +355,11 @@ if (!(await up())) {
 }
 const { browser, page } = await launch(["--mute-audio"]);
 const only = process.argv.slice(2);
+let played = 0;
 /** Plays one part on a page of its own. */
 async function part(name, play, options = {}) {
   if (only.length && !only.some((o) => name.startsWith(o))) return;
+  played++;
   const start = performance.now();
   const at = await page(options);
   try {
@@ -398,4 +400,5 @@ try {
     else server.kill();
   }
 }
-process.exit(failed ? 1 : 0);
+if (!played) console.log("FAIL There is no such part.");
+process.exit(failed || !played ? 1 : 0);

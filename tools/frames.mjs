@@ -56,7 +56,10 @@ try {
       `${ok ? "ok  " : "FAIL"} ${name}: ${all[200].toFixed(1)} ms, slowest 5% ${all[380].toFixed(1)} ms`,
     );
   }
-  if (errors.length) console.log(errors.join("\n"));
+  if (errors.length) {
+    bad++;
+    console.log(errors.join("\n"));
+  }
   await browser.close();
 } finally {
   stop();

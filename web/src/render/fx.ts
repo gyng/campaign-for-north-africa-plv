@@ -222,12 +222,13 @@ export class Fx {
     this.points.frustumCulled = false;
     this.points.renderOrder = 5;
   }
-  /** The share of all puffs that is drawn. */
+  /** The share of smoke and dust that is drawn. */
   share = 1;
   /** `push` is a speed of its own, along the ground. */
   add(look: Look, x: number, y: number, z: number, scale = 1, push: [number, number] = [0, 0]) {
-    if (this.share < 1 && Math.random() > this.share) return;
     const l = LOOKS[look];
+    // Flashes and fire are news. Smoke is only smoke.
+    if (this.share < 1 && !l.glow && look !== "splash" && Math.random() > this.share) return;
     const life = l.life * (0.7 + Math.random() * 0.6);
     const big = Math.max(scale, 1);
     const p = (this.puffs[this.next] ??= {} as Puff);
@@ -240,6 +241,10 @@ export class Fx {
     p.vy = l.rise * (0.6 + Math.random() * 0.8) * big;
     p.vz = (Math.random() - 0.5) * 0.2 * big + push[1];
     this.next = (this.next + 1) % MOST;
+  }
+  /** Another war begins, and nothing of the last one burns on. */
+  reset() {
+    for (const p of this.puffs) p.life = 0;
   }
   /** Puffs are sized in pixels, so they have to know the lens and how high its picture is. The answer undoes it. */
   aim(lens: THREE.PerspectiveCamera, height: number) {

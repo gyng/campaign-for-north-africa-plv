@@ -46,6 +46,7 @@ export const UI: Record<string, Row> = {
   Counters: ["Pedine", "Marken", "Фишки", "駒", "棋子"],
   Both: ["Entrambi", "Beides", "Всё", "両方", "兩者"],
   Map: ["Mappa", "Karte", "Карта", "地図", "地圖"],
+  Result: ["Risultato", "Ergebnis", "Итог", "結果", "結果"],
   Trees: ["Alberi", "Bäume", "Деревья", "樹木", "樹木"],
   Quality: ["Qualità", "Qualität", "Качество", "画質", "畫質"],
   Resolution: ["Risoluzione", "Auflösung", "Разрешение", "解像度", "解析度"],

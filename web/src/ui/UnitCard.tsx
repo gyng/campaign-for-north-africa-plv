@@ -102,7 +102,8 @@ function Force({ u, exact }: { u: Unit; exact: boolean }) {
 
 /** What it is worth in a fight. */
 function Worth({ u }: { u: Unit }) {
-  const { catalog } = useDesk().session;
+  const { catalog, theatre } = useDesk().session;
+  const leader = theatre.leader && `, and ${theatre.leader} adds ${catalog.rommel}`;
   const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
   const facts = [
     ["Attack", u.attack.toFixed(0), "Steps it brings to an attack, before shelling."],
@@ -111,7 +112,7 @@ function Worth({ u }: { u: Unit }) {
     [
       "Morale",
       signed(u.spirit),
-      `Its own is ${signed(u.morale)}. Cohesion moves it, and Rommel adds ${catalog.rommel}. In a fight the difference between the two sides counts.`,
+      `Its own is ${signed(u.morale)}. Cohesion moves it${leader}. In a fight the difference between the two sides counts.`,
     ],
   ];
   return (

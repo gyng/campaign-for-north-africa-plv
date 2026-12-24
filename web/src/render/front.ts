@@ -124,6 +124,10 @@ export class Front {
     // Under the clouds, which are drawn after it.
     this.mesh.renderOrder = 6.5;
   }
+  /** For a picture of another size than the window. */
+  screen(wide: number, high: number) {
+    this.mesh.material.uniforms.screen.value.set(wide, high);
+  }
   update(camera: Camera, renderer: THREE.WebGLRenderer) {
     const { uniforms: u } = this.mesh.material;
     u.far.value = THREE.MathUtils.smoothstep(camera.distance, CLOSE, FULL);

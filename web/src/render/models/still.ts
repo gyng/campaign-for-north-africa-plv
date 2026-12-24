@@ -50,7 +50,14 @@ function lit() {
         (y * w + x) * 4,
       );
     }
-  const map = new THREE.DataTexture(light, w, h, THREE.RGBAFormat, THREE.FloatType);
+  const map = new THREE.DataTexture(
+    // Not every telephone can blend between full floats.
+    Uint16Array.from(light, (v) => THREE.DataUtils.toHalfFloat(v)),
+    w,
+    h,
+    THREE.RGBAFormat,
+    THREE.HalfFloatType,
+  );
   map.mapping = THREE.EquirectangularReflectionMapping;
   map.magFilter = map.minFilter = THREE.LinearFilter;
   map.needsUpdate = true;

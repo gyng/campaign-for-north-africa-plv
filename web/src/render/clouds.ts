@@ -128,6 +128,10 @@ export class Clouds {
     // After the land, the models and the smoke, before lines (8) and counters (9).
     this.mesh.renderOrder = 7;
   }
+  /** For a picture of another size than the window. */
+  screen(wide: number, high: number) {
+    this.mesh.material.uniforms.screen.value.set(wide, high);
+  }
   update(dt: number, camera: Camera, renderer: THREE.WebGLRenderer) {
     const { uniforms } = this.mesh.material;
     const want = THREE.MathUtils.smoothstep(camera.distance, FIRST, FULL) * THICKEST;

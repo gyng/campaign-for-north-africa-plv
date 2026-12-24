@@ -392,3 +392,25 @@ a.link {
 #shade:has(~ #ui .veil) {
   display: none;
 }
+
+/* A telephone held upright. All the buttons do not fit in one row, and everything else goes under them. */
+@media (max-width: 520px) {
+  #tools {
+    left: var(--edge);
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  #when {
+    top: 88px;
+  }
+  #left {
+    top: 124px;
+  }
+}
+/* Six languages are too many for one row of a narrow column. */
+@media (max-width: 900px) {
+  .settings .choice:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -75,7 +75,7 @@ export function Units() {
     },
     {
       name: "Morale",
-      about: `Its own, and a sixth of its cohesion, or a fifth below 0. Rommel adds ${catalog.rommel}. Never beyond 4 or -4. In a fight the difference counts.`,
+      about: `Its own, and a sixth of its cohesion, or a fifth below 0.${session.theatre.leader && ` ${session.theatre.leader} adds ${catalog.rommel}.`} Never beyond 4 or -4. In a fight the difference counts.`,
       number: true,
       cell: (u) => plus(u.spirit),
     },

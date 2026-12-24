@@ -37,7 +37,8 @@ export function Chat() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim()) duel.say(text);
+            // With the line down it stays in the field, to be sent later.
+            if (text.trim() && !duel.say(text)) return;
             write("");
             field.current?.blur();
           }}

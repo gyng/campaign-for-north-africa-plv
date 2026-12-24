@@ -34,6 +34,8 @@ export class BattlePlan {
     const n = this.wide * this.deep;
     this.near = [new Float32Array(n), new Float32Array(n)];
   }
+  /** The war and the moment that the line is of. */
+  private at = "";
   update(
     dt: number,
     strokes: Strokes,
@@ -42,8 +44,11 @@ export class BattlePlan {
     counters: Counters,
     way: (u: Unit) => Spot[],
   ) {
-    if ((this.wait -= dt) <= 0) {
+    // Nothing is due in a pause, but the line may be from long before it, or from another war.
+    const now = `${this.desk.wars} ${this.desk.session.hud.tick}`;
+    if ((this.wait -= dt) <= 0 || (dt <= 0 && now !== this.at)) {
       this.wait = EVERY;
+      this.at = now;
       this.survey();
     }
     const { session } = this.desk;

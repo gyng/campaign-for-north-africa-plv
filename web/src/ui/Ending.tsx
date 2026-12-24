@@ -1,10 +1,11 @@
 // The end of a war: who won and why, what it cost both sides, and how it went.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SIDES, dayOf, ending, nearest, percent } from "../data/words.ts";
 import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
 import { useDesk } from "./desk.ts";
+import { savedWar } from "./resume.ts";
 import type { Start } from "./NewWar.tsx";
 import { Replay } from "./Replay.tsx";
 import { Stats } from "./StatsPanel.tsx";
@@ -74,6 +75,8 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
     null,
   );
   const { side, strict, scenario, ruleset, scene } = session;
+  // After a war that is not saved, such as one of two players, a campaign of before may still be there.
+  const saved = useMemo(() => !!savedWar(session), [session]);
   const replayAs = (as: number) => start({ side: as, strict, scenario, ruleset });
   const tabs = (
     <footer>
@@ -85,6 +88,7 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
         ))}
       </nav>
       <div className="row">
+        {!duel.on && saved && <p className="dim">Another war replaces the campaign you have now.</p>}
         {!duel.on && !watching && (
           <button className="big" onClick={() => replayAs(1 - side)}>
             Play the {SIDES[1 - side]}

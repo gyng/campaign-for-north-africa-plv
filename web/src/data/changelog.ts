@@ -14,6 +14,29 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.31",
+    date: "2026-12-24",
+    title: "Inspection",
+    summary:
+      "The whole game was read again, and what was wrong is put right. The rules changed, so a campaign saved in an older version may play out differently.",
+    kinds: {
+      Fixed: [
+        "Trucks no longer wait for ever at a road that the enemy has closed, and a load for a dump that is lost comes back",
+        "A captured port serves its new owner, and ships only go where they can unload",
+        "The forecast of a fight shows only what the attacker can know: no hidden mines, no dummy tanks given away, and not how tired the enemy is",
+        "Two players: a long break in the line, a great many waiting orders and a closed room no longer end the war or leave it hanging",
+        "After a war, the menu leads back to its result. In the tutorial there is a way back to your campaign",
+        "Units show all their vehicles again when you zoom in during a pause",
+        "On a telephone the date and the buttons no longer cover the advice or the tutorial",
+        "Under the hood and the newspaper keep the keyboard while they are open",
+      ],
+      Balance: [
+        "Gazala is a week shorter and has more German and Italian aircraft",
+        "Crusader has more German and Italian trucks, and Fall of Singapore more Japanese aircraft",
+      ],
+    },
+  },
+  {
     version: "0.30",
     date: "2026-12-24",
     title: "Have It Your Way",

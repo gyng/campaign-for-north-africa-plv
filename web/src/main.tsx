@@ -7,6 +7,7 @@ import { dress } from "./data/look.ts";
 import { news } from "./data/words.ts";
 import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
+import { limiter } from "./render/quality.ts";
 import { World } from "./render/world.ts";
 import { Core } from "./sim/core.ts";
 import { clearSave, writeLog, writeSave } from "./sim/save.ts";
@@ -154,6 +155,8 @@ const start: Start = (war) => {
   desk.duel.leave();
   const { side, strict, scenario, ruleset } = war;
   if (!session.core.here(scenario)) return travel({ scenario, start: war });
+  // A lesson does not touch the campaign that is saved.
+  part();
   session.begin((Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
   if (!session.lesson) session.appoint(desk.settings.skill, desk.settings.temper);
   enter();
@@ -164,6 +167,7 @@ desk.duel.onStart = (setup, seed, side) => {
     travel({ scenario: setup.scenario });
     return false;
   }
+  part();
   session.meet(setup, seed, side);
   enter();
   desk.sound("good");
@@ -193,6 +197,7 @@ session.onEvent = (e) => {
   if (e.type === "retreat") session.flee(e.a, e);
   if (e.type === "surrendered" || e.type === "destroyed") session.lose(e.a, e.type, e);
   director.hear(e);
+  if (e.type === "over" && !session.demo && !session.shared && !session.lesson) clearSave();
   if (desk.menu) return;
   world.show(e);
   press(e);
@@ -216,7 +221,6 @@ session.onEvent = (e) => {
   if (e.type === "over") {
     const won = session.watching || session.hud.over > 0 === (session.side === 0);
     desk.sound(won ? "won" : "lost");
-    if (!session.shared && !session.lesson) clearSave();
   }
   sound.happen(e, nearness(e.x, e.z), panned(e.x, e.z));
   // One report of each thing is enough.
@@ -282,20 +286,15 @@ find("map").addEventListener("webglcontextrestored", () => {
   travel({ scenario: session.scenario, resume: true });
 });
 let last = performance.now();
-/** When the next picture is wanted, with a limit on them. */
-let due = 0;
+const wanted = limiter();
 function frame(now: number) {
-  requestAnimationFrame(frame);
-  const { rate } = desk.settings;
-  if (rate) {
-    // A little early is on time. What is late does not put off the next, so the average comes out right.
-    if (now < due - 1) return;
-    due = Math.max(due + 1000 / rate, now);
-  }
+  if (!wanted(now, desk.settings.rate)) return void requestAnimationFrame(frame);
   // The first frame can be stamped earlier than `last`.
   const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
   last = now;
   pass(dt);
+  // Last, so that a fault stops the war as well as the picture.
+  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 if (trip?.start) start(trip.start);

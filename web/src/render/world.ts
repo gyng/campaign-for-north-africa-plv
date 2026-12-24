@@ -390,8 +390,9 @@ export class World {
     }
     this.plants.grow(trees);
     this.fx.share = smoke === "all" ? 1 : 0.4;
-    // Newspapers are printed the same for everybody.
-    this.renderer.toneMappingExposure = posed ? EXPOSURE : EXPOSURE * 2 ** ((settings.bright - 0.5) * 1.6);
+    // Newspapers are printed the same for everybody, and who holds the camera sees what the picture will show.
+    this.renderer.toneMappingExposure =
+      posed || photo ? EXPOSURE : EXPOSURE * 2 ** ((settings.bright - 0.5) * 1.6);
     const ratio = Math.min(devicePixelRatio, 2) * scale;
     if (this.renderer.getPixelRatio() === ratio) return;
     this.renderer.setPixelRatio(ratio);
@@ -473,8 +474,14 @@ export class World {
   /** What blows up where the war says so: a mine under a wheel, or a dump that raiders got into. */
   show(e: GameEvent) {
     const { combat } = this.army;
-    const bang = (after: number, spread: number, power: number) =>
+    const { wars } = this.desk;
+    /** Nothing of this war blows up in the next. */
+    const later = (f: () => void, after: number) =>
       setTimeout(() => {
+        if (wars === this.desk.wars) f();
+      }, after);
+    const bang = (after: number, spread: number, power: number) =>
+      later(() => {
         const [x, z] = [e.x + (Math.random() - 0.5) * spread, e.z + (Math.random() - 0.5) * spread];
         combat.burst(x, z, power);
       }, after);
@@ -482,7 +489,7 @@ export class World {
     if ((e.type === "raid" && e.b === 1) || e.type === "dumpBlown") {
       for (let i = 0; i < 6; i++) bang(i * 220, 0.45, 2);
       for (let i = 0; i < 24; i++)
-        setTimeout(() => {
+        later(() => {
           const [x, z] = [e.x + (Math.random() - 0.5) * 0.3, e.z + (Math.random() - 0.5) * 0.3];
           const y = this.ground.height(x, z);
           this.fx.add("fire", x, y + 0.04, z, 1.6);
@@ -588,7 +595,10 @@ export class World {
       this.shine(camera.target.x, camera.target.z, 5 + camera.distance * 0.62, this.pins.main);
     }
     const back = this.fit(eye, job.high);
+    for (const o of [this.clouds, this.front]) o.screen(job.wide, job.high);
     job.done(expose(this.renderer, this.scene, eye, job));
+    const window = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    for (const o of [this.clouds, this.front]) o.screen(window.x, window.y);
     after();
     // Last of all, for it is the thinning of the woods that decides which are drawn.
     writing.forEach((o, i) => (o.visible = seen[i]));
@@ -661,7 +671,10 @@ export class World {
     this.repaint(dt);
     this.light(dt);
     const far = this.camera.distance;
-    if (this.war !== this.desk.wars) this.army.reset();
+    if (this.war !== this.desk.wars) {
+      this.army.reset();
+      this.fx.reset();
+    }
     this.war = this.desk.wars;
     this.army.focus = this.pip.followed;
     this.army.update(dt, far, running, this.camera.target);
@@ -674,7 +687,7 @@ export class World {
     this.flights.update(running ? dt : 0, far);
     this.counters.update(dt, far, this.army.units);
     this.overlay.update(this.time, far, this.camera.target);
-    this.weather.update(running ? dt : dt * 0.15, this.camera, this.air);
+    this.weather.update(running ? dt : dt * 0.15, this.camera, this.air, running);
     this.clouds.update(dt, this.camera, this.renderer);
     this.front.update(this.camera, this.renderer);
     this.flags.update(dt, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
@@ -700,8 +713,11 @@ export class World {
       dt,
     );
     const { toneMappingExposure } = renderer;
-    renderer.toneMappingExposure = EXPOSURE;
-    for (const job of this.jobs.splice(0)) this.expose(job);
+    for (const job of this.jobs.splice(0)) {
+      renderer.toneMappingExposure = EXPOSURE;
+      this.expose(job);
+    }
+    this.fx.trails.forget();
     renderer.toneMappingExposure = toneMappingExposure;
     // Who holds the camera in hand sees what the picture will show.
     this.outdoors(this.desk.photo && !this.desk.menu);

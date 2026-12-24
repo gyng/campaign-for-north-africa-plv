@@ -29,7 +29,7 @@ const TITLES = {
 };
 export function Menu({ start }: { start: Start }) {
   const desk = useDesk();
-  const [page, setPage] = useState<Page>(invited() || desk.duel.on ? "duel" : "home");
+  const [page, setPage] = useState<Page>(invited() || (desk.duel.on && !desk.duel.playing) ? "duel" : "home");
   const [picked, pick] = useState<number | null>(null);
   const turn = (to: Page) => {
     pick(null);
@@ -126,6 +126,11 @@ function Home({ start }: { start: Start }) {
           <small>
             {side === WATCHER ? t("Watching") : sides[side]}, {date(stage, 0, scene.from, days)}
           </small>
+        </button>
+      )}
+      {session.over && !demo && (
+        <button className="item" onClick={() => desk.set({ menu: false })}>
+          {t("Result")}
         </button>
       )}
       <Item to="new">{t("New campaign")}</Item>
