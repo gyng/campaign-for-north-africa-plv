@@ -9,6 +9,12 @@ export async function launch(args = []) {
     channel: "chrome",
     args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", ...args],
   });
+  // When a page dies, Playwright only says that it did. The browser knows with which code.
+  const inside = await browser.newBrowserCDPSession();
+  inside.on("Target.targetCrashed", (e) =>
+    console.error(`page crashed: ${e.status}, code 0x${(e.errorCode >>> 0).toString(16)}`),
+  );
+  await inside.send("Target.setDiscoverTargets", { discover: true });
   /** `plain` draws nothing, which is quicker. `scenario` is the campaign on whose map the page opens. */
   const page = async ({ width = 1600, height = 900, plain = false, scenario } = {}) => {
     const context = await browser.newContext({ viewport: { width, height } });
