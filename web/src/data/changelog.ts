@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.28",
+    date: "2026-12-24",
+    title: "Sleepers Awake",
+    summary: "Repairs after a review of the new trees and the snow.",
+    kinds: {
+      Fixed: [
+        "Railway sleepers are whole again. Since 0.25 they were drawn with the picture of leaves and full of holes",
+        "In Russia, bushes make room for units where the units stand, and not somewhere else",
+        "Snowflakes no longer jump about while you zoom",
+        "Dust devils keep to the desert",
+        "In a window under 950 pixels, the date has a line of its own under the buttons",
+      ],
+      Art: [
+        "Rain and snow show in the newspaper's photographs",
+        "The flag behind your general is there from the first moment of a campaign",
+      ],
+    },
+  },
+  {
     version: "0.27",
     date: "2026-12-24",
     title: "Room for the Date",

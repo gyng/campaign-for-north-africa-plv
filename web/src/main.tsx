@@ -13,6 +13,7 @@ import { clearSave, writeLog, writeSave } from "./sim/save.ts";
 import { type GameEvent, Session } from "./sim/session.ts";
 import { arrive, travel, whereTo } from "./sim/travel.ts";
 import { App } from "./ui/App.tsx";
+import { pictureOf } from "./ui/Flag.tsx";
 import type { Start } from "./ui/NewWar.tsx";
 import { loaded, loading, stuck } from "./ui/loading.ts";
 import { openDesk } from "./ui/desk.ts";
@@ -45,6 +46,7 @@ const core = await first(
 );
 const place = core.catalog.theatres[core.catalog.theatre];
 dress(place.look, place.key);
+place.flags.forEach(pictureOf);
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);

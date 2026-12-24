@@ -119,6 +119,20 @@ function lay(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
   };
 }
 
+/** Pictures of flags. Asked for early, one lies there as soon as the war is on the screen. */
+const pictures = new Map<string, HTMLImageElement>();
+export function pictureOf(flag: string) {
+  let got = pictures.get(flag);
+  if (!got) {
+    got = new Image();
+    // The next one who asks tries again.
+    got.onerror = () => pictures.delete(flag);
+    got.src = `./flags/${flag}.webp`;
+    pictures.set(flag, got);
+  }
+  return got;
+}
+
 export function Flag({ side }: { side: number }) {
   const flag = useDesk().session.flags[side];
   const ref = useRef<HTMLCanvasElement>(null);
@@ -127,14 +141,13 @@ export function Flag({ side }: { side: number }) {
     if (!canvas) return;
     const dense = Math.min(Math.ceil(devicePixelRatio), 2);
     [canvas.width, canvas.height] = [WIDE * dense, HIGH * dense];
-    const picture = new Image();
+    const picture = pictureOf(flag);
     let clear = () => {};
-    picture.onload = () => {
-      clear = lay(canvas, picture);
-    };
-    picture.src = `./flags/${flag}.webp`;
+    const show = () => void (clear = lay(canvas, picture));
+    if (picture.complete && picture.naturalWidth) show();
+    else picture.addEventListener("load", show, { once: true });
     return () => {
-      picture.onload = null;
+      picture.removeEventListener("load", show);
       clear();
     };
   }, [flag]);

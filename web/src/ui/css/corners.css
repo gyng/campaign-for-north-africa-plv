@@ -185,6 +185,13 @@
     transform: none;
   }
 }
+/* No room beside them: it goes under them. */
+@media (max-width: 950px) {
+  #when {
+    top: 56px;
+    right: var(--edge);
+  }
+}
 #when button {
   display: flex;
   align-items: center;
