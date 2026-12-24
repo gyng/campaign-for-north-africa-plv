@@ -64,7 +64,8 @@ export class Fleet {
     this.clock += dt;
     const { session, stations } = this;
     const kind = session.catalog.things.indexOf("fleet");
-    const name = session.theatre.look === "island" ? "carolina" : "queen";
+    const { look } = session.theatre;
+    const name = look === "island" ? "carolina" : look === "river" ? "patrol" : "queen";
     const now = new Set<number>();
     for (const f of session.things) {
       if (f.kind !== kind) continue;
@@ -87,21 +88,20 @@ export class Fleet {
 
   private arrive(x: number, z: number, name: keyof typeof WARSHIPS): Station {
     const sea = (px: number, pz: number) => this.ground.height(px, pz) <= 0.001;
-    const ships = this.moor(x, z)
-      .slice(-3)
-      .map((b): Ship => {
-        // Broadside on to the shore.
-        const berth = { ...b, turn: b.turn + 0.27 };
-        const [c, s] = [Math.cos(berth.turn), -Math.sin(berth.turn)];
-        let way = 0;
-        while (way < 4 && sea(b.x - c * (way + 0.9), b.z - s * (way + 0.9))) way += 0.1;
-        const turrets = WARSHIPS[name].mounts.map(([, , rest]) => ({
-          yaw: rest > 0 ? 0 : Math.PI,
-          back: 0,
-          fires: Infinity,
-        }));
-        return { berth, way, turrets, puff: 0, fired: -99 };
-      });
+    const river = name === "patrol";
+    const ships = (river ? along(this.ground, x, z) : this.moor(x, z).slice(-3)).map((b): Ship => {
+      // Broadside on to the shore.
+      const berth = river ? b : { ...b, turn: b.turn + 0.27 };
+      const [c, s] = [Math.cos(berth.turn), -Math.sin(berth.turn)];
+      let way = 0;
+      while (way < 4 && sea(b.x - c * (way + 0.9), b.z - s * (way + 0.9))) way += 0.1;
+      const turrets = WARSHIPS[name].mounts.map(([, , rest]) => ({
+        yaw: rest > 0 ? 0 : Math.PI,
+        back: 0,
+        fires: Infinity,
+      }));
+      return { berth, way, turrets, puff: 0, fired: -99 };
+    });
     return { ships, x, z, here: 0, due: this.clock + COMES + 1.5, gone: false };
   }
 
@@ -116,14 +116,14 @@ export class Fleet {
       ship.turrets.forEach((t, k) => (t.fires = ship.fired + k * RIPPLE));
     });
     // The guns are heard once, and so is the first shell to land.
-    const { guns } = WARSHIPS[name];
+    const { guns, blow } = WARSHIPS[name];
     let told = false;
     for (let i = 0; i < guns; i++) {
       const { berth } = s.ships[i % s.ships.length];
       const to = { x: s.x + near(0.45), y: 0, z: s.z + near(0.45) };
       to.y = Math.max(this.ground.height(to.x, to.z), 0);
       this.combat.shoot("shell", 0, { x: berth.x, y: scale * HIGH, z: berth.z }, to, () => {
-        this.combat.burst(to.x, to.z, 1.7);
+        this.combat.burst(to.x, to.z, 1.7 * blow ** 0.5);
         if (!told) this.heard("shells", to.x, to.z);
         told = true;
       });
@@ -142,7 +142,7 @@ export class Fleet {
     wake: (x: number, z: number, turn: number, size: number) => void,
   ) {
     const { hull, top, fx } = this;
-    const { mounts, turret, barrels, funnels } = WARSHIPS[name];
+    const { mounts, turret, barrels, funnels, blow } = WARSHIPS[name];
     const { turn } = ship.berth;
     const [c, n] = [Math.cos(turn), -Math.sin(turn)];
     // It slows down as it comes to its place, and leaves the way it came in, over the horizon.
@@ -154,7 +154,7 @@ export class Fleet {
     // It rolls about its own length and pitches a little. A broadside pushes it over, and it swings back.
     const aim = Math.atan2(-(s.z - z), s.x - x) - turn;
     const since = Math.max(0, this.clock - ship.fired);
-    const heel = 0.075 * Math.sin(since * 2.1) * Math.exp(-since * 0.75) * Math.sign(Math.sin(aim));
+    const heel = 0.075 * Math.sin(since * 2.1) * Math.exp(-since * 0.75) * blow * Math.sign(Math.sin(aim));
     hull.rotation.set(
       Math.sin(time * 0.7 + i * 2) * 0.022 + heel,
       turn,
@@ -178,10 +178,10 @@ export class Fleet {
         t.back = 1;
         const a = turn + t.yaw;
         this.blast(
-          x + (c * along + Math.cos(a) * MUZZLE) * size,
-          z + (n * along - Math.sin(a) * MUZZLE) * size,
+          x + (c * along + Math.cos(a) * MUZZLE * blow) * size,
+          z + (n * along - Math.sin(a) * MUZZLE * blow) * size,
           a,
-          size,
+          size * blow,
         );
       }
       top.position.set(along, up, 0);
@@ -189,7 +189,7 @@ export class Fleet {
       top.updateMatrix();
       this.part.multiplyMatrices(hull.matrix, top.matrix);
       crowd.put(turret as ModelName, this.part, "#ffffff");
-      const jump = JUMP * t.back ** 2;
+      const jump = JUMP * blow * t.back ** 2;
       top.position.set(along - Math.cos(t.yaw) * jump, up, Math.sin(t.yaw) * jump);
       top.updateMatrix();
       this.part.multiplyMatrices(hull.matrix, top.matrix);
@@ -235,4 +235,41 @@ export class Fleet {
         size * 1.4,
       );
   }
+}
+
+/** Two or three gunboats in line, in the middle of the river beside a hex and pointing along it. */
+function along(ground: Ground, x: number, z: number): Berth[] {
+  const wet = (px: number, pz: number) => ground.height(px, pz) <= 0.001;
+  /** Hexes of open water from a point, one way. */
+  const clear = (px: number, pz: number, a: number, most: number) => {
+    let r = 0;
+    while (r < most && wet(px + Math.cos(a) * (r + 0.05), pz + Math.sin(a) * (r + 0.05))) r += 0.05;
+    return r;
+  };
+  const spots: { x: number; z: number; room: number; a: number; score: number }[] = [];
+  for (let dx = -2; dx <= 2; dx += 0.1)
+    for (let dz = -2; dz <= 2; dz += 0.1) {
+      const [px, pz, off] = [x + dx, z + dz, Math.hypot(dx, dz)];
+      if (off > 2 || off < 0.3 || !wet(px, pz)) continue;
+      // The way with the most water ahead and behind is the way of the river.
+      let [long, a] = [0, 0];
+      for (let b = 0; b < Math.PI; b += Math.PI / 12) {
+        const n = clear(px, pz, b, 0.8) + clear(px, pz, b + Math.PI, 0.8);
+        if (n > long) [long, a] = [n, b];
+      }
+      const room = Math.min(
+        clear(px, pz, a + Math.PI / 2, 0.4),
+        clear(px, pz, a - Math.PI / 2, 0.4),
+        clear(px, pz, a, 0.4),
+        clear(px, pz, a + Math.PI, 0.4),
+      );
+      if (room >= 0.05) spots.push({ x: px, z: pz, room, a, score: room - off * 0.08 });
+    }
+  spots.sort((p, q) => q.score - p.score);
+  const made: Berth[] = [];
+  for (const s of spots) {
+    if (made.every((m) => Math.hypot(m.x - s.x, m.z - s.z) > 0.75)) made.push({ x: s.x, z: s.z, turn: -s.a });
+    if (made.length === 3) break;
+  }
+  return made;
 }

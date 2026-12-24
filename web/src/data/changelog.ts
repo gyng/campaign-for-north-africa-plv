@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.33",
+    date: "2026-12-24",
+    title: "Up the river",
+    summary:
+      "Japanese gunboats fight on the Yangtze. The game's code is now free to use, under the MIT licence.",
+    kinds: {
+      New: [
+        "Battle of Wuhan: gunboats go up the river as far as the first town that the enemy holds, and shell the banks. Forts there shoot back, and aircraft hunt them",
+        "Shift and T turns the second switch of a panel: the admiral, the raiders, or your general's plans on the map",
+      ],
+      Docs: [
+        "The armies at Wuhan were held against a second list, and the river force has sources of its own",
+      ],
+    },
+  },
+  {
     version: "0.32",
     date: "2026-12-24",
     title: "By hand",

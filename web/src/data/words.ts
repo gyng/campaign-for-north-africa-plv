@@ -290,8 +290,8 @@ export function news(s: Session, e: GameEvent): News | null {
       return say(`${who()} has finished its training.`, "good");
     case "fleet":
       return e.a === side
-        ? say(`Our warships shell the coast near ${near()}.`, "good")
-        : say(`Enemy warships shell the coast near ${near()}.`, "bad");
+        ? say(`Our warships shell the shore near ${near()}.`, "good")
+        : say(`Enemy warships shell the shore near ${near()}.`, "bad");
     case "raid": {
       const own = e.a === side;
       if (e.b === 0)
@@ -382,3 +382,9 @@ export const WHY: Record<Why, [short: string, full: string]> = {
   waits: ["Short of supplies", "Waits for supplies"],
   trains: ["In training", "Trains behind the front"],
 };
+
+/** What the admiral does, and how to do it yourself. */
+export const shelling = (session: Session) =>
+  session.theatre.look === "river"
+    ? "Gunboats shell enemies on the river's banks, up to the first river town that the enemy holds. Forts there shoot back. To choose yourself, click an enemy unit or a town on the river."
+    : "Shells enemies near the coast. To choose yourself, click an enemy unit or a town by the sea.";

@@ -126,15 +126,55 @@ function barrels(guns: number) {
   return g;
 }
 type Place = [along: number, up: number, way: 1 | -1];
-/** Mounts, models and funnels of the ships that fight. `guns` is how many shells of a broadside are shown. */
-const armed = (turretName: string, barrelName: string, mounts: Place[], funnels: number[], guns: number) => ({
+/** Mounts, models and funnels of the ships that fight. `guns` is how many shells of a broadside are shown, and `blow`
+ * how large their guns are beside those of a battleship. */
+const armed = (
+  turretName: string,
+  barrelName: string,
+  mounts: Place[],
+  funnels: number[],
+  guns: number,
+  blow = 1,
+) => ({
   turret: turretName,
   barrels: barrelName,
   mounts,
   funnels,
   guns,
+  blow,
 });
+/** The shield of one gun on an open deck, and the gun. */
+function shield() {
+  const parts = [
+    rod(0.03, 0.05, [0, -0.01, 0], "#59646b"),
+    box([0.015, 0.085, 0.13], [0.045, 0.05, 0], "#9aa3a6"),
+    ...[-1, 1].map((side) => box([0.08, 0.075, 0.012], [0.005, 0.045, side * 0.06], "#9aa3a6")),
+  ];
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
+function gun() {
+  const parts = [
+    rod(0.014, 0.08, [0.04, 0.05, 0], "#59646b", -1.45),
+    rod(0.009, 0.2, [0.15, 0.063, 0], "#3a4248", -1.45),
+  ];
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
 export const WARSHIPS = {
+  patrol: armed(
+    "shield",
+    "gun",
+    [
+      [0.82, 0.19, 1],
+      [-0.36, 0.25, -1],
+    ],
+    [0.06],
+    4,
+    0.45,
+  ),
   queen: armed(
     "twinTurret",
     "twinBarrels",
@@ -338,7 +378,8 @@ function liberty() {
 }
 /** A gunboat of the Yangtze flotilla: Ataka, 67.7 m long and 9.75 wide, low in the water. Bridge, masts and funnel stand
  * where the photograph of 1922 has them. She was white then. The grey of 1938 is our guess. */
-function gunboat() {
+/** `fights` leaves out the two guns, because they turn. */
+function gunboat(fights = false) {
   const [hull, deck, house] = ["#8d979b", "#8b6f4e", "#9aa3a6"];
   const parts = [
     plan(-1.1, 1.1, 0.2, -0.06, 0.015, BOOT),
@@ -364,10 +405,12 @@ function gunboat() {
     pole(0.01, 0.13, [0.25, 0.27, 0], -0.5),
     pole(0.01, 0.13, [-0.15, 0.27, 0], 0.5),
   ];
-  for (const [x, way] of [
-    [0.82, 1],
-    [-0.36, -1],
-  ])
+  for (const [x, way] of fights
+    ? []
+    : [
+        [0.82, 1],
+        [-0.36, -1],
+      ])
     parts.push(
       box([0.08, 0.08, 0.12], [x, 0.2, 0], house),
       pole(0.011, 0.2, [x + way * 0.12, 0.22, 0], way * -1.45),
@@ -431,6 +474,9 @@ export const SHIPS = {
   liberty: liberty(),
   lander: lander(),
   gunboat: gunboat(),
+  patrol: gunboat(true),
+  shield: shield(),
+  gun: gun(),
   junk: junk(),
   queen: queen(),
   carolina: carolina(),

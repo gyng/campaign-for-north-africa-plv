@@ -11,7 +11,7 @@ export function Delegate() {
       <Switch
         mark="delegate"
         name={helper.name}
-        tip={helper.tip}
+        tip={`${helper.tip} Press T.`}
         keys="T"
         on={helper.on}
         onChange={helper.set}

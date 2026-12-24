@@ -1,15 +1,22 @@
 // Warships off the coast, and small parties that go for the enemy's dumps.
 import { Bomb, Ship } from "lucide-react";
-import { days } from "../data/words.ts";
+import { days, shelling } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Switch } from "./kit.tsx";
 
 /** Hexes from the sea that the big guns reach. */
 const REACH = 2;
-let coast: { of: object; far: Uint8Array } | null = null;
+let coast: { of: object; far: Uint8Array; stream: Uint8Array } | null = null;
 function near(session: Session, hex: number) {
-  if (coast?.of !== session.catalog) coast = { of: session.catalog, far: session.core.layer("fromSea") };
+  if (coast?.of !== session.catalog)
+    coast = {
+      of: session.catalog,
+      far: session.core.layer("fromSea"),
+      stream: session.core.layer("stream"),
+    };
+  // Gunboats stay on their river.
+  if (session.theatre.look === "river") return coast.stream[hex] !== 255;
   return coast.far[hex] <= REACH;
 }
 
@@ -25,7 +32,12 @@ export function Shell({ hex }: { hex: number }) {
     return <p className="dim">Our warships are shelling it.</p>;
   return (
     <button className="big" disabled={busy} onClick={() => desk.send("fleet", hex)}>
-      <Ship size={15} /> {busy ? "The fleet is in port" : "Shell it from the sea"}
+      <Ship size={15} />{" "}
+      {busy
+        ? "The fleet is in port"
+        : session.theatre.look === "river"
+          ? "Shell it from the river"
+          : "Shell it from the sea"}
     </button>
   );
 }
@@ -54,18 +66,23 @@ export function Warships() {
   if (hud.guns <= 0) return null;
   return (
     <>
-      <h3>Warships</h3>
+      <h3>{session.theatre.look === "river" ? "Gunboats" : "Warships"}</h3>
       {/* Without convoys, the switch at the top of the panel is this one. */}
       {session.cargo && (
         <Switch
           name="The admiral decides"
-          tip="Shells enemies near the coast. To choose yourself, click an enemy unit or a town by the sea."
+          tip={`${shelling(session)} Shift and T.`}
+          keys="Shift T"
           on={hud.autoFleet > 0}
           onChange={(on) => on && desk.send("fleet", -1)}
         />
       )}
       <p className="dim">
-        {hud.atCoast ? `Off the coast, ${left} left` : hud.sailing > 0 ? `In port, ${left} left` : "Ready"}
+        {hud.atCoast
+          ? `${session.theatre.look === "river" ? "Up the river" : "Off the coast"}, ${left} left`
+          : hud.sailing > 0
+            ? `In port, ${left} left`
+            : "Ready"}
       </p>
     </>
   );
@@ -81,6 +98,7 @@ export function Raiders() {
       <Switch
         name="They pick their targets"
         tip="Small parties that burn supplies far behind the lines. To choose yourself, click a dump of the enemy."
+        keys="Shift T"
         on={hud.autoRaids > 0}
         onChange={(on) => on && desk.send("raid", -1)}
       />

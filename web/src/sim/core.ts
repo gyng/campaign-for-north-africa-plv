@@ -228,7 +228,7 @@ export type Why =
   | "waits"
   | "trains";
 export type ViewName = (typeof VIEWS)[number];
-const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea"] as const;
+const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea", "stream"] as const;
 export type LayerName = (typeof LAYERS)[number];
 
 /** What tips an attack, in steps. Above zero helps the attacker. */

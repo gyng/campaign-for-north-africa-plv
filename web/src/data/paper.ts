@@ -163,8 +163,8 @@ const HEADS: Press["heads"] = {
     bad: [(p) => `Stores lost near ${p}`],
   },
   fleet: {
-    good: [(p) => `Our guns at sea open on ${p}`],
-    bad: [(p) => `${p} shelled from the sea`],
+    good: [(p) => `Our naval guns open on ${p}`],
+    bad: [(p) => `${p} shelled by warships`],
   },
   freed: { good: [(p) => `Prisoners walk free near ${p}`], bad: [(p) => `Escape near ${p}`] },
   arrived: {

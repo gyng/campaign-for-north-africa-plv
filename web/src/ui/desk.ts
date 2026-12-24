@@ -5,7 +5,7 @@ import type { Layer } from "../data/layers.ts";
 import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts";
 import { latest, mapWeek, perIssue, fetchNews } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
-import { fullName, nearest } from "../data/words.ts";
+import { fullName, nearest, shelling } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
 import type { Situation } from "../data/barks.ts";
@@ -513,6 +513,16 @@ export class Desk {
     else if (op === "delegate" && b) this.answer("delegate");
     else this.sound("order");
   }
+  /** The second switch of a panel, which Shift and T turns. */
+  other() {
+    const { session, panel } = this;
+    const { hud } = session;
+    if (session.watching) return;
+    if (panel === "staff") this.set({ plans: !this.plans });
+    // These two can only be handed over here. An order of your own takes them back.
+    if (panel === "ships" && session.cargo && hud.guns > 0) this.send("fleet", -1);
+    if (panel === "air" && hud.parties > 0) this.send("raid", -1);
+  }
   /** Who could take over what is on screen now, and whether they have. One switch and one key for all of it. */
   get helper(): { name: string; tip: string; on: boolean; set: (on: boolean) => void } | null {
     const { session, panel, dump } = this;
@@ -537,7 +547,7 @@ export class Desk {
     if (panel === "ships" && !session.cargo)
       return {
         name: "Delegate to the admiral",
-        tip: "Shells enemies near the coast. To choose yourself, click an enemy unit or a town by the sea.",
+        tip: shelling(session),
         on: hud.autoFleet > 0,
         set: (on) => {
           if (on) this.send("fleet", -1);

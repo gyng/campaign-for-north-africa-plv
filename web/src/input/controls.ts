@@ -394,7 +394,7 @@ export class Controls {
       KeyM: () => desk.mute(),
       KeyH: () => desk.each("halt"),
       KeyR: () => desk.each("pace", u?.pace ? 0 : 1),
-      KeyT: () => desk.helper?.set(!desk.helper.on),
+      KeyT: () => (e.shiftKey ? desk.other() : desk.helper?.set(!desk.helper.on)),
       KeyX: () => desk.aim(!desk.aiming && desk.units.length > 0),
       KeyQ: () => desk.each("stance", 0),
       KeyY: () => desk.each("stance", 1),

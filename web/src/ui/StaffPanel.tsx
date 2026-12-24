@@ -54,6 +54,7 @@ export function StaffPanel() {
       <Switch
         name="Draw this on the map"
         tip="An arrow from each unit to where it should be, pink for an attack. A ring is a unit that stays."
+        keys="Shift T"
         on={desk.plans}
         onChange={(plans) => desk.set({ plans })}
       />

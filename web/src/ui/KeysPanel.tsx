@@ -41,6 +41,7 @@ const KEYS: List = {
     ["R", "March or push"],
     ["Q, Y, U", "Hold, delay or fall back"],
     ["T", "Delegate what is open to its staff"],
+    ["Shift + T", "The second switch of a panel"],
     ["K, J", "Send off a battlegroup, or rejoin"],
     ["O", "Open a dump"],
     ["L", "Send your leader here"],
