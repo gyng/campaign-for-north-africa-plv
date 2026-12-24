@@ -3,7 +3,7 @@ use crate::air::Mission;
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
-use crate::supply::Base;
+use crate::supply::{Base, Dump};
 use crate::weather::Sky;
 
 impl Game {
@@ -20,11 +20,16 @@ impl Game {
         self.plan_ships();
     }
 
+    /// Whether ships from Italy can put into a town. Without a dump there, what they land would be lost.
+    pub(crate) fn quays(&self, t: usize) -> bool {
+        let town = &self.map.towns[t];
+        let base = |d: &Dump| !d.gone && d.side == 0 && d.hex == town.hex && d.base == Base::Port;
+        self.owner[t] == 0 && town.port > 0.0 && self.dumps.iter().any(base)
+    }
+
     /// Ports the Axis can use, and the share of ships each gets if the staff decide.
     pub(crate) fn plan_ships(&mut self) {
-        let open = |g: &Game, t: usize| {
-            g.owner[t] == 0 && g.map.towns[t].port > 0.0 && g.map.towns[t].size < 4
-        };
+        let open = |g: &Game, t: usize| g.quays(t) && g.map.towns[t].size < 4;
         for t in 0..self.ship_to.len() {
             if !open(self, t) {
                 self.ship_to[t] = 0.0;

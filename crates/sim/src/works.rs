@@ -68,6 +68,9 @@ impl Unit {
     }
 }
 
+/// What dummy tanks look like from far away.
+pub(crate) const DUMMY: [f32; 5] = [0.0, 12.0, 0.0, 0.0, 0.0];
+
 impl Game {
     pub fn field(&self, hex: usize) -> Option<&Field> {
         self.fields.iter().find(|f| f.hex == hex)
@@ -99,9 +102,16 @@ impl Game {
     }
     /// Effort on top of the ground to enter a minefield. [8.37]
     pub(crate) fn through(&self, u: &Unit, hex: usize) -> f32 {
+        if self.field(hex).is_some_and(|f| f.dummy) {
+            return 0.0;
+        }
+        self.feared(u, hex)
+    }
+    /// The same for whoever plans a way, and cannot know that a field is a false one.
+    pub(crate) fn feared(&self, u: &Unit, hex: usize) -> f32 {
         let w = &rules().works;
         match self.field(hex) {
-            Some(f) if f.side == u.side || f.dummy => 0.0,
+            Some(f) if f.side == u.side => 0.0,
             Some(_) if u.wheels() && !u.engineers() => u.allowance(),
             Some(_) => w.crossing,
             None => 0.0,
@@ -329,6 +339,7 @@ impl Game {
                     fake.halt();
                     (fake.group, fake.size, fake.fake) = (1, 1.0, true);
                     (fake.force, fake.broken, fake.seen) = ([0.0; 5], 0.0, None);
+                    fake.glimpse = DUMMY;
                     self.units.push(fake);
                 }
             }

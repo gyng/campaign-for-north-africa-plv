@@ -121,7 +121,7 @@ endings = ["Tobruk fell, and Bardia is in Axis hands.",
   "Tobruk is free. The Axis still holds Benghazi.",
   "Tobruk is free, and Benghazi is lost to the Axis."]
 rommel = "panzer21"
-trucks = [330, 460]
+trucks = [400, 460]
 trucks_new = [4, 8]
 wings = [8, 9]
 fixed = [9000, 13000]
@@ -140,8 +140,8 @@ origin = "Ours. The board game has no set-up for this battle"
 name = "Gazala"
 about = "Two armies face each other across a line of boxes and mines. Rommel means to drive round the end of it."
 from = "1942-05-26"
-to = "1942-07-14"
-stages = 21
+to = "1942-07-07"
+stages = 18
 goal = ["Take Tobruk and hold it at the end", "Still hold Tobruk at the end"]
 axis = ["nofilia", "agheila", "brega", "agedabia", "antelat", "magrun", "msus", "benghazi", "barce", "cyrene", "derna",
   "mechili", "timimi", "jalo"]
@@ -156,7 +156,7 @@ endings = ["Tobruk, Bardia and Mersa Matruh are in Axis hands.",
 rommel = "panzer21"
 trucks = [600, 360]
 trucks_new = [5, 8]
-wings = [10, 7]
+wings = [14, 6]
 fixed = [15000]
 roll = [2500]
 dug = [1, 3]

@@ -10,10 +10,10 @@ pub struct Plans {
     /// Tick before which each unit is left to get on with its last order.
     pub(crate) busy: Vec<u32>,
     /// Whether each side is going forward now, and the stage in which it last changed its mind. See `build`.
-    ahead: [bool; 2],
-    since: [u32; 2],
+    pub(crate) ahead: [bool; 2],
+    pub(crate) since: [u32; 2],
     pub(crate) minds: [Mind; 2],
-    why: Vec<Reason>,
+    pub(crate) why: Vec<Reason>,
     pub(crate) general: [General; 2],
     pub(crate) purpose: [crate::purpose::Purpose; 2],
     /// For each town, the stage after the one in which it last changed hands. 0 is never.
@@ -64,7 +64,7 @@ struct Bent {
     nerve: f32,
     need: f32,
 }
-/// Why the general has a unit do what it does. For the page only: nothing in the war looks at it again.
+/// Why the general has a unit do what it does. For the page, and for who is at hand.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Why {
     #[default]
@@ -649,7 +649,7 @@ impl Game {
             if ready.is_empty() {
                 continue;
             }
-            let edge = self.odds(&ready, f.hex, side).total;
+            let edge = self.forecast(&ready, f.hex, side).total;
             if edge < bent.good {
                 continue;
             }
@@ -714,7 +714,10 @@ impl Game {
                         && !self.units[o].gone
                 })
                 .collect();
-            let (edge, poor) = (self.odds(&with, target, side).total, self.bent(side).poor);
+            let (edge, poor) = (
+                self.forecast(&with, target, side).total,
+                self.bent(side).poor,
+            );
             if edge < poor || unit.has(AMMO) < 0.2 || unit.cohesion < -14.0 {
                 let _ = self.command(side, Command::Halt { unit: u });
                 self.plans.busy[u] = self.tick + 100;

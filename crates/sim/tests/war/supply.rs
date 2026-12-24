@@ -77,6 +77,9 @@ fn ships_land_where_they_are_sent() {
         Err(Refusal::NotYourPort)
     );
     g.owner[t] = AXIS;
+    let hex = g.map.towns[t].hex;
+    let dump = g.dumps.iter_mut().find(|d| d.hex == hex).unwrap();
+    (dump.side, dump.base) = (AXIS, Base::Port);
     g.command(
         AXIS,
         Command::Ship {
@@ -325,4 +328,98 @@ fn a_refused_convoy_order_changes_nothing() {
     assert!(g.command(CW, Command::Ship { town, share: -1 }).is_err());
     assert!(g.command(CW, Command::Mix { fuel: 0, ammo: 0 }).is_err());
     assert_eq!(g.digest(), before);
+}
+
+#[test]
+fn a_captured_port_works_even_if_its_dump_had_lost_its_ships() {
+    let mut g = quiet("olympic");
+    let port = place(&g, "shibushi");
+    let town = g.map.town(port).unwrap();
+    assert!(g.map.towns[town].port > 0.0 && g.owner[town] == 1);
+    let there = g.dumps.iter().position(|d| !d.gone && d.hex == port);
+    let foe = g.dumps.iter().find(|d| d.side == 1).unwrap().clone();
+    let at = there.unwrap_or_else(|| {
+        let mut dump = foe;
+        (dump.hex, dump.town) = (port, Some(town));
+        g.dumps.push(dump);
+        g.dumps.len() - 1
+    });
+    g.dumps[at].base = Base::Field;
+    for u in g.units.iter_mut().filter(|u| u.side == 1) {
+        u.gone = g.map.grid.distance(u.hex, port) < 6;
+    }
+    let own = first(&g, 0);
+    let beside = g.map.grid.around(port).into_iter().flatten();
+    let hex = beside
+        .filter(|&h| g.map.is_land(h))
+        .find(|&h| g.route(own, h, port).is_some())
+        .unwrap();
+    put(&mut g, own, hex);
+    let to = port;
+    g.command(0, Command::Move { unit: own, to }).unwrap();
+    run(&mut g, 60.0);
+    assert_eq!(g.owner[town], 0);
+    assert_eq!((g.dumps[at].side, g.dumps[at].base), (0, Base::Port));
+}
+
+#[test]
+fn italian_ships_only_go_where_somebody_unloads_them() {
+    for key in ["compass", "crusader", "alamein"] {
+        let g = quiet(key);
+        for (t, &share) in g.ship_to.iter().enumerate().filter(|s| *s.1 > 0.0) {
+            let hex = g.map.towns[t].hex;
+            let quay = |d: &cna_sim::Dump| d.hex == hex && d.base == Base::Port;
+            assert!(g.dumps.iter().any(quay), "{key}: {share} for {t}");
+        }
+    }
+}
+
+#[test]
+fn trucks_do_not_wait_for_ever_on_a_closed_road() {
+    let mut g = quiet("singapore");
+    let on_the_way = |g: &Game| {
+        g.columns
+            .iter()
+            .position(|c| c.way.len() > c.at + 3 && c.cargo.iter().sum::<f32>() > 0.0)
+    };
+    for _ in 0..200 {
+        run(&mut g, 1.0);
+        if on_the_way(&g).is_some() {
+            break;
+        }
+    }
+    let c = g.columns[on_the_way(&g).unwrap()].clone();
+    let foe = first(&g, 1 - c.side);
+    let ahead = c.way[c.at + 2];
+    put(&mut g, foe, ahead);
+    // Whoever holds the dump at the end of it, for so long nobody waits.
+    for _ in 0..30 {
+        put(&mut g, foe, ahead);
+        run(&mut g, 10.0);
+    }
+    let still = g
+        .columns
+        .iter()
+        .find(|o| o.id == c.id)
+        .is_some_and(|o| o.hex == c.hex && o.leg == cna_sim::Leg::Out);
+    assert!(!still, "it still stands there");
+}
+
+#[test]
+fn a_load_for_a_lost_dump_comes_back() {
+    let mut g = quiet("compass");
+    let loaded = |c: &&cna_sim::Column| {
+        c.leg == cna_sim::Leg::Out && c.at > 1 && c.cargo.iter().sum::<f32>() > 0.0
+    };
+    for _ in 0..200 {
+        run(&mut g, 1.0);
+        if g.columns.iter().any(|c| loaded(&c)) {
+            break;
+        }
+    }
+    let c = g.columns.iter().find(loaded).unwrap().clone();
+    g.dumps[c.to].gone = true;
+    run(&mut g, 1.0);
+    let now = g.columns.iter().find(|o| o.id == c.id).unwrap();
+    assert!(now.leg == cna_sim::Leg::Back && now.cargo == c.cargo);
 }

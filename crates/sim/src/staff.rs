@@ -107,6 +107,7 @@ impl Game {
                     trucks: s.column,
                     cargo: [0.0; 4],
                     leg: Leg::Loading(1.0),
+                    stuck: 0.0,
                 });
             }
         }

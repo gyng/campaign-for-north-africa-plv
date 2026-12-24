@@ -262,6 +262,20 @@ fn dummy_tanks_fool_the_enemy_until_a_patrol_looks() {
     put(&mut g, foe, hex + 1);
     fair(&mut g, 1);
     assert!(g.units[fake].glimpse[1] > 5.0, "nobody sees any tanks");
+    let (guess, truth) = (
+        g.forecast(&[foe], hex, AXIS).raw[1],
+        g.odds(&[foe], hex, AXIS).raw[1],
+    );
+    assert!(
+        guess > truth * 3.0,
+        "the forecast gives it away: {guess}, {truth}"
+    );
+    // How tired they are and what they have left to fire is hidden as well.
+    let before = g.forecast(&[foe], hex, AXIS).total;
+    let tired = (g.units[fake].cohesion, g.units[fake].stock);
+    (g.units[fake].cohesion, g.units[fake].stock) = (-15.0, [0.0; 4]);
+    assert_eq!(g.forecast(&[foe], hex, AXIS).total, before);
+    (g.units[fake].cohesion, g.units[fake].stock) = tired;
     assert_eq!(
         g.command(
             CW,

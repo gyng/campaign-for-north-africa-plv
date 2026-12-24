@@ -277,7 +277,8 @@ impl Game {
                     .filter(|&j| j != job)
                     .map(|j| self.air[side][j])
                     .sum();
-                if others + wings > self.wings_of(side) {
+                // Written so that no number is too big for it.
+                if wings > self.wings_of(side).saturating_sub(others) {
                     return Err(Refusal::NoWings);
                 }
                 self.air[side][job] = wings;
@@ -294,8 +295,7 @@ impl Game {
             }
             Ship { town, share } => {
                 if share >= 0 {
-                    let good = town < self.ship_to.len() && self.owner[town] == 0;
-                    if !good || self.map.towns[town].port <= 0.0 {
+                    if town >= self.ship_to.len() || !self.quays(town) {
                         return Err(Refusal::NotYourPort);
                     }
                     self.auto_ships = false;

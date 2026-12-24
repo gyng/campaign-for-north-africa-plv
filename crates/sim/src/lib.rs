@@ -35,6 +35,6 @@ pub use command::{Command, Refusal};
 pub use events::{Event, What};
 pub use game::{Game, Outcome};
 pub use map::{Map, Terrain};
-pub use supply::{Base, Dump};
+pub use supply::{Base, Column, Dump, Leg};
 pub use unit::{Pace, Stance, State, Unit};
 pub use weather::Sky;

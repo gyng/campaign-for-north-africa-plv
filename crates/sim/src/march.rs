@@ -99,7 +99,7 @@ impl Game {
                 return None;
             }
             let mines = if mined.get(b) == Some(&true) {
-                self.through(unit, b)
+                self.feared(unit, b)
             } else {
                 0.0
             };

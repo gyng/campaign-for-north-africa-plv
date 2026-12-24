@@ -37,6 +37,8 @@ endings = ["Singapore has fallen, and all of Malaya with both its coasts.",
   "Singapore held, with the enemy across the strait.",
   "Singapore held, and so did Johore Bahru."]
 trucks = [480, 240]
+# The Japanese had the sky over Malaya from the first days.
+wings = [14, 2]
 
 [stock.singapore.singora]
 side = 0

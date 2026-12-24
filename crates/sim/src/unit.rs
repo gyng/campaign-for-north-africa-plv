@@ -289,19 +289,23 @@ impl Unit {
     }
     pub fn defence(&self) -> f32 {
         self.defence_of(&self.force)
+            * if self.stock[WATER] <= 0.0 && !self.fake {
+                rules().fight.thirsty
+            } else {
+                1.0
+            }
+    }
+    /// What the enemy takes it for. From outside nobody sees that it has no water.
+    pub(crate) fn looks(&self) -> f32 {
+        self.defence_of(&self.glimpse)
     }
     pub(crate) fn defence_of(&self, force: &[f32; 5]) -> f32 {
         let f = &rules().fight;
-        let raw = force[MEN] * f.men_defence
+        force[MEN] * f.men_defence
             + force[TANKS] * rules().tanks[self.tank].defence
             + force[GUNS] * f.gun_defence
             + force[AT] * f.at_defence
-            + force[CARS] * f.car_defence;
-        raw * if self.stock[WATER] <= 0.0 {
-            f.thirsty
-        } else {
-            1.0
-        }
+            + force[CARS] * f.car_defence
     }
     pub fn anti_tank(&self) -> f32 {
         (self.force[AT] * rules().fight.at_gun + self.force[TANKS] * rules().tanks[self.tank].gun)

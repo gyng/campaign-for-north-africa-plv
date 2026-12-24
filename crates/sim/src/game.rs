@@ -78,6 +78,8 @@ pub struct Game {
     pub(crate) forming: Vec<(u32, usize, f32)>,
     /// Stages in a row that each side has held none of the towns it cannot do without.
     pub(crate) without: [u32; 2],
+    /// How many of `events` are from the last step. Those after them came with orders.
+    told: usize,
     /// Points of strength each side has been given so far.
     arrived: [f32; 2],
     /// Points of strength each side has lost with whole units.
@@ -196,6 +198,7 @@ impl Game {
             over: None,
             forming: vec![],
             without: [0; 2],
+            told: 0,
             arrived: [0.0; 2],
             fallen: [0.0; 2],
             tally: [[0.0; 4]; 2],
@@ -249,6 +252,8 @@ impl Game {
         g.staff(0);
         g.staff(1);
         g.eat(0.0);
+        // What was there from the start is no news.
+        g.events.clear();
         g
     }
 
@@ -266,10 +271,14 @@ impl Game {
 
     pub fn step(&mut self) {
         enter(self.rules);
-        self.events.clear();
-        if self.over.is_some() {
-            return;
+        // What orders have caused since the last step is still to be told.
+        self.events.drain(..self.told.min(self.events.len()));
+        if self.over.is_none() {
+            self.advance();
         }
+        self.told = self.events.len();
+    }
+    fn advance(&mut self) {
         let stage = self.stage();
         self.tick += 1;
         self.look_who();
@@ -445,7 +454,11 @@ impl Game {
         for u in 0..self.units.len() {
             let unit = &self.units[u];
             if !unit.gone && unit.state == State::Broken && self.enemy_near(unit.hex, unit.side) {
-                self.lose(u, What::Surrendered);
+                if unit.fake {
+                    self.unmask(u);
+                } else {
+                    self.lose(u, What::Surrendered);
+                }
             }
         }
         let rout = self.scene().rout;
@@ -634,11 +647,7 @@ impl Game {
             for u in self.units.iter_mut().filter(|u| !u.gone && u.side != side) {
                 if sight[u.hex] {
                     u.seen = Some((u.hex, self.tick));
-                    u.glimpse = if u.fake {
-                        [0.0, 12.0, 0.0, 0.0, 0.0]
-                    } else {
-                        u.force
-                    };
+                    u.glimpse = if u.fake { crate::works::DUMMY } else { u.force };
                     known[u.hex] = true;
                     for n in self.map.grid.around(u.hex).into_iter().flatten() {
                         near[n] = true;

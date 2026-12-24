@@ -291,6 +291,8 @@ lift = 10
 convoy_effort = 30
 column = 20
 load_secs = 5
+# Seconds that a column waits at a closed road, if its dump is lost. Else six times that. new
+patience = 45
 # Share of a column lost when the enemy catches it. new
 caught = 0.4
 # What a dump tries to keep: stages of need for the units on it. new

@@ -51,9 +51,16 @@ impl Hash {
             self.num(v as usize);
         }
         self.all(&u.force);
+        self.all(&u.glimpse);
+        u.way.iter().for_each(|&w| self.num(w));
         self.all(&u.full);
         self.all(&u.stock);
+        for v in u.then.iter().chain(&u.train).chain([&u.rearmed]) {
+            self.num(*v);
+        }
         self.num(u.train.len());
+        self.add(u.seen.map_or(0, |s| s.1));
+        self.all(&[u.adrift, u.order.map_or(0.0, |o| o.wait)]);
         self.add(u.scouted);
         self.all(&[u.green, u.morale]);
         self.all(&[u.work.map_or(0.0, |w| w.1)]);
@@ -101,6 +108,7 @@ impl Game {
         self.units.iter().for_each(|u| h.unit(u));
         // Units that lead themselves wait for these.
         self.plans.busy.iter().for_each(|&t| h.add(t));
+        self.plans.why.iter().for_each(|w| h.num(w.0 as usize));
         for g in &self.plans.general {
             h.num(g.temper as usize);
             h.num(g.skill as usize);
@@ -120,6 +128,9 @@ impl Game {
             h.all(&d.goods);
             h.all(&d.through);
             h.all(&[d.idle]);
+            h.all(&d.need);
+            h.num(d.born.0 as usize);
+            h.num(d.born.1);
         }
         for c in &self.columns {
             for v in [c.side, c.from, c.to, c.at, c.hex] {
@@ -133,7 +144,8 @@ impl Game {
             };
             h.all(&leg);
             h.all(&c.cargo);
-            h.all(&[c.trucks, c.step]);
+            c.way.iter().for_each(|&w| h.num(w));
+            h.all(&[c.trucks, c.step, c.stuck]);
         }
         if !self.gauge.is_empty() {
             self.gauge.iter().for_each(|&g| h.num(g as usize));
@@ -193,6 +205,12 @@ impl Game {
         for f in &self.forming {
             h.num(f.0 as usize);
             h.num(f.1);
+            h.all(&[f.2]);
+        }
+        for side in 0..2 {
+            h.num(self.plans.ahead[side] as usize);
+            h.add(self.plans.since[side]);
+            h.add(self.without[side]);
         }
         for b in &self.battles {
             h.num(b.hex);

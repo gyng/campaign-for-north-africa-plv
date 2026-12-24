@@ -125,7 +125,7 @@ pub extern "C" fn weigh(unit: i32, hex: i32) {
                 || (!g.units[i].gone && g.units[i].side == *side && g.units[i].goal == Some(hex))
         };
         let from: Vec<usize> = (0..g.units.len()).filter(|&i| sent(i)).collect();
-        let o = g.odds(&from, hex, *side);
+        let o = g.forecast(&from, hex, *side);
         h.odds.extend([
             o.attack,
             o.defence,

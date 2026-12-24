@@ -72,21 +72,45 @@ fn the_general_wants_what_the_campaign_asks_for() {
 
 #[test]
 fn units_that_the_computer_leads_stay_on_their_train() {
-    let mut g = quiet("olympic");
-    g.computer = [true, true];
-    let (mut rides, mut short) = (0, 0);
-    let mut left = vec![0; g.units.len()];
-    while g.over.is_none() {
-        g.step();
-        left.resize(g.units.len(), 0);
-        for (u, was) in g.units.iter().zip(&mut left) {
-            let now = u.train.len();
-            rides += (*was == 0 && now > 0) as u32;
-            // It got out with some way to go.
-            short += (*was > 1 && now == 0 && !u.gone) as u32;
-            *was = now;
+    let scene = number("olympic");
+    // One war has too few rides to tell.
+    let all = at_once(1..7, |seed| {
+        let mut g = Game::of(seed, scene, 0);
+        g.computer = [true, true];
+        let (mut rides, mut short) = (0, 0);
+        let mut left = vec![0; g.units.len()];
+        while g.over.is_none() {
+            // The enemy may stand on the line, and then everybody has to get out.
+            let shut: Vec<bool> = g
+                .units
+                .iter()
+                .map(|u| {
+                    let next = u.train.last();
+                    next.is_some_and(|&n| {
+                        g.enemy_on(n, u.side)
+                            || g.map
+                                .grid
+                                .around(n)
+                                .into_iter()
+                                .flatten()
+                                .any(|h| g.enemy_on(h, u.side))
+                    })
+                })
+                .collect();
+            g.step();
+            left.resize(g.units.len(), 0);
+            for (i, (u, was)) in g.units.iter().zip(&mut left).enumerate() {
+                let now = u.train.len();
+                rides += (*was == 0 && now > 0) as u32;
+                // It got out with some way to go.
+                let near = shut.get(i) == Some(&true);
+                short += (*was > 1 && now == 0 && !u.gone && !near) as u32;
+                *was = now;
+            }
         }
-    }
-    assert!(rides > 5, "{rides} rides");
+        (rides, short)
+    });
+    let (rides, short) = all.iter().fold((0, 0), |s, a| (s.0 + a.0, s.1 + a.1));
+    assert!(rides > 30, "{rides} rides");
     assert!(short * 4 < rides, "{short} of {rides} rides were cut short");
 }

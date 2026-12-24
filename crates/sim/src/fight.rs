@@ -94,15 +94,26 @@ impl Game {
             .collect()
     }
 
-    /// Guns next door join in.
-    fn barrage(&self, own: &[usize], side: usize, target: usize) -> f32 {
+    /// Guns next door join in. `guess` is for the other side, which counts what it has seen of them.
+    fn barrage(&self, own: &[usize], side: usize, target: usize, guess: bool) -> f32 {
         let guns: f32 = (0..self.units.len())
             .filter(|&i| {
                 let u = &self.units[i];
-                let near = own.contains(&i) || self.map.grid.distance(u.hex, target) <= 1;
-                near && u.can_act() && u.side == side && u.stock[AMMO] > 0.0
+                // The other side knows neither where it went since, nor what it has left to fire.
+                let at = if guess {
+                    u.seen.map(|s| s.0)
+                } else {
+                    Some(u.hex)
+                };
+                let near = at.is_some_and(|h| self.map.grid.distance(h, target) <= 1);
+                let loaded = guess || u.stock[AMMO] > 0.0;
+                u.side == side && (near || !guess && own.contains(&i)) && loaded && u.can_act()
             })
-            .map(|i| self.units[i].force[GUNS])
+            .map(|i| {
+                let u = &self.units[i];
+                let force = if guess { &u.glimpse } else { &u.force };
+                force[GUNS]
+            })
             .sum();
         let guns = guns + self.broadside(side, target);
         guns * rules().fight.gun_barrage
@@ -126,30 +137,42 @@ impl Game {
         list
     }
 
+    /// What really decides a round.
     pub fn odds(&self, from: &[usize], hex: usize, side: usize) -> Odds {
+        self.weigh(from, hex, side, false)
+    }
+    /// What the attacker has to go by: it takes dummy tanks for real ones, and does not know of every minefield.
+    pub fn forecast(&self, from: &[usize], hex: usize, side: usize) -> Odds {
+        self.weigh(from, hex, side, true)
+    }
+    fn weigh(&self, from: &[usize], hex: usize, side: usize, guess: bool) -> Odds {
         let f = &rules().fight;
         let from = &self.in_front(from)[..];
         let foe = self.units_on(hex, 1 - side);
         let sum = |list: &[usize], raw: fn(&Unit) -> f32| {
             list.iter().map(|&u| raw(&self.units[u])).sum::<f32>()
         };
-        let (mut attack, mut defence) =
-            (sum(from, Unit::attack), sum(&foe, Unit::defence).max(1.0));
+        let stands: fn(&Unit) -> f32 = if guess { Unit::looks } else { Unit::defence };
+        let (mut attack, mut defence) = (sum(from, Unit::attack), sum(&foe, stands).max(1.0));
         let raw = [attack / f.scale, defence / f.scale];
         let held =
             |fire: f32, raw: f32| 1.0 - (fire / (fire + raw * 1.5 + 1.0)).min(f.barrage_most);
         let (ours, theirs) = (
-            self.barrage(from, side, hex),
-            self.barrage(&foe, 1 - side, hex),
+            self.barrage(from, side, hex, false),
+            self.barrage(&foe, 1 - side, hex, guess),
         );
         let (a, d) = (attack * held(theirs, attack), defence * held(ours, defence));
         (attack, defence) = (a, d);
         let big = |list: &[usize]| list.iter().map(|&u| self.units[u].size).fold(0.0, f32::max);
-        let spirit = |list: &[usize]| {
+        let spirit = |list: &[usize], guess: bool| {
             let all: f32 = list.iter().map(|&u| self.units[u].size).sum();
             let led = |u: usize| self.rommel == Some(u);
             list.iter()
-                .map(|&u| self.units[u].spirit(led(u)) * self.units[u].size)
+                .map(|&u| {
+                    let v = &self.units[u];
+                    let own = if guess { v.morale } else { v.spirit(led(u)) };
+                    own * v.size
+                })
                 .sum::<f32>()
                 / all.max(0.1)
         };
@@ -157,8 +180,14 @@ impl Game {
         let fort = if town > 0.0 { town + 1.0 } else { 0.0 };
         let fort = fort.max(self.walls(hex));
         // Mines before the defenders, or under the attackers. [26.24]
-        let mined =
-            self.mined(hex, side) || from.iter().any(|&u| self.mined(self.units[u].hex, side));
+        let field = |h: usize| {
+            if guess {
+                self.known_mines(h, side)
+            } else {
+                self.mined(h, side)
+            }
+        };
+        let mined = field(hex) || from.iter().any(|&u| field(self.units[u].hex));
         let mines = if mined { rules().works.screen } else { 0.0 };
         let dug = foe.iter().map(|&u| self.units[u].dug()).fold(0.0, f32::max);
         // Both sides' wings go where the fights are.
@@ -168,7 +197,7 @@ impl Game {
             defence: defence / f.scale,
             ground: -rules().terrain[self.map.terrain[hex] as usize].shift - mines,
             dug: -dug.max(fort),
-            spirit: spirit(from) - spirit(&foe),
+            spirit: spirit(from, false) - spirit(&foe, guess),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
             air: (self.wings(side, Mission::Strike) - self.wings(1 - side, Mission::Strike))
                 * rules().air.strike
@@ -238,7 +267,7 @@ impl Game {
         let odds = self.odds(&from, hex, side);
         self.battles[b].edge = odds.total;
         self.battles[b].odds = odds;
-        let guns = self.barrage(&from, side, hex) + 60.0 * self.wings(side, Mission::Strike);
+        let guns = self.barrage(&from, side, hex, false) + 60.0 * self.wings(side, Mission::Strike);
         self.batter(hex, guns);
 
         // Anti-tank fire, both ways at once. [14.0]

@@ -65,15 +65,17 @@ fn only(g: &mut Game, keep: &[usize]) {
 }
 
 /// Its place among the campaigns of all theatres.
-fn garden() -> usize {
+fn number(key: &str) -> usize {
     let mut all = theatres().flat_map(|t| &t.scenarios);
-    all.position(|s| s.key == "garden").unwrap()
+    all.position(|s| s.key == key).unwrap()
+}
+fn garden() -> usize {
+    number("garden")
 }
 
 /// A campaign of any theatre by its key, where nobody moves unless told to.
 fn quiet(key: &str) -> Game {
-    let mut all = theatres().flat_map(|t| &t.scenarios);
-    let mut g = Game::of(1, all.position(|s| s.key == key).unwrap(), 0);
+    let mut g = Game::of(1, number(key), 0);
     g.computer = [false, false];
     g
 }

@@ -27,6 +27,26 @@ fn nobody_orders_the_other_side_about() {
         g.command(AXIS, Command::Air { job: 0, wings: 99 }),
         Err(Refusal::NoWings)
     );
+    // Less than none, as a page that cheats would send it.
+    let wings = usize::MAX;
+    assert_eq!(
+        g.command(AXIS, Command::Air { job: 0, wings }),
+        Err(Refusal::NoWings)
+    );
+}
+
+#[test]
+fn what_an_order_causes_is_told_once() {
+    let mut g = still();
+    let dump = g
+        .dumps
+        .iter()
+        .position(|d| d.side == AXIS && !matches!(d.base, Base::Edge | Base::Depot))
+        .unwrap();
+    g.command(AXIS, Command::Blow { dump }).unwrap();
+    let told = run(&mut g, 1.0);
+    let blown = told.iter().filter(|e| e.what == What::DumpBlown).count();
+    assert_eq!(blown, 1);
 }
 
 #[test]

@@ -275,6 +275,7 @@ row!(Supply {
     convoy_effort: f32,
     column: f32,
     load_secs: f32,
+    patience: f32,
     caught: f32,
     stock: f32,
     rail: f32,

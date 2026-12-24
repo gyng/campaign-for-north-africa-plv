@@ -34,7 +34,7 @@ pub struct Dump {
     pub side: usize,
     pub base: Base,
     /// What it was at first, and whose.
-    born: (Base, usize),
+    pub(crate) born: (Base, usize),
     pub town: Option<usize>,
     pub goods: Goods,
     /// The dump its trucks load at, and the way from there.
@@ -81,6 +81,8 @@ pub struct Column {
     pub trucks: f32,
     pub cargo: Goods,
     pub leg: Leg,
+    /// Seconds that it has stood before a road that is closed.
+    pub stuck: f32,
 }
 impl Column {
     pub fn resting(&self) -> bool {
@@ -185,7 +187,8 @@ impl Game {
             let base = match self.dumps[d].base {
                 // Its first owner knows how to fill it again.
                 _ if owner == side => was,
-                Base::Field => Base::Field,
+                // Even one that has lain cut off, for the quays are still there.
+                Base::Field if !port => Base::Field,
                 base => self.base_at(hex, side, port, port || base == Base::Railhead),
             };
             for lines in &mut self.lines {
@@ -226,10 +229,10 @@ impl Game {
                 Leg::Unloading(t) if t > 0.0 => self.columns[c].leg = Leg::Unloading(t - DT),
                 Leg::Unloading(_) => {
                     let col = &mut self.columns[c];
-                    let cargo = std::mem::take(&mut col.cargo);
                     col.leg = Leg::Back;
                     let d = &mut self.dumps[col.to];
                     if !d.gone && d.side == side {
+                        let cargo = std::mem::take(&mut col.cargo);
                         for (g, more) in d.goods.iter_mut().zip(cargo) {
                             *g += more;
                         }
@@ -242,6 +245,12 @@ impl Game {
     }
 
     fn roll_on(&mut self, c: usize, pace: f32) {
+        let col = &mut self.columns[c];
+        let to = &self.dumps[col.to];
+        if col.leg == Leg::Out && (to.gone || to.side != col.side) {
+            // Nobody is left to bring it to.
+            (col.leg, col.step, col.stuck) = (Leg::Back, 0.0, 0.0);
+        }
         let col = &self.columns[c];
         let out = col.leg == Leg::Out;
         let end = if out { col.way.len() - 1 } else { 0 };
@@ -250,6 +259,15 @@ impl Game {
             let more =
                 self.columns.iter().filter(|o| o.to == col.to).count() <= self.dumps[col.to].want;
             let col = &mut self.columns[c];
+            if !out {
+                // What could not be brought to where it was needed.
+                let home = &mut self.dumps[col.from];
+                if !home.gone && home.side == col.side {
+                    for (g, more) in home.goods.iter_mut().zip(std::mem::take(&mut col.cargo)) {
+                        *g += more;
+                    }
+                }
+            }
             if out {
                 col.leg = Leg::Unloading(rules().supply.load_secs);
             } else if good && more {
@@ -261,18 +279,38 @@ impl Game {
         }
         let next = col.way[if out { col.at + 1 } else { col.at - 1 }];
         // Trucks wait rather than drive into the enemy.
-        if self.shut(next, col.side) {
-            return;
-        }
-        let Some((cost, _)) = step_cost(self, true, col.hex, next) else {
-            return;
+        let step = step_cost(self, true, col.hex, next).filter(|_| !self.shut(next, col.side));
+        let Some((cost, _)) = step else {
+            return self.wait(c);
         };
         let col = &mut self.columns[c];
+        col.stuck = 0.0;
         col.step += pace / cost;
         if col.step >= 1.0 {
             col.step = 0.0;
             col.at = if out { col.at + 1 } else { col.at - 1 };
             col.hex = next;
+        }
+    }
+
+    /// A column waits a good while at a closed road, to be there when it opens: in tests an army whose trucks turned
+    /// back early did worse. Then it goes back with its load. One that cannot get home either is broken up, sooner if
+    /// its dump is lost, and its trucks find their own way.
+    fn wait(&mut self, c: usize) {
+        let col = &mut self.columns[c];
+        col.stuck += DT;
+        let to = &self.dumps[col.to];
+        let hopes = !to.gone && to.side == col.side;
+        let most = rules().supply.patience * if hopes { 6.0 } else { 1.0 };
+        if col.stuck < most {
+            return;
+        }
+        col.stuck = 0.0;
+        if col.leg == Leg::Out {
+            col.leg = Leg::Back;
+            col.step = 0.0;
+        } else {
+            col.trucks = 0.0;
         }
     }
 
@@ -297,7 +335,11 @@ impl Game {
             return;
         }
         let mut coming = b.goods;
-        for other in self.columns.iter().filter(|o| o.to == to) {
+        for other in self
+            .columns
+            .iter()
+            .filter(|o| o.to == to && o.leg != Leg::Back)
+        {
             for (sum, cargo) in coming.iter_mut().zip(other.cargo) {
                 *sum += cargo;
             }
@@ -426,6 +468,10 @@ impl Game {
 
     /// Hunger, thirst, pasta, and the workshops.
     fn feel(&mut self, u: usize, part: f32) {
+        // Canvas neither eats nor drinks.
+        if self.units[u].fake {
+            return;
+        }
         let r = rules();
         let hex = self.units[u].hex;
         let near = self.units[u].dump.is_some();
@@ -564,8 +610,10 @@ impl Game {
     }
     pub(crate) fn found(&mut self, side: usize, hex: usize) -> Result<(), Refusal> {
         self.can_found(side, hex)?;
-        self.dumps
-            .push(Dump::new(hex, side, Base::Field, self.map.town(hex)));
+        let town = self.map.town(hex);
+        let port = town.is_some_and(|t| self.map.towns[t].port > 0.0 && self.owner[t] == side);
+        let base = self.base_at(hex, side, port, false);
+        self.dumps.push(Dump::new(hex, side, base, town));
         self.tell(What::DumpFounded, side, hex, 0.0, 0.0);
         self.link(side);
         Ok(())
