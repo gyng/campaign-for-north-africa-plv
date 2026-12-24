@@ -58,3 +58,9 @@ capture = [1, 0.5, 1, 1]
 trains = [0.3, 0.6]
 # Few replacements reached either army.
 refit = 0.012
+# A unit with the enemy on every way home falls apart. Roadblocks behind them undid the British time after time.
+ringed = 6
+
+[fight]
+# On one road through the trees a beaten brigade was lost, not pushed back: Slim River, the Muar.
+pace = 1

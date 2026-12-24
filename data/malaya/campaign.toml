@@ -9,8 +9,14 @@ origin = ""
 kind = "campaign"
 trucks_new = [4, 4]
 weather = [0.58, 0, 0, 0.42]
-dug = [0, 1]
-sit = [0, 20]
+# Singapore's works faced the sea, and Percival had none built on the north shore until it was too late.
+dug = [0, 0]
+# III Indian Corps fell back from one stand to the next. It never went over to the attack.
+sit = [0, 30]
+# Yamashita's columns stopped every ten days or so to mend bridges and bring up rice and shells. With these the towns fall
+# within about a week of the real days: see `cna pace 96 scenario=singapore`.
+build = [1, 0]
+drive = [4, 0]
 seasons = []
 towns = []
 rout = 0
@@ -122,7 +128,7 @@ nation = "japanese"
 kind = "foot"
 stride = 1.6
 force = [13, 0, 4, 2, 0]
-morale = 3
+morale = 4
 at = "singora"
 [unit.singapore.inf41]
 name = "41st Infantry Regiment"
@@ -132,7 +138,7 @@ nation = "japanese"
 kind = "foot"
 stride = 1.6
 force = [13, 0, 4, 2, 0]
-morale = 3
+morale = 4
 at = "singora"
 [unit.singapore.inf21]
 name = "21st Infantry Regiment"
@@ -142,7 +148,7 @@ nation = "japanese"
 kind = "foot"
 stride = 1.6
 force = [13, 0, 3, 2, 0]
-morale = 3
+morale = 4
 stage = 8
 at = "singora"
 [unit.singapore.inf42]
@@ -153,7 +159,7 @@ nation = "japanese"
 kind = "foot"
 stride = 1.6
 force = [13, 0, 3, 2, 0]
-morale = 3
+morale = 4
 at = "patani"
 # The Saeki Detachment, first at Jitra.
 [unit.singapore.recon5]
@@ -239,7 +245,7 @@ kind = "foot"
 stride = 1.6
 force = [12, 0, 4, 2, 0]
 morale = 2
-stage = 12
+stage = 10
 at = "singora"
 [unit.singapore.guards3]
 name = "3rd Guards Regiment"
@@ -250,7 +256,7 @@ kind = "foot"
 stride = 1.6
 force = [12, 0, 4, 2, 0]
 morale = 1
-stage = 14
+stage = 12
 at = "singora"
 
 # --- 18th Division: Mutaguchi. The 56th lands at Kota Bharu, the 55th there at the end of December, the 114th at Singora in January.
@@ -262,7 +268,7 @@ side = 0
 nation = "japanese"
 kind = "foot"
 force = [15, 0, 3, 2, 0]
-morale = 3
+morale = 4
 at = "@102.33,6.2"
 [unit.singapore.inf55]
 name = "55th Infantry Regiment"
@@ -272,7 +278,7 @@ nation = "japanese"
 kind = "foot"
 stride = 1.3
 force = [10, 0, 3, 2, 0]
-morale = 3
+morale = 4
 stage = 9
 at = "kotabharu"
 [unit.singapore.inf114]
@@ -283,8 +289,8 @@ nation = "japanese"
 kind = "foot"
 stride = 1.6
 force = [18, 0, 5, 2, 0]
-morale = 3
-stage = 19
+morale = 4
+stage = 16
 at = "singora"
 
 # --- III Indian Corps: Heath. 11th Division on the west, 9th on the east. ---
@@ -353,7 +359,7 @@ kind = "motor"
 force = [7, 0, 2, 1, 0]
 morale = -1
 at = "kuantan"
-# The reserve, with the Argylls, who had trained in the jungle.
+# The reserve, with the Argylls, who had trained in the jungle. It went north in the first days to hold the road from Grik.
 [unit.singapore.indian12]
 name = "12th Indian Brigade"
 short = "12 Ind"
@@ -363,6 +369,7 @@ kind = "motor"
 force = [8, 0, 2, 1, 1]
 morale = 2
 at = "dickson"
+aim = "kangsar"
 [unit.singapore.volunteers]
 name = "Lines of Communication Brigade"
 short = "LoC"
@@ -393,6 +400,7 @@ kind = "motor"
 force = [10, 0, 3, 3, 0]
 morale = 1
 at = "mersing"
+# It laid the ambush at Gemas on 14 January.
 [unit.singapore.aus27]
 name = "27th Australian Brigade"
 short = "27 Aus"
@@ -402,6 +410,7 @@ kind = "motor"
 force = [10, 0, 3, 3, 0]
 morale = 1
 at = "kluang"
+aim = "gemas"
 
 # --- Fortress Singapore. ---
 [unit.singapore.malaya1]
@@ -410,8 +419,8 @@ short = "1 Mal"
 side = 1
 nation = "british"
 kind = "foot"
-force = [6, 0, 2, 1, 0]
-morale = 1
+force = [5, 0, 1, 1, 0]
+morale = 0
 at = "singapore"
 [unit.singapore.malaya2]
 name = "2nd Malaya Brigade"
@@ -419,11 +428,12 @@ short = "2 Mal"
 side = 1
 nation = "british"
 kind = "foot"
-force = [7, 0, 2, 1, 0]
-morale = 0
+force = [5, 0, 1, 1, 0]
+morale = -1
 at = "singapore"
 
 # --- Reinforcements, by convoy to Singapore. ---
+# It went straight to the Muar, and was destroyed there by 22 January.
 [unit.singapore.indian45]
 name = "45th Indian Brigade"
 short = "45 Ind"
@@ -434,6 +444,8 @@ force = [8, 0, 2, 1, 0]
 morale = -2
 stage = 11
 at = "singapore"
+aim = "muar"
+# Off its ships and to Batu Pahat within days.
 [unit.singapore.british53]
 name = "53rd Infantry Brigade"
 short = "53 Bde"
@@ -444,6 +456,7 @@ force = [8, 0, 2, 2, 0]
 morale = -1
 stage = 15
 at = "singapore"
+aim = "pahat"
 [unit.singapore.indian44]
 name = "44th Indian Brigade"
 short = "44 Ind"
@@ -460,8 +473,8 @@ short = "18 Div"
 side = 1
 nation = "british"
 kind = "motor"
-force = [14, 0, 5, 4, 0]
-morale = -1
+force = [12, 0, 3, 3, 0]
+morale = -2
 size = 5
 stage = 22
 at = "singapore"

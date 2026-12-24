@@ -32,6 +32,7 @@ fn main() {
         "play" => tell(number(1, 1), scene),
         "sweep" => sweep(number(1, 16), scene),
         "front" => front(number(1, 8), scene),
+        "pace" => pace(number(1, 48), scene),
         _ => sweep(number(0, 16), scene),
     }
 }
@@ -185,6 +186,92 @@ fn front(n: u32, scene: Scene) {
     }
 }
 
+/// When the first side first takes each town of worth, in days from the start, and how alive the war is on the way: to
+/// hold against what really happened. A town that falls in fewer than a tenth of the wars is left out.
+fn pace(n: u32, scene: Scene) {
+    let runs = many(n, |seed| {
+        let mut g = both(seed, scene);
+        let day = cna_sim::data::campaign(scene.0, scene.1).0.place.days;
+        let mut first = vec![f32::NAN; g.owner.len()];
+        let mut back = 0;
+        let mut weeks: Vec<[f32; 4]> = vec![];
+        while g.over.is_none() {
+            g.step();
+            let now = (g.stage() as f32 + g.stage_part()) * day;
+            let week = (now / 7.0) as usize;
+            if weeks.len() <= week {
+                weeks.resize(week + 1, [0.0; 4]);
+                for side in 0..2 {
+                    let mine = g.units.iter().filter(|u| !u.gone && u.side == side);
+                    weeks[week][side] = mine.map(|u| u.points()).sum();
+                }
+            }
+            for e in &g.events {
+                match e.what {
+                    What::Round => weeks[week][2] += 1.0,
+                    What::TownTaken if e.b == 0.0 => {
+                        let t = e.a as usize;
+                        weeks[week][3] += 1.0;
+                        if first[t].is_nan() {
+                            first[t] = now;
+                        }
+                    }
+                    What::TownTaken => back += 1,
+                    _ => {}
+                }
+            }
+        }
+        (g.over.unwrap_or(0), first, back, weeks)
+    });
+    let g = both(1, scene);
+    let mut rows: Vec<(f32, String)> = vec![];
+    for t in (0..g.owner.len()).filter(|&t| g.map.towns[t].worth >= 1.0) {
+        let mut days: Vec<f32> = runs
+            .iter()
+            .map(|r| r.1[t])
+            .filter(|d| !d.is_nan())
+            .collect();
+        if days.len() * 10 < runs.len().max(10) {
+            continue;
+        }
+        days.sort_by(f32::total_cmp);
+        let at = |share: f32| days[((days.len() - 1) as f32 * share) as usize];
+        let share = days.len() * 100 / runs.len();
+        rows.push((
+            at(0.5),
+            format!(
+                "{:12} day {:5.1}  ({:.0} to {:.0})  in {share}% of wars",
+                rules().towns[t].0,
+                at(0.5),
+                at(0.1),
+                at(0.9)
+            ),
+        ));
+    }
+    rows.sort_by(|a, b| a.0.total_cmp(&b.0));
+    rows.iter().for_each(|r| println!("{}", r.1));
+    println!("week   force          rounds  towns taken by the first side");
+    for w in 0..runs.iter().map(|r| r.3.len()).max().unwrap_or(0) {
+        let there: Vec<_> = runs.iter().filter_map(|r| r.3.get(w)).collect();
+        let mean = |i: usize| there.iter().map(|v| v[i]).sum::<f32>() / there.len() as f32;
+        println!(
+            "{:3} {:6.0} {:6.0} {:9.0} {:6.1}",
+            w + 1,
+            mean(0),
+            mean(1),
+            mean(2),
+            mean(3)
+        );
+    }
+    let count = |v: i32| runs.iter().filter(|r| r.0 == v).count();
+    let back = runs.iter().map(|r| r.2).sum::<usize>() as f32 / runs.len() as f32;
+    println!(
+        "{}: from +3 to -3 {:?}. Towns taken back: {back:.1} a war",
+        keys(scene.0),
+        [3, 2, 1, -1, -2, -3].map(count)
+    );
+}
+
 /// What one war came to.
 struct Run {
     over: i32,
@@ -250,18 +337,17 @@ fn keys(scene: usize) -> &'static str {
     all.nth(scene).map_or("", |s| s.key.as_str())
 }
 
-/// On half the cores, so the computer stays usable.
-fn sweep(n: u32, scene: Scene) {
-    let start = std::time::Instant::now();
+/// Plays `n` wars on half the cores, so the computer stays usable.
+fn many<T: Send>(n: u32, play: impl Fn(u32) -> T + Sync) -> Vec<T> {
     let next = AtomicU32::new(1);
     let from: u32 = std::env::var("FROM").map_or(0, |v| v.parse().unwrap());
     let hands = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
-    let mut runs: Vec<(u32, Run)> = std::thread::scope(|s| {
+    let mut runs: Vec<(u32, T)> = std::thread::scope(|s| {
         let work = || {
             let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed));
             seeds
                 .take_while(|&seed| seed <= n)
-                .map(|seed| (seed, war(seed + from, scene)))
+                .map(|seed| (seed, play(seed + from)))
                 .collect::<Vec<_>>()
         };
         let all: Vec<_> = (0..hands).map(|_| s.spawn(work)).collect();
@@ -270,17 +356,23 @@ fn sweep(n: u32, scene: Scene) {
             .collect()
     });
     runs.sort_by_key(|r| r.0);
-    for (seed, r) in &runs {
+    runs.into_iter().map(|r| r.1).collect()
+}
+
+fn sweep(n: u32, scene: Scene) {
+    let start = std::time::Instant::now();
+    let runs = many(n, |seed| war(seed, scene));
+    for (seed, r) in (1..).zip(&runs) {
         println!(
             "seed {seed:3} result {:+} at {:2}  rounds {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}",
             r.over, r.stage, r.rounds, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" ")
         );
     }
-    let count = |v: i32| runs.iter().filter(|(_, r)| r.over == v).count();
+    let count = |v: i32| runs.iter().filter(|r| r.over == v).count();
     println!(
         "{}: the Axis won {} of {n} in {:.1} s. Results from +3 to -3: {:?}",
         keys(scene.0),
-        runs.iter().filter(|(_, r)| r.over > 0).count(),
+        runs.iter().filter(|r| r.over > 0).count(),
         start.elapsed().as_secs_f32(),
         [3, 2, 1, -1, -2, -3].map(count)
     );

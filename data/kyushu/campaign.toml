@@ -17,7 +17,13 @@ weather = [0.74, 0, 0.06, 0.2]
 seasons = []
 dug = [0, 3]
 # The coastal divisions hold on where they are for the first week, and then the counter-attack comes.
-sit = [0, 3]
+# Ketsu-Go was to be decided on the beaches. After that the Japanese could only hold the hills; there was no fuel to do more.
+sit = [0, 36]
+# Sixth Army stops about every ten days to bring its dumps forward.
+build = [1, 0]
+drive = [3, 0]
+# The works that the Japanese dug behind the beaches from the spring of 1945. How strong each was is our estimate.
+forts = [["shibushi", "sendai", "ijuin", "miyakonojo"], ["kanoya", "kokubu"], ["kagoshima"]]
 towns = []
 rout = 0
 computer = true

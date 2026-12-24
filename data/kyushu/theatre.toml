@@ -62,7 +62,8 @@ storm_cost = 1.5
 [supply]
 # Wells and streams are everywhere.
 water = 0.03
-carry = [1.6, 8, 4, 12]
+# Sixth Army lands with its lorries full.
+carry = [3.2, 8, 4, 12]
 stores = 0.7
 # Whole divisions with ships' guns and heavy mortars behind them fire more than a brigade in the desert.
 ammo = 1.5
