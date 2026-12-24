@@ -62,6 +62,8 @@ impl Game {
             // Where nobody ships anything there is nothing to do over the sea.
             if rules().place.fleet || self.on_beaches() {
                 1.6
+            } else if self.fleets[foe].guns > 0.0 {
+                0.8
             } else {
                 0.0
             },

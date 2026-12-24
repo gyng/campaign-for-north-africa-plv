@@ -444,6 +444,8 @@ refit = 2
 # them in one. new
 harm = 0.006
 bombed = 0.25
+# Points of guns that each level of an enemy fort on a river bank takes off boats beside it in a stage. new
+battery = 0.15
 
 # Small parties behind the lines. See `raiders` of a scenario. [27.0]
 [raiders]

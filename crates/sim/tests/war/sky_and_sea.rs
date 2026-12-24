@@ -93,3 +93,25 @@ fn the_fleet_shells_the_coast_and_then_goes_home() {
     assert!(g.units[foe].points() < before);
     assert_eq!(g.command(CW, Command::Fleet { hex }), Err(Refusal::NoFleet));
 }
+
+#[test]
+fn gunboats_go_up_the_river_to_the_first_town_of_the_enemy() {
+    let mut g = watched(number("wuhan"));
+    let at = |g: &Game, key: &str| place(g, key);
+    // Matang is the first Chinese town above Anking, and Kiukiang lies behind it.
+    let (matang, kiukiang, hills) = (at(&g, "matang"), at(&g, "kiukiang"), at(&g, "wuning"));
+    assert!(g.in_reach(AXIS, matang));
+    assert!(!g.in_reach(AXIS, kiukiang) && !g.in_reach(AXIS, hills));
+    assert!(g.in_reach(CW, kiukiang) && !g.in_reach(CW, at(&g, "nanking")));
+    // Its fort shoots back, and an open bank does not.
+    let guns = g.fleets[AXIS].guns;
+    g.command(AXIS, Command::Fleet { hex: matang }).unwrap();
+    g.air = [[0; 6]; 2];
+    g.auto_air = [false; 2];
+    run(&mut g, 30.0);
+    assert!(g.fleets[AXIS].guns < guns);
+    let town = |key: &str| rules().towns.iter().position(|(k, _)| k == key).unwrap();
+    g.owner[town("matang")] = AXIS;
+    g.owner[town("hukow")] = AXIS;
+    assert!(g.in_reach(AXIS, kiukiang));
+}

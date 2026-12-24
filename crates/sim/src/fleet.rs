@@ -28,6 +28,9 @@ pub struct Party {
 impl Game {
     /// Whether the fleet of a side can shell a hex: on the coast or next to it, and in range of its port. [30.15, 30.21]
     pub fn in_reach(&self, side: usize, hex: usize) -> bool {
+        if !rules().place.river.is_empty() {
+            return self.map.is_land(hex) && self.up_river(side, hex);
+        }
         let port = rules().place.ends[side]
             .split(' ')
             .next()
@@ -36,19 +39,51 @@ impl Game {
             && self.map.from_sea[hex] <= 2
             && port.is_some_and(|p| self.map.grid.distance(p, hex) <= rules().fleet.range)
     }
+    /// Whether gunboats can come to a bank: no further than the first town on the way that the enemy holds. new
+    fn up_river(&self, side: usize, hex: usize) -> bool {
+        let at = self.map.stream[hex] as usize;
+        let mut towns = rules().place.river.iter();
+        let shut = |t: &String| self.holds(t) != side;
+        at != 255
+            && if side == 0 {
+                towns.position(shut).is_none_or(|bar| at <= bar)
+            } else {
+                towns.rposition(shut).is_none_or(|bar| at >= bar)
+            }
+    }
+    /// The share of a fleet's guns that reach a hex from the water beside it.
+    fn bears(&self, hex: usize) -> f32 {
+        if !rules().place.river.is_empty() {
+            return if self.map.stream[hex] == 255 {
+                0.0
+            } else {
+                1.0
+            };
+        }
+        // The big ships alone reach over the first hex of coast.
+        match self.map.from_sea[hex] {
+            0 | 1 => 1.0,
+            2 => 0.5,
+            _ => 0.0,
+        }
+    }
+    /// What the forts of the enemy on a river bank shoot off the boats beside them in a stage. new
+    fn battery(&self, side: usize, hex: usize) -> f32 {
+        if rules().place.river.is_empty() {
+            return 0.0;
+        }
+        let near = self.map.grid.around(hex).into_iter().flatten();
+        let forts = std::iter::once(hex)
+            .chain(near)
+            .filter_map(|h| self.map.town(h));
+        let forts = forts.filter(|&t| self.owner[t] != side);
+        forts.map(|t| self.map.towns[t].fort).sum::<f32>() * rules().fleet.battery
+    }
     /// Its guns, for a fight on this hex.
     pub(crate) fn broadside(&self, side: usize, hex: usize) -> f32 {
         let f = &self.fleets[side];
         match f.at {
-            Some(at) if self.map.grid.distance(at, hex) <= 1 && self.map.from_sea[hex] <= 2 => {
-                // The big ships alone reach over the first hex of coast.
-                f.guns
-                    * if self.map.from_sea[hex] <= 1 {
-                        1.0
-                    } else {
-                        0.5
-                    }
-            }
+            Some(at) if self.map.grid.distance(at, hex) <= 1 => f.guns * self.bears(hex),
             _ => 0.0,
         }
     }
@@ -98,7 +133,7 @@ impl Game {
             }
             // Bombers find ships close to the shore. [30.4]
             let bombs = self.wings(1 - side, Mission::Sea) * r.fleet.bombed * part;
-            self.fleets[side].guns = (f.guns - bombs).max(0.0);
+            self.fleets[side].guns = (f.guns - bombs - self.battery(side, at) * part).max(0.0);
             if self.fleets[side].wait <= 0.0 {
                 self.fleets[side] = Fleet {
                     at: None,

@@ -188,6 +188,7 @@ pub extern "C" fn layer_ptr(which: i32) -> *const u8 {
             3 => g.map.rail.as_ptr(),
             5 => h.views.fed.as_ptr(),
             6 => g.map.from_sea.as_ptr(),
+            7 => g.map.stream.as_ptr(),
             _ => h.views.sight.as_ptr(),
         }
     })

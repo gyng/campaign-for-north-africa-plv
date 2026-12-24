@@ -49,6 +49,8 @@ pub struct Map {
     pub towns: Vec<Town>,
     /// Hexes to the nearest sea, up to 255.
     pub from_sea: Vec<u8>,
+    /// On water that joins a theatre's river, and on the banks: the row of `river` of the nearest town. 255 is elsewhere.
+    pub stream: Vec<u8>,
     /// The town on each hex, plus one.
     town_at: Vec<u8>,
 }
@@ -89,6 +91,32 @@ impl Map {
             }
         }
     }
+    /// Out from every river town at once, over water alone, and then one hex up the banks.
+    fn follow_river(&mut self) {
+        let mut line = std::collections::VecDeque::new();
+        for (i, key) in rules().place.river.iter().enumerate() {
+            let hex = self.place(key);
+            self.stream[hex] = i as u8;
+            line.push_back(hex);
+        }
+        let mut wet = vec![];
+        while let Some(h) = line.pop_front() {
+            wet.push(h);
+            for n in self.grid.around(h).into_iter().flatten() {
+                if self.stream[n] == 255 && matches!(self.terrain[n], Sea | River) {
+                    self.stream[n] = self.stream[h];
+                    line.push_back(n);
+                }
+            }
+        }
+        for h in wet {
+            for n in self.grid.around(h).into_iter().flatten() {
+                if self.stream[n] == 255 {
+                    self.stream[n] = self.stream[h];
+                }
+            }
+        }
+    }
     pub fn new() -> Map {
         let r = rules();
         let grid = Grid {
@@ -103,6 +131,7 @@ impl Map {
             rail: vec![0; grid.len()],
             towns: vec![],
             from_sea: vec![255; grid.len()],
+            stream: vec![255; grid.len()],
             town_at: vec![0; grid.len()],
         };
         for h in 0..grid.len() {
@@ -153,6 +182,7 @@ impl Map {
                 worth: t.worth,
             });
         }
+        map.follow_river();
         for w in &r.ways {
             let stops: Vec<usize> = w.stops.iter().map(|s| map.place(s)).collect();
             for pair in stops.windows(2) {

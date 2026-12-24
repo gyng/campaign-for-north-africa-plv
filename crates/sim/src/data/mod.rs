@@ -314,6 +314,7 @@ row!(FleetRow {
     refit: f32,
     harm: f32,
     bombed: f32,
+    battery: f32,
 });
 row!(Raiders {
     pace: f32,

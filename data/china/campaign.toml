@@ -1,5 +1,6 @@
 # The Battle of Wuhan, 11 June to 27 October 1938. Strengths and places are our estimates from the order of battle in
-# Hsu Long-hsuen and Chang Ming-kai, History of the Sino-Japanese War, as Wikipedia gives it. A Chinese army had two or
+# Hsu Long-hsuen and Chang Ming-kai, History of the Sino-Japanese War, as Wikipedia gives it. The armies were
+# held against a second list, at krzzjn.com/show-354-77249.html, which adds the 18th. A Chinese army had two or
 # three divisions, most of them well below strength, and few guns.
 [scenario]
 origin = ""
@@ -36,6 +37,10 @@ endings = ["Hankow and Wuchang are both in Japanese hands, as they were in 1938.
   "Hankow held, and Kiukiang is in Chinese hands."]
 trucks = [500, 260]
 wings = [9, 5]
+# The river force of the 3rd Fleet: gunboats, torpedo boats and old destroyers with guns of 7.6 to 12 cm, from "The Japanese
+# navy in the battle of Wuhan" (Journal of the War of Resistance, 2024/3) and combinedfleet.com. China's navy had put most of its
+# guns ashore, into the forts at Matang, Hukow and Tienkiachen, and laid mines. The points are our estimate.
+warships = [10, 0]
 
 # Quiet places behind the Japanese front.
 [worth.wuhan]
