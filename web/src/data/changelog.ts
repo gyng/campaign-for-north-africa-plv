@@ -14,6 +14,20 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.47",
+    date: "2026-12-25",
+    title: "Fire and steel",
+    summary: "Live flames and clashing swords over a fight, on the map and on its card.",
+    kinds: {
+      Art: [
+        "The flames over a fight are drawn live by a shader. No two fires are alike, and they burn higher where more is thrown in.",
+        "The swords are shaded steel now. They clash, and sparks fly.",
+        "The card of a fight opens with the same sign: flames, swords, dice, losses and what helps each side.",
+      ],
+      Fixed: ["The labels of units no longer lie over the sign of a fight."],
+    },
+  },
+  {
     version: "0.46",
     date: "2026-12-25",
     title: "The dice",
