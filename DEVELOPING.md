@@ -19,6 +19,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - Edit `crates/sim`. It rebuilds and swaps in the same way, by playing your orders again from the start.
 - `node tools/shots.mjs [name…]` takes pictures of the whole game into `.shots/`. `node tools/frozen.mjs` serves a built copy that no edit reloads, and `node tools/frames.mjs` measures frame times on one.
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
+- `cna pace 96 scenario=singapore` tells on which day each town falls over many wars, and how lively each week is. Compare it with the real dates.
 - `GENERAL=1:5 npm run sweep -- 24` gives side 1 another sort of general: its temper (steady, bold, careful) plus four times its skill (easy, normal, hard).
 
 ## The dev menu
@@ -68,6 +69,7 @@ Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of
 - `[scenario]` in `rules.toml` has what only a war of many months needs: units that are sent away, new tanks, lost divisions that are formed again, and a computer that stops to build up. It is all off unless a campaign turns it on, as `africa/full.toml` does. `cna front 8 scenario=full` shows how far east the front is as such a war goes on.
 - A page is built for one theatre. `web/src/sim/travel.ts` loads the page again for a war in another one.
 - `lines.rs` keeps the searches behind the supply lines and mends them, because a long war needs them tens of thousands of times. Its test compares them with new ones.
+- `web/src/ui/link.ts` writes and reads the link to a set-up, `?campaign=singapore&side=commonwealth&skill=hard`. A new ruleset needs its key there.
 - `crates/sim` is the war itself. The same seed and orders always give the same war, which is also how saves work. `command.rs` is all a player can do, `view.rs` is all a player can see, `catalog.rs` the names and numbers that never change, `staff.rs` does the drudge work, and `brain.rs` is the computer's general.
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.

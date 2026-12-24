@@ -14,6 +14,7 @@ import { Log } from "../data/log.ts";
 import { useSyncExternalStore } from "react";
 import type { Odds } from "../sim/core.ts";
 import { type Note, type Op, opName, type Session, type Unit } from "../sim/session.ts";
+import type { Setting, Terms } from "./link.ts";
 import { type Settings, readSettings, writeSettings } from "./settings.ts";
 import { Duel } from "../net/duel.ts";
 import { Apm } from "./apm.ts";
@@ -267,6 +268,8 @@ export class Desk {
   /** What the player has tried, for the first steps. */
   readonly seen = new Set<string>(JSON.parse(localStorage.getItem(LEARNT) ?? "[]"));
   settings = readSettings();
+  /** The set-up that a link brought, until the player starts it or leaves it. It is not in the settings. */
+  offer: Setting | null = null;
   /** How many times the map has been drawn. */
   frames = 0;
   muted = localStorage.getItem("africa.muted") === "on";
@@ -407,6 +410,16 @@ export class Desk {
     this.settings = { ...this.settings, ...change };
     writeSettings(this.settings);
     this.touch();
+  }
+  /** How the next war is played: as the link says, or else as last time. */
+  get terms(): Terms {
+    const { clock, ruleset, skill, temper } = this.offer?.terms ?? this.settings;
+    return { clock, ruleset, skill, temper };
+  }
+  /** The player's own choice is remembered, also over a link. The rest of the link is not. */
+  agree(change: Partial<Terms>) {
+    if (this.offer) this.offer = { ...this.offer, terms: { ...this.offer.terms, ...change } };
+    this.choose(change);
   }
   mute = () => {
     this.muted = !this.muted;

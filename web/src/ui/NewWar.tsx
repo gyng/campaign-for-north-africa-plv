@@ -4,11 +4,13 @@ import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { WAR_PAGES } from "../data/wiki.ts";
 import type { Catalog } from "../sim/core.ts";
-import { WATCHER } from "../sim/session.ts";
+import { type Skill, type Temper, WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
-import { Choice } from "./kit.tsx";
+import { Choice, Switch } from "./kit.tsx";
+import { linkTo } from "./link.ts";
 import { savedWar } from "./resume.ts";
+import { Share } from "./Share.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
 
@@ -18,6 +20,9 @@ export type Start = (o: {
   scenario: number;
   ruleset?: number;
   seed?: number;
+  /** The computer's general. Without these it is the one in the settings. */
+  skill?: Skill;
+  temper?: Temper | "any";
 }) => void;
 type Kind = Catalog["scenarios"][number]["kind"];
 export const CLOCKS = [
@@ -191,7 +196,7 @@ export function Sides({
 /** The clock and the rules, as one line that opens. What was chosen last stays. */
 export function Terms({ rival = false }: { rival?: boolean }) {
   const desk = useDesk();
-  const { clock, ruleset, temper } = desk.settings;
+  const { clock, ruleset, temper } = desk.terms;
   const sort = SORTS.findIndex((s) => s.temper === temper);
   const { rulesets } = desk.session.catalog;
   const [open, setOpen] = useState(false);
@@ -210,19 +215,14 @@ export function Terms({ rival = false }: { rival?: boolean }) {
             name="Enemy general"
             options={SORTS}
             value={sort}
-            onPick={(i) => desk.choose({ temper: SORTS[i].temper })}
+            onPick={(i) => desk.agree({ temper: SORTS[i].temper })}
           />
           <p>{SORTS[sort].about}</p>
         </>
       )}
-      <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.choose({ clock: i ? 1 : 0 })} />
+      <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.agree({ clock: i ? 1 : 0 })} />
       <p>{CLOCKS[clock].about}</p>
-      <Choice
-        name="Rules"
-        options={rulesets}
-        value={ruleset}
-        onPick={(ruleset) => desk.choose({ ruleset })}
-      />
+      <Choice name="Rules" options={rulesets} value={ruleset} onPick={(ruleset) => desk.agree({ ruleset })} />
       <p>{rulesets[ruleset].about}</p>
     </div>
   );
@@ -231,7 +231,7 @@ export function Terms({ rival = false }: { rival?: boolean }) {
 /** How good the computer is. */
 function Level() {
   const desk = useDesk();
-  const { skill } = desk.settings;
+  const { skill } = desk.terms;
   return (
     <div className="terms ranks">
       <div role="radiogroup" aria-label="Difficulty">
@@ -240,7 +240,7 @@ function Level() {
             key={l.skill}
             role="radio"
             aria-checked={skill === l.skill}
-            onClick={() => desk.choose({ skill: l.skill })}
+            onClick={() => desk.agree({ skill: l.skill })}
           >
             <svg viewBox="0 0 40 32" aria-hidden="true">
               {l.badge}
@@ -259,13 +259,18 @@ function Level() {
 export type Steps = { picked: number | null; pick: (scenario: number) => void };
 
 export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; kind: Kind }) {
-  const { session, settings } = useDesk();
-  const [side, setSide] = useState(0);
+  const { session, terms, offer } = useDesk();
+  const [side, setSide] = useState(offer?.side ?? 0);
+  const [same, setSame] = useState(offer?.seed !== undefined);
+  const [number] = useState(offer?.seed ?? Math.floor(Math.random() * 1e9));
   const { demo } = session;
   const saved = useMemo(() => demo && !!savedWar(session), [demo, session]);
   if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
   const lost = !session.demo && !session.over;
-  const war = { side, strict: settings.clock === 1, scenario: picked, ruleset: settings.ruleset };
+  const seed = same ? number : undefined;
+  const { clock, ...others } = terms;
+  const war = { side, strict: clock === 1, scenario: picked, seed, ...others };
+  const { catalog } = session;
   return (
     <>
       <Briefing scenario={picked} />
@@ -275,6 +280,18 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
       <button className="big main" onClick={() => start(war)}>
         Start
       </button>
+      <div className="share">
+        <Share
+          title={catalog.scenarios[picked].name}
+          link={linkTo({ scenario: picked, side, terms, seed }, catalog, location.href)}
+        />
+        <Switch
+          name="Same war for everybody"
+          tip="Puts the seed in the link. The same seed and the same orders give the same war."
+          on={same}
+          onChange={setSame}
+        />
+      </div>
       {(lost || saved) && <p className="dim">This replaces the campaign you have now.</p>}
     </>
   );

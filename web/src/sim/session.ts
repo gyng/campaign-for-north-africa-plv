@@ -502,10 +502,16 @@ export class Session {
   get rivals() {
     return this.watching ? [0, 1] : [1 - this.side];
   }
-  /** Says what sort of generals the computer has. It is in the save, like an order. */
+  /**
+   * Says what sort of generals the computer has. It is in the save, like an order. The seed picks one of any sort,
+   * because the same seed must give the same war.
+   */
   appoint(skill: Skill, temper: Temper | "any") {
     for (const side of this.rivals) {
-      const kind = temper === "any" ? Math.floor(Math.random() * TEMPERS.length) : TEMPERS.indexOf(temper);
+      const kind =
+        temper === "any"
+          ? Math.floor(this.seed / TEMPERS.length ** side) % TEMPERS.length
+          : TEMPERS.indexOf(temper);
       this.send("general", side, kind + 4 * SKILLS.indexOf(skill));
     }
   }

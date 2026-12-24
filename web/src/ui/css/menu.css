@@ -97,6 +97,16 @@ a.link {
 .title span + span {
   font-size: 1.2895em;
 }
+/* A marker crosses the country out and writes the World over it. It takes no room of its own. */
+.title:has(.marker) {
+  position: relative;
+}
+.marker {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #14110ad0);
+}
 .title small {
   margin-top: 9px;
   color: var(--amber);

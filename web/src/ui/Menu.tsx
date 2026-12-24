@@ -6,12 +6,13 @@ import { date } from "../data/words.ts";
 import { Credits } from "./Credits.tsx";
 import { WATCHER, placeOf } from "../sim/session.ts";
 import { t } from "../lang/index.ts";
-import { useDesk } from "./desk.ts";
+import { type Desk, useDesk } from "./desk.ts";
 import { resume, savedWar } from "./resume.ts";
 import { Keys } from "./KeysPanel.tsx";
 import { Beta } from "./Beta.tsx";
 import { About } from "./About.tsx";
 import { DuelPage, invited } from "./DuelPage.tsx";
+import { Marker } from "./Marker.tsx";
 import { NewWar, type Start } from "./NewWar.tsx";
 import { GAMES } from "../data/links.ts";
 import { SettingsList } from "./SettingsList.tsx";
@@ -27,10 +28,23 @@ const TITLES = {
   changes: "Changes",
   credits: "Credits",
 };
+/** Where the menu opens. A room goes before a link to a campaign. */
+function opening({ duel, offer, session }: Desk): { page: Page; picked: number | null } {
+  if (invited() || (duel.on && !duel.playing)) return { page: "duel", picked: null };
+  if (!offer) return { page: "home", picked: null };
+  const war = session.catalog.scenarios[offer.scenario];
+  return { page: war?.kind === "skirmish" ? "skirmish" : "new", picked: war ? offer.scenario : null };
+}
 export function Menu({ start }: { start: Start }) {
   const desk = useDesk();
-  const [page, setPage] = useState<Page>(invited() || (desk.duel.on && !desk.duel.playing) ? "duel" : "home");
-  const [picked, pick] = useState<number | null>(null);
+  const [first] = useState(() => opening(desk));
+  const [page, setPage] = useState(first.page);
+  const [picked, setPicked] = useState(first.picked);
+  const pick = (scenario: number | null) => {
+    // Whoever goes elsewhere has their own settings again.
+    desk.offer = null;
+    setPicked(scenario);
+  };
   const turn = (to: Page) => {
     pick(null);
     setPage(to);
@@ -117,7 +131,10 @@ function Home({ start }: { start: Start }) {
       </p>
       <h1 className="title">
         <span>The Campaign for </span>
-        <span>North Afrika</span>
+        <span>
+          North Afrika
+          <Marker />
+        </span>
         <small>Pasta la Vista Edition</small>
       </h1>
       {(running || save) && (

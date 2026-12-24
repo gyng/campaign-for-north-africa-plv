@@ -18,6 +18,7 @@ import { pictureOf } from "./ui/Flag.tsx";
 import type { Start } from "./ui/NewWar.tsx";
 import { loaded, loading, stuck } from "./ui/loading.ts";
 import { openDesk } from "./ui/desk.ts";
+import { campaignIn, readLink, withoutLink } from "./ui/link.ts";
 import { resume } from "./ui/resume.ts";
 import "./ui/ui.css";
 
@@ -42,7 +43,7 @@ const trip = arrive();
 const core = await first(
   0.2,
   "Briefing the staff",
-  () => Core.load(whereTo(trip)),
+  () => Core.load(whereTo(trip, campaignIn(location.search))),
   "The game did not load. Check your connection and load the page again.",
 );
 const place = core.catalog.theatres[core.catalog.theatre];
@@ -52,6 +53,9 @@ const session = new Session(core);
 /** The war behind the menu is the first one on this map. */
 const backdrop = core.catalog.scenarios.findIndex((s) => s.theatre === core.catalog.theatre);
 const desk = openDesk(session);
+desk.offer = readLink(location.search, core.catalog);
+if (desk.offer)
+  history.replaceState(null, "", location.pathname + withoutLink(location.search) + location.hash);
 const demo = () => {
   desk.duel.leave();
   session.begin((Math.random() * 1e9) | 0, 0, { demo: true, scenario: backdrop });
@@ -150,6 +154,7 @@ barks.onLine = traffic.onLine = (line: Spoken) => {
 
 /** Everything that a new war clears away. */
 const enter = () => {
+  desk.offer = null;
   desk.clear();
   desk.set({ menu: false });
   desk.direct(session.watching);
@@ -162,12 +167,12 @@ const enter = () => {
 };
 const start: Start = (war) => {
   desk.duel.leave();
-  const { side, strict, scenario, ruleset } = war;
+  const { side, strict, scenario, ruleset, skill, temper } = war;
   if (!session.core.here(scenario)) return travel({ scenario, start: war });
   // A lesson does not touch the campaign that is saved.
   part();
   session.begin(war.seed ?? (Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
-  if (!session.lesson) session.appoint(desk.settings.skill, desk.settings.temper);
+  if (!session.lesson) session.appoint(skill ?? desk.settings.skill, temper ?? desk.settings.temper);
   enter();
 };
 desk.duel.onStart = (setup, seed, side) => {

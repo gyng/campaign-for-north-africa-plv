@@ -14,6 +14,27 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.39",
+    date: "2026-12-24",
+    title: "Malaya, Kyushu and a link to share",
+    summary:
+      "Fall of Singapore now goes south at about the pace of the real campaign, Operation Olympic is an even fight, and any set-up can be sent to a friend as a link.",
+    kinds: {
+      New: [
+        "Share a campaign: a button on the new campaign page copies a link that opens it with the side, clock, rules and enemy general you chose. With the switch beside it, everybody gets the same war.",
+        "On the title a brush crosses out North Afrika and writes the World over it.",
+      ],
+      Balance: [
+        "Fall of Singapore: the Japanese columns stop now and then to bring up supplies, so the British can stand at Kampar, the Slim and the Muar. The brigades that fought in Johore go there, and Singapore's garrison is weaker. Far fewer towns are retaken.",
+        "Operation Olympic: the Japanese hold the works they dug behind the beaches, and the Americans land with more fuel. Kagoshima falls in about half of the wars.",
+      ],
+      "Under the hood": [
+        "The same seed now gives the enemy the same general too.",
+        "A new report shows when each town falls over many wars, to compare with the real dates.",
+      ],
+    },
+  },
+  {
     version: "0.38",
     date: "2026-12-24",
     title: "A dev menu",
