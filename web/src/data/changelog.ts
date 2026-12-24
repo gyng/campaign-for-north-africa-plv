@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.45",
+    date: "2026-12-25",
+    title: "Fights that explain themselves",
+    summary: "The map now says who is ahead in a fight and why, what each round cost, and how it ended.",
+    kinds: {
+      New: [
+        "Under the bar over a fight: who is ahead, and what helps them most, such as defences, aircraft or firepower.",
+        "After each round, what it cost each side, next to the bar.",
+        "When a fight is over, how it came out: held off, driven out, or stopped.",
+        "Arrows from the units that attack. They run while the attack goes well.",
+      ],
+      Fixed: ["The bar over a fight slides from round to round. It used to jump."],
+    },
+  },
+  {
     version: "0.44",
     date: "2026-12-25",
     title: "Vietnam, 1972",
