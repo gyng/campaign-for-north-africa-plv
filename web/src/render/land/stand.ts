@@ -1,6 +1,7 @@
 // Many copies of things that never move: trees and houses. Each copy picks its own level of detail by its
 // distance, so nothing pops: near ones are swapped one by one, and the last level sinks into the ground.
 import * as THREE from "three";
+import { CUT, leafPicture } from "./leaves.ts";
 
 export type Level = {
   shape: THREE.BufferGeometry;
@@ -119,7 +120,10 @@ export class Stand {
     const looks = levels.map((l, i) => {
       const last = i === levels.length - 1;
       const side = THREE.DoubleSide;
-      const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side });
+      const leaves = l.shape.hasAttribute("uv")
+        ? { map: leafPicture(), alphaTest: CUT, alphaToCoverage: true }
+        : {};
+      const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side, ...leaves });
       const dark = new THREE.MeshDepthMaterial({ side });
       return {
         ...l,

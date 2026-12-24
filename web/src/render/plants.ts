@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { type Country, type Green, SEASON } from "../data/look.ts";
 import type { Ground } from "./ground.ts";
 import { ROWS_TURNED } from "./land/bake.ts";
-import { canopy, fir, giant, leafy, palm, planted, stone, thorn, tree } from "./land/flora.ts";
+import { canopy, fir, giant, leafy, oilPalm, palm, planted, stone, thorn, tree } from "./land/flora.ts";
 import { COARSE, EDGE } from "./land/frame.ts";
 import { type Copy, type Habit, type Level, lookFrom, Stand } from "./land/stand.ts";
 import { ROW, STANDS } from "./land/surface.ts";
@@ -207,7 +207,7 @@ function wet({ flora, green }: Country): Sort[] {
   if (jungly || green.wooded[1] > 0.4)
     for (const seed of [1, 2])
       sorts.push({
-        levels: woods((fine) => canopy(fine, seed), 10),
+        levels: woods((fine) => canopy(fine, seed, flora), 10),
         patch: 6,
         rules: [
           {
@@ -223,6 +223,20 @@ function wet({ flora, green }: Country): Sort[] {
       });
   if (jungly) {
     sorts.push(
+      // Wild palms, whose heads come up between the trees.
+      {
+        levels: woods((fine) => palm(fine ? 9 : 6, fine ? 2 : 1, 3, flora), 11, 26),
+        patch: 6,
+        rules: [
+          {
+            tries: 7,
+            size: [0.21, 0.28],
+            colour: "#b9cfa6",
+            chance: (s) => (s.garden > 0.45 && isJungle(s) ? 0.7 : 0),
+            suits: (p) => (under(p) ? smoothstep(p.clump, 0.35, 0.65) : 0),
+          },
+        ],
+      },
       {
         levels: woods((fine) => giant(fine, flora), 13, 44),
         patch: 12,
@@ -238,8 +252,8 @@ function wet({ flora, green }: Country): Sort[] {
       },
       {
         levels: [
-          near(palm(11, 3, 4, flora), 17),
-          { shape: palm(7, 2, 3, flora), from: 17, to: 60, shadow: true },
+          near(palm(11, 2, 4, flora), 15),
+          { shape: palm(8, 1, 3, flora), from: 15, to: 60, shadow: true },
         ],
         patch: 16,
         rules: [
@@ -325,8 +339,16 @@ export class Plants {
     });
     if (green) {
       const { groveA, woodB } = green.colours;
-      if (green.groves.rows)
-        this.stands.push(new Stand([near(planted(), STANDS[1])], this.rows(ground, groveA), 6, habit(null)));
+      if (green.groves.rows) {
+        const [rubber, oil] = this.rows(ground, groveA);
+        const [rubberTree, oilTree] = [planted, oilPalm].map((make) =>
+          woods((f) => make(f, country.flora), 11),
+        );
+        this.stands.push(
+          new Stand(rubberTree, rubber, 6, habit(null)),
+          new Stand(oilTree, oil, 6, habit(null)),
+        );
+      }
       if (green.avenues) {
         const poplar = woods((f) => leafy(f, 0.2, country.flora.trunk), 14, 60);
         this.stands.push(new Stand(poplar, this.avenues(ground, green, woodB), 16, habit(SEASON.turned)));
@@ -340,10 +362,10 @@ export class Plants {
     return { x, y: ground.height(x, z) - size * 0.04, z, turn: roll() * 6.28, size, colour: dye };
   }
   /** A plantation. The painted ground has a dot under each of these trees. */
-  private rows(ground: Ground, colour: string) {
+  private rows(ground: Ground, colour: string): [rubber: Copy[], oil: Copy[]] {
     const { land } = ground;
     const roll = dice(77);
-    const copies: Copy[] = [];
+    const [rubber, oil]: Copy[][] = [[], []];
     const [cos, sin] = [Math.cos(ROWS_TURNED) * ROW, Math.sin(ROWS_TURNED) * ROW];
     const far = Math.ceil((ground.width + ground.depth) / ROW);
     for (let j = -far; j < far; j++) {
@@ -354,10 +376,13 @@ export class Plants {
         if (x < 0 || z < 0 || x > ground.width - 1 || z > ground.depth - 1) continue;
         if (land.mark(x, z, 2) > -0.5 || land.wayOff(x, z) < 0.085 || land.bank(x, z, true) < 0.05) continue;
         if (roll() < 0.04 || ground.height(x, z) < 0.022) continue;
-        copies.push(this.one(ground, x, z, 0.085 + roll() * 0.025, colour, roll));
+        // Most estates grow rubber, and a few oil palms.
+        if (noise(x * 0.16 + 40, z * 0.16) > 0.68)
+          oil.push(this.one(ground, x, z, 0.095 + roll() * 0.015, "#a9bd8c", roll));
+        else rubber.push(this.one(ground, x, z, 0.09 + roll() * 0.03, colour, roll));
       }
     }
-    return copies;
+    return [rubber, oil];
   }
   /** Trees on both sides of some of the roads. */
   private avenues(ground: Ground, { avenues }: Green, colour: string) {

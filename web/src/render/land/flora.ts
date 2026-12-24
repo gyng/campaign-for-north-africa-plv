@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Country } from "../../data/look.ts";
 import { dice } from "../noise.ts";
 import { Kit } from "./kit.ts";
+import { TILE } from "./leaves.ts";
 
 type Spot = [x: number, y: number, z: number];
 type Dyes = Country["flora"];
@@ -10,7 +11,7 @@ const WHITE = "#ffffff";
 /** Leaves are set this angle apart, as plants do it. */
 const TURN = 2.39996;
 
-/** A date palm: a thin bent trunk and a head of arched fronds with toothed edges. */
+/** A palm: a thin bent trunk and a head of arched fronds. */
 export function palm(fronds: number, steps: number, sides: number, dyes: Dyes) {
   const kit = new Kit();
   const roll = dice(41);
@@ -18,37 +19,39 @@ export function palm(fronds: number, steps: number, sides: number, dyes: Dyes) {
   const rings = sides > 3 ? 5 : 2;
   for (let i = 0; i < rings; i++) {
     const [a, b] = [bend(i / rings), bend((i + 1) / rings)];
-    const g = new THREE.CylinderGeometry(0.026, 0.036, b[1] - a[1], sides, 1, true);
+    const g = new THREE.CylinderGeometry(0.02, 0.029, b[1] - a[1], sides, 1, true);
     kit.put(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), dyes.trunk, 0.7, true);
   }
-  const top = bend(1);
   for (let k = 0; k < fronds; k++) {
     const young = k / fronds;
-    const turn = k * TURN;
-    const long = (0.42 + roll() * 0.1) * (1 - young * 0.3);
-    const [rise, fall] = [0.12 + young * 0.95, 0.75 + roll() * 0.2];
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     const dry = k < 3 && steps > 2;
-    const at = (t: number, side: number): Spot => {
-      // Every second point is drawn in, so the edge looks like leaves.
-      const tooth = steps > 2 && Math.round(t * steps) % 2 ? 0.6 : 1;
-      const wide = side * long * 0.23 * Math.sin(Math.PI * Math.min(t * 0.85 + 0.12, 1)) * tooth;
-      const out = long * t * (1 - 0.12 * t);
-      const y = long * (rise * t - fall * t * t) - Math.abs(wide) * 0.45;
-      return [top[0] + cos * out - sin * wide, top[1] + y, top[2] + sin * out + cos * wide];
-    };
-    const lean: Spot = [cos * 0.35, 0.9, sin * 0.35];
-    const lit = (t: number) => (0.62 + 0.3 * young) * (0.75 + 0.45 * t);
-    for (let i = 0; i < steps; i++)
-      for (const side of [-1, 1]) {
-        const [t, u] = [i / steps, (i + 1) / steps];
-        const colour = dry ? dyes.palmDry : dyes.palm;
-        const [a, b, c, d] = [at(t, 0), at(u, 0), at(t, side), at(u, side)];
-        kit.face(a, b, c, colour, [lit(t), lit(u), lit(t)], [lean, lean, lean]);
-        if (i + 1 < steps) kit.face(c, b, d, colour, [lit(t), lit(u), lit(u)], [lean, lean, lean]);
-      }
+    frond(kit, bend(1), k * TURN, (0.44 + roll() * 0.1) * (1 - young * 0.3), young, roll(), steps, dry, dyes);
   }
   return kit.done();
+}
+/** One leaf of a palm. The young ones stand up in the middle of the head, the old ones hang. */
+function frond(
+  kit: Kit,
+  top: Spot,
+  turn: number,
+  long: number,
+  young: number,
+  luck: number,
+  steps: number,
+  dry: boolean,
+  dyes: Dyes,
+) {
+  const [rise, fall] = [0.16 + young * 0.95, 0.72 + luck * 0.2];
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const at = (t: number, side: number): Spot => {
+    const wide = side * long * 0.27;
+    const out = long * t * (1 - 0.12 * t);
+    const y = long * (rise * t - fall * t * t) - Math.abs(wide) * 0.5;
+    return [top[0] + cos * out - sin * wide, top[1] + y, top[2] + sin * out + cos * wide];
+  };
+  const lean: Spot = [cos * 0.35, 0.9, sin * 0.35];
+  const lit = (t: number) => (0.8 + 0.4 * young) * (0.8 + 0.5 * t);
+  kit.card(TILE.frond, at, dry ? dyes.palmDry : dyes.palm, lit, () => lean, steps, steps > 1);
 }
 
 /** A lump with an uneven skin, dark below. */
@@ -102,92 +105,210 @@ export function stone(dyes: Dyes) {
   return kit.done();
 }
 
-/** The crown of a tree from above: a bulging dome, open below. `fine` is for the near ones. */
-function crown(kit: Kit, at: Spot, wide: number, tall: number, fine: boolean, seed: number, foot = 0.35) {
-  const [round, up] = fine ? [8, 3] : [5, 2];
-  const g = new THREE.SphereGeometry(1, round, up, seed, Math.PI * 2, 0, Math.PI * 0.62);
-  const flat = g.index ? g.toNonIndexed() : g;
-  const p = flat.getAttribute("position");
-  const kept: number[] = [];
-  const lean: number[] = [];
-  for (let i = 0; i < p.count; i += 3) {
-    for (let k = i; k < i + 3; k++) {
-      const [x, y, z] = [p.getX(k), p.getY(k), p.getZ(k)];
-      const r =
-        wide * (0.84 + 0.3 * Math.abs(Math.sin(x * 3.3 + seed) * Math.cos(z * 2.9 + seed * 2 + y * 2.1)));
-      kept.push(at[0] + x * r, at[1] + y * tall * (r / wide), at[2] + z * r);
-      const long = Math.hypot(x / wide, y / tall, z / wide) || 1;
-      lean.push(x / wide / long, y / tall / long, z / wide / long);
-    }
+/** How a crown is made. */
+type Crown = {
+  at: Spot;
+  wide: number;
+  tall: number;
+  seed: number;
+  tile: number;
+  /** Tufts of leaves over it, near and far. */
+  tufts: [near: number, far: number];
+  /** How much of it the dark heart fills. */
+  heart?: number;
+  /** How light it is. The crowns in the shade of others are darker. */
+  light?: number;
+};
+/**
+ * A crown: tufts of leaves that lie over a dark heart, each tipped its own way. The light falls on them as on the
+ * whole crown, so that it looks like one mass and not like a heap of cards.
+ */
+function crown(
+  kit: Kit,
+  { at, wide, tall, seed, tile, tufts, light = 1, heart: full = 0.84 }: Crown,
+  fine: boolean,
+) {
+  const roll = dice(seed * 57 + 3);
+  // Under the leaves of a distant one nobody can tell a dome from a cone, which has a third of the faces.
+  const heart = fine
+    ? new THREE.SphereGeometry(1, 6, 2, seed, Math.PI * 2, 0, Math.PI * 0.6)
+    : new THREE.ConeGeometry(1.05, 1.3, 5, 1, true).translate(0, 0.35, 0);
+  heart.scale(wide * full, tall * full, wide * full).translate(...at);
+  kit.put(heart, WHITE, 0.22 * light, true, 0.5 * light);
+  const count = tufts[fine ? 0 : 1];
+  for (let i = 0; i < count; i++) {
+    // Evenly over the dome, from its top to a little below its rim.
+    const up = 0.97 - (1.12 * (i + 0.35)) / count + (roll() - 0.5) * 0.12;
+    const turn = seed + i * TURN + (roll() - 0.5) * 0.6;
+    const ring = Math.sqrt(Math.max(1 - up * up, 0));
+    const way = new THREE.Vector3(Math.cos(turn) * ring, up, Math.sin(turn) * ring);
+    const reach = 0.8 + roll() * 0.28;
+    const mid = [at[0] + way.x * wide * reach, at[1] + way.y * tall * reach, at[2] + way.z * wide * reach];
+    const face = way.clone().multiplyScalar(0.9);
+    face.x += roll() - 0.5;
+    face.y += roll() * 0.6;
+    face.z += roll() - 0.5;
+    face.normalize();
+    const along = new THREE.Vector3(roll() - 0.5, roll() - 0.5, roll() - 0.5).cross(face).normalize();
+    const across = face.clone().cross(along);
+    const half = wide * (fine ? 0.44 : 0.72) * (0.82 + roll() * 0.36);
+    const spot = (t: number, s: number): Spot => {
+      const [a, b] = [(t * 2 - 1) * half, s * half];
+      return [
+        mid[0] + along.x * a + across.x * b,
+        mid[1] + along.y * a + across.y * b,
+        mid[2] + along.z * a + across.z * b,
+      ];
+    };
+    const bright = light * (0.84 + 0.26 * Math.max(up, -0.2)) * (0.88 + roll() * 0.24);
+    const lean = (t: number, s: number): Spot => {
+      const p = spot(t, s);
+      const n = new THREE.Vector3((p[0] - at[0]) / wide, (p[1] - at[1]) / tall + 0.25, (p[2] - at[2]) / wide);
+      n.normalize();
+      return [n.x, n.y, n.z];
+    };
+    kit.card(tile, spot, WHITE, () => bright, lean);
   }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
-  out.setAttribute("normal", new THREE.Float32BufferAttribute(lean, 3));
-  kit.put(out, WHITE, foot, true);
 }
-/** A piece of closed forest, about one wide: a few crowns that press against each other. */
-export function canopy(fine: boolean, seed: number) {
+/** A stem that may lean, from the ground to a crown. */
+function stem(kit: Kit, to: Spot, foot: number, top: number, colour: string, sides: number) {
+  const g = new THREE.CylinderGeometry(top, foot, to[1], sides, 1, true).translate(0, to[1] / 2, 0);
+  const p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getY(i) / to[1];
+    p.setXYZ(i, p.getX(i) + to[0] * t, p.getY(i), p.getZ(i) + to[2] * t);
+  }
+  kit.put(g, colour, 0.5, true);
+}
+
+/**
+ * A piece of closed forest, about one wide. Broad heads with gaps between them, as the big trees of the rainforest
+ * keep from touching, and smaller ones in their shade.
+ */
+export function canopy(fine: boolean, seed: number, dyes: Dyes) {
   const kit = new Kit();
   const roll = dice(seed * 31 + 7);
-  for (let k = 0; k < 4; k++) {
-    const turn = seed + k * 1.57 + roll() * 0.7;
-    const far = k ? 0.27 + roll() * 0.1 : 0.12;
-    const wide = 0.24 + roll() * 0.12;
+  for (let k = 0; k < 5; k++) {
+    const low = k > 2;
+    const turn = seed + k * (low ? 2.6 : 2.09) + roll() * 0.6;
+    const far = (low ? 0.34 : 0.25) + roll() * 0.09;
+    const wide = low ? 0.13 + roll() * 0.06 : 0.2 + roll() * 0.1;
+    const high = low ? 0.24 + roll() * 0.12 : 0.42 + roll() * 0.3;
+    const at: Spot = [Math.cos(turn) * far, high, Math.sin(turn) * far];
+    if (fine && !low) stem(kit, at, 0.02, 0.014, dyes.trunk, 3);
+    const tile = (k + seed) % 2 ? TILE.small : TILE.broad;
+    const tall = wide * (low ? 0.95 : 0.62 + roll() * 0.25);
     crown(
       kit,
-      [Math.cos(turn) * far, 0.34 + roll() * 0.26, Math.sin(turn) * far],
-      wide,
-      wide * 0.85,
+      { at, wide, tall, seed: seed + k * 3, tile, tufts: low ? [8, 2] : [17, 4], light: low ? 0.72 : 1 },
       fine,
-      seed + k * 3,
     );
   }
   return kit.done();
 }
-/** A giant that stands out of the forest: a pale bole under a broad head. */
+/** A giant that stands out of the forest: a pale bole on buttresses, limbs, and a head of separate domes. */
 export function giant(fine: boolean, dyes: Dyes) {
   const kit = new Kit();
-  kit.drum(0.022, 0.045, 0.72, [0, 0, 0], dyes.trunk, fine ? 5 : 3);
-  crown(kit, [0.02, 0.84, 0], 0.27, 0.15, fine, 2);
-  crown(kit, [-0.2, 0.76, 0.1], 0.17, 0.11, fine, 5);
-  crown(kit, [0.17, 0.74, -0.14], 0.18, 0.11, fine, 8);
+  stem(kit, [0.02, 0.74, 0], 0.036, 0.022, dyes.trunk, fine ? 6 : 3);
+  if (fine)
+    for (let k = 0; k < 4; k++) {
+      const [cos, sin] = [Math.cos(k * 1.57 + 0.4), Math.sin(k * 1.57 + 0.4)];
+      kit.face(
+        [0, 0, 0],
+        [cos * 0.1, 0, sin * 0.1],
+        [cos * 0.02, 0.17, sin * 0.02],
+        dyes.trunk,
+        [0.5, 0.6, 0.95],
+      );
+    }
+  const domes: [turn: number, far: number, high: number, wide: number][] = [
+    [0, 0.03, 0.93, 0.17],
+    [0.5, 0.22, 0.84, 0.15],
+    [1.9, 0.2, 0.8, 0.14],
+    [3.1, 0.23, 0.86, 0.15],
+    [4.5, 0.21, 0.78, 0.15],
+  ];
+  domes.forEach(([turn, far, high, wide], i) => {
+    const at: Spot = [Math.cos(turn) * far, high, Math.sin(turn) * far];
+    if (fine && i) {
+      const g = new THREE.CylinderGeometry(0.006, 0.013, Math.hypot(far, high - 0.62), 3, 1, true);
+      g.rotateZ(-Math.atan2(far, high - 0.62)).rotateY(-turn);
+      kit.put(g.translate(at[0] / 2, (0.62 + high) / 2, at[2] / 2), dyes.trunk, 0.8);
+    }
+    crown(kit, { at, wide, tall: wide * 0.55, seed: i * 3 + 2, tile: TILE.small, tufts: [12, 4] }, fine);
+  });
   return kit.done();
 }
 /** A broad tree with a round head, or a slim one such as birch or poplar, by how wide it is. */
 export function leafy(fine: boolean, wide: number, bark: string) {
   const kit = new Kit();
   const slim = wide < 0.3;
-  kit.drum(0.03, 0.045, 0.4, [0, 0, 0], bark, fine ? 5 : 3);
+  const tile = TILE.small;
+  stem(kit, [0, 0.45, 0], 0.042, 0.026, bark, fine ? 5 : 3);
   if (slim) {
-    crown(kit, [0, 0.42, 0], wide, 0.28, fine, 1);
-    crown(kit, [0.02, 0.74, 0.01], wide * 0.72, 0.27, fine, 4, 0.7);
+    crown(kit, { at: [0, 0.42, 0], wide, tall: 0.26, seed: 1, tile, tufts: [11, 3], light: 0.88 }, fine);
+    crown(
+      kit,
+      { at: [0.02, 0.72, 0.01], wide: wide * 0.74, tall: 0.27, seed: 4, tile, tufts: [11, 3] },
+      fine,
+    );
     return kit.done();
   }
-  crown(kit, [0.03, 0.62, 0], wide, 0.36, fine, 1);
-  crown(kit, [-wide * 0.55, 0.5, wide * 0.35], wide * 0.6, 0.22, fine, 4);
-  if (fine) crown(kit, [wide * 0.5, 0.48, -wide * 0.5], wide * 0.62, 0.22, fine, 7);
+  crown(kit, { at: [0.03, 0.62, 0], wide: wide * 0.92, tall: 0.34, seed: 1, tile, tufts: [17, 4] }, fine);
+  const low = { wide: wide * 0.6, tall: 0.22, tile, light: 0.88 };
+  crown(kit, { ...low, at: [-wide * 0.6, 0.47, wide * 0.38], seed: 4, tufts: [6, 2] }, fine);
+  if (fine) crown(kit, { ...low, at: [wide * 0.55, 0.45, -wide * 0.5], seed: 7, tufts: [6, 2] }, fine);
   return kit.done();
 }
-/** Fir and pine: cones on a short stem. */
+/** Fir and spruce: boughs in whorls round one stem, which hang at the foot and rise at the top. */
 export function fir(fine: boolean, dyes: Dyes) {
   const kit = new Kit();
+  const cone = new THREE.ConeGeometry(fine ? 0.16 : 0.22, 0.86, 5, 1, true).translate(0, 0.51, 0);
+  kit.put(cone, WHITE, 0.4, true, fine ? 0.75 : 1);
   if (fine) kit.drum(0.03, 0.04, 0.2, [0, 0, 0], dyes.trunk, 4);
-  const tiers = fine
-    ? [
-        [0.3, 0.1, 0.42],
-        [0.23, 0.36, 0.36],
-        [0.15, 0.62, 0.36],
-      ]
-    : [[0.27, 0.08, 0.9]];
-  tiers.forEach(([r, y, tall], i) => {
-    const g = new THREE.ConeGeometry(r, tall, fine ? 7 : 5, 1, true).rotateY(i * 0.7);
-    kit.put(g.translate(0, y + tall / 2, 0), WHITE, 0.45, true);
-  });
+  const whorls = fine ? 4 : 2;
+  for (let i = 0; i < whorls; i++) {
+    const t = i / whorls;
+    const boughs = fine ? 5 : 3;
+    for (let k = 0; k < boughs; k++) {
+      const turn = i * 0.7 + (k * 6.283) / boughs;
+      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      const long = 0.33 * (1 - t * 0.72);
+      const wide = long * (fine ? 0.62 : 1);
+      const high = 0.24 + t * 0.62;
+      const at = (u: number, s: number): Spot => [
+        cos * long * u - sin * wide * s,
+        high + long * (0.1 - (0.75 - t * 0.6) * u) - Math.abs(s) * wide * 0.3,
+        sin * long * u + cos * wide * s,
+      ];
+      const lean: Spot = [cos * 0.6, 0.75, sin * 0.6];
+      kit.card(
+        TILE.needle,
+        at,
+        WHITE,
+        (u) => 1 + 0.5 * u,
+        () => lean,
+        1,
+        fine,
+      );
+    }
+  }
   return kit.done();
 }
-/** A tree of a plantation, of which there are most: only a small round head. */
-export function planted() {
+/** A rubber tree of a plantation: a clean slim stem and a narrow head that leans a little. */
+export function planted(fine: boolean, dyes: Dyes) {
   const kit = new Kit();
-  crown(kit, [0, 0.6, 0], 0.48, 0.36, false, 1);
+  if (fine) stem(kit, [0.05, 0.6, 0.02], 0.045, 0.03, dyes.trunk, 3);
+  const at: Spot = [0.05, 0.64, 0.02];
+  crown(kit, { at, wide: 0.42, tall: 0.36, seed: 1, tile: TILE.small, tufts: [12, 4], heart: 0.6 }, fine);
+  return kit.done();
+}
+/** An oil palm: a short thick stem under a wide head that nearly touches its neighbours. */
+export function oilPalm(fine: boolean, dyes: Dyes) {
+  const kit = new Kit();
+  if (fine) stem(kit, [0, 0.42, 0], 0.07, 0.06, dyes.trunk, 4);
+  const count = fine ? 11 : 7;
+  for (let k = 0; k < count; k++)
+    frond(kit, [0, 0.42, 0], k * TURN, 0.74 - k * 0.02, k / count, 0.4, fine ? 2 : 1, false, dyes);
   return kit.done();
 }

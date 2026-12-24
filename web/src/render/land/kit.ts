@@ -1,5 +1,6 @@
 // Puts small shapes together from coloured pieces. The colour of each copy tints what is white.
 import * as THREE from "three";
+import { spotOf } from "./leaves.ts";
 
 type Spot = [x: number, y: number, z: number];
 
@@ -7,10 +8,20 @@ export class Kit {
   private at: number[] = [];
   private lean: number[] = [];
   private tint: number[] = [];
+  private cut: number[] = [];
+  private leafy = false;
   private c = new THREE.Color();
 
   /** One corner to the next, seen from the front. Without `lean` the face is flat. */
-  face(a: Spot, b: Spot, c: Spot, colour: string, shade = [1, 1, 1], lean?: Spot[]) {
+  face(
+    a: Spot,
+    b: Spot,
+    c: Spot,
+    colour: string,
+    shade = [1, 1, 1],
+    lean?: Spot[],
+    cut?: [number, number][],
+  ) {
     const [u, v] = [new THREE.Vector3(...b), new THREE.Vector3(...c)];
     const o = new THREE.Vector3(...a);
     const n = u.sub(o).cross(v.sub(o)).normalize();
@@ -19,10 +30,56 @@ export class Kit {
       this.at.push(...p);
       this.lean.push(...(lean?.[i] ?? [n.x, n.y, n.z]));
       this.tint.push(this.c.r * shade[i], this.c.g * shade[i], this.c.b * shade[i]);
+      this.cut.push(...(cut?.[i] ?? spotOf(0, 0, 0)));
     });
   }
-  /** Any ready shape, moved into place. It gets darker towards the ground by `foot`. */
-  put(g: THREE.BufferGeometry, colour: string, foot = 1, soft = false) {
+  /** A card with leaves on it. `at` tells where a point of it is: from its foot to its tip, and from side to side. */
+  card(
+    tile: number,
+    at: (along: number, side: number) => Spot,
+    colour: string,
+    shade: (along: number) => number,
+    lean: (along: number, side: number) => Spot,
+    steps = 1,
+    ridge = false,
+  ) {
+    this.leafy = true;
+    const strips = ridge
+      ? [
+          [-1, 0],
+          [0, 1],
+        ]
+      : [[-1, 1]];
+    for (let i = 0; i < steps; i++)
+      for (const [l, r] of strips) {
+        const [t, u] = [i / steps, (i + 1) / steps];
+        for (const corners of [
+          [
+            [t, l],
+            [u, l],
+            [t, r],
+          ],
+          [
+            [u, l],
+            [u, r],
+            [t, r],
+          ],
+        ]) {
+          const [a, b, c] = corners.map(([k, s]) => at(k, s));
+          this.face(
+            a,
+            b,
+            c,
+            colour,
+            corners.map(([k]) => shade(k)),
+            corners.map(([k, s]) => lean(k, s)),
+            corners.map(([k, s]) => spotOf(tile, (s + 1) / 2, 1 - k)),
+          );
+        }
+      }
+  }
+  /** Any ready shape, moved into place. Its light goes from `foot` below to `top` above. */
+  put(g: THREE.BufferGeometry, colour: string, foot = 1, soft = false, top = 1) {
     const flat = g.index ? g.toNonIndexed() : g;
     const p = flat.getAttribute("position");
     const n = flat.getAttribute("normal");
@@ -33,7 +90,7 @@ export class Kit {
     for (let i = 0; i < p.count; i += 3) {
       const corners = [i, i + 1, i + 2];
       const [a, b, c] = corners.map(spot);
-      const shade = corners.map((k) => foot + ((1 - foot) * (p.getY(k) - box.min.y)) / tall);
+      const shade = corners.map((k) => foot + ((top - foot) * (p.getY(k) - box.min.y)) / tall);
       this.face(
         a,
         b,
@@ -65,6 +122,7 @@ export class Kit {
       ["color", this.tint],
     ] as const)
       g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+    if (this.leafy) g.setAttribute("uv", new THREE.Float32BufferAttribute(this.cut, 2));
     return g;
   }
 }
