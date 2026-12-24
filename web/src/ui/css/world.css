@@ -708,7 +708,7 @@ body.low #labels {
 }
 .rolls p {
   display: grid;
-  grid-template-columns: 22px 1fr auto;
+  grid-template-columns: 22px 1fr;
   align-items: center;
   gap: 8px;
   margin: 3px 0;
@@ -719,23 +719,6 @@ body.low #labels {
 }
 .rolls b {
   font-variant-numeric: tabular-nums;
-}
-/* Below the line they have to go. The mark is what came up. */
-.nerve {
-  position: relative;
-  display: block;
-  height: 7px;
-  margin: 5px 0 8px 30px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #b5452c var(--need), #5d7d45 var(--need));
-}
-.nerve::after {
-  content: "";
-  position: absolute;
-  inset: -3px auto -3px calc(var(--roll) - 1.5px);
-  width: 3px;
-  background: #fff4dc;
-  outline: 1px solid #14110a;
 }
 @keyframes outcome {
   from,

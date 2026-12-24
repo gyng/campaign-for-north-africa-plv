@@ -3,7 +3,6 @@ import type { Battle } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Meter } from "./kit.tsx";
 import { expect } from "./odds.ts";
-import { Rolls } from "./Rolls.tsx";
 import { type Part, Sums } from "./Sums.tsx";
 
 export function FightSums({ b }: { b: Battle }) {
@@ -64,8 +63,7 @@ export function FightSums({ b }: { b: Battle }) {
         total="Difference"
         sides={[b.side, 1 - b.side]}
       />
-      <Rolls b={b} />
-      <p className="dim">What a round costs at that difference, give or take half:</p>
+      <p className="dim">What the next round is likely to cost:</p>
       <Meter
         name="Attackers"
         value={round.attacker / 15}
@@ -79,7 +77,7 @@ export function FightSums({ b }: { b: Battle }) {
         title={`Lost so far: ${Math.round(b.hurtDefender)}%`}
       />
       <Meter
-        name="Retreat"
+        name="Fall back"
         value={round.retreat}
         text={`${Math.round(round.retreat * 100)}%`}
         title={`Chance each round that the defenders have to go.${known ? "" : " Less if they were told to hold."}`}

@@ -11,7 +11,7 @@ export const sideName = (side: number) =>
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
 export function does(side: number, verb: string, bare = false) {
   const many = /Allies|Nations| and /.test(SIDES[side]);
-  const does = many ? verb : verb === "have" ? "has" : `${verb}s`;
+  const does = verb === "be" ? (many ? "are" : "is") : many ? verb : verb === "have" ? "has" : `${verb}s`;
   return bare ? does : `${sideName(side)} ${does}`;
 }
 export const REGIONS: [string, string, string] = ["", "", ""];

@@ -8,6 +8,7 @@ import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
 import { chance } from "./odds.ts";
 import { FightSums } from "./FightSums.tsx";
+import { Rounds } from "./Rounds.tsx";
 import { Clash } from "./Tug.tsx";
 import { Rich } from "./Rich.tsx";
 
@@ -81,13 +82,19 @@ function Fight({ hex }: { hex: number }) {
   const desk = useDesk();
   const { session } = desk;
   const b = session.battles.find((f) => f.hex === hex);
+  const past = desk.log.fightAt(hex);
   if (!b)
     return (
       <section className="card">
         <h2>Fight</h2>
-        <p className="dim">It is over. The log has how it went.</p>
+        {past?.rolls ? (
+          <Rounds fight={past} over />
+        ) : (
+          <p className="dim">It is over. The log has how it went.</p>
+        )}
       </section>
     );
+  const told = desk.log.fightAt(hex, b.side);
   const from = session.attackers(b).filter((u) => u.side === b.side);
   const to = [...session.units.values()].filter((u) => u.side !== b.side && u.hex === hex);
   return (
@@ -97,6 +104,12 @@ function Fight({ hex }: { hex: number }) {
       <p className="dim">
         {b.rounds ? `${chance(b.edge)[0]}, round ${b.rounds}, with the losses so far.` : "About to start."}
       </p>
+      {b.rounds > 0 && told && (
+        <>
+          <h3>Round by round</h3>
+          <Rounds fight={told} />
+        </>
+      )}
       <h3>Attackers</h3>
       <Units list={from} />
       <h3>Defenders</h3>

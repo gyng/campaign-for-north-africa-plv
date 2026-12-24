@@ -420,7 +420,12 @@ export class Labels {
           how: ["", ""],
         };
     if (b.rounds > known.rounds) {
-      known.cost = [b.hurtAttacker - known.hurt[0], b.hurtDefender - known.hurt[1]];
+      const now = [b.hurtAttacker, b.hurtDefender];
+      // A round takes its share of what was left.
+      known.cost = known.hurt.map((was, i) => ((now[i] - was) / Math.max(100 - was, 1)) * 100) as [
+        number,
+        number,
+      ];
       [known.rounds, known.hurt] = [b.rounds, [b.hurtAttacker, b.hurtDefender]];
     }
     this.fights.set(key, known);

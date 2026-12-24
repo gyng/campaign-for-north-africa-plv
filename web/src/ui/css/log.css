@@ -200,6 +200,104 @@
   opacity: 1;
 }
 
+/* A fight in the log: its line, a button for its rounds, and under both the rounds. */
+.entries .fought {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0 6px;
+}
+.entries .fought .dice {
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  color: var(--dim);
+}
+.entries .fought .dice:hover,
+.entries .fought .dice[aria-expanded="true"] {
+  color: var(--amber);
+}
+/* A fight round by round: two sides that shrink towards the middle. */
+.rounds {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.rounds p {
+  margin: 0;
+}
+.rounds .heads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.rounds .heads > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 6px;
+  align-items: center;
+}
+.rounds .heads > span:last-child {
+  grid-template-columns: 1fr auto;
+  text-align: right;
+}
+.rounds .heads > span:last-child img {
+  order: 1;
+}
+.rounds .heads small {
+  grid-column: 1 / -1;
+  order: 2;
+  color: var(--dim);
+}
+.rounds ol {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rounds ol button {
+  display: grid;
+  grid-template-columns: 38px 1fr 22px 1fr 38px;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 22px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.rounds ol button:hover {
+  background: #ffffff14;
+}
+.rounds ol button[aria-pressed="true"] {
+  background: #ffffff24;
+}
+.rounds ol b {
+  text-align: center;
+}
+.rounds ol span:first-child {
+  text-align: left;
+}
+.rounds ol span:last-child {
+  text-align: right;
+}
+.rounds ol i {
+  height: 10px;
+  border-radius: 2px;
+  --colour: #6c93ae;
+  background: linear-gradient(270deg, var(--colour) var(--left), #ffffff1a var(--left));
+}
+.rounds ol i.side1 {
+  --colour: #c9543a;
+}
+.rounds ol b + i {
+  background: linear-gradient(90deg, var(--colour) var(--left), #ffffff1a var(--left));
+}
+
 .credits {
   max-height: 60vh;
   overflow-y: auto;

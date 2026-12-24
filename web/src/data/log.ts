@@ -24,8 +24,21 @@ export type Entry = {
     from: number[];
     to: number[];
     side?: number;
+    /** The rounds, oldest first, and `rounds` says how many there were. Older saves have none. */
+    rolls?: Roll[];
   };
 };
+/** A round of a fight: the advantage, losses in percent, and three dice from 0 to 1. Short, because saves keep it. */
+export type Roll = [
+  edge: number,
+  costAttacker: number,
+  costDefender: number,
+  diceAttacker: number,
+  diceDefender: number,
+  diceStay: number,
+  /** What the last die had to reach. When we must not know it: -1 if the defenders stood, -2 if they had to go. */
+  need: number,
+];
 type Name = [id: number, row: number, group: number, arm: number];
 export type Kept = { entries: Entry[]; names: Name[] };
 
@@ -41,6 +54,8 @@ export const LASTING = new Set([
   "ships",
   "over",
 ]);
+/** Rounds of one fight that are kept. Few last as long. */
+const ROLLS = 40;
 /** Ticks without a round after which a fight is over. */
 const OVER = 150;
 const KINDS: Record<string, Kind> = {
@@ -99,10 +114,15 @@ export class Log {
     if (this.entries.filter(Log.passes).length > MOST)
       this.entries.splice(this.entries.findIndex(Log.passes), 1);
   }
+  /** What is known of the latest fight there. */
+  fightAt(hex: number, side?: number) {
+    return this.entries.findLast((n) => n.fight?.hex === hex && (side === undefined || n.fight.side === side))
+      ?.fight;
+  }
   private round(s: Session, e: GameEvent) {
     const { tick } = s.hud;
     const all = s.attackers(e);
-    const side = s.battles.find((b) => b.hex === e.hex)?.side ?? all[0]?.side;
+    const side = e.rolled?.side ?? s.battles.find((b) => b.hex === e.hex)?.side ?? all[0]?.side;
     // Both sides may attack out of the same hexes.
     const from = all.filter((u) => u.side === side).map((u) => u.id);
     const to = [...s.units.values()].filter((u) => u.hex === e.hex && u.side !== side).map((u) => u.id);
@@ -117,6 +137,21 @@ export class Log {
     const fight = entry.fight as NonNullable<Entry["fight"]>;
     fight.tick = tick;
     fight.rounds++;
+    if (e.rolled) {
+      const r = e.rolled;
+      const short = [
+        r.edge,
+        r.costAttacker,
+        r.costDefender,
+        r.diceAttacker,
+        r.diceDefender,
+        r.diceStay,
+        r.needStay,
+      ];
+      fight.rolls = [...(fight.rolls ?? []), short.map((v) => Math.round(v * 1000) / 1000) as Roll].slice(
+        -ROLLS,
+      );
+    }
     // Each round takes its share of what the one before has left.
     fight.hurt[0] = 100 - (100 - fight.hurt[0]) * (1 - e.a / 100);
     fight.hurt[1] = 100 - (100 - fight.hurt[1]) * (1 - e.b / 100);

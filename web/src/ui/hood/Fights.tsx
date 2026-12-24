@@ -4,6 +4,7 @@ import { useDesk } from "../desk.ts";
 import { FightSums } from "../FightSums.tsx";
 import { chance } from "../odds.ts";
 import { Rich } from "../Rich.tsx";
+import { Rounds } from "../Rounds.tsx";
 import { Led } from "./Led.tsx";
 import { Went } from "./Went.tsx";
 import { Pennant } from "./Who.tsx";
@@ -11,7 +12,7 @@ import { Pennant } from "./Who.tsx";
 const steps = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 
 export function Fights() {
-  const { session } = useDesk();
+  const { session, log } = useDesk();
   if (!session.battles.length) return <p className="dim">Nobody is fighting where you can see it.</p>;
   return (
     <div className="columns">
@@ -19,6 +20,7 @@ export function Fights() {
         const from = session.attackers(b).filter((u) => u.side === b.side);
         const to = [...session.units.values()].filter((u) => u.hex === b.hex && u.side !== b.side);
         const [text] = chance(b.edge);
+        const told = log.fightAt(b.hex, b.side);
         return (
           <section key={`${b.hex}:${b.side}`}>
             <h3>Fight {whereabouts(session, b)}</h3>
@@ -55,6 +57,7 @@ export function Fights() {
                 />
               </p>
             )}
+            {b.rounds > 0 && told && <Rounds fight={told} />}
             <FightSums b={b} />
           </section>
         );
