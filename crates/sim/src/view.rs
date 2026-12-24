@@ -99,7 +99,7 @@ pub const DUMP: [&str; 21] = [
     "far",
 ];
 pub const COLUMN: [&str; 8] = ["id", "side", "x", "z", "to", "loaded", "trucks", "heading"];
-pub const BATTLE: [&str; 18] = [
+pub const BATTLE: [&str; 22] = [
     "hex",
     "x",
     "z",
@@ -118,6 +118,11 @@ pub const BATTLE: [&str; 18] = [
     "air",
     "rawAttack",
     "rawDefence",
+    // From 0 to 1. `needStay` is below zero for whoever must not know it: it would tell what the defenders were ordered.
+    "diceAttacker",
+    "diceDefender",
+    "diceStay",
+    "needStay",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
 pub const HUD: [&str; 51] = [
@@ -380,6 +385,10 @@ impl Views {
                 o.air,
                 o.raw[0],
                 o.raw[1],
+                b.dice[0],
+                b.dice[1],
+                b.dice[2],
+                if all || b.side != side { b.need } else { -1.0 },
             ]);
         }
         self.towns.clear();

@@ -18,6 +18,10 @@ pub struct Battle {
     /// What tipped the last round, and what each side has lost so far, in percent: attacker, defender.
     pub odds: Odds,
     pub hurt: [f32; 2],
+    /// The dice of the last round, each from 0 to 1: how hard the attackers hit, how hard the defenders hit, and whether these
+    /// stay. They have to go below `need`. Only for the eye: nothing reads them again.
+    pub dice: [f32; 3],
+    pub need: f32,
     live: bool,
 }
 
@@ -70,6 +74,8 @@ impl Game {
                     edge: 0.0,
                     odds: Odds::default(),
                     hurt: [0.0; 2],
+                    dice: [0.0; 3],
+                    need: 0.0,
                     live: true,
                 }),
             }
@@ -277,12 +283,20 @@ impl Game {
         self.shoot_tanks(&from, theirs);
         self.shoot_tanks(&foe, ours);
 
-        let luck = |g: &mut Game| g.rng.range(0.5, 1.5) * f.pace;
+        let luck = |g: &mut Game| {
+            let roll = g.rng.unit();
+            (roll, (0.5 + roll) * f.pace)
+        };
         let hold = foe.iter().any(|&u| self.units[u].stance == Stance::Hold);
-        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck(self);
-        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck(self);
-        let beaten = self.rng.unit()
-            < curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 };
+        let (theirs, luck_a) = luck(self);
+        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a;
+        let (ours, luck_d) = luck(self);
+        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d;
+        let stay = self.rng.unit();
+        let need = curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 };
+        let beaten = stay < need;
+        self.battles[b].dice = [ours, theirs, stay];
+        self.battles[b].need = need;
         for &u in &from {
             self.hurt(u, hurt_a, rules().effort.attack);
         }

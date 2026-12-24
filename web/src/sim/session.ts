@@ -219,6 +219,10 @@ export type Battle = Row<
   | "air"
   | "rawAttack"
   | "rawDefence"
+  | "diceAttacker"
+  | "diceDefender"
+  | "diceStay"
+  | "needStay"
 >;
 export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships">;
 /** What is counted for each side: towns taken, whole units lost, retreats, and truck points lost. */
