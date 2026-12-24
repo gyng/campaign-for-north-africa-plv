@@ -204,6 +204,7 @@ pub fn catalog(g: &Game) -> String {
     put("dump", words(DUMP));
     put("column", words(COLUMN));
     put("battle", words(BATTLE));
+    put("round", words(ROUND));
     put("town", words(TOWN));
     put("hud", words(HUD));
     put("mark", words(MARK));

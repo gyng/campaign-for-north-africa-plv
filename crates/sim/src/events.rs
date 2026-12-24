@@ -92,6 +92,20 @@ pub const EVENTS: [&str; 32] = [
     "well",
 ];
 
+/// A round of a fight with its dice. There is one for each `What::Round`, in the same order.
+#[derive(Clone, Copy, Debug)]
+pub struct Rolled {
+    pub hex: usize,
+    /// Who attacks.
+    pub side: usize,
+    pub edge: f32,
+    /// What it cost the attacker and the defender, in percent.
+    pub hurt: [f32; 2],
+    /// See `Battle::dice` and `Battle::need`.
+    pub dice: [f32; 3],
+    pub need: f32,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Event {
     pub what: What,

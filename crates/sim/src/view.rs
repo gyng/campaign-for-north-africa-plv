@@ -124,6 +124,19 @@ pub const BATTLE: [&str; 22] = [
     "diceStay",
     "needStay",
 ];
+/// A round that was just fought. The dice are as in `BATTLE`. For the attacker `needStay` only says how it came out:
+/// -1 when the defenders stood and -2 when they had to go.
+pub const ROUND: [&str; 9] = [
+    "hex",
+    "side",
+    "edge",
+    "costAttacker",
+    "costDefender",
+    "diceAttacker",
+    "diceDefender",
+    "diceStay",
+    "needStay",
+];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
 pub const HUD: [&str; 51] = [
     "tick",
@@ -208,6 +221,8 @@ pub struct Views {
     pub mind: Vec<f32>,
     /// What happened: kind, x, z, a, b, hex.
     pub events: Vec<f32>,
+    /// Rows of `ROUND`: one for each round among the events, in the same order.
+    pub rounds: Vec<f32>,
     /// Rows of `THING`.
     pub things: Vec<f32>,
     /// One for each hex this side can see.
@@ -432,6 +447,19 @@ impl Views {
                 self.events
                     .extend([e.what as u8 as f32, x, z, e.a, e.b, e.hex as f32]);
             }
+        }
+        self.rounds.clear();
+        for r in g.rolled.iter().filter(|r| all || g.sight[side][r.hex]) {
+            // That they went can be seen by all. Why they did not go is for the defenders to know.
+            let need = match (side == r.side, r.dice[2] < r.need) {
+                (true, true) => -2.0,
+                (true, false) => -1.0,
+                _ => r.need,
+            };
+            self.rounds
+                .extend([r.hex as f32, r.side as f32, r.edge, r.hurt[0], r.hurt[1]]);
+            self.rounds.extend(r.dice);
+            self.rounds.push(need);
         }
     }
 

@@ -35,7 +35,7 @@ pub mod works;
 pub use air::Mission;
 pub use cheat::Cheat;
 pub use command::{Command, Refusal};
-pub use events::{Event, What};
+pub use events::{Event, Rolled, What};
 pub use game::{Game, Outcome};
 pub use map::{Map, Terrain};
 pub use supply::{Base, Column, Dump, Leg};

@@ -341,3 +341,37 @@ fn breaking_off_and_coming_again_wins_no_rounds() {
     assert!(fair > 1);
     assert!(rounds(true) <= fair);
 }
+
+#[test]
+fn every_round_is_told_with_its_dice_and_only_the_attacker_is_left_in_doubt() {
+    use cna_sim::view::{Views, ROUND};
+    let mut g = still();
+    let brega = place(&g, "brega");
+    only(&mut g, &[0, 2, 5]);
+    put(&mut g, 5, brega);
+    for unit in [0, 2] {
+        g.command(AXIS, Command::Move { unit, to: brega }).unwrap();
+    }
+    let mut views = [0, 1, 2].map(|_| Views::default());
+    let mut rounds = 0;
+    for _ in 0..1200 {
+        g.step();
+        let told: Vec<_> = g.events.iter().filter(|e| e.what == What::Round).collect();
+        assert_eq!(told.len(), g.rolled.len());
+        for (e, r) in told.iter().zip(&g.rolled) {
+            assert_eq!((e.hex, e.a, e.b), (r.hex, r.hurt[0], r.hurt[1]));
+            assert!(r.dice.iter().all(|d| (0.0..1.0).contains(d)));
+        }
+        for (side, v) in views.iter_mut().enumerate() {
+            v.write(&g, side);
+            assert_eq!(v.rounds.len(), g.rolled.len() * ROUND.len());
+            for (row, r) in v.rounds.chunks(ROUND.len()).zip(&g.rolled) {
+                let went = r.dice[2] < r.need;
+                let said = if went { -2.0 } else { -1.0 };
+                assert_eq!(row[8], if side == r.side { said } else { r.need });
+            }
+        }
+        rounds += g.rolled.len();
+    }
+    assert!(rounds > 0);
+}

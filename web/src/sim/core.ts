@@ -114,6 +114,7 @@ export type Catalog = {
   dump: string[];
   column: string[];
   battle: string[];
+  round: string[];
   town: string[];
   hud: string[];
   mark: string[];
@@ -215,6 +216,7 @@ const VIEWS = [
   "mind",
   "advice",
   "things",
+  "rounds",
 ] as const;
 /** See `Why` in the sim. */
 export type Why =

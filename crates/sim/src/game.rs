@@ -1,6 +1,6 @@
 //! One war: its state, and what happens each tick.
 use crate::data::*;
-use crate::events::{Event, What};
+use crate::events::{Event, Rolled, What};
 use crate::fight::Battle;
 use crate::map::Map;
 use crate::rng::Rng;
@@ -44,6 +44,8 @@ pub struct Game {
     pub columns: Vec<Column>,
     pub battles: Vec<Battle>,
     pub events: Vec<Event>,
+    /// The rounds that were fought in the last step.
+    pub rolled: Vec<Rolled>,
     /// Which side holds each town.
     pub owner: Vec<usize>,
     /// How well each port works, out of its `levels`.
@@ -178,6 +180,7 @@ impl Game {
             columns: vec![],
             battles: vec![],
             events: vec![],
+            rolled: vec![],
             owner: r.towns.iter().map(|(k, _)| !axis(k) as usize).collect(),
             level,
             sky: Sky::Normal,
@@ -276,6 +279,7 @@ impl Game {
         enter(self.rules);
         // What orders have caused since the last step is still to be told.
         self.events.drain(..self.told.min(self.events.len()));
+        self.rolled.clear();
         if self.over.is_none() {
             self.advance();
         }

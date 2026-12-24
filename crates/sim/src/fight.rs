@@ -1,7 +1,7 @@
 //! Fights. Everyone sent at the same hex attacks it together, in rounds. [11.0 to 15.0]
 use crate::air::Mission;
 use crate::data::*;
-use crate::events::What;
+use crate::events::{Rolled, What};
 use crate::game::Game;
 use crate::unit::*;
 
@@ -291,7 +291,13 @@ impl Game {
         let (theirs, luck_a) = luck(self);
         let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a;
         let (ours, luck_d) = luck(self);
-        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d;
+        // Who was told to hold pays for it.
+        let dear = if hold && odds.total > 0.0 {
+            f.hold_loss
+        } else {
+            1.0
+        };
+        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d * dear;
         let stay = self.rng.unit();
         let need = curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 };
         let beaten = stay < need;
@@ -301,20 +307,21 @@ impl Game {
             self.hurt(u, hurt_a, rules().effort.attack);
         }
         for &u in &foe {
-            self.hurt(
-                u,
-                hurt_d
-                    * if hold && odds.total > 0.0 {
-                        f.hold_loss
-                    } else {
-                        1.0
-                    },
-                rules().effort.defend,
-            );
+            self.hurt(u, hurt_d, rules().effort.defend);
         }
-        self.battles[b].hurt[0] += hurt_a;
-        self.battles[b].hurt[1] += hurt_d;
+        // Each round takes its share of what the one before has left.
+        for (all, now) in self.battles[b].hurt.iter_mut().zip([hurt_a, hurt_d]) {
+            *all = 100.0 - (100.0 - *all) * (1.0 - now / 100.0).max(0.0);
+        }
         self.tell(What::Round, 2, hex, hurt_a, hurt_d);
+        self.rolled.push(Rolled {
+            hex,
+            side,
+            edge: odds.total,
+            hurt: [hurt_a, hurt_d],
+            dice: [ours, theirs, stay],
+            need,
+        });
         for &u in from.iter().chain(&foe) {
             let (full, now) = (self.units[u].full_points(), self.units[u].points());
             if !self.units[u].gone && now < full * f.shell {

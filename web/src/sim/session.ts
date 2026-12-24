@@ -272,7 +272,28 @@ export type Hud = Row<
   | "autoRaids"
   | `taken${0 | 1}`
 >;
-export type GameEvent = { type: string; x: number; z: number; a: number; b: number; hex: number };
+/** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
+export type Rolled = Row<
+  | "hex"
+  | "side"
+  | "edge"
+  | "costAttacker"
+  | "costDefender"
+  | "diceAttacker"
+  | "diceDefender"
+  | "diceStay"
+  | "needStay"
+>;
+export type GameEvent = {
+  type: string;
+  x: number;
+  z: number;
+  a: number;
+  b: number;
+  hex: number;
+  /** With an event of type `round`. */
+  rolled?: Rolled;
+};
 
 /** The side of somebody who watches both. */
 export const WATCHER = 2;
@@ -821,14 +842,20 @@ export class Session {
     }
     if (!emit) return;
     const e = core.view("events").slice();
-    for (let i = 0; i < e.length; i += 6)
+    const rounds: Rolled[] = [];
+    this.listed("rounds", catalog.round, rounds);
+    let next = 0;
+    for (let i = 0; i < e.length; i += 6) {
+      const type = catalog.events[e[i]];
       this.onEvent({
-        type: catalog.events[e[i]],
+        type,
         x: e[i + 1],
         z: e[i + 2],
         a: e[i + 3],
         b: e[i + 4],
         hex: e[i + 5],
+        rolled: type === "round" ? rounds[next++] : undefined,
       });
+    }
   }
 }

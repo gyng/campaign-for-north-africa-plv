@@ -165,7 +165,7 @@ fn view<T>(which: i32, f: impl FnOnce(&Vec<f32>) -> T) -> T {
         let v = &h.views;
         let all = [
             &v.units, &v.dumps, &v.columns, &v.battles, &v.towns, &v.hud, &v.events, &h.route,
-            &h.odds, &v.history, &v.film, &v.mind, &h.advice, &v.things,
+            &h.odds, &v.history, &v.film, &v.mind, &h.advice, &v.things, &v.rounds,
         ];
         f(all[which as usize])
     })
