@@ -58,6 +58,8 @@ export type FromRoom =
   /** Turns that had orders in them, and the last turn there was. */
   | { t: "past"; turns: [n: number, c: Given[]][]; n: number; done: boolean }
   | { t: "turn"; n: number; c?: Given[] }
+  /** The room slept or started anew. It has this many of our orders, and wants the others again. */
+  | { t: "again"; k: number }
   | { t: "peer"; here: boolean }
   | { t: "ready"; ready: Ready }
   /** Both were ready. */

@@ -107,14 +107,11 @@ test("the end of a war is told, with its film", async () => {
   s.core.computer(0, true);
   const news = [];
   s.onEvent = (e) => news.push(e.type);
-  // The last tick comes right after another one, when a page could skip it.
-  let [told, before] = [0, 0];
-  s.watch(() => told++);
-  while (!s.over) {
-    before = told;
-    s.run(1);
-  }
-  assert.ok(told > before);
+  // The page counts ticks and tells of every third one, but always of the last.
+  let told = false;
+  s.watch(() => (told ||= s.over));
+  while (!s.over) s.advance(0.1);
+  assert.ok(told);
   assert.equal(news.filter((n) => n === "over").length, 1);
   const film = new Film(s);
   assert.ok(film.stills.length > 20 && film.end > film.start, `${film.stills.length} stills`);

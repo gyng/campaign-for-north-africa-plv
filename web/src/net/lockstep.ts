@@ -19,6 +19,8 @@ const BEHIND = 12;
 type Line = {
   order(k: number, c: Order[]): void;
   at(n: number, d: number): void;
+  /** Asks for every turn after `n`. */
+  from(n: number): void;
   digest(): number;
 };
 
@@ -66,11 +68,21 @@ export class Lockstep {
   again(k: number) {
     // After a reload the room knows of orders that this page does not. New ones are counted on from there.
     if (this.given < k) this.given = this.back = k;
+    // A room that slept has forgotten what it had put in no turn yet. If this page has forgotten it too, it is gone.
+    else if (k < this.back) [this.given, this.back] = [k + this.pending.length, k];
     const lost = this.pending.slice(Math.max(0, k - this.back));
     if (lost.length) this.line.order(this.given - lost.length, lost);
   }
+  /** Turns between the last known one and now are on their way. */
+  private asking = false;
+  ask() {
+    this.asking = true;
+    this.line.from(this.known);
+  }
   hear(n: number, c: Given[] = []) {
     if (n <= this.known) return;
+    // One was missed. Played without it, the two wars would part. What is asked for has this one in it too.
+    if (n > this.known + 1) return void (this.asking || this.ask());
     this.known = n;
     if (c.length) this.turns.set(n, c);
     // When the clock has stood still, the old times mean nothing.
@@ -79,8 +91,11 @@ export class Lockstep {
     this.late.push(late);
     if (this.late.length > WINDOW) this.late.shift();
   }
-  recall(past: readonly (readonly [number, Given[]])[], n: number) {
+  /** The past comes in pieces, and counts when the last one is here. */
+  recall(past: readonly (readonly [number, Given[]])[], n: number, done = true) {
     for (const [at, c] of past) if (at > this.done) this.turns.set(at, c);
+    if (!done) return;
+    this.asking = false;
     this.known = Math.max(this.known, n);
     this.late = [];
   }

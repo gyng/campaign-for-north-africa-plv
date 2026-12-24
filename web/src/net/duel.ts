@@ -92,8 +92,16 @@ export class Duel {
   prepare(on: boolean) {
     this.room?.send({ t: "ready", on });
   }
+  /** Leaves by hand. Nobody would lead the other side of a war that has begun. */
+  quit() {
+    const { begun } = this;
+    this.leave();
+    if (begun) this.onQuit();
+  }
+  onQuit: () => void = () => {};
   /** Ends it for both. */
   leave() {
+    this.said = [];
     if (!this.room) return;
     this.room.send({ t: "end" });
     this.close();
@@ -136,12 +144,13 @@ export class Duel {
             this.room?.send({ t: "order", k: k + i, c: c.slice(i, i + MOST) });
         },
         at: (n, d) => this.room?.send({ t: "at", n, d }),
+        from: (n) => this.room?.send({ t: "from", n }),
         digest: () => this.session.core.digest(),
       });
       this.step.again(m.k);
-      this.room?.send({ t: "from", n: this.step.known });
+      this.step.ask();
     } else if (m.t === "past") {
-      step?.recall(m.turns, m.n);
+      step?.recall(m.turns, m.n, m.done);
       if (m.done) this.begin();
     } else if (m.t === "peer") {
       if (this.begun && m.here !== this.here)
@@ -157,6 +166,8 @@ export class Duel {
     } else if (m.t === "turn") {
       this.held = -1;
       step?.hear(m.n, m.c);
+    } else if (m.t === "again") {
+      step?.again(m.k);
     } else if (m.t === "hold") {
       this.held = m.side;
     } else if (m.t === "split") {
@@ -164,7 +175,7 @@ export class Duel {
       if (!step || this.splits++) return void (this.broken = true);
       step.rewind();
       this.begun = false;
-      this.room?.send({ t: "from", n: -1 });
+      step.ask();
     } else if (m.t === "chat") {
       this.said = [...this.said.slice(1 - LINES), { id: ++this.ids, side: m.side, text: m.text }];
       if (m.side !== this.side) this.onSaid();

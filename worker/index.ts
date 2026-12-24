@@ -159,6 +159,8 @@ export class Room extends DurableObject<Env> {
     // What was taken but had no turn yet is lost with the room, and the pages send it again.
     for (const { c } of sql.exec<{ c: string }>("SELECT c FROM turns"))
       for (const [side] of JSON.parse(c) as Given[]) this.taken[side]++;
+    // A room that nobody plays in is put to sleep with its lines open, so the pages have not noticed.
+    for (const side of [0, 1]) this.tell(side, { t: "again", k: this.taken[side] });
   }
   /** Orders taken from each side. */
   private taken = [0, 0];
@@ -265,7 +267,12 @@ export class Room extends DurableObject<Env> {
       if (!whole(m.k, 0, 1e9) || !Array.isArray(m.c) || m.c.length > MOST || !m.c.every(isOrder))
         return false;
       const k = this.taken[side];
-      if (m.k > k || k > GAME || this.queue.length > MOST * 4) return false;
+      if (k > GAME || this.queue.length > MOST * 4) return false;
+      // Those before it were lost with a room that slept.
+      if (m.k > k) {
+        this.say(from, { t: "again", k });
+        return true;
+      }
       // Those that came before are not taken again.
       for (const [op, a, b] of m.c.slice(k - m.k)) {
         this.queue.push([side, op, a, b]);

@@ -190,7 +190,6 @@ test("the clock waits for a page that is slow", async () => {
 test("a room listens only to what makes sense", async () => {
   const bad = [
     { t: "order", k: 0, c: [[0, 1]] },
-    { t: "order", k: 5, c: [[0, 1, 1]] },
     { t: "at", n: 1e6, d: 0 },
     { t: "from", n: "1" },
     { t: "chat", text: 4 },
@@ -207,6 +206,73 @@ test("a room listens only to what makes sense", async () => {
   for (let i = 0; i < 80; i++) say(b, { t: "chat", text: "spam" });
   assert.ok(await until(() => /stopped listening/.test(b.duel.over ?? "")), "too many at once");
   assert.equal(SHUT.rude, 4003);
+});
+
+test("orders given while the other is away outlive a room that sleeps", async () => {
+  const { a, b, code } = await war();
+  go(a);
+  await pass(1500);
+  b.drop();
+  await pass(500);
+  march(a, 1);
+  await pass(500);
+  // Its lines stay open, and nobody tells the page.
+  restart(code);
+  march(a, 2);
+  await pass(2000);
+  assert.ok(a.duel.on && !a.duel.over, "the room still listens");
+  const back = await page({ storage: b.storage });
+  assert.ok(await until(() => back.duel.playing && a.duel.here));
+  await pass(6000);
+  assert.equal(a.duel.link.pending.length, 0, "every order came back in a turn");
+  same(a, back, 4);
+});
+
+test("a page that is loaded again gets on with a room that then sleeps", async () => {
+  const { a, b, code } = await war();
+  go(a);
+  await pass(1500);
+  b.drop();
+  await pass(500);
+  march(a, 3);
+  await pass(500);
+  a.drop();
+  const again = await page({ storage: a.storage });
+  assert.ok(await until(() => again.duel.playing));
+  await pass(1000);
+  restart(code);
+  march(again, 1);
+  await pass(4000);
+  assert.ok(again.duel.on && !again.duel.over, "the room still listens");
+});
+
+test("a turn that was missed is asked for, and not played as empty", async () => {
+  const { a, b } = await war();
+  go(a);
+  await pass(2000);
+  const { link } = b.duel;
+  // The next turn is lost on the way.
+  const { hear } = link;
+  let lost = 0;
+  link.hear = (n, c) => (lost++ ? hear.call(link, n, c) : undefined);
+  march(a, 2);
+  await pass(8000);
+  assert.ok(lost > 1);
+  assert.equal(b.duel.splits, 0);
+  same(a, b, 4);
+});
+
+test("a war begun by two is never taken for one that can be saved", async () => {
+  const { a, b } = await war();
+  go(a);
+  await pass(1000);
+  assert.ok(a.session.shared);
+  b.drop();
+  await pass(500);
+  a.do(({ duel }) => duel.alone());
+  assert.ok(a.session.shared && !a.session.link);
+  a.session.begin(1, 0);
+  assert.ok(!a.session.shared);
 });
 
 test("the door refuses strangers and setups that are not one", async () => {
