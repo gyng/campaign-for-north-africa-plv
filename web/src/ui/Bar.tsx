@@ -22,6 +22,7 @@ import {
   Wind,
 } from "lucide-react";
 import { DAYS, SKIES, SKY_ABOUT, date, days, weatherNow } from "../data/words.ts";
+import { frosty } from "../data/look.ts";
 import { SPEEDS } from "../sim/session.ts";
 import { type Panel, useDesk } from "./desk.ts";
 import { Icon, Tip } from "./kit.tsx";
@@ -31,7 +32,7 @@ export function When() {
   const desk = useDesk();
   const { session } = desk;
   const { hud } = session;
-  const frost = hud.sky === 2 && session.theatre.look === "steppe";
+  const frost = hud.sky === 2 && frosty(session.theatre.look);
   const Sky = frost ? Snowflake : (SKY_ICONS[hud.sky] ?? CloudSun);
   return (
     <Tip

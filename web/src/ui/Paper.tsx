@@ -478,10 +478,14 @@ export function Paper() {
   const { banner } = PLANS[style];
   const own = fixed(style);
   const day = dateline(style, new Date(Date.parse(session.scene.from) + page.days[1] * 86400000));
-  const [ear, other, ...little] = notices(style, at);
+  // A sober paper has only news.
+  const [ear, other, ...little] = head.sober ? [] : notices(style, at);
   // They answer to the war as it stands, but do not change while the page is read.
   // oxlint-disable-next-line react/exhaustive-deps
-  const ads = useMemo(() => adverts(session, style, at, press), [session, style, at, press]);
+  const ads = useMemo(
+    () => (head.sober ? [] : adverts(session, style, at, press)),
+    [session, style, at, press],
+  );
   const Ear = ({ of: [title, text] }: { of: Notice }) => (
     <div className="ear">
       <strong>
@@ -492,7 +496,7 @@ export function Paper() {
   );
   const name = (
     <header>
-      <Ear of={ear} />
+      {ear ? <Ear of={ear} /> : <span />}
       <div className="nameplate">
         <p className="motto">
           <Say>{head.motto}</Say>
@@ -500,7 +504,7 @@ export function Paper() {
         <h1>{head.name}</h1>
         {head.english && <p className="english">{head.english}</p>}
       </div>
-      <Ear of={other} />
+      {other ? <Ear of={other} /> : <span />}
       <p className="line">
         <span>
           <Say>{own.number(at + 1)}</Say>
@@ -615,7 +619,7 @@ export function Paper() {
       </article>
     )),
     ...ads.map((ad) => <Advert key={String(ad.firm)} ad={ad} />),
-    <SmallPrint key="lines" title={own.small} lines={smalls(style, at)} />,
+    ...(head.sober ? [] : [<SmallPrint key="lines" title={own.small} lines={smalls(style, at)} />]),
     ...little.map(([title, text]) => (
       <div className="notice" key={String(title)}>
         <strong>

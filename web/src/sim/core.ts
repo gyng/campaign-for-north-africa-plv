@@ -18,6 +18,8 @@ export type UnitKind = {
   leaves: number;
   /** New tanks: from which stage, and a row of `tankRules`. */
   rearm: [stage: number, tank: number][];
+  /** It comes only while the enemy holds one of these towns. Empty for one that comes in any case. */
+  roused: string[];
 };
 export type TownKind = {
   key: string;
@@ -308,12 +310,13 @@ export class Core {
   command = (side: number, op: number, a: number, b: number) => this.x.command(side, op, a, b);
   refresh = () => this.x.refresh();
 
-  /** The hexes a unit would take, and the effort. Null if there is no way. */
+  /** The hexes a unit would take, and the effort. By sea it is none, and `sea` is how many stages. Null if there is no way. */
   plan(unit: number, to: number) {
     this.x.plan(unit, to);
     const v = Array.from(this.view("route"));
     const effort = v.pop();
-    return effort === undefined ? null : { way: v, effort };
+    if (effort === undefined) return null;
+    return effort < 0 ? { way: v, effort: 0, sea: -effort } : { way: v, effort };
   }
   /** What the computer would do in the player's place. */
   advise() {

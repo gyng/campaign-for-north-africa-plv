@@ -1,0 +1,58 @@
+# Who fought in Korea in 1950. A point is twice what it is in Africa, because most units are whole divisions: about two
+# companies of men, ten tanks or two batteries of guns. The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside the desert ones: a Sherman there has 7, 6, 5 and 5, and the M24 has the same gun
+# as that Sherman in a thin hull.
+[tank.t34]
+name = "T-34-85"
+gun = 9
+armour = 7
+attack = 5.6
+defence = 5
+fuel = 3
+wear = 0.9
+# A gun on the hull of a light tank, open at the top.
+[tank.su76]
+name = "SU-76"
+gun = 6
+armour = 2
+attack = 3.4
+defence = 3
+fuel = 2
+wear = 1
+[tank.chaffee]
+name = "M24 Chaffee"
+gun = 6
+armour = 3
+attack = 3.8
+defence = 3.6
+fuel = 2.5
+wear = 0.9
+# The 76 mm gun of the M4A3E8 with its shot of 1950 went through a T-34, and most battalions had M26s or M46s as well.
+[tank.easy8]
+name = "M4A3E8 and M26"
+gun = 10
+armour = 8
+attack = 5.8
+defence = 5.4
+fuel = 4
+wear = 1.1
+[tank.centurion]
+name = "Centurion"
+gun = 12
+armour = 10
+attack = 6
+defence = 6
+fuel = 4.5
+wear = 1.2

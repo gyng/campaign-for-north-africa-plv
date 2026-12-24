@@ -1,0 +1,109 @@
+# Korea, 25 June to 6 December 1950. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Korea"
+sides = ["North Korea and China", "United Nations"]
+flags = ["northkorean", "unitednations"]
+nations = ["northkorean", "american"]
+ends = ["manpojin sinuiju hyesanjin", "pusan"]
+# So that 44 stages are the 165 days from 25 June to 7 December.
+days = 3.75
+edge = "Railway from Manchuria"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "ridges"
+source = "Units, commanders and dates after Wikipedia. Coasts by Natural Earth, heights by SRTM. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+
+[terrain.clear]
+name = "Dry fields"
+[terrain.rough]
+name = "Bare hills"
+foot = 3
+motor = 5
+shift = 1.5
+[terrain.mountain]
+name = "Mountains"
+foot = 5
+motor = 0
+shift = 3
+[terrain.paddy]
+name = "Rice fields"
+motor = 4
+# Vehicles found fords in the Naktong and the Han, and engineers laid bridges under the water.
+[terrain.river]
+foot = 5
+motor = 9
+wear = 4
+shift = 2
+# China. The war stopped at the Yalu for the armies of the United Nations, and nobody can go there.
+[terrain.delta]
+name = "Manchuria"
+foot = 0
+motor = 0
+
+[way]
+road_motor = 0.8
+road_wear = 0.7
+
+[weather]
+# The rains of July and August, and then the winter that came down from Manchuria in November.
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+frost = [2, 2]
+
+[effort]
+# A stage here is 90 hours, not 56.
+foot = 13
+motor = 25
+armour = 28
+recon = 40
+
+[supply]
+water = 0.03
+stores = 0.7
+ammo = 1.1
+carry = [2, 8, 4, 12]
+trains = [0, 0]
+dumps = 14
+dump_gap = 4
+refit = 0.014
+# Drafts from the villages of the South filled the divisions of the North, with little training. The Eighth Army had ships
+# full of replacements from the end of August.
+drafts = [0.6, 3]
+ringed = 5
+rail = 1500
+beach = 900
+capture = [0.8, 0.4, 0.6, 1]
+
+[rail]
+ports = true
+relay = [4, 12]
+trains = [1800, 6000]
+ride = [20, 40]
+
+[ships]
+relief = 1
+mend = 0.3
+tripoli = 9000
+# The navies of the United Nations closed the coasts of the North in the first days.
+open = [false, true]
+
+[sealift]
+# Two divisions at once. The invasion fleet of September took about ten days from the ports.
+pace = [0, 40]
+room = 8
+least = 14
+beaches = ["inchon", "kunsan", "pohang", "samchok", "wonsan", "hungnam", "iwon", "chinnampo", "songjin", "haeju", "mokpo", "yosu"]
+
+[air]
+interdict = 0.05
+
+[command]
+garrison = 25
+nerve = [0.5, 0.3]
+
+[fight]
+pace = 1

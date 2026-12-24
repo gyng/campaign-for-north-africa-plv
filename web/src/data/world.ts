@@ -6,7 +6,7 @@ export type World = {
   head: string;
   text: string;
   page: string;
-  theatre?: "africa" | "burma" | "china" | "holland" | "malaya" | "russia";
+  theatre?: "africa" | "burma" | "china" | "holland" | "korea" | "malaya" | "russia";
 };
 
 export const WORLD: World[] = [
@@ -4794,5 +4794,257 @@ export const WORLD: World[] = [
     head: "Harry Hopkins, Roosevelt's friend, dies",
     text: "Harry Hopkins, who lived at the White House and carried President Roosevelt's messages to Churchill and Stalin, has died in New York at the age of 55. He had been ill for years. Before the war he gave work to millions of Americans.",
     page: "Harry Hopkins",
+  },
+  {
+    date: "1950-06-03",
+    head: "Annapurna climbed",
+    text: "A French party under Maurice Herzog has climbed Annapurna in Nepal. Herzog and Louis Lachenal reached the top. No higher summit has been reached before by anybody.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-08",
+    head: "Australia has a field marshal",
+    text: "Sir Thomas Blamey has been made a field marshal. He is the first Australian to hold that rank. He led the Australian army in the last war.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-16",
+    head: "Great stadium opened in Rio",
+    text: "The Maracanã stadium in Rio de Janeiro has been opened with a match between Rio and São Paulo, which Rio won. It has room for almost 200,000 people. The championship of the world begins there next week.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-17",
+    head: "Kidney given to another patient",
+    text: "Surgeons near Chicago have put the kidney of a woman who had just died into another patient. Dr Richard Lawler led the operation. It has not been done in this way before.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-20",
+    head: "Fast new electronic computer",
+    text: "The National Bureau of Standards in Washington has set its electronic computer to work. It is called SEAC. No faster machine of its kind is in use.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-24",
+    head: "World football cup begins",
+    text: "The championship of the world has begun in Rio de Janeiro, the first for twelve years. Brazil beat Mexico by four goals to none in front of 81,000 people.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-29",
+    head: "United States beat England at football",
+    text: "The football team of the United States has beaten England by one goal to none at Belo Horizonte. Joe Gaetjens scored in the first half. Hardly anybody had expected it.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-06-29",
+    head: "West Indies win at Lord's",
+    text: "The West Indies have beaten England by 326 runs at Lord's. It is their first victory in a Test match in England.",
+    page: "June 1950",
+  },
+  {
+    date: "1950-07-08",
+    head: "Eight million in New York",
+    text: "The new census counts 7,841,610 people in New York. London is still the larger city, with 8,390,941.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-10",
+    head: "Soap to come off the ration",
+    text: "The Minister of Food has told the House of Commons that soap will be free from rationing in September. It has been on the ration since February 1942.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-11",
+    head: "New programme for small children",
+    text: "The BBC has shown a new television programme for small children. It has a puppet in it called Andy Pandy.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-16",
+    head: "Uruguay are champions of the world",
+    text: "Uruguay have beaten Brazil by two goals to one in the last match of the football championship in Rio de Janeiro. About 200,000 people saw it. Brazil had been expected to win.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-18",
+    head: "Scientists speak on race",
+    text: "Eight scientists have written a statement on race for UNESCO in Paris. They say that mankind is one, and that all people belong to the same species.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-19",
+    head: "Round the world in a jeep that floats",
+    text: "Ben Carlin and his wife Elinore have left Halifax in Nova Scotia in a jeep that can swim. They want to go round the whole world in it, over land and sea.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-22",
+    head: "King Leopold back in Belgium",
+    text: "King Leopold of the Belgians has come home after six years abroad. The country is divided over him, and the opposition wants him to go.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-07-24",
+    head: "First rocket from Cape Canaveral",
+    text: "The American army has fired a rocket from Cape Canaveral in Florida for the first time. It was a German V-2 with a smaller American rocket on top.",
+    page: "July 1950",
+  },
+  {
+    date: "1950-08-01",
+    head: "Belgian king to step down",
+    text: "King Leopold has said that he will give up the throne in favour of his son Baudouin, who is 19. The country has been divided over him since the war.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-08-08",
+    head: "American woman swims the Channel",
+    text: "Florence Chadwick has swum from France to England in 13 hours and 22 minutes. No woman has done it faster. The old record stood for 24 years.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-08-15",
+    head: "Great earthquake in Assam",
+    text: "One of the strongest earthquakes ever measured has struck Assam in the north-east of India. Hundreds of people are dead, and hills have slid into the rivers.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-08-17",
+    head: "Indonesia becomes one republic",
+    text: "President Sukarno has proclaimed the Republic of Indonesia as a single state. It takes the place of the federation that was agreed with the Netherlands.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-08-22",
+    head: "Althea Gibson to play at Forest Hills",
+    text: "Althea Gibson has been accepted for the American tennis championships. No black player has been accepted there before.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-08-31",
+    head: "Television comes to Mexico",
+    text: "The first television station in Mexico has begun its programmes. It sends for three hours each evening.",
+    page: "August 1950",
+  },
+  {
+    date: "1950-09-06",
+    head: "Palace in Berlin pulled down",
+    text: "Workmen have begun to pull down the palace of the Hohenzollern kings in East Berlin. The government there does not want to keep the signs of the old Germany.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-09",
+    head: "Soap free again in Britain",
+    text: "After more than eight years soap can be bought in Britain without coupons. Each person had only three ounces a week.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-18",
+    head: "Television in Brazil",
+    text: "The first television station in Brazil has begun to send from São Paulo.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-22",
+    head: "Peace prize for Ralph Bunche",
+    text: "Dr Ralph Bunche of the United Nations will have the Nobel Peace Prize. He brought about the armistice between Israel and its neighbours last year. He is the first black man to win it.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-24",
+    head: "Smoke turns day into night",
+    text: "Smoke from forest fires in western Canada has darkened the sky over Ontario and a large part of the United States. In the afternoon lamps had to be lit.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-26",
+    head: "Blue sun over Europe",
+    text: "The smoke of the Canadian forest fires has crossed the Atlantic. In many places in Europe the sun and the moon looked blue.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-26",
+    head: "Eighty miners die in Derbyshire",
+    text: "Eighty men have died of gas from a fire in a coal mine at Creswell in Derbyshire. About 120 others came out alive.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-09-28",
+    head: "Indonesia joins the United Nations",
+    text: "Indonesia has been admitted to the United Nations as the 60th member.",
+    page: "September 1950",
+  },
+  {
+    date: "1950-10-02",
+    head: "New strip about children",
+    text: "Seven American newspapers have begun to print a comic strip called Peanuts, by Charles Schulz. It is about small children and the thoughts they have.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-14",
+    head: "New bridge at Tacoma",
+    text: "A new bridge over the Narrows at Tacoma has been opened. The first one there was torn apart by the wind ten years ago, four months after it was finished.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-16",
+    head: "New book for children by C. S. Lewis",
+    text: "A story for children by C. S. Lewis has come out in London. It is called The Lion, the Witch and the Wardrobe.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-18",
+    head: "Agreement to protect birds",
+    text: "An agreement to protect birds has been signed in Paris. Birds are to be left in peace when they breed and when they travel.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-26",
+    head: "House of Commons in its own hall again",
+    text: "The House of Commons has met in its new chamber. The old one was destroyed by German bombs in May 1941.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-29",
+    head: "King Gustaf of Sweden dies",
+    text: "King Gustaf V of Sweden has died at the age of 92. His son follows him as Gustaf VI Adolf.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-10-31",
+    head: "Black player in the basketball league",
+    text: "Earl Lloyd has played for Washington in the National Basketball Association. No black player had played in a match of that league before.",
+    page: "October 1950",
+  },
+  {
+    date: "1950-11-02",
+    head: "Bernard Shaw dies",
+    text: "George Bernard Shaw has died at his home in Hertfordshire. He was 94. He had broken his thigh in September when he fell in his garden.",
+    page: "November 1950",
+  },
+  {
+    date: "1950-11-04",
+    head: "Convention on human rights signed",
+    text: "Members of the Council of Europe have signed a convention on human rights in Rome. States promise in it to protect the freedom of everybody on their soil.",
+    page: "November 1950",
+  },
+  {
+    date: "1950-11-14",
+    head: "Dead Sea scrolls to be dated",
+    text: "A piece of linen from the cave of the Dead Sea scrolls has been sent to Dr Willard Libby in Chicago. He can tell the age of such things from the carbon in them.",
+    page: "November 1950",
+  },
+  {
+    date: "1950-11-24",
+    head: "New musical on Broadway",
+    text: "The musical Guys and Dolls by Frank Loesser has opened in New York. It is about gamblers and the Salvation Army.",
+    page: "November 1950",
+  },
+  {
+    date: "1950-11-24",
+    head: "Great storm in the eastern United States",
+    text: "A storm with snow and strong wind has struck the east of the United States. Hundreds of people have died, and many places are cut off.",
+    page: "November 1950",
   },
 ];

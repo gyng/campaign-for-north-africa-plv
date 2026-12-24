@@ -335,6 +335,8 @@ const ENGINES = {
     lamp: true,
     wide: 1.55,
   },
+  /** The Mikado of the Korean railways, 2-8-2, built for the standard gauge from 1927 on. */
+  mika: { lead: 1, drive: 4, trail: 1, wheel: 0.7, boiler: [0.92, 2.75], lamp: true, grid: true, wide: 1.5 },
   /** JNR D51, 2-8-2. */
   d51: { lead: 1, drive: 4, trail: 1, wheel: 0.7, boiler: [0.82, 2.55], ears: true, lamp: true, wide: 1.35 },
 } satisfies Record<string, Engine>;
@@ -359,6 +361,7 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - china: Japan sent 251 of its 9600s, changed to the standard gauge. The KF was built for the line from Canton to Hankow.
  * - russia: the E was the most common engine of the country. Germany relaid the lines and brought its own.
  * - kyushu: the D51 pulled Japan's goods trains.
+ * - korea: both sides ran the engines that the railway had before the country was divided.
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
   africa: [
@@ -388,6 +391,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   kyushu: [
     ["d51", 7, JAPAN, "ワム|23817"],
     ["d51", 7, JAPAN, "ワム|23817"],
+  ],
+  korea: [
+    ["mika", 7.4, CHINA, "조선|20 417"],
+    ["mika", 7.4, CHINA, "KNR|20417"],
   ],
 };
 export const EARLY: Set_ = ["mogul", 5.8, BRITAIN, "E.S.R.|18342"];

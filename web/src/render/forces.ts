@@ -19,6 +19,7 @@ const TRUCK: Kit = {
   american: "cmp",
   chinese: "gaz",
   soviet: "gaz",
+  northkorean: "gaz",
 };
 const GUN: Kit = {
   german: "lefh18",
@@ -28,6 +29,7 @@ const GUN: Kit = {
   american: "pounder25",
   chinese: "mountain75",
   soviet: "f22",
+  northkorean: "f22",
 };
 const AT: Kit = {
   german: "pak38",
@@ -37,6 +39,7 @@ const AT: Kit = {
   american: "pak38",
   chinese: "pak36",
   soviet: "gun45",
+  northkorean: "gun45",
 };
 const CAR: Kit = {
   german: "sdkfz222",
@@ -46,6 +49,7 @@ const CAR: Kit = {
   american: "marmon",
   chinese: "sdkfz222",
   soviet: "ba10",
+  northkorean: "jeep",
 };
 /** What they had in Holland in 1944, where it differs. */
 const WEST: { truck: Partial<Kit>; gun: Partial<Kit>; car: Partial<Kit>; at: Partial<Kit> } = {
@@ -62,7 +66,14 @@ const PACIFIC: typeof WEST = {
   at: { american: "gun57" },
   car: { american: "stuart" },
 };
-const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC };
+/** And for Korea in 1950. The guns of the Chinese came over the hills on mules. */
+const RIDGES: typeof WEST = {
+  truck: { american: "gmc", commonwealth: "gmc", chinese: "mules" },
+  gun: { american: "howitzer" },
+  at: { american: "gun57", commonwealth: "gun57" },
+  car: { american: "jeep", commonwealth: "jeep" },
+};
+const LATE: Record<string, typeof WEST> = { polder: WEST, island: PACIFIC, ridges: RIDGES };
 /** What they had in the hills round Imphal, where it differs: guns that mules could carry, and the 6-pounder. */
 const HILLS: { gun: Partial<Kit>; at: Partial<Kit> } = {
   gun: { commonwealth: "howitzer37", japanese: "mountain75" },
@@ -80,6 +91,11 @@ const RECON = 3;
 function tankOf(name: string, n: number): ModelName {
   if (/panther/i.test(name)) return "panther";
   if (/tiger/i.test(name)) return "tiger";
+  if (/su-76/i.test(name)) return "su76";
+  if (/t-34-85/i.test(name)) return "t3485";
+  if (/chaffee/i.test(name)) return "chaffee";
+  if (/centurion/i.test(name)) return "centurion";
+  if (/m4a3e8/i.test(name)) return n % 3 === 2 ? "pershing" : "easy8";
   if (/pershing/i.test(name)) return n % 4 === 3 ? "pershing" : "sherman";
   if (/chi-nu/i.test(name)) return n % 3 === 2 ? "chiha" : "chinu";
   if (/firefly/i.test(name)) return n % 4 === 3 ? "firefly" : "sherman";
@@ -112,6 +128,7 @@ const GERMANS = "1941-02-15";
 export const truckOf = (nation: Nation, id: number, { key, look }: Theatre, day: string): ModelName => {
   if (key === "burma" && (nation === "japanese" ? id % 3 : id % 3 === 2)) return "mules";
   if (look === "island" && nation === "american") return "dukw";
+  if (look === "ridges" && nation !== "northkorean") return id % 4 === 3 ? "jeep" : "gmc";
   return nation === "german" && look === "desert" && (id % 2 || day < GERMANS) ? "lancia" : TRUCK[nation];
 };
 /** What guards, and what attacks what is on the ground. */
@@ -124,6 +141,11 @@ const LAST_BIPLANES = "1942-01-24";
 /** The aircraft of a side on a day such as 1941-03-24. The Japanese Navy did much of the fighting over the Yangtze, and
  * Soviet pilots flew for China. Kyushu lay within reach of the Mitchells on Okinawa. */
 export function airOf(nation: Nation, { key, look }: Theatre, day: string): Air {
+  // Jets guarded, and Mustangs of the war before did most of the work near the ground.
+  if (look === "ridges")
+    return nation === "american"
+      ? { fighter: "shooting", bomber: "mustang" }
+      : { fighter: "yak9", bomber: "il10" };
   if (look === "island")
     return nation === "japanese"
       ? { fighter: "ki84", bomber: "ki67" }
@@ -230,14 +252,15 @@ export function manOf(
   const felt =
     country === "burma" && (key.startsWith("chindit") || (key.startsWith("indian") && n % 3 === 0));
   const own: Partial<Record<Nation, string>> = {
-    commonwealth: felt ? "slouch" : west || country === "burma" ? "tommy" : "allied",
+    commonwealth: felt ? "slouch" : west || country === "burma" || look === "ridges" ? "tommy" : "allied",
     japanese: "japanese",
     soviet: "soviet",
-    chinese: HELMETS.test(key) ? "axis" : "chinese",
+    chinese: look === "ridges" ? "volunteer" : HELMETS.test(key) ? "axis" : "chinese",
+    northkorean: "korean",
   };
   // The infantry of 1945 looked like the paratroops of the year before.
   const who =
-    (west && airborne(name)) || (look === "island" && nation === "american")
+    (west && airborne(name)) || ((look === "island" || look === "ridges") && nation === "american")
       ? "para"
       : (own[nation] ?? "axis");
   return `${who}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;

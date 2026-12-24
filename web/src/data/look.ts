@@ -7,6 +7,7 @@ export const NATION = {
   american: "#7f9a4e",
   chinese: "#4f86b0",
   soviet: "#b8433a",
+  northkorean: "#b5574a",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -19,6 +20,7 @@ export const COUNTER = {
   american: { base: "#9db06a", box: "#e8edd2", wood: "#4a5a28" },
   chinese: { base: "#83aac8", box: "#dce8f0", wood: "#2f4f69" },
   soviet: { base: "#cf6f5e", box: "#f3d9d0", wood: "#6e2720" },
+  northkorean: { base: "#b58ba0", box: "#eddfe6", wood: "#5a2f45" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" } as const;
@@ -50,6 +52,7 @@ export const PAINT: Record<Nation, string> = {
   american: "#6b6f45",
   chinese: "#6f7f74",
   soviet: "#5d6b45",
+  northkorean: "#5f6b47",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -59,6 +62,7 @@ export const UNIFORM: Record<Nation, string> = {
   american: "#8b8a5c",
   chinese: "#8a93a0",
   soviet: "#9a8f66",
+  northkorean: "#a3925f",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -89,6 +93,11 @@ export function dress(look: string, key = "") {
   if (key === "burma" || look === "island") CAMO.stripe = PAINT.japanese;
   // Dark grey was the only paint of the German army until 1943, but for the desert.
   if (look === "steppe") PAINT.german = "#626b71";
+  // Olive drab, and the mustard cotton of the Chinese winter coats.
+  if (look === "ridges") {
+    Object.assign(PAINT, { american: "#5c5f3f", commonwealth: "#545c3e" });
+    Object.assign(UNIFORM, { american: "#7d7b52", commonwealth: "#86794f", chinese: "#a8935c" });
+  }
   if (look !== "polder") return;
   Object.assign(PAINT, WEST.paint);
   Object.assign(UNIFORM, WEST.cloth);
@@ -109,7 +118,7 @@ export const SHOT = {
 export const SIDE = ["#36444f", "#b5472f"] as const;
 
 /** What a country looks like, and which sounds fit there. A theatre says which it is. */
-export type Look = "desert" | "jungle" | "polder" | "river" | "steppe" | "island";
+export type Look = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges";
 
 /** Ground colours of the small map, in the order of the sim's terrain. */
 const DESERT_GROUND = [
@@ -661,6 +670,107 @@ export const COUNTRY: Record<Look, Country> = {
       seasons: false,
     },
   },
+  // Korea: hills of pale granite with most of their pines cut for fuel, rice in the valleys, thatch and grey tiles. The
+  // leaves turn in October, and in November the snow comes.
+  ridges: {
+    land: {
+      plainA: "#a59d67",
+      plainB: "#8b8c52",
+      stonyA: "#bda585",
+      stonyB: "#99805f",
+      hillA: "#8b8755",
+      hillB: "#a08a62",
+      duneA: "#e4d4ab",
+      duneB: "#c9b385",
+      saltA: "#8a8a62",
+      saltB: "#6b6d4b",
+      fieldA: "#829750",
+      fieldB: "#cfb562",
+      fieldC: "#657f49",
+      rockA: "#c2b195",
+      rockB: "#83705a",
+      beachA: "#dccfa8",
+      scrubA: "#737645",
+      greenA: "#5b6d3f",
+      roadA: "#77695a",
+      trackA: "#9a7c55",
+      streetA: "#c4b08d",
+    },
+    flora: {
+      palm: "#798b4c",
+      palmDry: "#a08a4c",
+      trunk: "#6a5542",
+      juniper: "#3f5c3d",
+      olive: "#718549",
+      thorn: "#8d8351",
+      stone: "#8e8578",
+    },
+    town: {
+      walls: ["#d9c7a2", "#c7ae84", "#e8dfca", "#bda07a"],
+      roof: "#b59a63",
+      tile: "#5f6567",
+      shade: "#4c3b2e",
+      mole: "#a9a397",
+      green: "#57766a",
+      iron: "#4b4d4e",
+    },
+    water: { shallow: "#5fa7a0", deep: "#1b4d68", foam: "#eaece0" },
+    ground: [
+      "#35748c",
+      "#989656",
+      "#7b7166",
+      "#5f7043",
+      "#3f5838",
+      "#d6c799",
+      "#6c7a4e",
+      "#8d9d58",
+      "#7f7462",
+      "#5f8f96",
+      "#33532f",
+      "#4a6339",
+      "#b3a45c",
+      "#4d89a0",
+    ],
+    bounce: "#676c49",
+    green: {
+      colours: {
+        jungleA: "#46603a",
+        jungleB: "#8b8d50",
+        woodA: "#46603a",
+        woodB: "#8b8d50",
+        gloom: "#17291c",
+        groveA: "#6b7f47",
+        groveB: "#95954f",
+        riceA: "#7c9d4d",
+        riceB: "#d0b45a",
+        riceC: "#8a9c90",
+        bund: "#6f7347",
+        ploughed: "#94714e",
+        ditch: "#67744a",
+        riverA: "#7fa39a",
+        riverB: "#3f6f7a",
+        bank: "#8b8765",
+        brook: "#5b878a",
+      },
+      lie: [0.5, 1.2],
+      rock: 1,
+      wooded: [0.24, 0.5],
+      firs: 0.8,
+      bamboo: 0.04,
+      tilled: 0.85,
+      flooded: 0.34,
+      ripe: 0.25,
+      crops: [0.4, 0.62, 0.84],
+      plots: { wide: 6, blocks: 8, across: 7, along: 4, turned: 0.9, bent: 0.42 },
+      edges: 0.009,
+      groves: { rows: false, share: 0.05 },
+      broad: 1,
+      spring: 12,
+      avenues: 0,
+      farms: 0.4,
+      seasons: true,
+    },
+  },
   // Russia: grass and wide fields of rye, birch and fir, bogs. In autumn the birches turn, and then snow falls.
   steppe: {
     land: {
@@ -762,6 +872,8 @@ export const COUNTRY: Record<Look, Country> = {
     },
   },
 };
+/** Whether a storm there is hard frost, and not sand. */
+export const frosty = (look: Look) => !!COUNTRY[look].green?.seasons;
 /** Snow, leaves that have turned, and stubble. */
 export const SEASON = { snow: "#e8eef2", turned: "#d9a03c", stubble: "#c9b27a" } as const;
 export const SKY = {

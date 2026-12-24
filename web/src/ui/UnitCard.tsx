@@ -381,6 +381,7 @@ export function UnitCard() {
         <Live u={u} />
       </section>
     );
+  const { territory } = session;
   const span = catalog.best - catalog.brokenAt;
   const shaky = u.cohesion < catalog.brokenAt * 0.45;
   const spent = u.effort / u.allowance;
@@ -392,7 +393,13 @@ export function UnitCard() {
       </Leader>
       <Status u={u} />
       <AtWork u={u} />
-      {u.train > 0 && <p className="dim">On a train. It marches on from the station.</p>}
+      {u.train > 0 && (
+        <p className="dim">
+          {territory.terrain[territory.grid.at(u.x, u.z)]
+            ? "On a train. It marches on from the station."
+            : "On board ship. It goes ashore where it lands."}
+        </p>
+      )}
       {u.green > 0 && (
         <p className="dim">
           Still green. {u.green >= 0.95 ? "A point" : `${percent(u.green)} of a point`} of morale to gain by

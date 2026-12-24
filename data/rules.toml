@@ -159,6 +159,8 @@ rearm = []
 lift = false
 # The town that its orders name. The computer sends the unit there before anywhere else, and keeps it there. new
 aim = ""
+# Towns. The unit comes only while the enemy holds one of them, however late that is, and not before its stage. new
+roused = []
 
 # For wars that go on for a long time. A campaign that says nothing about these has none of them. new
 [scenario]
@@ -314,6 +316,8 @@ beach_bad = 0.35
 fuel_in = [1, 1]
 # Share of men and tanks a resting unit near a dump gets back in a stage. new
 refit = 0.025
+# How many times that each side gets. new
+drafts = [1, 1]
 workshop = 0.3
 workshop_field = 0.1
 # Cohesion that a unit loses in a stage while the enemy stands on every way back to its own country. 0 is no such rule. new
@@ -336,6 +340,8 @@ trains = [0, 0]
 # Africa only the Commonwealth has any. [8.7]
 ride = [0, 60]
 least = 8
+# Whether trains start from a side's ports as well as from the edge of the map. new
+ports = false
 # How big a town has to be for trains to unload there. new
 station = 2
 
@@ -350,6 +356,20 @@ risk = [0.08, 0.16, 0.24]
 relief = 0.55
 # Port levels that are mended in a stage. new
 mend = 0.8
+# Whether each side's ships can use the ports it holds. A side that is blockaded brings nothing in through them. new
+open = [true, true]
+
+# Troops that go by sea from a port of their own to another, or to a beach. They march ashore even where the enemy has
+# the country, but not onto a hex where he stands. Where they land away from a port, ships feed them over the beach. new
+[sealift]
+# Hexes of sea in a stage for each side. 0 is a side without ships for it.
+pace = [0, 0]
+# The sizes of the units that a side can have at sea at once, added up. The others wait at the quay.
+room = 10
+# Hexes that lie at least between the two places. For less nobody loads a ship.
+least = 20
+# Where they can land besides ports of their own: towns, or points on the coast.
+beaches = []
 
 [air]
 # Steps added to a battle for each wing on it. new

@@ -42,6 +42,8 @@ type Masthead = {
   price: Words;
   /** Over the lead, as that country's papers announce a communiqué. */
   over: Words;
+  /** Without jokes, adverts and small notices. */
+  sober?: boolean;
 };
 
 /** By flag. All of the names are made up. */
@@ -91,6 +93,23 @@ const PAPERS: Record<string, Masthead> = {
     motto: ["Из рук в руки", "From hand to hand"],
     price: ["Цена 15 коп.", "Price 15 kopecks"],
     over: ["От Советского Информбюро", "From the Soviet Information Bureau"],
+  },
+  // Many who lived through this war are still alive, so these two only report.
+  northkorean: {
+    style: "british",
+    name: "The Front Bulletin",
+    motto: "News of the war",
+    price: "Free to the troops",
+    over: "Report from the front",
+    sober: true,
+  },
+  unitednations: {
+    style: "american",
+    name: "The Pusan Dispatch",
+    motto: "News of the war",
+    price: "Free to the troops",
+    over: "Bulletin",
+    sober: true,
   },
 };
 const DESERT: Masthead = {
@@ -239,7 +258,7 @@ export const ENGLISH: Press = {
   unit: (name) => name,
   crew: (names, more) => (more ? `${names.join(", ")} and ${amount(more)} more` : names.join(" and ")),
   battle: (a, b, [x, y], long) =>
-    `${capital(a)} attacked ${b}. The attackers lost ${hurtBy(x)} ${["after a short fight", "after hard fighting", "after long fighting"][long]}, the defenders ${hurtBy(y)}.`,
+    `${capital(a)} attacked ${b.replace(/^An /, "an ")}. The attackers lost ${hurtBy(x)} ${["after a short fight", "after hard fighting", "after long fighting"][long]}, the defenders ${hurtBy(y)}.`,
   day: (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
   sums: {
     taken: "Towns taken",
@@ -303,7 +322,7 @@ function story(s: Session, press: Press, entry: Entry): Story | null {
   const head = kind && pick(press.heads[kind], entry);
   if (!head) return null;
   const place = press.town(nearest(s, entry).name);
-  const adds = s.watching ? undefined : press.adds[entry.tone];
+  const adds = s.watching || masthead(s).sober ? undefined : press.adds[entry.tone];
   const more = adds ? ` ${adds[entry.id % adds.length]}` : "";
   const plain = press === ENGLISH ? null : story(s, ENGLISH, entry);
   return {
@@ -358,9 +377,11 @@ function abroad(s: Session, press: Press, [from, to]: Issue["days"]): Story[] {
 }
 
 /** The log has the weather as text. "A heatwave." stands for the hot sky. */
-const skyOf = (press: Press, text: string) =>
+const skyOf = (press: Pick<Press, "skies">, text: string) =>
   press.skies[SKIES.findIndex((name, i) => (i === 1 ? text === "A heatwave." : text.startsWith(name)))] ||
   text;
+
+const PLAIN_SKY: Pick<Press, "skies"> = { skies: ["Fair weather.", "", "", ""] };
 
 /** Hexes round the main event. */
 const AROUND = 5;
@@ -427,7 +448,7 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
         const [own] = press.abroad?.[`${date} ${text}`] ?? [];
         return { day, page, text: own ?? text, plain: own && text };
       }),
-    weather: sky ? skyOf(press, told(s, sky.text)) : press.skies[0],
+    weather: skyOf(masthead(s).sober ? PLAIN_SKY : press, sky ? told(s, sky.text) : SKIES[0]),
   };
 }
 export const sidesOf = (s: Session) => (s.watching ? "both sides" : sideName(s.side));

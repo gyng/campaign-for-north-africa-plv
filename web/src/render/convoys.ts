@@ -50,6 +50,8 @@ export class Convoys {
   private fx: Fx;
   private clock = 0;
   readonly fleet: Fleet;
+  /** Units on board: where their ships are drawn, and which way they sail. */
+  private aboard = new Map<number, { x: number; z: number; turn: number }>();
 
   constructor(session: Session, ground: Ground, bays: Map<number, [number, number]>, fx: Fx, combat: Combat) {
     [this.session, this.fx, this.ground] = [session, fx, ground];
@@ -108,6 +110,7 @@ export class Convoys {
       wakes.setMatrixAt(used++, at.matrix);
     };
     this.fleet.update(dt, time, scale, crowd, foam);
+    this.carry(time, scale, dt, foam);
     for (const [town, lane] of this.lanes) {
       const t = this.session.towns[town];
       // Nothing reached Japan by sea any more, and whoever takes a port there has ships.
@@ -142,6 +145,47 @@ export class Convoys {
     wakes.count = used;
     wakes.visible = used > 0;
     wakes.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Troops at sea: a transport, with two landing ships behind it. */
+  private carry(
+    time: number,
+    scale: number,
+    dt: number,
+    foam: (x: number, z: number, turn: number, size: number) => void,
+  ) {
+    const { aboard, at, crowd } = this;
+    for (const id of aboard.keys()) if (!this.session.units.get(id)?.train) aboard.delete(id);
+    for (const u of this.session.units.values()) {
+      if (!u.train || this.ground.height(u.x, u.z) > 0.001) continue;
+      let s = aboard.get(u.id);
+      if (!s) aboard.set(u.id, (s = { x: u.x, z: u.z, turn: 0 }));
+      const [dx, dz] = [u.x - s.x, u.z - s.z];
+      if (Math.hypot(dx, dz) > 0.05) {
+        // The bow comes round slowly, by the shorter way.
+        const off = Math.atan2(-dz, dx) - s.turn;
+        s.turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(dt * 2, 1);
+      }
+      const near = Math.min(dt * 2.5, 1);
+      s.x += dx * near;
+      s.z += dz * near;
+      for (const [i, back, side] of [
+        [0, 0, 0],
+        [1, 0.45, 0.28],
+        [2, 0.45, -0.28],
+      ]) {
+        const [cos, sin] = [Math.cos(s.turn), Math.sin(s.turn)];
+        const [x, z] = [s.x - cos * back + sin * side, s.z + sin * back + cos * side];
+        // Off a narrow coast the ships behind would lie on land.
+        if (i && this.ground.height(x, z) > 0.001) continue;
+        at.position.set(x, Math.sin(time * 1.2 + i + u.id) * 0.006, z);
+        at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.04, s.turn, 0);
+        at.scale.setScalar(scale);
+        at.updateMatrix();
+        crowd.put(i ? "lander" : "liberty", at.matrix, "#ffffff");
+        foam(x, z, s.turn, scale);
+      }
+    }
   }
 }
 

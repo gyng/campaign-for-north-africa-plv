@@ -1,0 +1,767 @@
+# The Korean War from the attack of 25 June 1950 to the first week of December. All of it is new.
+# Units, commanders and dates: https://en.wikipedia.org/wiki/Korean_War, https://en.wikipedia.org/wiki/Pusan_Perimeter_order_of_battle,
+# https://en.wikipedia.org/wiki/First_Battle_of_Seoul, https://en.wikipedia.org/wiki/Battle_of_Inchon and
+# https://en.wikipedia.org/wiki/People's_Volunteer_Army_order_of_battle.
+# What Wikipedia calls a Chinese corps called itself an army, and so do we.
+# A point is two companies of men, ten tanks or two batteries of guns. All strengths and all morale are our estimates.
+[scenario]
+origin = ""
+kind = "campaign"
+# Cruisers, destroyers and the battleship Missouri, which came in September. Our estimate, on the scale of the desert game.
+warships = [0, 12]
+# Rain, and from November the frost.
+weather = [0.78, 0, 0, 0.22]
+seasons = [[2, 0.55, 0, 0, 0.45], [18, 0.8, 0, 0, 0.2], [36, 0.62, 0, 0.3, 0.08]]
+dug = [0, 1]
+# Until the middle of September the armies of the South and of the Eighth Army could only hold and fall back.
+sit = [0, 21]
+build = [1, 0]
+drive = [4, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+rebuild = [18, 8]
+rebuilt = 0.5
+beaten = [["pyongyang", "kanggye", "sinuiju", "manpojin"], ["pusan"]]
+
+[scenario.korea]
+name = "Korea, 1950"
+about = "The army of the North crosses the 38th parallel and means to be in Pusan in weeks. The South and the United Nations have to hold a port, and then win back a country."
+from = "1950-06-25"
+to = "1950-12-07"
+stages = 44
+goal = ["Hold Pyongyang at the end, and Seoul or even Pusan if you can", "Take Pyongyang and hold it at the end, and go on to the Yalu if you can"]
+axis = ["sinuiju", "antung", "manpojin", "kanggye", "chosan", "hyesanjin", "huichon", "unsan", "sinanju", "kunuri", "tokchon", "sunchon", "pyongyang", "chinnampo", "sariwon", "haeju", "kumchon", "yangdok", "wonsan", "hamhung", "hungnam", "hagaru", "iwon", "songjin", "chorwon", "kumhwa", "yangyang"]
+results = [["seoul", "pusan"],
+  ["seoul"],
+  ["pyongyang"],
+  ["2 of sinanju kunuri wonsan hamhung"],
+  ["2 of sinuiju kanggye manpojin hyesanjin huichon"]]
+endings = ["The North has Seoul and Pusan. The whole peninsula is under its flag.",
+  "The North has Seoul, and the front lies south of the Han.",
+  "Seoul is free, and Pyongyang is not taken. The front is near the parallel, where the war began.",
+  "The United Nations have Seoul and Pyongyang. The front is on the Chongchon or south of Hamhung.",
+  "The United Nations have most of the North. Its army and the Chinese hold the hills below the Yalu.",
+  "The armies of the United Nations are on the Yalu, and hold nearly all of Korea."]
+trucks = [420, 260]
+trucks_new = [0, 8]
+trucks_later = [[21, 2, 12]]
+# The North had about 150 aircraft, and lost most of them in the first month. Fighters came over the Yalu from November.
+wings = [3, 5]
+wings_later = [[2, 2, 8], [6, 1, 12], [21, 1, 15], [36, 3, 14]]
+
+# What lay ready on 25 June. How much is a guess.
+[stock.korea.sinuiju]
+side = 0
+base = "edge"
+at = "sinuiju"
+goods = [1500, 4000, 3000, 400]
+[stock.korea.manpojin]
+side = 0
+base = "edge"
+at = "manpojin"
+goods = [1500, 3500, 3000, 400]
+[stock.korea.pyongyang]
+side = 0
+base = "railhead"
+at = "pyongyang"
+goods = [2500, 5000, 4000, 400]
+[stock.korea.kumchon]
+side = 0
+base = "railhead"
+at = "kumchon"
+goods = [1500, 3500, 2000, 400]
+[stock.korea.chorwon]
+side = 0
+base = "railhead"
+at = "chorwon"
+goods = [1800, 4000, 2400, 400]
+[stock.korea.kumhwa]
+side = 0
+base = "field"
+at = "kumhwa"
+goods = [700, 2200, 1400, 400]
+[stock.korea.yangyang]
+side = 0
+base = "field"
+at = "yangyang"
+goods = [400, 1600, 1000, 400]
+[stock.korea.wonsan]
+side = 0
+base = "railhead"
+at = "wonsan"
+goods = [800, 2000, 1500, 400]
+[stock.korea.pusan]
+side = 1
+base = "port"
+at = "pusan"
+goods = [5000, 6000, 6000, 400]
+[stock.korea.taegu]
+side = 1
+base = "railhead"
+at = "taegu"
+goods = [1000, 2000, 2000, 400]
+[stock.korea.taejon]
+side = 1
+base = "railhead"
+at = "taejon"
+goods = [800, 1800, 1500, 400]
+[stock.korea.seoul]
+side = 1
+base = "railhead"
+at = "seoul"
+goods = [900, 1800, 1800, 400]
+[stock.korea.wonju]
+side = 1
+base = "railhead"
+at = "wonju"
+goods = [300, 1000, 800, 400]
+[stock.korea.chunchon]
+side = 1
+base = "railhead"
+at = "chunchon"
+goods = [200, 700, 500, 400]
+[stock.korea.kangnung]
+side = 1
+base = "field"
+at = "kangnung"
+goods = [200, 700, 500, 400]
+[stock.korea.munsan]
+side = 1
+base = "railhead"
+at = "munsan"
+goods = [200, 800, 500, 400]
+[stock.korea.kwangju]
+side = 1
+base = "railhead"
+at = "kwangju"
+goods = [200, 500, 500, 400]
+
+# --- The Korean People's Army. About a third of its men had fought in the Chinese civil war. Each division had a battalion of
+# SU-76 guns. I Corps came down on Seoul, and II Corps over the hills to Chunchon. ---
+# Soldiers who had been the 166th Division of the Chinese army. It took Kaesong in the first hours.
+[unit.korea.nk6]
+name = "6th Division"
+short = "6 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [20, 1.6, 4, 3, 0]
+morale = 2
+at = "@126.5,38.05"
+[unit.korea.nk1]
+name = "1st Division"
+short = "1 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [20, 1.6, 4, 3, 0]
+morale = 1
+at = "@126.8,38.1"
+[unit.korea.nk4]
+name = "4th Division"
+short = "4 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [20, 1.6, 4, 3, 0]
+morale = 2
+at = "@127.03,38.12"
+[unit.korea.nk3]
+name = "3rd Division"
+short = "3 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [20, 1.6, 4, 3, 0]
+morale = 2
+at = "@127.2,38.15"
+# 120 tanks. It was called a division after it had been in Seoul.
+[unit.korea.nk105]
+name = "105th Armoured Brigade"
+short = "105 Arm"
+side = 0
+nation = "northkorean"
+kind = "armour"
+tank = "t34"
+force = [6, 12, 2, 1, 1]
+morale = 2
+at = "@127.1,38.17"
+[unit.korea.nk2]
+name = "2nd Division"
+short = "2 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [19, 1.6, 4, 3, 0]
+morale = 1
+at = "@127.68,38.12"
+# It was still called the 7th in June. Soldiers from China, like those of the 5th.
+[unit.korea.nk12]
+name = "12th Division"
+short = "12 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [20, 1.6, 4, 3, 0]
+morale = 2
+at = "@128.1,38.12"
+[unit.korea.nk5]
+name = "5th Division"
+short = "5 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [19, 1.6, 4, 3, 0]
+morale = 1
+at = "yangyang"
+aim = "kangnung"
+# Part of it landed from small boats behind the front on the east coast.
+[unit.korea.nk766]
+name = "766th Independent Regiment"
+short = "766 Regt"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [6, 0, 0, 0, 0]
+morale = 2
+size = 1
+at = "yangyang"
+[unit.korea.nk15]
+name = "15th Division"
+short = "15 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [17, 0, 3, 2, 0]
+morale = 0
+stage = 2
+at = "chorwon"
+[unit.korea.nk13]
+name = "13th Division"
+short = "13 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+tank = "su76"
+force = [18, 1, 3, 2, 0]
+morale = 0
+stage = 2
+at = "sariwon"
+[unit.korea.nk8]
+name = "8th Division"
+short = "8 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [16, 0, 3, 2, 0]
+morale = 0
+stage = 4
+at = "wonsan"
+[unit.korea.nk10]
+name = "10th Division"
+short = "10 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [18, 0, 3, 2, 0]
+morale = -1
+stage = 8
+at = "pyongyang"
+# Formed anew in July.
+[unit.korea.nk7]
+name = "7th Division"
+short = "7 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [17, 0, 3, 2, 0]
+morale = -1
+stage = 10
+at = "pyongyang"
+# It guarded Seoul until the middle of August.
+[unit.korea.nk9]
+name = "9th Division"
+short = "9 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [17, 0, 3, 2, 0]
+morale = -1
+stage = 12
+at = "pyongyang"
+# 43 new tanks, on the Naktong at the end of August.
+[unit.korea.nk16]
+name = "16th Armoured Brigade"
+short = "16 Arm"
+side = 0
+nation = "northkorean"
+kind = "armour"
+tank = "t34"
+force = [3, 4, 1, 0, 0]
+morale = 0
+size = 2
+stage = 14
+at = "pyongyang"
+# --- Border brigades, which stayed behind to guard the towns of the North. ---
+[unit.korea.nkb3]
+name = "3rd Border Brigade"
+short = "3 Bor"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 0
+size = 2
+at = "pyongyang"
+aim = "pyongyang"
+[unit.korea.nkb1]
+name = "1st Border Brigade"
+short = "1 Bor"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [9, 0, 1, 0, 0]
+morale = 0
+size = 2
+at = "wonsan"
+aim = "wonsan"
+# --- Raised in the summer to hold the North and Seoul. ---
+# On its way to the Naktong when it was called back to Seoul.
+[unit.korea.nk18]
+name = "18th Division"
+short = "18 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [14, 0, 2, 2, 0]
+morale = -1
+stage = 19
+at = "pyongyang"
+[unit.korea.nk17]
+name = "17th Armoured Brigade"
+short = "17 Arm"
+side = 0
+nation = "northkorean"
+kind = "armour"
+tank = "t34"
+force = [3, 4, 1, 0, 0]
+morale = 0
+size = 2
+stage = 24
+at = "pyongyang"
+[unit.korea.nk19]
+name = "19th Division"
+short = "19 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = -1
+stage = 28
+at = "pyongyang"
+[unit.korea.nk27]
+name = "27th Division"
+short = "27 Div"
+side = 0
+nation = "northkorean"
+kind = "foot"
+force = [13, 0, 1, 1, 0]
+morale = -1
+stage = 28
+at = "pyongyang"
+# --- The Chinese People's Volunteers: Peng Dehuai. Chou En-lai said on 3 October that China would act if American troops crossed
+# the parallel. So they come only if the enemy holds a big town north of it. Each army had three divisions, which marched by
+# night and left most of their guns in Manchuria. Four armies crossed from 19 October, two more some days later, and the 9th
+# Army Group, for the Chosin reservoir, in November. ---
+[unit.korea.cn39]
+name = "39th Army"
+short = "39 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [30, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 31
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "sinuiju"
+[unit.korea.cn40]
+name = "40th Army"
+short = "40 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [30, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 31
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "sinuiju"
+[unit.korea.cn38]
+name = "38th Army"
+short = "38 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [30, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 31
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "manpojin"
+[unit.korea.cn42]
+name = "42nd Army"
+short = "42 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [29, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 31
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "manpojin"
+[unit.korea.cn66]
+name = "66th Army"
+short = "66 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [21, 0, 2, 1, 0]
+morale = 1
+size = 5
+stage = 33
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "sinuiju"
+[unit.korea.cn50]
+name = "50th Army"
+short = "50 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [21, 0, 2, 1, 0]
+morale = 0
+size = 5
+stage = 33
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "sinuiju"
+[unit.korea.cn20]
+name = "20th Army"
+short = "20 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [28, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 37
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "manpojin"
+[unit.korea.cn27]
+name = "27th Army"
+short = "27 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [28, 0, 2, 1, 0]
+morale = 2
+size = 5
+stage = 37
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "manpojin"
+[unit.korea.cn26]
+name = "26th Army"
+short = "26 Army"
+side = 0
+nation = "volunteer"
+kind = "foot"
+stride = 1.3
+force = [25, 0, 2, 1, 0]
+morale = 1
+size = 5
+stage = 39
+roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+at = "manpojin"
+
+# --- The army of the Republic of Korea. Eight divisions, half of them on the parallel and with a third of their men on leave. They
+# had no tanks, few guns, and nothing that stopped a T-34. ---
+[unit.korea.rok1]
+name = "ROK 1st Division"
+short = "ROK 1"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [14, 0, 1.5, 1, 0]
+morale = 1
+at = "munsan"
+[unit.korea.rok7]
+name = "ROK 7th Division"
+short = "ROK 7"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [12, 0, 1.5, 1, 0]
+morale = -1
+at = "uijongbu"
+[unit.korea.rokcap]
+name = "ROK Capital Division"
+short = "ROK Cap"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [12, 0, 1, 1, 1]
+morale = 0
+at = "seoul"
+[unit.korea.rok6]
+name = "ROK 6th Division"
+short = "ROK 6"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [15, 0, 1.5, 1, 0]
+morale = 1
+at = "chunchon"
+[unit.korea.rok8]
+name = "ROK 8th Division"
+short = "ROK 8"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [12, 0, 1.5, 1, 0]
+morale = 0
+at = "kangnung"
+[unit.korea.rok2]
+name = "ROK 2nd Division"
+short = "ROK 2"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = -1
+at = "taejon"
+[unit.korea.rok3]
+name = "ROK 3rd Division"
+short = "ROK 3"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 0
+at = "taegu"
+aim = "yongdok"
+[unit.korea.rok5]
+name = "ROK 5th Division"
+short = "ROK 5"
+side = 1
+nation = "southkorean"
+kind = "foot"
+force = [9, 0, 1, 1, 0]
+morale = -1
+at = "kwangju"
+# --- The Eighth Army: Walker. Its divisions came from the occupation of Japan with two battalions in a regiment, not three. ---
+# Task Force Smith, its first 400 men, fought at Osan on 5 July.
+[unit.korea.us24]
+name = "24th Infantry Division"
+short = "24 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "chaffee"
+force = [14, 1.5, 4, 2, 1]
+morale = -1
+stage = 2
+at = "pusan"
+aim = "taejon"
+[unit.korea.us25]
+name = "25th Infantry Division"
+short = "25 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "chaffee"
+force = [15, 2, 5, 2, 1]
+morale = 0
+stage = 5
+at = "pusan"
+# It landed at Pohang on 18 July, and fought on foot and in lorries.
+[unit.korea.cav1]
+name = "1st Cavalry Division"
+short = "1 Cav"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "chaffee"
+force = [15, 2, 5, 2, 1]
+morale = 1
+stage = 6
+at = "pohang"
+[unit.korea.us29]
+name = "29th Infantry Regiment"
+short = "29 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+force = [5, 0, 1, 1, 0]
+morale = -1
+size = 1
+stage = 8
+at = "pusan"
+aim = "chinju"
+[unit.korea.us5]
+name = "5th Regimental Combat Team"
+short = "5 RCT"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [8, 1.5, 2, 1, 0]
+morale = 1
+size = 2
+stage = 10
+at = "pusan"
+aim = "masan"
+[unit.korea.us2]
+name = "2nd Infantry Division"
+short = "2 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [22, 7, 7, 4, 1]
+morale = 1
+stage = 11
+at = "pusan"
+# It went to the ships for Inchon in the first days of September.
+[unit.korea.mar1b]
+name = "1st Provisional Marine Brigade"
+short = "1 Mar Bde"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [8, 2, 2, 2, 0]
+morale = 3
+size = 2
+stage = 10
+at = "pusan"
+# Two battalions from Hong Kong, and from the end of September the 3rd Battalion of the Royal Australian Regiment.
+[unit.korea.uk27]
+name = "27th Commonwealth Brigade"
+short = "27 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [7, 0, 0, 1, 0]
+morale = 2
+size = 2
+stage = 17
+at = "pusan"
+# The 6th, 70th, 73rd and 89th Medium Tank Battalions, which were shared out among the divisions. More than 500 tanks were in the perimeter by the end of August.
+[unit.korea.armour8]
+name = "Tank battalions of the Eighth Army"
+short = "8 Army Tk"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "easy8"
+force = [3, 12, 1, 0, 0]
+morale = 1
+size = 2
+stage = 13
+at = "pusan"
+# --- X Corps: Almond. In the war it came from Japan, and landed at Inchon on 15 and 18 September. Here it is in Pusan a week
+# before. The computer sends it to Inchon. A player can send it to any beach or port, or into the line. ---
+[unit.korea.mar1]
+name = "1st Marine Division"
+short = "1 Mar"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [20, 6, 6, 4, 1]
+morale = 3
+size = 4
+stage = 18
+at = "pusan"
+aim = "inchon"
+# With more than 8,000 South Koreans in its ranks.
+[unit.korea.us7]
+name = "7th Infantry Division"
+short = "7 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [22, 6, 7, 4, 1]
+morale = 0
+size = 4
+stage = 18
+at = "pusan"
+aim = "inchon"
+# --- Those who came later. ---
+[unit.korea.abn187]
+name = "187th Airborne Combat Team"
+short = "187 Abn"
+side = 1
+nation = "american"
+kind = "foot"
+force = [9, 0, 2, 1, 0]
+morale = 3
+size = 2
+stage = 25
+at = "inchon"
+[unit.korea.tur1]
+name = "1st Turkish Brigade"
+short = "1 Tur"
+side = 1
+nation = "turkish"
+kind = "motor"
+force = [9, 0, 2, 1, 0]
+morale = 2
+size = 2
+stage = 31
+at = "pusan"
+[unit.korea.us3]
+name = "3rd Infantry Division"
+short = "3 Inf"
+side = 1
+nation = "american"
+kind = "motor"
+tank = "easy8"
+force = [20, 6, 6, 4, 1]
+morale = 0
+stage = 36
+at = "wonsan"
+# With the Centurions of the 8th Hussars.
+[unit.korea.uk29]
+name = "29th Infantry Brigade"
+short = "29 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+tank = "centurion"
+force = [9, 4, 2, 1, 0]
+morale = 2
+size = 2
+stage = 37
+at = "pusan"

@@ -54,8 +54,8 @@ export function WorldMap({
           <button
             key={name}
             role="radio"
-            // Its name would run into that of China.
-            className={key === "kyushu" ? "up" : ""}
+            // Under its frame the name would lie on Kyushu.
+            className={key === "korea" ? "up" : ""}
             aria-checked={t === value}
             onClick={() => onPick(t)}
             onPointerEnter={() => onHover(t)}

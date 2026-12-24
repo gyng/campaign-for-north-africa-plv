@@ -169,6 +169,30 @@ const STYLES: Record<Look, Style> = {
       ["yashiki", 1],
     ],
   },
+  // Korea: thatch in the villages, courts under grey tiles in the towns, and the offices that Japan left in the cities.
+  ridges: {
+    plans: ["ribbon", "lanes", "grid"],
+    core: [
+      ["offices", 0.4],
+      ["flats", 0.7],
+      ["hanok", 1],
+    ],
+    inner: [
+      ["hanok", 0.72],
+      ["thatch", 1],
+    ],
+    outer: [
+      ["thatch", 0.7],
+      ["hanok", 1],
+    ],
+    holy: "gatehouse",
+    from: 3,
+    also: [["works", 3]],
+    farms: [
+      ["thatch", 0.92],
+      ["hanok", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -255,6 +279,8 @@ const STATIONS: Record<Look, Building> = {
   polder: "stopPolder",
   river: "stopRiver",
   island: "stopIsland",
+  // Built by the same railway men from Japan.
+  ridges: "stopIsland",
   steppe: "stopSteppe",
 };
 /** Half the width of a dredge with its pond, in hexes. */

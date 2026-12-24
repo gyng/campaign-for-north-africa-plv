@@ -2,7 +2,7 @@
 import type { Layer } from "../data/layers.ts";
 import { Paint } from "../sim/paint.ts";
 import * as THREE from "three";
-import { FROST, SKY } from "../data/look.ts";
+import { FROST, SKY, frosty } from "../data/look.ts";
 import { DAYS } from "../data/words.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Desk } from "../ui/desk.ts";
@@ -151,7 +151,7 @@ export class World {
     );
     this.labels = new Labels(tags, desk, this.camera, this.ground, this.army, this.counters, this.flights);
     this.replay = new Replay(tags, desk, this.camera, this.ground);
-    this.table = new Table(this.ground.width, this.ground.depth);
+    this.table = new Table(this.ground.width, this.ground.depth, this.ground.land.look === "ridges");
     void this.print();
     this.scene.add(
       this.ground.mesh,
@@ -228,7 +228,7 @@ export class World {
     const { theatre } = this.desk.session;
     const now = this.now;
     /** Frost: snow and a pale light, and no dust. */
-    const cold = theatre.look === "steppe" && now === STORM;
+    const cold = frosty(theatre.look) && now === STORM;
     // A storm or rain covers a third of the map, or all of it, so the light follows what is under the camera.
     const third = this.ground.width / 3;
     const { target, distance } = this.camera;

@@ -289,6 +289,54 @@ export const UNIT_PAGES: Record<string, string> = {
   "149th Regiment RAC": "149th Regiment Royal Armoured Corps",
   "77th Indian Brigade": "77th Indian Infantry Brigade",
   "111th Indian Brigade": "111th Indian Infantry Brigade",
+  // Korea
+  "korea: 1st Division": "1st Division (North Korea)",
+  "korea: 2nd Division": "2nd Division (North Korea)",
+  "korea: 3rd Division": "3rd Division (North Korea)",
+  "korea: 4th Division": "4th Division (North Korea)",
+  "korea: 5th Division": "5th Division (North Korea)",
+  "korea: 6th Division": "6th Division (North Korea)",
+  "korea: 8th Division": "8th Division (North Korea)",
+  "korea: 9th Division": "9th Division (North Korea)",
+  "korea: 10th Division": "10th Division (North Korea)",
+  "korea: 12th Division": "12th Division (North Korea)",
+  "korea: 13th Division": "13th Division (North Korea)",
+  "korea: 15th Division": "15th Division (North Korea)",
+  "korea: 18th Division": "18th Division (North Korea)",
+  "korea: 19th Division": "19th Division (North Korea)",
+  "korea: 27th Division": "27th Division (North Korea)",
+  "korea: 105th Armoured Brigade": "105th Armored Division (North Korea)",
+  "766th Independent Regiment": "766th Independent Infantry Regiment (North Korea)",
+  "ROK 1st Division": "1st Infantry Division (South Korea)",
+  "ROK 3rd Division": "3rd Infantry Division (South Korea)",
+  "ROK 5th Division": "5th Infantry Division (South Korea)",
+  "ROK 6th Division": "6th Infantry Division (South Korea)",
+  "ROK 7th Division": "7th Infantry Division (South Korea)",
+  "ROK 2nd Division": "2nd Quick Response Division (South Korea)",
+  "ROK 8th Division": "8th Maneuver Division",
+  "ROK Capital Division": "Capital Mechanized Infantry Division",
+  "korea: 20th Army": "20th Group Army",
+  "korea: 26th Army": "80th Group Army",
+  "korea: 27th Army": "27th Group Army",
+  "korea: 38th Army": "82nd Group Army",
+  "korea: 39th Army": "79th Group Army",
+  "korea: 40th Army": "40th Group Army",
+  "korea: 42nd Army": "74th Group Army",
+  "korea: 50th Army": "50th Army (China)",
+  "korea: 66th Army": "66th Corps (China)",
+  "24th Infantry Division": "24th Infantry Division (United States)",
+  "29th Infantry Regiment": "29th Infantry Regiment (United States)",
+  "5th Regimental Combat Team": "5th Infantry Regiment (United States)",
+  "2nd Infantry Division": "2nd Infantry Division (United States)",
+  "1st Provisional Marine Brigade": "1st Provisional Marine Brigade",
+  "27th Commonwealth Brigade": "27th Infantry Brigade (United Kingdom)",
+  "Tank battalions of the Eighth Army": "Eighth Army (United States)",
+  "1st Marine Division": "1st Marine Division",
+  "7th Infantry Division": "7th Infantry Division (United States)",
+  "187th Airborne Combat Team": "187th Infantry Regiment (United States)",
+  "1st Turkish Brigade": "Turkish Brigade",
+  "3rd Infantry Division": "3rd Infantry Division (United States)",
+  "korea: 29th Infantry Brigade": "29th Infantry Brigade (United Kingdom)",
 };
 /** By name. These articles go by the name that the game uses, those below by another. */
 const SAME = [
@@ -543,6 +591,40 @@ export const PERSON_PAGES: Record<string, string> = {
   "William Slim": "William Slim, 1st Viscount Slim",
   "Geoffrey Evans": "Geoffrey Evans (British Army officer)",
   "Michael Calvert": "Mike Calvert",
+  // Korea
+  "Kim Chaek": "Kim Chaek",
+  "Mu Chong": "Mu Chong",
+  "Pang Ho-san": "Pang Ho-san",
+  "Lee Kwon-mu": "Lee Kwon-mu",
+  "Peng Dehuai": "Peng Dehuai",
+  "Song Shilun": "Song Shilun",
+  "Liang Xingchu": "Liang Xingchu",
+  "Zeng Zesheng": "Zeng Zesheng",
+  "Chae Byong-duk": "Chae Byong-duk",
+  "Paik Sun-yup": "Paik Sun-yup",
+  "Kim Jong-oh": "Kim Jong-oh",
+  "Yu Jae-hung": "Yu Jae-hung",
+  "Lee Hyung-geun": "Lee Hyung-geun",
+  "Song Yo-chan": "Song Yo-chan",
+  "Basil Coad": "Basil Coad",
+  "Thomas Brodie": "Thomas Brodie",
+  "Tahsin Yazıcı": "Tahsin Yazıcı",
+  "Choe Yong-jin": "Choe Yong-jin",
+  "Walton Walker": "Walton Walker",
+  "Douglas MacArthur": "Douglas MacArthur",
+  "Kim Suk-won": "Kim Suk-won (general)",
+  "Oh Paek-ryong": "O Paek-ryong",
+  "Oh Jin-woo": "O Jin-u",
+  "William Dean": "William F. Dean",
+  "John Church": "John H. Church",
+  "William Kean": "William B. Kean",
+  "Hobart Gay": "Hobart R. Gay",
+  "Laurence Keiser": "Laurence B. Keiser",
+  "Robert Soule": "Robert H. Soule",
+  "Oliver Smith": "Oliver P. Smith",
+  "David Barr": "David G. Barr",
+  "Edward Craig": "Edward A. Craig",
+  "Frank Bowen": "Frank S. Bowen",
 };
 export const TANK_PAGES: Record<string, string> = {
   "Panzer III and IV": "Panzer III",
@@ -570,6 +652,12 @@ export const TANK_PAGES: Record<string, string> = {
   "T-34 and KV-1": "T-34",
   "Sherman and Pershing": "M4 Sherman",
   "Type 97 Kai and Type 3 Chi-Nu": "Type 3 Chi-Nu medium tank",
+  // Korea
+  "T-34-85": "T-34",
+  "SU-76": "SU-76",
+  "M24 Chaffee": "M24 Chaffee",
+  "M4A3E8 and M26": "M4 Sherman",
+  Centurion: "Centurion (tank)",
 };
 /** The rest of what a unit has, as its miniatures show it. */
 type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
@@ -608,6 +696,11 @@ export const KIT: Record<Nation, Tools> = {
     guns: ["76 mm F-22", "76 mm divisional gun M1936 (F-22)"],
     at: ["45 mm 53-K", "45 mm anti-tank gun M1937 (53-K)"],
     cars: ["BA-10", "BA-10"],
+  },
+  northkorean: {
+    guns: ["76 mm guns", "76 mm divisional gun M1942 (ZiS-3)"],
+    at: ["45 mm 53-K", "45 mm anti-tank gun M1937 (53-K)"],
+    cars: ["Jeeps", "GAZ-67"],
   },
 } as const;
 /** The same for Holland in 1944. */
@@ -650,6 +743,19 @@ export const KIT_HILLS: Partial<Record<Nation, Tools>> = {
     cars: ["Armoured cars and Stuarts", "M3 Stuart"],
   },
 };
+/** And for Korea in 1950. */
+export const KIT_1950: Partial<Record<Nation, Tools>> = {
+  american: {
+    guns: ["105 mm M2A1", "M101 howitzer"],
+    at: ["57 mm guns", "Ordnance QF 6-pounder"],
+    cars: ["Jeeps", "Willys MB"],
+  },
+  commonwealth: {
+    guns: ["25-pounder", "Ordnance QF 25-pounder"],
+    at: ["6-pounder", "Ordnance QF 6-pounder"],
+    cars: ["Jeeps", "Willys MB"],
+  },
+};
 /** What changed in the desert: the last line that had come by then. After Wikipedia's articles on each weapon and regiment. */
 const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() => {
   const { commonwealth } = KIT;
@@ -668,7 +774,7 @@ const KIT_DESERT: { from: string; kit: Partial<Record<Nation, Tools>> }[] = (() 
 /** What a nation had in this theatre, on this day of the war. */
 export const kitOf = (nation: Nation, { key, look }: { key: string; look: string }, date = "") =>
   (key === "africa" ? KIT_DESERT.findLast((k) => k.from <= date)?.kit : undefined)?.[nation] ??
-  (key === "burma" ? KIT_HILLS : { polder: KIT_1944, island: KIT_1945 }[look])?.[nation] ??
+  (key === "burma" ? KIT_HILLS : { polder: KIT_1944, island: KIT_1945, ridges: KIT_1950 }[look])?.[nation] ??
   KIT[nation];
 /** By the scenario's key. */
 export const WAR_PAGES: Record<string, string> = {
@@ -687,6 +793,8 @@ export const WAR_PAGES: Record<string, string> = {
   olympic: "Operation Downfall",
   imphal: "Operation U-Go",
   full: "Western Desert campaign",
+  // Korea
+  korea: "Korean War",
 };
 /** By the town's name. */
 export const TOWN_PAGES: Record<string, string> = {
@@ -1046,4 +1154,68 @@ export const TOWN_PAGES: Record<string, string> = {
   Maungdaw: "Maungdaw",
   Buthidaung: "Buthidaung",
   Taungup: "Taungup",
+  // Korea, by the names of 1950
+  Sinuiju: "Sinuiju",
+  Antung: "Dandong",
+  Manpojin: "Manpo",
+  Kanggye: "Kanggye",
+  Chosan: "Chosan County",
+  Hyesanjin: "Hyesan",
+  Huichon: "Huichon",
+  Sinanju: "Sinanju",
+  "Kunu-ri": "Kaechon",
+  Tokchon: "Tokchon",
+  Sunchon: "Sunchon",
+  Pyongyang: "Pyongyang",
+  Chinnampo: "Nampo",
+  Sariwon: "Sariwon",
+  Haeju: "Haeju",
+  Kumchon: "Kumchon County",
+  Yangdok: "Yangdok County",
+  Wonsan: "Wonsan",
+  Hamhung: "Hamhung",
+  Hungnam: "Hungnam",
+  "Hagaru-ri": "Changjin County",
+  Iwon: "Riwon County",
+  Songjin: "Kimchaek",
+  Chorwon: "Cheorwon County",
+  Kumhwa: "Kimhwa County",
+  Yangyang: "Yangyang County",
+  Kaesong: "Kaesong",
+  Munsan: "Munsan",
+  Uijongbu: "Uijeongbu",
+  Seoul: "Seoul",
+  Inchon: "Incheon",
+  Suwon: "Suwon",
+  Chunchon: "Chuncheon",
+  Hongchon: "Hongcheon County",
+  Kangnung: "Gangneung",
+  Samchok: "Samcheok",
+  Osan: "Osan",
+  Chonan: "Cheonan",
+  Wonju: "Wonju",
+  Chungju: "Chungju",
+  Taejon: "Daejeon",
+  Hamchang: "Hamchang",
+  Andong: "Andong",
+  Kimchon: "Gimcheon",
+  Yongdong: "Yeongdong County",
+  Kunsan: "Gunsan",
+  Chonju: "Jeonju",
+  Kwangju: "Gwangju",
+  Mokpo: "Mokpo",
+  "Sunchon (Cholla)": "Suncheon",
+  Yosu: "Yeosu",
+  Kochang: "Geochang County",
+  Chinju: "Jinju",
+  Masan: "Masan",
+  Yongsan: "Changnyeong County",
+  Miryang: "Miryang",
+  Waegwan: "Waegwan",
+  Taegu: "Daegu",
+  Yongchon: "Yeongcheon",
+  Kyongju: "Gyeongju",
+  Pohang: "Pohang",
+  Yongdok: "Yeongdeok County",
+  Pusan: "Busan",
 };

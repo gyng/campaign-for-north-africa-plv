@@ -51,7 +51,7 @@ export function Forecast() {
         </span>
       )}
       <span className={costly && u.pace ? "bad" : ""}>
-        {days(plan.effort / pace)}
+        {plan.sea ? `${days(plan.sea)} by sea` : days(plan.effort / pace)}
         {costly && u.pace ? ", and it will arrive worn out" : ""}
       </span>
     </div>

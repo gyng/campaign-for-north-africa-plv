@@ -336,6 +336,35 @@ export const PLANS: Partial<Record<string, readonly [Plan, Plan]>> = {
       calm: "Pull back to the plain and let them come. Their food runs out in April, and yours is flown in.",
     },
   ],
+  korea: [
+    {
+      key: "seoul",
+      first: ["take", "seoul"],
+      advance: {
+        title: "March on Pusan",
+        why: "The enemy grows with every week, and his ships land there",
+        towns: ["uijongbu", "seoul", "suwon", "chonan", "taejon", "kimchon", "waegwan", "taegu", "pusan"],
+      },
+      hold: {
+        title: "Guard Inchon and Seoul",
+        why: "The enemy can land behind you from August",
+        watch: "inchon",
+      },
+      hurry: "Most of the American divisions are still at sea. Go on before they stand at the Naktong.",
+      calm: "If you cannot get to Pusan, dig in on the Han. If the enemy goes north of Pyongyang, China sends its armies.",
+    },
+    {
+      key: "seoul",
+      first: ["back", "suwon"],
+      advance: {
+        title: "Win back the country",
+        why: "Pyongyang decides whether it ends as a draw",
+        towns: ["taejon", "inchon", "suwon", "seoul", "kaesong", "pyongyang"],
+      },
+      hold: { title: "Hold Pusan", why: "All that you have lands there", watch: "taegu" },
+      calm: "Units in a port can go by ship. Order them to a beach such as Inchon, and they land behind the front.",
+    },
+  ],
   mechili: both("mechili", "Mechili"),
   passes: both("capuzzo", "Fort Capuzzo"),
   derna: both("derna", "Derna"),

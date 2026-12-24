@@ -4,7 +4,9 @@ import type { Nation } from "../data/look.ts";
 import { Tip } from "./kit.tsx";
 
 type Mark = "star" | "corner" | "pip" | "crown" | "sword" | "batons" | "eagle" | "leaf" | "marshal" | "bar";
-type Army = Nation | "polish" | "french" | "azad";
+/** Armies whose units fly a flag of their own, and not that of their camp. */
+const ALONE = ["polish", "french", "azad", "southkorean", "turkish", "volunteer"] as const;
+type Army = Nation | (typeof ALONE)[number];
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
   german: "braid",
@@ -34,6 +36,7 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
     "Major General": stars(2),
     "Lieutenant General": stars(3),
     General: stars(4),
+    "General of the Army": stars(5),
   },
   // Three-pointed stars, on gold for a general. "General" here is the rank or its title: both wore three.
   chinese: {
@@ -82,6 +85,12 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   french: { "Brigadier General": stars(2) },
   // We found no reliable picture of the badges of the Indian National Army.
   azad: {},
+  // Nor of those of the two Korean armies and the Turkish army in 1950.
+  northkorean: {},
+  southkorean: {},
+  turkish: {},
+  // The Chinese army had no ranks before 1955.
+  volunteer: {},
 };
 
 const SHAPES: Record<Mark, ReactNode> = {
@@ -102,7 +111,7 @@ const SHAPES: Record<Mark, ReactNode> = {
 
 /** `flag` is the unit's own flag, where it is not that of its side. */
 export function Rank({ rank, nation, flag }: { rank: string; nation: Army; flag?: string }) {
-  const army = flag === "polish" || flag === "french" || flag === "azad" ? flag : nation;
+  const army = ALONE.find((a) => a === flag) ?? nation;
   const marks = MARKS[army][rank];
   if (!marks) return null;
   const ground = GROUND[army];

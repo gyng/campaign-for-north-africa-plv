@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.42",
+    date: "2026-12-25",
+    title: "Korea, 1950",
+    summary:
+      "The first campaign after the Second World War goes from the attack of 25 June 1950 to the Chinese offensive of that winter.",
+    kinds: {
+      New: [
+        "Korea, 1950: the North drives for Pusan, the United Nations come back, and China joins in if they go too far north. It has its own map, armies, tanks, jets, commanders, calendar and newspapers.",
+        "In Korea, a unit in a port of its own can go to another port or a beach by ship. The computer uses this for landings like the one at Inchon.",
+      ],
+      Art: [
+        "Singapore island follows the survey of 1935: rubber in the west, forest round the reservoirs, the road and the railway through Bukit Timah, and Kallang Airport.",
+      ],
+      Docs: [
+        "The calendar and the newspapers of Korea keep to a sober tone. Killings of civilians by all sides are in the calendar, with links.",
+      ],
+    },
+  },
+  {
     version: "0.41",
     date: "2026-12-25",
     title: "Singapore, properly",

@@ -23,7 +23,7 @@ export type Situation =
   | "arrive"
   | "town";
 /** The country that a war is fought in, for lines and sounds that only fit there. */
-export type Place = "desert" | "jungle" | "polder" | "river" | "steppe" | "island";
+export type Place = "desert" | "jungle" | "polder" | "river" | "steppe" | "island" | "ridges";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the desert. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
@@ -46,6 +46,12 @@ const VOICES = {
   soviet: ["ru1"],
   // The Indian National Army.
   ina: ["in1"],
+  // We have no Korean or Turkish voice, so these say nothing.
+  northkorean: ["none"],
+  southkorean: ["none"],
+  turkish: ["none"],
+  // Our Chinese voice says "sir" and "brothers", as in the army of 1938. That does not fit the men of 1950.
+  volunteer: ["none"],
 };
 /** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };

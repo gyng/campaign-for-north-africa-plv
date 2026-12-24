@@ -12,6 +12,9 @@ import { Wiki } from "./Wiki.tsx";
 
 type Line = { day: number; text: string; page?: string; tone: "plan" | "plain" };
 
+const either = (names: string[]) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+
 /** What this side knows is coming. */
 function plans(s: Session, last: number): Line[] {
   const { hud, catalog, scenario, side } = s;
@@ -24,7 +27,9 @@ function plans(s: Session, last: number): Line[] {
       if (stage > hud.stage && stage < s.scene.stages)
         lines.push({ day: dayOf(stage), text, page, tone: "plan" });
     };
-    plan(u.stage, `${u.name} arrives.`);
+    // Some come only if the war goes a certain way.
+    const maybe = u.roused.length ? ` if the enemy holds ${either(u.roused)}` : "";
+    plan(u.stage, `${u.name} arrives${maybe}.`);
     plan(u.leaves, `${u.name} leaves for another front.`);
     for (const [stage, tank] of u.rearm) plan(stage, `${u.name} gets new tanks: ${catalog.tanks[tank]}.`);
   }

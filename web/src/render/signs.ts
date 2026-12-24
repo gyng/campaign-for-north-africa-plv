@@ -11,7 +11,7 @@ export type Stroke = { d: string; solid?: boolean };
 type Arm = Face["symbol"];
 type Style = "box" | "german" | "british" | "japanese" | "soviet";
 
-/** Whose signs a nation's units wear. We found no Italian, Polish or Chinese manual, so those borrow from an ally. */
+/** Whose signs a nation's units wear. We found no Italian, Polish, Chinese, Korean or Turkish manual, so those borrow from an ally. */
 const STAFF: Record<string, Style> = {
   german: "german",
   italian: "german",
@@ -22,6 +22,9 @@ const STAFF: Record<string, Style> = {
   american: "box",
   chinese: "box",
   soviet: "soviet",
+  northkorean: "soviet",
+  southkorean: "box",
+  turkish: "box",
 };
 
 /** What stands in a box. */

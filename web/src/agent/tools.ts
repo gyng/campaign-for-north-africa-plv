@@ -313,7 +313,7 @@ export function toolsFor(host: Host): Tool[] {
       u.dug > 0 && "dug in",
       u.delegated > 0 && "led by its commander",
       u.work >= 0 && WORKS[u.work].now.toLowerCase(),
-      u.train > 0 && "on a train",
+      u.train > 0 && (session.core.layer("terrain")[u.hex] ? "on a train" : "on board ship"),
       u.dump < 0 && "NO DUMP IN REACH",
     ].filter(Boolean);
     return `- ${fullName(session, u.id)}: ${state} ${whereabouts(session, u)}${to}. ${[...parts, ...more].join(", ")}`;
@@ -496,7 +496,7 @@ export function toolsFor(host: Host): Tool[] {
         if (!plan) return `${fullName(session, u.id)} has no way to ${to}.`;
         const speed = u.allowance * (u.pace ? session.catalog.push : 1);
         const out = [
-          `${fullName(session, u.id)} to ${where(hex).replace(/^at /, "")}: ${days(plan.effort / speed)}.`,
+          `${fullName(session, u.id)} to ${where(hex).replace(/^at /, "")}: ${plan.sea ? `${days(plan.sea)} by sea` : days(plan.effort / speed)}.`,
         ];
         if (plan.effort > u.allowance - u.effort)
           out.push("It is further than it can go fresh. With push it arrives worn out.");
@@ -732,7 +732,7 @@ export function state(session: Session) {
   };
 }
 
-export const GUIDE = `You command one side in a war of 1938 to 1945 against the computer. Time stands still until you call advance.
+export const GUIDE = `You command one side in a war of 1938 to 1950 against the computer. Time stands still until you call advance.
 1. look, and look with focus staff for a plan. 2. forecast an attack before you order it. Without a target it lists what a unit can go for. 3. order several units at once. 4. advance a day or two and read what changed. Repeat.
 Supply decides it: units without a dump in reach run dry and stop. Rest near a dump before the next leap.
 Attack with two or three units together. Never attack a dug-in unit or a fortress alone. Units under the breaking point need days of rest away from the enemy.

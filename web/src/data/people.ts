@@ -922,6 +922,76 @@ LATER.olympic = {
   ...all("Lieutenant General", { jp216: "Ryoji Nakano", jp57: "Masao Yano" }),
   ...all("Major General", { jp154: "Akisaburo Futami", jp212: "Tokutaro Sakurai" }),
 };
+/** Korea, 1950, after Wikipedia. The North Korean list is that of August, and some divisions had others in June. The
+ * Chinese army had no ranks then. */
+LATER.korea = {
+  axis: { name: "Kim Chaek", rank: "General" },
+  commonwealth: { name: "Chae Byong-duk", rank: "Major General" },
+  ...all("Major General", {
+    nk1: "Hong Rim",
+    nk2: "Lee Chong-song",
+    nk3: "Lee Yong-ho",
+    nk4: "Lee Kwon-mu",
+    nk5: "Ma Sang-chol",
+    nk6: "Pang Ho-san",
+    nk7: "Paek Nak-chil",
+    nk8: "Oh Paek-ryong",
+    nk9: "Kim Tae-mo",
+    nk10: "Kim Tae-hong",
+    nk12: "Choe In",
+    nk13: "Choe Yong-jin",
+    nk105: "Ryu Kyong-su",
+  }),
+  nk766: { name: "Oh Jin-woo", rank: "Senior Colonel" },
+  ...led("Peng Dehuai", "Commander", {
+    cn38: "Liang Xingchu",
+    cn39: "Wu Xinquan",
+    cn40: "Wen Yucheng",
+    cn42: "Wu Ruilin",
+    cn50: "Zeng Zesheng",
+    cn66: "Xiao Xinhuai",
+  }),
+  ...led("Song Shilun, 9th Army Group", "Commander", {
+    cn20: "Zhang Yixiang",
+    cn26: "Zhang Renchu",
+    cn27: "Peng Deqing",
+  }),
+  ...all("Colonel", { rok1: "Paik Sun-yup", rok6: "Kim Jong-oh", rok8: "Lee Song-ga" }),
+  ...all("Brigadier General", { rok2: "Lee Hyung-geun", rok7: "Yu Jae-hung" }),
+  rok5: { name: "Lee Eung-joon", rank: "Major General" },
+  ...all("Major General", {
+    us24: "William Dean",
+    us25: "William Kean",
+    cav1: "Hobart Gay",
+    us2: "Laurence Keiser",
+    us3: "Robert Soule",
+  }),
+  ...led("Edward Almond, X Corps", "Major General", { mar1: "Oliver Smith", us7: "David Barr" }),
+  mar1b: { name: "Edward Craig", rank: "Brigadier General" },
+  abn187: { name: "Frank Bowen", rank: "Colonel" },
+  tur1: { name: "Tahsin Yazıcı", rank: "Brigadier General" },
+  ...all("Brigadier", { uk27: "Basil Coad", uk29: "Thomas Brodie" }),
+};
+AFTER.korea = {
+  // The Chinese crossed the Yalu on the evening of 19 October.
+  axis: [next("1950-10-19", "Peng Dehuai", "Commander")],
+  // The United Nations Command came on 7 July. Walton Walker led its army in the field.
+  commonwealth: [
+    {
+      from: "1950-07-07",
+      who: { name: "Douglas MacArthur", rank: "General of the Army", field: "Walton Walker" },
+    },
+  ],
+  // William Dean was missing after Taejon and a prisoner from August on.
+  us24: [next("1950-07-22", "John Church", MAJOR)],
+  rok1: [next("1950-08-01", "Paik Sun-yup", "Brigadier General")],
+  // We have the names for August, but not the days.
+  rok3: [next("1950-08-01", "Lee Jun-sik", "Brigadier General")],
+  rokcap: [
+    next("1950-08-01", "Kim Suk-won", "Brigadier General"),
+    next("1950-09-01", "Song Yo-chan", "Brigadier General"),
+  ],
+};
 /** Small fights use the people of spring 1941, but for these. */
 const SMALL: Record<string, Record<string, Person | undefined>> = {
   passes: {

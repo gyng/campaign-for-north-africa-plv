@@ -165,12 +165,19 @@ const ABROAD = {
   french: "french",
   dutch: "dutch",
 };
+/** Peoples with a flag of their own beside the camp that they fought in. */
+const OWN: Record<string, string> = {
+  ina: "azad",
+  southkorean: "southkorean",
+  turkish: "turkish",
+  volunteer: "volunteer",
+};
 export const flagOf = ({ key, nation, people }: UnitKind) =>
-  people === "ina"
-    ? "azad"
+  OWN[people]
+    ? OWN[people]
     : nation === "german"
       ? "axis"
-      : ["italian", "japanese", "american", "chinese", "soviet"].includes(nation)
+      : ["italian", "japanese", "american", "chinese", "soviet", "northkorean"].includes(nation)
         ? nation
         : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 

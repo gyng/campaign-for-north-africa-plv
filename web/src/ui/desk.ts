@@ -27,7 +27,7 @@ export type Hover = {
   z: number;
   px: number;
   py: number;
-  plan: { way: number[]; effort: number } | null;
+  plan: { way: number[]; effort: number; sea?: number } | null;
   odds: Odds | null;
 };
 /** Somewhere, and when something happened there. Without a time it is now. */

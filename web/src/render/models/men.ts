@@ -2,8 +2,9 @@
 import { Kit, PLAIN, STEEL, WOOD, circle } from "./kit.ts";
 
 /** `cap` is the peaked cap of the Chinese army, `round` the Japanese helmet of 1932, `dome` that of
- * the paratroops, `pot` the Soviet one of 1940, and `slouch` the felt hat of Gurkhas and Chindits. */
-type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch";
+ * the paratroops, `pot` the Soviet one of 1940, `slouch` the felt hat of Gurkhas and Chindits, and `fur` the padded cap
+ * of the Chinese with its flaps down. */
+type Helmet = "steel" | "bowl" | "round" | "dome" | "cap" | "pot" | "slouch" | "fur";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -86,6 +87,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.75,
       [x, z],
     );
+  } else if (helmet === "fur") {
+    k.loft(
+      circle(0.135, 9),
+      [
+        [y + 0.12, 1.1],
+        [y + 0.22, 1.12],
+        [y + 0.3, 0.7],
+      ],
+      0.9,
+      [x, z],
+    );
+    for (const s of [-1, 1]) k.box(0.12, 0.2, 0.04, x - 0.01, y + 0.06, z + s * 0.12, "#6d5a43");
+    k.box(0.05, 0.09, 0.2, x + 0.13, y + 0.23, z, "#6d5a43");
   } else if (helmet === "slouch") {
     // A wide brim, turned up on the left, and a dent along the crown.
     k.loft(

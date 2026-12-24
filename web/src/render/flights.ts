@@ -50,6 +50,11 @@ export const TIP: Partial<Record<ModelName, number>> = {
   vildebeest: 7.5,
   b25: 10.3,
   ki67: 11.2,
+  shooting: 5.9,
+  mustang: 5.6,
+  yak9: 4.9,
+  il10: 6.7,
+  superfortress: 21.5,
 };
 type Flight = Spot & {
   way: number;
@@ -289,6 +294,9 @@ export class Flights {
     const { theatre } = this.session;
     const { fighter, bomber } = airOf(theatre.nations[side], theatre, today(this.session));
     const guards = job === "cover" || job === "recon" || (i > 0 && i === count - 1);
+    // The big bombers went for bridges, rail yards and towns.
+    const heavy = theatre.look === "ridges" && side === 1 && (job === "roads" || job === "ports");
+    if (heavy) return { model: i ? fighter : ("superfortress" as const), hunts: i > 0 };
     const model = guards ? fighter : bomber;
     return { model, hunts: guards || fighter === bomber };
   }

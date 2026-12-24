@@ -76,6 +76,14 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
     ],
   },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
+  ridges: {
+    names: ["Clear", "Hot", "Hard frost", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "Movement is slow, tanks break down more, and units outside a town lose cohesion. Two in five aircraft stay down.",
+      "Roads are slow, and rivers rise. Two in five aircraft stay down.",
+    ],
+  },
   steppe: {
     names: ["Clear", "Heat and dust", "Hard frost", "Mud"],
     about: [

@@ -355,6 +355,37 @@ export const BUILDINGS = {
     kit.drum(0, 0.05, 0.4, [0, 1.8, 0], shade, 4);
     return kit.done();
   },
+  /** Korea: clay walls round a corner under thick thatch, tied down with straw rope. */
+  thatch: (dyes: Dyes) => {
+    const kit = new Kit();
+    kit.box([1.0, 0.34, 0.42], [0, 0, -0.14]);
+    kit.box([0.4, 0.34, 0.44], [-0.32, 0, 0.26]);
+    hip(kit, 1.24, 0.66, [0, 0.33, -0.14], 0.24, dyes.roof, 0.82);
+    hip(kit, 0.62, 0.7, [-0.32, 0.31, 0.24], 0.2, dyes.roof, 0.2);
+    for (const x of [-0.3, 0, 0.3]) kit.box([0.02, 0.02, 0.2], [x, 0.555, -0.14], "#8d774b");
+    openings(dyes, kit, 0.1, 0.075, [0, 0.28], 0.08);
+    // The wall of the yard, and jars of pickles behind it.
+    kit.box([0.62, 0.14, 0.05], [0.22, 0, 0.48]);
+    for (const x of [0.3, 0.39, 0.46]) kit.drum(0.03, 0.035, 0.08, [x, 0, 0.3], "#5b3a2a", 6);
+    return kit.done();
+  },
+  /** Korea: a house of timber and plaster round a court, with roofs of dark tiles that turn up at their ends. */
+  hanok: (dyes: Dyes) => {
+    const kit = new Kit();
+    const wing = (w: number, d: number, x: number, z: number, along: boolean) => {
+      kit.box([w, 0.36, d], [x, 0.05, z]);
+      hip(kit, w + 0.22, d + 0.22, [x, 0.4, z], 0.12, dyes.tile, along ? w * 0.86 : 0.05);
+      if (along) gable(kit, w * 0.8, d * 0.62, [x, 0.46, z], 0.13, dyes.tile, 0.05);
+    };
+    kit.box([1.12, 0.05, 0.98], [0, 0, 0], "#a89c84");
+    wing(1.0, 0.36, 0, -0.26, true);
+    wing(0.32, 0.56, -0.36, 0.16, false);
+    for (const x of [-0.42, -0.14, 0.14, 0.42]) kit.box([0.04, 0.36, 0.02], [x, 0.05, -0.075], "#6b4a33");
+    openings(dyes, kit, 0, -0.07, [0, 0.28], 0.12);
+    kit.box([0.66, 0.2, 0.05], [0.22, 0, 0.46], "#b9ab90");
+    kit.box([0.7, 0.03, 0.09], [0.22, 0.2, 0.46], dyes.tile);
+    return kit.done();
+  },
   /** Russia: logs under a steep roof of boards, with white frames round the windows. */
   izba: (dyes: Dyes) => {
     const kit = new Kit();

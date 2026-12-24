@@ -65,7 +65,7 @@ export class Fleet {
     const { session, stations } = this;
     const kind = session.catalog.things.indexOf("fleet");
     const { look } = session.theatre;
-    const name = look === "island" ? "carolina" : look === "river" ? "patrol" : "queen";
+    const name = look === "island" || look === "ridges" ? "carolina" : look === "river" ? "patrol" : "queen";
     const now = new Set<number>();
     for (const f of session.things) {
       if (f.kind !== kind) continue;

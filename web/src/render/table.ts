@@ -17,9 +17,10 @@ export class Table {
   /** What lies just below the map. */
   private front: THREE.Object3D[] = [];
   /** The food and the wine stand in one place, at one scale. */
-  private meal!: THREE.Object3D;
+  private meal?: THREE.Object3D;
 
-  constructor(width: number, depth: number) {
+  /** `bare` leaves the lunch away, beside a war for which a joke would be wrong. */
+  constructor(width: number, depth: number, bare = false) {
     const [cx, cz] = [width / 2, depth / 2];
     const top = new THREE.Mesh(new THREE.PlaneGeometry(width + 160, depth + 140), this.wood());
     top.rotation.x = -Math.PI / 2;
@@ -32,7 +33,7 @@ export class Table {
     this.ruler(width * 0.62, depth + 5);
     this.front = this.group.children.slice(before);
     // The Italians have wine with it. The mug of tea is across the map, with the British.
-    for (const part of [lunch(), drink()]) {
+    for (const part of bare ? [] : [lunch(), drink()]) {
       part.scale.setScalar(PLATE);
       // Beside a narrow map it would lie under the to-do list, so there it stands lower.
       part.position.set(-17, DOWN, depth * (width < depth ? 0.8 : 0.55));
@@ -49,6 +50,7 @@ export class Table {
   }
   /** What of the lunch a ray from the camera meets. With `playing` it squashes the pasta or stirs the wine. */
   touch(ray: THREE.Ray, playing: boolean): "pasta" | "wine" | null {
+    if (!this.meal) return null;
     const { position, scale } = this.meal;
     const own = new THREE.Ray(ray.origin.clone().sub(position).divideScalar(scale.x), ray.direction);
     if (tumblerHit(own)) {
