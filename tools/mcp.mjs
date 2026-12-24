@@ -121,7 +121,7 @@ const METHODS = {
   initialize: ({ protocolVersion }) => ({
     protocolVersion: VERSIONS.includes(protocolVersion) ? protocolVersion : VERSIONS[0],
     capabilities: { tools: {}, prompts: {} },
-    serverInfo: { name: "north-afrika", title: "The Campaign for North Afrika", version },
+    serverInfo: { name: "north-afrika", title: "The Campaign for the World", version },
     instructions: GUIDE,
   }),
   ping: () => ({}),

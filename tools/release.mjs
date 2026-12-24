@@ -34,8 +34,8 @@ const page = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>What changed in The Campaign for North Afrika: Pasta la Vista Edition</title>
-    <meta name="description" content="Every version of The Campaign for North Afrika: Pasta la Vista Edition, the newest first." />
+    <title>What changed in The Campaign for the World: Pasta la Vista Edition</title>
+    <meta name="description" content="Every version of The Campaign for the World: Pasta la Vista Edition, the newest first." />
     <link rel="icon" href="./icon.svg" />
     <style>
       body { max-width: 42rem; margin: 3rem auto; padding: 0 1.2rem; background: #1b1a15; color: #efe6cf; font: 16px/1.55 system-ui, sans-serif; }
