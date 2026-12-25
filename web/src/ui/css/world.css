@@ -96,6 +96,10 @@ body.bare #layers:not(:hover) {
   line-height: 1.1;
   translate: 0;
 }
+.world button.clear span {
+  top: 0;
+  left: calc(100% + 4px);
+}
 .world button b {
   font-size: 15px;
   font-weight: 400;

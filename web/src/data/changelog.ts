@@ -14,6 +14,33 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.62",
+    date: "2026-12-26",
+    title: "Battle of Singapore, 1942",
+    summary:
+      "A new campaign on Singapore Island itself: ten days in February 1942, from the first boats over the strait to the edge of the town. A stage is six hours and a hex one kilometre.",
+    kinds: {
+      Fixed: [
+        "A paper prints each piece of world news only once in a war.",
+        "The American flag has fifty stars in Vietnam, Fulda and the Gulf.",
+        "A long verdict no longer pushes the buttons off the page at the end of a war.",
+      ],
+      New: [
+        "Take the food, the petrol and the water that a million people live on before your shells run out, or hold them for the Commonwealth.",
+        "Infantry can cross the strait anywhere up to Punggol. Tanks and guns follow by raft once a beach is safe, or over the causeway after three days of repairs.",
+        "The town has nine quarters that are fought for house by house, and its taps run dry when the reservoirs and the pumps are lost.",
+        "Street fighting: attackers gain a foothold in a quarter round by round, tanks need infantry beside them, and shelled houses fall and then shelter the defender.",
+        "Counters wear the signs of each army's own staff from the start, and NATO's boxes in wars after 1945 or where we know no signs. Settings has the others.",
+        "The papers and the calendar tell what happened in that week, also to patients, prisoners and the people of the town.",
+      ],
+      Art: [
+        "The oil tanks at the naval base, Kranji, Normanton and Pulau Bukum burn from about the days on which they did, and there is the Ford factory where the surrender was signed.",
+      ],
+      Balance: ["The computer's Japan wins a little under half of its wars, by both sets of rules."],
+      "Under the hood": ["Events can dry up the wells of a town. All other campaigns play as before."],
+    },
+  },
+  {
     version: "0.61",
     date: "2026-12-25",
     title: "The Fulda Gap, 1985",

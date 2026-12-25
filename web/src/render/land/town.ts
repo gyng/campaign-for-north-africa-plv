@@ -19,6 +19,7 @@ import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
+import { ISLAND_MONUMENTS } from "./singapore.ts";
 import { UPLAND_HOUSES, UPLAND_MONUMENTS } from "./upland.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
@@ -40,6 +41,7 @@ export const SHAPES = {
   ...BOCAGE_MONUMENTS,
   ...GULF_HOUSES,
   ...GULF_MONUMENTS,
+  ...ISLAND_MONUMENTS,
   ...UPLAND_HOUSES,
   ...UPLAND_MONUMENTS,
 };
@@ -590,7 +592,7 @@ type Size = { w: number; d: number };
 export type Built = { shape: string; x: number; y: number; z: number; turn: number; size: number };
 
 /** Countries with a style of their own on land that they share. */
-const HOME: Partial<Record<string, Style>> = { malaya: MALAYA, luzon: LUZON };
+const HOME: Partial<Record<string, Style>> = { malaya: MALAYA, island: MALAYA, luzon: LUZON };
 export class Planner {
   readonly laid: Laid = new Map();
   /** The side streets of all towns. */

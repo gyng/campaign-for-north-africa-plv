@@ -14,7 +14,7 @@ const [WEST, SOUTH, EAST, NORTH] = FRAME;
 const LEAST = 34;
 
 /** Where a name goes that has a neighbour below its frame: Kyushu, Malaya, North Africa, and the three in the west of Europe. */
-const BESIDE: Partial<Record<string, "up" | "west" | "east">> = {
+const BESIDE: Partial<Record<string, "up" | "west" | "east" | "east clear">> = {
   korea: "up",
   vietnam: "up",
   falklands: "up",
@@ -22,6 +22,9 @@ const BESIDE: Partial<Record<string, "up" | "west" | "east">> = {
   gulf: "up",
   normandy: "west",
   fulda: "east",
+  // The island lies on the corner of Malaya, whose name ends where this one begins.
+  malaya: "west",
+  island: "east clear",
 };
 export function WorldMap({
   catalog,

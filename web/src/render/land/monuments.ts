@@ -7,6 +7,7 @@ import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
+import type { ISLAND_MONUMENTS } from "./singapore.ts";
 import type { UPLAND_MONUMENTS } from "./upland.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
@@ -1030,6 +1031,7 @@ type Landmark = {
     | keyof typeof PEAT_MONUMENTS
     | keyof typeof BOCAGE_MONUMENTS
     | keyof typeof GULF_MONUMENTS
+    | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
     | "pagoda"
     | "domes";
@@ -1082,6 +1084,11 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Fort Canning": { shape: "hillfort", size: 0.17, town: "Singapore", off: [-0.62, -0.08] },
   "Kallang Airport": { shape: "airfield", size: 0.17, town: "Singapore", off: [1.0, -0.3], turn: 0.4 },
   "Naval Base": { shape: "navalbase", size: 0.24, turn: Math.PI },
+  "Admiralty oil tanks": { shape: "oiltanks", size: 0.24, turn: 0.3 },
+  "Kranji oil tanks": { shape: "oiltanks", size: 0.2, turn: -0.5 },
+  "Normanton oil tanks": { shape: "oiltanks", size: 0.2, turn: 0.9 },
+  "Pulau Bukum": { shape: "oiltanks", size: 0.24 },
+  "Ford Factory": { shape: "fordworks", size: 0.17, turn: -0.3 },
   "Johore Battery": { shape: "bigguns", size: 0.2, turn: 1.2 },
   "Buona Vista Battery": { shape: "bigguns", size: 0.18, turn: -0.3 },
   "Abu Bakar Mosque": { shape: "victorian", size: 0.15 },

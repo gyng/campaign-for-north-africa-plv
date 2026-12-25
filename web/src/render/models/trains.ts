@@ -452,6 +452,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
     ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
     ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
   ],
+  island: [
+    ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
+    ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
+  ],
   burma: [
     ["c56", 5.6, COLONY, "B.R.|21408"],
     ["yd", 6.6, COLONY, "B.R.|21408"],

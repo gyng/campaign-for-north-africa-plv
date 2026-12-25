@@ -70,7 +70,7 @@ const DRAWN: Record<Signs, { name: string; about: string }> = {
   nato: { name: "NATO", about: "The boxes that armies and board games use today." },
   period: {
     name: "Each its own",
-    about: "What each army's own staff drew in the war. The Keys page explains them.",
+    about: "What each army's own staff drew. NATO's boxes for wars after 1945, and where we know no signs.",
   },
   german: { name: "German", about: "Flags on a pole, as German staffs drew them, for everybody." },
   british: { name: "British", about: "The flags of the British manual of 1943, for everybody." },

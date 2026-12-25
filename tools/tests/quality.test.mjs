@@ -53,6 +53,12 @@ test("who asked an older version for less does not get more", () => {
   assert.deepEqual(renew(now), now);
 });
 
+test("the old first choice of signs goes, and a later choice of the same stays", () => {
+  assert.equal(renew({ signs: "nato" }).signs, undefined);
+  assert.equal(renew({ signs: "german" }).signs, "german");
+  assert.equal(renew({ signs: "nato", since: 62 }).signs, "nato");
+});
+
 test("the limit on frames is met on any screen", () => {
   for (const [screen, rate, want] of [
     [144, 60, 60],

@@ -142,7 +142,7 @@ export class World {
     roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
     this.mulberries = new Mulberries(session, this.ground);
-    this.wells = new Wells(session, this.ground, this.places.built);
+    this.wells = new Wells(session, this.ground, this.places.built, this.places.marks);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.helis = new Helis(session, this.ground);

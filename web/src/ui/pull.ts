@@ -5,11 +5,15 @@ import type { Battle } from "../sim/session.ts";
 const [HURT, EDGE] = [70, 60];
 /** Less than this and it goes neither way. */
 const EVEN = 1;
+/** Whether it is about a quarter of a city, which the attackers take bit by bit. */
+export const housed = (b: Pick<Battle, "grip">) => b.grip >= 0;
 
 /** For the side on the left: `at` is 0 to 1, `way` is where it moves (1 to the right), and `secs` how long a step takes. */
 export function pull(b: Battle, left: number) {
   const sign = b.side === left ? 1 : -1;
-  const raw = b.rounds ? (b.hurtDefender - b.hurtAttacker) / HURT + b.edge / EDGE : 0;
+  // Among houses the bar is how much of them the attackers have.
+  const held = b.grip * 2 - 1;
+  const raw = housed(b) ? held / 2 : b.rounds ? (b.hurtDefender - b.hurtAttacker) / HURT + b.edge / EDGE : 0;
   const at = Math.min(Math.max(0.5 + sign * raw, 0.06), 0.94);
   const way = b.rounds && Math.abs(b.edge) >= EVEN ? Math.sign(b.edge) * sign : 0;
   return { at, way, secs: Math.max(0.45, 1.8 - Math.abs(b.edge) * 0.12) };

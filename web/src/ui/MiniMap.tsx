@@ -1,7 +1,7 @@
 // The whole theatre in a corner. Click or drag on it to look there.
 import { isThin } from "../data/stock.ts";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { COUNTRY, SIDE } from "../data/look.ts";
+import { landOf, SIDE } from "../data/look.ts";
 import { useDesk } from "./desk.ts";
 
 /** The most room that it takes, in pixels. */
@@ -26,7 +26,7 @@ export function MiniMap() {
   useEffect(() => {
     const terrain = session.core.layer("terrain");
     const road = session.core.layer("road");
-    const { ground } = COUNTRY[session.theatre.look];
+    const { ground } = landOf(session.theatre);
     const flat = new OffscreenCanvas(cols * 2, rows);
     const g = flat.getContext("2d") as OffscreenCanvasRenderingContext2D;
     for (let r = 0; r < rows; r++)

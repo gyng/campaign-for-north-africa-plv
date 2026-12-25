@@ -364,20 +364,25 @@ let news: World[] = [];
 export async function fetchNews() {
   if (!news.length) news = (await import("./world.ts")).WORLD;
 }
-/** Real news of the week from elsewhere. When a week has too little, older news fills it. */
-const LATE = 14;
-function abroad(s: Session, press: Press, [from, to]: Issue["days"]): Story[] {
+/** Real news from elsewhere, that of the week first. Older news fills the page, but nothing is printed twice. */
+const LATE = 30;
+/** How many old items an issue may take, so that some are left for the next. */
+const SPARE = 5;
+function abroad(s: Session, press: Press, [from, to]: Issue["days"], printed: Set<string>): Story[] {
   const start = Date.parse(s.scene.from);
   const dated = news
     .filter((w) => w.theatre !== s.theatre.key)
     .map((w) => ({
       w,
+      key: `${w.date} ${w.head}`,
       day: Math.round((Date.parse(w.date) - start) / 86400000),
     }));
   const fresh = dated.filter(({ day }) => day >= from && day <= to);
-  const old = dated.filter(({ day }) => day < from && day >= from - LATE).toReversed();
-  return [...fresh, ...old].map(({ w, day }) => {
-    const key = `${w.date} ${w.head}`;
+  const old = dated
+    .filter(({ day, key }) => day < from && day >= from - LATE && !printed.has(key))
+    .toReversed()
+    .slice(0, SPARE);
+  return [...fresh, ...old].map(({ w, key, day }) => {
     const [head, text] = press.abroad?.[key] ?? [];
     const own = head && text;
     return {
@@ -403,7 +408,8 @@ const AROUND = 5;
 /** How many stories stand under the lead. */
 const FULL = 11;
 
-export function issue(s: Session, entries: Entry[], number: number, press = ENGLISH): Issue {
+/** The stories of an issue out of the war itself, the most important first. */
+function ranking(s: Session, entries: Entry[], number: number, press: Press) {
   const per = perIssue();
   const [from, to] = [number * per, (number + 1) * per];
   const week = entries.filter((e) => e.stage >= from && e.stage < to);
@@ -425,11 +431,27 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
     // What it has told is not told again.
     ranked = ranked.filter((t) => !close.includes(t));
   }
+  return { week, ranked };
+}
+/** What an issue prints from abroad. Four items always have their place. The rest only fills the page. */
+function foreign(s: Session, entries: Entry[], number: number, press: Press, own: number) {
+  const printed = new Set<string>();
+  const take = (n: number, stories: number) =>
+    abroad(s, press, daysOf(n), printed).slice(0, Math.max(FULL + 4 - stories, 4));
+  for (let n = 0; n < number; n++) {
+    const { ranked } = ranking(s, entries, n, press);
+    for (const { key } of take(n, Math.min(ranked.length, FULL - 1))) printed.add(key);
+  }
+  return take(number, own);
+}
+
+export function issue(s: Session, entries: Entry[], number: number, press = ENGLISH): Issue {
+  const per = perIssue();
+  const to = (number + 1) * per;
+  const { week, ranked } = ranking(s, entries, number, press);
   const days = daysOf(number);
-  // Two items from abroad always have their place. The rest only fills the page.
-  const world = abroad(s, press, days);
   const own = ranked.slice(0, FULL - 1);
-  const [lead = null, ...rest] = [...own, ...world.slice(0, Math.max(FULL + 4 - own.length, 4))];
+  const [lead = null, ...rest] = [...own, ...foreign(s, entries, number, press, own.length)];
   const count = (type: string, tone?: Tone) =>
     week.filter((e) => e.type === type && (!tone || e.tone === tone)).length;
   const sums: Issue["sums"] = s.watching

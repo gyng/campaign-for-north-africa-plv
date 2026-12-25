@@ -63,6 +63,12 @@ function Town({ id }: { id: number }) {
       {kind.fort > 0 && (
         <p className="dim">Forts: {kind.fort}. Each step makes an attack here one step harder.</p>
       )}
+      {kind.streets > 0 && (
+        <p className="dim">
+          {["", "Some streets", "Dense streets", "Very dense streets"][kind.streets]}
+          {t.rubble >= 0.05 && `, ${Math.round(t.rubble * 100)}% in ruins`}
+        </p>
+      )}
       {kind.oasis && <p className="dim">Its wells give water.</p>}
       {well && well.b > 0 && <p className="bad">The well is spoiled</p>}
       {well && !well.b && (

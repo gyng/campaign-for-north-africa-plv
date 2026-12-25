@@ -1,4 +1,5 @@
 // The army's flag, laid over the corner of the screen like a cloth over the corner of the table.
+import { FLAGS } from "../data/look.ts";
 import { useEffect, useRef, useState } from "react";
 import { useDesk } from "./desk.ts";
 import type { UnitKind } from "../sim/core.ts";
@@ -184,7 +185,11 @@ const OWN: Record<string, string> = {
   saudi: "saudi",
   kuwaiti: "kuwaiti",
 };
-export const flagOf = ({ key, nation, people }: UnitKind) =>
+export const flagOf = (kind: UnitKind) => {
+  const flag = plainFlag(kind);
+  return FLAGS[flag] ?? flag;
+};
+const plainFlag = ({ key, nation, people }: UnitKind) =>
   OWN[people]
     ? OWN[people]
     : nation === "german"

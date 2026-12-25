@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { Core } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
-import { COUNTRY, type Country, type Green, type Look } from "../../data/look.ts";
+import { landOf, type Country, type Green, type Look } from "../../data/look.ts";
 import { dice, rough } from "../noise.ts";
 import { chains, CLIFF, cliffs, WADI } from "./chains.ts";
 import { COARSE, EDGE, Field, FINE, type Frame, type Point, TILE } from "./frame.ts";
@@ -185,8 +185,9 @@ export type Land = {
 export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, frame: Frame, ways: Ways): Land {
   const easel = new Easel(renderer);
   const sim = core.layer("terrain");
-  const { look } = core.catalog.theatres[core.catalog.theatre];
-  const country = COUNTRY[look];
+  const theatre = core.catalog.theatres[core.catalog.theatre];
+  const { look } = theatre;
+  const country = landOf(theatre);
   const { green } = country;
   const terrain = green ? fresh(grid, sim) : sim;
   const streams = green ? rivers(core, grid, terrain, green.broad) : { lines: [], lakes: [] };

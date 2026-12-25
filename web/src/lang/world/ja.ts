@@ -671,6 +671,54 @@ const ABROAD: Abroad = {
     "かつてクロスワードを時間の浪費と嘲つた紐育タイムスは、每日曜にこれを載せ始めた。或る編輯者は、燈火管制の間、讀者に何かすることが要ると考へた。擔當はマーガレット・ファーラー女史である。",
   ],
   "1942-02-15 Singapore surrenders.": ["シンガポール降伏。"],
+  "1942-02-11 Jacob wrestles in alabaster": [
+    "雪花石膏のヤコブ",
+    "彫刻家ジェーコブ・エプスタインの新作が倫敦で公開された。巨大な石塊の中でヤコブと天使とが固く組合ひ、一體となつたかに見える。",
+  ],
+  "1942-02-13 A former President of Brazil dies": [
+    "前ブラジル大統領逝く",
+    "一九一九年より二二年までブラジル大統領であつたエピタシオ・ペソア氏が七十六歲で歿した。同氏は巴里講和會議に同國全權團を率ゐ、なほ同地に在る間に大統領に選ばれた。",
+  ],
+  "1942-02-14 Blues at the top of the list": [
+    "ブルース首位に立つ",
+    "ウディ・ハーマンとその樂團の演奏する「夜のブルース」が、今週米國で最も多く賣れたレコードとなつた。",
+  ],
+  "1942-02-16 Submarines shell an oil island": [
+    "潛水艦、石油の島を砲擊",
+    "獨逸潛水艦は蘭領西印度アルバ島沖で油槽船を擊沈し、一隻は同島の大製油所を砲擊した。製油所に被害はない。同所は英軍機の用ゐる揮發油の多くを產する。",
+  ],
+  "1942-02-08 After a day of shelling, 13,000 Japanese cross the strait in the night to the north-west of the island, which 3,000 Australians hold.":
+    ["終日の砲擊の後、日本軍一萬三千は夜陰に乘じ海峽を渡り、濠洲兵三千の守る島の西北岸に上陸。"],
+  "1942-02-09 Tengah airfield is lost by noon. In the evening the Guards land between the Kranji river and the causeway.":
+    ["テンガ飛行場は正午までに陷落。夕刻、近衞師團はクランジ川と陸橋の間に上陸。"],
+  "1942-02-10 The troops at Kranji and on the Jurong line fall back, by orders that were misread. Tanks come down the road to Bukit Timah.":
+    ["クランジとジュロン線の守備隊、命令の誤讀により後退。戰車はブキテマへの道路を下る。"],
+  "1942-02-11 Bukit Timah falls, with most of the food and petrol. Yamashita has a letter dropped that asks Percival to give up.":
+    ["ブキテマ陷落し、食糧と燃料の大半失はる。山下中將、降伏を勸める書簡をパーシヴァル中將へ投下。"],
+  "1942-02-11 The Indian hospital at Tyersall burns down after an air raid. Many of the patients die.": [
+    "タイヤソールの印度兵病院、空襲により燒失。患者多數死亡。",
+  ],
+  "1942-02-12 Percival orders all his troops back to a ring round the town. The guns at Changi are blown up.":
+    ["パーシヴァル中將、全軍を市街周圍の圓陣へ後退せしむ。チャンギーの砲は爆破さる。"],
+  "1942-02-12 The Empire Star leaves for Batavia with more than 2,000 people on board.": [
+    "エンパイア・スター號、二千名餘を乘せバタヴィアへ向け出港。",
+  ],
+  "1942-02-13 The Malay Regiment holds the ridge at Pasir Panjang against the 18th Division.": [
+    "馬來聯隊、第十八師團に對しパシルパンジャンの高地を守る。",
+  ],
+  "1942-02-14 Japanese soldiers enter the Alexandra military hospital. They kill staff and patients there, and some 150 more on the next morning.":
+    ["日本兵、アレキサンドラ陸軍病院に入り、職員と患者を殺害。翌朝更に約百五十名を殺害。"],
+  "1942-02-14 A small steamer, the Vyner Brooke, is sunk off Bangka with women, children and 65 Australian nurses on board.":
+    ["小汽船ヴァイナー・ブルック號、婦女子と濠洲看護婦六十五名を乘せバンカ島沖で沈沒。"],
+  "1942-02-15 Percival signs the surrender in the Ford factory at Bukit Timah. The guns stop at half past eight in the evening.":
+    ["パーシヴァル中將、ブキテマのフォード工場にて降伏文書に署名。午後八時半、砲聲止む。"],
+  "1942-02-15 About 80,000 soldiers go into captivity. Many thousands of them die there.": [
+    "約八萬の將兵捕虜となる。幾千もの者が收容中に死亡する。",
+  ],
+  "1942-02-17 Japan gives Singapore a new name, Syonan. Indian prisoners are gathered at Farrer Park and asked to fight against Britain.":
+    ["日本、シンガポールを昭南と改稱。印度兵捕虜はファラー公園に集められ、英國と戰ふやう求めらる。"],
+  "1942-02-18 The Japanese army begins to round up the Chinese men of the town. By 4 March it has shot many thousands of them on the beaches and at sea.":
+    ["日本陸軍、市內の華僑男子の檢證を始む。三月四日までに幾千もの者を海岸や海上で射殺する。"],
   "1942-02-19 Darwin bombed from the air": [
     "ダーウィン空襲さる",
     "日本の飛行機は一日に二度、濠洲北部のダーウィンを爆擊した。港內で船舶が沈み、郵便局と病院も被彈した。濠洲本土への攻擊は初めてである。死者は多數に上る。",

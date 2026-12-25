@@ -50,7 +50,7 @@ const core = await first(
 );
 const place = core.catalog.theatres[core.catalog.theatre];
 dress(place.look, place.key);
-staffs(place.key);
+staffs(core.catalog.scenarios.find((s) => s.theatre === core.catalog.theatre)?.from ?? "");
 place.flags.forEach(pictureOf);
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */

@@ -140,7 +140,7 @@ a.link {
   align-content: safe end;
   align-items: end;
   gap: 26px clamp(28px, 6vw, 110px);
-  padding: 36vh clamp(20px, 4.5vw, 84px) 44px;
+  padding: 27vh clamp(20px, 4.5vw, 84px) 44px;
   background: linear-gradient(#14110a8c, #14110ab8 40%, #14110af2 66%);
 }
 .end .menu {

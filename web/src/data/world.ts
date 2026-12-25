@@ -2794,6 +2794,12 @@ export const WORLD: World[] = [
     page: "Glenn Miller",
   },
   {
+    date: "1942-02-11",
+    head: "Jacob wrestles in alabaster",
+    text: "A new carving by Jacob Epstein is on show in London. It is a huge block of stone, in which Jacob and the angel hold each other so closely that they seem to be one.",
+    page: "February 1942",
+  },
+  {
     date: "1942-02-12",
     head: "German ships run the Channel",
     text: "The German battleships Scharnhorst and Gneisenau and the cruiser Prinz Eugen have steamed from Brest through the Straits of Dover in daylight. All British attacks failed. The Times says that nothing so mortifying has happened since the 17th century.",
@@ -2806,10 +2812,28 @@ export const WORLD: World[] = [
     page: "Grant Wood",
   },
   {
+    date: "1942-02-13",
+    head: "A former President of Brazil dies",
+    text: "Epitacio Pessoa, who was President of Brazil from 1919 to 1922, has died at the age of 76. He led his country's delegation to the peace conference in Paris, and was elected while he was still there.",
+    page: "Epitácio Pessoa",
+  },
+  {
+    date: "1942-02-14",
+    head: "Blues at the top of the list",
+    text: "Blues in the Night, played by Woody Herman and his band, is the best-selling gramophone record in America this week.",
+    page: "February 1942",
+  },
+  {
     date: "1942-02-15",
     head: "New York Times prints a crossword",
     text: "The New York Times, which used to mock crosswords as a waste of time, has begun to print one each Sunday. One editor thought that readers would need something to do during black-outs. Margaret Farrar is in charge of it.",
     page: "The New York Times crossword",
+  },
+  {
+    date: "1942-02-16",
+    head: "Submarines shell an oil island",
+    text: "German submarines have sunk tankers off Aruba in the Dutch West Indies, and one has fired at the great refinery there. The refinery was not hit. It makes much of the petrol that British aircraft use.",
+    page: "Attack on Aruba",
   },
   {
     date: "1942-02-19",

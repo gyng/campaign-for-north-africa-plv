@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { SIDES } from "../data/words.ts";
 import type { Battle } from "../sim/session.ts";
 import { BLAZE, heat } from "./blaze.ts";
-import { rope } from "./pull.ts";
-import { NAMES, SIGNS, ahead, helps } from "./verdict.ts";
+import { housed, rope } from "./pull.ts";
+import { NAMES, SIGNS, ahead, foothold, helps } from "./verdict.ts";
 
 export function Rope({ b, left = b.side }: { b: Battle; left?: number }) {
   const [look, style] = rope(b, left);
@@ -64,7 +64,9 @@ export function Clash({ b }: { b: Battle }) {
             <span>Lost {Math.round(b.hurtAttacker)}%</span>
             <span>Lost {Math.round(b.hurtDefender)}%</span>
           </p>
-          <p className="lead">{ahead(b.edge, b.side)}.</p>
+          <p className="lead">
+            {ahead(b.edge, b.side)}.{housed(b) && <span>{foothold(b)}</span>}
+          </p>
         </>
       )}
     </div>

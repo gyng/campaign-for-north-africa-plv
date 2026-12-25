@@ -23,8 +23,10 @@ export type Settings = {
   /** How the last war was started: 0 can be paused and 1 cannot, and a row of the rulesets. */
   clock: 0 | 1;
   ruleset: number;
-  /** The signs on counters: NATO's, or those that each army used in the war. */
+  /** The signs on counters: those that each army used in the war, or one kind for all. */
   signs: Signs;
+  /** Which first choices this browser has seen. */
+  since: number;
   /** 0 to 1. */
   volume: number;
   /** Units answer, and shout in a fight, with subtitles. */
@@ -68,7 +70,8 @@ const FIRST: Settings = {
   pieces: "both",
   clock: 0,
   ruleset: 0,
-  signs: "nato",
+  signs: "period",
+  since: 62,
   volume: 0.8,
   voices: true,
   away: true,
@@ -93,7 +96,7 @@ const FIRST: Settings = {
   meter: false,
 };
 
-/** Up to 0.29 shadows and resolution were on or off, and there were no levels. */
+/** Up to 0.61 every counter had the signs of NATO at first. Up to 0.29 shadows and resolution were on or off, and there were no levels. */
 export function renew({ sharp, ...old }: Record<string, unknown>) {
   if (typeof old.shadows === "boolean") {
     const slow = !old.shadows || sharp === false;
@@ -103,6 +106,7 @@ export function renew({ sharp, ...old }: Record<string, unknown>) {
     if (slow && !TREES.some((s) => s === old.trees)) old.trees = "fewer";
     old.shadows = old.shadows ? "high" : "off";
   }
+  if (!old.since && old.signs === "nato") delete old.signs;
   if (!SHADES.some((s) => s === old.shadows)) delete old.shadows;
   if (!TREES.some((s) => s === old.trees)) delete old.trees;
   return old;

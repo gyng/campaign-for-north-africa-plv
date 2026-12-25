@@ -35,6 +35,21 @@ const SWAY = `
   float shiver = sin(breeze.x * 2.3 + luck * 6.28 + position.x * 5.0 + position.z * 4.0);
   float bend = position.y * position.y * (0.05 * gust + 0.012 * shiver) * breeze.y * (1.0 - smoothstep(12.0, 20.0, away));
   transformed += transpose(mat3(instanceMatrix)) * vec3(0.9, 0.0, 0.42) * bend / max(tall, 0.001) * grown;`;
+/** The quarters of a city that are fought for: where each is, and how much of it lies in ruins. */
+const ruins = { value: [] as THREE.Vector3[] };
+/** Call this before any houses are made. */
+export const quarters = (at: [x: number, z: number][]) =>
+  void (ruins.value = at.map(([x, z]) => new THREE.Vector3(x, z, 0)));
+export const ruin = (i: number, share: number) => void (ruins.value[i].z = share);
+/** Which houses are down: those of the nearest quarter, one after the other. What is left of one is a jagged stump. */
+const FALLEN = `
+  float down = 0.0, close = 1.4;
+  for (int i = 0; i < QUARTERS; i++) {
+    float off = distance(root.xz, ruins[i].xy);
+    if (off < close) { close = off; down = step(fract(luck * 7.13), ruins[i].z * 0.9); }
+  }
+  float edge = 0.16 + 0.34 * fract(sin(dot(position.xz, vec2(41.7, 17.9))) * 233.1);
+  transformed.y = mix(transformed.y, min(transformed.y, top * edge), down);`;
 /** Call this first in each frame, then `update` on every stand. */
 export const lookFrom = (at: THREE.Vector3) => void eye.value.copy(at);
 /** The copies of one square, in no order. */
@@ -74,9 +89,13 @@ function faded(
   lush: Lush,
   habit?: Habit,
   built = false,
+  /** The height of a house that can fall down. */
+  top = 0,
 ) {
+  const falls = top > 0 && ruins.value.length;
   // Two shaders that differ only in what they are given here would otherwise be taken for one.
-  m.customProgramCacheKey = () => `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways} ${built}`;
+  m.customProgramCacheKey = () =>
+    `plants ${habit?.fine} ${habit?.edge} ${!!habit?.turned} ${sways} ${built} ${falls}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       eye,
@@ -114,6 +133,20 @@ function faded(
       s.fragmentShader = s.fragmentShader
         .replace("#include <common>", `#include <common>\nvarying vec2 own2;\n${WEAR}`)
         .replace("#include <color_fragment>", `#include <color_fragment>\n${BUILT}`);
+    }
+    if (falls) {
+      Object.assign(s.uniforms, { ruins, top: { value: top } });
+      s.vertexShader = s.vertexShader
+        .replace(
+          "#include <common>",
+          `#include <common>\n#define QUARTERS ${falls}\nuniform vec3 ruins[${falls}];\nuniform float top;`,
+        )
+        .replace("vec3 transformed = position * grown;", `vec3 transformed = position * grown;${FALLEN}`);
+      // Color comes before position in the shader, so soot goes on after both.
+      s.vertexShader = s.vertexShader.replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\n#ifdef USE_COLOR\nvColor.rgb = mix(vColor.rgb, vec3(0.2, 0.18, 0.155), down * 0.72);\n#endif",
+      );
     }
     if (sways)
       s.vertexShader = s.vertexShader.replace(
@@ -200,10 +233,13 @@ export class Stand {
       const leaves = leafy ? { map: leafPicture(), alphaTest: CUT, alphaToCoverage: true } : {};
       const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side, ...leaves });
       const dark = new THREE.MeshDepthMaterial({ side });
+      const built = !!l.shape.userData.built;
+      if (built) l.shape.computeBoundingBox();
+      const top = built ? l.shape.boundingBox!.max.y : 0;
       return {
         ...l,
-        look: faded(plain, l.from, l.to, last, leafy, lush, habit, !!l.shape.userData.built),
-        shade: faded(dark, l.from, l.to, last, false, lush, habit),
+        look: faded(plain, l.from, l.to, last, leafy, lush, habit, built, top),
+        shade: faded(dark, l.from, l.to, last, false, lush, habit, false, top),
       };
     });
     const squares = new Map<string, Copy[]>();

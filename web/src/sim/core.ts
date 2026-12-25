@@ -25,6 +25,8 @@ export type TownKind = {
   key: string;
   name: string;
   size: number;
+  /** How dense its houses are, 0 to 3. Above 0 it is fought for bit by bit. */
+  streets: number;
   port: number;
   levels: number;
   fort: number;

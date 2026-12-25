@@ -146,6 +146,9 @@ export function Rounds({ fight, over, bare }: { fight: Fight; over?: boolean; ba
             off up to half.
           </li>
           <li>Nerve: the defenders roll to hold. If they roll too low, they fall back.</li>
+          <li>
+            In a city there is no such roll. The attackers gain a foothold and take the quarter at 100%.
+          </li>
         </ul>
       )}
       <Told roll={rolls[at - first]} side={side} />

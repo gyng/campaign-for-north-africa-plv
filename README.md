@@ -2,7 +2,7 @@
 
 > **Based on [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa)**, the board game that Richard Berg designed and SPI published in 1979, famous for being too long to finish. This is an unofficial fan project, with no connection to SPI or to anybody who holds the rights.
 
-A real-time strategy game about supply in the Second World War and after. It began in the North African desert, with the board game's units and ratings, and has since gone on to Malaya, the Philippines, Burma, China, Holland, Normandy, Russia, Finland, Japan, Korea, Vietnam, the Falklands, the Gulf, a Canada that was never invaded and a Fulda Gap that was never attacked. It is free and runs in the browser, and most campaigns take about half an hour.
+A real-time strategy game about supply in the Second World War and after. It began in the North African desert, with the board game's units and ratings, and has since gone on to Malaya and Singapore, the Philippines, Burma, China, Holland, Normandy, Russia, Finland, Japan, Korea, Vietnam, the Falklands, the Gulf, a Canada that was never invaded and a Fulda Gap that was never attacked. It is free and runs in the browser, and most campaigns take about half an hour.
 
 **[Play it now](https://gyng.github.io/campaign-for-the-world/)** · [Changelog](https://gyng.github.io/campaign-for-the-world/changelog.html) · [More games](https://games.awoo.party/)
 

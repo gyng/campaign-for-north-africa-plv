@@ -47,6 +47,9 @@ export function helps(b: Sums, side: number, most = 2): Factor[] {
     .slice(0, most);
 }
 
+/** How much of a quarter the attackers have. */
+export const foothold = (b: Pick<Battle, "grip">) => `Foothold ${Math.round(b.grip * 100)}%`;
+
 /** What a side is called where there is little room. */
 const brief = (side: number) => SIDES[side].split(" and ")[0];
 /** For the side that looks on, or for nobody's when it is below zero. `tone` is good, bad, or neither. */

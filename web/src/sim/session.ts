@@ -251,8 +251,9 @@ export type Battle = Row<
   | "diceDefender"
   | "diceStay"
   | "needStay"
+  | "grip"
 >;
-export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships">;
+export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships" | "grip" | "rubble">;
 /** What is counted for each side: towns taken, whole units lost, retreats, and truck points lost. */
 export type Tally = "towns" | "beaten" | "retreats" | "trucksLost";
 export type Hud = Row<

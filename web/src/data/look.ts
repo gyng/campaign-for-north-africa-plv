@@ -96,7 +96,12 @@ type Clothes = {
   camo?: Partial<typeof CAMO>;
 };
 /** What a country changes in the colours above. `later` holds from a day on. */
-export type Dress = Clothes & { later?: Clothes & { from: string } };
+export type Dress = Clothes & {
+  later?: Clothes & { from: string };
+  /** Peoples whose flag had another form by then. */
+  flags?: Record<string, string>;
+};
+export const FLAGS: Record<string, string> = {};
 const wear = ({ paint, uniform, camo }: Clothes) => {
   Object.assign(PAINT, paint);
   Object.assign(UNIFORM, uniform);
@@ -114,6 +119,7 @@ export function dress(look: string, key: string) {
       camo: { slate: "#3f4632", silver: "#5a4e38", sand: "#8d7350" },
     });
   wear(DRESS[key] ?? {});
+  Object.assign(FLAGS, DRESS[key]?.flags);
   first = { paint: { ...PAINT }, uniform: { ...UNIFORM }, camo: { ...CAMO } };
 }
 /** Coats that a day of the war changes. */
@@ -272,6 +278,10 @@ export type Country = {
 };
 
 export const COUNTRY = LANDS as Record<Look, Country>;
+/** Theatres that sound and are built like one land, and have soils and water of their own. */
+const OWN: Record<string, string> = { island: "strait" };
+export const landOf = ({ key, look }: { key: string; look: Look }): Country =>
+  LANDS[OWN[key]] ?? COUNTRY[look];
 /** Whether a country is a desert, with rivers or without. */
 export const isDesert = (look: Look) => look === "desert" || look === "gravel";
 /** Whether a storm there is hard frost, and not sand. */

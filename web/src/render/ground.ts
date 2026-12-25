@@ -1,6 +1,6 @@
 // The land and sea on the table, worked out from the sim's hexes. What we cannot see is darker.
 import * as THREE from "three";
-import { COUNTRY } from "../data/look.ts";
+import { landOf } from "../data/look.ts";
 import type { Core } from "../sim/core.ts";
 import type { Grid } from "../sim/hex.ts";
 import { bake, baking, type Land, prepare } from "./land/bake.ts";
@@ -74,7 +74,7 @@ export class Ground {
     this.depth = grid.rows * grid.row;
     this.cols = grid.cols;
     this.bears = core.catalog.theatres[core.catalog.theatre].ice;
-    const { green } = COUNTRY[core.catalog.theatres[core.catalog.theatre].look];
+    const { green } = landOf(core.catalog.theatres[core.catalog.theatre]);
     const prepared = prepare(renderer, [...baking(!!green), ...graining(!!green)]);
     this.ways = new Ways(core, grid);
     const frame = frameOf(grid);

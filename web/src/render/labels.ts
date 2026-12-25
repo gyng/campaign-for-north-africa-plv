@@ -1,8 +1,8 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
 import { BLAZE, heat } from "../ui/blaze.ts";
-import { rope } from "../ui/pull.ts";
+import { housed, rope } from "../ui/pull.ts";
 import { LUCK, dieOf, face } from "../ui/dice.ts";
-import { type Factor, NAMES, SIGNS, helps, outcome, verdict } from "../ui/verdict.ts";
+import { type Factor, NAMES, SIGNS, foothold, helps, outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
@@ -323,7 +323,9 @@ export class Labels {
       const html =
         kind === "cut"
           ? `<b>Cut by guerrillas</b><span>${catalog.bands[t.b].name}, ${left}</span>`
-          : `<b>Bridge blown up</b><span>Mended in ${left}</span>`;
+          : catalog.theatres[catalog.theatre].key === "island" && t.a > 60 * catalog.stageSecs
+            ? "<b>No way over yet</b><span>For tanks, guns and lorries</span>"
+            : `<b>Bridge blown up</b><span>Mended in ${left}</span>`;
       this.put(`cut:${t.hex}`, "cut", html, t.x, t.z, 0, 44);
     }
   }
@@ -420,7 +422,8 @@ export class Labels {
         if (tag.el.style.getPropertyValue(k) !== v) tag.el.style.setProperty(k, v);
       this.remember(b, `${b.hex}:${b.side}`, { x, z: top, down, defenders: to.map((u) => u.id) });
       if (!words) continue;
-      const [say, tone] = verdict(b, session.watching ? -1 : session.side);
+      const [word, tone] = verdict(b, session.watching ? -1 : session.side);
+      const say = housed(b) ? foothold(b) : word;
       fill(says.children[1], say, `<em class="${tone}">${say}</em>`);
       const { cost } = this.fights.get(`${b.hex}:${b.side}`)!;
       // The end of each side is where that side stands.

@@ -10,42 +10,27 @@ import type { Face } from "./face.ts";
 
 export type Stroke = { d: string; solid?: boolean };
 export type Arm = Exclude<Face["symbol"], "ships">;
-type Style = "box" | "german" | "british" | "italian" | "japanese" | "soviet" | "turkish";
+type Style = "nato" | "box" | "german" | "british" | "italian" | "japanese" | "soviet" | "turkish";
 
-/** Whose signs a nation's units wear. We found no Finnish, Polish, Chinese, Korean or Vietnamese manual, so those borrow from an ally. */
+/** Whose signs a nation's units wear. An army that is not here has NATO's: we found no manual of its own. */
 const STAFF: Record<string, Style> = {
   german: "german",
   italian: "italian",
   commonwealth: "british",
   british: "british",
-  polish: "british",
   japanese: "japanese",
   american: "box",
-  chinese: "box",
   soviet: "soviet",
-  northkorean: "soviet",
-  northvietnamese: "soviet",
-  southvietnamese: "box",
-  // Finnish officers had learnt their trade in Germany and wrote their maps much the same way.
-  finnish: "german",
-  argentine: "box",
-  iraqi: "box",
-  egyptian: "box",
-  syrian: "box",
-  saudi: "box",
-  kuwaiti: "box",
-  southkorean: "box",
-  filipino: "box",
   turkish: "turkish",
 };
 
-/** Armies that had taken over other signs by the time of a war: the West German one had those of NATO. */
-const LATER: Partial<Record<string, Record<string, Style>>> = { fulda: { german: "box" } };
-let theatre = "";
-/** Says which war it is. */
-export const staffs = (key: string) => void (theatre = key);
+/** Wars from this day on are drawn with the boxes of NATO, whoever fights. */
+const MODERN = "1946";
+let modern = false;
+/** Says on which day the war begins. */
+export const staffs = (from: string) => void (modern = from >= MODERN);
 /** Whose signs a nation wears in this war. */
-export const styleOf = (nation: string): Style => LATER[theatre]?.[nation] ?? STAFF[nation] ?? "box";
+export const styleOf = (nation: string): Style => (modern ? "nato" : (STAFF[nation] ?? "nato"));
 
 /** What stands in a box. */
 export type Part = "slash" | "back" | "middle" | "oval" | "dot";
@@ -248,9 +233,9 @@ export function signOf({
   symbol,
   size: whole,
 }: Look): { strokes: Stroke[] } | { box: Part[] } {
-  if (signs === "nato") return { box: BOX[symbol] };
   const one = signs === "american" ? "box" : signs;
   const style = one === "period" ? styleOf(nation) : one;
+  if (style === "nato") return { box: BOX[symbol] };
   // We have no Japanese sign above a division.
   const size = style === "japanese" && whole.startsWith("XX") ? "XX" : whole;
   return style === "box" ? { box: BOX_1943[symbol] } : { strokes: DRAW[style](symbol, size) };

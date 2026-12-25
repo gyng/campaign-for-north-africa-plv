@@ -7,7 +7,7 @@ import { Crowd } from "./crowd.ts";
 import type { Ground } from "./ground.ts";
 import { hip } from "./land/buildings.ts";
 import { Kit } from "./land/kit.ts";
-import { Stand } from "./land/stand.ts";
+import { Stand, quarters, ruin } from "./land/stand.ts";
 import type { Street } from "./land/plan.ts";
 import { type Built, type Building, type Marks, Planner, SHAPES } from "./land/town.ts";
 
@@ -54,6 +54,8 @@ export class Places {
   private session: Session;
   private ground: Ground;
   marks: Marks = new Map();
+  /** The towns that are fought for house by house. */
+  private dense: number[] = [];
   built: Built[] = [];
   /** Open sea beside each port. */
   readonly bay = new Map<number, [number, number]>();
@@ -66,6 +68,8 @@ export class Places {
 
   private build() {
     const { session, ground } = this;
+    session.catalog.towns.forEach((t, i) => t.streets && this.dense.push(i));
+    quarters(this.dense.map((i) => [session.towns[i].x, session.towns[i].z]));
     const { theatres, theatre, names } = session.catalog;
     const planner = new Planner(ground, theatres[theatre].key);
     const { towns } = session.catalog;
@@ -163,6 +167,7 @@ export class Places {
   update(far: number) {
     const { session, ground, moving } = this;
     const scale = magnify(far);
+    this.dense.forEach((t, i) => ruin(i, session.towns[t].rubble));
     moving.clear();
     for (const d of session.dumps.values()) {
       const [cx, z] = ground.camp(d.x, d.z);

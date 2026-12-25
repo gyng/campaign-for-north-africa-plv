@@ -1262,6 +1262,22 @@ const ABROAD: Abroad = {
     "Parole incrociate sul «New York Times»",
     "Il «New York Times», che un tempo derideva le parole incrociate come una perdita di tempo, ha cominciato a pubblicarne uno schema ogni domenica. Un redattore ha pensato che i lettori avrebbero avuto bisogno di un passatempo durante gli oscuramenti. Se ne occupa Margaret Farrar.",
   ],
+  "1942-02-11 Jacob wrestles in alabaster": [
+    "Giacobbe lotta nell'alabastro",
+    "Una nuova scultura di Jacob Epstein è esposta a Londra. È un enorme blocco di pietra, in cui Giacobbe e l'angelo si stringono tanto da sembrare una cosa sola.",
+  ],
+  "1942-02-13 A former President of Brazil dies": [
+    "Muore un ex presidente del Brasile",
+    "Epitácio Pessoa, presidente del Brasile dal 1919 al 1922, è morto all'età di 76 anni. Guidò la delegazione del suo Paese alla conferenza della pace di Parigi, e fu eletto mentre era ancora là.",
+  ],
+  "1942-02-14 Blues at the top of the list": [
+    "Un blues in testa alla classifica",
+    "«Blues in the Night», suonato da Woody Herman e dalla sua orchestra, è questa settimana il disco più venduto in America.",
+  ],
+  "1942-02-16 Submarines shell an oil island": [
+    "Sommergibili contro un'isola del petrolio",
+    "Sommergibili tedeschi hanno affondato petroliere al largo di Aruba, nelle Indie Occidentali olandesi, e uno ha sparato contro la grande raffineria. L'impianto non è stato colpito. Produce gran parte della benzina usata dagli aerei britannici.",
+  ],
   "1942-02-19 Darwin bombed from the air": [
     "Darwin bombardata dal cielo",
     "Aerei giapponesi hanno bombardato due volte in un giorno Darwin, nel nord dell'Australia. Nel porto sono state affondate delle navi, e sono stati colpiti l'ufficio postale e l'ospedale. È il primo attacco al continente australiano. I morti sono molti.",
