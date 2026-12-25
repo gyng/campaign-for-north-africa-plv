@@ -2,7 +2,7 @@
 [theatre]
 name = "Gulf"
 sides = ["Coalition", "Iraq"]
-flags = ["american", "iraqi"]
+flags = ["fifty", "iraqi"]
 nations = ["american", "iraqi"]
 # A beaten Coalition unit goes back to the pipeline road, an Iraqi one towards Basra.
 ends = ["rafha echo qaysumah khafji", "basra qurnah"]

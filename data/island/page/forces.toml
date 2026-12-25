@@ -1,0 +1,42 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Type 97 Chi-Ha" = ["chiha", "chiha", "chiha", "hago"]
+"Type 95 Ha-Go" = "hago"
+"Old light tanks" = "tankette"
+
+[[force]]
+nation = "japanese"
+truck = "type94"
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+supply = "type94"
+fighter = "ki43"
+bomber = "ki21"
+
+# The bicycles stayed in Johore. Men crossed with what they could carry.
+[[force]]
+nation = "japanese"
+unit = "^guns18$"
+gun = "mountain75"
+
+# The last fighters were Hurricanes. No bomber was left on the island.
+[[force]]
+nation = "commonwealth"
+truck = ["cmp", "carrier"]
+gun = "pounder25"
+at = "pounder2"
+car = "marmon"
+man = "allied"
+supply = "cmp"
+fighter = "hurricane"
+bomber = "vildebeest"
+
+[[force]]
+nation = "commonwealth"
+unit = "^(ind12|volunteers)$"
+car = "lanchester"

@@ -34,6 +34,8 @@ pub struct Town {
     pub levels: f32,
     pub fort: f32,
     pub size: usize,
+    /// How dense its houses are, 0 to 3. Above 0 it is fought for as in `streets.rs`.
+    pub streets: usize,
     pub oasis: bool,
     pub worth: f32,
 }
@@ -260,6 +262,7 @@ impl Map {
                 levels: t.levels,
                 fort: t.fort,
                 size: t.size,
+                streets: t.streets,
                 oasis: t.oasis,
                 worth: t.worth,
             });

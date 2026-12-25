@@ -126,13 +126,23 @@ impl Game {
     }
 
     /// Those of an attack who find room for it, the strongest first.
-    fn in_front(&self, from: &[usize]) -> Vec<usize> {
-        let front = rules().fight.front;
+    fn in_front(&self, from: &[usize], hex: usize) -> Vec<usize> {
+        let quarter = self.quarter(hex).is_some();
+        let front = if quarter {
+            rules().streets.front
+        } else {
+            rules().fight.front
+        };
         let mut list = from.to_vec();
         if front <= 0.0 {
             return list;
         }
-        let strength = |u: usize| self.units[u].attack();
+        // Among houses the rested ones go in, and the tired ones wait behind and recover.
+        let fresh = |u: &Unit| (1.0 + u.cohesion / 12.0).clamp(0.05, 1.0);
+        let strength = |u: usize| {
+            let unit = &self.units[u];
+            unit.attack() * if quarter { fresh(unit) } else { 1.0 }
+        };
         list.sort_by(|&a, &b| strength(b).total_cmp(&strength(a)).then(a.cmp(&b)));
         let mut room = front;
         list.retain(|&u| {
@@ -153,13 +163,23 @@ impl Game {
     }
     fn weigh(&self, from: &[usize], hex: usize, side: usize, guess: bool) -> Odds {
         let f = &rules().fight;
-        let from = &self.in_front(from)[..];
+        let from = &self.in_front(from, hex)[..];
         let foe = self.units_on(hex, 1 - side);
         let sum = |list: &[usize], raw: fn(&Unit) -> f32| {
             list.iter().map(|&u| raw(&self.units[u])).sum::<f32>()
         };
         let stands: fn(&Unit) -> f32 = if guess { Unit::looks } else { Unit::defence };
         let (mut attack, mut defence) = (sum(from, Unit::attack), sum(&foe, stands).max(1.0));
+        let quarter = self.quarter(hex);
+        if let Some(t) = quarter {
+            let on_foot = |u: &Unit| {
+                let mut force = u.force;
+                force[TANKS] = 0.0;
+                u.attack_of(&force)
+            };
+            let men = sum(from, on_foot);
+            attack = men + (attack - men) * self.tanks_in(t, from);
+        }
         let raw = [attack / f.scale, defence / f.scale];
         let held =
             |fire: f32, raw: f32| 1.0 - (fire / (fire + raw * 1.5 + 1.0)).min(f.barrage_most);
@@ -202,7 +222,7 @@ impl Game {
             attack: attack / f.scale,
             defence: defence / f.scale,
             ground: -self.course.shift(side, self.map.terrain[hex] as usize) - mines,
-            dug: -dug.max(fort),
+            dug: -dug.max(fort) - quarter.map_or(0.0, |t| self.cover(t, &foe)),
             spirit: spirit(from, false) - spirit(&foe, guess),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
             air: (self.helping(side) - self.helping(1 - side)) * rules().air.strike / fights,
@@ -229,7 +249,7 @@ impl Game {
     fn round(&mut self, b: usize) {
         let f = &rules().fight;
         let (hex, side) = (self.battles[b].hex, self.battles[b].side);
-        let from = self.in_front(&self.attackers(hex, side));
+        let from = self.in_front(&self.attackers(hex, side), hex);
         let foe = self.units_on(hex, 1 - side);
         if from.is_empty() || foe.is_empty() {
             return;
@@ -278,13 +298,22 @@ impl Game {
         self.battles[b].odds = odds;
         let guns = self.barrage(&from, side, hex, false) + 60.0 * self.helping(side);
         self.batter(hex, guns);
+        let quarter = self.quarter(hex);
+        let streets = &rules().streets;
+        let (mut harm, mut tire, mut trap) = (1.0, 1.0, 1.0);
+        if let Some(t) = quarter {
+            self.wreck(t, guns);
+            (harm, tire) = (streets.harm, streets.tire);
+            // Tanks without men beside them are easy to hit from a window.
+            trap = 1.0 + streets.trap * (1.0 - self.tanks_in(t, &from));
+        }
 
         // Anti-tank fire, both ways at once. [14.0]
         let fire =
             |g: &Game, list: &[usize]| list.iter().map(|&u| g.units[u].anti_tank()).sum::<f32>();
         let (ours, theirs) = (fire(self, &from), fire(self, &foe));
-        self.shoot_tanks(&from, theirs);
-        self.shoot_tanks(&foe, ours);
+        self.shoot_tanks(&from, theirs * harm * trap);
+        self.shoot_tanks(&foe, ours * harm);
 
         let luck = |g: &mut Game| {
             let roll = g.rng.unit();
@@ -292,7 +321,7 @@ impl Game {
         };
         let hold = foe.iter().any(|&u| self.units[u].stance == Stance::Hold);
         let (theirs, luck_a) = luck(self);
-        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a;
+        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a * harm;
         let (ours, luck_d) = luck(self);
         // Who was told to hold pays for it.
         let dear = if hold && odds.total > 0.0 {
@@ -300,17 +329,20 @@ impl Game {
         } else {
             1.0
         };
-        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d * dear;
+        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d * dear * harm;
         let stay = self.rng.unit();
-        let need = curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 };
+        let need = match quarter {
+            Some(t) => self.push(t, side, odds.total, stay, hold) as u8 as f32,
+            None => curve(&f.steps, &f.retreat, odds.total) * if hold { 0.35 } else { 1.0 },
+        };
         let beaten = stay < need;
         self.battles[b].dice = [ours, theirs, stay];
         self.battles[b].need = need;
         for &u in &from {
-            self.hurt(u, hurt_a, rules().effort.attack);
+            self.hurt(u, hurt_a, rules().effort.attack * tire);
         }
         for &u in &foe {
-            self.hurt(u, hurt_d, rules().effort.defend);
+            self.hurt(u, hurt_d, rules().effort.defend * tire);
         }
         // Each round takes its share of what the one before has left.
         for (all, now) in self.battles[b].hurt.iter_mut().zip([hurt_a, hurt_d]) {
@@ -334,7 +366,12 @@ impl Game {
         if beaten {
             for u in self.units_on(hex, 1 - side) {
                 self.units[u].cohesion -= f.retreat_cost;
-                self.fall_back(u, if odds.total > 8.0 { 3 } else { 2 });
+                let far = match quarter {
+                    Some(_) => 1,
+                    None if odds.total > 8.0 => 3,
+                    None => 2,
+                };
+                self.fall_back(u, far);
             }
         }
         if !self.enemy_on(hex, side) {

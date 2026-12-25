@@ -11,6 +11,10 @@ american = "#5c6648"
 german = "#58634a"
 soviet = "#59663f"
 
+# Fifty stars since 4 July 1960.
+[dress.flags]
+american = "fifty"
+
 [dress.uniform]
 american = "#6f7350"
 german = "#747a62"

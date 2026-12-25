@@ -268,6 +268,13 @@ impl Game {
             h.num(hex);
             h.all(&[*level]);
         }
+        // Only then, so that every other war keeps its number.
+        if self.has_streets() {
+            for q in &self.quarters {
+                h.num(q.by);
+                h.all(&[q.grip, q.rubble]);
+            }
+        }
         for f in &self.forming {
             h.num(f.0 as usize);
             h.num(f.1);

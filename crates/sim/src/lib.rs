@@ -31,6 +31,7 @@ mod sealift;
 mod ships;
 pub mod squadron;
 mod staff;
+pub mod streets;
 mod supply;
 mod unit;
 pub mod view;

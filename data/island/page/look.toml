@@ -1,0 +1,101 @@
+# Singapore Island: the plants and soils of Malaya, with more rubber. It sounds like the jungle too, so only
+# the colours are its own (`landOf` in web/src/data/look.ts). The strait is the sea, so it is wide and green.
+[land.strait]
+water = { shallow = "#5fae98", deep = "#1b5a66", foam = "#e7e6d1" }
+ground = [
+  "#2f7f86",
+  "#858b52",
+  "#b1764a",
+  "#627241",
+  "#3b5837",
+  "#e2cf9d",
+  "#57603d",
+  "#7c8e4e",
+  "#8c7a54",
+  "#5d8a80",
+  "#305130",
+  "#4f683a",
+  "#9fa957",
+  "#807a5b",
+]
+bounce = "#696e45"
+[land.strait.land]
+plainA = "#768a4a"
+plainB = "#5d7340"
+stonyA = "#b9774a"
+stonyB = "#985632"
+hillA = "#687743"
+hillB = "#56663c"
+duneA = "#ead9ac"
+duneB = "#cfb581"
+saltA = "#626940"
+saltB = "#485034"
+fieldA = "#7c904f"
+fieldB = "#959251"
+fieldC = "#57723f"
+rockA = "#a59679"
+rockB = "#665740"
+beachA = "#f0dfb2"
+scrubA = "#546638"
+greenA = "#49643c"
+roadA = "#57504a"
+trackA = "#a3603a"
+streetA = "#c48f62"
+[land.strait.flora]
+palm = "#798b4c"
+palmDry = "#a08a4c"
+trunk = "#8a7763"
+juniper = "#556c3c"
+olive = "#7b894d"
+thorn = "#83894d"
+stone = "#9a7a5c"
+[land.strait.town]
+walls = ["#f6efdd", "#efe2c4", "#cdd3c4", "#ecd3b4"]
+roof = "#91703f"
+tile = "#b5603f"
+shade = "#4c3f33"
+mole = "#bfb296"
+green = "#5f8f78"
+iron = "#4d4a44"
+[land.strait.green]
+lie = [0.6, 1]
+rock = 1.05
+wooded = [0.85, 1]
+firs = 0
+bamboo = 0.5
+tilled = 0.2
+flooded = 0.4
+ripe = 0.25
+crops = [0.4, 0.55, 0.85]
+edges = 0.008
+groves = { rows = true, share = 0.42 }
+broad = 2
+spring = 9
+avenues = 0
+farms = 0.22
+seasons = false
+[land.strait.green.colours]
+jungleA = "#2b5232"
+jungleB = "#6d8b4a"
+woodA = "#4f6e3b"
+woodB = "#829050"
+gloom = "#162b1a"
+groveA = "#57713f"
+groveB = "#a9774c"
+riceA = "#7c9c4d"
+riceB = "#c3b45a"
+riceC = "#7d947c"
+bund = "#6a6f3f"
+ploughed = "#a86a44"
+ditch = "#4d613a"
+riverA = "#4f9a88"
+riverB = "#1f606a"
+bank = "#6f6a45"
+brook = "#5b7a5c"
+[land.strait.green.plots]
+wide = 8
+blocks = 8
+across = 6
+along = 3
+turned = 0.8
+bent = 0.3

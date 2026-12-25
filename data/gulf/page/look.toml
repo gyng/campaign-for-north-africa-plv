@@ -9,6 +9,10 @@ american = "#c9b28a"
 commonwealth = "#c4a878"
 iraqi = "#b3a27a"
 
+# Fifty stars since 4 July 1960.
+[dress.flags]
+american = "fifty"
+
 [dress.uniform]
 american = "#b8a684"
 commonwealth = "#b8a27a"

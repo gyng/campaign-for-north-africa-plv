@@ -11,6 +11,7 @@ mod heli;
 mod march;
 mod sky_and_sea;
 mod squadrons;
+mod streets;
 mod supply;
 mod view;
 mod works;

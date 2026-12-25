@@ -27,7 +27,7 @@ impl Game {
     }
     /// Lets a unit in a town drink. Gives what it got.
     pub(crate) fn drink(&mut self, t: usize, want: f32) -> f32 {
-        if self.poisoned[t] {
+        if self.poisoned[t] || self.course.dry.contains(&t) {
             return 0.0;
         }
         if self.well_room(t).is_none() {

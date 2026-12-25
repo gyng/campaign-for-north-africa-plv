@@ -114,7 +114,7 @@ pub const DUMP: [&str; 23] = [
     "flownFrom",
 ];
 pub const COLUMN: [&str; 8] = ["id", "side", "x", "z", "to", "loaded", "trucks", "heading"];
-pub const BATTLE: [&str; 22] = [
+pub const BATTLE: [&str; 23] = [
     "hex",
     "x",
     "z",
@@ -138,6 +138,8 @@ pub const BATTLE: [&str; 22] = [
     "diceDefender",
     "diceStay",
     "needStay",
+    // How much of a quarter the attackers have, from 0 to 1. Below zero where the houses do not count.
+    "grip",
 ];
 /// A round that was just fought. The dice are as in `BATTLE`. For the attacker `needStay` only says how it came out:
 /// -1 when the defenders stood and -2 when they had to go.
@@ -152,7 +154,7 @@ pub const ROUND: [&str; 9] = [
     "diceStay",
     "needStay",
 ];
-pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
+pub const TOWN: [&str; 8] = ["hex", "x", "z", "side", "level", "ships", "grip", "rubble"];
 pub const HUD: [&str; 62] = [
     "tick",
     "stage",
@@ -438,6 +440,7 @@ impl Views {
                 b.dice[1],
                 b.dice[2],
                 if all || b.side != side { b.need } else { -1.0 },
+                g.quarter(b.hex).map_or(-1.0, |t| g.quarters[t].grip),
             ]);
         }
         self.towns.clear();
@@ -450,6 +453,12 @@ impl Views {
                 g.owner[i] as f32,
                 g.level[i],
                 g.ship_to[i],
+                if sees(t.hex) { g.quarters[i].grip } else { 0.0 },
+                if sees(t.hex) {
+                    g.quarters[i].rubble
+                } else {
+                    0.0
+                },
             ]);
         }
         self.feed(g, side, all);

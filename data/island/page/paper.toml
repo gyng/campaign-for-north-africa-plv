@@ -1,0 +1,11 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# In the last days the only newspaper in the town was one sheet from the government, says Percival.
+[[paper]]
+side = 1
+style = "british"
+name = "The Island Sheet"
+motto = "One page, while there is power to print it"
+price = "Free"
+over = "From headquarters"
+sober = true

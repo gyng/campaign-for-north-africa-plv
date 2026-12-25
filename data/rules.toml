@@ -477,6 +477,41 @@ decoy = 0.5
 decoy_stores = 10
 decoys = 3
 
+# How dense the houses of a town are, for street fighting. The maps give the rest of a town.
+[town]
+streets = 0
+
+# Fights for the quarters of a city: towns with `streets`, from 1 for a village to 3 for factories and old walls. The attackers
+# get a foothold that grows and shrinks, and stay next door until they have all of it. new
+[streets]
+on = true
+# Steps for the defenders for each degree of density, and for a quarter that is all ruins. The share that is left to those who
+# are cut off.
+cover = 1
+ruins = 1.5
+ringed = 0.4
+# Points of tanks that each point of men can take with it, the share of the others that is of use, and how many the ruins keep out.
+tanks = 0.5
+alone = 0.15
+choke = 0.7
+# How much more often tanks without men are hit.
+trap = 1.5
+# Losses and effort of a round, against one in the open.
+harm = 0.35
+tire = 0.55
+# What the attackers gain of a quarter of density 1 in a round, at the differences of [fight] steps. The share of it when the
+# defenders are told to hold, and what is lost again in a stage without a fight.
+grip = [-0.06, -0.02, 0.03, 0.08, 0.14, 0.22]
+hold = 0.7
+slip = 0.15
+# The share that a point of guns lays in ruins in a round.
+wreck = 0.00015
+# The most that can attack one quarter at once, in the sizes of units. The rest wait, and take their turn.
+front = 6
+# Edge that the computer attacks a quarter at, and at which it stops.
+good = -1
+poor = -6
+
 # Behind the front. [17.3, 28.0, 52.0]
 [rear]
 # Tons of water in the well of the smallest place, and the share of it that comes back in a stage. new
@@ -516,7 +551,8 @@ battery = 0.15
 #   railway there for four stages, "mend PLACE", "helis 0 -4" four helicopters fewer, "harm 0 PLACE 0.2" a fifth
 #   of the men of that side there and next to it are lost, "hit SQUADRON 0.5" half of what a squadron can take, "port TOWN 0 3"
 #   a port works at level 0 from now on, and can be mended up to 3, "ease 0 delta 1" attacks of that side over that kind of
-#   ground lose one column less.
+#   ground lose one column less, "dry TOWN..." the wells and taps of these towns give nothing any more, and dumps there get no
+#   new water.
 # `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
 # hear it, or 2.
 [event]

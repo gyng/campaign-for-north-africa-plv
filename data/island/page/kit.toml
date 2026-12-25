@@ -1,0 +1,8 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia.
+
+[[kit]]
+nation = "commonwealth"
+guns = ["25-pounders", "Ordnance QF 25-pounder"]
+at = ["2-pounders", "Ordnance QF 2-pounder"]
+cars = ["Lanchesters and Marmon-Herringtons", "Lanchester 6×4 armoured car"]

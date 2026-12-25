@@ -1,0 +1,20 @@
+# Where the game knowingly differs from the record, or where the record is not certain, by the name of a person, unit,
+# tank, town or campaign. With the theatre before it, only there. A small mark beside the item says so.
+
+[doubt]
+"Battle of Singapore" = "The map, the strengths and all morale are ours. The strait can be crossed everywhere up to Punggol, and east of it nowhere. Pulau Ubin, where the Guards made a show on the 7th, and the other islands only stand on the map. The gunners of Changi and Blakang Mati did fire on the Japanese, by turning round, but had few shells made for use against men; those guns are counted into the forts. In the war about 7,000 civilians or more were killed in this week. The game does not count them."
+"island: 21st Infantry Regiment" = "It landed on the left of the 5th Division, or behind it. The sources only say how many battalions went first."
+"island: 1st Tank Regiment" = "All its tanks are Chi-Has here. One of its companies had the light Ha-Go."
+"island: 6th Tank Regiment" = "All its tanks are Chi-Has here, and we have not found where it crossed. It was split up among the infantry."
+"island: 3rd Guards Regiment" = "It had lost heavily on the way south. How weak it was is our estimate."
+"island: 4th Guards Regiment" = "Burning petrol caught some of its boats at Kranji. How many men it cost is not known."
+"island: 5th Guards Regiment" = "Which regiment of the Guards followed the first over the strait on which night is our estimate."
+"Special Reserve Battalion" = "It was put together on 9 February out of some 420 men of the depots. The 200 of X Battalion, most of whom died in one night at Jurong, are counted in it."
+"100th Light Tank Squadron" = "The sources agree that it had few tanks and old ones. Some say eighteen, some nine, and they differ on the type."
+Dalforce = "It had four or five companies along the north shore. Here they are one unit."
+"Fortress gunners" = "Several units of the coast defences stand here as one."
+"Straits Settlements Volunteers" = "Three battalions and an armoured car company, here as one unit."
+"18th Reconnaissance and Machine Gun Battalions" = "Two battalions of the 18th Division, that Lechmere Thomas led with a third at Bukit Timah on the 11th."
+"6/15th Indian Brigade" = "What was left of two brigades. One of its battalions was itself made from two, the Leicesters and the East Surreys."
+"MacRitchie Reservoir" = "In the war all reservoirs were in Japanese hands by the 13th, but water still ran from them to the pumps. In the game the taps go dry some days later, or when Woodleigh falls."
+"Woodleigh Pumping Station" = "It worked until the surrender, with the Japanese a few hundred yards away."

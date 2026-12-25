@@ -246,3 +246,30 @@ fn bad_words_in_a_result_are_found_when_the_data_is_read() {
         assert!(cna_sim::data::load(None, &[change]).is_err(), "{line}");
     }
 }
+
+#[test]
+fn a_town_whose_taps_are_dry_gives_no_water() {
+    let mut g = quiet("island");
+    let dry = event(&g, "dry");
+    let Act::Dry(towns) = &rules().happenings[dry].acts[0] else {
+        panic!("it dries up nothing");
+    };
+    let t = towns[0];
+    let hex = g.map.towns[t].hex;
+    let u = g.units.iter().position(|u| u.side == CW).unwrap();
+    only(&mut g, &[u]);
+    put(&mut g, u, hex);
+    // Without a dump near it, only the town can help.
+    for d in &mut g.dumps {
+        d.gone = true;
+    }
+    let drinks = |g: &Game| {
+        let mut g = g.clone();
+        g.units[u].stock[WATER] = 0.1;
+        run(&mut g, 0.3 * rules().time.stage_secs);
+        g.units[u].stock[WATER]
+    };
+    let full = drinks(&g);
+    g.course.dry.push(t);
+    assert!(drinks(&g) < 0.1 && full > 0.1);
+}

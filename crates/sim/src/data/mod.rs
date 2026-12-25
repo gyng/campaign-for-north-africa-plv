@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 16] = [
+const THEATRES: [(&str, &str); 17] = [
     (
         "africa",
         files!(
@@ -162,6 +162,15 @@ const THEATRES: [(&str, &str); 16] = [
             "fulda/campaign"
         ),
     ),
+    (
+        "island",
+        files!(
+            "island/theatre",
+            "island/map",
+            "island/units",
+            "island/campaign"
+        ),
+    ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
 const MARK: &str = "#### ";
@@ -226,6 +235,7 @@ row!(TownRow {
     port: f32,
     levels: f32,
     size: usize,
+    streets: usize,
     fort: f32,
     oasis: bool,
     worth: f32,
@@ -446,6 +456,25 @@ row!(Guerrillas {
     cut: f32,
     harm: f32,
     worth: f32,
+});
+row!(Streets {
+    on: bool,
+    cover: f32,
+    ruins: f32,
+    ringed: f32,
+    tanks: f32,
+    alone: f32,
+    choke: f32,
+    trap: f32,
+    harm: f32,
+    tire: f32,
+    grip: Vec<f32>,
+    hold: f32,
+    slip: f32,
+    wreck: f32,
+    front: f32,
+    good: f32,
+    poor: f32,
 });
 row!(Bombing {
     on: bool,
@@ -803,6 +832,7 @@ pub struct Rules {
     pub squadrons: Vec<SquadronRow>,
     pub guerrillas: Guerrillas,
     pub bombing: Bombing,
+    pub streets: Streets,
     pub heli: Heli,
     pub bands: Vec<BandRow>,
     /// See `event.rs`.
@@ -1068,6 +1098,7 @@ impl Rules {
             squadrons,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
             bombing: Bombing::read(&one("bombing")?)?,
+            streets: Streets::read(&one("streets")?)?,
             heli: Heli::read(&one("heli")?)?,
             bands,
             happenings,

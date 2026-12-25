@@ -473,7 +473,7 @@ impl Game {
         }
         for d in 0..self.dumps.len() {
             let dump = &mut self.dumps[d];
-            if dump.town.is_some() && !dump.gone {
+            if dump.town.is_some_and(|t| !self.course.dry.contains(&t)) && !dump.gone {
                 dump.goods[WATER] = (dump.goods[WATER] + 600.0 * part).min(1500.0);
             }
             if dump.base == Base::Depot {

@@ -60,6 +60,8 @@ pub enum Act {
     Port(usize, f32, f32),
     /// Attacks of a side over one kind of ground lose so many columns less. The kind is a row of `Rules::terrain`.
     Ease(usize, usize, f32),
+    /// Towns whose wells and taps give nothing any more, nor do dumps there get new water.
+    Dry(Vec<usize>),
 }
 
 #[derive(Clone, Debug)]
@@ -177,6 +179,7 @@ impl Act {
                 let ground = TERRAINS.iter().position(|t| Some(t) == much)?;
                 (Act::Ease(of?, ground, number(rest.get(2))?), 3)
             }
+            "dry" => (Act::Dry(all(rest, &names.town)?), rest.len()),
             _ => return None,
         };
         (rest.len() == takes).then_some(act)
@@ -244,6 +247,8 @@ pub struct Course {
     pub most: Vec<(usize, f32)>,
     /// A side, a row of `Rules::terrain`, and the columns that its attacks over it no longer lose.
     pub ease: Vec<(usize, usize, f32)>,
+    /// Towns without water.
+    pub dry: Vec<usize>,
 }
 impl Course {
     pub fn new(scene: &SceneRow) -> Self {
@@ -261,6 +266,7 @@ impl Course {
             breaks: 0,
             most: vec![],
             ease: vec![],
+            dry: vec![],
         }
     }
     /// How far a port can be mended, of the `levels` that it has.
@@ -392,6 +398,7 @@ impl Game {
                 c.ease.retain(|e| (e.0, e.1) != (*side, *ground));
                 c.ease.push((*side, *ground, *steps));
             }
+            Act::Dry(towns) => c.dry.extend(towns),
             Act::Rest(side, stages) => c.rest[*side] = stage + stages,
             Act::Send(units) => c.sent.extend(units),
             Act::Break(at, stages) => {

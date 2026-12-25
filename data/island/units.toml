@@ -1,0 +1,41 @@
+# Tanks, rated to fit beside the African ones, whose ratings are from the 1979 charts. All of these are our estimates. new
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# 15 tons, 25 mm, a short 57 mm gun made for shooting at infantry.
+[tank.chiha]
+name = "Type 97 Chi-Ha"
+gun = 2
+armour = 3
+attack = 3.6
+defence = 3
+fuel = 2
+wear = 1.1
+# 7.4 tons, 12 mm, a 37 mm gun. Quick, and it rarely broke down.
+[tank.hago]
+name = "Type 95 Ha-Go"
+gun = 2
+armour = 2
+attack = 2.8
+defence = 2.4
+fuel = 1.5
+wear = 0.8
+# About 5 tons and thin plates, with machine guns only. Eighteen, says Wigmore. Of what mark, the sources do not agree.
+[tank.mark6]
+name = "Old light tanks"
+gun = 1
+armour = 2
+attack = 1.6
+defence = 1.6
+fuel = 1.2
+wear = 1.2

@@ -1,0 +1,33 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+limchukang = "A jetty at the end of a road. Rafts can bring your tanks over here once Ama Keng is yours too."
+tengah = "The largest airfield of the west. Three roads meet behind it."
+kranji = "Guns and tanks can be rafted over here. It opens the way to the causeway."
+woodlands = "The end of the causeway. Your engineers need three days to fill the gap, once it is yours."
+bukitpanjang = "The road from the causeway meets the one from Tengah here."
+bukittimah = "Food, petrol and shells for the whole garrison lie beside the road. The town cannot live long without them, and your men can eat them."
+macritchie = "The last of the lakes before the town. The water runs from here to the pumps at Woodleigh."
+peirce = "The middle one of three lakes, in thick forest."
+woodleigh = "It pumps the town's water. When it is gone, the taps run dry."
+fortcanning = "Percival's headquarters, under the hill."
+alexandra = "The largest store of shells on the island, and a hospital."
+
+[[plan.island]]
+key = "bukittimah"
+first = ["take", "tengah"]
+hurry = "You have shells for about a week, and one man for every three of theirs. Do not give them time to find out."
+calm = "Take what the town lives on, not the town. House by house it would cost you more than you have."
+[plan.island.advance]
+title = "Over the strait to Bukit Timah"
+why = "Food, petrol and water lie outside the town"
+towns = ["limchukang", "amakeng", "tengah", "kranji", "woodlands", "bukitpanjang", "bukittimah", "peirce", "macritchie", "woodleigh"]
+
+[[plan.island]]
+key = "bukittimah"
+calm = "They can come over anywhere from Tuas to Punggol, and you cannot be strong everywhere. Keep a reserve on the main road, and hit the beachhead before it has tanks."
+[plan.island.hold]
+title = "Hold the stores and the water"
+why = "The town has a million people in it, and lives on both"
+watch = "tengah"

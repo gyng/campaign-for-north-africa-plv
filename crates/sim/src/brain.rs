@@ -694,7 +694,12 @@ impl Game {
                 continue;
             }
             let edge = self.forecast(&ready, f.hex, side).total;
-            if edge < bent.good {
+            // Among houses even a fair chance gets somewhere, in time.
+            let good = match self.quarter(f.hex) {
+                Some(_) => bent.good.min(rules().streets.good),
+                None => bent.good,
+            };
+            if edge < good {
                 continue;
             }
             for u in ready {
@@ -711,7 +716,7 @@ impl Game {
                         .is_ok()
                     {
                         self.plans.busy[u] = self.tick + 150;
-                        self.plans.why[u] = (Why::Strikes, [edge, bent.good]);
+                        self.plans.why[u] = (Why::Strikes, [edge, good]);
                     }
                 }
             }
@@ -768,6 +773,10 @@ impl Game {
                 self.forecast(&with, target, side).total,
                 self.bent(side).poor,
             );
+            let poor = match self.quarter(target) {
+                Some(_) => poor.min(rules().streets.poor),
+                None => poor,
+            };
             if edge < poor || unit.has(AMMO) < 0.2 || unit.cohesion < -14.0 {
                 let _ = self.command(side, Command::Halt { unit: u });
                 self.plans.busy[u] = self.tick + 100;

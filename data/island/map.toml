@@ -1,0 +1,699 @@
+# The ground, from real latitudes and longitudes. Points are [longitude, latitude], and a hex is 1 km.
+# The coast is that of 1942: Tuas, Jurong, the Marina, the East Coast and Changi have since been filled up far out into the sea.
+# It is drawn by hand from the places of capes, villages and river mouths, as are roads, hills, swamps and estates, and is good to
+# about half a kilometre. What stood where is after Percival's despatch and Wigmore's maps in words, and the articles on Wikipedia.
+
+[map]
+west = 103.56
+north = 1.55
+cols = 56
+rows = 46
+km_lon = 111.29
+km_lat = 110.57
+hex_km = 1
+
+# One line for all of it, clockwise from Johore. The strait lies inside it as a river, below. Thin bridges go out to the islands and
+# come back the same way, so they enclose nothing.
+[shape.land]
+points = [[103.4, 1.7], [104.032, 1.7], [104.03, 1.6], [104.018, 1.55], [104.008, 1.5], [104.0, 1.458], [103.965, 1.443], [103.93, 1.44], [103.912, 1.44],
+  # Punggol, Serangoon Harbour and Changi.
+  [103.912, 1.419], [103.915, 1.408], [103.922, 1.396], [103.935, 1.388], [103.95, 1.383], [103.965, 1.387], [103.985, 1.392],
+  # Pulau Ubin.
+  [103.985, 1.4], [103.975, 1.399], [103.945, 1.403], [103.928, 1.413], [103.932, 1.421], [103.955, 1.426], [103.985, 1.419], [103.998, 1.406], [103.985, 1.4], [103.985, 1.392],
+  [103.995, 1.386],
+  # Pulau Tekong.
+  [104.03, 1.398], [104.02, 1.415], [104.028, 1.433], [104.055, 1.436], [104.09, 1.41], [104.06, 1.385], [104.03, 1.398], [103.995, 1.386],
+  # The south coast from Changi to the town.
+  [103.994, 1.365], [103.982, 1.345], [103.972, 1.33], [103.95, 1.316], [103.925, 1.308], [103.9, 1.301], [103.882, 1.297], [103.868, 1.3], [103.86, 1.292], [103.855, 1.281], [103.849, 1.268], [103.83, 1.264],
+  # Blakang Mati.
+  [103.83, 1.25], [103.843, 1.246], [103.835, 1.237], [103.815, 1.247], [103.812, 1.252], [103.83, 1.25], [103.83, 1.264],
+  [103.815, 1.267], [103.8, 1.27], [103.785, 1.278], [103.77, 1.287],
+  # Pulau Bukum.
+  [103.77, 1.238], [103.778, 1.232], [103.77, 1.225], [103.762, 1.232], [103.77, 1.238], [103.77, 1.287],
+  # Jurong and Tuas, all mangrove.
+  [103.755, 1.296], [103.738, 1.301], [103.728, 1.313], [103.718, 1.303], [103.7, 1.3], [103.68, 1.295], [103.66, 1.297], [103.645, 1.304], [103.636, 1.318], [103.632, 1.33],
+  # Over the west mouth of the strait to Tanjong Kupang.
+  [103.608, 1.33], [103.595, 1.335], [103.575, 1.345], [103.54, 1.34], [103.4, 1.33]]
+
+# Later shapes paint over earlier ones. Where nobody lived, it was rubber.
+[ground.rubber]
+kind = "wood"
+points = [[103.4, 1.7], [104.2, 1.7], [104.2, 1.2], [103.4, 1.2]]
+
+# --- Johore. ---
+[ground.pulai_swamp]
+kind = "marsh"
+points = [[103.4, 1.44], [103.575, 1.42], [103.6, 1.385], [103.625, 1.37], [103.615, 1.33], [103.4, 1.3]]
+[ground.melayu_swamp]
+kind = "marsh"
+points = [[103.655, 1.475], [103.668, 1.475], [103.68, 1.452], [103.668, 1.442]]
+[ground.skudai_swamp]
+kind = "marsh"
+points = [[103.695, 1.5], [103.71, 1.5], [103.715, 1.468], [103.7, 1.463]]
+[ground.johore_bahru]
+kind = "clear"
+points = [[103.735, 1.49], [103.785, 1.49], [103.79, 1.465], [103.77, 1.452], [103.73, 1.463]]
+[ground.tebrau_swamp]
+kind = "marsh"
+points = [[103.79, 1.52], [103.81, 1.515], [103.815, 1.482], [103.79, 1.478]]
+[ground.plentong_swamp]
+kind = "marsh"
+points = [[103.845, 1.5], [103.87, 1.49], [103.88, 1.45], [103.86, 1.455]]
+[ground.johor_river]
+kind = "marsh"
+points = [[103.985, 1.56], [104.04, 1.56], [104.02, 1.45], [103.975, 1.44]]
+[ground.johore_hills]
+kind = "rough"
+points = [[103.62, 1.54], [103.65, 1.54], [103.65, 1.505], [103.615, 1.5]]
+
+# --- The west of the island: rubber on low hills, and swamp up every creek. ---
+[ground.tuas]
+kind = "marsh"
+points = [[103.62, 1.335], [103.648, 1.335], [103.665, 1.31], [103.715, 1.318], [103.735, 1.325], [103.74, 1.295], [103.65, 1.285]]
+[ground.berih]
+kind = "marsh"
+points = [[103.655, 1.392], [103.685, 1.385], [103.69, 1.372], [103.66, 1.37]]
+[ground.poyan]
+kind = "marsh"
+points = [[103.645, 1.375], [103.665, 1.372], [103.665, 1.355], [103.64, 1.355]]
+[ground.murai]
+kind = "marsh"
+points = [[103.663, 1.41], [103.68, 1.413], [103.682, 1.402], [103.665, 1.4]]
+[ground.buloh]
+kind = "marsh"
+points = [[103.718, 1.452], [103.738, 1.448], [103.738, 1.43], [103.72, 1.433]]
+[ground.kranji]
+kind = "marsh"
+points = [[103.728, 1.44], [103.743, 1.44], [103.746, 1.415], [103.745, 1.395], [103.735, 1.393], [103.728, 1.415]]
+[ground.west_hills]
+kind = "rough"
+points = [[103.665, 1.368], [103.69, 1.366], [103.7, 1.35], [103.675, 1.343]]
+[ground.tengah]
+kind = "clear"
+points = [[103.695, 1.395], [103.725, 1.395], [103.725, 1.377], [103.695, 1.377]]
+# The wide belt that had been cleared of trees between the heads of the two rivers, for a line that was never finished.
+[ground.jurong_line]
+kind = "clear"
+points = [[103.728, 1.388], [103.742, 1.388], [103.738, 1.35], [103.722, 1.35]]
+[ground.jurong_creek]
+kind = "marsh"
+points = [[103.722, 1.342], [103.733, 1.342], [103.738, 1.3], [103.72, 1.3]]
+[ground.pandan]
+kind = "marsh"
+points = [[103.738, 1.32], [103.758, 1.32], [103.765, 1.295], [103.735, 1.298]]
+
+# --- The middle: granite, reservoirs and the only real forest. ---
+[ground.catchment]
+kind = "jungle"
+points = [[103.785, 1.415], [103.815, 1.418], [103.828, 1.395], [103.828, 1.35], [103.81, 1.335], [103.795, 1.34], [103.785, 1.36], [103.78, 1.39]]
+[ground.mandai_hills]
+kind = "rough"
+points = [[103.768, 1.425], [103.785, 1.425], [103.788, 1.4], [103.772, 1.398]]
+[ground.timah_hills]
+kind = "rough"
+points = [[103.766, 1.372], [103.783, 1.372], [103.784, 1.345], [103.768, 1.345]]
+[ground.gombak]
+kind = "rough"
+points = [[103.747, 1.368], [103.762, 1.368], [103.762, 1.345], [103.747, 1.345]]
+[ground.racecourse]
+kind = "clear"
+points = [[103.785, 1.342], [103.805, 1.342], [103.808, 1.322], [103.785, 1.322]]
+[ground.golf]
+kind = "clear"
+points = [[103.803, 1.345], [103.815, 1.345], [103.815, 1.333], [103.803, 1.333]]
+# A long bare ridge, from Pasir Panjang to the docks.
+[ground.ridge]
+kind = "rough"
+points = [[103.772, 1.3], [103.785, 1.297], [103.808, 1.283], [103.827, 1.276], [103.825, 1.267], [103.8, 1.275], [103.778, 1.288]]
+[ground.pandan_hills]
+kind = "rough"
+points = [[103.765, 1.33], [103.785, 1.325], [103.785, 1.31], [103.767, 1.31]]
+
+# --- North and east. ---
+[ground.base]
+kind = "clear"
+points = [[103.8, 1.47], [103.845, 1.47], [103.848, 1.445], [103.8, 1.443]]
+[ground.sembawang]
+kind = "clear"
+points = [[103.803, 1.435], [103.823, 1.435], [103.823, 1.417], [103.803, 1.417]]
+[ground.seletar_swamp]
+kind = "marsh"
+points = [[103.845, 1.44], [103.865, 1.432], [103.86, 1.41], [103.84, 1.405]]
+[ground.seletar]
+kind = "clear"
+points = [[103.861, 1.425], [103.885, 1.425], [103.885, 1.403], [103.861, 1.403]]
+[ground.serangoon_swamp]
+kind = "marsh"
+points = [[103.915, 1.41], [103.945, 1.392], [103.94, 1.372], [103.905, 1.378]]
+[ground.changi]
+kind = "clear"
+points = [[103.968, 1.395], [104.0, 1.395], [103.998, 1.365], [103.972, 1.365]]
+[ground.bedok]
+kind = "rough"
+points = [[103.925, 1.335], [103.95, 1.335], [103.95, 1.318], [103.925, 1.316]]
+[ground.ubin]
+kind = "marsh"
+points = [[103.94, 1.418], [103.98, 1.416], [103.98, 1.405], [103.94, 1.407]]
+[ground.tekong]
+kind = "marsh"
+points = [[104.04, 1.43], [104.065, 1.425], [104.06, 1.4], [104.04, 1.4]]
+# Gardens, villas and the edge of the town.
+[ground.suburbs]
+kind = "clear"
+points = [[103.803, 1.33], [103.84, 1.345], [103.88, 1.342], [103.9, 1.33], [103.945, 1.32], [103.945, 1.305], [103.87, 1.285], [103.85, 1.26], [103.828, 1.262], [103.828, 1.282], [103.805, 1.3]]
+[ground.kallang_swamp]
+kind = "marsh"
+points = [[103.862, 1.33], [103.872, 1.327], [103.872, 1.314], [103.864, 1.314]]
+
+# The Johore Strait is a river to the rules: men cross it in boats, and vehicles by the causeway or a ferry. East of Punggol it is
+# open sea, two to five kilometres wide.
+[river.strait_west]
+points = [[103.62, 1.333], [103.632, 1.36], [103.645, 1.385], [103.657, 1.411], [103.678, 1.438], [103.7, 1.453], [103.722, 1.458], [103.745, 1.452], [103.769, 1.4515]]
+[river.strait_east]
+points = [[103.769, 1.4515], [103.785, 1.461], [103.805, 1.474], [103.825, 1.4785], [103.845, 1.475], [103.86, 1.461], [103.87, 1.446], [103.885, 1.434], [103.905, 1.43], [103.915, 1.43]]
+[river.strait_seletar]
+points = [[103.852, 1.462], [103.862, 1.448], [103.875, 1.434], [103.893, 1.426], [103.91, 1.424]]
+
+# What a town is when its own table does not say.
+# worth: how much the computer wants it. streets: how dense the houses are, 1 to 3, for the fights from house to house.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+
+# --- Johore. ---
+[town.jb]
+name = "Johore Bahru"
+at = [103.764, 1.4625]
+size = 2
+worth = 3
+[town.serene]
+name = "Istana Bukit Serene"
+at = [103.724, 1.473]
+[town.skudai]
+name = "Skudai"
+at = [103.66, 1.535]
+worth = 1
+[town.gelangpatah]
+name = "Gelang Patah"
+at = [103.59, 1.452]
+[town.tebrau]
+name = "Tebrau"
+at = [103.752, 1.538]
+worth = 1
+[town.plentong]
+name = "Plentong"
+at = [103.822, 1.523]
+[town.masai]
+name = "Masai"
+at = [103.885, 1.49]
+
+# --- The west: 22nd Australian and 44th Indian Brigades. ---
+[town.limchukang]
+name = "Lim Chu Kang"
+at = [103.708, 1.44]
+worth = 3
+[town.sarimbun]
+name = "Sarimbun"
+at = [103.688, 1.424]
+worth = 3
+[town.amakeng]
+name = "Ama Keng"
+at = [103.702, 1.404]
+worth = 4
+[town.tengah]
+name = "Tengah Airfield"
+at = [103.711, 1.385]
+worth = 5
+[town.bulim]
+name = "Bulim"
+at = [103.733, 1.374]
+worth = 3
+[town.pasirlaba]
+name = "Pasir Laba Battery"
+at = [103.642, 1.338]
+worth = 1
+fort = 0.5
+[town.jurong]
+name = "Jurong"
+at = [103.715, 1.342]
+worth = 2
+# Between the river and the causeway, with a pier, oil tanks and a big store of shells.
+[town.kranji]
+name = "Kranji"
+at = [103.751, 1.434]
+worth = 4
+[town.woodlands]
+name = "Woodlands"
+at = [103.7705, 1.441]
+worth = 5
+fort = 0.5
+
+# --- The middle. ---
+[town.mandai]
+name = "Bukit Mandai"
+at = [103.778, 1.411]
+worth = 3
+[town.bukitpanjang]
+name = "Bukit Panjang"
+at = [103.766, 1.38]
+worth = 5
+# The army's food and petrol lay on both sides of the main road here.
+[town.bukittimah]
+name = "Bukit Timah"
+at = [103.777, 1.341]
+size = 2
+worth = 8
+[town.racecourse]
+name = "Racecourse"
+at = [103.796, 1.334]
+worth = 4
+[town.ulupandan]
+name = "Ulu Pandan"
+at = [103.772, 1.317]
+worth = 3
+[town.holland]
+name = "Holland Village"
+at = [103.795, 1.31]
+worth = 3
+# The east end of the lake, with the pipes to the town.
+[town.macritchie]
+name = "MacRitchie Reservoir"
+at = [103.834, 1.344]
+worth = 6
+[town.peirce]
+name = "Peirce Reservoir"
+at = [103.829, 1.372]
+worth = 3
+
+# --- North and east: III Indian Corps, and the 2nd Malaya Brigade. ---
+[town.navalbase]
+name = "Naval Base"
+at = [103.825, 1.459]
+size = 2
+worth = 4
+fort = 0.5
+[town.sembawang]
+name = "Sembawang Airfield"
+at = [103.813, 1.427]
+worth = 2
+[town.neesoon]
+name = "Nee Soon"
+at = [103.832, 1.404]
+worth = 4
+[town.seletar]
+name = "Seletar Airfield"
+at = [103.872, 1.414]
+worth = 2
+fort = 0.5
+[town.punggol]
+name = "Punggol Point"
+at = [103.905, 1.413]
+worth = 1
+[town.payalebar]
+name = "Paya Lebar"
+at = [103.884, 1.357]
+worth = 3
+# It pumped the water of all three lakes on to the town.
+[town.woodleigh]
+name = "Woodleigh Pumping Station"
+at = [103.87, 1.337]
+worth = 6
+[town.bedok]
+name = "Bedok"
+at = [103.932, 1.322]
+worth = 1
+[town.changi]
+name = "Changi"
+at = [103.98, 1.38]
+size = 2
+worth = 2
+fort = 1
+
+# --- The south-west ridge. ---
+[town.pasirpanjang]
+name = "Pasir Panjang"
+at = [103.773, 1.293]
+worth = 4
+[town.gap]
+name = "The Gap"
+at = [103.79, 1.284]
+worth = 4
+fort = 0.5
+# The ordnance depot, the big magazine and the military hospital.
+[town.alexandra]
+name = "Alexandra"
+at = [103.803, 1.292]
+worth = 6
+
+# --- The town, one quarter to a hex. ---
+[town.tanglin]
+name = "Tanglin"
+at = [103.818, 1.307]
+streets = 1
+size = 2
+worth = 5
+fort = 0.5
+# Villas between Bukit Timah Road and the park. Government House stood close by.
+[town.newton]
+name = "Newton"
+at = [103.838, 1.3155]
+streets = 1
+size = 2
+worth = 5
+fort = 0.5
+# The offices, the cathedral, the Cathay Building, and Percival's headquarters under the hill.
+[town.fortcanning]
+name = "Fort Canning"
+at = [103.847, 1.295]
+streets = 2
+size = 3
+worth = 10
+fort = 1
+[town.chinatown]
+name = "Chinatown"
+at = [103.843, 1.282]
+streets = 3
+size = 3
+worth = 8
+fort = 1
+# Keppel Harbour, with its warehouses and the railway station.
+[town.tanjongpagar]
+name = "Tanjong Pagar"
+at = [103.837, 1.271]
+streets = 2
+size = 3
+worth = 7
+fort = 0.5
+port = 200
+levels = 2
+[town.kampongglam]
+name = "Kampong Glam"
+at = [103.859, 1.304]
+streets = 3
+size = 3
+worth = 7
+fort = 0.5
+# The civil airport, with some defences from before the war.
+[town.kallang]
+name = "Kallang"
+at = [103.876, 1.307]
+streets = 1
+size = 2
+worth = 5
+fort = 0.5
+[town.geylang]
+name = "Geylang"
+at = [103.888, 1.316]
+streets = 2
+size = 2
+worth = 3
+[town.katong]
+name = "Katong"
+at = [103.905, 1.307]
+streets = 1
+worth = 1
+
+# Each line runs through these towns and points in order. A word is a town.
+# The trunk road from Johore Bahru over the causeway to the town.
+[road.trunk]
+kind = "road"
+stops = ["skudai", "@103.7,1.505", "jb", "@103.769,1.4515", "woodlands", "@103.762,1.42", "@103.764,1.4", "bukitpanjang", "@103.765,1.36", "bukittimah", "racecourse", "@103.815,1.325", "newton", "fortcanning", "chinatown", "tanjongpagar"]
+[road.tebrau]
+kind = "road"
+stops = ["jb", "@103.76,1.5", "tebrau", "@103.75,1.55"]
+[road.masai]
+kind = "road"
+stops = ["jb", "@103.785,1.49", "plentong", "masai", "@103.94,1.475"]
+[road.skudai]
+kind = "road"
+stops = ["skudai", "@103.65,1.55"]
+[road.gelang]
+kind = "road"
+stops = ["skudai", "@103.63,1.51", "@103.61,1.48", "gelangpatah"]
+[road.serene]
+kind = "road"
+stops = ["jb", "serene", "@103.7,1.505"]
+# Estate roads that the engineers made good for guns and boats.
+[road.boats]
+kind = "track"
+stops = ["@103.61,1.48", "@103.64,1.465", "@103.665,1.463", "@103.69,1.468", "serene"]
+# Where rafts took tanks and guns over, from the second day. A track over water is a ferry.
+[road.ferry_west]
+kind = "track"
+stops = ["@103.69,1.468", "@103.698,1.453", "limchukang"]
+[road.ferry_kranji]
+kind = "track"
+stops = ["serene", "@103.738,1.455", "@103.747,1.446", "kranji"]
+[road.kranji]
+kind = "road"
+stops = ["kranji", "@103.762,1.42"]
+[road.choachukang]
+kind = "road"
+stops = ["bukitpanjang", "bulim", "tengah", "@103.685,1.375"]
+[road.limchukang]
+kind = "road"
+stops = ["tengah", "amakeng", "limchukang"]
+[road.sarimbun]
+kind = "track"
+stops = ["amakeng", "sarimbun", "limchukang"]
+[road.jurong]
+kind = "road"
+stops = ["bukittimah", "@103.745,1.347", "jurong", "@103.68,1.348", "pasirlaba"]
+[road.jurong_line]
+kind = "track"
+stops = ["bulim", "@103.733,1.358", "@103.733,1.346"]
+[road.jurong_south]
+kind = "track"
+stops = ["jurong", "@103.712,1.32"]
+# Reformatory Road.
+[road.reformatory]
+kind = "road"
+stops = ["bukittimah", "ulupandan", "@103.773,1.305", "pasirpanjang"]
+[road.holland]
+kind = "road"
+stops = ["ulupandan", "holland", "tanglin", "fortcanning"]
+[road.farrer]
+kind = "road"
+stops = ["holland", "@103.81,1.316", "@103.815,1.325", "macritchie", "woodleigh"]
+[road.buonavista]
+kind = "road"
+stops = ["holland", "@103.79,1.297", "gap", "pasirpanjang"]
+[road.ayerrajah]
+kind = "road"
+stops = ["pasirpanjang", "@103.788,1.296", "alexandra", "chinatown"]
+[road.coast]
+kind = "road"
+stops = ["gap", "@103.803,1.274", "@103.82,1.271", "tanjongpagar"]
+[road.alexandra]
+kind = "road"
+stops = ["@103.803,1.274", "alexandra", "tanglin", "newton"]
+[road.mandai]
+kind = "road"
+stops = ["@103.762,1.42", "mandai", "@103.805,1.408", "neesoon"]
+[road.base]
+kind = "road"
+stops = ["woodlands", "@103.79,1.45", "navalbase"]
+[road.thomson]
+kind = "road"
+stops = ["navalbase", "@103.827,1.44", "sembawang", "neesoon", "peirce", "@103.836,1.358", "macritchie", "newton"]
+[road.serangoon]
+kind = "road"
+stops = ["fortcanning", "kampongglam", "@103.857,1.32", "woodleigh", "payalebar", "@103.878,1.372", "@103.89,1.39", "punggol"]
+[road.seletar]
+kind = "road"
+stops = ["@103.878,1.372", "@103.87,1.39", "seletar"]
+[road.yiochukang]
+kind = "road"
+stops = ["@103.87,1.39", "@103.85,1.385", "peirce"]
+[road.changi]
+kind = "road"
+stops = ["kampongglam", "kallang", "geylang", "@103.912,1.319", "bedok", "@103.955,1.335", "@103.965,1.355", "changi"]
+[road.katong]
+kind = "road"
+stops = ["kallang", "katong", "bedok"]
+[road.tampines]
+kind = "road"
+stops = ["payalebar", "@103.915,1.362", "@103.945,1.36", "@103.965,1.355"]
+[road.payalebar]
+kind = "road"
+stops = ["geylang", "@103.888,1.336", "payalebar"]
+[road.town]
+kind = "road"
+stops = ["newton", "kampongglam"]
+# The line from Gemas to the station at Tanjong Pagar, which was opened in 1932.
+[road.railway]
+kind = "rail"
+stops = ["@103.735,1.55", "@103.75,1.5", "jb", "@103.769,1.4515", "woodlands", "@103.762,1.42", "bukitpanjang", "bukittimah", "holland", "alexandra", "@103.82,1.271", "tanjongpagar"]
+
+# What is written on the map. See the same tables for Africa.
+[name]
+kind = "place"
+size = 0.18
+[name.strait]
+text = "JOHORE STRAIT"
+kind = "sea"
+size = 0.5
+points = [[103.79, 1.4675], [103.845, 1.474]]
+[name.main]
+text = "SINGAPORE MAIN STRAIT"
+kind = "sea"
+size = 1.0
+points = [[103.88, 1.235], [104.02, 1.29]]
+[name.johore]
+text = "JOHORE"
+kind = "region"
+size = 1.2
+points = [[103.68, 1.515], [103.9, 1.52]]
+[name.island]
+text = "SINGAPORE ISLAND"
+kind = "region"
+size = 0.9
+points = [[103.69, 1.36], [103.92, 1.355]]
+[name.keppel]
+text = "Keppel Harbour"
+kind = "sea"
+size = 0.2
+points = [[103.815, 1.259]]
+[name.serangoon]
+text = "Serangoon Harbour"
+kind = "sea"
+size = 0.22
+points = [[103.94, 1.395], [103.98, 1.397]]
+[name.johor]
+text = "Johore River"
+kind = "sea"
+size = 0.3
+points = [[104.035, 1.52], [104.03, 1.46]]
+[name.ubin]
+text = "Pulau Ubin"
+size = 0.2
+points = [[103.96, 1.412]]
+[name.tekong]
+text = "Pulau Tekong"
+size = 0.2
+points = [[104.045, 1.413]]
+[name.blakangmati]
+text = "Blakang Mati"
+size = 0.2
+points = [[103.826, 1.245]]
+[name.bukum]
+text = "Pulau Bukum"
+size = 0.16
+points = [[103.77, 1.228]]
+[name.causeway]
+text = "Causeway"
+size = 0.14
+points = [[103.776, 1.4515]]
+[name.catchment]
+text = "Municipal Catchment"
+kind = "hills"
+size = 0.28
+points = [[103.805, 1.38]]
+[name.timah]
+text = "Bukit Timah Hill"
+kind = "hills"
+size = 0.14
+points = [[103.776, 1.355]]
+[name.gombak]
+text = "Bukit Gombak"
+kind = "hills"
+size = 0.14
+points = [[103.755, 1.357]]
+[name.ridge]
+text = "Pasir Panjang Ridge"
+kind = "hills"
+size = 0.16
+points = [[103.783, 1.291]]
+[name.faber]
+text = "Mount Faber"
+kind = "hills"
+size = 0.13
+points = [[103.819, 1.2735]]
+[name.murai]
+text = "Murai Point"
+size = 0.13
+points = [[103.668, 1.413]]
+[name.berih]
+text = "Sungei Berih"
+kind = "sea"
+size = 0.13
+points = [[103.668, 1.38]]
+[name.kranjiriver]
+text = "Sungei Kranji"
+kind = "sea"
+size = 0.13
+points = [[103.737, 1.41]]
+[name.jurongriver]
+text = "Sungei Jurong"
+kind = "sea"
+size = 0.13
+points = [[103.728, 1.32]]
+[name.tuas]
+text = "Tuas"
+size = 0.13
+points = [[103.65, 1.317]]
+
+# --- What stood out. ---
+[name.fullerton]
+text = "Fullerton Building"
+size = 0.1
+points = [[103.8535, 1.2865]]
+[name.padang]
+text = "The Padang"
+size = 0.1
+points = [[103.8535, 1.2905]]
+[name.st_andrew]
+text = "St. Andrew's Cathedral"
+size = 0.1
+points = [[103.8525, 1.2925]]
+[name.cathay]
+text = "Cathay Building"
+size = 0.1
+points = [[103.848, 1.2995]]
+[name.kallang]
+text = "Kallang Airport"
+size = 0.1
+points = [[103.8735, 1.304]]
+[name.ford]
+text = "Ford Factory"
+size = 0.1
+points = [[103.7685, 1.353]]
+[name.johore_battery]
+text = "Johore Battery"
+size = 0.12
+points = [[103.973, 1.363]]
+[name.buona_vista]
+text = "Buona Vista Battery"
+size = 0.12
+points = [[103.782, 1.303]]
+[name.admiralty]
+text = "Admiralty oil tanks"
+size = 0.1
+points = [[103.808, 1.452]]
+[name.kranji_oil]
+text = "Kranji oil tanks"
+size = 0.1
+points = [[103.758, 1.428]]
+[name.normanton]
+text = "Normanton oil tanks"
+size = 0.1
+points = [[103.796, 1.289]]
+[name.abubakar]
+text = "Abu Bakar Mosque"
+size = 0.1
+points = [[103.751, 1.4585]]
+
+[sheet]
+title = "SINGAPORE ISLAND"
+under = "WITH PART OF JOHORE"
+scale = "SCALE 1:63,360 OR ONE INCH TO A MILE"
+corners = ["MALAYA", "FEBRUARY 1942"]
+notes = [
+  "Mangrove is passable on foot at low water only.",
+  "Estate roads are not shown. Ask the manager.",
+  "Prohibited areas: the Naval Base, Changi, Blakang Mati.",
+]

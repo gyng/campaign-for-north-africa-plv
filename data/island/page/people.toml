@@ -1,0 +1,51 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed.
+# Photographs are in photos.toml, and in the folders of Malaya and Burma.
+
+# The Commonwealth's as Lionel Wigmore and Percival's despatch name them, on 8 February 1942. The Japanese as in the campaign of Malaya.
+# Where we have only a surname, it stands alone. Units whose commander we have not found are left out.
+[people.island]
+inf11 = { name = "Tsunahiko Watanabe", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf41 = { name = "Kanichi Okabe", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf21 = { name = "Noriyoshi Harada", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+inf42 = { name = "Tadao Ando", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+tank1 = { name = "Mukaida", rank = "Colonel", under = "Takuro Matsui, 5th Division" }
+recon5 = { name = "Shizuo Saeki", rank = "Lieutenant Colonel", under = "Takuro Matsui, 5th Division" }
+inf55 = { name = "Hiroshi Koba", rank = "Colonel", under = "Renya Mutaguchi, 18th Division" }
+inf56 = { name = "Yoshio Nasu", rank = "Colonel", under = "Renya Mutaguchi, 18th Division" }
+inf114 = { name = "Kohisa", rank = "Colonel", under = "Renya Mutaguchi, 18th Division" }
+guards4 = { name = "Kunishi", rank = "Colonel", under = "Takuma Nishimura, Imperial Guards Division" }
+guards5 = { name = "Hideo Iwakuro", rank = "Colonel", under = "Takuma Nishimura, Imperial Guards Division" }
+tank14 = { name = "Kita", rank = "Colonel", under = "Takuma Nishimura, Imperial Guards Division" }
+engineers15 = { name = "Yokoyama", rank = "Colonel" }
+aus20 = { name = "Charles Assheton", rank = "Lieutenant Colonel", under = "Harold Taylor, 22nd Australian Brigade" }
+aus18 = { name = "Arthur Varley", rank = "Lieutenant Colonel", under = "Harold Taylor, 22nd Australian Brigade" }
+aus19 = { name = "Andrew Robertson", rank = "Major", under = "Harold Taylor, 22nd Australian Brigade" }
+mg4 = { name = "Michael Anketell", rank = "Lieutenant Colonel", under = "Gordon Bennett, 8th Australian Division" }
+aus29 = { name = "Samuel Pond", rank = "Lieutenant Colonel", under = "Duncan Maxwell, 27th Australian Brigade" }
+aus26 = { name = "Roland Oakes", rank = "Lieutenant Colonel", under = "Duncan Maxwell, 27th Australian Brigade" }
+aus30 = { name = "George Ramsay", rank = "Lieutenant Colonel", under = "Duncan Maxwell, 27th Australian Brigade" }
+guns15 = { name = "John Wright", rank = "Lieutenant Colonel", under = "Gordon Bennett, 8th Australian Division" }
+at4 = { name = "Cranston McEachern", rank = "Lieutenant Colonel", under = "Gordon Bennett, 8th Australian Division" }
+reserve = { name = "Saggers", rank = "Major", under = "Gordon Bennett, 8th Australian Division" }
+dalforce = { name = "John Dalley", rank = "Lieutenant Colonel" }
+ind44 = { name = "George Ballentine", rank = "Brigadier", under = "Gordon Bennett, 8th Australian Division" }
+ind12 = { name = "Archibald Paris", rank = "Brigadier" }
+ind28 = { name = "Selby", rank = "Brigadier", under = "Billy Key, 11th Indian Division" }
+ind8 = { name = "Trott", rank = "Brigadier", under = "Billy Key, 11th Indian Division" }
+ind15 = { name = "Coates", rank = "Colonel", under = "Billy Key, 11th Indian Division" }
+bde53 = { name = "Cecil Duke", rank = "Brigadier", under = "Merton Beckwith-Smith, 18th Division" }
+bde54 = { name = "Backhouse", rank = "Brigadier", under = "Merton Beckwith-Smith, 18th Division" }
+bde55 = { name = "Tim Massy-Beresford", rank = "Brigadier", under = "Merton Beckwith-Smith, 18th Division" }
+recon18 = { name = "Lechmere Thomas", rank = "Lieutenant Colonel", under = "Merton Beckwith-Smith, 18th Division" }
+malay1 = { name = "J. R. G. Andre", rank = "Lieutenant Colonel", under = "G. C. R. Williams, 1st Malaya Brigade" }
+loyals = { name = "Mordaunt Elrington", rank = "Lieutenant Colonel", under = "G. C. R. Williams, 1st Malaya Brigade" }
+volunteers = { name = "Grimwood", rank = "Colonel", under = "Keith Simmons, Southern Area" }
+axis = { name = "Tomoyuki Yamashita", rank = "Lieutenant General" }
+commonwealth = { name = "Arthur Percival", rank = "Lieutenant General" }
+
+# On the 12th Bennett gave the 22nd Brigade to Varley.
+[[after.island.aus18]]
+from = "1942-02-12"
+name = "Fraser"
+rank = "Major"
+under = "Arthur Varley, 22nd Australian Brigade"

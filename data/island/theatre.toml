@@ -1,0 +1,93 @@
+# Singapore Island, February 1942. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Singapore Island"
+sides = ["Japan", "Commonwealth"]
+flags = ["japanese", "commonwealth"]
+nations = ["japanese", "commonwealth"]
+ends = ["skudai tebrau jb", "tanjongpagar chinatown fortcanning"]
+# Four stages a day. The first is the night of the 8th up to six in the morning, and the first boats left the shore of Johore in the fourth.
+days = 0.25
+edge = "Railway from Johore"
+fleet = false
+leader = ""
+regions = ["the west", "the middle and the town", "the north and east"]
+look = "jungle"
+source = "Units, commanders and dates after Percival's despatch, Lionel Wigmore's The Japanese Thrust (1957) and Wikipedia. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+# A hex is a kilometre and a stage six hours.
+[terrain.clear]
+name = "Open ground"
+[terrain.rough]
+name = "Low hills"
+foot = 2.5
+motor = 5
+shift = 1.5
+[terrain.jungle]
+name = "Jungle"
+foot = 4
+shift = 1.5
+hide = 1
+[terrain.wood]
+name = "Rubber estates"
+foot = 2
+motor = 5
+shift = 0.5
+hide = 1
+[terrain.marsh]
+name = "Mangrove swamp"
+foot = 5
+shift = 0
+hide = 1
+[terrain.river]
+name = "Johore Strait"
+# About a kilometre of water, in boats and under fire. Whoever is in them is badly placed against those on the shore.
+foot = 5
+shift = 3
+
+[way]
+# A hex is so small here that a battalion would run from one end of the island to the other in a morning.
+road_foot = 1.6
+road_motor = 1
+track_foot = 1.6
+track_motor = 2
+
+[time]
+# Four stages are a day, and here a day is what a week is elsewhere.
+week = 4
+
+[weather]
+# There is no dry season, but these weeks were dry. The rain is a thunderstorm in the afternoon.
+rain_reach = 255
+
+[fight]
+sight = 2
+sight_recon = 3
+scale = 8
+
+[ships]
+# Tons that each of the roads from Johore brings in a day.
+tripoli = 700
+
+[command]
+garrison = 40
+# Yamashita had one man for every three of the enemy, knew it, and went on attacking.
+nerve = [0.45, 0.8]
+
+[supply]
+stores = 0.25
+# Water comes from the reservoirs, and here it can fail: see the events.
+water = 0.06
+# Men took food for days over the strait, and it has to last until the ferries run.
+carry = [1.6, 9, 12, 4]
+haul = 40
+# Churchill supplies: the Japanese ate and drove on what they took at Bukit Timah.
+capture = [0.5, 0.5, 1, 1]
+trains = [0, 0]
+dump_gap = 3
+refit = 0.004
+ringed = 3
+starve = [2, 0.02]
+
+[rail]
+ride = [0, 0]

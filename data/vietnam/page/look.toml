@@ -4,6 +4,10 @@
 [dress.paint]
 american = "#5d6141"
 
+# Fifty stars since 4 July 1960.
+[dress.flags]
+american = "fifty"
+
 [dress.uniform]
 american = "#6f7650"
 

@@ -1,0 +1,918 @@
+# From the bombardment of 8 February 1942 to the surrender on the evening of the 15th, and two days more. All of it is new.
+# Who was there, who led it and when it came: Lieutenant-General Percival's despatch, sections 44 to 57 (London Gazette 38215,
+# 1948); Lionel
+# Wigmore, The Japanese Thrust (Australian War Memorial, 1957), chapters 14 to 17; and Wikipedia on the battle, its parts and
+# the Japanese order
+# of battle. A point is about a hundred men, four guns, or five tanks. A battalion of 800 counts for less where it had just
+# been filled up with
+# recruits. How the guns are shared out is a guess, and so is all morale.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+# It was unusually dry.
+weather = [0.86, 0, 0, 0.14]
+seasons = []
+dug = [0, 0]
+# The Japanese lay hidden back from the shore until the evening of the 8th. Percival's army never went over to the attack.
+sit = [3, 40]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = true
+men = 100
+# A town with a million people in it, cut off from its reservoirs, its pumps and its stores, had about a day.
+beaten = [[], ["bukittimah", "peirce", "macritchie", "woodleigh"]]
+
+[scenario.island]
+name = "Battle of Singapore"
+about = "Three Japanese divisions stand across a kilometre of water from an island with a million people on it. The coast is too long to hold everywhere, and their shells will last about a week."
+from = "1942-02-08"
+to = "1942-02-17"
+stages = 40
+goal = ["Take the town, or all its water, by the end", "Still hold the town and its water at the end"]
+axis = ["skudai", "jb", "serene", "gelangpatah", "tebrau", "plentong", "masai"]
+results = [["holds 0 bukittimah peirce macritchie woodleigh or holds 0 fortcanning chinatown kampongglam tanjongpagar"], ["bukittimah", "2 of macritchie woodleigh fortcanning chinatown kampongglam tanjongpagar"], ["bukittimah", "1 of macritchie woodleigh alexandra fortcanning chinatown kampongglam tanjongpagar"], ["bukittimah"], ["3 of tengah amakeng limchukang sarimbun kranji woodlands"]]
+endings = ["Singapore has surrendered.",
+  "The Japanese have almost all the water, or are in the town itself. It cannot hold for long.",
+  "The Japanese have broken the last line in one place. The town still holds, with little food and water.",
+  "Bukit Timah and its stores are lost, but the town and its water are not.",
+  "The Japanese hold the west of the island and no more.",
+  "The landing has failed. Singapore holds."]
+trucks = [160, 160]
+# The 3rd Air Group against one squadron of Hurricanes and a few Buffaloes.
+wings = [9, 1]
+
+# --- What happens in the course of it. The words are explained at `[event]` in rules.toml. ---
+# The causeway was blown on 31 January, sixty metres of it. No raft carries a tank before there is a beach to land it on.
+[event.island.start]
+when = ["stage 0"]
+does = ["break @103.769,1.4515 99", "break @103.698,1.453 99", "break @103.738,1.455 99", "inflow 1 0"]
+tell = "Japanese guns and aircraft open up on the north-west of the island. The causeway is cut."
+head = "Heavy guns on the north-west shore"
+at = "sarimbun"
+good = 0
+[event.island.crossing]
+when = ["stage 3", "holds 0 limchukang or holds 0 sarimbun or near 0 amakeng 1"]
+tell = "Japanese troops have come over the strait in boats, on the front of the 22nd Australian Brigade."
+head = "Japanese land on Singapore Island"
+at = "sarimbun"
+good = 0
+# Lines of the defenders' plan: where the computer has them stand from then on. They tell nothing.
+[event.island.beachhead]
+when = ["stage 3.5", "lost 1 limchukang sarimbun"]
+[event.island.ferry_west]
+when = ["stage 5", "holds 0 limchukang amakeng"]
+does = ["mend @103.698,1.453"]
+tell = "Rafts bring the first tanks and guns over to Lim Chu Kang."
+head = "Tanks cross the strait on rafts"
+at = "limchukang"
+good = 0
+# On the evening of the 9th the last Hurricanes flew to Sumatra. No British aircraft was seen over the island again.
+[event.island.hurricanes]
+when = ["stage 7 or lost 1 tengah"]
+does = ["wings 1 0"]
+tell = "The last Hurricanes leave Kallang for Sumatra."
+head = "Last fighters leave Singapore"
+at = "kallang"
+good = 0
+# Lieutenant Watchorn's men opened the tanks at half past four on the 10th, and burning petrol ran down the creeks.
+[event.island.oil]
+when = ["stage 6", "near 0 kranji 1", "holds 1 kranji"]
+does = ["harm 0 kranji 0.12"]
+tell = "Two million gallons of petrol are let out at Kranji. The burning creeks catch the Guards in their boats."
+head = "Burning oil at Kranji"
+at = "kranji"
+good = 1
+[event.island.ferry_kranji]
+when = ["stage 8", "holds 0 kranji"]
+does = ["mend @103.738,1.455"]
+# The engineers had it open for tanks on the 13th, under shellfire most of the time. Three days is what they needed.
+[event.island.causeway]
+when = ["holds 0 woodlands"]
+does = ["break @103.769,1.4515 12"]
+tell = "Japanese engineers start to fill the gap in the causeway. It will take them about three days."
+head = "Causeway under repair"
+at = "woodlands"
+good = 0
+[event.island.middle]
+when = ["lost 1 tengah bulim"]
+[event.island.north]
+when = ["lost 1 woodlands", "stage 11"]
+[event.island.stores]
+when = ["holds 0 bukittimah"]
+tell = "Bukit Timah has fallen, and with it most of the army's food and petrol."
+head = "Bukit Timah stores lost"
+at = "bukittimah"
+good = 0
+# Percival gave the order at noon on the 12th.
+[event.island.ring]
+when = ["lost 1 bukittimah", "stage 17"]
+tell = "Percival draws all his troops back to a ring round the town. Changi and the north shore are given up."
+head = "Ring round Singapore Town"
+at = "fortcanning"
+good = 0
+# 1,000 shells for a field gun had been brought up. By the morning of the 13th 800 of them had been fired.
+[event.island.shells]
+when = ["stage 21"]
+does = ["inflow 0 0.35"]
+tell = "Four shells in five that the Japanese brought down Malaya have been fired."
+head = "Japanese guns short of shells"
+at = "tengah"
+good = 1
+[event.island.empty]
+when = ["stage 30"]
+does = ["inflow 0 0.1"]
+tell = "The Japanese guns are almost out of shells, and Yamashita has to choose: one more attack, or a stop."
+head = "Shells nearly gone"
+at = "bukittimah"
+good = 1
+# The lakes were in Japanese hands from the 13th, but the water still ran. It was the broken pipes that emptied the mains.
+[event.island.mains]
+when = ["lost 1 macritchie", "stage 18"]
+tell = "The reservoirs are lost. Water still comes, but more than half of it runs out of broken pipes."
+head = "Singapore's water in danger"
+at = "macritchie"
+good = 0
+[event.island.dry]
+when = ["lost 1 macritchie", "stage 28 or lost 1 woodleigh"]
+does = ["dry fortcanning chinatown tanjongpagar kampongglam newton tanglin kallang geylang alexandra holland"]
+tell = "The taps in the town are dry."
+head = "Taps run dry in Singapore"
+at = "fortcanning"
+good = 0
+
+# --- Supplies: fuel, ammunition, stores, water. The dumps are where Percival's despatch has them. The tons are our estimates.
+# ---
+[stock.island.skudai]
+side = 0
+base = "edge"
+at = "skudai"
+goods = [600, 2600, 900, 500]
+[stock.island.tebrau]
+side = 0
+base = "edge"
+at = "tebrau"
+goods = [300, 1200, 500, 300]
+[stock.island.serene]
+side = 0
+base = "field"
+at = "serene"
+goods = [200, 1000, 300, 300]
+[stock.island.boats]
+side = 0
+base = "field"
+at = "@103.665,1.463"
+goods = [100, 1000, 300, 300]
+[stock.island.keppel]
+side = 1
+base = "port"
+at = "tanjongpagar"
+goods = [500, 1800, 1500, 1500]
+[stock.island.alexandra]
+side = 1
+base = "field"
+at = "alexandra"
+goods = [300, 2500, 700, 600]
+[stock.island.bukittimah]
+side = 1
+base = "field"
+at = "bukittimah"
+goods = [2000, 1500, 3000, 600]
+[stock.island.racecourse]
+side = 1
+base = "field"
+at = "racecourse"
+goods = [1500, 600, 1500, 600]
+[stock.island.panjang]
+side = 1
+base = "field"
+at = "bukitpanjang"
+goods = [400, 700, 600, 500]
+[stock.island.tengah]
+side = 1
+base = "field"
+at = "tengah"
+goods = [150, 600, 200, 300]
+[stock.island.kranji]
+side = 1
+base = "field"
+at = "kranji"
+goods = [100, 1500, 300, 300]
+[stock.island.neesoon]
+side = 1
+base = "field"
+at = "neesoon"
+goods = [300, 1500, 500, 500]
+[stock.island.seletar]
+side = 1
+base = "field"
+at = "seletar"
+goods = [300, 600, 300, 300]
+[stock.island.payalebar]
+side = 1
+base = "field"
+at = "payalebar"
+goods = [200, 900, 500, 500]
+[stock.island.changi]
+side = 1
+base = "field"
+at = "changi"
+goods = [150, 900, 400, 300]
+[stock.island.jurong]
+side = 1
+base = "field"
+at = "jurong"
+goods = [50, 300, 200, 200]
+
+# --- 5th Division: Matsui. It crossed on the left with nine battalions, and the 1st Tank Regiment followed on rafts. ---
+
+# Watanabe, in Kawamura's 9th Brigade.
+[unit.island.inf11]
+name = "11th Infantry Regiment"
+short = "11 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [21, 0, 1, 2, 0]
+morale = 4
+at = "@103.67,1.466"
+size = 3
+aim = "limchukang"
+
+# Okabe.
+[unit.island.inf41]
+name = "41st Infantry Regiment"
+short = "41 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [21, 0, 1, 2, 0]
+morale = 4
+at = "@103.685,1.468"
+size = 3
+aim = "limchukang"
+
+# Harada, in Sugiura's 21st Brigade.
+[unit.island.inf21]
+name = "21st Infantry Regiment"
+short = "21 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [20, 0, 1, 2, 0]
+morale = 3
+at = "@103.7,1.478"
+size = 3
+aim = "amakeng"
+
+# Ando.
+[unit.island.inf42]
+name = "42nd Infantry Regiment"
+short = "42 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [21, 0, 1, 2, 0]
+morale = 4
+at = "@103.71,1.47"
+size = 3
+aim = "amakeng"
+
+[unit.island.guns5]
+name = "5th Field Artillery Regiment"
+short = "5 Art"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "@103.69,1.468"
+size = 1
+
+# Mukaida. Some forty tanks of his were on the island by the evening of 10 February, and went down the main road.
+[unit.island.tank1]
+name = "1st Tank Regiment"
+short = "1 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+force = [1, 10, 0, 0, 0]
+morale = 3
+at = "serene"
+size = 2
+tank = "chiha"
+
+[unit.island.recon5]
+name = "5th Reconnaissance Regiment"
+short = "5 Rec"
+side = 0
+nation = "japanese"
+kind = "recon"
+force = [4, 0, 0, 1, 3]
+morale = 3
+at = "skudai"
+size = 1
+
+# --- 18th Division: Mutaguchi. Seven battalions crossed on the right. ---
+
+# Koba.
+[unit.island.inf55]
+name = "55th Infantry Regiment"
+short = "55 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [20, 0, 1, 2, 0]
+morale = 4
+at = "@103.655,1.44"
+size = 3
+aim = "sarimbun"
+
+# Nasu. At Pasir Panjang on the 13th and 14th it fought the Malay Regiment.
+[unit.island.inf56]
+name = "56th Infantry Regiment"
+short = "56 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [21, 0, 1, 2, 0]
+morale = 4
+at = "@103.645,1.425"
+size = 3
+aim = "sarimbun"
+
+# Kohisa.
+[unit.island.inf114]
+name = "114th Infantry Regiment"
+short = "114 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [21, 0, 1, 2, 0]
+morale = 4
+at = "@103.65,1.455"
+size = 3
+aim = "tengah"
+
+[unit.island.guns18]
+name = "18th Mountain Artillery Regiment"
+short = "18 Mtn"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [1.5, 0, 7, 0, 0]
+morale = 1
+at = "@103.64,1.44"
+size = 1
+
+# --- Imperial Guards Division: Nishimura. It made a show in the east, and crossed at Kranji a day after the others. ---
+
+# Kunishi. One of its battalions went first on the evening of the 9th, and burning oil came down on it.
+[unit.island.guards4]
+name = "4th Guards Regiment"
+short = "4 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [15, 0, 1, 2, 0]
+morale = 3
+at = "plentong"
+size = 3
+aim = "kranji"
+posts = ["0 plentong", "6 fortcanning"]
+
+# Iwaguro.
+[unit.island.guards5]
+name = "5th Guards Regiment"
+short = "5 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [15, 0, 1, 2, 0]
+morale = 3
+at = "plentong"
+size = 3
+aim = "kranji"
+posts = ["0 plentong", "6 fortcanning"]
+
+# It lost many men on the way south.
+[unit.island.guards3]
+name = "3rd Guards Regiment"
+short = "3 Gds"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [14, 0, 1, 2, 0]
+morale = 2
+at = "tebrau"
+size = 3
+aim = "woodlands"
+posts = ["0 tebrau", "8 fortcanning"]
+
+[unit.island.gunsg]
+name = "Guards Field Artillery Regiment"
+short = "Gds Art"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 1
+at = "@103.76,1.5"
+size = 1
+
+# Kita. Under the Guards.
+[unit.island.tank14]
+name = "14th Tank Regiment"
+short = "14 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+force = [1, 9, 0, 0, 0]
+morale = 2
+at = "plentong"
+size = 2
+tank = "hago"
+aim = "woodlands"
+posts = ["0 plentong", "8 fortcanning"]
+
+# --- Troops of the 25th Army. 168 guns in all fired on the island. A point is four of them. ---
+
+[unit.island.tank6]
+name = "6th Tank Regiment"
+short = "6 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+force = [1, 10, 0, 0, 0]
+morale = 2
+at = "skudai"
+size = 2
+tank = "chiha"
+
+[unit.island.heavy3]
+name = "3rd Heavy Field Artillery Regiment"
+short = "3 Hvy"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "@103.7,1.505"
+size = 1
+
+# Takasu.
+[unit.island.heavy18]
+name = "18th Heavy Field Artillery Regiment"
+short = "18 Hvy"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "serene"
+size = 1
+
+# Yokoyama. Boats, rafts and the causeway.
+[unit.island.engineers15]
+name = "15th Independent Engineers"
+short = "15 Eng"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = 3
+at = "serene"
+size = 1
+aim = "kranji"
+posts = ["0 serene", "6 fortcanning"]
+
+# --- Western Area: Bennett, with the 8th Australian Division. ---
+
+# Assheton, who was killed on the 9th. Eight kilometres of shore, with a company of Dalforce.
+[unit.island.aus20]
+name = "2/20th Battalion"
+short = "2/20"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [7.5, 0, 0, 0.7, 0]
+morale = 1
+at = "limchukang"
+size = 1.5
+posts = ["0 limchukang", "beachhead tengah", "middle ulupandan", "ring tanglin"]
+
+# Varley, who took over the brigade on the 12th.
+[unit.island.aus18]
+name = "2/18th Battalion"
+short = "2/18"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [7.5, 0, 0, 0.7, 0]
+morale = 1
+at = "sarimbun"
+size = 1.5
+posts = ["0 sarimbun", "beachhead tengah", "middle ulupandan", "ring tanglin"]
+
+# Robertson. Rebuilt after the Muar with men straight from the ship.
+[unit.island.aus19]
+name = "2/19th Battalion"
+short = "2/19"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [7, 0, 0, 0.5, 0]
+morale = -1
+at = "@103.672,1.397"
+size = 1.5
+posts = ["0 sarimbun", "beachhead tengah", "middle ulupandan", "ring tanglin"]
+
+# Anketell. Its companies were shared out along the whole front.
+[unit.island.mg4]
+name = "2/4th Machine Gun Battalion"
+short = "2/4 MG"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [6, 0, 0, 0, 0]
+morale = 1
+at = "amakeng"
+size = 1.5
+posts = ["0 amakeng", "beachhead bulim", "middle holland", "ring tanglin"]
+
+# Pond. Moved up to Tengah in the night of the 8th.
+[unit.island.aus29]
+name = "2/29th Battalion"
+short = "2/29"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [6.5, 0, 0, 0.5, 0]
+morale = -1
+at = "bulim"
+size = 1.5
+posts = ["0 bulim", "beachhead bulim", "middle ulupandan", "ring holland"]
+
+# Oakes.
+[unit.island.aus26]
+name = "2/26th Battalion"
+short = "2/26"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [7.5, 0, 0, 0.7, 0]
+morale = 1
+at = "kranji"
+size = 1.5
+posts = ["0 kranji", "middle mandai", "ring holland"]
+
+# Ramsay.
+[unit.island.aus30]
+name = "2/30th Battalion"
+short = "2/30"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [7.5, 0, 0, 0.7, 0]
+morale = 2
+at = "woodlands"
+size = 1.5
+posts = ["0 woodlands", "middle mandai", "ring holland"]
+
+# It fired 4,800 rounds in the first night.
+[unit.island.guns15]
+name = "2/15th Field Regiment"
+short = "2/15 Fd"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "tengah"
+size = 1
+posts = ["0 tengah", "beachhead bulim", "middle holland", "ring tanglin"]
+
+[unit.island.guns10]
+name = "2/10th Field Regiment"
+short = "2/10 Fd"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "bukitpanjang"
+size = 1
+posts = ["0 bukitpanjang", "middle racecourse", "ring tanglin"]
+
+[unit.island.at4]
+name = "2/4th Anti-Tank Regiment"
+short = "2/4 AT"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [1, 0, 0, 6, 0]
+morale = 1
+at = "mandai"
+size = 1
+posts = ["0 mandai", "beachhead bukitpanjang", "middle racecourse", "ring racecourse"]
+
+# Dalley's Chinese volunteers, with a few days of training, some with shotguns.
+[unit.island.dalforce]
+name = "Dalforce"
+short = "Dalf"
+side = 1
+nation = "british"
+kind = "foot"
+force = [4, 0, 0, 0, 0]
+morale = 1
+at = "@103.734,1.427"
+size = 1
+posts = ["0 kranji", "beachhead bulim", "middle racecourse", "ring kampongglam"]
+
+# Ballentine. Half trained, and many of its men under eighteen.
+[unit.island.ind44]
+name = "44th Indian Brigade"
+short = "44 Ind"
+side = 1
+nation = "indian"
+kind = "foot"
+force = [17, 0, 4, 1, 0]
+morale = -2
+at = "jurong"
+size = 3
+posts = ["0 jurong", "beachhead jurong", "middle ulupandan", "ring alexandra"]
+
+# An Indian state's battalion, to guard the airfield.
+[unit.island.jind]
+name = "Jind Infantry"
+short = "Jind"
+side = 1
+nation = "indian"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = -1
+at = "@103.703,1.379"
+size = 1
+posts = ["0 tengah", "middle racecourse", "ring newton"]
+
+# Saggers. Men of the depots, put together on the 9th. X Battalion, of 200 men, is counted in it.
+[unit.island.reserve]
+name = "Special Reserve Battalion"
+short = "Spec"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = -2
+at = "bukittimah"
+size = 1
+stage = 3
+posts = ["0 bukittimah", "ring tanglin"]
+
+# --- Command Reserve. ---
+
+# Paris. The Argylls, with 150 marines from the two sunken battleships, and the 4/19th Hyderabad.
+[unit.island.ind12]
+name = "12th Indian Brigade"
+short = "12 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [8, 0, 0, 1, 0.5]
+morale = 1
+at = "racecourse"
+size = 2
+posts = ["0 racecourse", "beachhead bulim", "middle bukittimah", "ring racecourse"]
+
+# --- Northern Area: Heath, with III Indian Corps. 11th Indian Division: Key. ---
+
+# Selby. Gurkhas.
+[unit.island.ind28]
+name = "28th Indian Brigade"
+short = "28 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [14, 0, 2, 1, 0]
+morale = 0
+at = "navalbase"
+size = 3
+posts = ["0 navalbase", "north neesoon", "ring payalebar"]
+
+# Trott.
+[unit.island.ind8]
+name = "8th Indian Brigade"
+short = "8 Ind"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [14, 0, 2, 1, 0]
+morale = -1
+at = "sembawang"
+size = 3
+posts = ["0 sembawang", "north neesoon", "ring payalebar"]
+
+# Coates, with the British Battalion. Sent to the west on the 9th.
+[unit.island.ind15]
+name = "6/15th Indian Brigade"
+short = "6/15"
+side = 1
+nation = "indian"
+kind = "motor"
+force = [12, 0, 0, 1, 0]
+morale = -1
+at = "neesoon"
+size = 3
+posts = ["0 neesoon", "beachhead bulim", "middle ulupandan", "ring racecourse"]
+
+[unit.island.guns155]
+name = "155th Field Regiment"
+short = "155 Fd"
+side = 1
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@103.822,1.44"
+size = 1
+posts = ["0 neesoon", "ring woodleigh"]
+
+# --- 18th Division: Beckwith-Smith. Most of it had come off its ships on 29 January. ---
+
+# Duke.
+[unit.island.bde53]
+name = "53rd Infantry Brigade"
+short = "53 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [14, 0, 2, 1, 0]
+morale = -1
+at = "@103.846,1.433"
+size = 3
+posts = ["0 seletar", "north peirce", "ring macritchie"]
+
+# Massy-Beresford.
+[unit.island.bde55]
+name = "55th Infantry Brigade"
+short = "55 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [17, 0, 3, 2, 0]
+morale = -1
+at = "seletar"
+size = 3
+posts = ["0 seletar", "middle macritchie", "ring macritchie"]
+
+# Backhouse.
+[unit.island.bde54]
+name = "54th Infantry Brigade"
+short = "54 Bde"
+side = 1
+nation = "british"
+kind = "motor"
+force = [17, 0, 3, 2, 0]
+morale = -1
+at = "punggol"
+size = 3
+posts = ["0 punggol", "middle racecourse", "ring newton"]
+
+# Thomas led them as Tomforce. They had lost their weapons with the Empress of Asia on 5 February, and had rifles.
+[unit.island.recon18]
+name = "18th Reconnaissance and Machine Gun Battalions"
+short = "18 Rec"
+side = 1
+nation = "british"
+kind = "motor"
+force = [10, 0, 0, 0, 0]
+morale = -1
+at = "payalebar"
+size = 2
+posts = ["0 payalebar", "middle racecourse", "ring newton"]
+
+# Eighteen old light tanks, and what was left of the 3rd Cavalry.
+[unit.island.tanks100]
+name = "100th Light Tank Squadron"
+short = "100 Tk"
+side = 1
+nation = "indian"
+kind = "armour"
+force = [0.5, 3.6, 0, 0, 1.5]
+morale = 0
+at = "macritchie"
+size = 1
+tank = "mark6"
+posts = ["0 macritchie"]
+
+# --- Southern Area: Simmons, with the fortress. ---
+
+# Andre.
+[unit.island.malay1]
+name = "1st Malay Regiment"
+short = "1 Malay"
+side = 1
+nation = "malay"
+kind = "foot"
+force = [8, 0, 0, 0.7, 0]
+morale = 3
+at = "pasirpanjang"
+size = 1.5
+posts = ["0 pasirpanjang", "ring gap"]
+
+# Young.
+[unit.island.malay2]
+name = "2nd Malay Regiment"
+short = "2 Malay"
+side = 1
+nation = "malay"
+kind = "foot"
+force = [7, 0, 0, 0.5, 0]
+morale = 1
+at = "@103.744,1.325"
+size = 1.5
+posts = ["0 pasirpanjang", "ring gap"]
+
+# Elrington.
+[unit.island.loyals]
+name = "2nd Loyal Regiment"
+short = "2 Loyal"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 1
+at = "alexandra"
+size = 1.5
+posts = ["0 alexandra"]
+
+[unit.island.guns122]
+name = "122nd Field Regiment"
+short = "122 Fd"
+side = 1
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 5, 0, 0]
+morale = 0
+at = "alexandra"
+size = 1
+posts = ["0 alexandra"]
+
+# Stitt. To the Tanglin front on the 11th.
+[unit.island.gordons]
+name = "2nd Gordon Highlanders"
+short = "2 Gord"
+side = 1
+nation = "british"
+kind = "motor"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 1
+at = "changi"
+size = 1.5
+posts = ["0 changi", "middle holland", "ring tanglin"]
+
+# Holme, with machine guns on the beaches.
+[unit.island.manchesters]
+name = "1st Manchester Regiment"
+short = "1 Manch"
+side = 1
+nation = "british"
+kind = "foot"
+force = [8, 0, 1, 0, 0]
+morale = 0
+at = "bedok"
+size = 1.5
+posts = ["0 bedok", "ring kallang"]
+
+# Grimwood.
+[unit.island.volunteers]
+name = "Straits Settlements Volunteers"
+short = "SSVF"
+side = 1
+nation = "british"
+kind = "foot"
+force = [14, 0, 1, 0, 1]
+morale = -2
+at = "fortcanning"
+size = 3
+posts = ["0 fortcanning"]
+
+# Men of the coast batteries and engineers. When their guns were blown up they fought as infantry.
+[unit.island.gunners]
+name = "Fortress gunners"
+short = "Fort"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6, 0, 2, 0, 0]
+morale = -1
+at = "tanjongpagar"
+size = 2
+posts = ["0 tanjongpagar", "ring chinatown"]

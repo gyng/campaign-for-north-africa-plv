@@ -98,8 +98,11 @@ pub fn catalog(g: &Game) -> String {
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
         format!(
-            r#"{{"key":"{key}","name":"{}","size":{},"port":{},"levels":{},"fort":{},"oasis":{},"hex":{}}}"#,
-            t.name, t.size, t.port, t.levels, t.fort, t.oasis, m.hex
+            r#"{{"key":"{key}","name":"{}","size":{},"streets":{},"port":{},"levels":{},"fort":{},"oasis":{},"hex":{}}}"#,
+            t.name,
+            t.size,
+            if r.streets.on { t.streets } else { 0 },
+            t.port, t.levels, t.fort, t.oasis, m.hex
         )
     });
     let mut out = String::from("{");

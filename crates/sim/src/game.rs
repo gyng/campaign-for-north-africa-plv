@@ -114,6 +114,8 @@ pub struct Game {
     pub fields: Vec<crate::works::Field>,
     /// The level of the fortification on each hex.
     pub forts: Vec<f32>,
+    /// What fights have done to each town. Only towns with streets change.
+    pub quarters: Vec<crate::streets::Quarter>,
     /// Tons in the well of each town, and whether somebody spoiled it.
     pub wells: Vec<f32>,
     pub poisoned: Vec<bool>,
@@ -228,6 +230,7 @@ impl Game {
             gauge: vec![],
             fields: vec![],
             forts: vec![0.0; n],
+            quarters: vec![Default::default(); towns],
             wells: vec![0.0; towns],
             poisoned: vec![false; towns],
             captives: vec![],
@@ -336,6 +339,7 @@ impl Game {
             self.happen(1.0);
             self.hover(1.0);
             self.nurse(1.0);
+            self.slip(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();
