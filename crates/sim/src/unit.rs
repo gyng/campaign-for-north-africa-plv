@@ -143,6 +143,8 @@ pub struct Unit {
     pub warned: u8,
     /// Shares of it that bombs have destroyed, added up.
     pub bombed: f32,
+    /// Points of men in hospital, flown out by helicopters. They come back bit by bit.
+    pub hospital: f32,
 }
 
 impl Unit {
@@ -196,6 +198,7 @@ impl Unit {
             lift: None,
             warned: 0,
             bombed: 0.0,
+            hospital: 0.0,
         };
         u.stock = u.carries();
         u

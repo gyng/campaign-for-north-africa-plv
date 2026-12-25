@@ -43,6 +43,12 @@ endings = ["The Argentine army on the islands has surrendered in Stanley.",
 trucks = [40, 8]
 wings = [5, 9]
 helis = [16, 5]
+heli_trucks = 16
+men = 40
+# Air defences: Rapier, Blowpipe and the guns of the ships on one side, eight guns of 35 mm, some twenty lighter ones, Tigercat and a Roland on
+# the other. How strong is a guess. Two Hercules tankers filled up the Skyhawks from the mainland.
+flak = [30, 60]
+tankers = [false, true]
 
 # What happens in the course of it. The words are explained at `[event]` in rules.toml. Whether a ship is lost depends on the
 # Argentine wings that get through to the sea that day, not on the day alone.

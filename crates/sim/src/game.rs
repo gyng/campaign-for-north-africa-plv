@@ -335,6 +335,7 @@ impl Game {
             self.resist(1.0);
             self.happen(1.0);
             self.hover(1.0);
+            self.nurse(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();

@@ -72,13 +72,14 @@ pub fn catalog(g: &Game) -> String {
         // The stage in which the leader comes.
         let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"goal":{},"endings":{},"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"men":{},"goal":{},"endings":{},"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
             s.kind,
             s.name,
             s.about,
             s.from,
             s.to,
             s.stages,
+            s.men,
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
             s.origin,

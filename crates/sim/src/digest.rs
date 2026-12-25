@@ -226,7 +226,10 @@ impl Game {
         if c.helis != [0.0; 2] {
             h.all(&c.helis);
             h.all(&self.heli_need);
+            h.all(&c.saved);
+            h.all(&c.carried);
             for u in &self.units {
+                h.all(&[u.hospital]);
                 h.maybe(u.lift.map(|l| l.0));
                 h.all(&[u.lift.map_or(0.0, |l| l.1)]);
             }

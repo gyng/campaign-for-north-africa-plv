@@ -28,7 +28,7 @@ impl Game {
     /// Under a ruleset without helicopters a side has more trucks for them, or a campaign that needs them could not be won.
     pub(crate) fn without_helis(&mut self, side: usize, points: f32) {
         if !rules().heli.on {
-            self.trucks[side] = (self.trucks[side] + points * rules().heli.trucks).max(0.0);
+            self.trucks[side] = (self.trucks[side] + points * self.scene().heli_trucks).max(0.0);
         }
     }
     /// The share of a stage's flights that this weather allows.
@@ -229,10 +229,61 @@ impl Game {
         }
         (used / all).min(1.0)
     }
+    /// Flies out some of the men that a unit has just lost in a fight, if there are machines free and a place to take them.
+    pub fn dust_off(&mut self, u: usize, lost: f32) {
+        let r = &rules().heli;
+        let unit = &self.units[u];
+        let (side, hex) = (unit.side, unit.hex);
+        let can = self.helis(side) * self.heli_sky() * r.beds / self.scene().men;
+        if can <= 0.0 || self.heli_base(side, hex).is_none() {
+            return;
+        }
+        // What they can do in a day, less what they are still busy with.
+        let men = (lost * r.saves)
+            .min(can - self.course.carried[side])
+            .max(0.0);
+        self.units[u].hospital += men;
+        let c = &mut self.course;
+        c.carried[side] += men;
+        c.saved[side] += men;
+        c.helis[side] = (c.helis[side] - men * r.risk).max(0.0);
+    }
+    /// The wounded get well and go back to their units, `secs` further on.
+    pub(crate) fn nurse(&mut self, secs: f32) {
+        let r = &rules().heli;
+        if self.course.saved == [0.0; 2] {
+            return;
+        }
+        let men = self.scene().men;
+        let days = secs / rules().time.stage_secs * rules().place.days;
+        for side in 0..2 {
+            let c = &mut self.course;
+            let can = c.helis[side] * r.beds / men * days;
+            c.carried[side] = (c.carried[side] - can).max(0.0);
+        }
+        // Half of them in `heal` days, near enough.
+        let share = (0.7 * days / r.heal).min(1.0);
+        for u in self
+            .units
+            .iter_mut()
+            .filter(|u| u.hospital > 0.0 && !u.gone)
+        {
+            // Nobody comes back into a fight, or to a unit without supplies.
+            if u.hot > 0.0 || u.dump.is_none() {
+                continue;
+            }
+            let back = u.hospital * share;
+            u.hospital -= back;
+            u.force[MEN] = (u.force[MEN] + back).min(u.full[MEN].max(u.force[MEN]));
+        }
+    }
     /// Machines wear out and crash, and enemy fighters hunt them.
     fn wear_out(&mut self, side: usize, used: f32, part: f32) {
         let r = &rules().heli;
-        let hunted = self.wings(1 - side, Mission::Roads) * r.hunted;
+        let mut hunted = self.wings(1 - side, Mission::Roads) * r.hunted;
+        if self.air_war() {
+            hunted += self.skies.flak[1 - side] * r.flak;
+        }
         let had = self.course.helis[side];
         let left = had * (1.0 - (r.wear + hunted) * used * part);
         self.course.helis[side] = left;

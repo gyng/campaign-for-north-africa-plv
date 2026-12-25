@@ -153,7 +153,7 @@ pub const ROUND: [&str; 9] = [
     "needStay",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
-pub const HUD: [&str; 61] = [
+pub const HUD: [&str; 62] = [
     "tick",
     "stage",
     "part",
@@ -212,6 +212,8 @@ pub const HUD: [&str; 61] = [
     "helis",
     "heliSky",
     "heliNeed",
+    // Points of wounded men that they have flown out so far.
+    "flownOut",
     // Whether there is an air war with targets, the unit that this side bombs or -1, whether it was picked by hand, the share
     // of it that goes in a stage, the share of the wings that is being mended, and the air defences of this side and the other.
     "airWar",
@@ -471,7 +473,8 @@ impl Views {
             g.auto_raids[s] as u8 as f32,
         ]);
         self.hud.extend(g.taken);
-        self.hud.extend([g.helis(s), g.heli_sky(), g.heli_need[s]]);
+        self.hud
+            .extend([g.helis(s), g.heli_sky(), g.heli_need[s], g.course.saved[s]]);
         let flak = |s: usize| g.skies.flak[s] / g.scene().flak[s].max(1.0);
         self.hud.extend([
             g.air_war() as u8 as f32,

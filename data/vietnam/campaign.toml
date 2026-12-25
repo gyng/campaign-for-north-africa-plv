@@ -51,6 +51,13 @@ trucks_new = [6, 8]
 # The aircraft of the North stayed over their own country. Its wings here are the guns and missiles that marched with the army. The other side had 119
 # strike aircraft of the South and 76 American ones in the country, and many more from Thailand, Guam and the carriers by May.
 wings = [2, 6]
+# Air defences: the North brought missiles that a man can carry, guns on tracks, and whole regiments of anti-aircraft guns. How strong they were
+# together is a guess. Tankers from Thailand, Taiwan and the Philippines filled up the American aircraft.
+flak = [120, 15]
+tankers = [false, true]
+# 367 of the South's 620 helicopters were fit to fly on 30 March, says https://en.wikipedia.org/wiki/South_Vietnam_Air_Force. Nearly all were Hueys, which
+# lift a third of a Sea King's load, and many had other work. The American ones are in here too. The number is a guess.
+helis = [0, 50]
 
 # What happens in the course of it. The words are explained at `[event]` in rules.toml.
 [event.vietnam.stage2]
@@ -63,7 +70,7 @@ does = ["wings 0 3", "wings 1 11"]
 # June reached the front.
 [event.vietnam.stage10]
 when = ["stage 10"]
-does = ["wings 1 15", "trucks_new 0 2", "inflow 0 0.45"]
+does = ["wings 1 15", "helis 1 12", "trucks_new 0 2", "inflow 0 0.45"]
 tell = "American aircraft lay mines before Haiphong and bomb the roads to the south. Less than half of the supplies come through."
 head = "Haiphong mined"
 at = "donghoi"

@@ -30,19 +30,19 @@ fn named(g: &Game, key: &str) -> usize {
 }
 
 #[test]
-fn only_the_falklands_and_the_gulf_have_helicopters() {
+fn only_later_wars_have_helicopters() {
     for (i, s) in theatres().flat_map(|t| &t.scenarios).enumerate() {
-        if !["falklands", "gulf"].contains(&s.key.as_str()) {
+        if !["falklands", "gulf", "korea", "vietnam"].contains(&s.key.as_str()) {
             assert_eq!(s.row.helis, [0.0, 0.0], "{}", s.key);
             continue;
         }
-        assert!(Game::of(1, i, 0).helis(0) > 0.0);
+        let now = Game::of(1, i, 0);
+        // In Korea they come later.
+        assert!(now.helis(0) + now.helis(1) > 0.0 || s.key == "korea");
         let book = Game::of(1, i, 1);
         assert_eq!((book.helis(0), book.helis(1)), (0.0, 0.0));
-        assert!(
-            book.trucks[0] > Game::of(1, i, 0).trucks[0],
-            "no trucks instead"
-        );
+        let more = book.trucks[0] > Game::of(1, i, 0).trucks[0];
+        assert_eq!(more, s.row.heli_trucks > 0.0, "trucks instead: {}", s.key);
     }
 }
 
@@ -147,4 +147,24 @@ fn ships_are_lost_only_while_aircraft_come_for_them() {
     run(&mut g, 7.0 * rules().time.stage_secs);
     assert!(!g.happened(conveyor));
     assert!(g.happened(safe));
+}
+
+#[test]
+fn some_of_the_wounded_come_back_to_their_unit() {
+    let lost = |helis: f32| {
+        let mut g = ashore();
+        let men = first(&g, 0);
+        g.course.helis = [helis, 0.0];
+        let full = g.units[men].force[0];
+        g.units[men].force[0] = full * 0.5;
+        g.dust_off(men, full * 0.5);
+        g.units[men].hot = 0.0;
+        let away = g.units[men].hospital;
+        fair(&mut g, 120);
+        (away, g.units[men].hospital, g.course.saved[0])
+    };
+    assert_eq!(lost(0.0), (0.0, 0.0, 0.0));
+    let (away, still, saved) = lost(40.0);
+    assert!(away > 0.0 && still < away, "{away} {still}");
+    assert_eq!(saved, away);
 }

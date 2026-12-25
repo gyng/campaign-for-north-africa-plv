@@ -44,6 +44,7 @@ fighter = "shooting"
 bomber = "mustang"
 heavy = "superfortress"
 fleet = "carolina"
+helis = ["sioux"]
 
 [[force]]
 nation = "commonwealth"

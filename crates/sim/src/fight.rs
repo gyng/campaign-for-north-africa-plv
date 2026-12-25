@@ -367,6 +367,7 @@ impl Game {
         let unit = &mut self.units[u];
         let salvo = unit.salvo();
         let part = percent / 100.0;
+        let men = unit.force[MEN];
         for (i, weight) in [1.0, 0.4, 0.5, 0.8, 0.8].into_iter().enumerate() {
             unit.force[i] *= 1.0 - (part * weight).min(0.9);
         }
@@ -377,6 +378,8 @@ impl Game {
         if percent > 12.0 {
             unit.cohesion -= 3.0;
         }
+        let lost = men - unit.force[MEN];
+        self.dust_off(u, lost);
     }
 
     /// Away from the enemy and towards supply, a hex at a time. With nowhere to go it is badly hurt.

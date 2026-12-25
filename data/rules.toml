@@ -207,6 +207,10 @@ warships = [0, 0]
 raiders = [0, 0]
 # Helicopters on each side. See [heli].
 helis = [0, 0]
+# Truck points that a side gets for each of them under a ruleset without helicopters, where the campaign could not do without.
+heli_trucks = 0
+# How many men a point of strength is, to count the wounded.
+men = 250
 # Points of air defence: guns and missiles. With any of it there is an air war with targets. See [bombing].
 flak = [0, 0]
 # Whether a side has tankers that fill up its aircraft in the air.
@@ -627,11 +631,17 @@ keep = [40, 160, 100]
 # Share of the machines lost in a stage of work, and for each enemy wing on the roads on top of that.
 wear = 0.008
 hunted = 0.012
+# And for each point of the enemy's air defences, in a campaign that has them.
+flak = 0.0006
+# The wounded. The share of the men that a unit loses in a fight that helicopters fly out and that come back to it, the men
+# that one flies out in a day, the days until half of them are back, and the machines lost for each point of men.
+saves = 0.3
+beds = 12
+heal = 8
+risk = 0.05
 # Tons for a point of men and guns with all that they carry, and the largest unit that can go.
 weight = 4
 size = 3
-# Truck points that a side gets for each of them where this rule is off.
-trucks = 16
 # For the computer: hexes that make a flight with men worth it, the share of the machines that goods may need then, and
 # hexes that it keeps from the enemy.
 least = 9

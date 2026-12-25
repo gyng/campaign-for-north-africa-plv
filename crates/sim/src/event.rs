@@ -229,6 +229,9 @@ pub struct Course {
     pub inflow: [f32; 2],
     /// Points of helicopters that each side has now.
     pub helis: [f32; 2],
+    /// Points of wounded men that they have flown out in all, and those that they are busy with now.
+    pub saved: [f32; 2],
+    pub carried: [f32; 2],
     /// The stage until which each side rests.
     pub rest: [u32; 2],
     /// Rows of `Rules::units` that have been sent for.
@@ -250,6 +253,8 @@ impl Course {
             trucks_new: scene.trucks_new,
             inflow: [1.0; 2],
             helis: scene.helis,
+            saved: [0.0; 2],
+            carried: [0.0; 2],
             rest: [0; 2],
             sent: vec![],
             broken: vec![],

@@ -42,6 +42,7 @@ fighter = "phantom"
 bomber = "skyraider"
 heavy = "stratofortress"
 fleet = "carolina"
+helis = ["huey"]
 
 [[force]]
 nation = "american"

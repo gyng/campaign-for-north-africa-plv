@@ -14,7 +14,7 @@ weather = [0.78, 0, 0, 0.22]
 seasons = [[2, 0.55, 0, 0, 0.45], [18, 0.8, 0, 0, 0.2], [36, 0.62, 0, 0.3, 0.08]]
 dug = [0, 1]
 # Until the middle of September the armies of the South and of the Eighth Army could only hold and fall back.
-sit = [0, 21]
+sit = [0, 22]
 build = [1, 0]
 drive = [4, 0]
 towns = []
@@ -47,10 +47,12 @@ endings = ["The North has Seoul and Pusan. The whole peninsula is under its flag
   "The United Nations have Seoul and Pyongyang. The front is on the Chongchon or south of Hamhung.",
   "The United Nations have most of the North. Its army and the Chinese hold the hills below the Yalu.",
   "The armies of the United Nations are on the Yalu, and hold nearly all of Korea."]
-trucks = [420, 260]
+trucks = [420, 220]
 trucks_new = [0, 8]
 # The North had about 150 aircraft, and lost most of them in the first month. Fighters came over the Yalu from November.
 wings = [3, 5]
+# Air defences. The North had few heavy guns, and small arms did most of the harm. A guess. Nobody had tankers.
+flak = [40, 8]
 
 # What happens in the course of it. The words are explained at `[event]` in rules.toml.
 [event.korea.stage2]
@@ -59,6 +61,17 @@ does = ["wings 0 2", "wings 1 8"]
 [event.korea.stage6]
 when = ["stage 6"]
 does = ["wings 0 1", "wings 1 12"]
+# The first wounded were flown out on 4 August. In all there were hardly more than a dozen helicopters: four of the Marines, six of the 3rd Air
+# Rescue Squadron, and four of the Army from November. See https://historynet.com/the-rise-of-the-helicopter-during-the-korean-war/.
+[event.korea.stage11]
+when = ["stage 11"]
+does = ["helis 1 2"]
+tell = "Helicopters begin to fly the wounded out."
+at = "pusan"
+good = 1
+[event.korea.stage40]
+when = ["stage 40"]
+does = ["helis 1 1"]
 [event.korea.stage21]
 when = ["stage 21"]
 does = ["wings 1 15", "trucks_new 0 2", "trucks_new 1 12"]
