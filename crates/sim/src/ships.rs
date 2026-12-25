@@ -174,7 +174,8 @@ impl Game {
                 (Base::Port, Some(t)) => {
                     let town = &self.map.towns[t];
                     if !self.enemy_near(dump.hex, side) {
-                        self.level[t] = (self.level[t] + part * r.ships.mend).min(town.levels);
+                        let most = self.course.most(t, town.levels);
+                        self.level[t] = (self.level[t] + part * r.ships.mend).min(most);
                     }
                     let tons = town.port * self.level[t] / town.levels.max(1.0);
                     (Some(t), tons * self.water(side, dump.hex))

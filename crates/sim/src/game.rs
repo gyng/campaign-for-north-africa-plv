@@ -656,6 +656,7 @@ impl Game {
     pub(crate) fn look(&mut self) {
         self.look_who();
         let f = &rules().fight;
+        let hides = rules().terrain.iter().any(|t| t.hide > 0);
         for side in 0..2 {
             let more = self.lookout(side);
             let mut sight = std::mem::take(&mut self.sight[side]);
@@ -681,7 +682,16 @@ impl Game {
                 .map(|(t, _)| (t.hex, 1));
             for (hex, far) in eyes.chain(watch).chain(self.whispers(side)) {
                 for row in self.map.grid.disc(hex, far) {
-                    sight[row].fill(true);
+                    if !hides {
+                        sight[row].fill(true);
+                        continue;
+                    }
+                    for at in row {
+                        let hide = rules().terrain[self.map.terrain[at] as usize].hide;
+                        if hide == 0 || self.map.grid.distance(hex, at) <= hide {
+                            sight[at] = true;
+                        }
+                    }
                 }
             }
             let (known, near) = (&mut self.known[side], &mut self.near_known[side]);

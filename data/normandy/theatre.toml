@@ -1,0 +1,130 @@
+# Normandy, 6 June to 21 August 1944. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Normandy"
+sides = ["Allies", "Germany"]
+flags = ["american", "axis"]
+nations = ["american", "german"]
+# A beaten Allied unit goes back to the nearest beach, a German one towards the Seine.
+ends = ["utah omaha arromanches courseulles", "rouen dreux chartres"]
+# 51 stages are 77 days.
+days = 1.5
+edge = "Road from the Seine"
+fleet = false
+leader = ""
+regions = ["the Cotentin", "Saint-Lô and Avranches", "Caen and Falaise"]
+look = "bocage"
+source = "Units, commanders and dates after Wikipedia and the histories of the US Army (G. A. Harrison, M. Blumenson). Coasts by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+# Wide fields of corn between villages of stone. Whoever waits in them sees an attack a long way off.
+[terrain.clear]
+name = "Open fields"
+foot = 2
+motor = 2
+wear = 1
+shift = 1
+# A field of a hectare or two inside a bank as high as a man, with a hedge on top. Troops see the next bank and no further, and
+# a tank that climbs one shows its belly to whoever waits behind the next.
+[terrain.delta]
+name = "Hedgerows"
+foot = 3
+motor = 7
+wear = 4
+shift = 4
+hide = 1
+[terrain.rough]
+name = "Wooded hills"
+foot = 3
+motor = 6
+wear = 4
+shift = 2
+hide = 1
+[terrain.wood]
+name = "Forest"
+foot = 3
+motor = 7
+wear = 4
+shift = 2
+hide = 1
+[terrain.marsh]
+name = "Flooded meadows"
+foot = 4
+motor = 0
+shift = 2
+[terrain.sand]
+name = "Dunes"
+[terrain.river]
+foot = 5
+motor = 9
+wear = 3
+shift = 2
+
+# Good roads, full of craters.
+[way]
+road_motor = 0.7
+road_wear = 0.6
+track_motor = 2
+
+[weather]
+# June 1944 was the wettest and windiest in many years, and what comes in from the Atlantic covers all of it.
+rain_reach = 255
+wide = true
+
+[supply]
+water = 0.02
+carry = [2.2, 8, 4, 40]
+stores = 0.4
+ammo = 0.9
+# Tons over one beach in a day and a half of fair weather, on the scale of the rest: a tenth or so of what the logs say, for a
+# point here eats and fires less than a company did.
+beach = 380
+beach_bad = 0.45
+# The Germans had shells for days, not weeks, and less petrol. The Allies burned the tanks of a division dry in two days.
+fuel_in = [1, 0.9]
+capture = [0.8, 0.2, 0.8, 1]
+trains = [0, 0]
+lift = 8
+dumps = 14
+dump_gap = 4
+refit = 0.01
+drafts = [1.1, 0.6]
+# Men who are shut in lose heart quickly.
+ringed = 3
+
+[rail]
+# Allied engineers mended the lines from Cherbourg behind the army. No German train ran west of the Seine by day.
+relay = [1.2, 0]
+trains = [2200, 0]
+ride = [0, 0]
+ports = true
+station = 2
+
+[ships]
+# What the road from the Seine brings to each of its ends in a week of three stages. An event says which share gets through.
+tripoli = 3000
+open = [true, false]
+relief = 0.6
+# Weeks of work, with mines to sweep and sunken ships to lift.
+mend = 0.2
+
+[air]
+# Fighter-bombers hunted lorries on every fine day.
+interdict = 0.035
+strike = 0.35
+
+[command]
+delay = [2.5, 3.5]
+nerve = [0.75, 0.95]
+garrison = 30
+
+# Several divisions fight over each kilometre here, and a hex is 4 km.
+[fight]
+scale = 14
+pace = 0.35
+
+# A division gets four or five kilometres an hour out of a road that all the others use as well, and it does not use it all day.
+[effort]
+foot = 7
+motor = 11
+armour = 13
+recon = 18

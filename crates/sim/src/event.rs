@@ -53,6 +53,10 @@ pub enum Act {
     Harm(usize, String, f32),
     /// A squadron, a row of `Rules::squadrons`, loses this share of what it can take.
     Hit(usize, f32),
+    /// A port works at the first of these levels, and can be mended up to the second.
+    Port(usize, f32, f32),
+    /// Attacks of a side over one kind of ground lose so many columns less. The kind is a row of `Rules::terrain`.
+    Ease(usize, usize, f32),
 }
 
 #[derive(Clone, Debug)]
@@ -151,6 +155,14 @@ impl Act {
             "helis" => (Act::Helis(of?, number(much)?), 2),
             "harm" => (Act::Harm(of?, place(much?)?, number(rest.get(2))?), 3),
             "hit" => (Act::Hit((names.squadron)(rest.first()?)?, number(much)?), 2),
+            "port" => {
+                let town = (names.town)(rest.first()?)?;
+                (Act::Port(town, number(much)?, number(rest.get(2))?), 3)
+            }
+            "ease" => {
+                let ground = TERRAINS.iter().position(|t| Some(t) == much)?;
+                (Act::Ease(of?, ground, number(rest.get(2))?), 3)
+            }
             _ => return None,
         };
         (rest.len() == takes).then_some(act)
@@ -212,6 +224,10 @@ pub struct Course {
     pub broken: Vec<(usize, f32)>,
     /// Goes up when `broken` changes, for whoever remembers what a step costs.
     pub breaks: usize,
+    /// Ports that cannot be mended to all their levels, and how far they can.
+    pub most: Vec<(usize, f32)>,
+    /// A side, a row of `Rules::terrain`, and the columns that its attacks over it no longer lose.
+    pub ease: Vec<(usize, usize, f32)>,
 }
 impl Course {
     pub fn new(scene: &SceneRow) -> Self {
@@ -225,7 +241,20 @@ impl Course {
             sent: vec![],
             broken: vec![],
             breaks: 0,
+            most: vec![],
+            ease: vec![],
         }
+    }
+    /// How far a port can be mended, of the `levels` that it has.
+    pub fn most(&self, town: usize, levels: f32) -> f32 {
+        let set = self.most.iter().find(|m| m.0 == town);
+        set.map_or(levels, |m| m.1.min(levels))
+    }
+    /// What the ground takes off a side's attack, in columns.
+    pub fn shift(&self, side: usize, terrain: usize) -> f32 {
+        let full = rules().terrain[terrain].shift;
+        let help = self.ease.iter().find(|e| (e.0, e.1) == (side, terrain));
+        help.map_or(full, |e| (full - e.2).max(full.min(0.0)))
     }
 }
 
@@ -324,6 +353,15 @@ impl Game {
                 if let Some(i) = self.squadrons.iter().position(|s| s.row == *row && !s.gone) {
                     self.hull_hit(i, rules().squadrons[*row].hull * share);
                 }
+            }
+            Act::Port(town, now, most) => {
+                c.most.retain(|m| m.0 != *town);
+                c.most.push((*town, *most));
+                self.level[*town] = now.min(self.map.towns[*town].levels);
+            }
+            Act::Ease(side, ground, steps) => {
+                c.ease.retain(|e| (e.0, e.1) != (*side, *ground));
+                c.ease.push((*side, *ground, *steps));
             }
             Act::Rest(side, stages) => c.rest[*side] = stage + stages,
             Act::Send(units) => c.sent.extend(units),

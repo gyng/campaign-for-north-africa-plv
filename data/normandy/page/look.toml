@@ -1,0 +1,121 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Germans have the blue counters.
+[side]
+blue = 1
+
+# Coats and cloth of 1944, as in Holland.
+[dress.paint]
+german = "#a3966a"
+commonwealth = "#686a48"
+american = "#62643f"
+
+[dress.uniform]
+german = "#7d8473"
+commonwealth = "#8c7650"
+american = "#80795a"
+
+# Normandy from June to August: small pastures between banks with hedges and trees on them, apple orchards, sunken lanes and
+# farms of stone. East of Caen and round Falaise the land is open, with wide fields of corn that ripens in July. White chalk
+# at the mouth of the Seine, pale sand along the bay, and a grey green sea.
+[land.bocage]
+water = { shallow = "#86aaa0", deep = "#2c5668", foam = "#edeadb" }
+ground = [
+  "#4a7486",
+  "#b9b071",
+  "#aaa184",
+  "#6f8450",
+  "#6b7350",
+  "#e2d3a4",
+  "#79906a",
+  "#6f9048",
+  "#9a927c",
+  "#7d9c92",
+  "#3a5a35",
+  "#4d6b3b",
+  "#8fa65c",
+  "#5e8896",
+]
+bounce = "#6f7a4c"
+[land.bocage.land]
+plainA = "#94a259"
+plainB = "#7a954e"
+stonyA = "#b8ab86"
+stonyB = "#978b6c"
+hillA = "#7f8e55"
+hillB = "#6f7950"
+duneA = "#e8d9ae"
+duneB = "#cfbd8a"
+saltA = "#7f9560"
+saltB = "#5c744c"
+fieldA = "#74984a"
+fieldB = "#5e8a40"
+fieldC = "#c9b765"
+rockA = "#b3a78e"
+rockB = "#7f7664"
+beachA = "#ead9ad"
+scrubA = "#5f7342"
+greenA = "#547038"
+roadA = "#5d5a53"
+trackA = "#8f7c56"
+streetA = "#bcb195"
+[land.bocage.flora]
+palm = "#6f8a45"
+palmDry = "#a08a4c"
+trunk = "#665846"
+juniper = "#4f6b36"
+olive = "#6d8447"
+thorn = "#77824e"
+stone = "#a39a86"
+[land.bocage.town]
+walls = ["#d8c9a1", "#cdbf9c", "#c3b28c", "#b3a78f", "#a39884"]
+roof = "#7c6a58"
+tile = "#7a5a47"
+shade = "#4a4d4c"
+mole = "#a8a392"
+green = "#5f7466"
+iron = "#4b4f50"
+[land.bocage.green]
+lie = [0.4, 0.75]
+rock = 1.35
+wooded = [0.5, 0.75]
+firs = 0.1
+bamboo = 0
+tilled = 1
+flooded = 0.3
+ripe = 0.3
+crops = [0.4, 0.82, 0.95]
+# On the plain only a balk runs between the fields. In the bocage it is a bank with a hedge, wide enough to be seen.
+edges = 0.005
+hedges = 0.022
+groves = { rows = false, share = 0.12 }
+broad = 1
+spring = 190
+avenues = 0.3
+farms = 0.75
+seasons = false
+[land.bocage.green.colours]
+jungleA = "#3f5f2f"
+jungleB = "#6f8a45"
+woodA = "#3d5c2e"
+woodB = "#6d8a43"
+gloom = "#1c2e1b"
+groveA = "#5d7a3e"
+groveB = "#86994f"
+riceA = "#8da459"
+riceB = "#c9b968"
+riceC = "#8fa6a0"
+bund = "#6c7c4a"
+ploughed = "#9b7d58"
+ditch = "#2f4a26"
+riverA = "#7f9c94"
+riverB = "#40686f"
+bank = "#7f8c58"
+brook = "#557f82"
+[land.bocage.green.plots]
+wide = 7
+blocks = 7
+across = 6
+along = 4
+turned = 0.7
+bent = 0.3

@@ -201,7 +201,7 @@ impl Game {
         let mut o = Odds {
             attack: attack / f.scale,
             defence: defence / f.scale,
-            ground: -rules().terrain[self.map.terrain[hex] as usize].shift - mines,
+            ground: -self.course.shift(side, self.map.terrain[hex] as usize) - mines,
             dug: -dug.max(fort),
             spirit: spirit(from, false) - spirit(&foe, guess),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),

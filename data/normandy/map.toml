@@ -1,0 +1,822 @@
+# Normandy, from the Cotentin to the Seine and the Sarthe. Points are [longitude, latitude], and a hex is 4 km.
+# The coast, the Seine, the Mayenne and the Sarthe are after Natural Earth 1:10m (public domain). Towns are at their places on
+# Wikipedia. Hedgerow country, woods, marshes, the smaller rivers and the roads are drawn by hand after maps of today, without
+# what was built after 1944, and are good to a few kilometres. All of it is new.
+
+[map]
+west = -2.07
+north = 49.85
+cols = 67
+rows = 62
+# Kilometres in one degree of each, near 48.9 north.
+km_lon = 73.3
+km_lat = 111.2
+hex_km = 4
+
+# Jersey and the other Channel Islands lie west of the map. They stayed German until May 1945.
+[shape.land]
+points = [[-2.3, 47.6], [-2.3, 48.678], [-2.282, 48.678], [-2.282, 48.671], [-2.3, 48.653], [-2.3, 48.626], [-2.251, 48.65], [-2.237, 48.616], [-2.219, 48.604], [-2.214, 48.582], [-2.196, 48.593], [-2.193, 48.616], [-2.183, 48.589], [-2.174, 48.583], [-2.159, 48.589], [-2.159, 48.595], [-2.172, 48.602], [-2.161, 48.613], [-2.149, 48.619], [-2.137, 48.618], [-2.124, 48.609], [-2.145, 48.636], [-2.1, 48.647], [-2.052, 48.65], [-2.029, 48.62], [-2.022, 48.599], [-2.001, 48.589], [-2.008, 48.575], [-1.976, 48.536], [-1.98, 48.514], [-1.939, 48.534], [-1.967, 48.547], [-1.962, 48.555], [-1.98, 48.589], [-1.953, 48.575], [-1.969, 48.593], [-2, 48.601], [-2.029, 48.643], [-2.018, 48.66], [-1.988, 48.674], [-1.986, 48.688], [-1.939, 48.691], [-1.946, 48.699], [-1.844, 48.712], [-1.847, 48.703], [-1.836, 48.691], [-1.861, 48.664], [-1.861, 48.641], [-1.838, 48.624], [-1.796, 48.616], [-1.723, 48.615], [-1.644, 48.623], [-1.58, 48.643], [-1.501, 48.636], [-1.393, 48.652], [-1.357, 48.643], [-1.372, 48.661], [-1.395, 48.668], [-1.433, 48.671], [-1.443, 48.663], [-1.456, 48.683], [-1.503, 48.696], [-1.516, 48.725], [-1.554, 48.747], [-1.567, 48.822], [-1.579, 48.838], [-1.603, 48.842], [-1.603, 48.849], [-1.589, 48.854], [-1.572, 48.874], [-1.564, 48.922], [-1.557, 48.932], [-1.548, 48.924], [-1.543, 48.935], [-1.547, 48.95], [-1.563, 48.958], [-1.546, 49.03], [-1.532, 49.035], [-1.508, 49.028], [-1.508, 49.034], [-1.527, 49.04], [-1.55, 49.04], [-1.568, 49.033], [-1.579, 49.013], [-1.597, 49.037], [-1.589, 49.082], [-1.603, 49.084], [-1.609, 49.091], [-1.596, 49.128], [-1.569, 49.144], [-1.582, 49.15], [-1.589, 49.144], [-1.604, 49.178], [-1.61, 49.216], [-1.603, 49.225], [-1.548, 49.219], [-1.548, 49.225], [-1.595, 49.238], [-1.617, 49.238], [-1.625, 49.219], [-1.641, 49.232], [-1.657, 49.268], [-1.672, 49.28], [-1.658, 49.288], [-1.687, 49.302], [-1.707, 49.329], [-1.686, 49.329], [-1.699, 49.356], [-1.707, 49.356], [-1.715, 49.339], [-1.776, 49.37], [-1.768, 49.384], [-1.807, 49.377], [-1.816, 49.384], [-1.819, 49.452], [-1.844, 49.494], [-1.885, 49.531], [-1.878, 49.545], [-1.85, 49.562], [-1.844, 49.572], [-1.84, 49.62], [-1.869, 49.662], [-1.946, 49.678], [-1.935, 49.724], [-1.908, 49.726], [-1.867, 49.713], [-1.839, 49.715], [-1.825, 49.708], [-1.816, 49.692], [-1.708, 49.68], [-1.633, 49.664], [-1.617, 49.664], [-1.614, 49.652], [-1.607, 49.65], [-1.573, 49.664], [-1.54, 49.658], [-1.511, 49.663], [-1.456, 49.702], [-1.409, 49.712], [-1.263, 49.696], [-1.228, 49.624], [-1.253, 49.612], [-1.264, 49.589], [-1.286, 49.589], [-1.301, 49.582], [-1.306, 49.558], [-1.262, 49.493], [-1.185, 49.43], [-1.176, 49.415], [-1.172, 49.393], [-1.185, 49.366], [-1.182, 49.356], [-1.152, 49.363], [-1.123, 49.345], [-1.103, 49.349], [-1.114, 49.366], [-1.106, 49.379], [-1.072, 49.397], [-0.94, 49.392], [-0.822, 49.363], [-0.651, 49.356], [-0.583, 49.346], [-0.547, 49.359], [-0.479, 49.343], [-0.411, 49.343], [-0.363, 49.325], [-0.313, 49.317], [-0.219, 49.28], [-0.194, 49.295], [-0.034, 49.32], [0.013, 49.335], [0.04, 49.35], [0.063, 49.354], [0.096, 49.384], [0.162, 49.415], [0.411, 49.452], [0.457, 49.467], [0.493, 49.494], [0.422, 49.464], [0.34, 49.457], [0.257, 49.464], [0.185, 49.48], [0.124, 49.486], [0.104, 49.494], [0.093, 49.509], [0.079, 49.516], [0.08, 49.542], [0.131, 49.604], [0.171, 49.692], [0.236, 49.729], [0.387, 49.775], [0.398, 49.784], [0.597, 49.857], [0.675, 49.876], [0.761, 49.875], [1.173, 49.961], [1.221, 49.979], [1.261, 50.008], [1.391, 50.075], [1.422, 50.1], [1.9, 50.1], [1.9, 47.6]]
+
+# Later shapes paint over earlier ones. `delta` is hedgerow country, the bocage: small fields inside banks of earth with
+# trees on them, and lanes sunk between. What is left clear is the open plain.
+[ground.bocage]
+kind = "delta"
+points = [[-2.4, 48.75], [-2.0, 49.8], [-1.2, 49.75], [-1.15, 49.45], [-0.95, 49.42], [-0.76, 49.33], [-0.68, 49.24], [-0.56, 49.16], [-0.47, 49.08], [-0.42, 48.95], [-0.36, 48.84], [-0.3, 48.76], [-0.2, 48.68], [-0.08, 48.6], [-0.02, 48.48], [-0.08, 48.32], [-0.2, 48.2], [-0.25, 47.8], [-2.4, 47.8]]
+[ground.auge]
+kind = "delta"
+points = [[-0.1, 49.33], [0.12, 49.4], [0.3, 49.38], [0.4, 49.25], [0.42, 49.05], [0.5, 48.9], [0.42, 48.78], [0.2, 48.84], [0.05, 48.93], [-0.03, 49.03], [-0.08, 49.18]]
+[ground.perche]
+kind = "delta"
+points = [[0.38, 48.62], [0.62, 48.62], [0.92, 48.45], [0.98, 48.25], [0.85, 48.08], [0.6, 48.05], [0.45, 48.2], [0.36, 48.42]]
+# Open fields round Rennes and by the bay of Mont-Saint-Michel.
+[ground.rennes]
+kind = "clear"
+points = [[-1.85, 48.17], [-1.5, 48.17], [-1.5, 48.02], [-1.85, 48.02]]
+[ground.avranchin]
+kind = "clear"
+points = [[-1.62, 48.62], [-1.4, 48.62], [-1.42, 48.55], [-1.65, 48.55]]
+
+# Steep wooded hills.
+[ground.hague]
+kind = "rough"
+points = [[-1.94, 49.71], [-1.74, 49.68], [-1.72, 49.62], [-1.86, 49.6]]
+[ground.suisse_normande]
+kind = "rough"
+points = [[-0.72, 49.02], [-0.55, 49.0], [-0.46, 49.02], [-0.38, 48.9], [-0.4, 48.8], [-0.52, 48.79], [-0.62, 48.86], [-0.74, 48.94]]
+[ground.mortain]
+kind = "rough"
+points = [[-1.0, 48.74], [-0.8, 48.77], [-0.68, 48.68], [-0.78, 48.62], [-0.97, 48.63]]
+[ground.bellefontaine]
+kind = "rough"
+points = [[-1.15, 48.76], [-0.99, 48.8], [-0.97, 48.72], [-1.12, 48.71]]
+[ground.alpes_mancelles]
+kind = "rough"
+points = [[-0.2, 48.42], [0.0, 48.38], [0.0, 48.3], [-0.2, 48.25], [-0.28, 48.33]]
+[ground.ormel]
+kind = "rough"
+points = [[0.09, 48.88], [0.19, 48.88], [0.2, 48.81], [0.11, 48.82]]
+
+[ground.cerisy]
+kind = "wood"
+points = [[-0.92, 49.23], [-0.8, 49.23], [-0.8, 49.17], [-0.92, 49.17]]
+[ground.saint_sever]
+kind = "wood"
+points = [[-1.14, 48.87], [-0.99, 48.88], [-0.98, 48.82], [-1.13, 48.82]]
+[ground.cinglais]
+kind = "wood"
+points = [[-0.4, 49.07], [-0.32, 49.07], [-0.32, 48.99], [-0.4, 48.99]]
+[ground.andaine]
+kind = "wood"
+points = [[-0.57, 48.63], [-0.33, 48.64], [-0.33, 48.54], [-0.57, 48.54]]
+[ground.ecouves]
+kind = "wood"
+points = [[-0.05, 48.62], [0.16, 48.6], [0.18, 48.5], [0.0, 48.49]]
+[ground.perseigne]
+kind = "wood"
+points = [[0.18, 48.46], [0.34, 48.46], [0.34, 48.38], [0.18, 48.38]]
+[ground.gouffern]
+kind = "wood"
+points = [[-0.02, 48.82], [0.14, 48.79], [0.14, 48.74], [0.02, 48.76]]
+[ground.mayenne_wood]
+kind = "wood"
+points = [[-0.95, 48.37], [-0.8, 48.38], [-0.8, 48.31], [-0.95, 48.31]]
+[ground.fougeres]
+kind = "wood"
+points = [[-1.2, 48.43], [-1.12, 48.43], [-1.12, 48.37], [-1.2, 48.37]]
+[ground.laigle]
+kind = "wood"
+points = [[0.7, 48.86], [0.95, 48.9], [0.98, 48.78], [0.72, 48.76]]
+[ground.conches]
+kind = "wood"
+points = [[0.85, 49.02], [1.05, 49.02], [1.05, 48.93], [0.85, 48.93]]
+[ground.brotonne]
+kind = "wood"
+points = [[0.66, 49.47], [0.82, 49.46], [0.84, 49.39], [0.68, 49.39]]
+[ground.bord]
+kind = "wood"
+points = [[1.02, 49.3], [1.14, 49.3], [1.14, 49.22], [1.02, 49.22]]
+[ground.dreux_wood]
+kind = "wood"
+points = [[1.3, 48.83], [1.48, 48.83], [1.48, 48.78], [1.3, 48.78]]
+[ground.senonches]
+kind = "wood"
+points = [[0.92, 48.6], [1.08, 48.6], [1.08, 48.5], [0.92, 48.5]]
+[ground.berce]
+kind = "wood"
+points = [[0.32, 47.98], [0.46, 47.98], [0.46, 47.86], [0.32, 47.86]]
+
+# River meadows. Rommel had the low ground on the Douve, the Merderet and the Dives put under water.
+[ground.douve]
+kind = "marsh"
+points = [[-1.5, 49.38], [-1.42, 49.4], [-1.39, 49.46], [-1.35, 49.45], [-1.36, 49.38], [-1.3, 49.33], [-1.2, 49.36], [-1.17, 49.33], [-1.25, 49.31], [-1.42, 49.32]]
+[ground.gorges]
+kind = "marsh"
+points = [[-1.47, 49.29], [-1.36, 49.29], [-1.27, 49.27], [-1.24, 49.2], [-1.3, 49.18], [-1.36, 49.22], [-1.47, 49.23]]
+[ground.vire_marsh]
+kind = "marsh"
+points = [[-1.17, 49.36], [-1.06, 49.36], [-1.06, 49.3], [-1.15, 49.29]]
+[ground.dives]
+kind = "marsh"
+points = [[-0.17, 49.28], [-0.07, 49.28], [-0.02, 49.12], [-0.08, 49.05], [-0.15, 49.12]]
+[ground.vernier]
+kind = "marsh"
+points = [[0.4, 49.45], [0.55, 49.45], [0.55, 49.4], [0.4, 49.4]]
+
+# Engineers got vehicles over all but the Seine in a day.
+[river.seine]
+points = [[1.734, 48.99], [1.562, 49.041], [1.479, 49.103], [1.359, 49.2], [1.25, 49.225], [1.254, 49.306], [1.0, 49.3], [1.11, 49.36], [1.09, 49.44], [1.02, 49.43], [0.96, 49.36], [0.915, 49.48], [0.86, 49.41], [0.79, 49.48], [0.68, 49.515], [0.6, 49.44], [0.5, 49.48], [0.38, 49.46], [0.25, 49.45]]
+[river.orne]
+points = [[-0.02, 48.745], [-0.24, 48.76], [-0.41, 48.87], [-0.475, 48.985], [-0.41, 49.1], [-0.35, 49.18], [-0.27, 49.24], [-0.23, 49.29]]
+[river.vire]
+points = [[-0.93, 48.86], [-1.03, 48.94], [-1.06, 49.0], [-1.1, 49.115], [-1.13, 49.17], [-1.08, 49.22], [-1.12, 49.3]]
+[river.selune]
+points = [[-1.17, 48.59], [-1.29, 48.62], [-1.36, 48.64]]
+[river.mayenne]
+points = [[-0.62, 48.4], [-0.6, 48.35], [-0.66, 48.25], [-0.74, 48.19], [-0.78, 48.1], [-0.715, 47.94], [-0.69, 47.82]]
+[river.sarthe]
+points = [[0.0, 48.4], [-0.04, 48.31], [0.1, 48.26], [0.18, 48.14], [0.2, 48.06], [0.17, 47.95], [0.09, 47.89], [-0.1, 47.86]]
+[river.eure]
+points = [[1.49, 48.49], [1.55, 48.63], [1.38, 48.8], [1.45, 48.9], [1.32, 49.07], [1.2, 49.15], [1.2, 49.27]]
+
+# What a town is when its own table does not say. `worth` is how much the computer wants it.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+
+# --- The coast. ---
+[town.utah]
+name = "Utah Beach"
+at = [-1.185, 49.42]
+worth = 4
+# The American Mulberry lay off Saint-Laurent. An event says when it works.
+[town.omaha]
+name = "Omaha Beach"
+at = [-0.86, 49.365]
+port = 1600
+levels = 5
+worth = 5
+[town.portenbessin]
+name = "Port-en-Bessin"
+at = [-0.755, 49.345]
+port = 700
+levels = 2
+worth = 2
+# Mulberry B.
+[town.arromanches]
+name = "Arromanches"
+at = [-0.62, 49.335]
+port = 2400
+levels = 5
+worth = 5
+[town.courseulles]
+name = "Courseulles"
+at = [-0.455, 49.33]
+worth = 4
+[town.ouistreham]
+name = "Ouistreham"
+at = [-0.25, 49.275]
+worth = 4
+
+# --- The Cotentin. ---
+[town.cherbourg]
+name = "Cherbourg"
+at = [-1.62, 49.64]
+port = 3600
+levels = 8
+size = 3
+fort = 1.5
+worth = 9
+[town.valognes]
+name = "Valognes"
+at = [-1.47, 49.509]
+size = 2
+worth = 2
+[town.montebourg]
+name = "Montebourg"
+at = [-1.38, 49.488]
+worth = 2
+[town.stemere]
+name = "Sainte-Mère-Église"
+at = [-1.317, 49.408]
+worth = 4
+[town.barneville]
+name = "Barneville"
+at = [-1.755, 49.38]
+worth = 3
+[town.lahaye]
+name = "La Haye-du-Puits"
+at = [-1.545, 49.292]
+worth = 3
+[town.carentan]
+name = "Carentan"
+at = [-1.242, 49.303]
+size = 2
+worth = 6
+[town.isigny]
+name = "Isigny"
+at = [-1.08, 49.315]
+worth = 3
+[town.lessay]
+name = "Lessay"
+at = [-1.533, 49.218]
+worth = 1
+[town.periers]
+name = "Périers"
+at = [-1.409, 49.187]
+worth = 3
+[town.marigny]
+name = "Marigny"
+at = [-1.24, 49.1]
+worth = 2
+[town.coutances]
+name = "Coutances"
+at = [-1.445, 49.048]
+size = 2
+worth = 4
+[town.granville]
+name = "Granville"
+at = [-1.59, 48.837]
+port = 300
+levels = 2
+size = 2
+worth = 2
+
+# --- The hedgerows. ---
+[town.stlo]
+name = "Saint-Lô"
+at = [-1.075, 49.115]
+size = 2
+fort = 0.5
+worth = 8
+[town.torigni]
+name = "Torigni"
+at = [-0.98, 49.035]
+worth = 2
+[town.villedieu]
+name = "Villedieu"
+at = [-1.22, 48.838]
+worth = 3
+[town.bayeux]
+name = "Bayeux"
+at = [-0.703, 49.276]
+size = 2
+worth = 6
+[town.caumont]
+name = "Caumont"
+at = [-0.806, 49.09]
+worth = 3
+[town.tilly]
+name = "Tilly-sur-Seulles"
+at = [-0.627, 49.176]
+worth = 3
+[town.villers]
+name = "Villers-Bocage"
+at = [-0.656, 49.08]
+worth = 3
+[town.aunay]
+name = "Aunay-sur-Odon"
+at = [-0.631, 49.02]
+worth = 1
+[town.beny]
+name = "Le Bény-Bocage"
+at = [-0.84, 48.93]
+worth = 2
+[town.vire]
+name = "Vire"
+at = [-0.87, 48.838]
+size = 2
+worth = 4
+[town.conde]
+name = "Condé-sur-Noireau"
+at = [-0.552, 48.85]
+worth = 2
+[town.flers]
+name = "Flers"
+at = [-0.57, 48.748]
+size = 2
+worth = 3
+[town.sourdeval]
+name = "Sourdeval"
+at = [-0.92, 48.724]
+worth = 2
+[town.mortain]
+name = "Mortain"
+at = [-0.94, 48.648]
+worth = 4
+[town.domfront]
+name = "Domfront"
+at = [-0.643, 48.593]
+worth = 2
+
+# --- Caen and the plain. ---
+[town.caen]
+name = "Caen"
+at = [-0.37, 49.182]
+size = 3
+fort = 1
+worth = 9
+[town.troarn]
+name = "Troarn"
+at = [-0.18, 49.18]
+worth = 2
+[town.bourguebus]
+name = "Bourguébus"
+at = [-0.28, 49.11]
+worth = 3
+[town.thury]
+name = "Thury-Harcourt"
+at = [-0.45, 48.985]
+worth = 1
+[town.falaise]
+name = "Falaise"
+at = [-0.2, 48.895]
+size = 2
+worth = 8
+[town.trun]
+name = "Trun"
+at = [0.033, 48.843]
+worth = 3
+[town.chambois]
+name = "Chambois"
+at = [0.12, 48.8]
+worth = 6
+[town.argentan]
+name = "Argentan"
+at = [0.0, 48.73]
+size = 2
+worth = 6
+
+# --- The gate and the way round. ---
+[town.avranches]
+name = "Avranches"
+at = [-1.357, 48.695]
+size = 2
+worth = 9
+[town.pontaubault]
+name = "Pontaubault"
+at = [-1.35, 48.615]
+worth = 4
+[town.pontorson]
+name = "Pontorson"
+at = [-1.507, 48.555]
+worth = 1
+[town.sthilaire]
+name = "Saint-Hilaire"
+at = [-1.09, 48.577]
+worth = 2
+[town.stmalo]
+name = "Saint-Malo"
+at = [-1.99, 48.645]
+port = 500
+levels = 3
+size = 2
+fort = 1.5
+worth = 2
+[town.rennes]
+name = "Rennes"
+at = [-1.68, 48.112]
+size = 3
+worth = 3
+[town.fougeres]
+name = "Fougères"
+at = [-1.2, 48.352]
+size = 2
+worth = 3
+[town.mayenne]
+name = "Mayenne"
+at = [-0.6, 48.303]
+worth = 3
+[town.laval]
+name = "Laval"
+at = [-0.77, 48.073]
+size = 2
+worth = 3
+[town.lemans]
+name = "Le Mans"
+at = [0.2, 48.007]
+size = 3
+worth = 6
+[town.alencon]
+name = "Alençon"
+at = [0.09, 48.432]
+size = 2
+worth = 6
+[town.sees]
+name = "Sées"
+at = [0.172, 48.606]
+worth = 3
+
+# --- Behind the German front. ---
+[town.lisieux]
+name = "Lisieux"
+at = [0.227, 49.146]
+size = 2
+worth = 3
+[town.vimoutiers]
+name = "Vimoutiers"
+at = [0.198, 48.929]
+worth = 2
+[town.pontleveque]
+name = "Pont-l'Évêque"
+at = [0.183, 49.285]
+worth = 1
+[town.lehavre]
+name = "Le Havre"
+at = [0.107, 49.494]
+port = 1500
+levels = 4
+size = 3
+fort = 1.5
+worth = 1
+[town.rouen]
+name = "Rouen"
+at = [1.095, 49.443]
+size = 3
+worth = 2
+[town.bernay]
+name = "Bernay"
+at = [0.6, 49.09]
+worth = 1
+[town.laigle]
+name = "L'Aigle"
+at = [0.628, 48.763]
+worth = 2
+[town.evreux]
+name = "Évreux"
+at = [1.15, 49.025]
+size = 2
+worth = 2
+[town.mortagne]
+name = "Mortagne"
+at = [0.546, 48.52]
+worth = 1
+[town.dreux]
+name = "Dreux"
+at = [1.366, 48.737]
+size = 2
+worth = 2
+[town.chartres]
+name = "Chartres"
+at = [1.489, 48.446]
+size = 2
+worth = 2
+
+# Each line runs through these towns and points in order. A word is a town.
+# The road along the coast to Cherbourg, the Route Nationale 13, and on to Évreux.
+[road.rn13]
+kind = "road"
+stops = ["cherbourg", "valognes", "montebourg", "stemere", "carentan", "isigny", "bayeux", "@-0.53,49.23", "caen", "@-0.1,49.12", "lisieux", "bernay", "evreux", "@1.6,49.0"]
+[road.beaches]
+kind = "road"
+stops = ["isigny", "@-0.98,49.37", "omaha", "portenbessin", "arromanches", "@-0.54,49.32", "courseulles", "ouistreham", "@-0.11,49.27", "pontleveque", "@0.3,49.38", "@0.51,49.35", "@0.82,49.36", "rouen"]
+[road.omaha]
+kind = "road"
+stops = ["omaha", "@-0.86,49.3", "bayeux"]
+[road.vierville]
+kind = "road"
+stops = ["@-0.93,49.375", "omaha"]
+[road.arromanches]
+kind = "road"
+stops = ["arromanches", "bayeux", "tilly", "villers", "aunay", "conde", "flers", "domfront", "mayenne", "laval", "@-0.72,47.9"]
+[road.portenbessin]
+kind = "road"
+stops = ["portenbessin", "bayeux"]
+[road.courseulles]
+kind = "road"
+stops = ["courseulles", "@-0.5,49.26", "@-0.53,49.23"]
+[road.courseulles_caen]
+kind = "road"
+stops = ["courseulles", "caen", "ouistreham"]
+[road.utah]
+kind = "road"
+stops = ["utah", "stemere"]
+[road.utah_south]
+kind = "road"
+stops = ["utah", "@-1.24,49.36", "carentan"]
+[road.merderet]
+kind = "road"
+stops = ["stemere", "@-1.53,49.387", "barneville", "@-1.72,49.52", "cherbourg"]
+[road.west_coast]
+kind = "road"
+stops = ["valognes", "@-1.53,49.387", "lahaye", "lessay", "coutances", "@-1.42,48.94", "avranches", "pontaubault", "pontorson", "@-1.75,48.55", "stmalo"]
+[road.barneville_lahaye]
+kind = "road"
+stops = ["barneville", "lahaye", "@-1.42,49.28", "carentan"]
+[road.hague]
+kind = "road"
+stops = ["cherbourg", "@-1.85,49.68"]
+[road.barfleur]
+kind = "road"
+stops = ["cherbourg", "@-1.3,49.67", "@-1.3,49.6", "montebourg"]
+[road.quineville]
+kind = "road"
+stops = ["utah", "@-1.29,49.5", "montebourg"]
+[road.periers]
+kind = "road"
+stops = ["carentan", "periers", "coutances", "granville", "avranches"]
+[road.lessay_periers]
+kind = "road"
+stops = ["lessay", "periers", "@-1.25,49.14", "stlo"]
+[road.carentan_stlo]
+kind = "road"
+stops = ["carentan", "@-1.2,49.22", "stlo"]
+[road.isigny_stlo]
+kind = "road"
+stops = ["isigny", "@-1.03,49.22", "stlo"]
+[road.marigny]
+kind = "road"
+stops = ["stlo", "marigny", "coutances"]
+[road.marigny_north]
+kind = "road"
+stops = ["periers", "marigny", "@-1.25,48.97", "villedieu"]
+[road.bayeux_stlo]
+kind = "road"
+stops = ["bayeux", "@-0.87,49.2", "stlo", "torigni", "beny", "vire"]
+[road.caumont]
+kind = "road"
+stops = ["bayeux", "@-0.77,49.18", "caumont", "beny"]
+[road.stlo_caumont]
+kind = "road"
+stops = ["stlo", "caumont", "villers", "@-0.5,49.12", "caen"]
+[road.tilly_caumont]
+kind = "road"
+stops = ["tilly", "caumont", "torigni"]
+[road.stlo_villedieu]
+kind = "road"
+stops = ["stlo", "@-1.15,48.98", "villedieu", "avranches"]
+[road.vire]
+kind = "road"
+stops = ["avranches", "@-1.12,48.79", "vire", "conde", "falaise"]
+[road.villedieu_vire]
+kind = "road"
+stops = ["granville", "villedieu", "vire", "@-0.72,48.79", "flers", "argentan"]
+[road.vire_caen]
+kind = "road"
+stops = ["vire", "@-0.76,48.95", "aunay", "@-0.53,49.09", "caen"]
+[road.vire_mortain]
+kind = "road"
+stops = ["vire", "sourdeval", "mortain", "sthilaire", "fougeres", "rennes"]
+[road.mortain_avranches]
+kind = "road"
+stops = ["mortain", "@-1.12,48.67", "avranches"]
+[road.mortain_domfront]
+kind = "road"
+stops = ["mortain", "@-0.8,48.61", "domfront", "@-0.36,48.56", "alencon"]
+[road.sourdeval_flers]
+kind = "road"
+stops = ["sourdeval", "@-0.75,48.72", "flers"]
+[road.sthilaire]
+kind = "road"
+stops = ["pontaubault", "sthilaire", "@-0.9,48.5", "@-0.75,48.4", "mayenne", "@-0.35,48.36", "alencon"]
+[road.brittany]
+kind = "road"
+stops = ["pontaubault", "@-1.38,48.5", "@-1.45,48.33", "rennes", "@-1.95,48.02"]
+[road.fougeres]
+kind = "road"
+stops = ["pontaubault", "@-1.28,48.48", "fougeres", "@-0.95,48.27", "laval", "@-0.3,48.05", "lemans", "@0.6,48.0"]
+[road.mayenne_lemans]
+kind = "road"
+stops = ["fougeres", "mayenne", "@-0.23,48.17", "lemans", "@0.65,48.18", "@0.822,48.322", "chartres"]
+[road.rennes_laval]
+kind = "road"
+stops = ["rennes", "@-1.21,48.12", "laval"]
+[road.rennes_stmalo]
+kind = "road"
+stops = ["rennes", "@-1.8,48.35", "stmalo"]
+[road.mayenne_valley]
+kind = "road"
+stops = ["mayenne", "@-0.3,48.62", "argentan"]
+# The road that three armies met on.
+[road.falaise]
+kind = "road"
+stops = ["caen", "bourguebus", "@-0.24,49.0", "falaise", "argentan", "sees", "alencon", "@0.12,48.2", "lemans", "@0.12,47.85"]
+[road.thury]
+kind = "road"
+stops = ["caen", "@-0.42,49.07", "thury", "conde"]
+[road.thury_falaise]
+kind = "road"
+stops = ["thury", "falaise", "trun", "@0.17,48.86", "vimoutiers", "lisieux"]
+[road.troarn]
+kind = "road"
+stops = ["caen", "troarn", "@0.0,49.22", "pontleveque"]
+[road.dives]
+kind = "road"
+stops = ["troarn", "@-0.04,49.02", "@0.02,48.95", "trun", "argentan"]
+[road.vimoutiers_falaise]
+kind = "road"
+stops = ["falaise", "@0.0,48.92", "vimoutiers", "@0.4,48.99", "bernay", "@0.8,49.2", "@0.96,49.29", "rouen"]
+[road.chambois]
+kind = "road"
+stops = ["argentan", "chambois", "vimoutiers"]
+[road.trun_chambois]
+kind = "road"
+stops = ["trun", "chambois", "@0.35,48.77", "laigle"]
+[road.argentan_laigle]
+kind = "road"
+stops = ["argentan", "@0.3,48.74", "laigle", "@0.93,48.75", "dreux", "@1.58,48.78"]
+[road.alencon_mortagne]
+kind = "road"
+stops = ["alencon", "mortagne", "@0.9,48.67", "dreux"]
+[road.sees_laigle]
+kind = "road"
+stops = ["sees", "@0.4,48.65", "laigle", "evreux"]
+[road.mortagne_chartres]
+kind = "road"
+stops = ["mortagne", "@0.822,48.322", "@1.15,48.37", "chartres", "dreux", "evreux", "@1.12,49.2", "rouen"]
+[road.lemans_mortagne]
+kind = "road"
+stops = ["lemans", "@0.36,48.22", "mortagne", "laigle", "bernay", "@0.51,49.35"]
+[road.lisieux_pontleveque]
+kind = "road"
+stops = ["lisieux", "pontleveque", "@0.23,49.4"]
+[road.vernon]
+kind = "road"
+stops = ["evreux", "@1.483,49.093", "@1.6,49.15"]
+[road.lehavre]
+kind = "road"
+stops = ["lehavre", "@0.4,49.53", "@0.77,49.56", "rouen", "@1.15,49.6"]
+[road.chateaudun]
+kind = "road"
+stops = ["@0.6,48.0", "@0.95,48.05", "@1.33,48.07", "@1.55,48.05"]
+[road.chartres_south]
+kind = "road"
+stops = ["chartres", "@1.33,48.07"]
+
+# Railways of 1944. Bombs and saboteurs had stopped nearly every train west of the Seine before the landing. The Allies mended
+# them behind their front: the first American train left Cherbourg on 11 July.
+[road.rail_cherbourg]
+kind = "rail"
+stops = ["cherbourg", "valognes", "@-1.36,49.4", "carentan", "@-1.05,49.24", "bayeux", "caen", "@-0.05,49.09", "lisieux", "bernay", "evreux"]
+[road.rail_stlo]
+kind = "rail"
+stops = ["@-1.05,49.24", "stlo", "@-1.2,49.08", "coutances", "@-1.42,48.84", "avranches", "pontorson", "@-1.75,48.55", "rennes", "laval", "lemans", "@0.822,48.322", "chartres", "@1.58,48.5"]
+[road.rail_granville]
+kind = "rail"
+stops = ["granville", "villedieu", "vire", "flers", "argentan", "laigle", "dreux", "@1.58,48.78"]
+[road.rail_caen]
+kind = "rail"
+stops = ["caen", "@-0.15,49.0", "@-0.08,48.85", "argentan", "sees", "alencon", "lemans"]
+[road.rail_mayenne]
+kind = "rail"
+stops = ["laval", "mayenne", "domfront", "flers", "conde", "thury", "caen"]
+[road.rail_rouen]
+kind = "rail"
+stops = ["@1.3,49.48", "rouen", "@1.0,49.29", "bernay"]
+[road.rail_lehavre]
+kind = "rail"
+stops = ["lehavre", "@0.7,49.6", "rouen"]
+
+# What is written on the map, and the margin of the printed one. See the same tables for Africa.
+[name]
+kind = "place"
+size = 0.5
+[name.channel]
+text = "ENGLISH CHANNEL"
+kind = "sea"
+size = 3
+points = [[-1.0, 49.72], [-0.1, 49.72]]
+[name.seine_bay]
+text = "Bay of the Seine"
+kind = "sea"
+size = 1.6
+points = [[-0.95, 49.51], [-0.3, 49.45]]
+[name.stmalo_gulf]
+text = "Gulf of Saint-Malo"
+kind = "sea"
+size = 1.3
+points = [[-1.95, 49.1], [-1.75, 48.85]]
+[name.cotentin]
+text = "COTENTIN"
+kind = "region"
+size = 2
+points = [[-1.72, 49.56], [-1.52, 49.33]]
+[name.bessin]
+text = "BESSIN"
+kind = "region"
+size = 1.3
+points = [[-0.98, 49.29], [-0.8, 49.28]]
+[name.bocage]
+text = "BOCAGE"
+kind = "region"
+size = 2.4
+points = [[-1.18, 48.98], [-0.72, 48.97]]
+[name.plain]
+text = "PLAIN OF CAEN"
+kind = "region"
+size = 1.3
+points = [[-0.32, 49.05], [-0.13, 48.97]]
+[name.auge]
+text = "PAYS D'AUGE"
+kind = "region"
+size = 1.7
+points = [[0.07, 49.22], [0.33, 49.03]]
+[name.suisse]
+text = "Suisse Normande"
+kind = "hills"
+size = 0.9
+points = [[-0.6, 48.92], [-0.42, 48.89]]
+[name.perche]
+text = "PERCHE"
+kind = "region"
+size = 1.8
+points = [[0.6, 48.42], [0.88, 48.24]]
+[name.maine]
+text = "MAINE"
+kind = "region"
+size = 2.4
+points = [[-0.5, 48.18], [-0.05, 48.13]]
+[name.brittany]
+text = "BRITTANY"
+kind = "region"
+size = 2.2
+points = [[-1.93, 48.42], [-1.55, 48.27]]
+[name.beauce]
+text = "BEAUCE"
+kind = "region"
+size = 1.4
+points = [[1.2, 48.27], [1.45, 48.22]]
+[name.seine]
+text = "Seine"
+kind = "sea"
+size = 0.8
+points = [[1.2, 49.33], [1.28, 49.21]]
+[name.orne]
+text = "Orne"
+kind = "sea"
+size = 0.7
+points = [[-0.43, 49.08], [-0.46, 49.01]]
+[name.vire_river]
+text = "Vire"
+kind = "sea"
+size = 0.7
+points = [[-1.12, 49.2], [-1.12, 49.13]]
+[name.hill112]
+text = "Hill 112"
+kind = "hills"
+points = [[-0.47, 49.12]]
+[name.pincon]
+text = "Mont Pinçon"
+kind = "hills"
+points = [[-0.62, 48.97]]
+[name.hill317]
+text = "Hill 314"
+kind = "hills"
+points = [[-0.92, 48.66]]
+[name.verrieres]
+text = "Verrières Ridge"
+kind = "hills"
+points = [[-0.34, 49.09]]
+[name.cerisy]
+text = "Cerisy Forest"
+kind = "hills"
+points = [[-0.86, 49.2]]
+[name.ecouves]
+text = "Écouves Forest"
+kind = "hills"
+size = 0.6
+points = [[0.0, 48.55], [0.14, 48.55]]
+[name.gold]
+text = "Gold Beach"
+points = [[-0.54, 49.35]]
+[name.juno]
+text = "Juno Beach"
+points = [[-0.4, 49.345]]
+[name.sword]
+text = "Sword Beach"
+points = [[-0.3, 49.32]]
+# Landmarks that stood in the summer of 1944. Places: Wikipedia. Their shapes are in web/src/render/land/bocage.ts.
+[name.mont_st_michel]
+text = "Mont-Saint-Michel"
+size = 0.12
+points = [[-1.511, 48.65]]
+[name.pointe_du_hoc]
+text = "Pointe du Hoc"
+size = 0.12
+points = [[-0.989, 49.397]]
+[name.pegasus]
+text = "Pegasus Bridge"
+size = 0.12
+points = [[-0.274, 49.242]]
+[name.abbey]
+text = "Abbaye aux Hommes"
+size = 0.12
+points = [[-0.383, 49.182]]
+[name.bayeux_cathedral]
+text = "Bayeux Cathedral"
+size = 0.12
+points = [[-0.703, 49.275]]
+
+[sheet]
+title = "NORMANDY"
+under = "FRANCE, FROM THE COTENTIN TO THE SEINE"
+scale = "SCALE 1:250,000"
+corners = ["FRANCE", "SECOND EDITION"]
+notes = [
+  "Compiled at the War Office from French sheets of 1:80,000 and air photographs.",
+  "Hedges and sunken lanes are not shown. Reckon with a bank round every field west of the Orne.",
+  "Bridges and flooded ground as reported in May 1944.",
+]

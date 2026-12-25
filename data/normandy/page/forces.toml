@@ -1,0 +1,81 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"M4 Sherman" = "sherman"
+"Sherman and Firefly" = ["sherman", "sherman", "sherman", "firefly"]
+Cromwell = ["cromwell", "cromwell", "cromwell", "firefly"]
+Churchill = "churchill"
+"Panzer IV" = "panzer4Late"
+"Panther and Panzer IV" = ["panther", "panzer4Late"]
+"StuG III" = "stug"
+"Tiger I" = "tigerOne"
+
+# The infantry has the round helmet that American paratroops wear in other campaigns. Lorries that swim brought much of what came
+# over the beaches. The Arkansas, of the Wyoming class, was off Omaha.
+[[force]]
+nation = "american"
+truck = "gmc"
+gun = "howitzer"
+at = "gun57"
+car = "stuart"
+man = "para"
+supply = ["gmc", "gmc", "dukw"]
+fighter = "thunderbolt"
+bomber = "thunderbolt"
+fleet = "wyoming"
+cargo = "liberty"
+
+# What came from the sky had a jeep for a lorry.
+[[force]]
+nation = "american"
+named = "Airborne|Ranger"
+truck = "jeep"
+gun = "pack75"
+car = "jeep"
+
+[[force]]
+nation = "commonwealth"
+truck = "cmp"
+gun = "pounder25"
+at = "gun57"
+car = "stuart"
+man = "tommy"
+supply = "cmp"
+fighter = "typhoon"
+bomber = "typhoon"
+
+[[force]]
+nation = "commonwealth"
+named = "Airborne|Special Service"
+truck = "jeep"
+gun = "pack75"
+car = "jeep"
+man = "para"
+
+# The French division was armed by the Americans.
+[[force]]
+nation = "commonwealth"
+people = "french"
+truck = "gmc"
+gun = "howitzer"
+man = "para"
+
+[[force]]
+nation = "german"
+truck = "opel"
+gun = "lefh18"
+at = ["pak40", "flak88"]
+car = "sdkfz222"
+man = "axis"
+supply = "opel"
+fighter = "fw190"
+bomber = "fw190"
+fleet = "wyoming"
+cargo = "liberty"
+
+[[force]]
+nation = "german"
+arm = "armour"
+truck = "sdkfz251"

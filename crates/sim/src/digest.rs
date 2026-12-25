@@ -207,6 +207,16 @@ impl Game {
             h.num(b.0);
             h.all(&[b.1]);
         }
+        // Both are empty in a war without such events.
+        for m in &c.most {
+            h.num(m.0);
+            h.all(&[m.1]);
+        }
+        for e in &c.ease {
+            h.num(e.0);
+            h.num(e.1);
+            h.all(&[e.2]);
+        }
         for b in &self.bands {
             h.num(b.row);
             h.maybe(b.cut.map(|c| c.0));

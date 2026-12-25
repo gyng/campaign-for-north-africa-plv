@@ -1,0 +1,1443 @@
+# From the landing of 6 June 1944 to the end in the pocket of Falaise on 21 August. All of it is new.
+# Who came when, and who led it: https://en.wikipedia.org/wiki/List_of_Allied_forces_in_the_Normandy_campaign and the article of
+# each German division. What came ashore: https://en.wikipedia.org/wiki/American_logistics_in_the_Normandy_campaign,
+# https://en.wikipedia.org/wiki/British_logistics_in_the_Normandy_campaign and https://en.wikipedia.org/wiki/Mulberry_harbour.
+# The front: G. A. Harrison, Cross-Channel Attack, https://www.ibiblio.org/hyperwar/USA/USA-E-XChannel/, and M. Blumenson,
+# Breakout and Pursuit, https://www.ibiblio.org/hyperwar/USA/USA-E-Breakout/. Strengths, morale and tons are our estimates, and
+# so is the place of most German divisions.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [6, 0]
+weather = [0.66, 0, 0.02, 0.32]
+# The storm of 19 to 22 June is a row of its own, for nothing in the game could bring it about. June and July were wet, August dry.
+seasons = [[0, 0.62, 0, 0, 0.38], [9, 0, 0, 1, 0], [11, 0.62, 0, 0, 0.38], [37, 0.86, 0, 0, 0.14]]
+dug = [0, 2]
+# The first four days went into joining five beaches to one. The Germans attacked where they could for a week, and after that
+# they had orders not to give ground and nothing to attack with, until Hitler found some armour in August.
+sit = [3, 37]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+# Battleships, cruisers and destroyers off the beaches. They reached 25 km inland.
+warships = [24, 0]
+forts = [["cherbourg", "caen", "stmalo", "lehavre"], [], []]
+takes_rest = true
+gives_up = 8
+# An army without a beach has lost.
+beaten = [["utah", "omaha", "arromanches", "courseulles", "ouistreham"], []]
+
+[scenario.normandy]
+name = "Normandy 1944"
+about = "Five beaches have to feed two armies until there is a port. Break out of the hedgerows and reach Falaise before the Germans can leave, or hold the ring around the beachhead shut."
+from = "1944-06-06"
+to = "1944-08-21"
+stages = 51
+goal = ["Take Avranches, Falaise and Argentan by the end", "Still hold one of Avranches, Falaise and Argentan at the end"]
+axis = ["utah", "omaha", "arromanches", "courseulles", "ouistreham", "stemere"]
+results = [["falaise", "avranches", "argentan", "chambois", "1 of alencon lemans"], ["falaise", "avranches", "argentan", "chambois"],
+  ["falaise", "avranches", "argentan"], ["falaise", "avranches"], ["cherbourg", "1 of caen stlo avranches"]]
+endings = ["The Allies have closed the ring at Chambois, and hold the country behind it. The German army in Normandy is lost.",
+  "The Allies have closed the ring at Chambois. Few of the Germans west of it will get out.",
+  "Falaise and Argentan are Allied, but the gap between them is open. Part of the German army gets away.",
+  "The Allies have broken out past Avranches and Falaise. The Germans fall back in order, and bar the way at Argentan.",
+  "The Allies have a port. After eleven weeks the way out of Normandy is still shut.",
+  "The Allies hold little more than their beaches, and there is no port to feed them in the autumn."]
+trucks = [260, 500]
+wings = [16, 4]
+
+[level.normandy]
+omaha = 0
+arromanches = 0
+portenbessin = 0
+[worth.normandy]
+utah = 5
+
+# Five beaches, and what the first day put on them.
+[stock.normandy.utah]
+side = 0
+base = "beach"
+at = "utah"
+goods = [300, 700, 400, 100]
+[stock.normandy.omaha_beach]
+side = 0
+base = "beach"
+at = "@-0.93,49.37"
+goods = [250, 500, 300, 100]
+[stock.normandy.omaha]
+side = 0
+base = "port"
+at = "omaha"
+goods = [100, 200, 100, 50]
+[stock.normandy.gold]
+side = 0
+base = "beach"
+at = "@-0.54,49.34"
+goods = [300, 700, 400, 100]
+[stock.normandy.arromanches]
+side = 0
+base = "port"
+at = "arromanches"
+goods = [100, 200, 100, 50]
+[stock.normandy.juno]
+side = 0
+base = "beach"
+at = "courseulles"
+goods = [300, 700, 400, 100]
+[stock.normandy.sword]
+side = 0
+base = "beach"
+at = "@-0.31,49.31"
+goods = [300, 700, 400, 100]
+# What the Germans had stored in Normandy, and the roads from the Seine and the Loire.
+[stock.normandy.rouen]
+side = 1
+base = "edge"
+at = "@1.15,49.6"
+goods = [1200, 2000, 1500, 200]
+[stock.normandy.vernon]
+side = 1
+base = "edge"
+at = "@1.6,49.15"
+goods = [1200, 2000, 1500, 200]
+[stock.normandy.chateaudun]
+side = 1
+base = "edge"
+at = "@1.55,48.05"
+goods = [1200, 2000, 1500, 200]
+[stock.normandy.brittany]
+side = 1
+base = "edge"
+at = "@-1.95,48.02"
+goods = [800, 1500, 1200, 200]
+[stock.normandy.cherbourg]
+side = 1
+base = "field"
+at = "cherbourg"
+goods = [300, 1500, 1200, 200]
+[stock.normandy.valognes]
+side = 1
+base = "field"
+at = "valognes"
+goods = [150, 700, 500, 100]
+[stock.normandy.lahaye]
+side = 1
+base = "field"
+at = "lahaye"
+goods = [150, 600, 500, 100]
+[stock.normandy.stlo]
+side = 1
+base = "field"
+at = "stlo"
+goods = [300, 1200, 800, 100]
+[stock.normandy.caen]
+side = 1
+base = "field"
+at = "caen"
+goods = [400, 1200, 900, 100]
+[stock.normandy.falaise]
+side = 1
+base = "field"
+at = "falaise"
+goods = [600, 1500, 1000, 100]
+[stock.normandy.alencon]
+side = 1
+base = "field"
+at = "alencon"
+goods = [600, 1200, 900, 100]
+[stock.normandy.lisieux]
+side = 1
+base = "field"
+at = "lisieux"
+goods = [400, 900, 700, 100]
+[stock.normandy.avranches]
+side = 1
+base = "field"
+at = "avranches"
+goods = [300, 700, 600, 100]
+[stock.normandy.stmalo]
+side = 1
+base = "field"
+at = "stmalo"
+goods = [50, 900, 900, 100]
+[stock.normandy.lehavre]
+side = 1
+base = "field"
+at = "lehavre"
+goods = [100, 900, 900, 100]
+
+[stock.normandy.laval]
+side = 1
+base = "field"
+at = "laval"
+goods = [400, 700, 600, 100]
+[stock.normandy.vire]
+side = 1
+base = "field"
+at = "vire"
+goods = [400, 900, 700, 100]
+[stock.normandy.laigle]
+side = 1
+base = "field"
+at = "laigle"
+goods = [500, 900, 700, 100]
+[stock.normandy.sees]
+side = 1
+base = "field"
+at = "sees"
+goods = [400, 700, 600, 100]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# How much of what they needed came over the Seine: nearly every bridge was down, and the lorries drove by night.
+[event.normandy.interdiction]
+when = ["stage 0"]
+does = ["inflow 0 0.6", "inflow 1 0.7", "port omaha 0 0", "port arromanches 0 0", "port portenbessin 0 0"]
+# The small port was open for coasters on 12 June, and for tankers from the 24th.
+[event.normandy.beaches2]
+when = ["stage 8"]
+does = ["inflow 0 0.8"]
+[event.normandy.beaches3]
+when = ["stage 14"]
+does = ["inflow 0 1"]
+[event.normandy.portenbessin]
+when = ["stage 4", "holds 0 portenbessin"]
+does = ["port portenbessin 1 2"]
+tell = "Port-en-Bessin is cleared. Coasters unload there, and soon petrol will come through a pipe from tankers."
+head = "First small port opens"
+at = "portenbessin"
+good = 0
+# The caissons were towed over from 7 June on. The first ships unloaded at Arromanches on 14 June and off Saint-Laurent on the 16th.
+[event.normandy.mulberry_b]
+when = ["stage 5.3", "holds 0 arromanches"]
+does = ["port arromanches 2 5"]
+tell = "The artificial harbour at Arromanches takes its first ships. It was towed over from England in pieces."
+head = "Harbour towed across the Channel"
+at = "arromanches"
+good = 0
+[event.normandy.mulberry_a]
+when = ["stage 6.7", "holds 0 omaha", "without storm"]
+does = ["port omaha 3 5"]
+tell = "The American harbour off Omaha Beach works. Lorries drive ashore from the ships in minutes."
+head = "Second harbour works"
+at = "omaha"
+good = 0
+[event.normandy.storm]
+when = ["stage 9"]
+does = ["port omaha 0 0"]
+tell = "A storm from the north-east stops all landings. Hundreds of craft are thrown on the beaches."
+head = "Storm halts landings"
+good = 1
+# The British harbour lay behind rocks and was further built. It was mended with what was left of the American one.
+[event.normandy.wreck_a]
+when = ["stage 10.6", "after mulberry_a", "after storm"]
+tell = "The storm has broken up the American harbour off Omaha Beach. It will not be rebuilt. The beaches must do its work."
+head = "Harbour wrecked by storm"
+at = "omaha"
+good = 1
+[event.normandy.wreck_b]
+when = ["stage 10.6", "after mulberry_b", "after storm"]
+does = ["port arromanches 2 5"]
+tell = "The harbour at Arromanches is damaged, but it stands. Parts of the other one will mend it."
+head = "Arromanches harbour stands"
+at = "arromanches"
+good = 0
+# Schlieben's engineers and the navy blew up the quays and sank ships in the basins as the Americans closed in. The first cargo
+# was landed on 16 July, three weeks after the town fell, and it took until the autumn to work in full.
+[event.normandy.demolition]
+when = ["near 0 cherbourg 3", "holds 1 cherbourg"]
+does = ["port cherbourg 0 0"]
+tell = "The Germans blow up the harbour of Cherbourg, sink ships in its basins and lay mines in the roads."
+head = "Cherbourg harbour blown up"
+at = "cherbourg"
+good = 1
+[event.normandy.salvage]
+when = ["stage 20", "holds 0 cherbourg"]
+does = ["port cherbourg 0 8"]
+tell = "Divers and engineers start to clear the harbour of Cherbourg. It will be weeks before much comes through it."
+head = "Work begins on Cherbourg port"
+at = "cherbourg"
+good = 0
+# On 8 July bombers dropped more than 2,000 tons on the north of the town the evening before the attack.
+[event.normandy.charnwood]
+when = ["stage 20", "near 0 caen 2", "holds 1 caen"]
+does = ["harm 1 caen 0.12"]
+tell = "Heavy bombers strike the north of Caen before an attack. The old town burns."
+head = "Heavy bombers over Caen"
+at = "caen"
+good = 0
+[event.normandy.goodwood]
+when = ["stage 28", "near 0 bourguebus 3", "holds 1 bourguebus"]
+does = ["harm 1 bourguebus 0.15"]
+tell = "Two thousand bombers open the way for British armour south-east of Caen. The guns on the ridge are still firing."
+head = "Armour attacks near Caen"
+at = "bourguebus"
+good = 0
+# Sergeant Curtis Culin's teeth of scrap steel, much of it from the obstacles on the beaches. Three in five tanks of First Army
+# had them on 25 July, and nobody was to use them before.
+[event.normandy.cutters]
+when = ["stage 29", "holds 0 utah or holds 0 omaha"]
+does = ["ease 0 delta 1"]
+tell = "American tanks are fitted with steel teeth, cut from beach obstacles. They go through a hedge without climbing the bank."
+head = "Tanks learn to cut hedges"
+good = 0
+# 25 July. More than 100 Americans were killed by bombs that fell short, General McNair among them.
+[event.normandy.cobra]
+when = ["stage 32", "near 0 marigny 3", "holds 1 marigny"]
+does = ["harm 1 marigny 0.35", "harm 0 marigny 0.03", "trucks 0 60"]
+tell = "Fifteen hundred heavy bombers strike a strip of road near Marigny. Some bombs fall short, on American troops."
+head = "Bombers break the hedgerow front"
+at = "marigny"
+good = 0
+# A false army in Kent, under Patton, kept Fifteenth Army on the other side of the Seine for seven weeks.
+[event.normandy.fifteenth]
+when = ["stage 26", "stage 30 or holds 0 stlo or holds 0 bourguebus or holds 0 avranches"]
+does = ["send inf326 pz116 inf363 inf84 inf89 inf85 inf331"]
+tell = "The Germans no longer wait for a second landing near Calais. Divisions from there are on the way over the Seine."
+head = "Germans strip the Calais coast"
+at = "rouen"
+good = 1
+[event.normandy.third_army]
+when = ["stage 36", "holds 0 cherbourg or holds 0 stlo"]
+does = ["trucks 0 80"]
+tell = "Patton's Third Army enters the war in the west of the front. New lorry companies come with it."
+head = "Third Army goes into action"
+good = 0
+# Hitler ordered the armour to the west on 2 August, and it attacked past Mortain in the night to the 7th.
+[event.normandy.luttich]
+when = ["holds 0 avranches"]
+tell = "Hitler orders all the armour that can be found to attack towards Avranches and the sea, and to cut off those beyond it."
+head = "German armour ordered to the sea"
+at = "avranches"
+good = 1
+# He gave leave to withdraw on 16 August.
+[event.normandy.withdraw]
+when = ["stage 46", "holds 0 argentan or holds 0 falaise or holds 0 alencon"]
+does = ["rest 1 10"]
+tell = "The German divisions west of the Dives have orders to get out over the river while they can."
+head = "Germans ordered back over Dives"
+at = "trun"
+good = 0
+
+# --- The Allies. The Americans in the west, the British, the Canadians and the Poles in the east. ---
+# Utah Beach, 6 June. Its losses were the lightest of the five beaches.
+[unit.normandy.inf4]
+name = "4th Infantry Division"
+short = "4"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 1
+at = "utah"
+aim = "cherbourg"
+posts = ["2 montebourg", "7 rouen"]
+# Dropped in the night, much of it far from where it should have been. It held Sainte-Mère-Église.
+[unit.normandy.abn82]
+name = "82nd Airborne Division"
+short = "82"
+side = 0
+nation = "american"
+kind = "foot"
+force = [24, 0, 3, 3, 0]
+morale = 3
+at = "stemere"
+leaves = 25
+posts = ["2 stemere", "18 rouen"]
+# It opened the ways off Utah Beach, and took Carentan on 12 June.
+[unit.normandy.abn101]
+name = "101st Airborne Division"
+short = "101"
+side = 0
+nation = "american"
+kind = "foot"
+force = [24, 0, 3, 3, 0]
+morale = 3
+at = "@-1.24,49.36"
+leaves = 25
+aim = "carentan"
+posts = ["2 carentan"]
+# Omaha Beach, with the 116th Infantry of the 29th. It had fought in Tunisia and Sicily.
+[unit.normandy.inf1]
+name = "1st Infantry Division"
+short = "1"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [32, 8, 12, 8, 1]
+morale = 2
+at = "omaha"
+posts = ["2 bayeux", "24 rouen"]
+# Omaha Beach. It took Saint-Lô on 18 July.
+[unit.normandy.inf29]
+name = "29th Infantry Division"
+short = "29"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [32, 6, 12, 8, 1]
+morale = 1
+at = "@-0.93,49.37"
+aim = "stlo"
+posts = ["3 isigny", "21 rouen"]
+# Three companies climbed the cliff at the Pointe du Hoc. 90 of 225 men could still fight two days later.
+[unit.normandy.rangers]
+name = "2nd Ranger Battalion"
+short = "Ran"
+side = 0
+nation = "american"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = 3
+size = 1
+at = "@-0.989,49.385"
+# It landed on 7 June.
+[unit.normandy.inf2]
+name = "2nd Infantry Division"
+short = "2"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 1
+stage = 1
+at = "omaha"
+posts = ["2 omaha", "5 isigny", "21 rouen"]
+# Parts of it landed on D-Day. Two of its commanders were sent home in seven weeks.
+[unit.normandy.inf90]
+name = "90th Infantry Division"
+short = "90"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = -1
+stage = 1
+at = "utah"
+aim = "lahaye"
+posts = ["2 stemere", "18 rouen"]
+# Heavier than the later divisions: it kept the old establishment of six tank battalions.
+[unit.normandy.arm2]
+name = "2nd Armored Division"
+short = "2 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 46, 9, 4, 6]
+morale = 1
+stage = 2
+at = "omaha"
+posts = ["0 omaha", "30 rouen"]
+# It cut the Cotentin at Barneville on 18 June.
+[unit.normandy.inf9]
+name = "9th Infantry Division"
+short = "9"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 2
+stage = 3
+at = "utah"
+aim = "barneville"
+posts = ["2 barneville", "9 cherbourg"]
+# It landed from 10 June on. It held Mortain in August.
+[unit.normandy.inf30]
+name = "30th Infantry Division"
+short = "30"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 1
+stage = 4
+at = "omaha"
+aim = "stlo"
+posts = ["0 isigny", "21 rouen"]
+[unit.normandy.inf79]
+name = "79th Infantry Division"
+short = "79"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 1
+stage = 5
+at = "utah"
+aim = "cherbourg"
+# Aboard ship in the storm of 19 to 22 June. It relieved the 101st Airborne.
+[unit.normandy.inf83]
+name = "83rd Infantry Division"
+short = "83"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 0
+stage = 11
+at = "utah"
+aim = "periers"
+posts = ["0 carentan", "21 rouen"]
+# The other heavy division.
+[unit.normandy.arm3]
+name = "3rd Armored Division"
+short = "3 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 46, 9, 4, 6]
+morale = 1
+stage = 13
+at = "omaha"
+posts = ["0 omaha", "21 rouen"]
+[unit.normandy.inf8]
+name = "8th Infantry Division"
+short = "8"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 0
+stage = 19
+at = "utah"
+aim = "coutances"
+[unit.normandy.inf35]
+name = "35th Infantry Division"
+short = "35"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 0
+stage = 21
+at = "omaha"
+aim = "stlo"
+[unit.normandy.inf5]
+name = "5th Infantry Division"
+short = "5"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 1
+stage = 23
+at = "utah"
+aim = "laval"
+# The first through Avranches, on 30 July.
+[unit.normandy.arm4]
+name = "4th Armored Division"
+short = "4 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 34, 9, 4, 6]
+morale = 1
+stage = 25
+at = "utah"
+aim = "avranches"
+[unit.normandy.arm6]
+name = "6th Armored Division"
+short = "6 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 34, 9, 4, 6]
+morale = 1
+stage = 29
+at = "utah"
+aim = "rennes"
+[unit.normandy.inf28]
+name = "28th Infantry Division"
+short = "28"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 0
+stage = 32
+at = "omaha"
+# It drove from Le Mans to Argentan in five days.
+[unit.normandy.arm5]
+name = "5th Armored Division"
+short = "5 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 34, 9, 4, 6]
+morale = 1
+stage = 35
+at = "utah"
+aim = "lemans"
+# Leclerc's 2e Division Blindée, in American vehicles. It took Alençon on 12 August.
+[unit.normandy.french2]
+name = "2nd French Armoured Division"
+short = "2 DB"
+side = 0
+nation = "french"
+kind = "armour"
+tank = "sherman"
+force = [14, 34, 8, 5, 6]
+morale = 2
+stage = 37
+at = "utah"
+aim = "alencon"
+[unit.normandy.inf80]
+name = "80th Infantry Division"
+short = "80"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [36, 6, 12, 8, 1]
+morale = 0
+stage = 40
+at = "utah"
+aim = "lemans"
+[unit.normandy.arm7]
+name = "7th Armored Division"
+short = "7 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [14, 34, 9, 4, 6]
+morale = 1
+stage = 45
+at = "utah"
+# Gold Beach. It had fought at Gazala and Alamein.
+[unit.normandy.inf50]
+name = "50th Northumbrian Division"
+short = "50"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 2
+at = "@-0.58,49.335"
+aim = "bayeux"
+# Gold Beach.
+[unit.normandy.arm8]
+name = "8th Armoured Brigade"
+short = "8 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [5, 36, 2, 1, 1]
+morale = 1
+size = 3
+at = "arromanches"
+# Juno Beach. It came further inland than anybody else that day.
+[unit.normandy.can3]
+name = "3rd Canadian Division"
+short = "3 Can"
+side = 0
+nation = "canadian"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 1
+at = "courseulles"
+aim = "caen"
+# Juno Beach.
+[unit.normandy.canarm2]
+name = "2nd Canadian Armoured Brigade"
+short = "2 Can A"
+side = 0
+nation = "canadian"
+kind = "armour"
+tank = "firefly"
+force = [5, 36, 2, 1, 1]
+morale = 1
+size = 3
+at = "@-0.4,49.33"
+# Sword Beach. Caen was its goal for the first day.
+[unit.normandy.inf3]
+name = "3rd Infantry Division"
+short = "3 Br"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 1
+at = "@-0.31,49.31"
+aim = "caen"
+# Sword Beach. It was broken up at the end of July to fill the others.
+[unit.normandy.arm27]
+name = "27th Armoured Brigade"
+short = "27 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [5, 36, 2, 1, 1]
+morale = 1
+size = 3
+at = "ouistreham"
+# It took the bridges over the canal and the Orne in the first minutes of the day, and held the ground east of them until
+# August.
+[unit.normandy.abn6]
+name = "6th Airborne Division"
+short = "6 AB"
+side = 0
+nation = "british"
+kind = "foot"
+force = [22, 0, 2, 4, 0]
+morale = 3
+size = 4
+at = "@-0.22,49.235"
+# Lovat's commandos, who marched to the bridges with a piper.
+[unit.normandy.commando]
+name = "1st Special Service Brigade"
+short = "1 SS"
+side = 0
+nation = "british"
+kind = "foot"
+force = [8, 0, 0, 1, 0]
+morale = 3
+size = 1
+at = "@-0.25,49.275"
+# The Desert Rats, from Africa and Italy. Its leading units landed on D-Day.
+[unit.normandy.arm7uk]
+name = "7th Armoured Division"
+short = "7 Br A"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "cromwell"
+force = [10, 42, 6, 4, 4]
+morale = 1
+stage = 1
+at = "arromanches"
+# Its first brigade landed on D-Day. From Alamein, Tunisia and Sicily.
+[unit.normandy.inf51]
+name = "51st Highland Division"
+short = "51"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 1
+stage = 1
+at = "courseulles"
+[unit.normandy.arm4uk]
+name = "4th Armoured Brigade"
+short = "4 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [5, 36, 2, 1, 1]
+morale = 1
+size = 3
+stage = 1
+at = "courseulles"
+[unit.normandy.inf49]
+name = "49th West Riding Division"
+short = "49"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 1
+stage = 5
+at = "arromanches"
+aim = "tilly"
+# Its first battle was at Hill 112, in Operation Epsom.
+[unit.normandy.arm11]
+name = "11th Armoured Division"
+short = "11 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [14, 40, 6, 5, 4]
+morale = 1
+stage = 7
+at = "courseulles"
+[unit.normandy.inf15]
+name = "15th Scottish Division"
+short = "15"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 2
+stage = 8
+at = "courseulles"
+aim = "caen"
+# The storm kept it at sea for four days.
+[unit.normandy.inf43]
+name = "43rd Wessex Division"
+short = "43"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 1
+stage = 13
+at = "arromanches"
+[unit.normandy.inf53]
+name = "53rd Welsh Division"
+short = "53"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 0
+stage = 15
+at = "courseulles"
+# Broken up in August: there were no more men to fill the others.
+[unit.normandy.inf59]
+name = "59th Staffordshire Division"
+short = "59"
+side = 0
+nation = "british"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 0
+stage = 15
+at = "courseulles"
+aim = "thury"
+# Its tanks first fought in Operation Goodwood.
+[unit.normandy.guards]
+name = "Guards Armoured Division"
+short = "Gds"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [14, 40, 6, 5, 4]
+morale = 2
+stage = 15
+at = "arromanches"
+# One of three brigades with Churchills. The 31st is counted with it.
+[unit.normandy.tank34]
+name = "34th Tank Brigade"
+short = "34 Tk"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "churchill"
+force = [1, 46, 0, 0, 1]
+morale = 1
+size = 3
+stage = 19
+at = "courseulles"
+# It had been at Dieppe.
+[unit.normandy.can2]
+name = "2nd Canadian Division"
+short = "2 Can"
+side = 0
+nation = "canadian"
+kind = "motor"
+force = [36, 0, 9, 10, 2]
+morale = 0
+stage = 21
+at = "courseulles"
+aim = "bourguebus"
+[unit.normandy.can4]
+name = "4th Canadian Armoured Division"
+short = "4 Can A"
+side = 0
+nation = "canadian"
+kind = "armour"
+tank = "firefly"
+force = [14, 38, 6, 5, 4]
+morale = 1
+stage = 37
+at = "courseulles"
+aim = "falaise"
+# Maczek's division. It shut the pocket from the north on Hill 262, and was itself shut in there for two days.
+[unit.normandy.polish1]
+name = "1st Polish Armoured Division"
+short = "1 Pol"
+side = 0
+nation = "polish"
+kind = "armour"
+tank = "firefly"
+force = [14, 38, 6, 5, 4]
+morale = 2
+stage = 39
+at = "courseulles"
+aim = "chambois"
+
+# --- Germany: Seventh Army, and Panzer Group West, later Fifth Panzer Army, on its right. ---
+# Older men and many volunteers from the Soviet Union, along the coast from Cherbourg to Utah Beach. Schlieben fell back on
+# Cherbourg with what was left.
+[unit.normandy.inf709]
+name = "709th Division"
+short = "709"
+side = 1
+nation = "german"
+kind = "foot"
+force = [24, 0, 9, 3, 0]
+morale = -1
+at = "montebourg"
+posts = ["0 montebourg", "5 valognes", "9 cherbourg"]
+# Naval gunners, flak and labour troops.
+[unit.normandy.fort_cherbourg]
+name = "Cherbourg Garrison"
+short = "Che"
+side = 1
+nation = "german"
+kind = "foot"
+force = [16, 0, 6, 4, 0]
+morale = 0
+size = 3
+at = "cherbourg"
+aim = "cherbourg"
+# On the west coast of the Cotentin.
+[unit.normandy.inf243]
+name = "243rd Division"
+short = "243"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [18, 2, 8, 4, 0]
+morale = 0
+at = "@-1.72,49.43"
+posts = ["0 valognes"]
+# It lay where the American airborne came down. Its commander, Falley, was killed that night.
+[unit.normandy.inf91]
+name = "91st Air Landing Division"
+short = "91"
+side = 1
+nation = "german"
+kind = "foot"
+force = [18, 0, 8, 3, 0]
+morale = 0
+size = 4
+at = "@-1.52,49.4"
+posts = ["0 lahaye"]
+# Von der Heydte's 3,500 men, whose average age was seventeen and a half.
+[unit.normandy.fjr6]
+name = "6th Parachute Regiment"
+short = "FJR 6"
+side = 1
+nation = "german"
+kind = "foot"
+force = [14, 0, 1, 2, 0]
+morale = 3
+size = 2
+at = "carentan"
+aim = "carentan"
+# The one good division on the coast, half of it behind Omaha Beach.
+[unit.normandy.inf352]
+name = "352nd Division"
+short = "352"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [22, 2, 11, 4, 0]
+morale = 1
+at = "@-0.87,49.31"
+posts = ["0 isigny", "2 stlo"]
+# A thin line from the Vire to the Orne. Little was left of it after the first day.
+[unit.normandy.inf716]
+name = "716th Division"
+short = "716"
+side = 1
+nation = "german"
+kind = "foot"
+force = [16, 0, 8, 3, 0]
+morale = -1
+size = 4
+at = "@-0.39,49.24"
+posts = ["0 caen"]
+# The coast east of the Dives.
+[unit.normandy.inf711]
+name = "711th Division"
+short = "711"
+side = 1
+nation = "german"
+kind = "foot"
+force = [14, 0, 7, 3, 0]
+morale = -1
+size = 4
+at = "@0.05,49.31"
+posts = ["0 pontleveque"]
+# The only armour that could fight on the first day. Formed anew after its namesake was lost in Tunisia, partly with French
+# vehicles.
+[unit.normandy.pz21]
+name = "21st Panzer Division"
+short = "21 Pz"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panzer4"
+force = [16, 22, 10, 8, 2]
+morale = 1
+at = "caen"
+aim = "caen"
+# Three battalions on bicycles.
+[unit.normandy.mobile30]
+name = "30th Mobile Brigade"
+short = "30"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 0, 1, 0]
+morale = 0
+size = 2
+at = "stlo"
+posts = ["0 stlo"]
+# Aulock held the citadel until 17 August.
+[unit.normandy.stmalo]
+name = "Saint-Malo Garrison"
+short = "StM"
+side = 1
+nation = "german"
+kind = "foot"
+force = [14, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "stmalo"
+aim = "stmalo"
+# It held out until 12 September.
+[unit.normandy.lehavre]
+name = "Le Havre Garrison"
+short = "LeH"
+side = 1
+nation = "german"
+kind = "foot"
+force = [12, 0, 4, 3, 0]
+morale = 0
+size = 3
+at = "lehavre"
+aim = "lehavre"
+# In front of Caen from 7 June. Most of its men were seventeen or eighteen. Some of them murdered Canadian prisoners in
+# those days.
+[unit.normandy.ss12]
+name = "12th SS Panzer Division"
+short = "12 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [24, 30, 12, 6, 5]
+morale = 3
+stage = 1
+at = "caen"
+aim = "caen"
+# From Le Havre.
+[unit.normandy.inf346]
+name = "346th Division"
+short = "346"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [18, 2, 8, 4, 0]
+morale = 0
+size = 4
+stage = 1
+at = "troarn"
+aim = "troarn"
+# Made of the staff of the armour schools. In front of Tilly from 8 June, and moved to the Americans at Saint-Lô in July.
+[unit.normandy.lehr]
+name = "Panzer Lehr Division"
+short = "Lehr"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [18, 38, 9, 8, 5]
+morale = 3
+stage = 2
+at = "tilly"
+posts = ["0 tilly", "21 marigny"]
+# From Brittany, mostly on foot.
+[unit.normandy.fj3]
+name = "3rd Parachute Division"
+short = "3 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [34, 1, 4, 3, 0]
+morale = 3
+stage = 3
+at = "avranches"
+posts = ["0 stlo"]
+# From Saint-Malo.
+[unit.normandy.inf77]
+name = "77th Division"
+short = "77"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [18, 1, 7, 3, 0]
+morale = 0
+size = 4
+stage = 3
+at = "avranches"
+posts = ["0 lahaye"]
+# From Thouars, south of the Loire. Its attack on Carentan on 13 June failed.
+[unit.normandy.ss17]
+name = "17th SS Panzer Grenadier Division"
+short = "17 SS"
+side = 1
+nation = "german"
+kind = "motor"
+tank = "stug"
+force = [26, 8, 10, 5, 3]
+morale = 1
+stage = 4
+at = "mayenne"
+posts = ["0 carentan", "0 periers"]
+# From Amiens. Near Caumont until the end of July, then at Mortain.
+[unit.normandy.pz2]
+name = "2nd Panzer Division"
+short = "2 Pz"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [18, 30, 9, 6, 4]
+morale = 2
+stage = 5
+at = "argentan"
+aim = "avranches"
+posts = ["0 caumont"]
+# 45 Tigers when it left Beauvais, and 37 of them fit to fight.
+[unit.normandy.ss101]
+name = "101st SS Heavy Panzer Battalion"
+short = "101 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "tiger"
+force = [2, 9, 0, 1, 0]
+morale = 2
+size = 2
+stage = 5
+at = "falaise"
+posts = ["0 villers", "0 caen"]
+# From Brittany.
+[unit.normandy.inf353]
+name = "353rd Division"
+short = "353"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [22, 2, 8, 3, 0]
+morale = 0
+stage = 8
+at = "rennes"
+posts = ["0 lahaye"]
+# From Belgium. Not all of it was there before July.
+[unit.normandy.ss1]
+name = "1st SS Panzer Division"
+short = "1 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [24, 26, 10, 6, 4]
+morale = 2
+stage = 15
+at = "evreux"
+aim = "avranches"
+posts = ["0 caen", "0 bourguebus"]
+# From Montauban in the south. The railways were cut, and the Resistance held it up. On the way its men murdered 642 people
+# in Oradour-sur-Glane.
+[unit.normandy.ss2]
+name = "2nd SS Panzer Division"
+short = "2 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [24, 26, 10, 6, 5]
+morale = 2
+stage = 12
+at = "laval"
+aim = "avranches"
+posts = ["0 torigni", "0 periers"]
+# With the 10th from Galicia by train, and then by road from Lorraine.
+[unit.normandy.ss9]
+name = "9th SS Panzer Division"
+short = "9 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [22, 22, 9, 6, 4]
+morale = 2
+stage = 14
+at = "laigle"
+posts = ["0 aunay", "0 caen"]
+[unit.normandy.ss10]
+name = "10th SS Panzer Division"
+short = "10 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panzer4"
+force = [20, 14, 9, 5, 3]
+morale = 2
+stage = 14
+at = "sees"
+posts = ["0 aunay", "0 villers"]
+# Part of it came in June, the rest in July.
+[unit.normandy.inf275]
+name = "275th Division"
+short = "275"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [14, 1, 6, 2, 0]
+morale = 0
+size = 4
+stage = 8
+at = "rennes"
+posts = ["0 marigny"]
+# From Bayonne. It went into the line at Villers-Bocage. Here it is the second line that the Allies met behind Caen until
+# August.
+[unit.normandy.inf276]
+name = "276th Division"
+short = "276"
+side = 1
+nation = "german"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = 0
+stage = 16
+at = "sees"
+posts = ["0 falaise"]
+# From the Mediterranean. In truth it stood west of Caen from the first days of July.
+[unit.normandy.inf277]
+name = "277th Division"
+short = "277"
+side = 1
+nation = "german"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = 0
+stage = 17
+at = "argentan"
+posts = ["0 falaise"]
+# From the Netherlands. Half of it was lost in the north of Caen on 8 July.
+[unit.normandy.lw16]
+name = "16th Luftwaffe Field Division"
+short = "16 LF"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "stug"
+force = [18, 1, 7, 5, 0]
+morale = -2
+size = 4
+stage = 18
+at = "lisieux"
+aim = "caen"
+# Tigers.
+[unit.normandy.ss102]
+name = "102nd SS Heavy Panzer Battalion"
+short = "102 SS"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "tiger"
+force = [2, 8, 0, 1, 0]
+morale = 2
+size = 2
+stage = 22
+at = "evreux"
+posts = ["0 aunay"]
+# 33 Tiger I and 12 Tiger II.
+[unit.normandy.tiger503]
+name = "503rd Heavy Panzer Battalion"
+short = "503"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "tiger"
+force = [2, 9, 0, 1, 0]
+morale = 1
+size = 2
+stage = 22
+at = "dreux"
+posts = ["0 troarn"]
+# Parachute troops in name: few had ever jumped.
+[unit.normandy.fj5]
+name = "5th Parachute Division"
+short = "5 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [20, 0, 3, 2, 0]
+morale = 0
+size = 4
+stage = 22
+at = "rennes"
+posts = ["0 periers"]
+# From the Mediterranean.
+[unit.normandy.inf271]
+name = "271st Division"
+short = "271"
+side = 1
+nation = "german"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = 0
+stage = 29
+at = "laigle"
+posts = ["0 thury"]
+# From the Mediterranean.
+[unit.normandy.inf272]
+name = "272nd Division"
+short = "272"
+side = 1
+nation = "german"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = 0
+stage = 27
+at = "laigle"
+posts = ["0 bourguebus"]
+# From the Pas-de-Calais.
+[unit.normandy.inf326]
+name = "326th Division"
+short = "326"
+side = 1
+nation = "german"
+kind = "foot"
+force = [24, 0, 8, 3, 0]
+morale = 0
+stage = 29
+at = "evreux"
+waits = true
+posts = ["0 caumont"]
+# It had lain north of the Seine to meet a second landing.
+[unit.normandy.pz116]
+name = "116th Panzer Division"
+short = "116 Pz"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [16, 24, 9, 6, 4]
+morale = 2
+stage = 29
+at = "rouen"
+waits = true
+aim = "avranches"
+[unit.normandy.inf363]
+name = "363rd Division"
+short = "363"
+side = 1
+nation = "german"
+kind = "foot"
+force = [22, 0, 8, 3, 0]
+morale = 0
+stage = 33
+at = "rouen"
+waits = true
+[unit.normandy.inf84]
+name = "84th Division"
+short = "84"
+side = 1
+nation = "german"
+kind = "foot"
+force = [18, 0, 6, 3, 0]
+morale = 0
+size = 4
+stage = 35
+at = "rouen"
+waits = true
+posts = ["0 sourdeval"]
+# In front of Falaise when the Canadians came on 7 August.
+[unit.normandy.inf89]
+name = "89th Division"
+short = "89"
+side = 1
+nation = "german"
+kind = "foot"
+force = [18, 0, 6, 3, 0]
+morale = -1
+size = 4
+stage = 39
+at = "rouen"
+waits = true
+posts = ["0 bourguebus", "0 falaise"]
+[unit.normandy.inf85]
+name = "85th Division"
+short = "85"
+side = 1
+nation = "german"
+kind = "foot"
+force = [20, 0, 7, 3, 0]
+morale = 0
+size = 4
+stage = 40
+at = "rouen"
+waits = true
+aim = "falaise"
+# From the Bay of Biscay.
+[unit.normandy.inf708]
+name = "708th Division"
+short = "708"
+side = 1
+nation = "german"
+kind = "foot"
+force = [16, 0, 6, 2, 0]
+morale = -1
+size = 4
+stage = 39
+at = "laval"
+aim = "lemans"
+# From Avignon. It met the French division near Alençon.
+[unit.normandy.pz9]
+name = "9th Panzer Division"
+short = "9 Pz"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [14, 20, 8, 5, 4]
+morale = 1
+stage = 41
+at = "alencon"
+aim = "alencon"
+[unit.normandy.inf331]
+name = "331st Division"
+short = "331"
+side = 1
+nation = "german"
+kind = "foot"
+force = [20, 0, 7, 3, 0]
+morale = 0
+size = 4
+stage = 43
+at = "evreux"
+waits = true
+aim = "laigle"

@@ -1,0 +1,41 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+carentan = "It lies between the two American beaches, among flooded meadows. Without it they are two fronts."
+bayeux = "A road centre close behind the beaches, and hardly held."
+cherbourg = "The only big port. The Germans will wreck it, and it takes weeks to mend, so the sooner the better."
+stlo = "All roads of the bocage meet here. South of it the tanks have room."
+caen = "The door to the open plain. The German armour stands before it."
+avranches = "The corner of Normandy. Past it lie Brittany, Le Mans and the back of the German army."
+falaise = "The road by which the Germans in the west must leave."
+argentan = "The southern side of the way out. With Falaise it makes a pair of tongs."
+chambois = "The last village in the gap between Falaise and Argentan."
+lehavre = "A fortress on the far side of the Seine. It is on nobody's way."
+
+[[plan.normandy]]
+key = "avranches"
+first = ["take", "carentan"]
+hurry = "Join the beaches to one front, then turn on Cherbourg. Until a port works, all you eat and shoot comes over the sand, and nothing in a storm."
+calm = "In the hedgerows a tank sees one field. Wait for shells, attack where they are weakest, and do not feed every attack at once."
+[plan.normandy.advance]
+title = "Out of the hedgerows"
+why = "First a port, then room to move"
+towns = ["carentan", "bayeux", "cherbourg", "stlo", "caen", "avranches", "falaise", "argentan", "chambois"]
+[plan.normandy.hold]
+title = "Hold the beaches"
+why = "An army without a beach has lost"
+watch = "arromanches"
+
+[[plan.normandy]]
+key = "avranches"
+hurry = "Your lorries drive by night, and your petrol comes from beyond the Seine. Attack in the first week, or not at all."
+calm = "Each hedge is a fortress. Hold Saint-Lô and Caen as long as you can, and blow up what you cannot hold at Cherbourg."
+[plan.normandy.advance]
+title = "Throw them back"
+why = "They are weakest before their harbours work"
+towns = ["carentan", "bayeux", "arromanches"]
+[plan.normandy.hold]
+title = "Hold the ring"
+why = "They must have three towns at the end, so keep one"
+watch = "falaise"

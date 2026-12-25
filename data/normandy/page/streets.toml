@@ -1,0 +1,77 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts. All are sketches from general knowledge of
+# the towns, as they were before the bombs of 1944.
+
+# Normandy
+[town.caen]
+# The castle stands on its hill in the north. The rue Saint-Pierre and the rue Saint-Jean cross below it, the abbey for men is in
+# the west and the one for women in the east, and the Orne runs through the south.
+streets = [
+  "-1,0.1 -0.45,0.02 0,-0.1 0.45,-0.2 1,-0.3",
+  "0,-0.1 0.12,0.3 0.25,0.75",
+  "0,-0.1 -0.1,-0.45 -0.2,-1",
+  "-0.45,0.02 -0.5,0.5 -0.6,1",
+  "0.45,-0.2 0.6,0.25 0.9,0.6",
+]
+rings = [[0.42, 190, 330]]
+quarters = [
+  { area = "-0.45,-0.3 0.4,-0.45 0.45,0.05 -0.45,0.1", turn = -12, gaps = [0.15, 0.17], crooked = 0.5 },
+  { area = "-0.35,0.12 0.5,0 0.5,0.7 -0.3,0.75", turn = 72, gaps = [0.18, 0.22], crooked = 0.2 },
+  { area = "-1,-0.7 -0.25,-0.8 -0.45,0 -1,0.05", turn = 5, gaps = [0.26, 0.3] },
+  { area = "0.5,-0.7 1,-0.7 1,0.6 0.55,0.4", turn = 25, gaps = [0.25, 0.3] },
+]
+
+[town.stlo]
+# The old town, the Enclos, sits on a rock over the Vire, and the streets go round its foot.
+streets = [
+  "-0.9,0.1 -0.3,0.18 0.2,0.15 1,0.05",
+  "0.2,0.15 0.35,-0.4 0.5,-1",
+  "0.2,0.15 0.3,0.6 0.2,1",
+]
+rings = [[0.36, 0, 360]]
+quarters = [
+  { area = "-0.35,-0.3 0.25,-0.3 0.25,0.12 -0.35,0.14", turn = 4, gaps = [0.15, 0.17], crooked = 0.6 },
+  { area = "0.3,-0.7 1,-0.5 1,0.7 0.3,0.6", turn = 14, gaps = [0.22, 0.27], crooked = 0.3 },
+]
+
+[town.cherbourg]
+# The sea is in the north. The town lies west of the long basin of the merchant port, with the naval arsenal beyond it, and the
+# Montagne du Roule stands over it in the south.
+streets = [
+  "0.1,-0.7 0.08,-0.1 0.05,0.4 0.1,1",
+  "0.08,-0.1 -0.4,-0.15 -1,-0.3",
+  "0.05,0.4 -0.5,0.35 -1,0.4",
+  "0.05,0.4 0.6,0.3 1,0.1",
+]
+quarters = [
+  { area = "-0.4,-0.6 0.1,-0.6 0.08,0.38 -0.4,0.35", turn = 86, gaps = [0.15, 0.18], crooked = 0.5 },
+  { area = "-1,-0.6 -0.45,-0.6 -0.45,0.35 -1,0.4", turn = 4, gaps = [0.22, 0.26] },
+  { area = "0.2,-0.4 1,-0.4 1,0.2 0.2,0.35", turn = -10, gaps = [0.25, 0.3] },
+]
+
+[town.bayeux]
+# One long street from west to east, the cathedral south of it, and boulevards where the walls had been.
+streets = [
+  "-1,-0.05 -0.4,0 0,-0.02 0.45,0.02 1,0.12",
+  "0,-0.02 -0.05,-0.45 -0.15,-1",
+  "-0.1,0 0,0.4 0.1,1",
+]
+rings = [[0.55, 0, 360]]
+[[town.bayeux.quarters]]
+area = "-0.5,-0.45 0.5,-0.45 0.5,0.5 -0.5,0.5"
+turn = 3
+gaps = [0.17, 0.2]
+crooked = 0.6
+
+[town.falaise]
+# William the Conqueror's castle stands on a rock in the west, and the town runs east from it.
+streets = [
+  "-0.5,0.1 0,0 0.5,-0.05 1,-0.2",
+  "0,0 0.05,-0.5 -0.1,-1",
+  "0,0 0.1,0.5 0.3,1",
+  "-0.5,0.1 -0.9,0.4",
+]
+[[town.falaise.quarters]]
+area = "-0.5,-0.35 0.6,-0.4 0.6,0.35 -0.45,0.4"
+turn = -5
+gaps = [0.17, 0.21]
+crooked = 0.5

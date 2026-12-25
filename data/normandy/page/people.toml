@@ -1,0 +1,211 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `field` is who led the army for them.
+# Photographs are in photos.toml.
+
+# After https://en.wikipedia.org/wiki/List_of_Allied_forces_in_the_Normandy_campaign, the articles of the people, and those of
+# the German divisions in the English and the German Wikipedia. Ranks of the SS are given as those of the army. Units whose
+# commander we could not find are left out.
+[people.normandy]
+axis = { name = "Dwight D. Eisenhower", rank = "General", field = "Bernard Montgomery, 21st Army Group" }
+inf4 = { name = "Raymond Barton", rank = "Major General" }
+abn82 = { name = "Matthew Ridgway", rank = "Major General" }
+abn101 = { name = "Maxwell Taylor", rank = "Major General" }
+inf1 = { name = "Clarence Huebner", rank = "Major General" }
+inf29 = { name = "Charles Gerhardt", rank = "Major General" }
+rangers = { name = "James Earl Rudder", rank = "Lieutenant Colonel" }
+inf2 = { name = "Walter Robertson", rank = "Major General" }
+inf90 = { name = "Jay MacKelvie", rank = "Brigadier General" }
+arm2 = { name = "Edward Brooks", rank = "Major General" }
+inf9 = { name = "Manton Eddy", rank = "Major General" }
+inf30 = { name = "Leland Hobbs", rank = "Major General" }
+inf79 = { name = "Ira Wyche", rank = "Major General" }
+inf83 = { name = "Robert Macon", rank = "Major General" }
+arm3 = { name = "Leroy Watson", rank = "Major General" }
+inf8 = { name = "William McMahon", rank = "Major General" }
+inf35 = { name = "Paul Baade", rank = "Major General" }
+inf5 = { name = "Stafford LeRoy Irwin", rank = "Major General" }
+arm4 = { name = "John Shirley Wood", rank = "Major General" }
+arm6 = { name = "Robert Grow", rank = "Major General" }
+inf28 = { name = "Lloyd Brown", rank = "Major General" }
+arm5 = { name = "Lunsford Oliver", rank = "Major General" }
+french2 = { name = "Philippe Leclerc", rank = "Major General" }
+inf80 = { name = "Horace McBride", rank = "Major General" }
+arm7 = { name = "Lindsay Silvester", rank = "Major General" }
+inf50 = { name = "Douglas Graham", rank = "Major General" }
+arm8 = { name = "Hugh Cracroft", rank = "Brigadier" }
+can3 = { name = "Rod Keller", rank = "Major General" }
+canarm2 = { name = "Robert Wyman", rank = "Brigadier" }
+inf3 = { name = "Tom Rennie", rank = "Major General" }
+arm27 = { name = "Erroll Prior-Palmer", rank = "Brigadier" }
+abn6 = { name = "Richard Gale", rank = "Major General" }
+commando = { name = "Lord Lovat", rank = "Brigadier" }
+arm7uk = { name = "George Erskine", rank = "Major General" }
+inf51 = { name = "Charles Bullen-Smith", rank = "Major General" }
+arm4uk = { name = "John Currie", rank = "Brigadier" }
+inf49 = { name = "Evelyn Barker", rank = "Major General" }
+arm11 = { name = "Philip Roberts", rank = "Major General" }
+inf15 = { name = "Gordon MacMillan", rank = "Major General" }
+inf43 = { name = "Ivor Thomas", rank = "Major General" }
+inf53 = { name = "Robert Ross", rank = "Major General" }
+inf59 = { name = "Lewis Lyne", rank = "Major General" }
+guards = { name = "Allan Adair", rank = "Major General" }
+tank34 = { name = "W. S. Clarke", rank = "Brigadier" }
+can2 = { name = "Charles Foulkes", rank = "Major General" }
+can4 = { name = "George Kitching", rank = "Major General" }
+polish1 = { name = "Stanisław Maczek", rank = "Brigadier General" }
+
+commonwealth = { name = "Gerd von Rundstedt", rank = "Field Marshal", field = "Erwin Rommel, Army Group B" }
+inf709 = { name = "Karl-Wilhelm von Schlieben", rank = "Lieutenant General" }
+inf243 = { name = "Heinz Hellmich", rank = "Lieutenant General" }
+inf91 = { name = "Wilhelm Falley", rank = "Lieutenant General" }
+fjr6 = { name = "Friedrich von der Heydte", rank = "Major" }
+inf352 = { name = "Dietrich Kraiss", rank = "Lieutenant General" }
+inf716 = { name = "Wilhelm Richter", rank = "Lieutenant General" }
+inf711 = { name = "Josef Reichert", rank = "Lieutenant General" }
+pz21 = { name = "Edgar Feuchtinger", rank = "Major General" }
+stmalo = { name = "Andreas von Aulock", rank = "Colonel" }
+ss12 = { name = "Fritz Witt", rank = "Major General" }
+inf346 = { name = "Erich Diestel", rank = "Lieutenant General" }
+lehr = { name = "Fritz Bayerlein", rank = "Lieutenant General" }
+fj3 = { name = "Richard Schimpf", rank = "Lieutenant General" }
+inf77 = { name = "Rudolf Stegmann", rank = "Lieutenant General" }
+ss17 = { name = "Werner Ostendorff", rank = "Major General" }
+pz2 = { name = "Heinrich von Lüttwitz", rank = "Lieutenant General" }
+ss101 = { name = "Heinz von Westernhagen", rank = "Major" }
+ss1 = { name = "Theodor Wisch", rank = "Major General" }
+ss2 = { name = "Heinz Lammerding", rank = "Major General" }
+ss9 = { name = "Thomas Müller", rank = "Colonel" }
+ss10 = { name = "Heinz Harmel", rank = "Major General" }
+inf275 = { name = "Hans Schmidt", rank = "Lieutenant General" }
+inf276 = { name = "Curt Badinski", rank = "Lieutenant General" }
+inf277 = { name = "Albert Praun", rank = "Lieutenant General" }
+tiger503 = { name = "Rolf Fromme", rank = "Captain" }
+fj5 = { name = "Gustav Wilke", rank = "Lieutenant General" }
+inf271 = { name = "Paul Danhauser", rank = "Lieutenant General" }
+inf272 = { name = "Friedrich August Schack", rank = "Lieutenant General" }
+inf326 = { name = "Viktor von Drabich-Wächter", rank = "Lieutenant General" }
+pz116 = { name = "Gerhard von Schwerin", rank = "Lieutenant General" }
+inf84 = { name = "Erwin Menny", rank = "Lieutenant General" }
+inf89 = { name = "Konrad Heinrichs", rank = "Lieutenant General" }
+inf85 = { name = "Kurt Chill", rank = "Lieutenant General" }
+inf708 = { name = "Hermann Wilck", rank = "Lieutenant General" }
+pz9 = { name = "Erwin Jollasse", rank = "Lieutenant General" }
+
+# Falley was killed on the first night, Witt on 14 June, Hellmich on the 17th and Stegmann on the 18th. Rommel was wounded on
+# 17 July, and Kluge was called back a month later. Of the Allies, Lovat was wounded on 12 June and Currie killed at the end of that month.
+[[after.normandy.inf90]]
+from = "1944-06-14"
+name = "Eugene Landrum"
+rank = "Major General"
+[[after.normandy.inf90]]
+from = "1944-07-30"
+name = "Raymond McLain"
+rank = "Brigadier General"
+[[after.normandy.arm3]]
+from = "1944-08-07"
+name = "Maurice Rose"
+rank = "Brigadier General"
+[[after.normandy.inf8]]
+from = "1944-07-12"
+name = "Donald Stroh"
+rank = "Brigadier General"
+[[after.normandy.inf28]]
+from = "1944-08-14"
+name = "Norman Cota"
+rank = "Brigadier General"
+[[after.normandy.commando]]
+from = "1944-06-12"
+name = "Derek Mills-Roberts"
+rank = "Brigadier"
+[[after.normandy.arm4uk]]
+from = "1944-06-27"
+name = "Michael Carver"
+rank = "Brigadier"
+[[after.normandy.arm8]]
+from = "1944-07-29"
+name = "Erroll Prior-Palmer"
+rank = "Brigadier"
+[[after.normandy.arm7uk]]
+from = "1944-08-04"
+name = "Gerald Verney"
+rank = "Major General"
+[[after.normandy.inf3]]
+from = "1944-06-23"
+name = "Lashmer Whistler"
+rank = "Major General"
+[[after.normandy.inf51]]
+from = "1944-07-26"
+name = "Tom Rennie"
+rank = "Major General"
+[[after.normandy.can3]]
+from = "1944-08-18"
+name = "Dan Spry"
+rank = "Major General"
+[[after.normandy.commonwealth]]
+from = "1944-07-03"
+name = "Günther von Kluge"
+rank = "Field Marshal"
+field = "Erwin Rommel, Army Group B"
+[[after.normandy.commonwealth]]
+from = "1944-07-18"
+name = "Günther von Kluge"
+rank = "Field Marshal"
+[[after.normandy.commonwealth]]
+from = "1944-08-17"
+name = "Walter Model"
+rank = "Field Marshal"
+[[after.normandy.inf243]]
+from = "1944-06-18"
+name = "Bernhard Klosterkemper"
+rank = "Colonel"
+[[after.normandy.inf91]]
+from = "1944-06-07"
+name = "Bernhard Klosterkemper"
+rank = "Colonel"
+[[after.normandy.inf91]]
+from = "1944-06-10"
+name = "Eugen König"
+rank = "Colonel"
+[[after.normandy.pz21]]
+from = "1944-08-01"
+name = "Edgar Feuchtinger"
+rank = "Lieutenant General"
+[[after.normandy.lehavre]]
+from = "1944-08-14"
+name = "Eberhard Wildermuth"
+rank = "Colonel"
+[[after.normandy.ss12]]
+from = "1944-06-14"
+name = "Kurt Meyer"
+rank = "Colonel"
+[[after.normandy.inf77]]
+from = "1944-06-18"
+name = "Rudolf Bacherer"
+rank = "Colonel"
+[[after.normandy.ss17]]
+from = "1944-06-18"
+name = "Otto Baum"
+rank = "Colonel"
+[[after.normandy.ss17]]
+from = "1944-08-01"
+name = "Otto Binge"
+rank = "Colonel"
+[[after.normandy.ss2]]
+from = "1944-07-28"
+name = "Otto Baum"
+rank = "Colonel"
+[[after.normandy.ss9]]
+from = "1944-07-10"
+name = "Sylvester Stadler"
+rank = "Colonel"
+[[after.normandy.inf277]]
+from = "1944-08-10"
+name = "Wilhelm Viebig"
+rank = "Colonel"
+[[after.normandy.inf331]]
+from = "1944-08-01"
+name = "Walter Steinmüller"
+rank = "Major General"
+[[after.normandy.pz9]]
+from = "1944-08-10"
+name = "Max Sperling"
+rank = "Colonel"

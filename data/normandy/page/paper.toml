@@ -1,0 +1,21 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# Thousands of people who only lived there died in this campaign. These two report, and make no jokes.
+[[paper]]
+side = 0
+style = "american"
+name = "The Beachhead Dispatch"
+motto = "News of the war"
+price = "Free to the troops"
+over = "From headquarters"
+sober = true
+
+[[paper]]
+side = 1
+style = "german"
+name = "Bericht aus der Normandie"
+english = "Report from Normandy"
+motto = ["Nachrichten von der Front", "News from the front"]
+price = ["Kostenlos an die Truppe", "Free to the troops"]
+over = ["Das Oberkommando gibt bekannt", "The High Command announces"]
+sober = true

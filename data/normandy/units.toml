@@ -1,0 +1,83 @@
+# Tanks, rated to fit beside the African ones, whose ratings are from the 1979 charts. All of these are our estimates. new
+# The units themselves are in campaign.toml. A point is a company of men, five tanks, or two batteries of guns.
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# The short 75 mm gun could not get through the front of a Panther. A few had a 76 mm gun from July.
+[tank.sherman]
+name = "M4 Sherman"
+gun = 7
+armour = 6
+attack = 5
+defence = 5
+fuel = 3.5
+wear = 0.7
+# One in four had the 17-pounder.
+[tank.firefly]
+name = "Sherman and Firefly"
+gun = 8
+armour = 6
+attack = 5
+defence = 5
+fuel = 3.5
+wear = 0.7
+# The 7th Armoured Division and the reconnaissance of the others.
+[tank.cromwell]
+name = "Cromwell"
+gun = 7
+armour = 6
+attack = 5
+defence = 4.8
+fuel = 3
+wear = 0.8
+# Slow, with thick armour in front.
+[tank.churchill]
+name = "Churchill"
+gun = 7
+armour = 8
+attack = 4.6
+defence = 5.6
+fuel = 3
+wear = 0.9
+[tank.panzer4]
+name = "Panzer IV"
+gun = 8
+armour = 5
+attack = 4.8
+defence = 5
+fuel = 3.2
+wear = 1.2
+[tank.panther]
+name = "Panther and Panzer IV"
+gun = 10
+armour = 8
+attack = 5.5
+defence = 6.5
+fuel = 4
+wear = 1.5
+# Assault guns have no turret, so they defend better than they attack.
+[tank.stug]
+name = "StuG III"
+gun = 8
+armour = 6
+attack = 4
+defence = 5.5
+fuel = 3
+wear = 1.1
+[tank.tiger]
+name = "Tiger I"
+gun = 12
+armour = 10
+attack = 6
+defence = 7.5
+fuel = 5.5
+wear = 2

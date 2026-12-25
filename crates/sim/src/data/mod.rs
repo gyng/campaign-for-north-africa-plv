@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 13] = [
+const THEATRES: [(&str, &str); 14] = [
     (
         "africa",
         files!(
@@ -140,6 +140,15 @@ const THEATRES: [(&str, &str); 13] = [
             "falklands/campaign"
         ),
     ),
+    (
+        "normandy",
+        files!(
+            "normandy/theatre",
+            "normandy/map",
+            "normandy/units",
+            "normandy/campaign"
+        ),
+    ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
 const MARK: &str = "#### ";
@@ -235,7 +244,8 @@ row!(TerrainRow {
     foot: f32,
     motor: f32,
     wear: f32,
-    shift: f32
+    shift: f32,
+    hide: i32,
 });
 row!(Way {
     road_foot: f32,
@@ -975,7 +985,7 @@ impl Rules {
             time: Time::read(&one("time")?)?,
             terrain: TERRAINS
                 .iter()
-                .map(|t| TerrainRow::read(&one(&format!("terrain.{t}"))?))
+                .map(|t| TerrainRow::read(&doc.table(&["terrain", &format!("terrain.{t}")])?))
                 .collect::<Result<_, _>>()?,
             way: Way::read(&one("way")?)?,
             ice: Ice::read(&one("ice")?)?,

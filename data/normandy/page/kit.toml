@@ -1,0 +1,20 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "german"
+guns = ["10.5 cm leFH 18", "10.5 cm leFH 18"]
+at = ["7.5 cm Pak 40 and 88 mm Flak", "8.8 cm Flak 18/36/37/41"]
+cars = ["Sd.Kfz. 222", "Leichter Panzerspähwagen"]
+
+[[kit]]
+nation = "commonwealth"
+guns = ["25-pounder", "Ordnance QF 25-pounder"]
+at = ["6-pounder and 17-pounder", "Ordnance QF 17-pounder"]
+cars = ["Armoured cars and Stuarts", "M3 Stuart"]
+
+[[kit]]
+nation = "american"
+guns = ["105 mm M2A1", "M101 howitzer"]
+at = ["57 mm M1", "Ordnance QF 6-pounder"]
+cars = ["M8 Greyhound and M5 Stuart", "M8 Greyhound"]
