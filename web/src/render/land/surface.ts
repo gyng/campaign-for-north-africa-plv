@@ -153,9 +153,15 @@ land = mix(land, scrubA, thorn * bush * (0.1 + 0.3 * rain));
 // Fields in strips. The pattern is finer than a pixel from afar, so there it becomes one colour.
 vec4 plot = texture(growth, vec3(at / PLOTS, 1.0), -1.0);
 float hedge = plot.g * HEDGE;
-float lines_ = (1.0 - smoothstep(EDGES * 0.7, EDGES * 1.2 + pixel * 0.9, hedge + (tiny.r - 0.5) * 0.006)) * (1.0 - 0.75 * smoothstep(0.02, 0.06, pixel));
-float blur = smoothstep(0.03, 0.09, pixel) * 0.7;
 float farm = smoothstep(0.35, 0.6, b.r);
+float brim = mix(EDGES, HEDGES, farm);
+#ifdef HEDGED
+// Between the hedges each field has a crop of its own. The open plain beyond is sown block by block, most of it with corn.
+plot.r = mix(0.66 + 0.33 * plot.b, plot.r, step(0.5, farm));
+plot.a = mix(plot.b, plot.a, step(0.5, farm));
+#endif
+float lines_ = (1.0 - smoothstep(brim * 0.7, brim * 1.2 + pixel * 0.9, hedge + (tiny.r - 0.5) * 0.006)) * (1.0 - 0.75 * smoothstep(0.02, 0.06, pixel));
+float blur = smoothstep(0.03, 0.09, pixel) * 0.7;
 float swamp = smoothstep(0.3, 0.6, a.a + (small.r - 0.5) * 0.3);
 float paddy = smoothstep(0.4, 0.6, b.a + (small.r - 0.5) * 0.12);
 float open = (1.0 - hills) * (1.0 - sand) * (1.0 - gravel) * (1.0 - swamp) * (1.0 - paddy);
@@ -606,6 +612,8 @@ function rules({ green }: Country) {
     PLOTS: n(green.plots.wide),
     HEDGE: n(HEDGE),
     EDGES: n(green.edges),
+    HEDGES: n(green.hedges ?? green.edges),
+    ...(green.hedges && { HEDGED: "1" }),
     CROPS: `vec3(${green.crops.map(n).join(", ")})`,
     TILLED: n(green.tilled),
     FLOODED: n(green.flooded),

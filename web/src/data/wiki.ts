@@ -2,7 +2,7 @@
 // The articles are in `data/<country>/page/links.toml`. What has none of its own has no line there.
 import type { Nation } from "./look.ts";
 import { KITS } from "./made/kit.ts";
-import { UNIT_PAGES } from "./made/links.ts";
+import { TOWN_PAGES, UNIT_PAGES } from "./made/links.ts";
 
 export * from "./made/links.ts";
 
@@ -15,6 +15,9 @@ export const wiki = (title: string) => {
 /** Two armies may have a division of the same number, so a name can have its theatre before it. */
 export const unitPage = (theatre: string, name: string) =>
   UNIT_PAGES[`${theatre}: ${name}`] ?? UNIT_PAGES[name];
+/** So may two countries have a town of the same name. */
+export const townPage = (theatre: string, name: string) =>
+  TOWN_PAGES[`${theatre}: ${name}`] ?? TOWN_PAGES[name];
 /** The rest of what a unit has, as its miniatures show it. */
 type Tools = Record<"guns" | "at" | "cars", readonly [name: string, page: string]>;
 export const KIT: Record<Nation, Tools> = {

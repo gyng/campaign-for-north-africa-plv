@@ -109,7 +109,7 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
     Marshal: stars(4),
   },
   polish: { "Brigadier General": stars(1) },
-  french: { "Brigadier General": stars(2) },
+  french: { "Brigadier General": stars(2), "Major General": stars(3) },
   // We found no reliable picture of the badges of the Indian National Army.
   azad: {},
   // Nor of those of the two Korean armies and the Turkish army in 1950.

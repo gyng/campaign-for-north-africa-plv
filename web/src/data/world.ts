@@ -16,6 +16,7 @@ export type World = {
     | "korea"
     | "luzon"
     | "malaya"
+    | "normandy"
     | "russia"
     | "vietnam";
 };
@@ -4523,6 +4524,7 @@ export const WORLD: World[] = [
     head: "Allies land in Normandy",
     text: "Allied troops under General Eisenhower have landed on the coast of Normandy from thousands of ships, after parachutists had come down in the night. Mr Churchill told the House that all is going to plan. The King asked for prayers.",
     page: "Normandy landings",
+    theatre: "normandy",
   },
   {
     date: "1944-06-07",
@@ -4608,6 +4610,7 @@ export const WORLD: World[] = [
     head: "Cherbourg has fallen",
     text: "American troops have taken Cherbourg, and the German General von Schlieben is a prisoner. It is the first large harbour that the Allies have won in France. The Germans have wrecked the quays, and it will take weeks to clear them.",
     page: "Battle of Cherbourg",
+    theatre: "normandy",
   },
   {
     date: "1944-06-28",
@@ -4632,6 +4635,7 @@ export const WORLD: World[] = [
     head: "Rundstedt loses command in France",
     text: "Berlin has announced that Field Marshal von Kluge takes command in the west in place of Field Marshal von Rundstedt. The reason given is his health. He is 68 and led the attack on France in 1940. The Allies now hold a broad strip of Normandy.",
     page: "July 1944",
+    theatre: "normandy",
   },
   {
     date: "1944-07-03",
@@ -4657,6 +4661,7 @@ export const WORLD: World[] = [
     head: "Caen reached after a month",
     text: "British and Canadian troops have entered the ruins of Caen, a month after the landing. Much of the city was destroyed by bombing. Thousands of people had found shelter in the great abbey of William the Conqueror, which was spared.",
     page: "Battle for Caen",
+    theatre: "normandy",
   },
   {
     date: "1944-07-10",
@@ -4736,6 +4741,7 @@ export const WORLD: World[] = [
     head: "Americans break out near St Lo",
     text: "After a very heavy air attack American tanks have broken through the German front west of St Lo in Normandy. They are moving south on the open roads. Some bombs fell short and killed American soldiers, among them General McNair.",
     page: "Operation Cobra",
+    theatre: "normandy",
   },
   {
     date: "1944-07-26",
@@ -4748,12 +4754,99 @@ export const WORLD: World[] = [
     head: "Coutances falls to American tanks",
     text: "American tanks have taken Coutances, near the west coast of Normandy, three days after they broke through at St Lo. Many Germans are caught between them and the sea. For the first time since the landing the front is moving fast.",
     page: "July 1944",
+    theatre: "normandy",
   },
   {
     date: "1944-07-31",
     head: "French airman and writer missing",
     text: "Antoine de Saint-Exupery, the French writer and pilot, has not come back from a flight over the south of France from Corsica. He was 44, too old by the rules to fly. Last year he published a tale for children about a little prince.",
     page: "Antoine de Saint-Exupéry",
+  },
+  {
+    date: "1944-08-01",
+    head: "Warsaw rises against the Germans",
+    text: "The Polish Home Army has risen in Warsaw while the guns of the Red Army can be heard from the other side of the Vistula. Whole quarters are in Polish hands. The fighters have few weapons, and ask London for more by air.",
+    page: "Warsaw Uprising",
+    theatre: "russia",
+  },
+  {
+    date: "1944-08-01",
+    head: "President Quezon dies in exile",
+    text: "Manuel Quezon, first President of the Commonwealth of the Philippines, has died in the United States at the age of 65. He had left Corregidor in 1942 and led a government in exile. Sergio Osmena takes his place.",
+    page: "Manuel L. Quezon",
+  },
+  {
+    date: "1944-08-01",
+    head: "Trams stand still in Philadelphia",
+    text: "White tram and bus workers in Philadelphia have stopped work because eight black men are to be trained as drivers. War factories are short of hands, for nobody can get to them. The union is against the strike, and Washington may send troops.",
+    page: "Philadelphia transit strike of 1944",
+  },
+  {
+    date: "1944-08-02",
+    head: "Turkey breaks with Berlin",
+    text: "Turkey has broken off relations with Germany. It has not declared war. Turkish chrome, which German steel works need, had already ceased to come in the spring.",
+    page: "August 1944",
+  },
+  {
+    date: "1944-08-03",
+    head: "Secondary school for all in England",
+    text: "A new law promises every child in England and Wales a place at a secondary school without fees. Mr Butler took it through Parliament. The age for leaving school is to go up to fifteen when there are teachers and rooms enough.",
+    page: "Education Act 1944",
+  },
+  {
+    date: "1944-08-04",
+    head: "Bridges of Florence blown up",
+    text: "The Germans have blown up the bridges over the Arno at Florence, and with them many old houses. Only the Ponte Vecchio with its shops was left, and the streets at both its ends are rubble. The Allies are on the south bank.",
+    page: "Ponte Vecchio",
+  },
+  {
+    date: "1944-08-04",
+    head: "Marshal Mannerheim is President",
+    text: "The Finnish parliament has made Marshal Mannerheim President after Mr Ryti stepped down. He is 77. Many expect that he will ask Moscow for terms, as he is not bound by the promises that Mr Ryti gave to Berlin.",
+    page: "Carl Gustaf Emil Mannerheim",
+    theatre: "finland",
+  },
+  {
+    date: "1944-08-05",
+    head: "Prisoners break out in Australia",
+    text: "More than a thousand Japanese prisoners rushed the wire of their camp at Cowra in New South Wales in the night, with blankets against the barbs. More than two hundred of them are dead, and four Australian soldiers. The rest are being brought back.",
+    page: "Cowra breakout",
+  },
+  {
+    date: "1944-08-09",
+    head: "A bear against forest fires",
+    text: "The Forest Service of the United States has chosen a bear in a ranger's hat to ask the public to be careful with fire. He is called Smokey. Most of the men who used to fight fires in the woods are in the forces.",
+    page: "Smokey Bear",
+  },
+  {
+    date: "1944-08-15",
+    head: "Allies land in the south of France",
+    text: "American and French troops have landed between Toulon and Cannes. Parachutists came down behind the coast before dawn. There was little resistance on most of the beaches, and the troops are already moving inland.",
+    page: "Operation Dragoon",
+  },
+  {
+    date: "1944-08-19",
+    head: "Sir Henry Wood dies",
+    text: "Sir Henry Wood, who conducted the promenade concerts in London for nearly fifty years, has died at the age of 75. He brought new music to people who could pay a shilling. The Queen's Hall, where it began, was destroyed by a bomb in 1941.",
+    page: "Henry Wood",
+  },
+  {
+    date: "1944-08-19",
+    head: "Australians vote against more powers",
+    text: "Australia has voted on whether the government in Canberra should keep fourteen of its wartime powers for five years of peace. Most people said no. Only two of the six states were in favour.",
+    page: "1944 Australian Post-War Reconstruction and Democratic Rights referendum",
+  },
+  {
+    date: "1944-08-19",
+    head: "Paris rises",
+    text: "Policemen and resistance fighters in Paris have taken the police headquarters and other buildings, and shots are fired in many streets. The railwaymen and the underground had already gone on strike. The Allies are still some way off.",
+    page: "Liberation of Paris",
+  },
+  {
+    date: "1944-08-21",
+    head: "Talks on a new league of nations",
+    text: "American, British and Soviet diplomats have met at Dumbarton Oaks, a house in Washington, to plan a body that will keep the peace after the war. China will join later, as the Soviet Union is not at war with Japan.",
+    page: "Dumbarton Oaks Conference",
   },
   {
     date: "1944-09-09",

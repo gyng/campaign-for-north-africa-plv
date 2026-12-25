@@ -34,6 +34,8 @@ export class Ground {
   private bears: [from: number, reach: number];
   /** The noise that clouds and their shadows share. */
   readonly dots: THREE.Texture;
+  /** How far a spot is from the edge of its field, where a country has hedges. */
+  readonly edge?: (x: number, z: number) => number;
   readonly rainfall: Rainfall;
   readonly uniforms = {
     time: { value: 0 },
@@ -106,6 +108,7 @@ export class Ground {
     const small = grain(renderer, green);
     prepared();
     this.dots = small.dots;
+    this.edge = small.edge;
     this.mesh = tiles(frame, this.land.tall, surface(this.land, small, this.uniforms));
   }
 

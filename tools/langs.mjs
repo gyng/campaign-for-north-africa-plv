@@ -23,6 +23,7 @@ const PAPERS = {
   finland: [],
   luzon: ["ja"],
   falklands: [],
+  normandy: ["de"],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

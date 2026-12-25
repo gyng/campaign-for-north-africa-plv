@@ -98,6 +98,14 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       WET,
     ],
   },
+  bocage: {
+    names: ["Clear", "Hot", "Storm", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "The surf is too high for landing craft, and nothing comes over the beaches. Movement is slow, and two in five aircraft stay down.",
+      "Roads are slow, less comes over the beaches, and two in five aircraft stay down.",
+    ],
+  },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {
     names: ["Clear", "Hot", "Hard frost", "Rain"],

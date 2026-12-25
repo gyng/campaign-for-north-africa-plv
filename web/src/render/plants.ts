@@ -68,6 +68,8 @@ type Rule = {
   /** The best chance that one grows in such soil, and the share of it at one spot. */
   chance(s: Soil): number;
   suits(p: Spot): number;
+  /** Moves to the edge of a field, where a country has hedges. */
+  hedge?: true;
 };
 /** Plants of one shape are drawn together, so juniper and olive share theirs. */
 type Sort = { levels: Level[]; patch: number; rules: Rule[]; turns?: string };
@@ -161,6 +163,21 @@ const desert = ({ flora: FLORA }: Country): Sort[] => [
   },
 ];
 
+/** The nearest place on the edge of a field, or nothing where that is too far. */
+function toHedge(edge: (x: number, z: number) => number, x: number, z: number): [number, number] | null {
+  const step = 0.012;
+  for (let k = 0; k < 6; k++) {
+    const off = edge(x, z);
+    if (off < 0.009) return [x, z];
+    const [dx, dz] = [edge(x + step, z) - edge(x - step, z), edge(x, z + step) - edge(x, z - step)];
+    const steep = Math.hypot(dx, dz);
+    // In the middle of a wide field no side is nearer than another.
+    if (steep < 1e-4) return null;
+    [x, z] = [x - (dx / steep) * off, z - (dz / steep) * off];
+  }
+  return null;
+}
+
 /** From here on the many crowns of the jungle are simpler still. */
 const AFAR = 18;
 /** Near and far shapes of a tree that the painted woods take over from. */
@@ -179,7 +196,46 @@ function wet({ flora, green }: Country): Sort[] {
   const birch = "#e4dfd2";
   // Too windy for any tree outside the gardens of a settlement: low heath, and tussocks of grass.
   const bare = !!green.runs;
+  const hedges = (s: Soil) =>
+    smoothstep(s.delta, 0.4, 0.6) * (1 - s.garden) * (1 - s.town) * (1 - s.marsh) * (1 - s.sand);
+  // Banks between small fields, with bushes on them and a tree here and there: oaks, ashes and elms, cut for their wood.
+  const banks: Sort[] = green.hedges
+    ? [
+        {
+          levels: [near(tree(-1, flora), 20)],
+          patch: 6,
+          rules: [
+            {
+              tries: 84,
+              size: [0.028, 0.044],
+              colour: woodA,
+              other: woodB,
+              hedge: true,
+              chance: (s) => hedges(s) * 0.95,
+              suits: under,
+            },
+          ],
+        },
+        {
+          levels: woods((fine) => leafy(fine, 0.4, flora.trunk), 11, 44),
+          patch: 8,
+          rules: [
+            {
+              tries: 22,
+              size: [0.07, 0.115],
+              colour: woodA,
+              other: woodB,
+              hedge: true,
+              chance: (s) => hedges(s) * 0.9,
+              suits: (p) => (under(p) ? 0.35 + 0.65 * smoothstep(p.clump, 0.35, 0.7) : 0),
+            },
+          ],
+          turns: SEASON.turned,
+        },
+      ]
+    : [];
   const sorts: Sort[] = [
+    ...banks,
     // One kind of undergrowth and one of reeds, everywhere.
     {
       levels: [near(tree(-1, flora), 24)],
@@ -510,7 +566,12 @@ export class Plants {
       for (let k = Math.floor(tries + roll()); k > 0; k--) {
         const luck = roll();
         if (luck > chance) continue;
-        const [x, z] = [cx + (roll() - 0.5) / COARSE, cz + (roll() - 0.5) / COARSE];
+        let [x, z] = [cx + (roll() - 0.5) / COARSE, cz + (roll() - 0.5) / COARSE];
+        if (rule.hedge) {
+          const found = ground.edge && toHedge(ground.edge, x, z);
+          if (!found) continue;
+          [x, z] = found;
+        }
         const y = ground.height(x, z);
         if (y < 0.022 || (kindC && (land.bank(x, z, true) < 0.03 || land.mark(x, z, 2) < -0.3))) continue;
         const spot = {

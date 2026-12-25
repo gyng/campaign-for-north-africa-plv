@@ -1,7 +1,7 @@
 // Places worth a look: fights, what your general wants, towns, and sights. A click goes there.
 import { useState } from "react";
 import { days, nearest, percent } from "../data/words.ts";
-import { TOWN_PAGES } from "../data/wiki.ts";
+import { townPage } from "../data/wiki.ts";
 import { type Desk, useDesk } from "./desk.ts";
 import { Pennant } from "./hood/Who.tsx";
 import { Choice } from "./kit.tsx";
@@ -101,7 +101,7 @@ function towns(desk: Desk): Row[] {
         name: t.name,
         about: facts.join(", "),
         side: side < 2 ? side : undefined,
-        page: TOWN_PAGES[t.name],
+        page: townPage(session.theatre.key, t.name),
         rank: (aim?.take.includes(i) || aim?.keep.includes(i) ? 10 : 0) + t.size,
         go: () => {
           desk.inspect("town", i);

@@ -378,6 +378,7 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - kyushu: the D51 pulled Japan's goods trains.
  * - vietnam: the railway of South Vietnam ran small American diesels. We have no model of one, so an engine of the metre gauge from the
  *   colonies stands for them. No trains of the North reach this map.
+ * - normandy: the Americans brought engines with eight driving wheels, much like the British austerity, and used French wagons.
  * - luzon: the Manila Railroad had engines from Britain and America. Japan ran what it took. Which classes is a guess.
  * - finland: the Tk3 was the usual goods engine of the Finnish State Railways, and both countries have the same gauge.
  * - korea: both sides ran the engines that the railway had before the country was divided.
@@ -430,6 +431,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   finland: [
     ["e", 7, SOVIET, "НКПС|615-204"],
     ["tk3", 6, { ...SOVIET, body: "#7d4030" }, "V. R.|G 41 208"],
+  ],
+  normandy: [
+    ["austerity", 6.4, EUROPE, "S.N.C.F.|217 604"],
+    ["br50", 7.4, EUROPE, "Deutsche Reichsbahn|Kassel 23 817"],
   ],
 };
 export const EARLY: Set_ = ["mogul", 5.8, BRITAIN, "E.S.R.|18342"];

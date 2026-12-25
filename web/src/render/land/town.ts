@@ -17,6 +17,7 @@ import { along, type Yard } from "./rails.ts";
 import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
+import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
@@ -33,6 +34,8 @@ export const SHAPES = {
   ...TAIGA_MONUMENTS,
   ...PEAT_HOUSES,
   ...PEAT_MONUMENTS,
+  ...BOCAGE_HOUSES,
+  ...BOCAGE_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -315,6 +318,30 @@ const STYLES: Record<Look, Style> = {
     from: 1,
     farms: [["tinhouse", 1]],
   },
+  // Normandy: stone and slate in the towns, long farms in the hedgerows.
+  bocage: {
+    plans: ["ribbon", "ribbon", "rings"],
+    core: [
+      ["maison", 0.94],
+      ["offices", 1],
+    ],
+    inner: [
+      ["maison", 0.75],
+      ["longere", 1],
+    ],
+    outer: [
+      ["longere", 0.62],
+      ["maison", 0.84],
+      ["ferme", 1],
+    ],
+    holy: "clocher",
+    from: 1,
+    also: [["works", 3]],
+    farms: [
+      ["longere", 0.6],
+      ["ferme", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -402,6 +429,29 @@ const KARELIA: Style = {
   ],
   holy: "tsasouna",
 };
+/** East of the Dives the walls were of timber and clay. */
+const AUGE: Style = {
+  ...STYLES.bocage,
+  core: [
+    ["colombage", 0.6],
+    ["maison", 1],
+  ],
+  inner: [
+    ["colombage", 0.7],
+    ["maison", 1],
+  ],
+  outer: [
+    ["colombage", 0.7],
+    ["longere", 1],
+  ],
+  farms: [
+    ["colombage", 0.7],
+    ["longere", 1],
+  ],
+};
+const TIMBER = /^(lisieux|vimoutiers|pontleveque|bernay|troarn|laigle|mortagne)$/;
+/** The beaches of 6 June 1944, where nobody had a harbour. The two that got one were towed over: see render/mulberry.ts. */
+export const BEACHES = /^(utah|omaha|arromanches|courseulles|ouistreham)$/;
 /** Places on the Falklands where nobody lived. The hills among them have only rocks on top. */
 const HILLS = /^(sapper|wireless|tumbledown|william|longdon|twosisters|harriet|kent|challenger|fanning)$/;
 const EMPTY = /^(airport|camilla|swan)$/;
@@ -459,6 +509,7 @@ const STATIONS: Record<Look, Building> = {
   taiga: "stopTaiga",
   // There were no railways.
   peat: "stopTaiga",
+  bocage: "stopPolder",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;
@@ -575,10 +626,15 @@ export class Planner {
       this.style = EASTERN.test(t.key) ? KARELIA : STYLES.taiga;
       this.holy = t.size > 2 && EASTERN.test(t.key) ? "domes" : this.style.holy;
     }
+    if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
     if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
     if (land.look === "peat" && EMPTY.test(t.key)) return null;
+    const beach = this.theatre === "normandy" && BEACHES.test(t.key);
+    if (beach) this.surf(x, z, roll);
+    // Nobody lived behind Utah Beach.
+    if (beach && t.key === "utah") return null;
     // Streets follow the road.
     let street = 0.3 + roll();
     let least = 9;
@@ -665,6 +721,7 @@ export class Planner {
         this.streets.push({ ...s, points: s.points.slice(first, s.points.findLastIndex(lived) + 1) });
     }
     if (bay && jetty) this.landing(x, z, bay);
+    else if (beach) return bay;
     else if (bay) this.harbour(t, x, z, bay, roll);
     if (t.fort > 0 && t.port > 0 && t.size < 4) this.defences(x, z, RING[Math.min(t.fort, 3)], roll);
     return t.port > 0 ? bay : null;
@@ -680,6 +737,23 @@ export class Planner {
         this.put("crag", px, pz, turn + (roll() - 0.5) * 0.6, 0.11 + roll() * 0.05);
     }
     return null;
+  }
+  /** Rows of obstacles where the tide comes in, on every piece of shore close by. */
+  private surf(x: number, z: number, roll: () => number) {
+    const done: Point[] = [];
+    for (let k = 0; k < 900; k++) {
+      const [a, r] = [roll() * 6.28, 0.25 + roll() * 1.3];
+      const [px, pz] = [x + Math.cos(a) * r, z + Math.sin(a) * r];
+      const at = (dx: number, dz: number) => this.ground.height(px + dx, pz + dz);
+      if (Math.abs(at(0, 0) + 0.004) > 0.006 || done.some((o) => Math.hypot(o[0] - px, o[1] - pz) < 0.26))
+        continue;
+      const [dx, dz] = [at(0.08, 0) - at(-0.08, 0), at(0, 0.08) - at(0, -0.08)];
+      // Flat ground that is as low is a marsh, and not a beach.
+      if (Math.hypot(dx, dz) < 0.004) continue;
+      done.push([px, pz]);
+      // They stood along the water. The stakes were furthest out.
+      this.put("obstacles", px, pz, Math.atan2(-dx, -dz), 0.1, undefined, 0);
+    }
   }
   /** A jetty, from the last dry ground on the way to the water. */
   private landing(x: number, z: number, bay: Point) {
@@ -861,6 +935,7 @@ export class Planner {
   /** Farms and hamlets on the open land and between the fields. */
   farms() {
     if (this.theatre === "finland") this.style = STYLES.taiga;
+    if (this.theatre === "normandy") this.style = STYLES.bocage;
     const { land } = this.ground;
     const { green } = land.country;
     if (!green) return;
@@ -880,7 +955,8 @@ export class Planner {
       for (let k = 0; k < houses; k++) {
         const [px, pz] = [x + Math.cos(turn + k * 2.2) * 0.12 * k, z + Math.sin(turn + k * 2.2) * 0.12 * k];
         if (!this.dry(px, pz) || !this.dry(px, pz + 0.05) || land.wayOff(px, pz) < 0.1) continue;
-        const what = pick(this.style.farms, roll());
+        const timber = this.theatre === "normandy" && x > 36 && z < 32;
+        const what = pick((timber ? AUGE : this.style).farms, roll());
         const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
         this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll(), what));
       }

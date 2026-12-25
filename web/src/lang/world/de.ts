@@ -534,6 +534,326 @@ const ABROAD: Abroad = {
     "Hörspiel zum Tag der Grundrechte",
     "Alle großen Rundfunknetze Amerikas brachten dasselbe Hörspiel zum 150. Jahrestag der Bill of Rights, der amerikanischen Grundrechte. Orson Welles und James Stewart wirkten mit, am Schluß sprach Präsident Roosevelt. Man schätzt, daß etwa sechzig Millionen Menschen zuhörten.",
   ],
+  "1944-05-18 Polish flag on Monte Cassino": [
+    "Polnische Fahne auf Monte Cassino",
+    "Polnische Truppen haben ihre Fahne auf den Trümmern des Klosters Monte Cassino gehißt. Es ist die vierte Schlacht dort seit Januar. Der Weg nach Rom durch das Tal des Liri ist offen. Viele Polen liegen an den Hängen.",
+  ],
+  "1944-05-19 Escaped airmen shot by Germans": [
+    "Geflohene Flieger erschossen",
+    "Herr Eden hat im Unterhaus mitgeteilt, daß 47 Offiziere der britischen Luftwaffe nach einer Massenflucht aus einem deutschen Lager im März erschossen worden sind. Die Nachricht kam über die Schweiz. Die Regierung glaubt nicht, daß sie sich der Festnahme widersetzten.",
+  ],
+  "1944-05-20 American Communists end their party": [
+    "Amerikas Kommunisten lösen ihre Partei auf",
+    "Die Kommunistische Partei der Vereinigten Staaten hat sich in New York aufgelöst und will als politische Vereinigung weiterbestehen. Ihr Führer Earl Browder sagt, Kapitalismus und Kommunismus könnten nach dem Kriege in Frieden nebeneinander leben.",
+  ],
+  "1944-05-21 Judge speaks on liberty": [
+    "Ein Richter spricht über die Freiheit",
+    "Richter Learned Hand sprach im Central Park in New York vor einer riesigen Menge, darunter viele neue Bürger. Die Freiheit wohne in den Herzen der Menschen, sagte er, und wenn sie dort sterbe, könne kein Gesetz sie retten. Überall fragt man nach Abschriften.",
+  ],
+  "1944-05-23 Iceland votes to be a republic": [
+    "Island stimmt für die Republik",
+    "Mehr als 98 von hundert Isländern haben dafür gestimmt, die Verbindung mit der dänischen Krone zu lösen und eine Republik zu werden. Fast jeder ging zur Wahl. Der neue Staat soll nächsten Monat auf dem alten Feld von Thingvellir ausgerufen werden.",
+  ],
+  "1944-05-23 Allies break out at Anzio": [
+    "Durchbruch der Alliierten bei Anzio",
+    "Nach vier Monaten haben die Truppen im Brückenkopf von Anzio südlich von Rom den Ring um sie durchbrochen. Amerikanische Verbände trafen bald auf andere, die von Süden an der Küste heraufgekommen waren. General Alexander hat wieder eine einzige Front.",
+  ],
+  "1944-05-25 Marshal Tito escapes parachutists": [
+    "Marschall Tito entkommt",
+    "Bei Drvar in Bosnien sind deutsche Fallschirmjäger und Lastensegler gelandet, um Marschall Tito in seiner Höhle zu fangen. Er entkam durch einen Spalt im Fels. Churchills Sohn Randolph war bei der dortigen Mission. Die Wachen kämpften, bis Hilfe kam.",
+  ],
+  "1944-05-27 Americans land on Biak": [
+    "Amerikaner landen auf Biak",
+    "Amerikanische Truppen sind auf der Insel Biak vor Niederländisch-Neuguinea gelandet. Die Japaner ließen sie an Land kommen und schossen dann aus Höhlen in den Klippen. Panzer kämpften dort gegen Panzer. Von den Flugplätzen aus sind die Philippinen zu erreichen.",
+  ],
+  "1944-05-30 De Valera has his majority back": [
+    "De Valera hat wieder die Mehrheit",
+    "Herr de Valera ließ neu wählen, nachdem er eine Abstimmung über ein Verkehrsgesetz verloren hatte, und hat wieder eine klare Mehrheit. Daß er im März die amerikanische Note ablehnte, scheint ihm geholfen zu haben. Den anderen Parteien fehlte das Geld.",
+  ],
+  "1944-06-01 Professor wins election in Cuba": [
+    "Professor gewinnt Wahl in Kuba",
+    "Dr. Ramon Grau San Martin, Professor der Medizin, ist zum Präsidenten von Kuba gewählt worden. Er schlug den Bewerber des Präsidenten Batista, der das Ergebnis anerkennen will. Dr. Grau hatte 1933 vier Monate lang regiert.",
+  ],
+  "1944-06-02 Train crew save a town": [
+    "Eisenbahner retten eine Stadt",
+    "Bei Soham in Cambridgeshire geriet in einem Zug ein Wagen mit Bomben in Brand. Lokführer und Heizer kuppelten ihn ab und zogen ihn von den übrigen fort, ehe er explodierte. Der Heizer und ein Stellwerker kamen um. Die Stadt ist beschädigt, aber sie steht.",
+  ],
+  "1944-06-03 De Gaulle's committee is a government": [
+    "De Gaulles Ausschuß nennt sich Regierung",
+    "Der französische Ausschuß in Algier nennt sich jetzt Provisorische Regierung der Französischen Republik. An der Spitze steht General de Gaulle. London und Washington haben nicht zugestimmt. Der General ist gebeten worden, nach England zu kommen.",
+  ],
+  "1944-06-04 American troops enter Rome": [
+    "Amerikaner in Rom",
+    "Amerikanische Truppen sind in Rom eingerückt. Die Deutschen hatten die Stadt ohne Schlacht verlassen, und die Tiberbrücken sind ganz. Große Mengen zogen zum Petersplatz, um den Papst zu hören.",
+  ],
+  "1944-06-05 King of Italy hands over to his son": [
+    "König von Italien übergibt an seinen Sohn",
+    "König Viktor Emanuel hat einen Tag nach dem Einzug der Alliierten in Rom die meisten seiner Rechte seinem Sohn, Prinz Umberto, übertragen. Die Parteien wollten nicht unter ihm dienen, weil er so lange mit Mussolini gearbeitet hatte. Seinen Titel behält er.",
+  ],
+  "1944-06-07 Judy Garland divorces": [
+    "Judy Garland geschieden",
+    "Die Filmschauspielerin Judy Garland, 21 Jahre alt, ist in Los Angeles von dem Komponisten David Rose geschieden worden. Sie waren drei Jahre verheiratet. Eben hat sie einen Film über eine Familie in St. Louis zur Zeit der Weltausstellung von 1904 beendet.",
+  ],
+  "1944-06-10 Boy of 15 pitches in big league": [
+    "Fünfzehnjähriger in der ersten Liga",
+    "Joe Nuxhall, 15 Jahre alt und noch auf der Schule, hat für Cincinnati gegen St. Louis Baseball gespielt. Er ist der jüngste Spieler der großen Ligen in diesem Jahrhundert. So viele Männer sind im Krieg, daß die Vereine fast jeden nehmen. St. Louis gewann 18 zu 0.",
+  ],
+  "1944-06-12 Roosevelt asks for more war loans": [
+    "Roosevelt bittet um neue Kriegsanleihe",
+    "Präsident Roosevelt hat am Rundfunk die fünfte Kriegsanleihe eröffnet und jeden Amerikaner gebeten, sie zu zeichnen. Es geht um sechzehn Milliarden Dollar. Vor weniger als einer Woche hatte er mit dem Lande für die Landung in Frankreich gebetet.",
+  ],
+  "1944-06-13 Pilotless aircraft fall on London": [
+    "Flugzeuge ohne Piloten über London",
+    "Gegen den Süden Englands fliegen seit einigen Tagen deutsche Flugkörper ohne Piloten. Sie klingen wie ein Motorrad, und wenn das Geräusch aufhört, fallen sie und explodieren. Einige treffen London bei Tag und bei Nacht. Geschütze und Jäger holen viele herunter.",
+  ],
+  "1944-06-14 Women ask for a voice in the peace": [
+    "Frauen wollen beim Frieden mitreden",
+    "Frau Eleanor Roosevelt hat im Weißen Haus eine Tagung darüber eröffnet, welchen Anteil Frauen am Frieden haben sollen. Frauen aus vielen Verbänden wollen zu den Sitzungen entsandt werden, auf denen die Welt nach dem Kriege geplant wird.",
+  ],
+  "1944-06-15 Socialists win a Canadian province": [
+    "Sozialisten gewinnen kanadische Provinz",
+    "Die Partei C.C.F. hat in Saskatchewan 47 von 52 Sitzen gewonnen. Ihr Führer Tommy Douglas ist Baptistenprediger und war einmal Boxer. Es wird die erste sozialistische Regierung in Nordamerika. Er verspricht freie Behandlung im Krankenhaus.",
+  ],
+  "1944-06-15 Americans land in the Marianas": [
+    "Amerikaner landen auf den Marianen",
+    "Amerikanische Marineinfanterie ist auf Saipan in den Marianen gelandet, keine 2400 Kilometer von Tokio. Die Kämpfe sind schwer. In derselben Nacht flogen sehr große neue Bomber von China aus gegen das Stahlwerk von Yawata in Japan.",
+  ],
+  "1944-06-17 A republic is declared at Thingvellir": [
+    "Republik in Thingvellir ausgerufen",
+    "Island hat sich in Thingvellir, wo vor mehr als tausend Jahren sein Parlament zum erstenmal zusammentrat, zur Republik erklärt. Es regnete auf die Menge. König Christian schickte aus Kopenhagen gute Wünsche. Sveinn Björnsson ist der erste Präsident.",
+  ],
+  "1944-06-19 Japan loses hundreds of aircraft": [
+    "Japan verliert Hunderte Flugzeuge",
+    "Amerikanische Jäger haben westlich der Marianen an einem Tage Hunderte japanischer Flugzeuge abgeschossen und selbst wenige verloren. Am nächsten Tage folgten sie in der Dämmerung der Flotte selbst und landeten im Dunkeln bei Scheinwerferlicht.",
+  ],
+  "1944-06-22 College and homes for soldiers": [
+    "Studium und Haus für Soldaten",
+    "Präsident Roosevelt hat ein Gesetz unterzeichnet, das amerikanischen Soldaten nach der Heimkehr helfen soll. Sie können auf Staatskosten studieren, Geld für Haus oder Hof leihen und Wochengeld bekommen, solange sie Arbeit suchen.",
+  ],
+  "1944-06-22 Red Army attacks in White Russia": [
+    "Rote Armee greift in Weißrußland an",
+    "Auf den Tag drei Jahre nach dem deutschen Einmarsch hat die Rote Armee in Weißrußland eine große Offensive begonnen. Witebsk und Bobruisk sind nach wenigen Tagen eingeschlossen. Hinter der Front sprengten Partisanen an Tausenden von Stellen die Gleise.",
+  ],
+  "1944-06-23 Tornadoes strike West Virginia": [
+    "Wirbelstürme in West Virginia",
+    "Wirbelstürme sind über die Berge von West Virginia und Pennsylvania gezogen, wo man glaubte, daß es dort keine gebe. Am schwersten traf es die Bergarbeiterstadt Shinnston. In der Gegend sind etwa 150 Menschen umgekommen.",
+  ],
+  "1944-06-25 Dead poet never lived": [
+    "Toter Dichter hat nie gelebt",
+    "Eine australische Zeitschrift widmete ein ganzes Heft dem Dichter Ern Malley, der unbekannt gestorben sein sollte. Zwei Soldaten sagen nun, sie hätten ihn und alle Gedichte an einem Nachmittag erfunden, zum Teil aus einem Bericht über Mücken. Die Kritiker streiten.",
+  ],
+  "1944-06-28 Dewey to stand against Roosevelt": [
+    "Dewey tritt gegen Roosevelt an",
+    "Die Republikaner haben in Chicago den Gouverneur von New York, Thomas Dewey, bei nur einer Gegenstimme zum Bewerber um die Präsidentschaft gewählt. Er ist 42 und wurde bekannt, weil er Verbrecherbanden ins Gefängnis brachte. Sein Stellvertreter soll Gouverneur Bricker aus Ohio werden.",
+  ],
+  "1944-07-01 Nations meet to plan money": [
+    "44 Staaten planen das Geld",
+    "Vertreter von 44 Staaten sind in einem Hotel in Bretton Woods in New Hampshire zusammengekommen, um das Geldwesen der Welt nach dem Kriege zu planen. Lord Keynes führt die Briten. Man will einen Fonds für feste Währungen und eine Bank für den Wiederaufbau.",
+  ],
+  "1944-07-02 Jazz in a concert hall": [
+    "Jazz im Konzertsaal",
+    "Norman Granz füllte an einem Sonntagnachmittag einen Konzertsaal in Los Angeles mit Jazz. Unter den Musikern waren Nat Cole und Illinois Jacquet. Schwarze und Weiße saßen nebeneinander. Das Geld geht an junge Mexikaner, die nach einem zweifelhaften Prozeß in Haft sind.",
+  ],
+  "1944-07-03 Minsk is taken": [
+    "Minsk genommen",
+    "Die Rote Armee hat Minsk genommen, die Hauptstadt Weißrußlands. Ein großer Teil der deutschen Armeen in der Mitte der Front ist östlich davon abgeschnitten. In weniger als zwei Wochen sind die Russen um mehr als 240 Kilometer vorgerückt.",
+  ],
+  "1944-07-06 Circus tent burns in Connecticut": [
+    "Zirkuszelt brennt in Connecticut",
+    "Das große Zelt des Zirkus Ringling fing in Hartford in Connecticut während der Nachmittagsvorstellung Feuer und war in zehn Minuten verbrannt. Weit über hundert Menschen kamen um, die meisten Kinder. Die Leinwand war mit Wachs und Benzin getränkt.",
+  ],
+  "1944-07-06 Churchill gives toll of flying bombs": [
+    "Churchill nennt Opfer der Flugbomben",
+    "Herr Churchill hat im Unterhaus gesagt, daß die Flugbomben bisher 2752 Menschen getötet haben. Etwa ebenso viele Bomben sind abgeschossen worden. London werde sich davon nicht beugen lassen, und Kinder dürften wieder aufs Land geschickt werden.",
+  ],
+  "1944-07-10 Mothers and children leave London": [
+    "Mütter und Kinder verlassen London",
+    "Mehr als vierzigtausend Mütter und Kinder haben wegen der Flugbomben London verlassen. Es ist das zweite Mal in diesem Kriege, daß Familien sich trennen müssen. Züge bringen sie nach Norden und Westen, wo Fremde ihnen Zimmer geben.",
+  ],
+  "1944-07-11 National League have the better night": [
+    "National League gewinnt",
+    "Im Baseball hat die National League in Pittsburgh die American League mit sieben zu eins geschlagen. Phil Cavarretta aus Chicago erreichte fünfmal das Mal. Von dem Geld werden Schläger und Bälle für Soldaten gekauft. Viele der besten Spieler sind in Übersee.",
+  ],
+  "1944-07-13 Vilna taken by the Red Army": [
+    "Rote Armee nimmt Wilna",
+    "Wilna ist nach tagelangen Straßenkämpfen an die Rote Armee gefallen. Auch polnische Soldaten der Heimatarmee kämpften dort gegen die Deutschen. Wem die Stadt nach dem Kriege gehören soll, Polen oder der Sowjetunion, bleibt offen.",
+  ],
+  "1944-07-16 Brazilian soldiers land in Italy": [
+    "Brasilianer landen in Italien",
+    "Die ersten fünftausend Soldaten aus Brasilien sind in Neapel an Land gegangen. Sie sollen neben der amerikanischen Fünften Armee kämpfen. Noch nie sind Truppen aus Südamerika in einen Krieg nach Europa geschickt worden. Ihr Abzeichen ist eine Schlange, die Pfeife raucht.",
+  ],
+  "1944-07-17 German prisoners march in Moscow": [
+    "Deutsche Gefangene ziehen durch Moskau",
+    "Etwa 57 000 deutsche Gefangene aus Weißrußland, voran ihre Generäle, sind durch die Straßen von Moskau geführt worden. Die Leute sahen fast ohne ein Wort zu. Danach spülten Sprengwagen die Straße.",
+  ],
+  "1944-07-17 Ammunition ships blow up": [
+    "Munitionsschiffe fliegen in die Luft",
+    "In Port Chicago in Kalifornien sind zwei Schiffe explodiert, die mit Munition beladen wurden. Mehr als 300 Mann kamen um, zwei von dreien waren schwarze Matrosen. Man spürte den Schlag noch in San Franzisko, fast fünfzig Kilometer entfernt.",
+  ],
+  "1944-07-18 Tojo's cabinet resigns in Tokyo": [
+    "Tojos Kabinett tritt zurück",
+    "General Tojo, der Japan in den Krieg mit Amerika führte, ist nach dem Verlust von Saipan mit seinem ganzen Kabinett zurückgetreten. General Koiso und Admiral Yonai sollen ein neues bilden. Tokio spricht von einer großen Krise der Nation.",
+  ],
+  "1944-07-20 Bomb goes off near Hitler": [
+    "Bombe bei Hitler",
+    "Im Hauptquartier Hitlers ist eine Bombe explodiert. Er wurde nur leicht verletzt und sprach in der Nacht im Rundfunk. Er beschuldigt eine kleine Gruppe von Offizieren und sagt, Oberst von Stauffenberg habe die Bombe gelegt. Es gibt viele Verhaftungen.",
+  ],
+  "1944-07-20 Long film about waiting at home": [
+    "Langer Film vom Warten daheim",
+    "In New York läuft der Film Since You Went Away. Claudette Colbert spielt die Frau eines Offiziers, die einen Untermieter nimmt und auf einer Werft arbeitet, solange er im Krieg ist. Er dauert fast drei Stunden. Shirley Temple, jetzt 16, spielt eine Tochter.",
+  ],
+  "1944-07-21 Truman chosen to stand with Roosevelt": [
+    "Truman soll Roosevelts Stellvertreter werden",
+    "Die Demokraten haben Präsident Roosevelt in Chicago für eine vierte Amtszeit aufgestellt. Vizepräsident Wallace ließen sie nach langem Streit fallen und wählten Senator Harry Truman aus Missouri, der sich als Jäger von Verschwendung in der Rüstung einen Namen machte.",
+  ],
+  "1944-07-22 Plan agreed at Bretton Woods": [
+    "Einigung in Bretton Woods",
+    "Die Tagung von Bretton Woods schloß mit einem Plan für einen Fonds und eine Bank für die Welt. In der Mitte stehen der Dollar und das Gold zu 35 Dollar die Unze. Die Parlamente müssen noch zustimmen. Die Russen unterschrieben nach einigen Stunden des Zweifels.",
+  ],
+  "1944-07-24 Americans land on Tinian": [
+    "Amerikaner landen auf Tinian",
+    "Amerikanische Marineinfanterie ist auf Tinian gelandet, der Nachbarinsel von Saipan in den Marianen. Sie kam an zwei schmalen Stränden im Norden an Land, wo die Japaner sie nicht erwartet hatten. Die Insel ist flach und hat gute Flugplätze.",
+  ],
+  "1944-07-26 Old Shah of Persia dies in exile": [
+    "Alter Schah von Persien im Exil gestorben",
+    "Resa Schah, der Persien regierte, bis vor drei Jahren britische und sowjetische Truppen einmarschierten, ist in Johannesburg mit 66 Jahren gestorben. Er baute die Bahn vom Golf zum Kaspischen Meer und verbot den Schleier. Sein Sohn sitzt auf dem Thron.",
+  ],
+  "1944-07-31 French airman and writer missing": [
+    "Französischer Flieger und Dichter vermißt",
+    "Antoine de Saint-Exupéry, der französische Schriftsteller und Flieger, ist von einem Flug von Korsika über Südfrankreich nicht zurückgekehrt. Er war 44 und nach den Vorschriften zu alt zum Fliegen. Im vorigen Jahr erschien sein Märchen von einem kleinen Prinzen.",
+  ],
+  "1944-08-01 Warsaw rises against the Germans": [
+    "Warschau erhebt sich",
+    "Die polnische Heimatarmee hat sich in Warschau erhoben, während jenseits der Weichsel schon die Geschütze der Roten Armee zu hören sind. Ganze Stadtteile sind in polnischer Hand. Den Kämpfern fehlen Waffen. Sie bitten London um Hilfe aus der Luft.",
+  ],
+  "1944-08-01 President Quezon dies in exile": [
+    "Präsident Quezon im Exil gestorben",
+    "Manuel Quezon, der erste Präsident des Commonwealth der Philippinen, ist im Alter von 65 Jahren in den Vereinigten Staaten gestorben. Er hatte 1942 Corregidor verlassen und führte eine Regierung im Exil. Sein Nachfolger ist Sergio Osmena.",
+  ],
+  "1944-08-01 Trams stand still in Philadelphia": [
+    "Straßenbahnen in Philadelphia stehen still",
+    "Weiße Arbeiter der Straßenbahnen und Omnibusse in Philadelphia haben die Arbeit niedergelegt, weil acht Schwarze zu Fahrern ausgebildet werden sollen. In den Rüstungswerken fehlen Hände, denn niemand kommt mehr hin. Die Gewerkschaft ist gegen den Streik.",
+  ],
+  "1944-08-02 Turkey breaks with Berlin": [
+    "Türkei bricht mit Berlin",
+    "Die Türkei hat die Beziehungen zu Deutschland abgebrochen. Den Krieg hat sie nicht erklärt. Türkisches Chrom, das die deutschen Stahlwerke brauchen, kam schon seit dem Frühjahr nicht mehr.",
+  ],
+  "1944-08-03 Secondary school for all in England": [
+    "Höhere Schule für alle in England",
+    "Ein neues Gesetz verspricht jedem Kind in England und Wales einen Platz an einer höheren Schule ohne Schulgeld. Herr Butler brachte es durch das Parlament. Die Schulpflicht soll bis zum fünfzehnten Jahr dauern, sobald es genug Lehrer und Räume gibt.",
+  ],
+  "1944-08-04 Bridges of Florence blown up": [
+    "Brücken von Florenz gesprengt",
+    "In Florenz sind die Brücken über den Arno gesprengt worden und mit ihnen viele alte Häuser. Nur der Ponte Vecchio mit seinen Läden blieb stehen, doch die Straßen an beiden Enden liegen in Trümmern. Die Alliierten stehen am Südufer.",
+  ],
+  "1944-08-04 Marshal Mannerheim is President": [
+    "Marschall Mannerheim ist Präsident",
+    "Der finnische Reichstag hat Marschall Mannerheim zum Präsidenten gemacht, nachdem Herr Ryti zurückgetreten war. Er ist 77 Jahre alt. Viele erwarten, daß er in Moskau nach den Bedingungen fragt, denn an Rytis Zusagen an Berlin ist er nicht gebunden.",
+  ],
+  "1944-08-05 Prisoners break out in Australia": [
+    "Ausbruch aus Lager in Australien",
+    "Mehr als tausend japanische Gefangene stürmten bei Nacht den Stacheldraht ihres Lagers bei Cowra in Neusüdwales und warfen Decken darüber. Mehr als zweihundert von ihnen und vier australische Soldaten sind tot. Die übrigen werden zurückgebracht.",
+  ],
+  "1944-08-09 A bear against forest fires": [
+    "Ein Bär gegen Waldbrände",
+    "Die Forstverwaltung der Vereinigten Staaten läßt künftig einen Bären mit Försterhut um Vorsicht mit dem Feuer bitten. Er heißt Smokey. Die meisten Männer, die sonst Waldbrände löschten, sind Soldaten.",
+  ],
+  "1944-08-15 Allies land in the south of France": [
+    "Landung in Südfrankreich",
+    "Amerikanische und französische Truppen sind zwischen Toulon und Cannes gelandet. Vor Tagesanbruch kamen Fallschirmjäger hinter der Küste herunter. An den meisten Stränden gab es wenig Widerstand, und die Truppen rücken schon ins Land vor.",
+  ],
+  "1944-08-19 Sir Henry Wood dies": [
+    "Sir Henry Wood gestorben",
+    "Sir Henry Wood, der fast fünfzig Jahre lang die Promenadenkonzerte in London leitete, ist mit 75 Jahren gestorben. Er brachte neue Musik zu Leuten mit wenig Geld. Die Queen's Hall, in der es begann, wurde 1941 von einer Bombe zerstört.",
+  ],
+  "1944-08-19 Australians vote against more powers": [
+    "Australier gegen mehr Vollmachten",
+    "Australien hat darüber abgestimmt, ob die Regierung in Canberra vierzehn ihrer Vollmachten aus dem Kriege noch fünf Friedensjahre behalten soll. Die meisten sagten nein. Nur zwei der sechs Staaten waren dafür.",
+  ],
+  "1944-08-19 Paris rises": [
+    "Aufstand in Paris",
+    "In Paris haben Polizisten und Widerstandskämpfer die Polizeipräfektur und andere Gebäude besetzt, und in vielen Straßen wird geschossen. Eisenbahner und Untergrundbahn streikten schon vorher. Die Alliierten stehen noch ein Stück entfernt.",
+  ],
+  "1944-08-21 Talks on a new league of nations": [
+    "Gespräche über einen neuen Völkerbund",
+    "Diplomaten aus Amerika, Großbritannien und der Sowjetunion sind in Dumbarton Oaks, einem Haus in Washington, zusammengekommen, um eine Einrichtung zu planen, die nach dem Kriege den Frieden wahrt. China kommt später hinzu, denn die Sowjetunion führt keinen Krieg gegen Japan.",
+  ],
+  "1944-06-06 Three airborne divisions land in the night, and five more come over the beaches from Utah to Sword. By evening about 156,000 men are in France.":
+    [
+      "In der Nacht landen drei Luftlandedivisionen, am Morgen kommen fünf weitere Divisionen über die Strände von Utah bis Sword. Am Abend sind etwa 156 000 Mann in Frankreich.",
+    ],
+  "1944-06-07 British troops enter Bayeux. It is the first town in France to be free, and it is hardly damaged.":
+    [
+      "Britische Truppen rücken in Bayeux ein. Es ist die erste freie Stadt in Frankreich und kaum beschädigt.",
+    ],
+  "1944-06-07 Bombs on Caen, Saint-Lô, Lisieux and other towns kill thousands of people who live there. In all, more than 13,000 French civilians, and perhaps 20,000, died before Normandy was free.":
+    [
+      "Bomben auf Caen, Saint-Lô, Lisieux und andere Städte töten Tausende von Einwohnern. Mehr als 13 000 französische Zivilisten, vielleicht 20 000, starben, bis die Normandie frei war.",
+    ],
+  "1944-06-07 Men of the 12th SS Panzer Division begin to murder Canadian prisoners in the garden of the Ardenne Abbey near Caen.":
+    [
+      "Männer der 12. SS-Panzerdivision beginnen, im Garten der Abtei Ardenne bei Caen kanadische Gefangene zu ermorden.",
+    ],
+  "1944-06-10 Men of the 2nd SS Panzer Division murder 642 people of the village of Oradour-sur-Glane, on their way to the front.":
+    [
+      "Männer der 2. SS-Panzerdivision ermorden auf dem Wege zur Front 642 Menschen im Dorf Oradour-sur-Glane.",
+    ],
+  "1944-06-12 Carentan falls, and the five beaches are one front.": [
+    "Carentan fällt, und die fünf Strände sind eine Front.",
+  ],
+  "1944-06-13 A few Tigers stop the 7th Armoured Division at Villers-Bocage, and the way round Caen in the west is shut again.":
+    [
+      "Einige Tiger halten die britische 7. Panzerdivision bei Villers-Bocage auf. Der Weg um Caen im Westen ist wieder versperrt.",
+    ],
+  "1944-06-18 American troops reach the west coast at Barneville. Cherbourg is cut off.": [
+    "Amerikanische Truppen erreichen bei Barneville die Westküste. Cherbourg ist abgeschnitten.",
+  ],
+  "1944-06-19 The worst June storm in forty years begins. It lasts for three days and wrecks the American harbour at Omaha Beach.":
+    [
+      "Der schwerste Junisturm seit vierzig Jahren beginnt. Er dauert drei Tage und zerstört den amerikanischen Hafen am Strand Omaha.",
+    ],
+  "1944-06-26 Cherbourg surrenders, but its port has been blown up and mined. The British attack west of Caen, over the Odon.":
+    [
+      "Cherbourg ergibt sich, doch der Hafen ist gesprengt und vermint. Die Briten greifen westlich von Caen über den Odon an.",
+    ],
+  "1944-07-03 The First Army attacks south through the hedgerows. It takes more than two weeks to reach Saint-Lô.":
+    [
+      "Die amerikanische 1. Armee greift durch die Hecken nach Süden an. Bis Saint-Lô braucht sie mehr als zwei Wochen.",
+    ],
+  "1944-07-09 British and Canadian troops enter the north of Caen. Bombers had struck the town two nights before.":
+    [
+      "Britische und kanadische Truppen rücken in den Norden von Caen ein. Zwei Nächte zuvor hatten Bomber die Stadt getroffen.",
+    ],
+  "1944-07-16 The first ships unload at Cherbourg.": ["In Cherbourg löschen die ersten Schiffe ihre Ladung."],
+  "1944-07-18 Three British armoured divisions attack east of Caen. They gain eleven kilometres in three days and lose hundreds of tanks.":
+    [
+      "Drei britische Panzerdivisionen greifen östlich von Caen an. Sie kommen in drei Tagen elf Kilometer weit und verlieren Hunderte von Panzern.",
+    ],
+  "1944-07-18 American troops enter Saint-Lô. Little of the town is left.": [
+    "Amerikanische Truppen rücken in Saint-Lô ein. Von der Stadt ist wenig übrig.",
+  ],
+  "1944-07-25 After a great bombardment the First Army breaks through west of Saint-Lô.": [
+    "Nach einem gewaltigen Bombardement bricht die amerikanische 1. Armee westlich von Saint-Lô durch.",
+  ],
+  "1944-07-31 The bridge at Pontaubault, south of Avranches, is taken whole. The way out of Normandy is open.":
+    [
+      "Die Brücke von Pontaubault südlich von Avranches fällt unversehrt in amerikanische Hand. Der Weg aus der Normandie ist offen.",
+    ],
+  "1944-08-07 German armour attacks at Mortain to cut the road at Avranches. Aircraft and the 30th Division stop it within a day.":
+    [
+      "Deutsche Panzer greifen bei Mortain an, um die Straße bei Avranches abzuschneiden. Flugzeuge und die amerikanische 30. Division halten sie binnen eines Tages auf.",
+    ],
+  "1944-08-08 The Third Army is in Le Mans. South of Caen the Canadians attack towards Falaise.": [
+    "Die amerikanische 3. Armee ist in Le Mans. Südlich von Caen greifen die Kanadier in Richtung Falaise an.",
+  ],
+  "1944-08-13 The Americans stop short of Argentan.": ["Die Amerikaner halten kurz vor Argentan an."],
+  "1944-08-16 Canadian troops enter Falaise.": ["Kanadische Truppen rücken in Falaise ein."],
+  "1944-08-19 Polish and American troops meet at Chambois. The ring is closed, and it is thin.": [
+    "Polnische und amerikanische Truppen treffen sich in Chambois. Der Ring ist geschlossen, aber dünn.",
+  ],
+  "1944-08-21 The pocket of Falaise is shut for good. About 50,000 Germans are taken in it.": [
+    "Der Kessel von Falaise ist endgültig geschlossen. Etwa 50 000 Deutsche geraten darin in Gefangenschaft.",
+  ],
   "1944-09-09 New government in Sofia": [
     "Neue Regierung in Sofia",
     "Eine Gruppe von Offizieren und Linksparteien hat in Sofia bei Nacht die Macht ergriffen, und Bulgarien ist auf die Seite der Alliierten übergetreten. Am Tage zuvor hatte die Rote Armee die Grenze überschritten. Neuer Ministerpräsident ist Oberst Georgieff.",

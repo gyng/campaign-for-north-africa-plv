@@ -17,6 +17,7 @@ import { Replay } from "./replay.ts";
 import { Overlay } from "./overlay.ts";
 import { type Job, type Shot, VIEWS, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
+import { Mulberries } from "./mulberry.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
 import { Roads } from "./roads.ts";
@@ -87,6 +88,7 @@ export class World {
   private next = 4;
   private calm = matchMedia("(prefers-reduced-motion: reduce)");
   private places: Places;
+  private mulberries: Mulberries;
   readonly convoys: Convoys;
   readonly flights: Flights;
   private helis: Helis;
@@ -136,6 +138,7 @@ export class World {
     this.trains = new Trains(session, this.grid, this.ground, this.fx, () => this.today.getTime());
     roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
+    this.mulberries = new Mulberries(session, this.ground);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.helis = new Helis(session, this.ground);
@@ -164,6 +167,7 @@ export class World {
       this.ground.mesh,
       roads.group,
       this.places.group,
+      this.mulberries.group,
       this.convoys.group,
       this.flights.group,
       this.helis.group,
@@ -695,6 +699,7 @@ export class World {
     this.ground.rainfall.update(dt, this.now === RAIN, this.army.units.values());
     this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
+    this.mulberries.update();
     this.places.look();
     this.trains.update(running ? dt : 0, far);
     this.convoys.update(running ? dt : 0, this.time, far);

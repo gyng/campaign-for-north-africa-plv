@@ -14,6 +14,29 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.57",
+    date: "2026-12-25",
+    title: "Normandy, 1944",
+    summary:
+      "A new campaign from the landing on 6 June to the pocket of Falaise, in which five beaches have to feed two armies until there is a port.",
+    kinds: {
+      New: [
+        "Normandy, June to August 1944, for either side, with 89 units of the Americans, British, Canadians, French, Poles and Germans.",
+        "Two harbours are towed over from England in pieces. A storm wrecks one of them and stops the beaches for three days. The Germans blow up the port of Cherbourg before you get there, and it takes weeks to clear.",
+        "Hedgerows hide whoever stands in them until you are next to them. From July American tanks have steel teeth that cut through.",
+        "The newspapers have news from the rest of the world for August 1944, and the German one prints that summer in German.",
+      ],
+      Art: [
+        "A new country of small fields between hedges and banks, open corn round Caen, stone and timbered towns, church towers, obstacles on the beaches, the cliff of the Pointe du Hoc and the Mont-Saint-Michel.",
+        "The Cromwell, the Churchill, the Tiger, the Thunderbolt and the floating harbours.",
+      ],
+      Fixed: ["Two towns of the same name in different countries each have their own link."],
+      "Under the hood": [
+        "Events can open a port again up to a level, and make one kind of ground easier for one side. A kind of ground can hide what is in it. Older campaigns use none of this and play as before.",
+      ],
+    },
+  },
+  {
     version: "0.56",
     date: "2026-12-25",
     title: "The Falklands, 1982",

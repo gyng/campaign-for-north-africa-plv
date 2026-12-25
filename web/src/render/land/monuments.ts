@@ -5,6 +5,7 @@ import { type Dyes, gable, hip, onion, type Spot, WHITE } from "./buildings.ts";
 import { Kit } from "./kit.ts";
 import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
+import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
@@ -1025,6 +1026,7 @@ type Landmark = {
     | keyof typeof VIETNAM
     | keyof typeof TAIGA_MONUMENTS
     | keyof typeof PEAT_MONUMENTS
+    | keyof typeof BOCAGE_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1144,4 +1146,9 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Fort McKinley": { shape: "hillfort", size: 0.15 },
   "Christ Church Cathedral": { shape: "whalebone", size: 0.13, town: "Stanley", off: [0.05, -0.2] },
   "Cape Pembroke Light": { shape: "pembroke", size: 0.15 },
+  "Mont-Saint-Michel": { shape: "michel", size: 0.2, turn: 0.2 },
+  "Pointe du Hoc": { shape: "hoc", size: 0.17 },
+  "Abbaye aux Hommes": { shape: "hommes", size: 0.17, town: "Caen", off: [-0.42, 0.05] },
+  "Bayeux Cathedral": { shape: "bayeux", size: 0.17, town: "Bayeux", off: [0.1, 0.14] },
+  "Pegasus Bridge": { shape: "pegasus", size: 0.2, bridge: true },
 };

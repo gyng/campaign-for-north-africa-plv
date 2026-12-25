@@ -173,6 +173,17 @@ function growth(easel: Easel, plots: Record<string, { value: unknown }>) {
   return easel.paint(t, PLOTS, plots, 1).texture;
 }
 
+/** Points along the picture of the fields that the page itself can read. */
+const READ = 768;
+/** How far a spot is from the edge of its field, in hexes, and no more than `HEDGE`. For what is planted there. */
+function edges(easel: Easel, plots: Record<string, { value: unknown }>, wide: number) {
+  const t = new THREE.WebGLRenderTarget(READ, READ, { type: THREE.FloatType, depthBuffer: false });
+  const data = easel.read(easel.paint(t, PLOTS.replace(`SIZE = ${BIG}`, `SIZE = ${READ}`), plots));
+  t.dispose();
+  const wrap = (v: number) => ((Math.floor((v / wide) * READ) % READ) + READ) % READ;
+  return (x: number, z: number) => data[(wrap(z) * READ + wrap(x)) * 4 + 1] * HEDGE;
+}
+
 /** The shaders that `grain` uses. */
 export const graining = (green: boolean) => [TINTS, SLOPES, DOTS, ...(green ? [CROWNS, PLOTS] : [])];
 export function grain(renderer: THREE.WebGLRenderer, green: Green | undefined) {
@@ -194,5 +205,6 @@ export function grain(renderer: THREE.WebGLRenderer, green: Green | undefined) {
     slopes: make(SLOPES),
     dots: make(DOTS),
     growth: plots && growth(easel, plots),
+    edge: plots && green.hedges ? edges(easel, plots, green.plots.wide) : undefined,
   };
 }

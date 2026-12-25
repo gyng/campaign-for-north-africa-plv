@@ -148,7 +148,8 @@ export type Look =
   | "maple"
   | "monsoon"
   | "taiga"
-  | "peat";
+  | "peat"
+  | "bocage";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -230,6 +231,8 @@ export type Green = {
   plots: { wide: number; blocks: number; across: number; along: number; turned: number; bent: number };
   /** Half the width of what runs between fields, in hexes. */
   edges: number;
+  /** The same on the sim's ground of the kind `delta`, where hedges with trees on banks stand between the fields. */
+  hedges?: number;
   /**
    * Trees in rows, or in groves without any order, and the share of open ground that has them. Where they stand in
    * rows, as rubber does, the sim's woods are plantations too.
