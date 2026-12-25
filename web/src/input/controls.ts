@@ -173,6 +173,12 @@ export class Controls {
       if (drag.button === LEFT && hex >= 0) for (const u of desk.units) desk.session.send("drop", u.id, hex);
       return;
     }
+    if (desk.flying) {
+      const hex = this.hex(e.clientX, e.clientY);
+      if (drag.button !== LEFT || hex < 0) return desk.lift(false);
+      this.pointer.splash(e.clientX, e.clientY);
+      return desk.fly(hex);
+    }
     if (desk.aiming) {
       const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
       if (drag.button === LEFT && hex >= 0) this.pointer.splash(e.clientX, e.clientY);
@@ -449,6 +455,7 @@ export class Controls {
         else if (desk.bare) desk.set({ bare: false });
         else if (desk.dropping) desk.set({ dropping: false });
         else if (desk.aiming) desk.aim(false);
+        else if (desk.flying) desk.lift(false);
         else if (desk.panel) desk.set({ panel: null });
         else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();
         else desk.openMenu();
@@ -475,6 +482,7 @@ export class Controls {
     const food = this.world.table.touch(this.world.camera.through(mouse.x, mouse.y), false);
     if (food) return food === "pasta" ? "fork" : "stir";
     const [unit] = desk.units;
+    if (desk.flying) return "move";
     if (foe || desk.aiming) {
       const tone = desk.hover?.odds && chance(desk.hover.odds.total)[1];
       return tone === "good" ? "strong" : tone === "bad" ? "risky" : "attack";

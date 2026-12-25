@@ -10,6 +10,7 @@ export type World = {
     | "africa"
     | "burma"
     | "china"
+    | "falklands"
     | "finland"
     | "holland"
     | "korea"
@@ -5973,5 +5974,245 @@ export const WORLD: World[] = [
     head: "Sir Michael O'Dwyer shot",
     text: "Udham Singh has shot Sir Michael O'Dwyer at a meeting in London. O'Dwyer was governor of the Punjab when soldiers fired on the crowd at Amritsar in 1919.",
     page: "March 1940",
+  },
+  {
+    date: "1982-05-01",
+    head: "A fair in Knoxville",
+    text: "President Reagan has opened the World's Fair in Knoxville, Tennessee. It is about energy, and it will last until the end of October.",
+    page: "1982 World's Fair",
+  },
+  {
+    date: "1982-05-01",
+    head: "Last at first, first at last",
+    text: "Gato Del Sol was last of all in the early part of the Kentucky Derby, and won it.",
+    page: "1982 Kentucky Derby",
+  },
+  {
+    date: "1982-05-02",
+    head: "Weather all day",
+    text: "A television channel that shows nothing but the weather has begun in the United States. It broadcasts day and night.",
+    page: "The Weather Channel",
+  },
+  {
+    date: "1982-05-08",
+    head: "Gilles Villeneuve killed",
+    text: "The Canadian racing driver Gilles Villeneuve has died after an accident in qualifying for the Belgian Grand Prix at Zolder. He was 32.",
+    page: "Gilles Villeneuve",
+  },
+  {
+    date: "1982-05-09",
+    head: "London runs",
+    text: "Hugh Jones and Joyce Smith have won the second London Marathon. The BBC showed the race live.",
+    page: "1982 London Marathon",
+  },
+  {
+    date: "1982-05-12",
+    head: "Braniff stops flying",
+    text: "Braniff International, one of the large airlines of the United States, is bankrupt. It has ended all flights.",
+    page: "Braniff International Airways",
+  },
+  {
+    date: "1982-05-12",
+    head: "The Pope attacked at Fatima",
+    text: "A Spanish priest went for Pope John Paul II with a bayonet at Fatima in Portugal. Guards overpowered him. The Pope went on with his visit.",
+    page: "May 1982",
+  },
+  {
+    date: "1982-05-12",
+    head: "An old helmet in York",
+    text: "Workmen who were digging the foundations of a museum in York have hit a helmet from Anglo-Saxon times. It is almost whole.",
+    page: "Coppergate Helmet",
+  },
+  {
+    date: "1982-05-16",
+    head: "Third cup in a row for the Islanders",
+    text: "The New York Islanders have won the Stanley Cup again. They beat the Vancouver Canucks in four straight games.",
+    page: "1982 Stanley Cup Final",
+  },
+  {
+    date: "1982-05-19",
+    head: "Sophia Loren goes to prison",
+    text: "The actress Sophia Loren has begun a sentence of thirty days in Caserta for unpaid taxes.",
+    page: "Sophia Loren",
+  },
+  {
+    date: "1982-05-21",
+    head: "Annie on the screen",
+    text: "The film of the musical Annie has opened in the United States. John Huston directed it.",
+    page: "Annie (1982 film)",
+  },
+  {
+    date: "1982-05-23",
+    head: "Swiss trains by the clock",
+    text: "From today most trains in Switzerland leave at the same minute of every hour. Nobody will need to learn the timetable.",
+    page: "May 1982",
+  },
+  {
+    date: "1982-05-23",
+    head: "Patrese wins at Monaco",
+    text: "The lead changed again and again in the last laps at Monaco, as one car after another stopped or slid. Riccardo Patrese won his first Grand Prix.",
+    page: "1982 Monaco Grand Prix",
+  },
+  {
+    date: "1982-05-24",
+    head: "Iran takes Khorramshahr back",
+    text: "Iranian troops have retaken the port of Khorramshahr. Iraq had held it since the autumn of 1980.",
+    page: "Liberation of Khorramshahr",
+  },
+  {
+    date: "1982-05-26",
+    head: "Aston Villa are champions of Europe",
+    text: "Aston Villa have won the European Cup in Rotterdam. They beat Bayern Munich by one goal, from Peter Withe.",
+    page: "1982 European Cup final",
+  },
+  {
+    date: "1982-05-26",
+    head: "A new lake in the north",
+    text: "The Queen has opened Kielder Water in Northumberland. It is the largest reservoir in England.",
+    page: "Kielder Water",
+  },
+  {
+    date: "1982-05-27",
+    head: "A seat for the Conservatives",
+    text: "Tim Smith has held Beaconsfield for the Conservatives. The Labour candidate, a lawyer named Tony Blair, came third.",
+    page: "1982 Beaconsfield by-election",
+  },
+  {
+    date: "1982-05-28",
+    head: "The Pope in Britain",
+    text: "John Paul II has landed at Gatwick. No pope in office had been to Britain before. He met the Queen, and will visit six days.",
+    page: "1982 visit by Pope John Paul II to the United Kingdom",
+  },
+  {
+    date: "1982-05-29",
+    head: "Two Churches in one cathedral",
+    text: "The Pope and the Archbishop of Canterbury, Robert Runcie, have prayed side by side in Canterbury Cathedral.",
+    page: "1982 visit by Pope John Paul II to the United Kingdom",
+  },
+  {
+    date: "1982-05-30",
+    head: "Spain joins NATO",
+    text: "Spain has become the sixteenth member of the alliance. The last to join before it was West Germany in 1955.",
+    page: "Enlargement of NATO",
+  },
+  {
+    date: "1982-05-30",
+    head: "Won by a sixth of a second",
+    text: "Gordon Johncock has beaten Rick Mears at Indianapolis by 0.16 seconds. No finish there was ever closer.",
+    page: "1982 Indianapolis 500",
+  },
+  {
+    date: "1982-05-30",
+    head: "Betancur elected in Colombia",
+    text: "Belisario Betancur of the Conservative Party will be the next President of Colombia.",
+    page: "1982 Colombian presidential election",
+  },
+  {
+    date: "1982-06-02",
+    head: "The Derby for Golden Fleece",
+    text: "Golden Fleece, with Pat Eddery up, has won the Derby at Epsom.",
+    page: "Golden Fleece (horse)",
+  },
+  {
+    date: "1982-06-03",
+    head: "Ambassador shot in London",
+    text: "Shlomo Argov, the ambassador of Israel, was shot in the head outside the Dorchester Hotel. He is alive, but badly hurt.",
+    page: "Shlomo Argov",
+  },
+  {
+    date: "1982-06-05",
+    head: "The cube in 23 seconds",
+    text: "Minh Thai of the United States has won the first world championship of Rubik's Cube in Budapest. His best time was 22.95 seconds.",
+    page: "1982 World Rubik's Cube Championship",
+  },
+  {
+    date: "1982-06-06",
+    head: "Israel invades Lebanon",
+    text: "Israeli tanks have crossed the border into Lebanon. The Security Council had asked both sides to cease fire by the same morning.",
+    page: "1982 Lebanon War",
+  },
+  {
+    date: "1982-06-07",
+    head: "Graceland opens its doors",
+    text: "Visitors can now walk through the house of Elvis Presley in Memphis for the first time.",
+    page: "Graceland",
+  },
+  {
+    date: "1982-06-07",
+    head: "Habré in N'Djamena",
+    text: "The troops of Hissène Habré have taken the capital of Chad. President Goukouni Oueddei has fled.",
+    page: "Hissène Habré",
+  },
+  {
+    date: "1982-06-08",
+    head: "Mr Reagan speaks in Westminster",
+    text: "President Reagan has spoken to both Houses of Parliament in London. He said that freedom and democracy would leave communism on the ash heap of history.",
+    page: "Ronald Reagan",
+  },
+  {
+    date: "1982-06-08",
+    head: "Title for the Lakers",
+    text: "The Los Angeles Lakers have beaten the Philadelphia 76ers in the sixth game and are the champions of basketball.",
+    page: "1982 NBA Finals",
+  },
+  {
+    date: "1982-06-09",
+    head: "A coin with seven sides",
+    text: "Britain has a new coin, worth twenty pence.",
+    page: "Twenty pence (British coin)",
+  },
+  {
+    date: "1982-06-11",
+    head: "E.T. is here",
+    text: "Steven Spielberg's film about a boy and a lost visitor from space has opened in the United States.",
+    page: "E.T. the Extra-Terrestrial",
+  },
+  {
+    date: "1982-06-12",
+    head: "Against the bomb",
+    text: "Three quarters of a million people have marched in New York against nuclear weapons. They filled Central Park.",
+    page: "June 1982",
+  },
+  {
+    date: "1982-06-13",
+    head: "World Cup opens in Barcelona",
+    text: "Belgium have beaten Argentina, the holders, by one goal in the first match of the World Cup.",
+    page: "1982 FIFA World Cup",
+  },
+  {
+    date: "1982-06-13",
+    head: "King Khalid is dead",
+    text: "King Khalid of Saudi Arabia has died. His brother Fahd is the new king.",
+    page: "Khalid of Saudi Arabia",
+  },
+  {
+    date: "1982-06-14",
+    head: "Beirut surrounded",
+    text: "Israeli troops stand round West Beirut. The leaders of the PLO are inside.",
+    page: "Siege of Beirut",
+  },
+  {
+    date: "1982-06-15",
+    head: "Ten goals in one match",
+    text: "Hungary have beaten El Salvador 10 to 1 in the World Cup.",
+    page: "Hungary v El Salvador (1982 FIFA World Cup)",
+  },
+  {
+    date: "1982-06-17",
+    head: "Last number of the Cleveland Press",
+    text: "The Cleveland Press has printed its last issue, after almost 104 years.",
+    page: "Cleveland Press",
+  },
+  {
+    date: "1982-06-20",
+    head: "Iraq goes home",
+    text: "President Saddam Hussein has ordered the Iraqi troops that are still in Iran to leave it.",
+    page: "June 1982",
+  },
+  {
+    date: "1982-06-21",
+    head: "A son for the Prince of Wales",
+    text: "The Princess of Wales has had a boy in St Mary's Hospital in London.",
+    page: "William, Prince of Wales",
   },
 ];

@@ -8,7 +8,9 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|Finland|North |South )/.test(SIDES[side]) ? SIDES[side] : `the ${SIDES[side]}`;
+  /^(Japan|China|Germany|Finland|Britain|Argentina|North |South )/.test(SIDES[side])
+    ? SIDES[side]
+    : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
 export function does(side: number, verb: string, bare = false) {
   const many = /Allies|Nations| and /.test(SIDES[side]);
@@ -114,6 +116,15 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       WET,
     ],
   },
+  peat: {
+    names: ["Clear", "Calm", "Gale with snow", "Rain"],
+    about: [
+      "Normal supply and movement. Helicopters fly all day.",
+      DRY.about[1],
+      "No helicopter flies. Movement is slow, units outside a settlement lose cohesion, and two in five aircraft stay down.",
+      "Under half of all helicopter flights get through, and tracks are slow. Two in five aircraft stay down.",
+    ],
+  },
   steppe: {
     names: ["Clear", "Heat and dust", "Hard frost", "Mud"],
     about: [
@@ -145,6 +156,8 @@ const ADJECTIVES: Record<string, string> = {
   Germany: "German",
   "Soviet Union": "Soviet",
   "United States": "American",
+  Britain: "British",
+  Argentina: "Argentine",
 };
 const RESULTS = [3, 2, 1, -1, -2, -3];
 const DEGREES = ["", "Decisive ", "Strategic "];
@@ -207,9 +220,13 @@ export function shortName(s: Session, u: Pick<Unit, "row" | "group">) {
   return u.group ? `${kind.short} ${s.catalog.groups[u.group - 1].slice(0, 3)}` : kind.short;
 }
 
+/** Companies and batteries that fight by themselves. */
+const COMPANY =
+  /^[A-D] (Company|Squadron), |^\d+ Battery$|Commando Company$|Warfare Cadre$|^Combat Team |Armoured Cavalry Squadron$|^The Blues and Royals$/;
 /** Marks for how big a unit is, as on staff maps. */
 export function echelon(name: string, group: number) {
   if (group) return "III";
+  if (COMPANY.test(name)) return "I";
   if (/ Army(,|$)/.test(name)) return "XXXX";
   if (name.includes("Battalion,")) return "II";
   if (name.endsWith(" Corps")) return "XXX";
@@ -355,6 +372,10 @@ export function news(s: Session, e: GameEvent): News | null {
         `${catalog.bands[e.a].name} carry off ${tons(e.b)} near ${near()}.`,
         catalog.bands[e.a].side === side ? "good" : "bad",
       );
+    case "flownIn":
+      return mine ? say(`Helicopters put ${who()} down near ${near()}.`, "good") : null;
+    case "helisLost":
+      return e.b === side ? say(`A helicopter is lost. ${Math.floor(e.a)} still fly.`, "bad", false) : null;
     case "seaFight":
       return say(`Ships fight near ${near()}.`);
     case "shipsLost": {

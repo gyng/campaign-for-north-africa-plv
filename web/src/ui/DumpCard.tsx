@@ -35,6 +35,12 @@ export function DumpCard() {
           Trucks load at {source}. {d.have} of {d.want} columns.
         </p>
       )}
+      {d.flown > 0 && (
+        <p className="dim">
+          {Math.max(1, Math.round(d.flown))} helicopter{d.flown < 1.5 ? "" : "s"} from{" "}
+          {catalog.towns[session.dumps.get(d.flownFrom)?.town ?? -1]?.name ?? "the ships"} at work for it
+        </p>
+      )}
       {mine && source && hold(session, d) && <p className="bad">{hold(session, d)}</p>}
       {mine && !source && d.base === 0 && <p className="bad">No safe road to any port or depot</p>}
       {(mine || session.watching) &&
@@ -52,7 +58,7 @@ export function DumpCard() {
         <>
           <Choice
             mark="priority"
-            name="Trucks for this dump"
+            name={session.hud.helis >= 1 ? "Trucks and helicopters for this dump" : "Trucks for this dump"}
             options={PRIORITIES}
             value={d.priority}
             onPick={(i) => desk.send("priority", d.id, i)}

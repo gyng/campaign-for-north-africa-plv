@@ -46,8 +46,9 @@ export class Daylight {
 
   constructor(degrees: number) {
     // In a Finnish winter the sun is up for five hours and hardly clears the trees. Nobody could read the map by that, so
-    // a country so far north gets the days of one at 50 degrees.
-    this.latitude = (degrees > 60 ? 50 : degrees) * RAD;
+    // a country so far north gets the days of one at 50 degrees. There is no snow on dark peat to throw the light back, so
+    // the far south gets those of 36.
+    this.latitude = (degrees > 60 ? 50 : degrees < -45 ? -36 : degrees) * RAD;
   }
 
   /** `across` is where the camera looks, 0 in the west to 1 in the east. */

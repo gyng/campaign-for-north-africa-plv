@@ -14,6 +14,30 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.56",
+    date: "2026-12-25",
+    title: "The Falklands, 1982",
+    summary:
+      "A new campaign without roads, from the landing at San Carlos to Stanley, in which helicopters bring the shells or carry the men, but not both at once.",
+    kinds: {
+      New: [
+        "The Falklands, May and June 1982, for either side.",
+        "Helicopters. They take goods from ships to dumps that no lorry reaches, by themselves. Or you order them to fly infantry and guns over the hills, and nothing else flies until those are there.",
+        "Ships are lost, or are not, by what the Argentine aircraft still do. Shoot them down and the Atlantic Conveyor comes in with her Chinooks.",
+        "Companies and batteries that fight by themselves have their own mark on the counter.",
+        "The Falklands lie in a small frame in the corner of the world map.",
+      ],
+      Art: [
+        "A new country of pale grass, peat and rivers of stone, with tin roofs, jetties, the whalebone arch in Stanley and the lighthouse of Cape Pembroke.",
+        "The Sea Harrier, Skyhawk, Dagger and Pucará, three helicopters whose rotors turn, HMS Hermes, frigates and landing ships, the Scorpion and the Panhard, and the men of both armies.",
+      ],
+      Fixed: ["The bars of two fights side by side no longer cover each other."],
+      "Under the hood": [
+        "Events can give and take helicopters, harm the men at a place or a squadron, and ask what the aircraft do. A campaign without helicopters works as before.",
+      ],
+    },
+  },
+  {
     version: "0.55",
     date: "2026-12-25",
     title: "Things that happen",

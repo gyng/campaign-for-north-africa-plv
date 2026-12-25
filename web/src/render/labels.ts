@@ -58,6 +58,9 @@ const BESIDE = [13, 0.34];
 const ROOM = 14;
 /** Further off than this only trouble is written on the map. */
 const FAR = 62;
+/** The room that the bar of a fight takes, in pixels. */
+const WIDE = 218;
+const HIGH = 84;
 /** Over a fight: what helps each side beside the swords, the bar between their dice, and what the round cost them. */
 const CLASH = `<div class="top"><span></span><span class="blaze">${BLAZE}</span><span></span></div><div class="mid"><span></span><i><b></b></i><span></span></div><div class="says"><b></b><span></span><b></b></div>`;
 /** Writes a part of a tag if it is new. A part that is written again also plays its animation again. */
@@ -380,6 +383,7 @@ export class Labels {
     if (this.war !== this.desk.wars) this.fights.clear();
     this.war = this.desk.wars;
     const shown: { hex: number; from: number[] }[] = [];
+    const taken: [number, number][] = [];
     for (const b of session.battles) {
       if (!session.sight[b.hex]) continue;
       const from = session.attackers(b).filter((u) => u.side === b.side);
@@ -397,7 +401,16 @@ export class Labels {
       const top = Math.min(...spots.map((p) => p.z)) - (group.visible ? size * 0.52 : 0.3);
       const x = (Math.min(...spots.map((p) => p.x)) + Math.max(...spots.map((p) => p.x))) / 2;
       const words = this.desk.settings.info && far < FAR;
-      const down = words ? -40 : -4;
+      let down = words ? -40 : -4;
+      // Fights side by side: the later one goes above the other.
+      const [px, py] = this.camera.screen(x, this.ground.height(x, top), top);
+      const covers = ([ax, ay]: [number, number]) =>
+        Math.abs(ax - px) < WIDE && Math.abs(ay - py - down) < HIGH;
+      for (let i = 0; words && i < 3; i++) {
+        const other = taken.find(covers);
+        if (other) down = other[1] - py - HIGH;
+      }
+      taken.push([px, py + down]);
       const tag = this.put(`fight:${b.hex}`, `clash${words ? "" : " plain"}`, CLASH, x, top, 0, down);
       // Only what changed, so that the bar slides from round to round.
       const [helpers, middle, says] = tag.el.children;

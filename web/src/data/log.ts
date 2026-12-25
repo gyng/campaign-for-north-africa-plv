@@ -83,6 +83,8 @@ const KINDS: Record<string, Kind> = {
   fleet: "fights",
   cut: "supply",
   robbed: "supply",
+  flownIn: "supply",
+  helisLost: "supply",
   seaFight: "fights",
   shipsLost: "fights",
 };

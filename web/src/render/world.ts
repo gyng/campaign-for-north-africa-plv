@@ -29,6 +29,7 @@ import { Clouds, puffs } from "./clouds.ts";
 import type { GameEvent } from "../sim/session.ts";
 import { Convoys } from "./convoys.ts";
 import { Flights } from "./flights.ts";
+import { Helis } from "./helis.ts";
 import { Daylight } from "./daylight.ts";
 import { Flags } from "./flags.ts";
 import { Front } from "./front.ts";
@@ -88,6 +89,7 @@ export class World {
   private places: Places;
   readonly convoys: Convoys;
   readonly flights: Flights;
+  private helis: Helis;
   private plants: Plants;
   private overlay: Overlay;
   private labels: Labels;
@@ -136,6 +138,7 @@ export class World {
     this.places = new Places(session, this.ground);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
+    this.helis = new Helis(session, this.ground);
     this.plants = new Plants(this.ground);
     this.flags = new Flags(session, this.ground);
     this.counters = new Counters(desk, this.ground, this.fx);
@@ -163,6 +166,7 @@ export class World {
       this.places.group,
       this.convoys.group,
       this.flights.group,
+      this.helis.group,
       this.plants.group,
       this.flags.group,
       this.army.crowd.group,
@@ -513,6 +517,7 @@ export class World {
     this.places.update(far);
     this.convoys.update(0, this.time, far);
     this.flights.update(0, far);
+    this.helis.update(0, far);
     this.flags.update(0, far, this.day.from, sun.color, sun.intensity, fill.color);
   }
   /** Fits what depends on where the lens stands, and on how high its picture is. The answer goes back to the main view. */
@@ -694,6 +699,7 @@ export class World {
     this.trains.update(running ? dt : 0, far);
     this.convoys.update(running ? dt : 0, this.time, far);
     this.flights.update(running ? dt : 0, far);
+    this.helis.update(running ? dt : 0, far);
     this.counters.update(dt, far, this.army.units);
     this.overlay.update(this.time, far, this.camera.target);
     this.weather.update(running ? dt : dt * 0.15, this.camera, this.air, running);

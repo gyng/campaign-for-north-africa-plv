@@ -1,10 +1,36 @@
 import { Minus, Plus } from "lucide-react";
-import { MISSIONS } from "../data/words.ts";
+import { MISSIONS, shortName } from "../data/words.ts";
 import { JOBS, effect } from "./air.ts";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
 import { Raiders } from "./Coast.tsx";
+
+/** How many there are, what they do, and whether that is enough. */
+function Helicopters() {
+  const { session } = useDesk();
+  const { helis, heliSky, heliNeed } = session.hud;
+  if (helis < 1) return null;
+  const lifted = session.mine.find((u) => u.lift >= 0);
+  const sky = heliSky <= 0 ? "None can fly in this storm" : heliSky < 1 ? "Rain keeps many of them down" : "";
+  return (
+    <>
+      <h3>Helicopters</h3>
+      <p>
+        {Math.floor(helis)} fit to fly{lifted && ", and all of them move "}
+        {lifted && shortName(session, lifted)}
+      </p>
+      {sky && <p className="bad">{sky}</p>}
+      {!lifted && heliSky > 0 && (
+        <p className={heliNeed > 1 ? "bad" : "dim"}>
+          {heliNeed > 1
+            ? `The dumps lack ${heliNeed > 9 ? "far" : `${heliNeed.toFixed(1)} times`} more than they can bring soon`
+            : "They bring all that the dumps lack"}
+        </p>
+      )}
+    </>
+  );
+}
 
 export function AirPanel() {
   const desk = useDesk();
@@ -49,6 +75,7 @@ export function AirPanel() {
           </button>
         </div>
       ))}
+      <Helicopters />
       <Raiders />
     </section>
   );

@@ -6,9 +6,9 @@ import { UNIT_PAGES } from "./made/links.ts";
 
 export * from "./made/links.ts";
 
-/** `title` is an English article, or "it:", "de:", "fi:" or "ru:" and the title of one in that language. */
+/** `title` is an English article, or "it:", "de:", "fi:", "ru:" or "es:" and the title of one in that language. */
 export const wiki = (title: string) => {
-  const [, tongue = "en", name] = /^(?:(it|de|fi|ru):)?(.+)$/.exec(title) ?? [];
+  const [, tongue = "en", name] = /^(?:(it|de|fi|ru|es):)?(.+)$/.exec(title) ?? [];
   return `https://${tongue}.wikipedia.org/wiki/${encodeURIComponent((name ?? title).replaceAll(" ", "_"))}`;
 };
 
@@ -67,6 +67,11 @@ export const KIT: Record<Nation, Tools> = {
     guns: ["76 K/02", "76 mm divisional gun M1902"],
     at: ["37 PstK/36", "Bofors 37 mm anti-tank gun"],
     cars: ["Armoured cars", "Landsverk L-180"],
+  },
+  argentine: {
+    guns: ["105 mm Mod 56", "OTO Melara Mod 56"],
+    at: ["105 mm recoilless guns", "Czekalski recoilless gun"],
+    cars: ["Panhard AML-90", "Panhard AML"],
   },
 } as const;
 /** What a nation had in one country, there from the start or from a day on. */

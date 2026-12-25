@@ -28,6 +28,7 @@ const STAFF: Record<string, Style> = {
   southvietnamese: "box",
   // Finnish officers had learnt their trade in Germany and wrote their maps much the same way.
   finnish: "german",
+  argentine: "box",
   southkorean: "box",
   filipino: "box",
   turkish: "turkish",

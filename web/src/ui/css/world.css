@@ -40,6 +40,10 @@ body.bare #layers:not(:hover) {
   stroke: #4f9fb430;
   stroke-width: 22;
 }
+.world .inset rect {
+  fill: #cfdcd4;
+  stroke: #26211c90;
+}
 .world .net {
   stroke: #5f3f7840;
   stroke-width: 1;

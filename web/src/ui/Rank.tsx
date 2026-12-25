@@ -116,6 +116,8 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   northkorean: {},
   // Heraldic roses for field officers and lions for generals. We have drawn neither, so these wear only their names.
   finnish: {},
+  // Suns of gold on the shoulders, which we have not drawn.
+  argentine: {},
   southkorean: {},
   turkish: {},
   // Nor of those of the two Vietnamese armies in 1972.

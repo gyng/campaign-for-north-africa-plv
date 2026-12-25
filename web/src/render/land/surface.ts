@@ -213,6 +213,12 @@ float bed = smoothstep(0.42, 0.8, mark.r + (small.r - 0.5) * 0.25);
 float shoulder = smoothstep(0.08, 0.35, mark.r) * (1.0 - bed);
 #ifdef GREEN
 land = mix(land, greenA, max(shoulder, bed) * 0.4 * (1.0 - sand) * (1.0 - cover) * (1.0 - tilled));
+#ifdef RUNS
+// Stone runs: boulders side by side with dark gaps between them, and grass along the edges.
+float heap = smoothstep(0.1, 0.3, mark.r + (small.r - 0.5) * 0.3 + (tiny.r - 0.5) * 0.25);
+float gaps = mix(smoothstep(0.32, 0.5, tiny.b * 0.55 + grain(at * 31.0) * 0.45), 0.75, afar);
+land = mix(land, mix(rockB * 0.6, rockA, gaps) * (0.85 + 0.3 * tiny.r), heap * 0.95);
+#endif
 #else
 land = mix(land, scrubA, shoulder * bush * 0.55 * (1.0 - sand));
 land = mix(land, mix(plainA, beachA, 0.4), bed * 0.6 * (1.0 - sand));
@@ -593,6 +599,7 @@ function rules({ green }: Country) {
   const n = (v: number) => v.toFixed(4);
   return {
     GREEN: "",
+    ...(green.runs && { RUNS: "" }),
     ROCK: n(green.rock),
     STONY: "0.15",
     DRIFTS: "0.2",

@@ -1,5 +1,5 @@
 // The orders for one unit, or the same for everyone picked.
-import { Shovel, Split, Star, Swords, Tent, Undo2, X } from "lucide-react";
+import { Helicopter, Shovel, Split, Star, Swords, Tent, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { GROUPS, PACES, STANCES, WORKS, percent, workCost } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
@@ -132,6 +132,16 @@ export function Orders({ units }: { units: Unit[] }) {
         >
           <Swords />
         </Icon>
+        {hud.helis >= 1 && units.some((v) => v.tanks + v.cars <= 0) && (
+          <Icon
+            name="Fly by helicopter"
+            about="Then click a place away from the enemy. While they fly men, they bring no shells to any dump. They lift infantry and guns, and no vehicles."
+            on={desk.flying}
+            onClick={() => desk.lift(!desk.flying)}
+          >
+            <Helicopter />
+          </Icon>
+        )}
         {alone && (
           <Icon name="Open a dump here" keys="O" onClick={() => desk.send("found", u.id)}>
             <Tent />

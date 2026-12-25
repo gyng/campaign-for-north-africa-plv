@@ -36,6 +36,8 @@ export const OPS = {
   raid: 20,
   /** A squadron and its task, `id * 4 + task`, at hex `b`. The admiral takes all of them back when `a` is -1. */
   sail: 21,
+  /** Helicopters take unit `a` to hex `b`. */
+  fly: 22,
   // From here on they are cheats of the dev menu. See `cheat.rs`.
   refit: 40,
   drop: 41,
@@ -176,6 +178,8 @@ export type Unit = Row<
   | "fake"
   | "train"
   | "scouted"
+  | "lift"
+  | "lifted"
 >;
 /** Mines, wells, prisoners and more. `kind` is a row of `catalog.things`; see `THINGS` in the sim. */
 export type Thing = Row<"kind" | "hex" | "x" | "z" | "side" | "a" | "b">;
@@ -218,6 +222,8 @@ export type Dump = Row<
   | "have"
   | "units"
   | "far"
+  | "flown"
+  | "flownFrom"
 >;
 export type Column = Row<"id" | "side" | "x" | "z" | "to" | "loaded" | "trucks" | "heading">;
 export type Battle = Row<
@@ -291,6 +297,9 @@ export type Hud = Row<
   | "ready"
   | "autoRaids"
   | `taken${0 | 1}`
+  | "helis"
+  | "heliSky"
+  | "heliNeed"
 >;
 /** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
 export type Rolled = Row<

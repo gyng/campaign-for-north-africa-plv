@@ -12,6 +12,7 @@ export const NATION = {
   northkorean: "#b5574a",
   northvietnamese: "#b06a3f",
   finnish: "#5b86b5",
+  argentine: "#6fa3cf",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -27,6 +28,7 @@ export const COUNTER = {
   northkorean: { base: "#b58ba0", box: "#eddfe6", wood: "#5a2f45" },
   northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" },
   finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" },
+  argentine: { base: "#93bfe0", box: "#eef5fa", wood: "#33608a" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" };
@@ -61,6 +63,7 @@ export const PAINT: Record<Nation, string> = {
   northkorean: "#5f6b47",
   northvietnamese: "#56633f",
   finnish: "#6d7565",
+  argentine: "#5b6244",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -73,6 +76,7 @@ export const UNIFORM: Record<Nation, string> = {
   northkorean: "#a3925f",
   northvietnamese: "#7c8452",
   finnish: "#e4e7e2",
+  argentine: "#6e7650",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -143,7 +147,8 @@ export type Look =
   | "ridges"
   | "maple"
   | "monsoon"
-  | "taiga";
+  | "taiga"
+  | "peat";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -236,6 +241,8 @@ export type Green = {
   spring: number;
   /** Trees along this share of the roads. */
   avenues: number;
+  /** Dry beds are rivers of grey boulders, as on the Falkland Islands, and have no water. */
+  runs?: boolean;
   /** Farms on this share of the open hexes. */
   farms: number;
   /** Whether leaves turn and snow falls when the date says so. */

@@ -7,7 +7,7 @@ import { horse } from "./soviet.ts";
  * of the Chinese with its flaps down. `pith` is the sun helmet of North Vietnam, `bush` the soft hat with a brim of the men
  * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
  * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
- * spike, which most of its men still wore in the winter of 1939. */
+ * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines. */
 type Helmet =
   | "steel"
   | "bowl"
@@ -21,7 +21,8 @@ type Helmet =
   | "bush"
   | "m1"
   | "hood"
-  | "point";
+  | "point"
+  | "beret";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -177,6 +178,27 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       y + 0.2,
       z,
       "#a8342a",
+    );
+  } else if (helmet === "beret") {
+    // Pulled down to the right, with a badge over the left eye.
+    k.loft(
+      circle(0.125, 9),
+      [
+        [y + 0.15, 1],
+        [y + 0.19, 1.24, -0.01],
+        [y + 0.24, 0.9, -0.02],
+      ],
+      "#33513b",
+      [x, z],
+    );
+    k.box(0.12, 0.04, 0.1, x, y + 0.19, z + 0.13, "#33513b").box(
+      0.03,
+      0.05,
+      0.04,
+      x + 0.12,
+      y + 0.2,
+      z - 0.06,
+      "#c9b26a",
     );
   } else if (helmet === "slouch") {
     // A wide brim, turned up on the left, and a dent along the crown.

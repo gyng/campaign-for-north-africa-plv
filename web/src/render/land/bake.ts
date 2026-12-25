@@ -228,12 +228,14 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
     for (const p of streams.lakes) drain.along(p, p, 0.7, (at) => (soak[at] = 1));
   }
   const beds = green && !green.spring ? [] : wadis(slice(ground0, 0), land, soak, shore, green?.spring);
+  const runs: Bed[] = [];
+  const dry = green?.runs ? runs : beds;
   for (const points of chains(grid, terrain, WADI, 3))
-    beds.push({
+    dry.push({
       points: points.map(([x, z]) => [x + wander(x, z), z + wander(x + 50, z)]),
       size: points.map((_, i) => Math.min(1, i / 8, (points.length - 1 - i) / 8)),
     });
-  const marks = mark(core, grid, frame, beds, green, kindC && [kindA, kindB, kindC]);
+  const marks = mark(core, grid, frame, dry, green, kindC && [kindA, kindB, kindC]);
   const wet = green && waters(frame, streams, beds);
   const wetPicture = wet && picture(wet.data, wet.nx, wet.nz, THREE.RGFormat);
 

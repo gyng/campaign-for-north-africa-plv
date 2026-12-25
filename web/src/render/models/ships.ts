@@ -269,6 +269,9 @@ export const WARSHIPS = {
   ),
   submarine: armed("shield", "gun", [[-0.3, 0.09, 1]], [], 1, 0.4),
   torpedoBoat: armed("shield", "gun", [], [], 1, 0.3),
+  // The one 4.5-inch gun of a frigate, and no gun at all worth the name on a carrier.
+  frigate: armed("autogun", "gun", [[0.74, 0.21, 1]], [-0.22], 2, 0.5),
+  hermes: armed("shield", "gun", [], [-0.05], 1, 0.3),
 };
 /** Boats in their davits on both sides. */
 const boats = (at: number[], y: number, z: number, colour = "#b9b39c") =>
@@ -725,7 +728,144 @@ function torpedoBoat() {
   g.computeVertexNormals();
   return g;
 }
+/** HMS Hermes: 227 m long, one island to the right, and a ramp in the bow from which the Sea Harriers jumped. */
+function hermes() {
+  const [hull, deck, house, dark] = ["#87929a", "#4a5054", "#929ca3", "#3a4043"];
+  const ramp = new THREE.Shape([
+    new THREE.Vector2(1.5, 0.34),
+    new THREE.Vector2(2.22, 0.34),
+    new THREE.Vector2(2.22, 0.47),
+    new THREE.Vector2(1.95, 0.41),
+    new THREE.Vector2(1.7, 0.36),
+  ]);
+  const jet = (x: number, z: number, turn: number) => [
+    tinted(new THREE.BoxGeometry(0.28, 0.035, 0.035).rotateY(turn).translate(x, 0.375, z), "#4b5560"),
+    tinted(new THREE.BoxGeometry(0.07, 0.012, 0.15).rotateY(turn).translate(x, 0.385, z), "#4b5560"),
+  ];
+  const g = mergeGeometries([
+    plan(-2.2, 2.0, 0.27, -0.1, 0.02, BOOT),
+    plan(-2.24, 2.2, 0.28, 0.02, 0.22, hull),
+    box([4.2, 0.11, 0.56], [-0.08, 0.27, 0], hull),
+    box([4.3, 0.025, 0.72], [-0.06, 0.335, 0], deck),
+    // The deck that slants out over the left side.
+    box([2.2, 0.024, 0.2], [-0.5, 0.336, -0.42], deck),
+    tinted(
+      new THREE.ExtrudeGeometry(ramp, { depth: 0.36, bevelEnabled: false }).translate(0, 0, -0.32),
+      deck,
+    ),
+    box([4.1, 0.004, 0.012], [-0.05, 0.35, -0.14], "#d8dad4"),
+    box([0.95, 0.2, 0.14], [0.08, 0.44, 0.3], house),
+    box([0.5, 0.14, 0.13], [0.2, 0.6, 0.3], house),
+    box([0.3, 0.04, 0.18], [0.36, 0.63, 0.3], dark),
+    box([0.24, 0.2, 0.11], [-0.05, 0.64, 0.3], house),
+    box([0.2, 0.03, 0.1], [-0.05, 0.75, 0.3], dark),
+    pole(0.016, 0.62, [0.18, 0.92, 0.3]),
+    box([0.03, 0.09, 0.22], [0.18, 1.0, 0.3], dark),
+    box([0.05, 0.07, 0.16], [-0.32, 0.6, 0.3], dark),
+    ...jet(-1.2, 0.2, 0.5),
+    ...jet(-1.5, 0.2, 0.5),
+    ...jet(-1.8, 0.18, 0.5),
+    ...jet(-0.9, 0.2, 0.5),
+    box([0.34, 0.07, 0.07], [0.95, 0.39, 0.2], "#4d5638"),
+    box([0.34, 0.07, 0.07], [1.35, 0.39, 0.2], "#4d5638"),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** A Type 21 frigate, like Ardent and Antelope: 117 m long, low and sharp, with a hangar for one Lynx at the stern. */
+function frigate() {
+  const [hull, house, dark] = ["#8d989f", "#98a2a8", "#3d454a"];
+  const g = mergeGeometries([
+    plan(-1.13, 1.08, 0.12, -0.08, 0.01, BOOT),
+    plan(-1.15, 1.2, 0.125, 0.01, 0.12, hull),
+    plan(-0.62, 1.2, 0.125, 0.12, 0.17, hull),
+    box([0.42, 0.012, 0.23], [-0.9, 0.13, 0], dark),
+    box([1.0, 0.09, 0.2], [-0.12, 0.21, 0], house),
+    box([0.3, 0.1, 0.19], [0.34, 0.3, 0], house),
+    box([0.03, 0.035, 0.17], [0.495, 0.33, 0], "#2a3135"),
+    box([0.15, 0.06, 0.09], [0.58, 0.2, 0], "#59646b"),
+    pole(0.014, 0.42, [0.22, 0.52, 0]),
+    box([0.03, 0.05, 0.15], [0.22, 0.56, 0], dark),
+    rod(0.035, 0.05, [0.33, 0.38, 0], "#c9cdc8"),
+    rod(0.055, 0.2, [-0.22, 0.34, 0], house, 0.1),
+    rod(0.058, 0.03, [-0.23, 0.44, 0], "#2d3236", 0.1),
+    pole(0.01, 0.3, [-0.05, 0.4, 0]),
+    box([0.26, 0.1, 0.2], [-0.52, 0.24, 0], house),
+    box([0.1, 0.06, 0.1], [-0.42, 0.32, 0], "#59646b"),
+    ...boats([-0.14], 0.28, 0.12, "#d9a05a"),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** Two like her, Fearless and Intrepid, had a dock in the stern that let landing craft swim out: 158 m long. */
+function assault() {
+  const [hull, house, dark] = ["#8a959b", "#97a1a7", "#434a4e"];
+  const g = mergeGeometries([
+    plan(-1.5, 1.45, 0.23, -0.1, 0.02, BOOT),
+    plan(-1.52, 1.62, 0.24, 0.02, 0.22, hull),
+    plan(0.1, 1.6, 0.23, 0.22, 0.28, hull),
+    box([1.1, 0.014, 0.44], [-0.95, 0.227, 0], dark),
+    box([0.04, 0.16, 0.34], [-1.53, 0.1, 0], "#23292c"),
+    box([0.9, 0.14, 0.4], [0.18, 0.34, 0], house),
+    box([0.5, 0.13, 0.36], [0.36, 0.47, 0], house),
+    box([0.03, 0.04, 0.33], [0.615, 0.5, 0], "#2a3135"),
+    // Two funnels, one on each side and one behind the other.
+    rod(0.05, 0.3, [0.1, 0.52, 0.13], house),
+    rod(0.05, 0.3, [-0.12, 0.52, -0.13], house),
+    rod(0.053, 0.03, [0.1, 0.66, 0.13], "#2d3236"),
+    rod(0.053, 0.03, [-0.12, 0.66, -0.13], "#2d3236"),
+    pole(0.016, 0.6, [0.3, 0.8, 0]),
+    box([0.03, 0.06, 0.2], [0.3, 0.92, 0], dark),
+    ...boats([0.0, 0.34], 0.36, 0.25, "#6d7a80"),
+    ...flak([0.85, -0.3], 0.29, 0.16),
+    box([0.2, 0.06, 0.06], [-0.8, 0.27, 0], "#4d5638"),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** A landing ship of the Royal Fleet Auxiliary with the name of a knight, such as Sir Galahad: 126 m long, with doors in the
+ * bow and the stern. */
+function knight() {
+  const [hull, house] = ["#8f999e", "#d5d6cf"];
+  const g = mergeGeometries([
+    plan(-1.2, 1.18, 0.17, -0.08, 0.02, BOOT),
+    plan(-1.22, 1.27, 0.175, 0.02, 0.17, hull),
+    plan(0.5, 1.26, 0.165, 0.17, 0.22, hull),
+    box([1.35, 0.012, 0.31], [0.1, 0.177, 0], "#5c6466"),
+    box([0.58, 0.16, 0.32], [-0.72, 0.25, 0], house),
+    box([0.34, 0.12, 0.3], [-0.66, 0.39, 0], house),
+    box([0.03, 0.04, 0.28], [-0.485, 0.41, 0], "#2a3135"),
+    rod(0.05, 0.18, [-0.82, 0.5, 0], "#b9b8ae"),
+    rod(0.053, 0.04, [-0.82, 0.58, 0], "#2d3236"),
+    pole(0.012, 0.4, [-0.6, 0.62, 0]),
+    ...[0.02, 0.42].flatMap((x) => [
+      rod(0.016, 0.34, [x, 0.33, 0], "#c0a877"),
+      pole(0.008, 0.34, [x + 0.13, 0.42, 0], -1.0),
+    ]),
+    ...boats([-0.62, -0.86], 0.32, 0.18, "#d9763a"),
+    ...[0.25, 0.62, -0.18].flatMap((x) =>
+      [-0.07, 0.07].map((z) => box([0.17, 0.05, 0.07], [x, 0.2, z], "#4d5638")),
+    ),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** The round house of a gun that nobody sits in. */
+function autogun() {
+  const parts = [
+    rod(0.05, 0.05, [0, -0.01, 0], "#59646b"),
+    tinted(new THREE.CylinderGeometry(0.035, 0.058, 0.085, 8).translate(-0.005, 0.045, 0), "#a3adb2"),
+  ];
+  const g = mergeGeometries(parts);
+  g.computeVertexNormals();
+  return g;
+}
 export const SHIPS = {
+  frigate: frigate(),
+  hermes: hermes(),
+  assault: assault(),
+  knight: knight(),
+  autogun: autogun(),
   ashigara: ashigara(),
   naka: naka(),
   destroyer: destroyer(),

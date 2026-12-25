@@ -192,7 +192,11 @@ export class Convoys {
         at.rotation.set(Math.sin(time * 0.9 + i * 2) * 0.04, s.turn, 0);
         at.scale.setScalar(scale);
         at.updateMatrix();
-        crowd.put(i ? (has[u.side].lander ?? "lander") : "liberty", at.matrix, "#ffffff");
+        crowd.put(
+          i ? (has[u.side].lander ?? "lander") : (has[u.side].trooper ?? "liberty"),
+          at.matrix,
+          "#ffffff",
+        );
         foam(x, z, s.turn, scale);
       }
     }

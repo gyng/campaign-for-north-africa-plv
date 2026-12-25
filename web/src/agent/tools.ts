@@ -425,6 +425,7 @@ export function toolsFor(host: Host): Tool[] {
       ["move", u.id, place(to)],
     ],
     move_next: (u, to) => [["queue", u.id, place(to)]],
+    fly: (u, to) => [["fly", u.id, place(to)]],
     halt: (u) => [["halt", u.id, 0]],
     hold: (u) => [["stance", u.id, 0]],
     delay: (u) => [["stance", u.id, 1]],
@@ -523,7 +524,7 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "order",
       description:
-        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. hold, delay and fall_back say what to do when attacked. Engineers of a division that stands still can lay mines, build a fort and more, and patrol counts the enemy close by. shell (warships, on the coast) and raid (a small party, on an enemy dump) need only to. Refused orders say why; the rest still count.",
+        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. fly takes a unit by helicopter. hold, delay and fall_back say what to do when attacked. Engineers of a division that stands still can lay mines, build a fort and more, and patrol counts the enemy close by. shell (warships, on the coast) and raid (a small party, on an enemy dump) need only to. Refused orders say why; the rest still count.",
       inputSchema: object(
         {
           orders: {
@@ -535,7 +536,7 @@ export function toolsFor(host: Host): Tool[] {
                 unit: text("One of your units, by name"),
                 do: { type: "string", enum: [...Object.keys(DOES), ...Object.keys(FAR)] },
                 to: text(
-                  'For move, push, move_next, shell and raid: a town, an enemy unit, or "40 km south of Tobruk"',
+                  'For move, push, move_next, fly, shell and raid: a town, an enemy unit, or "40 km south of Tobruk"',
                 ),
               },
               ["do"],
@@ -567,7 +568,7 @@ export function toolsFor(host: Host): Tool[] {
               return say(
                 `REFUSED: "${o.do}" is no order. Use one of: ${[...Object.keys(DOES), ...Object.keys(FAR)].join(", ")}.`,
               );
-            const goes = ["move", "push", "move_next"].includes(String(o.do));
+            const goes = ["move", "push", "move_next", "fly"].includes(String(o.do));
             if (goes && !o.to) return say(`REFUSED: ${o.do} needs a place in "to".`);
             for (const [op, a, b] of does(u, o.to)) {
               const no = session.send(op, a, b);

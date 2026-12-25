@@ -39,6 +39,10 @@ type Has = {
   /** Comes into a port, and onto a beach. */
   cargo?: Models;
   lander?: ModelName;
+  /** Brings whole units, before the landers. */
+  trooper?: ModelName;
+  /** Helicopters, where a side has some. The small ones carry most of what flies, and now and then a large one goes. */
+  helis?: ModelName[];
 };
 export type Force = Has & {
   nation: Nation;

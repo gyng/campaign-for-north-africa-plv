@@ -33,7 +33,8 @@ export type Place =
   | "ridges"
   | "maple"
   | "monsoon"
-  | "taiga";
+  | "taiga"
+  | "peat";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the desert. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
@@ -41,7 +42,10 @@ export const fits = ([text, , where]: Line, place: Place) =>
   (!where || where === place || (where === "wet" && place !== "desert")) &&
   !(place === "maple" && LATER.test(text)) &&
   // The wells are empty nowhere in a country of snow and lakes.
-  !(place === "taiga" && /Колодцы/.test(text));
+  !(place === "taiga" && /Колодцы/.test(text)) &&
+  !(place === "peat" && FALKLANDS.test(text));
+/** What nobody could say on the Falklands, where there were no lorries. Nobody laughs at conscripts either. */
+const FALKLANDS = /pounder|trucks|Driver|scarper|Awfully|Jolly/;
 /** What nobody could say in 1931, or in Canada. */
 const LATER = /jeep|bazooka|K rations|chute|dropped us|Germans|Bren|Two pounder|windmill/i;
 export type Script = Record<Situation, Line[]>;
@@ -65,6 +69,8 @@ const VOICES = {
   northkorean: ["none"],
   // Nor a Finnish one.
   finnish: ["none"],
+  // Nor a Spanish one.
+  argentine: ["none"],
   // Nor a Filipino one.
   filipino: ["none"],
   southkorean: ["none"],

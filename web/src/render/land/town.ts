@@ -17,6 +17,7 @@ import { along, type Yard } from "./rails.ts";
 import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
+import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
 
@@ -30,6 +31,8 @@ export const SHAPES = {
   ...VIETNAM,
   ...TAIGA_HOUSES,
   ...TAIGA_MONUMENTS,
+  ...PEAT_HOUSES,
+  ...PEAT_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -291,6 +294,27 @@ const STYLES: Record<Look, Style> = {
       ["lato", 1],
     ],
   },
+  // Falklands: white walls, coloured iron roofs, and a long shed for the wool.
+  peat: {
+    plans: ["ribbon", "ribbon", "grid"],
+    core: [
+      ["cottage", 0.4],
+      ["tinhouse", 1],
+    ],
+    inner: [
+      ["tinhouse", 0.7],
+      ["cottage", 0.95],
+      ["woolshed", 1],
+    ],
+    outer: [
+      ["tinhouse", 0.7],
+      ["cottage", 0.8],
+      ["woolshed", 1],
+    ],
+    holy: "hall1",
+    from: 1,
+    farms: [["tinhouse", 1]],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -378,6 +402,9 @@ const KARELIA: Style = {
   ],
   holy: "tsasouna",
 };
+/** Places on the Falklands where nobody lived. The hills among them have only rocks on top. */
+const HILLS = /^(sapper|wireless|tumbledown|william|longdon|twosisters|harriet|kent|challenger|fanning)$/;
+const EMPTY = /^(airport|camilla|swan)$/;
 /** Soviet towns by their keys, in the winter of 1939. The great cities among them keep the look of the rest of Russia. */
 const EASTERN =
   /^(leningrad|kronstadt|beloostrov|vaskelovo|volkhovstroy|lodeynoye|olonets|vidlitsa|vedlozero|petrozavodsk|medgora|porosozero|reboly|rugozero|kochkoma|soroka|kem|ukhta|voknavolok|kontokki)$/;
@@ -430,6 +457,8 @@ const STATIONS: Record<Look, Building> = {
   steppe: "stopSteppe",
   maple: "stopMaple",
   taiga: "stopTaiga",
+  // There were no railways.
+  peat: "stopTaiga",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;
@@ -548,6 +577,8 @@ export class Planner {
     }
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
+    if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
+    if (land.look === "peat" && EMPTY.test(t.key)) return null;
     // Streets follow the road.
     let street = 0.3 + roll();
     let least = 9;
@@ -558,7 +589,8 @@ export class Planner {
     }
     const size = Math.min(t.size, 4);
     const reach = townReach(size) * 1.2;
-    const bay = t.port > 0 ? this.findBay(x, z) : null;
+    const jetty = land.look === "peat";
+    const bay = t.port > 0 || jetty ? this.findBay(x, z) : null;
     const desert = land.look === "desert";
     const watered = desert && (t.name.startsWith("Bir") || t.oasis);
     const taken: Point[] = this.kept.filter((o) => Math.hypot(o.x - x, o.z - z) < 1).map((o) => [o.x, o.z]);
@@ -581,7 +613,7 @@ export class Planner {
     if (t.name.startsWith("Fort") && this.theatre !== "luzon") middle("fort", 0.17, 0.13);
     if (watered) middle("well", 0.1, 0.11);
     if (t.size >= this.style.from || watered) middle(this.holy, 0.13, 0.1);
-    if (t.size > 1) middle("market", 0.12, 0.13);
+    if (t.size > 1 && land.look !== "peat") middle("market", 0.12, 0.13);
     // The Mannerheim Line had villages in it, and its bunkers stood round them.
     if (this.theatre === "finland" && t.fort > 0)
       for (let k = 0; k < Math.min(t.fort, 3) + 1; k++) middle("bunker", 0.24 + 0.1 * k, 0.13);
@@ -632,9 +664,32 @@ export class Planner {
       if (first >= 0)
         this.streets.push({ ...s, points: s.points.slice(first, s.points.findLastIndex(lived) + 1) });
     }
-    if (bay) this.harbour(t, x, z, bay, roll);
+    if (bay && jetty) this.landing(x, z, bay);
+    else if (bay) this.harbour(t, x, z, bay, roll);
     if (t.fort > 0 && t.port > 0 && t.size < 4) this.defences(x, z, RING[Math.min(t.fort, 3)], roll);
-    return bay;
+    return t.port > 0 ? bay : null;
+  }
+
+  /** The top of a hill: a few crags in a line. */
+  private summit(x: number, z: number, roll: () => number) {
+    const turn = -0.25 + roll() * 0.5;
+    for (let k = 0; k < 4; k++) {
+      const off = (k - 1.5) * 0.2;
+      const [px, pz] = [x + Math.cos(turn) * off, z - Math.sin(turn) * off + (roll() - 0.5) * 0.1];
+      if (this.ground.land.wayOff(px, pz) > 0.05)
+        this.put("crag", px, pz, turn + (roll() - 0.5) * 0.6, 0.11 + roll() * 0.05);
+    }
+    return null;
+  }
+  /** A jetty, from the last dry ground on the way to the water. */
+  private landing(x: number, z: number, bay: Point) {
+    const long = Math.hypot(bay[0] - x, bay[1] - z) || 1;
+    // A farm stood by its jetty. One further off belongs to somebody else.
+    if (long > 1.6) return;
+    const [dx, dz] = [(bay[0] - x) / long, (bay[1] - z) / long];
+    let [px, pz] = [x, z];
+    for (let k = 0; k < 80 && this.dry(px, pz); k++) [px, pz] = [px + dx * 0.02, pz + dz * 0.02];
+    this.put("jetty", px - dx * 0.03, pz - dz * 0.03, -Math.atan2(dz, dx), 0.14, this.wall(0.4, "jetty"), 0);
   }
 
   /** Houses along both sides of every street, close together in the middle and far apart at the edge. */

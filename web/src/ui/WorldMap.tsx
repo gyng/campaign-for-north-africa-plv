@@ -1,6 +1,6 @@
 // The campaign page's map of the world, with a frame round each country that has a war to play.
-import { FRAME, TALL, WIDE, spot } from "../data/atlas.ts";
-import { COASTS } from "../data/coasts.ts";
+import { FRAME, INSET, TALL, WIDE, spot } from "../data/atlas.ts";
+import { COASTS, FAR_COASTS } from "../data/coasts.ts";
 import type { Catalog } from "../sim/core.ts";
 
 /** Lines of the net, every so many degrees. */
@@ -41,6 +41,13 @@ export function WorldMap({
             <line key={lat} x1={0} x2={WIDE} y1={spot(0, lat)[1]} y2={spot(0, lat)[1]} />
           ))}
         </g>
+        <clipPath id="far-south">
+          <rect x={INSET.at[0]} y={INSET.at[1]} width={INSET.wide} height={INSET.tall} rx={3} />
+        </clipPath>
+        <g className="inset">
+          <rect x={INSET.at[0]} y={INSET.at[1]} width={INSET.wide} height={INSET.tall} rx={3} />
+          <path className="land" d={FAR_COASTS} clipPath="url(#far-south)" />
+        </g>
       </svg>
       {shown.map((t) => {
         const { key, name, frame } = catalog.theatres[t];
@@ -55,7 +62,7 @@ export function WorldMap({
             key={name}
             role="radio"
             // Under their frames the names would lie on Kyushu and on Malaya.
-            className={key === "korea" || key === "vietnam" ? "up" : ""}
+            className={key === "korea" || key === "vietnam" || key === "falklands" ? "up" : ""}
             aria-checked={t === value}
             onClick={() => onPick(t)}
             onPointerEnter={() => onHover(t)}

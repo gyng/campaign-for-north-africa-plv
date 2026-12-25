@@ -82,6 +82,8 @@ export class Desk {
   apm = new Apm();
   /** The next click on the map is where to attack. */
   aiming = false;
+  /** The next click says where helicopters put down the units that are picked. */
+  flying = false;
   /** Puts the cursor in the chat. */
   talk: () => void = () => {};
   /** Units picked, the first one first. */
@@ -452,7 +454,7 @@ export class Desk {
     this.read = 0;
     this.groups = [];
     this.apm = new Apm();
-    this.aiming = false;
+    this.aiming = this.flying = false;
     this.chores = newChores();
     this.lesson = 0;
     this.wars++;
@@ -692,7 +694,19 @@ export class Desk {
   }
   aim(on = this.units.length > 0) {
     this.aiming = on;
+    this.flying = false;
     this.touch();
+  }
+  lift(on = this.units.length > 0) {
+    this.flying = on;
+    this.aiming = false;
+    this.touch();
+  }
+  /** Helicopters take everyone picked there, one after the other. */
+  fly(hex: number) {
+    this.flying = false;
+    for (const u of this.units) if (u.delegated) this.session.send("delegate", u.id, 0);
+    this.each("fly", hex);
   }
   /** An order takes a unit back from its commander. */
   move(hex: number, then = false) {

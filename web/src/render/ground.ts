@@ -149,6 +149,11 @@ export class Ground {
     const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;
     const { smoothstep } = THREE.MathUtils;
     const winter = Math.max(smoothstep(day, 300, 335), 1 - smoothstep(day, 70, 100));
+    // South of the equator it is winter in June. By the sea at 52 degrees some snow lies on the grass, and most of it melts.
+    if (this.uniforms.degrees.value.y < 0) {
+      this.uniforms.season.value.set(0, 0.42 * smoothstep(day, 140, 170) * (1 - smoothstep(day, 250, 270)));
+      return;
+    }
     this.uniforms.season.value.set(smoothstep(day, 235, 285) * (day > 200 ? 1 : 0), winter);
   }
 

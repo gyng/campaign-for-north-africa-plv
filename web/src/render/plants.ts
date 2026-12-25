@@ -177,6 +177,8 @@ function wet({ flora, green }: Country): Sort[] {
   const under = (p: Spot) => (p.way < 0.075 ? 0 : 1);
   const open = (s: Soil) => (1 - s.garden) * (1 - s.town) * (1 - s.marsh) * (1 - s.sand) * (1 - s.paddy);
   const birch = "#e4dfd2";
+  // Too windy for any tree outside the gardens of a settlement: low heath, and tussocks of grass.
+  const bare = !!green.runs;
   const sorts: Sort[] = [
     // One kind of undergrowth and one of reeds, everywhere.
     {
@@ -185,7 +187,7 @@ function wet({ flora, green }: Country): Sort[] {
       rules: [
         {
           tries: 20,
-          size: [0.03, 0.06],
+          size: bare ? [0.012, 0.026] : [0.03, 0.06],
           colour: flora.juniper,
           chance: (s) => open(s) * (0.25 + 0.6 * s.rough + 0.4 * s.mountain),
           suits: (p) => (under(p) ? smoothstep(p.clump, 0.35, 0.8) : 0),
@@ -200,7 +202,10 @@ function wet({ flora, green }: Country): Sort[] {
           tries: 48,
           size: [0.035, 0.07],
           colour: WHITE,
-          chance: (s) => (s.town > 0.5 ? 0 : s.marsh * 0.9 + s.rough * (1 - s.garden) * 0.2),
+          chance: (s) =>
+            s.town > 0.5
+              ? 0
+              : s.marsh * 0.9 + s.rough * (1 - s.garden) * 0.2 + (bare ? 0.35 * (1 - s.garden) : 0),
           suits: (p) => (under(p) ? 0.15 + smoothstep(p.clump, 0.4, 0.7) * 0.85 : 0),
         },
       ],
@@ -215,7 +220,9 @@ function wet({ flora, green }: Country): Sort[] {
           size: [0.08, 0.13],
           colour: woodB,
           chance: (s) =>
-            (1 - s.garden) * (1 - s.sand) * (s.marsh * 0.25 + s.town * 0.6 + s.paddy * 0.12 + 0.16),
+            bare
+              ? s.town * 0.25
+              : (1 - s.garden) * (1 - s.sand) * (s.marsh * 0.25 + s.town * 0.6 + s.paddy * 0.12 + 0.16),
           suits: (p) => (under(p) ? smoothstep(p.clump, 0.3, 0.75) : 0),
         },
       ],

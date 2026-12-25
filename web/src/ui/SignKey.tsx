@@ -19,6 +19,7 @@ const SIZES = [
   ["X", "Brigade"],
   ["III", "Regiment"],
   ["II", "Battalion"],
+  ["I", "Company"],
 ];
 export function SignKey() {
   const { settings, session } = useDesk();
@@ -28,7 +29,8 @@ export function SignKey() {
   const big = session.catalog.units.some(
     (u) => echelon(u.name, 0).length > 2 && echelon(u.name, 0) !== "III",
   );
-  const sizes = big ? SIZES : SIZES.slice(2);
+  const small = session.catalog.units.some((u) => echelon(u.name, 0) === "I");
+  const sizes = SIZES.slice(big ? 0 : 2, small ? undefined : -1);
   // The rest are the same for everyone.
   const nations = signs === "period" ? all : all.slice(0, 1);
   const boxes = signs === "nato" || signs === "american";

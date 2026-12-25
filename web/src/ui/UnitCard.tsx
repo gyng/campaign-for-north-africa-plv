@@ -190,6 +190,20 @@ function Status({ u }: { u: Unit }) {
   // The fight has its own place, just below.
   if (session.fightOf(u)) return null;
   if (session.fleeing(u)) return <p className="status bad">Falling back</p>;
+  if (u.lift >= 0) {
+    const [x, z] = grid.centre(u.lift);
+    const to = whereabouts(session, { x, z }).replace(/^(at|near) /, "");
+    return (
+      <Tip text="Look at where they take it. No goods fly to any dump until all of it is there.">
+        <button className="status" onClick={() => desk.goTo(x, z)}>
+          <span>
+            {session.hud.heliSky > 0 ? `Flying to ${to}` : `Waits for the sky to clear, bound for ${to}`}
+          </span>
+          <small>{percent(u.lifted)}</small>
+        </button>
+      </Tip>
+    );
+  }
   const tone = ["noFuel", "noWater", "broken"].includes(state) ? "bad" : "";
   const more = `${u.wait > 0 ? `, ${Math.ceil(u.wait)} s` : ""}${u.dug > 0 ? ", dug in" : ""}`;
   if (effort === undefined)
