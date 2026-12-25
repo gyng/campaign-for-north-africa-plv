@@ -205,9 +205,7 @@ impl Game {
             dug: -dug.max(fort),
             spirit: spirit(from, false) - spirit(&foe, guess),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
-            air: (self.wings(side, Mission::Strike) - self.wings(1 - side, Mission::Strike))
-                * rules().air.strike
-                / fights,
+            air: (self.helping(side) - self.helping(1 - side)) * rules().air.strike / fights,
             total: 0.0,
             raw,
         };
@@ -221,6 +219,11 @@ impl Game {
         o.size += double;
         o.total = o.attack - o.defence + o.ground + o.dug + o.spirit + o.size + o.air;
         o
+    }
+
+    /// Wings that help in the fights.
+    fn helping(&self, side: usize) -> f32 {
+        self.wings(side, Mission::Strike) * (1.0 - self.hunting(side))
     }
 
     fn round(&mut self, b: usize) {
@@ -273,7 +276,7 @@ impl Game {
         let odds = self.odds(&from, hex, side);
         self.battles[b].edge = odds.total;
         self.battles[b].odds = odds;
-        let guns = self.barrage(&from, side, hex, false) + 60.0 * self.wings(side, Mission::Strike);
+        let guns = self.barrage(&from, side, hex, false) + 60.0 * self.helping(side);
         self.batter(hex, guns);
 
         // Anti-tank fire, both ways at once. [14.0]

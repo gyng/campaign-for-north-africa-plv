@@ -231,6 +231,18 @@ impl Game {
                 h.all(&[u.lift.map_or(0.0, |l| l.1)]);
             }
         }
+        if self.air_war() {
+            let s = &self.skies;
+            h.all(&s.flak);
+            h.all(&s.mending);
+            for side in 0..2 {
+                h.maybe(s.target[side]);
+                h.num(s.chosen[side] as usize);
+            }
+            for u in &self.units {
+                h.all(&[u.bombed]);
+            }
+        }
         for p in &self.parties {
             h.num(p.side);
             h.num(p.dump);

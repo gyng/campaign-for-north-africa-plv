@@ -40,7 +40,9 @@ impl Game {
         } else {
             1.0
         };
-        self.air[side][job as usize] as f32 * (1.0 - cover).max(0.2) * grounded
+        // Zero without an air war. See `bombing.rs`.
+        let fit = 1.0 - self.skies.mending[side];
+        self.air[side][job as usize] as f32 * (1.0 - cover).max(0.2) * grounded * fit
     }
 
     /// Shares the wings out by what is going on, for a side that leaves it to the staff.
@@ -63,8 +65,13 @@ impl Game {
             (0..self.owner.len()).any(|t| port(t) && self.level[t] > 0.5)
         };
         let want = [
-            1.0 + self.air[foe][Mission::Strike as usize] as f32 * 0.4,
-            0.6 + fights * 1.4,
+            1.0 + self.air[foe][Mission::Strike as usize] as f32 * 0.4
+                + if self.air_war() && self.skies.flak[foe] > 10.0 {
+                    0.8
+                } else {
+                    0.0
+                },
+            0.6 + fights * 1.4 + if self.air_war() { 1.5 } else { 0.0 },
             0.5 + raids * 0.5,
             if ports(foe) { 0.7 } else { 0.0 },
             // Where nobody ships anything there is nothing to do over the sea.

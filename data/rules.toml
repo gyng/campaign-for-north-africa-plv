@@ -207,6 +207,10 @@ warships = [0, 0]
 raiders = [0, 0]
 # Helicopters on each side. See [heli].
 helis = [0, 0]
+# Points of air defence: guns and missiles. With any of it there is an air war with targets. See [bombing].
+flak = [0, 0]
+# Whether a side has tankers that fill up its aircraft in the air.
+tankers = [false, false]
 # When the computer runs a side: how many stages it builds up at least, and how many it goes forward at most.
 # In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
 build = [0, 0]
@@ -575,6 +579,34 @@ worth = 100
 [band]
 stage = 0
 keen = 1
+
+# An air war with targets, in a campaign that gives a side air defences: `flak` under [scenario]. Wings on strikes bomb one
+# unit of the enemy, which the player or the staff picks. Our own rule. new
+[bombing]
+on = true
+# Share of those wings that goes for the target while there are fights: one of the staff, and one picked by hand.
+share = [0.4, 0.7]
+# Share of its target that a wing destroys in a stage, and the points of cohesion that go with the whole of a unit.
+harm = 0.012
+shake = 40
+# How much harder it hits a unit on the move, what each level of digging in takes off, and the share left in a town.
+moving = 2
+dug = 0.25
+town = 0.5
+# The staff like what is within so many hexes of their own troops twice as much, and count no unit for more than so many points.
+near = 4
+most = 15
+# Hexes from its own troops and towns within which all wings reach a target, and the share of them that gets further
+# without tankers.
+far = 10
+deep = 0.4
+# Share of the wings that is hit in a stage when all of them fly over endless guns, the points of guns that do half of
+# that, and the share of what is being mended that is ready again in a stage.
+wear = 0.5
+half = 60
+mend = 0.8
+# Share of the enemy's guns that each wing on cover puts out of action in a stage.
+seek = 0.02
 
 # Helicopters, in a campaign that gives a side some: `helis` under [scenario], and events. They load where ships or aircraft
 # land goods, and fly them to dumps that lack something, or take one unit at a time over the hills. They never do both. The

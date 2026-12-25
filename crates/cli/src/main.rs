@@ -135,6 +135,14 @@ fn tell(seed: u32, scene: Scene) {
                     g.sky
                 );
             }
+            if g.air_war() {
+                let s = &g.skies;
+                let hit: f32 = g.units.iter().map(|u| u.bombed).sum();
+                println!(
+                    "     air: defences {:.0?}  mending {:.2?}  jobs {:?}  targets {:?}  a stage {:.3}/{:.3}  units bombed {hit:.2}",
+                    s.flak, s.mending, g.air, s.target, g.bomb_harm(0), g.bomb_harm(1)
+                );
+            }
             for (i, u) in g.units.iter().enumerate().filter(|(_, u)| !u.gone) {
                 let near = (0..g.map.towns.len())
                     .min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, u.hex));

@@ -140,6 +140,10 @@ pub enum Command {
         unit: usize,
         to: usize,
     },
+    /// Aircraft go for this unit of the enemy. Beyond the list, the staff decide.
+    Bomb {
+        unit: usize,
+    },
     /// From the dev menu.
     Cheat(Cheat),
 }
@@ -192,6 +196,7 @@ impl Command {
                 hex: y,
             },
             22 => Command::Fly { unit: x, to: y },
+            23 => Command::Bomb { unit: x },
             _ => return Cheat::decode(op, a, b).map(Command::Cheat),
         })
     }
@@ -316,6 +321,7 @@ impl Game {
                 self.air[side][job] = wings;
                 self.auto_air[side] = false;
             }
+            Bomb { unit } => self.pick_target(side, unit)?,
             Mix { .. } | Ship { .. } if side != 0 => return Err(Refusal::NotYours),
             Mix { fuel, ammo } => {
                 self.auto_mix = fuel < 0;

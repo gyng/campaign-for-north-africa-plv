@@ -438,6 +438,23 @@ row!(Guerrillas {
     harm: f32,
     worth: f32,
 });
+row!(Bombing {
+    on: bool,
+    share: [f32; 2],
+    harm: f32,
+    shake: f32,
+    moving: f32,
+    dug: f32,
+    town: f32,
+    near: i32,
+    far: i32,
+    deep: f32,
+    most: f32,
+    wear: f32,
+    half: f32,
+    mend: f32,
+    seek: f32,
+});
 row!(Heli {
     on: bool,
     lift: f32,
@@ -572,6 +589,8 @@ row!(SceneRow {
     warships: [f32; 2],
     raiders: [usize; 2],
     helis: [f32; 2],
+    flak: [f32; 2],
+    tankers: [bool; 2],
 });
 row!(StockRow {
     side: usize,
@@ -768,6 +787,7 @@ pub struct Rules {
     pub seas: Seas,
     pub squadrons: Vec<SquadronRow>,
     pub guerrillas: Guerrillas,
+    pub bombing: Bombing,
     pub heli: Heli,
     pub bands: Vec<BandRow>,
     /// See `event.rs`.
@@ -1032,6 +1052,7 @@ impl Rules {
             seas: Seas::read(&one("seas")?)?,
             squadrons,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
+            bombing: Bombing::read(&one("bombing")?)?,
             heli: Heli::read(&one("heli")?)?,
             bands,
             happenings,

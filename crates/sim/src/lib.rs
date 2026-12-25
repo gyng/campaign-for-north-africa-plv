@@ -3,6 +3,7 @@
 // Goods and forces are small arrays side by side, which read best by index.
 #![allow(clippy::needless_range_loop)]
 mod air;
+pub mod bombing;
 pub mod brain;
 pub mod catalog;
 mod cheat;

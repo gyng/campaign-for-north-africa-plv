@@ -141,6 +141,8 @@ pub struct Unit {
     pub lift: Option<(usize, f32)>,
     /// Warnings already given, one bit each, so they are said once.
     pub warned: u8,
+    /// Shares of it that bombs have destroyed, added up.
+    pub bombed: f32,
 }
 
 impl Unit {
@@ -193,6 +195,7 @@ impl Unit {
             ringed: false,
             lift: None,
             warned: 0,
+            bombed: 0.0,
         };
         u.stock = u.carries();
         u

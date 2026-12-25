@@ -153,7 +153,7 @@ pub const ROUND: [&str; 9] = [
     "needStay",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
-pub const HUD: [&str; 54] = [
+pub const HUD: [&str; 61] = [
     "tick",
     "stage",
     "part",
@@ -212,6 +212,15 @@ pub const HUD: [&str; 54] = [
     "helis",
     "heliSky",
     "heliNeed",
+    // Whether there is an air war with targets, the unit that this side bombs or -1, whether it was picked by hand, the share
+    // of it that goes in a stage, the share of the wings that is being mended, and the air defences of this side and the other.
+    "airWar",
+    "target",
+    "chosen",
+    "harm",
+    "mending",
+    "flak",
+    "foeFlak",
 ];
 
 /// A unit in the film.
@@ -463,6 +472,16 @@ impl Views {
         ]);
         self.hud.extend(g.taken);
         self.hud.extend([g.helis(s), g.heli_sky(), g.heli_need[s]]);
+        let flak = |s: usize| g.skies.flak[s] / g.scene().flak[s].max(1.0);
+        self.hud.extend([
+            g.air_war() as u8 as f32,
+            g.skies.target[s].map_or(-1.0, |u| u as f32),
+            g.skies.chosen[s] as u8 as f32,
+            g.bomb_harm(s),
+            g.skies.mending[s],
+            flak(s),
+            flak(1 - s),
+        ]);
         self.lay_out(g, side);
         self.at_sea(g, side);
         self.events.clear();

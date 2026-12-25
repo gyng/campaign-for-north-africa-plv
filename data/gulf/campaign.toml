@@ -51,6 +51,10 @@ endings = ["Kuwait is free, the way out at Safwan is shut, and two divisions or 
 trucks = [900, 130]
 wings = [20, 0]
 helis = [110, 0]
+# Iraq had some of the densest air defences in the world, and most of its radars were gone by the day of the land war.
+flak = [60, 100]
+# Hundreds of tankers flew from Saudi Arabia and the Gulf.
+tankers = [true, false]
 
 [level.gulf]
 kuwait = 0

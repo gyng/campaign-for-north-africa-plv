@@ -127,6 +127,7 @@ pub struct Game {
     pub squadrons: Vec<crate::squadron::Squadron>,
     pub bands: Vec<crate::guerrilla::Band>,
     pub course: crate::event::Course,
+    pub skies: crate::bombing::Skies,
     /// How much of each side's helicopters the dumps would need now. Above 1 they lack more than can be flown.
     pub heli_need: [f32; 2],
     pub parties: Vec<crate::fleet::Party>,
@@ -240,6 +241,10 @@ impl Game {
             squadrons: vec![],
             bands: vec![],
             course: crate::event::Course::new(&rules().scenarios[scenario].row),
+            skies: crate::bombing::Skies {
+                flak: scene.flak,
+                ..Default::default()
+            },
             heli_need: [0.0; 2],
             parties: vec![],
             lost_parties: vec![],
@@ -333,6 +338,7 @@ impl Game {
             self.ring(1.0);
             self.unload(1.0);
             self.raid();
+            self.bomb(1.0);
         }
         // One side at a time, so no tick is much longer than the others.
         if self.tick % 30 == 3 {

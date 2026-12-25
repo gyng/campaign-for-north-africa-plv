@@ -70,8 +70,10 @@ pub enum What {
     FlownIn,
     /// A side has a whole point of helicopters less. `a` is what it has left, `b` the side.
     HelisLost,
+    /// Aircraft have hit a unit. `a` is the unit, `b` the share of it that bombs have destroyed so far.
+    Bombed,
 }
-pub const EVENTS: [&str; 39] = [
+pub const EVENTS: [&str; 40] = [
     "town",
     "arrived",
     "round",
@@ -111,6 +113,7 @@ pub const EVENTS: [&str; 39] = [
     "happened",
     "flownIn",
     "helisLost",
+    "bombed",
 ];
 
 /// A round of a fight with its dice. There is one for each `What::Round`, in the same order.
