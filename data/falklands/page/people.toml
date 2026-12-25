@@ -1,0 +1,52 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed.
+# Photographs are in photos.toml.
+
+# After the articles on Wikipedia about the ground forces of both sides and about each battle, and
+# https://www.naval-history.net/NAVAL1982FALKLANDS.htm. Units whose commander they do not name are left out.
+[people.falklands]
+axis = { name = "Julian Thompson", rank = "Brigadier" }
+cdo40 = { name = "M. P. J. Hunt", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+cdo42 = { name = "Nick Vaux", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+cdo45 = { name = "Andrew Whitehead", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+para2 = { name = "H. Jones", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+para3 = { name = "Hew Pike", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+guns29 = { name = "M. J. Holroyd Smith", rank = "Lieutenant Colonel", under = "Julian Thompson, 3 Commando Brigade" }
+sas = { name = "Cedric Delves", rank = "Major" }
+cadre = { name = "Rod Boswell", rank = "Captain", under = "Julian Thompson, 3 Commando Brigade" }
+scots = { name = "M. I. E. Scott", rank = "Lieutenant Colonel", under = "Tony Wilson, 5 Infantry Brigade" }
+welsh = { name = "J. F. Rickett", rank = "Lieutenant Colonel", under = "Tony Wilson, 5 Infantry Brigade" }
+gurkha = { name = "D. P. de C. Morgan", rank = "Lieutenant Colonel", under = "Tony Wilson, 5 Infantry Brigade" }
+commonwealth = { name = "Mario Benjamín Menéndez", rank = "Brigadier General" }
+ri7b = { name = "Carlos Carrizo Salvadores", rank = "Major", under = "Oscar Jofre, 10th Brigade" }
+ri7 = { name = "Omar Giménez", rank = "Lieutenant Colonel", under = "Oscar Jofre, 10th Brigade" }
+ri4a = { name = "Ricardo Cordón", rank = "Major", under = "Omar Parada, 3rd Brigade" }
+ri4 = { name = "Diego Soria", rank = "Lieutenant Colonel", under = "Omar Parada, 3rd Brigade" }
+bim5 = { name = "Carlos Robacio", rank = "Commander" }
+ri3 = { name = "David Comini", rank = "Lieutenant Colonel", under = "Oscar Jofre, 10th Brigade" }
+ri6 = { name = "Jorge Halperin", rank = "Lieutenant Colonel", under = "Oscar Jofre, 10th Brigade" }
+ri25 = { name = "Mohamed Alí Seineldín", rank = "Lieutenant Colonel" }
+ga3 = { name = "Martín Balza", rank = "Lieutenant Colonel" }
+gaa4 = { name = "Carlos Quevedo", rank = "Lieutenant Colonel" }
+aml = { name = "Alejandro Carullo", rank = "Major", under = "Oscar Jofre, 10th Brigade" }
+cdo601 = { name = "Mario Castagneto", rank = "Major" }
+cdo602 = { name = "Aldo Rico", rank = "Major" }
+ri12 = { name = "Ítalo Piaggi", rank = "Lieutenant Colonel", under = "Omar Parada, 3rd Brigade" }
+c25 = { name = "Carlos Daniel Esteban", rank = "First Lieutenant" }
+ri5 = { name = "Juan Ramón Mabragaña", rank = "Colonel", under = "Omar Parada, 3rd Brigade" }
+ri8 = { name = "Ernesto Repossi", rank = "Lieutenant Colonel" }
+
+# Jones was killed on 28 May. Keeble led the battalion at Goose Green, and Chaundler came from Britain by parachute.
+[[after.falklands.axis]]
+from = "1982-06-01"
+name = "Jeremy Moore"
+rank = "Major General"
+[[after.falklands.para2]]
+from = "1982-05-28"
+name = "Chris Keeble"
+rank = "Major"
+under = "Julian Thompson, 3 Commando Brigade"
+[[after.falklands.para2]]
+from = "1982-06-02"
+name = "David Chaundler"
+rank = "Lieutenant Colonel"
+under = "Tony Wilson, 5 Infantry Brigade"

@@ -56,6 +56,9 @@ pub struct Dump {
     pub want: usize,
     /// Seconds nobody has used it.
     pub idle: f32,
+    /// Points of helicopters on the way to it now, and the dump where they load.
+    pub flown: f32,
+    pub flown_from: usize,
     pub gone: bool,
 }
 
@@ -120,6 +123,8 @@ impl Dump {
             priority: 1,
             want: 0,
             idle: 0.0,
+            flown: 0.0,
+            flown_from: 0,
             gone: false,
         }
     }

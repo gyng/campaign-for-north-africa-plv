@@ -21,7 +21,7 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" | "finnish" => nation,
+        | "northvietnamese" | "finnish" | "argentine" => nation,
         // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
         "nlf" => "northvietnamese",
@@ -305,6 +305,9 @@ pub fn catalog(g: &Game) -> String {
         ("airSea", r.air.ships),
         ("seaReach", r.seas.reach as f32),
         ("airRecon", r.air.recon as f32),
+        ("heliFlights", r.heli.weight / r.heli.lift),
+        ("heliPace", r.heli.pace),
+        ("heliLoad", r.heli.load),
     ] {
         put(k, v.to_string());
     }

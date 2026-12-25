@@ -126,6 +126,15 @@ fn tell(seed: u32, scene: Scene) {
                 "--- stage {stage}  trucks {:.0}/{:.0}",
                 g.trucks[0], g.trucks[1]
             );
+            if g.helis(0) + g.helis(1) > 0.0 {
+                println!(
+                    "     helicopters {:.1}/{:.1}  share needed {:.1?}  {:?}",
+                    g.helis(0),
+                    g.helis(1),
+                    g.heli_need,
+                    g.sky
+                );
+            }
             for (i, u) in g.units.iter().enumerate().filter(|(_, u)| !u.gone) {
                 let near = (0..g.map.towns.len())
                     .min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, u.hex));

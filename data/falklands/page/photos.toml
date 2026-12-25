@@ -1,0 +1,50 @@
+# The photographs of these people, all free to use. The files are in web/public/people. For Moore and most of the British
+# there is no free photograph on Commons.
+
+[photo."Mario Benjamín Menéndez"]
+file = "menendez.webp"
+credit = "Agencia DyN"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Marío_Benjamín_Menéndez.jpg"
+
+[photo."Ítalo Piaggi"]
+file = "piaggi.webp"
+credit = "Unknown photographer / Isidoro Ruiz Moreno, Comandos en acción"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Piaggi.jpg"
+
+[photo."Mohamed Alí Seineldín"]
+file = "seineldin.webp"
+credit = "Unknown photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Mohamed_Alí_Seineldín.jpg"
+
+[photo."Carlos Robacio"]
+file = "robacio.webp"
+credit = "Armada Argentina"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Carlos_Hugo_Rabacio.jpg"
+
+[photo."Martín Balza"]
+file = "balza.webp"
+credit = "Revista La Semana"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MartínBalza1990.jpg"
+
+[photo."Aldo Rico"]
+file = "rico.webp"
+credit = "Archivo Télam"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Aldo_Rico_(cropped).jpg"
+
+[photo."Hew Pike"]
+file = "pike.webp"
+credit = "Jack1956"
+licence = "CC BY-SA 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Sir_Hew_Pike_Aldershot_2022.jpg"
+
+[photo."Julian Thompson"]
+file = "thompson.webp"
+credit = "Jack1956"
+licence = "CC BY-SA 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Julian_Thompson_Aldershot_2022.jpg"

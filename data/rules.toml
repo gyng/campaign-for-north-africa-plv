@@ -202,6 +202,8 @@ forts = [[], [], []]
 # Points of guns on the warships of each side, and its parties of raiders. [27.0, 30.0]
 warships = [0, 0]
 raiders = [0, 0]
+# Helicopters on each side. See [heli].
+helis = [0, 0]
 # When the computer runs a side: how many stages it builds up at least, and how many it goes forward at most.
 # In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
 build = [0, 0]
@@ -494,10 +496,12 @@ battery = 0.15
 # What happens in the course of a campaign, in tables called `[event.CAMPAIGN.KEY]`. An event happens once, as soon as every
 # line of `when` is true, and then it does every line of `does`. A side is 0 or 1. See `event.rs`. new
 #   when: "stage 3.5" has come, "holds 0 TOWN..." all of them, "lost 1 TOWN..." one of them or more, "near 0 TOWN 2" somebody
-#   within two hexes, "gone UNIT", "beaten 1 0.4" two fifths of all that came, "after EVENT". " or " joins two of these.
+#   within two hexes, "gone UNIT", "beaten 1 0.4" two fifths of all that came, "after EVENT", "without EVENT",
+#   "wings 1 sea 1.5" at least so many wings at work there, after enemy cover and weather. " or " joins two of these.
 #   does: "wings 0 4", "trucks 0 20" once, "trucks_new 0 5" in every stage from now on, "inflow 0 0.5" of the usual supplies,
 #   "rest 0 6" the computer only holds for six stages, "send UNIT..." those with `waits`, "break PLACE 4" no bridge, road or
-#   railway there for four stages, "mend PLACE".
+#   railway there for four stages, "mend PLACE", "helis 0 -4" four helicopters fewer, "harm 0 PLACE 0.2" a fifth
+#   of the men of that side there and next to it are lost, "hit SQUADRON 0.5" half of what a squadron can take.
 # `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
 # hear it, or 2.
 [event]
@@ -564,6 +568,36 @@ worth = 100
 [band]
 stage = 0
 keen = 1
+
+# Helicopters, in a campaign that gives a side some: `helis` under [scenario], and events. They load where ships or aircraft
+# land goods, and fly them to dumps that lack something, or take one unit at a time over the hills. They never do both. The
+# numbers are for a day of ten hours of light. new
+[heli]
+on = true
+# Tons that one brings to the front in a flight, hexes that it flies in a stage, and the part of a stage that it stands to load.
+lift = 0.27
+pace = 600
+load = 0.035
+# Hexes from where it loads that it reaches, and tons of fuel for a hex.
+range = 45
+fuel = 0.0015
+# Share of the flights in rain. In a storm there are none.
+rain = 0.45
+# Tons of fuel, ammunition and stores that a dump is filled up to when nobody needs much.
+keep = [40, 160, 100]
+# Share of the machines lost in a stage of work, and for each enemy wing on the roads on top of that.
+wear = 0.008
+hunted = 0.012
+# Tons for a point of men and guns with all that they carry, and the largest unit that can go.
+weight = 4
+size = 3
+# Truck points that a side gets for each of them where this rule is off.
+trucks = 16
+# For the computer: hexes that make a flight with men worth it, the share of the machines that goods may need then, and
+# hexes that it keeps from the enemy.
+least = 9
+spare = 0.7
+off = 5
 
 # Small parties behind the lines. See `raiders` of a scenario. [27.0]
 [raiders]

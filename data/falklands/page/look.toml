@@ -1,0 +1,118 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Argentine army has the blue counters.
+[side]
+blue = 1
+
+# British vehicles were green and black, and both armies wore green.
+[dress.paint]
+commonwealth = "#565f42"
+argentine = "#5b6244"
+
+[dress.uniform]
+commonwealth = "#6f6f4a"
+argentine = "#6b7350"
+
+# The Falkland Islands in June: pale grass and dark peat, no tree anywhere, grey rock along the tops of the hills, rivers of
+# boulders on their sides, and a cold sea on every side. Snow comes and goes.
+[land.peat]
+water = { shallow = "#5e8c8e", deep = "#173a4c", foam = "#e8ebe4" }
+ground = [
+  "#35596b",
+  "#97925f",
+  "#8d8c84",
+  "#7f7a50",
+  "#76715a",
+  "#d9cfb0",
+  "#6a6a48",
+  "#97925f",
+  "#7d7b73",
+  "#8f8e88",
+  "#55603c",
+  "#66683f",
+  "#97925f",
+  "#5d8ba0",
+]
+bounce = "#66644c"
+[land.peat.land]
+plainA = "#b3b27c"
+plainB = "#8f9058"
+stonyA = "#a09c8c"
+stonyB = "#7b776b"
+hillA = "#99955f"
+hillB = "#78764f"
+duneA = "#e6dcc0"
+duneB = "#c8bc98"
+saltA = "#7d7a4c"
+saltB = "#4f4630"
+fieldA = "#8f9a58"
+fieldB = "#b3a768"
+fieldC = "#7c8a4e"
+rockA = "#b2afa6"
+rockB = "#6e6c67"
+beachA = "#dcd2b6"
+scrubA = "#75694a"
+greenA = "#74774c"
+roadA = "#8a857b"
+trackA = "#5b4c38"
+streetA = "#a39f92"
+[land.peat.flora]
+palm = "#7a8650"
+palmDry = "#a08a4c"
+trunk = "#6a5a4a"
+juniper = "#5f6844"
+olive = "#76794c"
+thorn = "#a89c62"
+stone = "#a9a69d"
+# The walls are white, so here these are the roofs.
+[land.peat.town]
+walls = ["#a5463a", "#4f7a58", "#5b7f9e", "#8d9291", "#b06a48", "#a5463a", "#3f5f50", "#c9c6b8"]
+roof = "#7c7f7e"
+tile = "#a5463a"
+shade = "#3c4345"
+mole = "#8f8b80"
+green = "#5f8f74"
+iron = "#4b4f50"
+[land.peat.green]
+lie = [0.5, 1.0]
+rock = 0.75
+wooded = [0, 0]
+firs = 0
+bamboo = 0
+tilled = 0.01
+flooded = 0
+ripe = 0
+crops = [0.9, 0.95, 0.98]
+edges = 0.006
+groves = { rows = false, share = 0 }
+broad = 0.8
+spring = 16
+avenues = 0
+farms = 0.004
+seasons = true
+runs = true
+[land.peat.green.colours]
+jungleA = "#5d6640"
+jungleB = "#77794c"
+woodA = "#5d6640"
+woodB = "#8a864f"
+gloom = "#2d2f20"
+groveA = "#6d7446"
+groveB = "#8a864f"
+riceA = "#8f9a58"
+riceB = "#b3a768"
+riceC = "#8f9a90"
+bund = "#7b7a4c"
+ploughed = "#5a4a36"
+ditch = "#5d5a3c"
+riverA = "#4f6d74"
+riverB = "#22323a"
+bank = "#6b6244"
+brook = "#4a666c"
+[land.peat.green.plots]
+wide = 10
+blocks = 6
+across = 8
+along = 2
+turned = 0.4
+bent = 0.06

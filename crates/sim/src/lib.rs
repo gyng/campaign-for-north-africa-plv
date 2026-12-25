@@ -15,6 +15,7 @@ mod fight;
 pub mod fleet;
 mod game;
 pub mod guerrilla;
+mod heli;
 mod hex;
 mod lines;
 mod long;

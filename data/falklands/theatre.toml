@@ -1,0 +1,113 @@
+# The Falkland Islands, 21 May to June 1982. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Falklands"
+sides = ["Britain", "Argentina"]
+flags = ["commonwealth", "argentine"]
+nations = ["commonwealth", "argentine"]
+# A beaten British unit goes back to the landing beaches, an Argentine one towards Stanley.
+ends = ["sancarlos portsancarlos", "stanley airport"]
+# 33 stages are 33 days. The war ended on the 24th of them. The rest is what winter and worn-out ships might have left.
+days = 1
+edge = "Landing beach"
+fleet = false
+leader = ""
+regions = ["Stanley and the hills", "San Carlos and Goose Green", "West Falkland"]
+look = "peat"
+source = "Units, commanders and dates after Wikipedia and naval-history.net. Coasts by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Grass and peat"
+foot = 1.5
+motor = 5
+[terrain.rough]
+name = "Rocky hills"
+foot = 2
+motor = 0
+shift = 1
+[terrain.mountain]
+name = "High ground"
+foot = 2.5
+motor = 0
+shift = 2
+[terrain.marsh]
+name = "Wet camp"
+foot = 1.8
+motor = 9
+shift = 0
+[terrain.wadi]
+name = "Stone run"
+foot = 3
+motor = 0
+shift = 1
+
+# A track is two ruts in the peat. It helps a man little, and a lorry no more than it must.
+[way]
+track_foot = 1.3
+track_motor = 3
+
+# A stage is one day of ten hours of light, and a hex is 2 km. A marine with 50 kilos on his back made 15 km of it.
+[effort]
+foot = 12
+motor = 20
+armour = 22
+recon = 26
+
+[weather]
+# Rain falls everywhere, and a storm here is a gale with snow.
+rain_reach = 255
+wide = true
+frost = [0.5, 0.5]
+
+[supply]
+# Water stands in every hollow.
+water = 0.02
+carry = [1.6, 7, 4, 40]
+# A truck point is two Snow Tractors with their trailers, or farm tractors.
+lift = 5
+column = 1
+# The last few kilometres are walked, with the load on somebody's back.
+reach = 22
+haul = 60
+capture = [0.5, 0.5, 1, 1]
+trains = [0, 0]
+dumps = 14
+dump_gap = 4
+# Tons over a beach in a day, by landing craft and raft.
+beach = 520
+# A Hercules came in to Stanley on most nights until the last one.
+drop = 45
+refit = 0.004
+ringed = 1
+starve = [1.5, 0.004]
+
+[ships]
+# The Argentine navy stayed in port from 2 May, and no supply ship came through after that.
+open = [true, false]
+
+[command]
+delay = [2, 4]
+nerve = [0, 0.7]
+garrison = 40
+
+# Small units, so a round costs more of them, and a small edge counts.
+[fight]
+pace = 0.8
+scale = 8
+
+[seas]
+reach = 6
+sight = 6
+
+# Nobody built tanks out of canvas here.
+[works]
+decoys = 0
+
+# Landing ships and landing craft.
+[sealift]
+pace = [70, 0]
+room = 4
+least = 6
+from = [9, 0]
+islands = true
+beaches = ["fitzroy", "bluffcove", "teal", "douglas", "northarm", "porthoward", "foxbay", "@-58.0,-51.62"]

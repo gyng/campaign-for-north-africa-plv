@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 12] = [
+const THEATRES: [(&str, &str); 13] = [
     (
         "africa",
         files!(
@@ -129,6 +129,15 @@ const THEATRES: [(&str, &str); 12] = [
             "luzon/map",
             "luzon/units",
             "luzon/campaign"
+        ),
+    ),
+    (
+        "falklands",
+        files!(
+            "falklands/theatre",
+            "falklands/map",
+            "falklands/units",
+            "falklands/campaign"
         ),
     ),
 ];
@@ -415,6 +424,24 @@ row!(Guerrillas {
     harm: f32,
     worth: f32,
 });
+row!(Heli {
+    on: bool,
+    lift: f32,
+    pace: f32,
+    load: f32,
+    range: i32,
+    fuel: f32,
+    rain: f32,
+    keep: [f32; 3],
+    wear: f32,
+    hunted: f32,
+    weight: f32,
+    size: f32,
+    trucks: f32,
+    least: i32,
+    spare: f32,
+    off: i32,
+});
 row!(Raiders {
     pace: f32,
     often: f32,
@@ -530,6 +557,7 @@ row!(SceneRow {
     forts: [Vec<String>; 3],
     warships: [f32; 2],
     raiders: [usize; 2],
+    helis: [f32; 2],
 });
 row!(StockRow {
     side: usize,
@@ -716,6 +744,7 @@ pub struct Rules {
     pub seas: Seas,
     pub squadrons: Vec<SquadronRow>,
     pub guerrillas: Guerrillas,
+    pub heli: Heli,
     pub bands: Vec<BandRow>,
     /// See `event.rs`.
     pub happenings: Vec<EventRow>,
@@ -842,6 +871,7 @@ impl Rules {
                 town: &|name| towns.iter().position(|(k, _)| k == name),
                 unit: &unit,
                 event: &|name| event_row(*scenario, name),
+                squadron: &|name| own("squadron").position(|s| s.0 == *scenario && s.1 == name),
             };
             EventRow::read(
                 &doc.table(&["event", table])?,
@@ -965,6 +995,7 @@ impl Rules {
             seas: Seas::read(&one("seas")?)?,
             squadrons,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
+            heli: Heli::read(&one("heli")?)?,
             bands,
             happenings,
             raiders: Raiders::read(&one("raiders")?)?,

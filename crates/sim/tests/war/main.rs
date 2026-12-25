@@ -6,6 +6,7 @@ mod events;
 mod fight;
 mod general;
 mod guerrillas;
+mod heli;
 mod march;
 mod sky_and_sea;
 mod squadrons;

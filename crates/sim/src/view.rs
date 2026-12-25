@@ -4,7 +4,7 @@ use crate::game::Game;
 use crate::supply::Leg;
 use crate::unit::*;
 
-pub const UNIT: [&str; 60] = [
+pub const UNIT: [&str; 62] = [
     "id",
     "row",
     "group",
@@ -66,6 +66,9 @@ pub const UNIT: [&str; 60] = [
     "fake",
     "train",
     "scouted",
+    // The hex that helicopters take it to or -1, and the share of it that is there.
+    "lift",
+    "lifted",
 ];
 /// What else lies on the map. See `MARKS` for `kind`; what `a` and `b` are depends on it.
 pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
@@ -84,7 +87,7 @@ pub const SHIP: [&str; 14] = [
     "id", "row", "side", "hex", "x", "z", "next", "task", "goal", "hull", "wait", "port", "own",
     "fights",
 ];
-pub const DUMP: [&str; 21] = [
+pub const DUMP: [&str; 23] = [
     "id",
     "hex",
     "x",
@@ -106,6 +109,9 @@ pub const DUMP: [&str; 21] = [
     "have",
     "units",
     "far",
+    // Points of helicopters that bring something, and the dump where they load or -1.
+    "flown",
+    "flownFrom",
 ];
 pub const COLUMN: [&str; 8] = ["id", "side", "x", "z", "to", "loaded", "trucks", "heading"];
 pub const BATTLE: [&str; 22] = [
@@ -147,7 +153,7 @@ pub const ROUND: [&str; 9] = [
     "needStay",
 ];
 pub const TOWN: [&str; 6] = ["hex", "x", "z", "side", "level", "ships"];
-pub const HUD: [&str; 51] = [
+pub const HUD: [&str; 54] = [
     "tick",
     "stage",
     "part",
@@ -202,6 +208,10 @@ pub const HUD: [&str; 51] = [
     // Points of prisoners that each side has taken.
     "taken0",
     "taken1",
+    // This side's helicopters, the share of their flights that the sky allows, and how many times all of them the dumps want.
+    "helis",
+    "heliSky",
+    "heliNeed",
 ];
 
 /// A unit in the film.
@@ -359,6 +369,8 @@ impl Views {
                 have as f32,
                 d.units as f32,
                 d.far,
+                d.flown * hide,
+                one((mine && d.flown > 0.0).then_some(d.flown_from)),
             ]);
         }
         self.columns.clear();
@@ -450,6 +462,7 @@ impl Views {
             g.auto_raids[s] as u8 as f32,
         ]);
         self.hud.extend(g.taken);
+        self.hud.extend([g.helis(s), g.heli_sky(), g.heli_need[s]]);
         self.lay_out(g, side);
         self.at_sea(g, side);
         self.events.clear();
@@ -708,6 +721,8 @@ impl Views {
             (mine && u.fake) as u8 as f32,
             (mine && !u.train.is_empty()) as u8 as f32,
             scouted as u8 as f32,
+            u.lift.filter(|_| mine).map_or(-1.0, |l| l.0 as f32),
+            u.lift.filter(|_| mine).map_or(0.0, |l| l.1),
         ]);
     }
 

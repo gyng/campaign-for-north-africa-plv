@@ -397,7 +397,7 @@ impl Game {
         self.shell(side, at, self.salvo(i) * part);
     }
     /// Damage to a squadron, and what comes of it.
-    fn hull_hit(&mut self, i: usize, hit: f32) {
+    pub(crate) fn hull_hit(&mut self, i: usize, hit: f32) {
         if hit <= 0.0 {
             return;
         }

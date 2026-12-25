@@ -728,7 +728,9 @@ impl Game {
             self.plans.why[u].0,
             Why::Strikes | Why::FallsBack | Why::BreaksOff
         );
-        self.units[u].train.is_empty() && (self.plans.busy[u] <= self.tick || !tied)
+        self.units[u].train.is_empty()
+            && self.units[u].lift.is_none()
+            && (self.plans.busy[u] <= self.tick || !tied)
     }
 
     /// A garrison that is where it should be stays there, however good the chance looks.
@@ -773,8 +775,8 @@ impl Game {
             }
             return (Why::Strikes, [edge, poor]);
         }
-        // A second thought waits until the train is there.
-        if !unit.train.is_empty() {
+        // A second thought waits until the train is there, or the helicopters have been.
+        if !unit.train.is_empty() || unit.lift.is_some() {
             return (Why::Goes, PLAIN);
         }
         // To the ships, and no thinking about what stands on the beach.
@@ -894,6 +896,14 @@ impl Game {
         } else {
             post
         };
+        if let Some(hop) = self.hop(u, to) {
+            if self
+                .command(side, Command::Fly { unit: u, to: hop })
+                .is_ok()
+            {
+                return (Why::Goes, PLAIN);
+            }
+        }
         let _ = self.command(
             side,
             Command::Pace {

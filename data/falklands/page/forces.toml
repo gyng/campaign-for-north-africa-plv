@@ -1,0 +1,56 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Scorpion and Scimitar" = "scorpion"
+
+# The ships of each squadron, the first one ahead.
+[squadron]
+escort = ["frigate", "frigate"]
+carriers = ["hermes", "frigate", "frigate"]
+gunline = ["frigate", "frigate"]
+
+# The snow tractors were almost all that could drive over the peat. The carriers' Sea Harriers did everything that aircraft did.
+[[force]]
+nation = "commonwealth"
+truck = "bv202"
+trucks = 1
+gun = "lightgun"
+at = "milan"
+car = "scorpion"
+man = "para"
+supply = "bv202"
+fighter = "harrier"
+bomber = "harrier"
+heavy = "harrier"
+fleet = "frigate"
+cargo = ["knight", "ship"]
+lander = "knight"
+trooper = "assault"
+helis = [
+  "seaking", "wessex", "seaking", "wessex", "seaking", "wessex", "seaking", "chinook",
+  "seaking", "wessex", "seaking", "wessex", "seaking", "wessex",
+]
+
+[[force]]
+nation = "commonwealth"
+unit = "^(cdo|cadre|guns29|guns7)"
+man = "marine"
+
+[[force]]
+nation = "argentine"
+truck = "gmc"
+trucks = 1
+gun = "mod56"
+at = "recoilless"
+car = "aml"
+man = "soldado"
+supply = "gmc"
+fighter = "dagger"
+bomber = "skyhawk"
+heavy = "pucara"
+fleet = "patrol"
+cargo = "ship"
+lander = "ship"
+helis = ["chinook"]

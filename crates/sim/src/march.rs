@@ -168,6 +168,11 @@ impl Game {
             }
             return;
         }
+        // Until the helicopters have taken all of it.
+        if unit.lift.is_some() {
+            unit.state = State::Waiting;
+            return;
+        }
         if !unit.train.is_empty() {
             return if self.afloat(u) {
                 self.voyage(u)

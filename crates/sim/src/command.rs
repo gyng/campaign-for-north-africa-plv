@@ -34,6 +34,8 @@ pub enum Refusal {
     NoRaiders,
     InPort,
     NoSea,
+    NoHelis,
+    NoLift,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -133,6 +135,11 @@ pub enum Command {
         task: usize,
         hex: usize,
     },
+    /// Helicopters take a unit to a hex.
+    Fly {
+        unit: usize,
+        to: usize,
+    },
     /// From the dev menu.
     Cheat(Cheat),
 }
@@ -184,6 +191,7 @@ impl Command {
                 task: x & 3,
                 hex: y,
             },
+            22 => Command::Fly { unit: x, to: y },
             _ => return Cheat::decode(op, a, b).map(Command::Cheat),
         })
     }
@@ -229,6 +237,7 @@ impl Game {
                     rules().command.delay[side]
                 };
                 self.units[unit].joining = false;
+                self.units[unit].lift = None;
                 self.units[unit].then.clear();
                 self.units[unit].order = Some(Order { to, wait });
             }
@@ -339,7 +348,8 @@ impl Game {
             AutoDumps { on } => self.auto_dumps[side] = on,
             Then { unit, to } => {
                 self.mine(side, unit)?;
-                if self.units[unit].goal.is_none() && self.units[unit].order.is_none() {
+                let idle = self.units[unit].goal.is_none() && self.units[unit].order.is_none();
+                if idle && self.units[unit].lift.is_none() {
                     return self.command(side, Move { unit, to });
                 }
                 if to >= self.map.grid.len() || !self.firm(to) {
@@ -393,6 +403,16 @@ impl Game {
                     return Err(Refusal::NoSea);
                 }
                 self.squadrons[squadron].own = true;
+            }
+            Fly { unit, to } => {
+                self.mine(side, unit)?;
+                if to >= self.map.grid.len() {
+                    return Err(Refusal::NoWay);
+                }
+                if !self.units[unit].can_act() {
+                    return Err(Refusal::Broken);
+                }
+                self.board_helis(unit, to)?;
             }
             Command::Cheat(c) => self.cheat(side, c)?,
             Raid { dump } => {

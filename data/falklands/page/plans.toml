@@ -1,0 +1,33 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+goosegreen = "A garrison and an airstrip on the narrow neck of land in the south. It is on nobody's way to Stanley, but it lies behind you."
+teal = "A sheltered inlet. Landing ships can bring stores here, and that saves the helicopters half the way."
+kent = "The highest hill west of Stanley. Guns on it reach the town."
+estancia = "A farm below Mount Kent, and the best place for shells."
+fitzroy = "The harbour of the south. Ships can unload here, in sight of enemy aircraft."
+longdon = "A long ridge of rock, with mines before it."
+twosisters = "Two peaks of rock west of Tumbledown."
+harriet = "It looks down on the track from Fitzroy."
+tumbledown = "The strongest of the hills. Marines hold it."
+wireless = "The last ridge before the houses."
+stanley = "The capital, the airport, and the only port worth the name."
+
+[[plan.falklands]]
+key = "stanley"
+first = ["take", "teal"]
+hurry = "Get off the beach before the aircraft find your ships. The men can walk, and the helicopters should bring shells to where they will fight."
+calm = "Wait for shells before you attack a hill. Helicopters that fly men bring no shells, so choose."
+[plan.falklands.advance]
+title = "Over the hills to Stanley"
+why = "There is no road, so go from dump to dump"
+towns = ["teal", "goosegreen", "estancia", "kent", "fitzroy", "harriet", "twosisters", "longdon", "tumbledown", "wireless", "stanley"]
+
+[[plan.falklands]]
+key = "stanley"
+calm = "Each ship that your aircraft sink is food and shells that never reach the hills. The winter is on your side: hold until the end of June."
+[plan.falklands.hold]
+title = "Hold the hills round Stanley"
+why = "When five of them are lost, so is the town"
+watch = "kent"

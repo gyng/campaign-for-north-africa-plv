@@ -1,0 +1,663 @@
+# From the landing at San Carlos on 21 May 1982 to the surrender in Stanley on 14 June, and ten days more. All of it is new.
+# Who was there, who led it and when it came: the articles on Wikipedia about the war, the ground forces of both sides, British
+# logistics and each battle, and https://www.naval-history.net/NAVAL1982FALKLANDS.htm. A point is a platoon of about 40 men, three
+# guns of 105 mm, or two light tanks. Strengths, morale and tons are our estimates.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+# June at 52 degrees south: short days, wind and showers, and now and then a gale with snow.
+weather = [0.52, 0, 0.13, 0.35]
+seasons = [[0, 0.62, 0, 0.06, 0.32], [8, 0.52, 0, 0.13, 0.35], [24, 0.42, 0, 0.2, 0.38]]
+dug = [0, 0]
+# Thompson had orders to hold the landing place until 26 May. Most of the Argentine army stayed where it had dug in.
+sit = [5, 33]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = true
+# Stanley was never stormed. Menéndez surrendered when the hills were lost, and here he does it three days after the last of them.
+beaten = [[], ["longdon", "twosisters", "harriet", "tumbledown", "wireless"]]
+
+[scenario.falklands]
+name = "Falklands 1982"
+about = "A British brigade lands at San Carlos and has to get to Stanley, 80 km away, where there is no road. What it eats and fires goes by helicopter, and there are few of them."
+from = "1982-05-21"
+to = "1982-06-22"
+stages = 33
+goal = ["Take Stanley by the end", "Still hold Stanley at the end"]
+axis = ["sancarlos", "portsancarlos", "ajax", "fanning"]
+results = [["stanley", "goosegreen", "porthoward"], ["stanley"], ["4 of longdon twosisters harriet tumbledown wireless"], ["kent", "goosegreen"], ["sancarlos"]]
+endings = ["The Argentine army on the islands has surrendered in Stanley.",
+  "Stanley is British, but not all of the islands.",
+  "Most of the hills are British, but Stanley holds. The winter has stopped both sides.",
+  "The British hold half of East Falkland. Stanley and its hills are Argentine.",
+  "The British hold their landing place and little more.",
+  "The landing has failed."]
+trucks = [40, 8]
+wings = [5, 9]
+helis = [16, 5]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml. Whether a ship is lost depends on the
+# Argentine wings that get through to the sea that day, not on the day alone.
+# No supply ship reached Stanley after the first days of May. What was there had to last, with what the Hercules brought at night.
+[event.falklands.blockade]
+when = ["stage 0"]
+does = ["inflow 1 0"]
+[event.falklands.ardent]
+when = ["stage 0.6", "wings 1 sea 1.5"]
+does = ["hit escort 0.25"]
+tell = "Argentine jets sink the frigate Ardent in Falkland Sound and damage four more ships."
+head = "Frigate lost in Falkland Sound"
+at = "ajax"
+good = 1
+[event.falklands.stage2]
+when = ["stage 2"]
+does = ["wings 1 8"]
+# The Antelope on 23 May, by a bomb that went off as it was being made safe, and the Coventry on the 25th.
+[event.falklands.coventry]
+when = ["stage 3.5", "wings 1 sea 1.2"]
+does = ["hit escort 0.2"]
+tell = "The destroyer Coventry is sunk north of Pebble Island, two days after the frigate Antelope."
+head = "Destroyer Coventry sunk"
+at = "pebble"
+good = 1
+# Two Exocets from two Super Étendards, on 25 May. Three Chinooks and six Wessex were still on board, and twelve men died.
+[event.falklands.conveyor]
+when = ["stage 4.4", "wings 1 sea 1.1", "without conveyor_ashore"]
+tell = "Two missiles hit the Atlantic Conveyor. Three Chinooks and six Wessex burn with her, and tents for 4,500 men."
+head = "Helicopter ship lost"
+at = "pebble"
+good = 1
+[event.falklands.conveyor_ashore]
+when = ["stage 6.5", "without conveyor"]
+does = ["helis 0 18"]
+tell = "The Atlantic Conveyor has come in, and her Chinooks and Wessex fly ashore."
+head = "Heavy helicopters land safely"
+at = "sancarlos"
+good = 0
+[event.falklands.stage5]
+when = ["stage 5"]
+does = ["wings 1 6"]
+# The one Chinook that had been in the air. It flew from 29 May until the end without spare parts.
+[event.falklands.chinook]
+when = ["stage 7", "after conveyor"]
+does = ["helis 0 4"]
+tell = "The last Chinook of the Atlantic Conveyor starts work from San Carlos. It has no spare parts and no manuals."
+head = "One Chinook is left"
+at = "sancarlos"
+good = 0
+[event.falklands.goose]
+when = ["holds 0 goosegreen"]
+does = ["wings 1 5"]
+tell = "Goose Green has fallen, and with it the airfield of the Pucarás."
+head = "Goose Green airfield lost"
+at = "goosegreen"
+good = 0
+# Atlantic Causeway came on 1 June with twenty Wessex and eight Sea Kings, and then Wilson's brigade.
+[event.falklands.causeway]
+when = ["stage 11"]
+does = ["helis 0 28", "wings 0 6"]
+tell = "The 5th Infantry Brigade lands at San Carlos, and 28 more helicopters with it."
+head = "Second brigade lands"
+at = "sancarlos"
+good = 0
+[event.falklands.stage12]
+when = ["stage 12"]
+does = ["wings 1 4"]
+# From the taking of Mount Kent to the first attack on the hills, eleven days went into flying up 500 shells for every gun.
+[event.falklands.buildup]
+when = ["stage 9", "holds 0 kent or holds 0 estancia"]
+does = ["rest 0 9"]
+tell = "The British wait below the hills until there are 500 shells for every gun. All of them have to be flown up."
+head = "British build up below the hills"
+at = "kent"
+good = 1
+# 8 June. The Sir Galahad and the Sir Tristram lay off Fitzroy in daylight. 56 men died on them and on a landing craft.
+[event.falklands.fitzroy]
+when = ["stage 17.4", "holds 0 fitzroy", "near 0 fitzroy 1", "wings 1 sea 0.5"]
+does = ["harm 0 fitzroy 0.2", "hit gunline 0.15"]
+tell = "Jets hit two landing ships off Fitzroy in daylight. Many of those on board are dead or burned."
+head = "Landing ships bombed off Fitzroy"
+at = "fitzroy"
+good = 1
+# The two Argentine Chinooks flew home on 9 June.
+[event.falklands.stage19]
+when = ["stage 19"]
+does = ["helis 1 -2", "helis 0 4", "wings 1 3"]
+# The fleet had been at sea for eighty days, and the winter had come. How much this would have cost is a guess.
+[event.falklands.winter]
+when = ["stage 27"]
+does = ["wings 0 4", "helis 0 -10", "inflow 0 0.7"]
+tell = "Winter and long weeks at sea wear the British ships down. Several have to leave for repairs, and less comes ashore."
+head = "British fleet feels the winter"
+at = "sancarlos"
+good = 1
+
+# Warships. The numbers are our estimates: a frigate or a destroyer with a 4.5 inch gun is about three points of guns.
+# Seven of them lay in Falkland Sound on the first day, to be bombed in place of the troopships.
+[squadron.falklands.escort]
+name = "San Carlos escort"
+short = "Esc"
+side = 0
+guns = 16
+flak = 2
+hull = 60
+speed = 60
+home = "@-59.3,-51.5"
+# Woodward's Hermes and Invincible stayed far out to the east. Here they are at the edge of the map.
+[squadron.falklands.carriers]
+name = "Carrier group"
+short = "Car"
+side = 0
+guns = 12
+flak = 4
+hull = 90
+speed = 60
+home = "@-57.4,-51.3"
+# The ships that shelled the hills by night.
+[squadron.falklands.gunline]
+name = "Gun line"
+short = "Gun"
+side = 0
+guns = 10
+flak = 1.5
+hull = 45
+speed = 60
+home = "@-57.45,-51.9"
+stage = 9
+
+[stock.falklands.sancarlos]
+side = 0
+base = "beach"
+at = "sancarlos"
+goods = [500, 1400, 600, 60]
+[stock.falklands.portsancarlos]
+side = 0
+base = "beach"
+at = "portsancarlos"
+goods = [240, 700, 300, 40]
+# What ships brought in April, before the blockade, and Hercules every night after that.
+[stock.falklands.stanley]
+side = 1
+base = "port"
+at = "stanley"
+goods = [1000, 3800, 5200, 200]
+[stock.falklands.airport]
+side = 1
+base = "air"
+at = "airport"
+goods = [300, 300, 300, 50]
+[stock.falklands.moody]
+side = 1
+base = "field"
+at = "moody"
+goods = [120, 840, 440, 20]
+[stock.falklands.kent]
+side = 1
+base = "field"
+at = "kent"
+goods = [20, 80, 80, 10]
+# What a farm had. The jetties here and at Fitzroy became British bases as soon as somebody took them.
+[stock.falklands.teal]
+side = 1
+base = "port"
+at = "teal"
+goods = [8, 0, 16, 0]
+[stock.falklands.fitzroy]
+side = 1
+base = "port"
+at = "fitzroy"
+goods = [8, 0, 16, 0]
+[stock.falklands.goosegreen]
+side = 1
+base = "field"
+at = "goosegreen"
+goods = [120, 460, 440, 30]
+# The two regiments on West Falkland lived on what they had and on two small ships that got through.
+[stock.falklands.porthoward]
+side = 1
+base = "field"
+at = "porthoward"
+goods = [40, 300, 520, 20]
+[stock.falklands.foxbay]
+side = 1
+base = "field"
+at = "foxbay"
+goods = [40, 300, 600, 20]
+
+# --- 3 Commando Brigade: Thompson. ---
+
+# Hunt. It kept the landing place, and hated it.
+[unit.falklands.cdo40]
+name = "40 Commando"
+short = "40 Cdo"
+side = 0
+nation = "british"
+kind = "foot"
+force = [14, 0, 0.5, 1, 0]
+morale = 3
+at = "sancarlos"
+posts = ["0 sancarlos", "17 fitzroy"]
+
+# Vaux. Its K Company was flown to Mount Kent on the night of 30 May.
+[unit.falklands.cdo42]
+name = "42 Commando"
+short = "42 Cdo"
+side = 0
+nation = "british"
+kind = "foot"
+force = [14, 0, 0.5, 1, 0]
+morale = 4
+at = "portsancarlos"
+aim = "harriet"
+
+# Whitehead. It walked the whole way.
+[unit.falklands.cdo45]
+name = "45 Commando"
+short = "45 Cdo"
+side = 0
+nation = "british"
+kind = "foot"
+force = [14, 0, 0.5, 1, 0]
+morale = 4
+at = "ajax"
+aim = "twosisters"
+
+# Jones, who was killed at Goose Green, then Keeble, and Chaundler from 1 June.
+[unit.falklands.para2]
+name = "2 Para"
+short = "2 Para"
+side = 0
+nation = "british"
+kind = "foot"
+force = [12, 0, 0.5, 1, 0]
+morale = 5
+at = "@-59.02,-51.61"
+aim = "goosegreen"
+
+# Pike.
+[unit.falklands.para3]
+name = "3 Para"
+short = "3 Para"
+side = 0
+nation = "british"
+kind = "foot"
+force = [13, 0, 0.5, 1, 0]
+morale = 4
+at = "portsancarlos"
+aim = "longdon"
+
+# Holroyd Smith, with eighteen light guns of 105 mm. A battery and its shells took 85 flights of a Sea King.
+[unit.falklands.guns29]
+name = "29 Commando Regiment"
+short = "29 Cdo"
+side = 0
+nation = "british"
+kind = "foot"
+force = [2, 0, 6, 0, 0]
+morale = 2
+at = "sancarlos"
+
+[unit.falklands.guns7]
+name = "7 Battery"
+short = "7 Bty"
+side = 0
+nation = "british"
+kind = "foot"
+force = [1, 0, 2, 0, 0]
+morale = 2
+at = "ajax"
+size = 1
+
+# Two troops, with four Scorpions and four Scimitars.
+[unit.falklands.blues]
+name = "The Blues and Royals"
+short = "B&R"
+side = 0
+nation = "british"
+kind = "armour"
+force = [0.5, 4, 0, 0, 0]
+morale = 2
+at = "sancarlos"
+size = 1
+tank = "scorpion"
+aim = "wireless"
+
+# Delves. It was on Mount Kent from the last week of May.
+[unit.falklands.sas]
+name = "D Squadron, SAS"
+short = "D SAS"
+side = 0
+nation = "british"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 5
+at = "@-58.17,-51.65"
+size = 1
+stage = 6
+lift = true
+aim = "kent"
+
+# Boswell. On 31 May it took Top Malo House from Argentine commandos.
+[unit.falklands.cadre]
+name = "Mountain and Arctic Warfare Cadre"
+short = "M&AW"
+side = 0
+nation = "british"
+kind = "foot"
+force = [1.2, 0, 0, 0, 0]
+morale = 5
+at = "ajax"
+size = 1
+aim = "estancia"
+
+# --- 5 Infantry Brigade: Wilson. It came on 1 June, trained for a garrison and short of everything that moves. ---
+
+# Scott.
+[unit.falklands.scots]
+name = "2nd Scots Guards"
+short = "2 SG"
+side = 0
+nation = "british"
+kind = "foot"
+force = [14, 0, 0.5, 1, 0]
+morale = 3
+at = "sancarlos"
+stage = 12
+aim = "tumbledown"
+
+# Rickett.
+[unit.falklands.welsh]
+name = "1st Welsh Guards"
+short = "1 WG"
+side = 0
+nation = "british"
+kind = "foot"
+force = [13, 0, 0.5, 1, 0]
+morale = 2
+at = "sancarlos"
+stage = 12
+aim = "sapper"
+
+# Morgan. The first battalion of it.
+[unit.falklands.gurkha]
+name = "7th Gurkha Rifles"
+short = "1/7 GR"
+side = 0
+nation = "british"
+kind = "foot"
+force = [14, 0, 0.5, 1, 0]
+morale = 4
+at = "sancarlos"
+stage = 11
+aim = "william"
+
+[unit.falklands.guns97]
+name = "97 Battery"
+short = "97 Bty"
+side = 0
+nation = "british"
+kind = "foot"
+force = [1, 0, 2, 0, 0]
+morale = 2
+at = "sancarlos"
+size = 1
+stage = 12
+
+[unit.falklands.guns4]
+name = "29 Battery"
+short = "29 Bty"
+side = 0
+nation = "british"
+kind = "foot"
+force = [1, 0, 2, 0, 0]
+morale = 2
+at = "sancarlos"
+size = 1
+stage = 12
+
+# --- Stanley and the hills round it: Jofre with the 10th Brigade, and what he was given. ---
+
+# Carrizo Salvadores, with marines and engineers.
+[unit.falklands.ri7b]
+name = "B Company, 7th Regiment"
+short = "B/7"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [7, 0, 0.5, 0.7, 0]
+morale = 1
+at = "longdon"
+posts = ["0 longdon"]
+
+# Giménez.
+[unit.falklands.ri7]
+name = "7th Regiment"
+short = "RI 7"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [11, 0, 1, 0.5, 0]
+morale = -3
+at = "wireless"
+posts = ["0 wireless"]
+
+# Cordon.
+[unit.falklands.ri4a]
+name = "C Company, 4th Regiment"
+short = "C/4"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [8, 0, 0.5, 0.5, 0]
+morale = -1
+at = "twosisters"
+posts = ["0 twosisters"]
+
+# Soria.
+[unit.falklands.ri4]
+name = "4th Regiment"
+short = "RI 4"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [8, 0, 0.7, 0.5, 0]
+morale = -1
+at = "harriet"
+posts = ["0 harriet"]
+
+# Robacio. It had trained in Tierra del Fuego and had proper boots.
+[unit.falklands.bim5]
+name = "5th Marine Battalion"
+short = "BIM 5"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [15, 0, 2, 1, 0]
+morale = 3
+at = "tumbledown"
+posts = ["0 tumbledown"]
+
+# Comini.
+[unit.falklands.ri3]
+name = "3rd Regiment"
+short = "RI 3"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [15, 0, 1, 0.5, 0]
+morale = -3
+at = "stanley"
+posts = ["0 sapper"]
+
+# Halperin.
+[unit.falklands.ri6]
+name = "6th Regiment"
+short = "RI 6"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [10, 0, 1, 0.5, 0]
+morale = -1
+at = "william"
+posts = ["0 william"]
+
+# Seineldín.
+[unit.falklands.ri25]
+name = "25th Regiment"
+short = "RI 25"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [12, 0, 1, 0.5, 0]
+morale = 2
+at = "airport"
+posts = ["0 airport"]
+
+# Balza, with eighteen guns of 105 mm and four of 155 mm.
+[unit.falklands.ga3]
+name = "3rd Artillery Group"
+short = "GA 3"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [2, 0, 7, 0, 0]
+morale = 1
+at = "moody"
+posts = ["0 moody"]
+
+# Quevedo, with eighteen guns of 105 mm.
+[unit.falklands.gaa4]
+name = "4th Airborne Artillery Group"
+short = "GAA 4"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [2, 0, 6, 0, 0]
+morale = 1
+at = "sapper"
+posts = ["0 stanley"]
+
+# Carullo, with twelve Panhards. They could not leave the road.
+[unit.falklands.aml]
+name = "10th Armoured Cavalry Squadron"
+short = "ECA 10"
+side = 1
+nation = "argentine"
+kind = "recon"
+force = [0.5, 0, 0, 0, 4]
+morale = 0
+at = "moody"
+size = 1
+posts = ["0 moody"]
+
+# B Company of the 12th Regiment, kept on Mount Kent as a reserve for helicopters.
+[unit.falklands.solari]
+name = "Combat Team Solari"
+short = "Solari"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [4, 0, 0, 0.3, 0]
+morale = -1
+at = "kent"
+size = 1
+posts = ["0 kent"]
+
+# Castagneto.
+[unit.falklands.cdo601]
+name = "601 Commando Company"
+short = "Cdo 601"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [1.5, 0, 0, 0, 0]
+morale = 3
+at = "moody"
+size = 1
+posts = ["0 moody"]
+
+# Rico.
+[unit.falklands.cdo602]
+name = "602 Commando Company"
+short = "Cdo 602"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [1.5, 0, 0, 0, 0]
+morale = 3
+at = "stanley"
+size = 1
+stage = 7
+posts = ["0 estancia", "7 challenger"]
+
+# --- Goose Green and the Sound: Piaggi. Parada, who led the 3rd Brigade, was in Stanley. ---
+
+# Piaggi.
+[unit.falklands.ri12]
+name = "12th Regiment"
+short = "RI 12"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [13, 0, 2, 0.7, 0]
+morale = -1
+at = "darwin"
+posts = ["0 darwin"]
+
+[unit.falklands.c25]
+name = "C Company, 25th Regiment"
+short = "C/25"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [4, 0, 0, 0.3, 0]
+morale = 3
+at = "goosegreen"
+size = 1
+posts = ["0 goosegreen"]
+
+# Esteban, with 62 men, a mortar and two anti-tank guns.
+[unit.falklands.guemes]
+name = "Combat Team Güemes"
+short = "Guemes"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [1.5, 0, 0.2, 0.2, 0]
+morale = 2
+at = "fanning"
+size = 1
+
+# --- West Falkland. ---
+
+# Mabragaña.
+[unit.falklands.ri5]
+name = "5th Regiment"
+short = "RI 5"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [16, 0, 1, 0.5, 0]
+morale = -3
+at = "porthoward"
+posts = ["0 porthoward"]
+
+# Repossi.
+[unit.falklands.ri8]
+name = "8th Regiment"
+short = "RI 8"
+side = 1
+nation = "argentine"
+kind = "foot"
+force = [15, 0, 1, 0.5, 0]
+morale = -3
+at = "foxbay"
+posts = ["0 foxbay"]

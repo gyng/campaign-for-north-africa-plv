@@ -127,6 +127,8 @@ pub struct Game {
     pub squadrons: Vec<crate::squadron::Squadron>,
     pub bands: Vec<crate::guerrilla::Band>,
     pub course: crate::event::Course,
+    /// How much of each side's helicopters the dumps would need now. Above 1 they lack more than can be flown.
+    pub heli_need: [f32; 2],
     pub parties: Vec<crate::fleet::Party>,
     /// Parties that were caught: the side, and the stage in which there is another.
     pub(crate) lost_parties: Vec<(usize, u32)>,
@@ -238,6 +240,7 @@ impl Game {
             squadrons: vec![],
             bands: vec![],
             course: crate::event::Course::new(&rules().scenarios[scenario].row),
+            heli_need: [0.0; 2],
             parties: vec![],
             lost_parties: vec![],
             auto_raids: [true; 2],
@@ -261,6 +264,9 @@ impl Game {
         g.lay_works();
         g.fill_wells(1e6);
         g.set_up_supply();
+        for side in 0..2 {
+            g.without_helis(side, g.course.helis[side]);
+        }
         g.sail();
         g.look();
         g.lay_rails();
@@ -323,6 +329,7 @@ impl Game {
             self.sneak(1.0);
             self.resist(1.0);
             self.happen(1.0);
+            self.hover(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();

@@ -1,0 +1,23 @@
+# What had tracks or wheels, rated to fit beside the tanks of the other theatres. All of these are our estimates. new
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 2
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# 8 tons of aluminium, a 76 mm gun on the Scorpion and a quick 30 mm on the Scimitar. It weighed less on the ground than a man.
+[tank.scorpion]
+name = "Scorpion and Scimitar"
+gun = 5
+armour = 2
+attack = 5
+defence = 3
+fuel = 1.2
+wear = 0.6

@@ -1,0 +1,8 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "commonwealth"
+guns = ["105 mm Light Gun", "L118 light gun"]
+at = ["Milan missiles", "MILAN"]
+cars = ["Scimitar", "FV107 Scimitar"]

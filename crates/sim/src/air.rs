@@ -21,6 +21,14 @@ pub enum Mission {
     /// Lets units see further.
     Recon,
 }
+pub(crate) const JOBS: [Mission; 6] = [
+    Mission::Cover,
+    Mission::Strike,
+    Mission::Roads,
+    Mission::Ports,
+    Mission::Sea,
+    Mission::Recon,
+];
 pub const MISSIONS: [&str; 6] = ["Cover", "Strikes", "Roads", "Ports", "Sea", "Recon"];
 
 impl Game {

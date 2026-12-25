@@ -137,6 +137,8 @@ pub struct Unit {
     pub scouted: u32,
     /// The enemy stands on every way back to its own country.
     pub ringed: bool,
+    /// Where helicopters take it, and the share of the unit that is there. It stays here until all of it is.
+    pub lift: Option<(usize, f32)>,
     /// Warnings already given, one bit each, so they are said once.
     pub warned: u8,
 }
@@ -189,6 +191,7 @@ impl Unit {
             fake: false,
             scouted: 0,
             ringed: false,
+            lift: None,
             warned: 0,
         };
         u.stock = u.carries();
@@ -368,5 +371,6 @@ impl Unit {
         self.train.clear();
         self.goal = None;
         self.step = 0.0;
+        self.lift = None;
     }
 }

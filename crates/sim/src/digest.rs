@@ -212,6 +212,15 @@ impl Game {
             h.maybe(b.cut.map(|c| c.0));
             h.all(&[b.strength, b.cut.map_or(0.0, |c| c.1)]);
         }
+        // Only then, so that every other war keeps its number.
+        if c.helis != [0.0; 2] {
+            h.all(&c.helis);
+            h.all(&self.heli_need);
+            for u in &self.units {
+                h.maybe(u.lift.map(|l| l.0));
+                h.all(&[u.lift.map_or(0.0, |l| l.1)]);
+            }
+        }
         for p in &self.parties {
             h.num(p.side);
             h.num(p.dump);

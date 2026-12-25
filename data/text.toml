@@ -26,4 +26,6 @@ lines = [
   "No raiders are ready",
   "They are in port",
   "Ships cannot go there",
+  "You have no helicopters for it",
+  "Helicopters cannot take it there",
 ]

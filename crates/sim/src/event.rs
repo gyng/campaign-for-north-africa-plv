@@ -1,8 +1,10 @@
 //! Events: what a campaign's data has happen when something else has. Each has conditions that must all hold, and then does
 //! its work once. See `[event]` in `rules.toml` for the words. The computer and the player get the same ones. new
+use crate::air::{Mission, JOBS, MISSIONS};
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
+use crate::unit::{Unit, MEN};
 
 /// One condition.
 #[derive(Clone, Debug)]
@@ -21,6 +23,10 @@ pub enum Term {
     Beaten(usize, f32),
     /// Another event has happened. It is a row of `Rules::happenings`.
     After(usize),
+    /// Another event has not happened.
+    Without(usize),
+    /// A side has so many wings on a job, after what the enemy's cover and the weather take off them.
+    Wings(usize, Mission, f32),
 }
 
 /// One thing that it does.
@@ -41,6 +47,12 @@ pub enum Act {
     /// No road, bridge or railway at a place, for so many stages.
     Break(String, f32),
     Mend(String),
+    /// Points of helicopters more, or fewer.
+    Helis(usize, f32),
+    /// A side's units at a place, or next to it, lose this share of their men.
+    Harm(usize, String, f32),
+    /// A squadron, a row of `Rules::squadrons`, loses this share of what it can take.
+    Hit(usize, f32),
 }
 
 #[derive(Clone, Debug)]
@@ -66,6 +78,7 @@ pub struct Names<'a> {
     pub town: &'a dyn Fn(&str) -> Option<usize>,
     pub unit: &'a dyn Fn(&str) -> Option<usize>,
     pub event: &'a dyn Fn(&str) -> Option<usize>,
+    pub squadron: &'a dyn Fn(&str) -> Option<usize>,
 }
 
 fn number<T: std::str::FromStr>(word: Option<&&str>) -> Option<T> {
@@ -105,6 +118,15 @@ impl Term {
             "gone" => (Term::Gone((names.unit)(rest.first()?)?), 1),
             "beaten" => (Term::Beaten(side(rest.first())?, number(rest.get(1))?), 2),
             "after" => (Term::After((names.event)(rest.first()?)?), 1),
+            "without" => (Term::Without((names.event)(rest.first()?)?), 1),
+            "wings" => {
+                let job = |n: &&str| MISSIONS.iter().position(|m| m.eq_ignore_ascii_case(n));
+                let job = JOBS[rest.get(1).and_then(job)?];
+                (
+                    Term::Wings(side(rest.first())?, job, number(rest.get(2))?),
+                    3,
+                )
+            }
             _ => return None,
         };
         (rest.len() == takes).then_some(term)
@@ -126,6 +148,9 @@ impl Act {
             "send" => (Act::Send(all(rest, names.unit)?), rest.len()),
             "break" => (Act::Break(place(rest.first()?)?, number(much)?), 2),
             "mend" => (Act::Mend(place(rest.first()?)?), 1),
+            "helis" => (Act::Helis(of?, number(much)?), 2),
+            "harm" => (Act::Harm(of?, place(much?)?, number(rest.get(2))?), 3),
+            "hit" => (Act::Hit((names.squadron)(rest.first()?)?, number(much)?), 2),
             _ => return None,
         };
         (rest.len() == takes).then_some(act)
@@ -177,6 +202,8 @@ pub struct Course {
     pub wings: [usize; 2],
     pub trucks_new: [f32; 2],
     pub inflow: [f32; 2],
+    /// Points of helicopters that each side has now.
+    pub helis: [f32; 2],
     /// The stage until which each side rests.
     pub rest: [u32; 2],
     /// Rows of `Rules::units` that have been sent for.
@@ -193,6 +220,7 @@ impl Course {
             wings: scene.wings,
             trucks_new: scene.trucks_new,
             inflow: [1.0; 2],
+            helis: scene.helis,
             rest: [0; 2],
             sent: vec![],
             broken: vec![],
@@ -264,6 +292,8 @@ impl Game {
                 left <= self.arrived[*side] * (1.0 - share)
             }
             Term::After(event) => self.course.done[*event],
+            Term::Without(event) => !self.course.done[*event],
+            Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
         }
     }
     /// Says whether it changed the roads.
@@ -275,6 +305,26 @@ impl Game {
             Act::Trucks(side, n) => self.trucks[*side] += n,
             Act::TrucksNew(side, n) => c.trucks_new[*side] = *n,
             Act::Inflow(side, share) => c.inflow[*side] = *share,
+            Act::Helis(side, n) => {
+                let had = c.helis[*side];
+                c.helis[*side] = (had + n).max(0.0);
+                let more = c.helis[*side] - had;
+                self.without_helis(*side, more);
+            }
+            Act::Harm(side, at, share) => {
+                let hex = self.map.place(at);
+                let near = |u: &&mut Unit| {
+                    !u.gone && u.side == *side && self.map.grid.distance(u.hex, hex) <= 1
+                };
+                for u in self.units.iter_mut().filter(near) {
+                    u.force[MEN] *= 1.0 - share;
+                }
+            }
+            Act::Hit(row, share) => {
+                if let Some(i) = self.squadrons.iter().position(|s| s.row == *row && !s.gone) {
+                    self.hull_hit(i, rules().squadrons[*row].hull * share);
+                }
+            }
             Act::Rest(side, stages) => c.rest[*side] = stage + stages,
             Act::Send(units) => c.sent.extend(units),
             Act::Break(at, stages) => {
