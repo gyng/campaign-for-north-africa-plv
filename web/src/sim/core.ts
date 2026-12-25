@@ -97,6 +97,8 @@ export type Catalog = {
   borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
   sheet: SheetRow;
   /** Warships that move over the map. Most campaigns have none. */
+  /** What the campaign has happen: the news of it, its headline, and the side that likes to hear it, or 2. */
+  happenings: { tell: string; head: string; scenario: number; good: number; placed: boolean }[];
   /** Guerrillas. `stage` is when they begin. */
   bands: { key: string; name: string; side: number; stage: number; scenario: number }[];
   squadrons: {

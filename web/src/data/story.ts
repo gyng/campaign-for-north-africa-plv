@@ -85,6 +85,10 @@ export class Story {
     const spot = { x: e.x, z: e.z };
     const near = () => nearest(s, e).name;
     if (e.type === "town") this.falls(s, e);
+    if (e.type === "happened") {
+      const { tell, good, placed } = s.catalog.happenings[e.a];
+      this.tell(s, { text: tell, side: good > 1 ? -1 : good, weight: 3, ...(placed ? spot : {}) });
+    }
     if (e.type === "destroyed" || e.type === "surrendered") {
       const side = s.catalog.units[s.names.get(e.a)?.row ?? -1]?.side ?? 0;
       this.lost[side]++;

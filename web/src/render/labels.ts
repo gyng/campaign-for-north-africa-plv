@@ -310,14 +310,17 @@ export class Labels {
     this.cuts();
     this.sweep();
   }
-  /** Where guerrillas have cut a road or a railway, and who they are. */
+  /** Where guerrillas or engineers have cut a road or a railway, and for how long. */
   private cuts() {
     const { catalog, things } = this.desk.session;
-    const cut = catalog.things.indexOf("cut");
     for (const t of things) {
-      if (t.kind !== cut) continue;
+      const kind = catalog.things[t.kind];
+      if (kind !== "cut" && kind !== "broken") continue;
       const left = days(t.a / catalog.stageSecs);
-      const html = `<b>Cut by guerrillas</b><span>${catalog.bands[t.b].name}, ${left}</span>`;
+      const html =
+        kind === "cut"
+          ? `<b>Cut by guerrillas</b><span>${catalog.bands[t.b].name}, ${left}</span>`
+          : `<b>Bridge blown up</b><span>Mended in ${left}</span>`;
       this.put(`cut:${t.hex}`, "cut", html, t.x, t.z, 0, 44);
     }
   }

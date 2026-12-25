@@ -16,6 +16,8 @@ export type Entry = {
   type?: string;
   /** It has a place to go to. */
   at: boolean;
+  /** See `News`. */
+  head?: string;
   fight?: {
     hex: number;
     tick: number;
@@ -49,6 +51,7 @@ export const LASTING = new Set([
   "arrived",
   "left",
   "rearmed",
+  "happened",
   "destroyed",
   "surrendered",
   "ships",

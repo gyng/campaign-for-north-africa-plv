@@ -233,6 +233,7 @@ export class Overlay {
           }
           break;
         case "cut":
+        case "broken":
           // Two strokes across the road, as sappers mark a gap.
           for (const i of [-1, 1]) {
             const [dx, dz] = [s * 0.55, i * s * 0.55];

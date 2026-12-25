@@ -244,7 +244,15 @@ export function whereabouts(s: Session, at: { x: number; z: number }) {
   return `${Math.round((far * KM) / 5) * 5} km ${WINDS[eighth]} of ${name}`;
 }
 
-export type News = { text: string; tone: "good" | "bad" | "plain"; x: number; z: number; at: boolean };
+export type News = {
+  text: string;
+  tone: "good" | "bad" | "plain";
+  x: number;
+  z: number;
+  at: boolean;
+  /** What a newspaper in English puts over it, if the campaign says so. */
+  head?: string;
+};
 /** One line of news, or null for what is not worth a line. */
 export function news(s: Session, e: GameEvent): News | null {
   const { catalog, side } = s;
@@ -258,6 +266,11 @@ export function news(s: Session, e: GameEvent): News | null {
   });
   const mine = s.units.get(e.a)?.side === side || catalog.units[s.names.get(e.a)?.row ?? -1]?.side === side;
   const who = () => mention(e.a);
+  if (e.type === "happened") {
+    const { tell, head, good, placed } = catalog.happenings[e.a];
+    const tone = good > 1 || s.watching ? "plain" : good === side ? "good" : "bad";
+    return { ...say(tell, tone, placed), head };
+  }
   if (s.watching) {
     // A watcher hears it told from outside, and only the news that matters.
     const lines: Record<string, () => string> = {

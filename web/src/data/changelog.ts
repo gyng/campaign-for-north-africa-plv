@@ -14,6 +14,23 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.55",
+    date: "2026-12-25",
+    title: "Things that happen",
+    summary:
+      "Campaigns can say what happens when a day comes, a town falls or the enemy gets near. The first are on Luzon.",
+    kinds: {
+      New: [
+        "On Luzon, engineers blow up the Calumpit bridge when the Japanese come near. No vehicle crosses until it is mended.",
+        "The Americans fall back from Abucay early if they lose it.",
+        "The log, the story and newspapers in English tell of such events, also of the Chinese armies in Korea and the mines before Haiphong.",
+      ],
+      "Under the hood": [
+        "Events have conditions, things to do and news, all in the campaign's text files. Aircraft and lorries that change later, pauses, and armies that wait for a town to fall now use them.",
+      ],
+    },
+  },
+  {
     version: "0.54",
     date: "2026-12-25",
     title: "Luzon and Bataan",

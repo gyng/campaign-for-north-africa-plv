@@ -67,8 +67,18 @@ function now(desk: Desk): Row[] {
         go: () => desk.goTo(t.x, t.z, 20),
       };
     });
+  const broken = session.things
+    .filter((t) => kinds[t.kind] === "broken")
+    .map((t) => ({
+      key: `b${t.hex}`,
+      name: `Bridge blown up near ${nearest(session, t).name}`,
+      about: `${days(t.a / stageSecs)} more`,
+      side: t.side,
+      go: () => desk.goTo(t.x, t.z, 20),
+    }));
   return [
     ...fights,
+    ...broken,
     ...rebels,
     ...things(desk, { fleet: ["Warships", "fleets"], raid: ["Raiders", "raids"] }),
   ];

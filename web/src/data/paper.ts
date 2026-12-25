@@ -328,7 +328,9 @@ function tell(s: Session, press: Press, e: Entry) {
 
 function story(s: Session, press: Press, entry: Entry): Story | null {
   const kind = kindOf(entry);
-  const head = kind && pick(press.heads[kind], entry);
+  // What a campaign has happen is only written in English, so only a paper in English has it.
+  const own = press === ENGLISH && entry.head;
+  const head = own ? () => own : kind && pick(press.heads[kind], entry);
   if (!head) return null;
   const place = press.town(nearest(s, entry).name);
   const adds = s.watching || masthead(s).sober ? undefined : press.adds[entry.tone];
@@ -346,7 +348,7 @@ function story(s: Session, press: Press, entry: Entry): Story | null {
 /** How far up the page an entry belongs. */
 function weigh(e: Entry) {
   const kind = kindOf(e);
-  const weight = kind ? WEIGHTS[kind] : 0;
+  const weight = kind ? WEIGHTS[kind] : e.head ? 8 : 0;
   // A long and bloody fight is front page news.
   return e.fight
     ? weight + Math.min(e.fight.rounds / 3 + (e.fight.hurt[0] + e.fight.hurt[1]) / 30, 6)
