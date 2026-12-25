@@ -5,6 +5,7 @@ import { type Advert, GOODS, needs } from "./goods.ts";
 import { GOODS_1931 } from "./thirties.ts";
 import type { Style } from "./paper.ts";
 import { isThin, shortest } from "./stock.ts";
+import { WILD_GOODS, isWild } from "./wild.ts";
 import { fullName, nearest } from "./words.ts";
 
 /** How many there are, without the small print. */
@@ -35,8 +36,11 @@ function timely(s: Session, style: Style, press: Press): Advert[] {
 }
 
 export function adverts(s: Session, style: Style, number: number, press: Press): Advert[] {
-  const now = timely(s, style, press).slice(0, 2);
-  const shelf = (s.theatre.look === "maple" && !s.watching && GOODS_1931[style]) || GOODS[style];
+  const now = isWild(s) ? [] : timely(s, style, press).slice(0, 2);
+  const shelf =
+    (isWild(s) && !s.watching && WILD_GOODS[s.side]) ||
+    (s.theatre.look === "maple" && !s.watching && GOODS_1931[style]) ||
+    GOODS[style];
   const rest = Array.from({ length: COUNT - now.length }, (_, i) => shelf[(number * 3 + i) % shelf.length]);
   return [...now, ...rest];
 }

@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { type Advice, advice } from "./advice.ts";
 import { useDesk } from "./desk.ts";
+import { leadsWild } from "../data/wild.ts";
 import { today } from "../data/words.ts";
 import { Rich } from "./Rich.tsx";
 import { Flag } from "./Flag.tsx";
@@ -25,7 +26,7 @@ export function Advisor() {
     <section id="advisor" aria-label="Advice from your staff">
       <div className="standard">
         <Flag side={desk.session.side} />
-        <Portrait of={you} />
+        <Portrait of={you} bird={leadsWild(session)} />
       </div>
       <div className="words">
         <p>

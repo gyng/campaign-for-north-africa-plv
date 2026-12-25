@@ -49,7 +49,8 @@ export function faceOf(desk: Desk, u: Unit): Face {
   return {
     nation: kind.nation as Face["nation"],
     signs: desk.settings.signs,
-    symbol: symbolOf(u),
+    // Half a mob is still a mob.
+    symbol: symbolOf(kind.wild ? { ...u, group: 0 } : u),
     size: echelon(kind.name, u.group),
     name: shortName(session, u),
     strength: known ? Math.round(u.strength * 25) / 25 : -1,

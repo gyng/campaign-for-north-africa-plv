@@ -1,5 +1,6 @@
 // Several units at once: what they add up to, how each one does, and orders for all of them.
 import { X } from "lucide-react";
+import { birds } from "../data/wild.ts";
 import { STATES, shortName } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { Delegate } from "./Delegate.tsx";
@@ -63,6 +64,8 @@ export function GroupCard() {
   const force = FORCE.map(([k, name]) => [Math.round(units.reduce((sum, u) => sum + u[k], 0)), name] as const)
     .filter(([n]) => n > 0)
     .map(([n, name]) => `${n} ${name}`);
+  const wild = units.filter((u) => session.catalog.units[u.row].wild);
+  if (wild.length) force.splice(0, 9, `${birds(wild.reduce((sum, u) => sum + u.men, 0))} emus`);
   const kept = desk.groups.findIndex((g) => g?.join() === desk.picked.join());
   return (
     <section className="card">

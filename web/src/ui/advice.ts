@@ -1,9 +1,11 @@
 // What your staff would tell you now: one thing, the most useful first, with a button that helps.
+import { isWild } from "../data/wild.ts";
 import { days, mention, nearest } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { GOODS } from "./chain.ts";
 import type { Desk } from "./desk.ts";
 import { planOf } from "./steps.ts";
+import { wildAdvice } from "./wild.ts";
 
 export type Advice = {
   id: string;
@@ -31,6 +33,7 @@ const SHORT = {
 
 export function advice(desk: Desk): Advice {
   const { session } = desk;
+  if (isWild(session)) return wildAdvice(desk);
   const { catalog, hud, towns, mine } = session;
   const axis = session.side === 0;
   const show = (u: Unit) => ({

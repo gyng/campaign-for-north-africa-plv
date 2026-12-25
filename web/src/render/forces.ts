@@ -65,7 +65,7 @@ export function manOf(
 ): ModelName {
   const { man = "allied", rider, horses } = unitHas(key, unit);
   if (rides && rider && (horses || !fights)) return rider;
-  return `${nth(man, n)}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}`;
+  return `${nth(man, n)}${!fights ? "Walker" : n % 4 === 1 ? "Team" : "Kneeler"}` as ModelName;
 }
 
 /** Numbers of one's own for each unit and post, so no line is quite straight. */
@@ -121,7 +121,8 @@ export function column(posts: Post[]): Map<Post, Slot> {
     }
   }
   for (const p of guns) {
-    made.set(p, { f, r: 0, towed: true });
+    // One on a lorry drives itself.
+    made.set(p, { f, r: 0, towed: p.model !== "lewisLorry" });
     f -= 0.25;
   }
   const squeeze = Math.min(1, 2.4 / (0.35 - f));

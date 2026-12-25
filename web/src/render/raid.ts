@@ -1,6 +1,7 @@
 // One aircraft over a battle. Of the first side it dives and bombs, and of the second it comes in low and strafes. Those with
 // bombs in a bay do neither: they come over level and drop them in a row.
 import * as THREE from "three";
+import type { Heard } from "../audio/sound.ts";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
 import { TIP } from "./flights.ts";
@@ -22,6 +23,7 @@ const ease = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, 
 
 export class Raid {
   busy = false;
+  heard: Heard = () => {};
   private side = 0;
   private x = 0;
   private z = 0;
@@ -49,6 +51,7 @@ export class Raid {
   begin(side: number, x: number, z: number, paint: string, model: ModelName) {
     Object.assign(this, { busy: true, side, x, z, paint, model, s: -RUN, bomb: 1, gone: 0, next: -2.2 });
     this.floor = this.ground.height(x, z);
+    this.heard("pass", x, z, model);
     // Axis aircraft come from the west, the others from the east.
     this.way = (side ? Math.PI : 0) + (Math.random() - 0.5) * 1.4;
   }
@@ -113,6 +116,7 @@ export class Raid {
       if (t >= 1) {
         this.bomb = 0;
         this.combat.burst(this.x, this.z, 2.3);
+        this.heard("bombs", this.x, this.z, this.model);
         for (let i = 0; i < 5; i++) this.fx.add("smoke", this.x, this.floor + 0.2, this.z, 1.8);
         return;
       }
@@ -135,6 +139,7 @@ export class Raid {
         this.gone = i + 1;
         const [x, z] = this.spot(on);
         this.combat.burst(x, z, 1.7);
+        this.heard("bombs", x, z, this.model);
         for (let k = 0; k < 3; k++) this.fx.add("smoke", x, this.ground.height(x, z) + 0.15, z, 1.5);
         continue;
       }
@@ -149,6 +154,7 @@ export class Raid {
   private strafe(s: number, x: number, y: number, z: number) {
     if (s < this.next || s > 0.1) return;
     this.next = s + 0.11;
+    this.heard("strafe", x, z, this.model);
     const [tx, tz] = this.spot(s + 1.35);
     for (const w of [-1, 1]) {
       const [ox, oz] = [Math.sin(this.way) * 0.12 * w, Math.cos(this.way) * 0.12 * w];

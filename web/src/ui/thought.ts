@@ -1,4 +1,5 @@
 // What a commander was given to do and what they make of it, in words, with the numbers that decided it.
+import { isWild, wildWhy } from "../data/wild.ts";
 import { WHY, nearest, percent } from "../data/words.ts";
 import type { Grid } from "../sim/hex.ts";
 import type { Mind, Note, Session } from "../sim/session.ts";
@@ -14,6 +15,8 @@ export function place(s: Session, grid: Grid, hex: number) {
 /** The place that a unit was given, as a task. */
 export function task(s: Session, grid: Grid, side: number, hex: number, now = -1) {
   const town = s.towns.findIndex((t) => t.hex === hex);
+  if (town >= 0 && isWild(s))
+    return `${side ? (s.catalog.towns[town].oasis ? "Drink at" : "Eat at") : "Watch"} ${s.catalog.towns[town].name}`;
   if (town >= 0) return `${s.towns[town].side === side ? "Hold" : "Take"} ${s.catalog.towns[town].name}`;
   return hex === now ? "Stay in place" : `Stand ${place(s, grid, hex)}`;
 }
@@ -34,6 +37,8 @@ function lacks(s: Session, id: number) {
 export function thought(s: Session, grid: Grid, n: Note): [does: string, because: string] {
   const points = (v: number) => Math.round(v);
   const at = () => place(s, grid, n.post);
+  const wild = wildWhy(s, s.catalog.units[n.row].side, n.why, at());
+  if (wild) return [wild, ""];
   switch (n.why) {
     case "goes":
       return ["On its way", ""];
@@ -61,6 +66,7 @@ export function thought(s: Session, grid: Grid, n: Note): [does: string, because
 
 /** Why the general gave a unit that place. */
 export function given(s: Session, m: Mind, n: Note) {
+  if (isWild(s)) return "";
   const town = s.towns.findIndex((t) => t.hex === n.task);
   if (m.keeps.some((k) => k.town === town))
     return m.keep.includes(town) ? "the enemy needs it to win" : "the enemy is close to it";

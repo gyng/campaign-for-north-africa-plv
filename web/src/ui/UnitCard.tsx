@@ -1,5 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { birds, isWild, roundsOf } from "../data/wild.ts";
 import { seenBy } from "../data/log.ts";
 import { Grid } from "../sim/hex.ts";
 import type { UnitKind } from "../sim/core.ts";
@@ -50,6 +51,18 @@ function Force({ u, exact }: { u: Unit; exact: boolean }) {
   const { catalog, theatre } = session;
   const kit = kitOf(catalog.units[u.row].nation, theatre, today(session));
   const tank = catalog.tankRules[u.tank];
+  if (catalog.units[u.row].wild)
+    return (
+      <ul className="kit">
+        <li>
+          <b />
+          <span>
+            {`${exact ? "" : "About "}${birds(u.men)} emus`} <Wiki page="Emu" />
+          </span>
+          <small>unarmed</small>
+        </li>
+      </ul>
+    );
   const rows = FORCE.filter(([k]) => u[k] >= 0.5).map(([k, name]) => {
     const n = Math.round(u[k]);
     const count = `${exact ? "" : "~"}${n}`;
@@ -63,6 +76,19 @@ function Force({ u, exact }: { u: Unit; exact: boolean }) {
       about: `gun ${tank.gun}, armour ${tank.armour}`,
     };
   });
+  // There was one gun in each party, whatever its strength in points.
+  if (isWild(session))
+    return (
+      <ul className="kit">
+        <li>
+          <b>{u.guns > 0 ? "1" : ""}</b>
+          <span>
+            {u.guns > 0 ? "Lewis gun, with its crew" : "Settlers with rifles"}{" "}
+            <Wiki page={u.guns > 0 ? "Lewis gun" : undefined} />
+          </span>
+        </li>
+      </ul>
+    );
   if (!rows.length) return <p className="dim">Hardly anyone left</p>;
   return (
     <ul className="kit">
@@ -132,26 +158,33 @@ function Worth({ u }: { u: Unit }) {
 
 /** What it carries, and how long that lasts. */
 function Goods({ u }: { u: Unit }) {
-  const { catalog } = useDesk().session;
+  const { session } = useDesk();
+  const { catalog } = session;
   const { carry } = catalog.rules;
   const rows = [
     ["fuel", u.burns > 0 ? days(u.fuel * carry[0]) : "Walks", "How long it can march on what it carries."],
-    ["ammo", `${Math.floor(u.ammo * carry[1])} rounds`, "Rounds of a fight it has shells for."],
+    [
+      "ammo",
+      isWild(session) ? `${roundsOf(session, u)} rounds` : `${Math.floor(u.ammo * carry[1])} rounds`,
+      isWild(session) ? "What it can still fire." : "Rounds of a fight it has shells for.",
+    ],
     ["stores", days(u.stores * carry[2]), "How long its food and spares last."],
     ["water", days(u.water * carry[3]), "How long it lasts. Half as long in the heat."],
   ] as const;
   return (
     <div className="goods">
-      {rows.map(([k, text, about], i) => (
-        <Meter
-          key={k}
-          name={catalog.goods[i]}
-          value={u[k]}
-          text={text}
-          tone={k}
-          title={`${about} It has ${percent(u[k])} of a full load.`}
-        />
-      ))}
+      {rows.map(([k, text, about], i) =>
+        catalog.units[u.row].wild && k !== "water" ? null : (
+          <Meter
+            key={k}
+            name={catalog.goods[i]}
+            value={u[k]}
+            text={text}
+            tone={k}
+            title={`${about} It has ${percent(u[k])} of a full load.`}
+          />
+        ),
+      )}
     </div>
   );
 }
@@ -190,7 +223,8 @@ function Status({ u }: { u: Unit }) {
   );
   // The fight has its own place, just below.
   if (session.fightOf(u)) return null;
-  if (session.fleeing(u)) return <p className="status bad">Falling back</p>;
+  if (session.fleeing(u))
+    return <p className="status bad">{catalog.units[u.row].wild ? "Running" : "Falling back"}</p>;
   if (u.lift >= 0) {
     const [x, z] = grid.centre(u.lift);
     const to = whereabouts(session, { x, z }).replace(/^(at|near) /, "");
@@ -305,7 +339,7 @@ function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: Reac
   return (
     <header className="leader">
       <Drape kind={kind} />
-      <Portrait of={who} size="small" />
+      <Portrait of={who} size="small" bird={kind.wild} />
       <div>
         {children}
         {who && (
@@ -427,14 +461,14 @@ export function UnitCard() {
       {!session.watching && <Orders units={units} />}
       <Live u={u} />
       <Force u={u} exact />
-      <Worth u={u} />
+      {!isWild(session) && <Worth u={u} />}
       <Meter
         name="Cohesion"
         value={(u.cohesion - catalog.brokenAt) / span}
         zero={-catalog.brokenAt / span}
         text={`${u.cohesion > 0 ? "+" : ""}${Math.round(u.cohesion)}`}
         tone={shaky ? "ammo" : ""}
-        title={`How well it holds together. At ${catalog.brokenAt} it breaks. Rest brings it back.`}
+        title={`How well it holds together. At ${catalog.brokenAt} it ${kind.wild ? "leaves the district for good" : "breaks"}. Rest brings it back.`}
       />
       <Meter
         name="Effort left"
@@ -444,7 +478,8 @@ export function UnitCard() {
         title="Moving and fighting use it up, and it comes back with time. Going below zero costs cohesion."
       />
       <Goods u={u} />
-      <Source u={u} />
+      {!kind.wild && <Source u={u} />}
+      {u.jam > 0 && <p className="bad">Jammed, for about {Math.ceil(u.jam)} s</p>}
       <Coming kind={kind} />
       <Recent id={u.id} />
     </section>

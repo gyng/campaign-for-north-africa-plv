@@ -1,6 +1,7 @@
 // The orders for one unit, or the same for everyone picked.
 import { Helicopter, Shovel, Split, Star, Swords, Tent, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
+import { WILD_STANCES, isWild, leadsWild } from "../data/wild.ts";
 import { GROUPS, PACES, STANCES, WORKS, percent, workCost } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -8,6 +9,7 @@ import { Choice, Icon, Tip } from "./kit.tsx";
 
 function Detach({ u }: { u: Unit }) {
   const desk = useDesk();
+  const emus = leadsWild(desk.session);
   const can = [u.canArmour, u.canInfantry, u.canGuns, u.canRecon];
   if (!can.some(Boolean)) return null;
   return (
@@ -26,8 +28,8 @@ function Detach({ u }: { u: Unit }) {
             (ok, i) =>
               ok > 0 && (
                 <DropdownMenu.Item key={GROUPS[i]} onSelect={() => desk.send("detach", u.id, i)}>
-                  <b>{desk.session.catalog.groups[i]}</b>
-                  <small>{GROUPS[i]}</small>
+                  <b>{emus ? `Part ${"ABCD"[i]}` : desk.session.catalog.groups[i]}</b>
+                  <small>{emus ? "They go another way, and eat there" : GROUPS[i]}</small>
                 </DropdownMenu.Item>
               ),
           )}
@@ -92,7 +94,9 @@ const shared = (units: Unit[], k: "pace" | "stance") =>
 
 export function Orders({ units }: { units: Unit[] }) {
   const desk = useDesk();
-  const { hud, side } = desk.session;
+  const { session } = desk;
+  const { hud, side } = session;
+  const emus = leadsWild(session);
   const [u] = units;
   const alone = units.length === 1;
   if (units.every((v) => v.delegated)) return null;
@@ -112,12 +116,12 @@ export function Orders({ units }: { units: Unit[] }) {
             Halt
           </button>
         </Tip>
-        <h4>If attacked</h4>
+        <h4>{isWild(session) && !emus ? "When emus come" : "If attacked"}</h4>
         <Choice
           mark="stance"
           name="If attacked"
           keys="Q Y U"
-          options={STANCES}
+          options={isWild(session) ? WILD_STANCES[emus ? 1 : 0] : STANCES}
           value={shared(units, "stance")}
           onPick={(i) => desk.each("stance", i)}
         />
@@ -125,7 +129,11 @@ export function Orders({ units }: { units: Unit[] }) {
       <div className="icons">
         <Icon
           name="Attack"
-          about="Then click a place. They push, and fight whoever is there."
+          about={
+            emus
+              ? "Then click a place. They run there. Nobody has seen them attack anything but wheat."
+              : "Then click a place. They push, and fight whoever is there."
+          }
           keys={desk.settings.classic ? "A" : "X"}
           on={desk.aiming}
           onClick={() => desk.aim(!desk.aiming)}
@@ -142,7 +150,7 @@ export function Orders({ units }: { units: Unit[] }) {
             <Helicopter />
           </Icon>
         )}
-        {alone && (
+        {alone && !emus && (
           <Icon name="Open a dump here" keys="O" onClick={() => desk.send("found", u.id)}>
             <Tent />
           </Icon>

@@ -11,6 +11,8 @@ const ARMS = ["armour", "motor", "foot", "recon"] as const;
 type Models = ModelName | ModelName[];
 /** Men have a model for each thing that they do: `alliedWalker`, `alliedKneeler` and `alliedTeam`. */
 type Man = ModelName extends infer M ? (M extends `${infer Name}Walker` ? Name : never) : never;
+/** Animals are none of these. `render/mobs.ts` draws them, and the name is for their sounds. */
+type Beast = "emu";
 /** For each squadron of a campaign, its ships from the first to the last. */
 export type Ships = Record<string, (keyof typeof WARSHIPS)[]>;
 export type Tanks = Record<string, Models>;
@@ -22,7 +24,9 @@ type Has = {
   gun?: Models;
   at?: Models;
   car?: Models;
-  man?: Man | Man[];
+  man?: Man | Man[] | Beast;
+  /** What his rifle sounds like, where the model also stands for men of an earlier war. */
+  rifles?: "automatic";
   /** On a bicycle or a horse. Those with horses ride to the fight too. */
   rider?: ModelName;
   horses?: boolean;

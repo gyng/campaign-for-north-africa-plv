@@ -1,5 +1,6 @@
 // What a fight looks like: shells and tracers in the air, bursts, scorched ground, wrecks and aircraft.
 // It only shows what the sim decided. Where a shell lands here changes nothing.
+import { isWild } from "../data/wild.ts";
 import * as THREE from "three";
 import { PAINT, SHOT } from "../data/look.ts";
 import { today } from "../data/words.ts";
@@ -50,7 +51,7 @@ export class Combat {
   private streaks: THREE.InstancedMesh;
   private scars: THREE.InstancedMesh;
   private scar = 0;
-  private raid: Raid;
+  readonly raid: Raid;
   private wait = 6;
   private at = new THREE.Object3D();
   private tint = new THREE.Color();
@@ -271,7 +272,7 @@ export class Combat {
 
   /** Now and then an aircraft comes over a battle, unless the weather keeps it down. */
   private sorties(dt: number, far: number, view: Spot, sees: (x: number, z: number) => boolean) {
-    if (this.raid.busy || this.session.hud.sky > 1 || far > 50) return;
+    if (isWild(this.session) || this.raid.busy || this.session.hud.sky > 1 || far > 50) return;
     if ((this.wait -= dt) > 0) return;
     const reach = far * 0.45 + 2;
     const b = this.session.battles.find(

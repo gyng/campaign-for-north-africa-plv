@@ -1,12 +1,13 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
+import { isWild, wildWhy } from "../data/wild.ts";
 import { BLAZE, heat } from "../ui/blaze.ts";
 import { housed, rope } from "../ui/pull.ts";
 import { LUCK, dieOf, face } from "../ui/dice.ts";
-import { type Factor, NAMES, SIGNS, foothold, helps, outcome, verdict } from "../ui/verdict.ts";
+import { type Factor, NAMES, SIGNS, foothold, CHASED, helps, outcome, verdict } from "../ui/verdict.ts";
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
-import { SIDES, WHY, days, fullName, shortName, sideName, tons } from "../data/words.ts";
+import { SIDES, WHY, days, fullName, percent, shortName, sideName, tons } from "../data/words.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
@@ -198,7 +199,11 @@ export class Labels {
           : "";
       const due = far < 60 ? this.due(t) : "";
       const look = `town s${kind.size} ${t.side ? "cw" : "ax"}`;
-      const tag = this.tag(`town:${i}`, look, `<span>${kind.name}</span>${port}${due}`);
+      const tag = this.tag(
+        `town:${i}`,
+        look,
+        `<span>${kind.name}</span>${port}${due}${kind.wheat > 0 ? `<i class="wheat">${percent(Math.max(t.wheat, 0))}</i>` : ""}`,
+      );
       // Read once for each new text, or the page would lay itself out again in every frame.
       if (!tag.wide) [tag.wide, tag.high] = [tag.el.offsetWidth, tag.el.offsetHeight];
       const { wide, high } = tag;
@@ -238,7 +243,7 @@ export class Labels {
       for (const n of m.notes) {
         const town = session.towns.findIndex((t) => t.hex === n.post);
         const to = town < 0 ? "its place" : session.catalog.towns[town].name;
-        const why = WHY[n.why][0].replace("{}", to);
+        const why = wildWhy(session, m.side, n.why, to) ?? WHY[n.why][0].replace("{}", to);
         const look = `why ${m.side ? "cw" : "ax"} ${n.why}`;
         const piece = this.counters.group.visible ? this.counters.placed.get(n.id) : undefined;
         if (piece?.mesh.visible) {
@@ -478,7 +483,7 @@ export class Labels {
       if (!f.ended) {
         f.ended = now;
         const held = f.defenders.some((id) => session.units.get(id)?.hex === hex);
-        f.how = outcome(f.side, held, session.watching ? -1 : session.side);
+        f.how = isWild(session) ? CHASED : outcome(f.side, held, session.watching ? -1 : session.side);
       }
       // Of what we cannot see we know no end, and one without a round is not worth a word.
       if (now - f.ended > ENDED || !f.rounds || !session.sight[hex] || session.speed > READABLE) {
@@ -516,7 +521,7 @@ export class Labels {
       const p = settings.pieces === "models" ? undefined : this.counters.placed.get(u.id);
       const tight = !!p && (flees || !!bad?.alarm) && this.counters.crowded(u.id);
       if (tight && !does) continue;
-      const html = `${does}${tight ? "" : flees ? "Falling back" : brief ? "" : bad?.alarm ? bad.text : `${cohesion}${goods.join("")}`}`;
+      const html = `${does}${tight ? "" : flees ? (isWild(session) ? "Running" : "Falling back") : brief ? "" : bad?.alarm ? bad.text : `${cohesion}${goods.join("")}`}`;
       const kind = `info ${flees ? "flees" : does ? state : ""}${bad?.alarm ? " bad" : ""}`;
       if (p) {
         const { y } = p.mesh.position;

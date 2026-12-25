@@ -400,6 +400,24 @@ const STYLES: Record<Look, Style> = {
       ["fachwerk", 1],
     ],
   },
+  // The wheat belt: boards under iron, along one street, with a hall that was church and dance floor in turn.
+  wheatbelt: {
+    plans: ["ribbon", "ribbon", "grid"],
+    core: [["tinhouse", 1]],
+    inner: [
+      ["tinhouse", 0.7],
+      ["cottage", 0.9],
+      ["woolshed", 1],
+    ],
+    outer: [
+      ["tinhouse", 0.75],
+      ["cottage", 0.9],
+      ["woolshed", 1],
+    ],
+    holy: "hall1",
+    from: 1,
+    farms: [["tinhouse", 1]],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -576,6 +594,7 @@ const STATIONS: Record<Look, Building> = {
   peat: "stopTaiga",
   bocage: "stopPolder",
   upland: "stopPolder",
+  wheatbelt: "stopTaiga",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;
@@ -703,6 +722,8 @@ export class Planner {
     const { land } = this.ground;
     if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
     if (land.look === "peat" && EMPTY.test(t.key)) return null;
+    // The farms and the dams there are drawn by wheat.ts.
+    if (land.look === "wheatbelt" && (t.wheat > 0 || t.oasis)) return null;
     if (land.look === "gravel" && this.camped(t.key, x, z, roll)) return null;
     const beach = this.theatre === "normandy" && BEACHES.test(t.key);
     if (beach) this.surf(x, z, roll);

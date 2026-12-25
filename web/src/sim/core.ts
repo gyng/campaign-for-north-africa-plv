@@ -9,6 +9,8 @@ export type UnitKind = {
   nation: Nation;
   /** Where its men are from. */
   people: string;
+  /** An animal: it lives off the land, takes no town and attacks nobody. */
+  wild: boolean;
   stage: number;
   /** Its effort against others of its kind. More than 1 is men on bicycles. */
   stride: number;
@@ -31,6 +33,8 @@ export type TownKind = {
   levels: number;
   fort: number;
   oasis: boolean;
+  /** How much wheat stands at a farm on the first day, or 0. */
+  wheat: number;
   hex: number;
 };
 /** A country at war, with its own map, units and campaigns. */

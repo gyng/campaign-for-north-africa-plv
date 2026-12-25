@@ -2,9 +2,11 @@
 //   node tools/sfx.mjs                  lists what is missing
 //   node tools/sfx.mjs render [cue…]    buys missing takes from ElevenLabs (needs ELEVENLABS_API_KEY)
 //   node tools/sfx.mjs pack [cue…]      trims, joins and levels the takes and rewrites web/public/sfx
+// A cue with `make` costs nothing: tools/foley.mjs puts it together from other takes when it is packed.
 // A take that exists is never bought again, and a call that may have been charged is never repeated.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { FLOOR, RATE, amp, asked, buy, bytes, db, ff, left, loudness, peak, raw, samples } from "./audio.mjs";
+import { mix } from "./foley.mjs";
 
 const RAW = "art/sfx/raw";
 const OUT = "web/public/sfx";
@@ -21,7 +23,9 @@ const [mode = "list", ...only] = process.argv.slice(2);
 
 const missing = Object.entries(cues)
   .filter(([id]) => !only.length || only.includes(id))
-  .flatMap(([id, c]) => Array.from({ length: c.takes }, (_, i) => ({ c, file: `${RAW}/${id}-${i + 1}.mp3` })))
+  .flatMap(([id, c]) =>
+    Array.from({ length: c.takes ?? 0 }, (_, i) => ({ c, file: `${RAW}/${id}-${i + 1}.mp3` })),
+  )
   .filter((j) => !existsSync(j.file) && !existsSync(asked(j.file)));
 
 async function render() {
@@ -58,8 +62,9 @@ function single(c, x) {
   return cut.map((v, i) => v * Math.min(1, i / rise, (cut.length - i) / fall));
 }
 
-/** The end is faded into the start, so that the join is as smooth as the middle. */
-function join(x) {
+/** The end is faded into the start, so that the join is as smooth as the middle. With a `beat` that fits, both ends are the
+ * same sound, and would be louder together. */
+function join(x, beat) {
   const n = x.length / 2;
   const fade = RATE / 2;
   // Whole Opus packets, so that nothing is padded.
@@ -67,7 +72,8 @@ function join(x) {
   const out = x.slice(0, size * 2);
   for (let i = 0; i < fade * 2; i++) {
     const t = ((i >> 1) / fade) * (Math.PI / 2);
-    out[i] = x[i] * Math.sin(t) + x[size * 2 + i] * Math.cos(t);
+    const [rise, fall] = beat ? [Math.sin(t) ** 2, Math.cos(t) ** 2] : [Math.sin(t), Math.cos(t)];
+    out[i] = x[i] * rise + x[size * 2 + i] * fall;
   }
   return out;
 }
@@ -97,7 +103,7 @@ function even(x, by) {
 }
 /** All the takes on top of each other, each starting at a different place. */
 function loop(c, takes) {
-  const parts = takes.map(join);
+  const parts = takes.map((x) => join(x, c.beat));
   const size = Math.min(...parts.map((p) => p.length));
   let x = new Float32Array(size);
   parts.forEach((p, k) => {
@@ -122,7 +128,8 @@ function pack() {
     if (only.length && !only.includes(id)) continue;
     const takes = all.filter((f) => new RegExp(`^${id}-(${c.use?.join("|") ?? "\\d+"})\\.\\w+$`).test(f));
     const channels = c.loop ? 2 : 1;
-    const got = takes.map((f) => samples(`${RAW}/${f}`, channels));
+    const got =
+      c.make?.map((t) => mix(t, c.s, channels)) ?? takes.map((f) => samples(`${RAW}/${f}`, channels));
     const files = c.loop ? [loop(c, got)] : got.map((x) => single(c, x));
     files.forEach((x, i) => {
       const name = files.length > 1 ? `${id}-${i + 1}` : id;

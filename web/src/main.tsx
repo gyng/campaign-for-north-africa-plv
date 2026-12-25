@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { offerTools } from "./agent/webmcp.ts";
 import { Barks, type Spoken } from "./audio/barks.ts";
-import { Sound } from "./audio/sound.ts";
+import { type Heard, Sound } from "./audio/sound.ts";
 import { Traffic } from "./audio/traffic.ts";
 import { dress } from "./data/look.ts";
 import { news } from "./data/words.ts";
@@ -206,9 +206,13 @@ const panned = (x: number, z: number) => {
   const [px] = world.camera.screen(x, 0, z);
   return Math.max(-1, Math.min(1, (px / innerWidth) * 2 - 1));
 };
-world.convoys.fleet.heard = (what, x, z) => {
-  if (!desk.menu) sound.bang(what, nearness(x, z), panned(x, z));
+world.convoys.fleet.heard = (what, x, z, big) => {
+  if (!desk.menu) sound.bang(what, nearness(x, z), panned(x, z), big);
 };
+const aloft: Heard = (what, x, z, model) => {
+  if (!desk.menu) sound.aloft(what, nearness(x, z), panned(x, z), model);
+};
+world.flights.heard = world.army.combat.raid.heard = aloft;
 
 session.onEvent = (e) => {
   if (!session.demo) desk.log.hear(session, e);
@@ -276,6 +280,7 @@ function pass(dt: number) {
   world.frame(dt);
   burn(session.paused ? 0 : dt);
   sound.night = world.night;
+  sound.noises = world.noises;
   sound.volume = desk.settings.volume;
   sound.update(session, world.camera, nearness, world.sea(), desk.muted, desk.menu, dt);
   barks.volume = traffic.volume = desk.settings.voices ? 1 : 0;

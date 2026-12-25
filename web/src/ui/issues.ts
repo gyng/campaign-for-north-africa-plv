@@ -1,10 +1,12 @@
 // The worst things wrong right now, for the Issues list. One line for each unit, dump or town, the gravest first.
 import { isThin, shortest } from "../data/stock.ts";
+import { isWild } from "../data/wild.ts";
 import { dayOf, days, mention, nearest, whereabouts } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { type Good, relief } from "./chain.ts";
 import type { Desk } from "./desk.ts";
 import { planOf, steps } from "./steps.ts";
+import { wildIssues } from "./wild.ts";
 
 export type Issue = { id: string; title: string; how: string; grave: number; go: () => void };
 export const MOST = 5;
@@ -24,6 +26,7 @@ const CARRIED = [
 
 export function issues(desk: Desk): Issue[] {
   const { session } = desk;
+  if (isWild(session)) return wildIssues(desk);
   const { catalog, towns, side } = session;
   const out: Issue[] = [];
   const unit = (u: Unit): (Omit<Issue, "id" | "go"> & { go?: () => void }) | null => {

@@ -12,6 +12,7 @@ import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 import { March, type Shown, between } from "./march.ts";
 import { FIGHTER_NAMES, MOUNTS, type ModelName, turretOf } from "./models.ts";
+import { Mobs } from "./mobs.ts";
 import { magnify } from "./magnify.ts";
 import type { Roads } from "./roads.ts";
 
@@ -90,6 +91,8 @@ export class Army {
   private squads = new Map<number, Squad>();
   private columns = new Map<number, March>();
   readonly combat: Combat;
+  /** Animals, in a campaign that has any. */
+  private mobs: Mobs | null = null;
   private grid: Grid;
   private onRoad: Uint8Array;
   private session: Session;
@@ -113,6 +116,10 @@ export class Army {
     this.onRoad = session.core.layer("road").slice();
     this.combat = new Combat(session, ground, fx);
     this.crowd.group.add(this.combat.group);
+    if (session.catalog.units.some((u) => u.wild)) {
+      this.mobs = new Mobs(ground, fx);
+      this.crowd.group.add(this.mobs.mesh);
+    }
     this.at.rotation.order = "YZX";
   }
   reset() {
@@ -120,6 +127,7 @@ export class Army {
     this.squads.clear();
     this.columns.clear();
     this.combat.reset();
+    this.mobs?.reset();
   }
   /** How big miniatures are drawn against normal. */
   get scale() {
@@ -158,6 +166,7 @@ export class Army {
     // Everything here stands still in a pause, only the way to the right place goes on.
     const step = running ? dt * haste : 0;
     crowd.clear();
+    this.mobs?.clear();
     this.day = today(session);
     BANDED.value = Number(this.day < "1942");
     season(session.theatre.key, this.day);
@@ -185,6 +194,7 @@ export class Army {
     } else for (const s of this.squads.values()) s.drawn = false;
     this.lorries(dt, far, running, haste);
     combat.update(step, far, this.show, crowd, view, this.sees);
+    this.mobs?.done(step, this.grow, this.show);
     crowd.done();
   }
 
@@ -401,6 +411,7 @@ export class Army {
 
   private squad(s: Squad, dt: number, jump: boolean) {
     const { march, unit: u } = s;
+    if (this.session.catalog.units[u.row].wild) return this.herd(s, dt, jump);
     const mid = { ...march, x: march.x + s.ox, z: march.z + s.oz } as Shown;
     this.muster(s);
     if (s.jumps !== march.jumps) {
@@ -415,7 +426,12 @@ export class Army {
     const goes = u.state === MOVING || march.speed > 0.05;
     // Whoever is on a train is not on the road.
     const shown = s.items.filter(
-      (i, n) => !u.train && n < most && (i.post.kind !== "men" || fights || u.arm === 2),
+      // A machine gun is in the lorry until it is wanted.
+      (i, n) =>
+        !u.train &&
+        !(goes && !fights && i.post.model === "lewis") &&
+        n < most &&
+        (i.post.kind !== "men" || fights || u.arm === 2),
     );
     const posts = shown.map((i) => i.post);
     const road = goes && !fights && !!this.onRoad[u.hex];
@@ -466,6 +482,34 @@ export class Army {
         this.fx.add("trail", i.x - c * 0.11 * grow, i.y + 0.02, i.z - e * 0.11 * grow, grow * (1 + i.moving));
       }
     }
+  }
+  /** Animals go where they like round the middle of their unit. The miniatures of it are only there to be aimed at. */
+  private herd(s: Squad, dt: number, jump: boolean) {
+    const { mobs } = this;
+    if (!mobs) return;
+    this.muster(s);
+    const { x, z, turn, speed } = s.march;
+    const { id, men, seen } = s.unit;
+    const herd = { id, x: x + s.ox, z: z + s.oz, turn, pace: speed, points: men, seen: !!seen };
+    mobs.herd(herd, dt, this.grow, this.show, jump);
+    s.items.forEach((i, n) => {
+      const at = mobs.bird(id, n * 3) ?? herd;
+      [i.x, i.z, i.tx, i.tz] = [at.x, at.z, at.x, at.z];
+      i.y = this.ground.height(at.x, at.z);
+      i.size = 1;
+    });
+  }
+  /** Somebody has fired at animals, or a mob has had enough: they run. */
+  scare(e: { x: number; z: number; a: number; b: number; type: string }) {
+    const { mobs } = this;
+    if (!mobs) return;
+    const { units } = this.session.catalog;
+    const guns = [...this.squads.values()].filter((s) => !units[s.unit.row].wild);
+    const off = (s: Squad) => Math.hypot(s.march.x - e.x, s.march.z - e.z);
+    const from = guns.toSorted((a, b) => off(a) - off(b))[0]?.march ?? { x: e.x, z: e.z };
+    for (const s of this.squads.values())
+      if (units[s.unit.row].wild && off(s) < 1)
+        mobs.scatter(s.unit.id, e.type === "round" ? e.b : 0, from.x, from.z);
   }
   /** Keeps off the sea, and off the counter that stands behind the group. */
   private clear(x: number, z: number, m: Shown, road: boolean): [number, number] {

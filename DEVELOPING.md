@@ -37,6 +37,25 @@ Put a check in the first of these that can hold it. Each one is slower than the 
 
 Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of a second go by at once, and `soon` in `smoke.mjs` waits until something is so. A second copy of the code can run its own server on another port: `CNA_URL=http://127.0.0.1:4281/ npm run dev`.
 
+## Sounds
+
+`node --test tools/tests/sounds.test.mjs` names every event, gun and aircraft without a sound, and every file that is missing or not used. An event that is only news gets its reason in that test. It cannot see what moves on the map without an event, such as a train: look for that in the game with the sound on.
+
+To add one:
+
+1. Try what is there first. In `web/src/data/sound.ts`, `at(0.8, cue("tank", -7, 5))` is a bigger gun from the same takes. The second number is the loudness in decibels, and all files are packed equally loud.
+2. If that does not do, put it together. Give it a `make` in `art/sfx/cues.json`: parts of other takes and noise, laid over each other as `tools/foley.mjs` explains. It costs nothing. The takes in `art/sfx/raw` are not in git, so copy them from another working copy.
+3. Only then buy it: a cue with a `text`, then `node tools/sfx.mjs render CUE` with `ELEVENLABS_API_KEY` set. It stops when 20,000 credits are left. A `wish` is the text for a sound that is put together now and would be better bought.
+4. `node tools/sfx.mjs pack CUE` makes the file in `web/public/sfx` and says how long and how loud it is. Listen to it, and to a loop at least three times round.
+5. Say when it plays:
+   - an event: a row in `MAP` or `BANG`,
+   - the gun of a model: `GUNS` in `web/src/data/heard.ts`, and the engine of an aircraft: `ENGINES`. Which models an army has is in `forces.toml` of its country, so no code names a campaign,
+   - animals that run and feed: `BEASTS`, by the name of their `man`,
+   - something that makes a noise all the time: a row in `BEDS`, its name in `MOVING` in `web/src/audio/sound.ts`, and where it is, from `noises` in `render/world.ts`,
+   - something that only the picture knows of, like a bomb from an aircraft: `ALOFT`, told through `heard`.
+
+`Sound` fades each one with distance and lets only a few play at once.
+
 ## Two players
 
 - `worker/index.ts` is the room server, a Cloudflare Durable Object for each room. `web/src/net` is the page's half.
@@ -79,7 +98,7 @@ Nothing waits for a fixed time. `cna.pass(0.05)` in the page lets a twentieth of
 - `look` in a theatre's `theatre.toml` picks a land in one of the `page/look.toml` files: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees. Their shapes are in `render/land/flora.ts`: tufts of leaves, cut from the picture that `leaves.ts` draws, over a dark heart. `blow()` in `land/stand.ts` sways whatever has leaves; shadows keep still on purpose. `render/quality.ts` holds the levels of quality, and guesses one from the name of the graphics card; each patch is in random order, so a stand draws fewer by lowering its count.
 - `web/src/data` has the words, the colours, the sound cues and the changelog.
 - `node tools/wiki.mjs` asks Wikipedia whether the articles in `links.toml`, `history.toml` and `kit.toml` are all still there.
-- `art/sfx/cues.json` says how each sound was made. `node tools/sfx.mjs` lists missing ones. Rendering needs `ELEVENLABS_API_KEY`.
+- `art/sfx/cues.json` says how each sound was made. See [Sounds](#sounds).
 
 ## Rules for the code
 

@@ -2,6 +2,7 @@
 // Here they go there and back, with a load under them on the way out. Those that move a unit fly beside each other.
 import * as THREE from "three";
 import { PAINT } from "../data/look.ts";
+import type { Noise } from "../data/sound.ts";
 import { forceOf, nth } from "../data/forces.ts";
 import { today } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
@@ -56,6 +57,8 @@ export class Helis {
   /** Runs only while the war does. The rotors turn with it. */
   private clock = 0;
   private drawn = 0;
+  /** Where each of them is. */
+  noises: Noise[] = [];
   /** Wounded flown out when last looked, and the time until which machines are seen fetching more. */
   private saved = -1;
   private until = 0;
@@ -73,6 +76,7 @@ export class Helis {
     if (!(session.hud.helis > 0) && !this.drawn) return;
     this.clock += dt;
     this.drawn = 0;
+    this.noises = [];
     this.most = session.watching ? MOST : Math.min(Math.ceil(session.hud.helis), MOST);
     crowd.clear();
     const scale = METRE * magnify(far);
@@ -165,5 +169,7 @@ export class Helis {
       crowd.put("sling", this.lift.multiplyMatrices(at.matrix, this.hub), paint);
     }
     this.drawn++;
+    // They wait on the ground with the engine off.
+    if (up > 0.05) this.noises.push({ bed: "heli", x, z });
   }
 }

@@ -126,6 +126,8 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   argentine: {},
   // Eagles, stars and crossed swords, which we have not drawn.
   iraqi: {},
+  // The leader of a mob has black plumes. It needs no other mark.
+  emu: {},
   // Nobody in the war of 1985 has a name, and so nobody has a rank.
   westgerman: {},
   eastgerman: {},

@@ -182,6 +182,7 @@ export type Unit = Row<
   | "scouted"
   | "lift"
   | "lifted"
+  | "jam"
 >;
 /** Mines, wells, prisoners and more. `kind` is a row of `catalog.things`; see `THINGS` in the sim. */
 export type Thing = Row<"kind" | "hex" | "x" | "z" | "side" | "a" | "b">;
@@ -253,7 +254,7 @@ export type Battle = Row<
   | "needStay"
   | "grip"
 >;
-export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships" | "grip" | "rubble">;
+export type Town = Row<"hex" | "x" | "z" | "side" | "level" | "ships" | "grip" | "rubble" | "wheat">;
 /** What is counted for each side: towns taken, whole units lost, retreats, and truck points lost. */
 export type Tally = "towns" | "beaten" | "retreats" | "trucksLost";
 export type Hud = Row<

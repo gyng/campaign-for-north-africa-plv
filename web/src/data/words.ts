@@ -3,17 +3,18 @@ import { tell } from "./look.ts";
 import type { Why } from "../sim/core.ts";
 import type { Catalog, Theatre } from "../sim/core.ts";
 import type { GameEvent, Session, Unit } from "../sim/session.ts";
+import { WILD_HAPPENED, isWild, leadsWild, wildNews } from "./wild.ts";
 
 /** These follow the theatre: see `settle`. */
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|NATO|North |South )/.test(SIDES[side])
+  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|Australia|NATO|North |South )/.test(SIDES[side])
     ? SIDES[side]
     : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
 export function does(side: number, verb: string, bare = false) {
-  const many = /Allies|Nations| and /.test(SIDES[side]);
+  const many = /Allies|Nations|Emus| and /.test(SIDES[side]);
   const does = verb === "be" ? (many ? "are" : "is") : many ? verb : verb === "have" ? "has" : `${verb}s`;
   return bare ? does : `${sideName(side)} ${does}`;
 }
@@ -106,6 +107,15 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "Roads are slow, less comes over the beaches, and two in five aircraft stay down.",
     ],
   },
+  wheatbelt: {
+    names: ["Clear", "Hot", "Dust storm", "Rain"],
+    about: [
+      "A mob needs a dam every few days.",
+      "Everybody drinks twice as much. Mobs go to the dams more often.",
+      "Movement costs double.",
+      "Water lies everywhere, and no mob needs a dam. Roads are slow.",
+    ],
+  },
   upland: {
     names: ["Clear", "Hot", "Thunderstorm", "Rain"],
     about: [DRY.about[0], DRY.about[1], DRY.about[2], WET],
@@ -171,6 +181,8 @@ const ADJECTIVES: Record<string, string> = {
   Britain: "British",
   Argentina: "Argentine",
   Iraq: "Iraqi",
+  Australia: "Australian",
+  Emus: "Emu",
 };
 const RESULTS = [3, 2, 1, -1, -2, -3];
 const DEGREES = ["", "Decisive ", "Strategic "];
@@ -227,12 +239,15 @@ export function fullName(s: Session, id: number) {
   if (!n) return "An enemy unit";
   const kind = s.catalog.units[n.row];
   if (s.units.get(id)?.fake) return "Dummy tanks";
+  // Half a mob has no arms to be named by.
+  if (n.group && kind.wild) return `${kind.name}, part ${"ABCD"[n.group - 1]}`;
   return n.group ? `${s.catalog.groups[n.group - 1]} group, ${kind.name}` : kind.name;
 }
 /** A unit's name inside a sentence. `Rich` writes it out, with its counter before it. */
 export const mention = (id: number) => `{${id}}`;
 export function shortName(s: Session, u: Pick<Unit, "row" | "group">) {
   const kind = s.catalog.units[u.row];
+  if (u.group && kind.wild) return `${kind.short}${"ABCD"[u.group - 1]}`;
   return u.group ? `${kind.short} ${s.catalog.groups[u.group - 1].slice(0, 3)}` : kind.short;
 }
 
@@ -241,6 +256,10 @@ const COMPANY =
   /^[A-D] (Company|Squadron), |^\d+ Battery$|Commando Company$|Warfare Cadre$|^Combat Team |Armoured Cavalry Squadron$|^The Blues and Royals$/;
 /** Marks for how big a unit is, as on staff maps. */
 export function echelon(name: string, group: number) {
+  // A mob, and a part of one.
+  if (name.endsWith(" Mob")) return group ? "I" : "II";
+  if (/ Lewis gun$|^Gun lorry$/.test(name)) return "••";
+  if (/ settlers$|^Boundary riders$/.test(name)) return "•••";
   if (group) return "III";
   if (COMPANY.test(name)) return "I";
   if (/ Army(,|$)/.test(name)) return "XXXX";
@@ -302,7 +321,13 @@ export function news(s: Session, e: GameEvent): News | null {
   if (e.type === "happened") {
     const { tell, head, good, placed } = catalog.happenings[e.a];
     const tone = good > 1 || s.watching ? "plain" : good === side ? "good" : "bad";
+    const seen = leadsWild(s) && !s.watching ? WILD_HAPPENED[head] : undefined;
+    if (seen) return { ...say(seen[1], tone, placed), head: seen[0] };
     return { ...say(tell, tone, placed), head };
+  }
+  if (isWild(s)) {
+    const own = wildNews(s, e, say, who(), near());
+    if (own) return own;
   }
   if (s.watching) {
     // A watcher hears it told from outside, and only the news that matters.

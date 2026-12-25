@@ -52,8 +52,35 @@ function Nobody({ size }: { size: string }) {
   );
 }
 
+/** Who leads the emus. The oldest bird, as the staff understand it. */
+function Bird({ size }: { size: string }) {
+  return (
+    <svg className={`portrait nobody ${size}`} viewBox="0 0 64 80" aria-hidden="true">
+      <rect width="64" height="80" fill="#a89d88" />
+      <path d="M6 80c2-14 11-22 20-25l4-20 13 1 1 21c8 4 13 12 14 23z" fill="#4b4034" />
+      <path d="M8 80l6-15 2 12 7-17 1 18 8-17 3 18 6-17 3 16 6-10 4 12z" fill="#2f2820" />
+      <path d="M29 38c-1-3-1-6 0-9l13 2 1 14-13-1z" fill="#6d8391" />
+      <path d="M24 26c0-10 8-15 16-14 7 1 10 6 10 11 0 7-6 11-13 11-8 0-13-2-13-8z" fill="#5a4c3d" />
+      <path d="M46 21l15 7c-3 2-9 3-16 2z" fill="#2c2620" />
+      <path d="M27 17l-5-6 7 4-2-8 6 7 1-8 4 8 5-6-1 8z" fill="#2f2820" />
+      <circle cx="42" cy="21" r="3.600" fill="#c9792f" />
+      <circle cx="42.500" cy="21" r="1.900" fill="#15110d" />
+      <circle cx="43.200" cy="20.200" r=".6" fill="#fff" />
+    </svg>
+  );
+}
+
 /** A commander's photograph, with who took it in the tooltip, or a drawn officer where there is none. */
-export function Portrait({ of, size = "" }: { of?: Person; size?: "" | "small" | "tiny" }) {
+export function Portrait({
+  of,
+  size = "",
+  bird = false,
+}: {
+  of?: Person;
+  size?: "" | "small" | "tiny";
+  bird?: boolean;
+}) {
+  if (!of && bird) return <Bird size={size} />;
   if (!of) return <Nobody size={size} />;
   return (
     <Tip

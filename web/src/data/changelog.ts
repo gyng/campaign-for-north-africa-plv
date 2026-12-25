@@ -14,6 +14,31 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.63",
+    date: "2026-12-26",
+    title: "The Emu War, 1932",
+    summary:
+      "A new short campaign: Western Australia in November and December 1932, two Lewis guns, 10,000 rounds, and some 20,000 emus in the wheat. It takes about a quarter of an hour, and it is a good first war for a new player. Both sides can be played.",
+    kinds: {
+      New: [
+        "Save half of the wheat round Campion and Walgoolan, or eat it. Farms are eaten field by field, and what still stands decides the result.",
+        "A gun that lies still beside wheat or a dam opens fire by itself. Then the mob is off at fifty kilometres an hour, now and then in two halves, and the gun may jam.",
+        "Emus live off the land, drink at dams, hold no ground and attack nobody. One mob after another leaves for good if it is shot at too often.",
+        "The minister withdraws the guns after a week, as he did then, unless the first week goes better than it went. They are sent again a few days later.",
+        "The Wheatbelt Mercury reports on the war. The emus have a paper too. It is about wheat.",
+        "Sounds for helicopters, jets, rockets, missiles, automatic rifles, light cannon, trains and burning oil. A fight now sounds like the guns that are in it, and every aircraft like its own type.",
+      ],
+      Art: [
+        "Emus that peck, look up and run, wheat that is eaten to stubble, farms with windmills and tanks, dams, and the rabbit-proof fence.",
+      ],
+      Balance: [
+        "The computer's Australia wins 55 in a hundred of its wars against the computer's emus, by both sets of rules.",
+      ],
+      Fixed: ["The page of graphs leaves out what a war does not have, such as trucks."],
+      "Under the hood": ["Rules for animals in mobs are off in all other campaigns, which play as before."],
+    },
+  },
+  {
     version: "0.62",
     date: "2026-12-26",
     title: "Battle of Singapore, 1942",

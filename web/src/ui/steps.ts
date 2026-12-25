@@ -1,10 +1,12 @@
 // What the player could do next, as chains of single actions. The first chain teaches the basics. After it
 // the player picks which to follow. It reads the war, so nothing done early is ever asked for.
 import { CHAINS, PHASES, PLANS, type Plan, TODO, TOWNS, TROUBLE } from "../data/todo.ts";
+import { isWild } from "../data/wild.ts";
 import { date, mention } from "../data/words.ts";
 import type { Session, Unit } from "../sim/session.ts";
 import { relief } from "./chain.ts";
 import type { Desk } from "./desk.ts";
+import { wildSteps } from "./wild.ts";
 
 export type Step = {
   id: string;
@@ -44,6 +46,7 @@ const put = (text: string, ...words: string[]) => words.reduce((t, w) => t.repla
 
 export function steps(desk: Desk): Todo {
   const { session, seen } = desk;
+  if (isWild(session)) return wildSteps(desk);
   const { catalog, towns, hud, mine } = session;
   const axis = session.side === 0;
   const plan = planOf(session);

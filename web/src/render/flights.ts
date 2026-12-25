@@ -1,6 +1,8 @@
 // Aircraft on the jobs you gave your wings: they take off behind the front, circle over the place, and go home.
 // The sim only counts wings, so these are for the eye. Aircraft over a battle seen close up are in raid.ts.
+import { isWild } from "../data/wild.ts";
 import * as THREE from "three";
+import type { Heard } from "../audio/sound.ts";
 import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
@@ -98,6 +100,8 @@ type Flight = Spot & {
   /** Seconds left over the place. */
   stay: number;
   bombs: number;
+  /** Seconds until it comes past again, for whoever listens. */
+  hum: number;
 };
 /** An aircraft, and how far it still is from its place in the formation after a fight. */
 type Wing = Plane & { loose: Omit<Pose, "size"> | null; model: ModelName };
@@ -113,6 +117,8 @@ const CIRCLE = 1.6;
 const [MEET, SHY] = [3, 30];
 /** Seconds that a damaged aircraft stays in sight. */
 const LIMP = 7;
+/** Seconds between two times that a flight is heard: about once round the place. */
+const HUM = 9;
 const pick = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -131,6 +137,8 @@ export class Flights {
   private tick = 0;
   private age = 0;
   private fight: { a: Flight; b: Flight; air: Dogfight } | null = null;
+  /** Told of each aircraft that comes past, of its bombs and of its guns. */
+  heard: Heard = () => {};
   private limping: { plane: Wing; side: number; home: Spot; left: number; puff: number }[] = [];
 
   /** Where aircraft are fighting now. */
@@ -215,6 +223,8 @@ export class Flights {
     const { crowd, session } = this;
     const { hud } = session;
     crowd.clear();
+    // Nobody flew against the emus. It was thought of later.
+    if (isWild(session)) return;
     // Another war, or the other side.
     if (this.ours() !== this.own || hud.tick < this.tick) {
       this.own = this.ours();
@@ -237,6 +247,10 @@ export class Flights {
       }
       if (this.fight?.a === f || this.fight?.b === f) continue;
       f.shy -= dt;
+      if (f.planes[0] && (f.hum -= dt) < 0) {
+        f.hum = HUM * (0.7 + Math.random() * 0.6);
+        this.heard("pass", f.x, f.z, this.modelOf(f.planes[0], f.side, f.job));
+      }
       this.steer(f, dt, hud.sky > 1);
       if (f.goal) this.form(f, (f.job === "recon" ? 1 : Math.min(wings, 3)) - f.lost, scale, dt);
     }
@@ -274,6 +288,7 @@ export class Flights {
       size: 0.01,
       bank: 0,
       bombs: 0,
+      hum: 2,
       stay: f.job === "drop" ? 2.6 : f.job === "recon" ? 8 : 15,
     });
     if (f.job === "strike" || f.job === "roads" || f.job === "ports") f.bombs = 4;
@@ -311,6 +326,7 @@ export class Flights {
     f.bombs--;
     const [x, z] = [goal.x + (Math.random() - 0.5) * 0.9, goal.z + (Math.random() - 0.5) * 0.9];
     const y = this.ground.height(x, z);
+    this.heard("bombs", x, z, "");
     this.fx.add("flash", x, y + 0.08, z, 1.3);
     this.fx.add(y > 0.001 ? "earth" : "splash", x, y + 0.05, z, 1.5);
     for (let i = 0; i < 3; i++) this.fx.add("smoke", x, y + 0.1, z, 1.4);
@@ -375,6 +391,7 @@ export class Flights {
           f.planes = f.planes.filter((o) => o !== p);
           this.limping.push({ plane: p as Wing, side, home: f.home, left: LIMP, puff: 0 });
         });
+        air.heard = this.heard;
         this.fight = { a, b, air };
         return;
       }
@@ -420,6 +437,10 @@ export class Flights {
     }
     this.limping = this.limping.filter((l) => l.left > 0);
   }
+  private modelOf(p: Wing, side: number, job?: Job): ModelName {
+    const { key, nations } = this.session.theatre;
+    return job === "drop" ? (forceOf(key, nations[side], today(this.session)).drop ?? "dakota") : p.model;
+  }
   private draw(p: Wing, side: number, scale: number, mark: boolean, job?: Job) {
     const { at, crowd } = this;
     if (mark) {
@@ -431,10 +452,7 @@ export class Flights {
     at.rotation.set(p.bank, p.way, p.pitch);
     at.scale.setScalar(scale * p.size);
     at.updateMatrix();
-    const { key, nations } = this.session.theatre;
-    const model =
-      job === "drop" ? (forceOf(key, nations[side], today(this.session)).drop ?? "dakota") : p.model;
-    crowd.put(model, at.matrix, PAINT[this.session.theatre.nations[side]]);
+    crowd.put(this.modelOf(p, side, job), at.matrix, PAINT[this.session.theatre.nations[side]]);
     if (job === "drop") return;
     const span = TIP[p.model] ?? 6;
     // The air twists off the tips, the more so in a turn.
@@ -483,6 +501,7 @@ function grounded(side: number, job: Job): Flight {
     bank: 0,
     stay: 0,
     bombs: 0,
+    hum: 0,
     size: 0,
   };
 }

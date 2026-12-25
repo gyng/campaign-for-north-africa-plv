@@ -184,6 +184,7 @@ const OWN: Record<string, string> = {
   syrian: "syrian",
   saudi: "saudi",
   kuwaiti: "kuwaiti",
+  australian: "australian",
 };
 export const flagOf = (kind: UnitKind) => {
   const flag = plainFlag(kind);
@@ -205,6 +206,7 @@ const plainFlag = ({ key, nation, people }: UnitKind) =>
             "finnish",
             "argentine",
             "iraqi",
+            "emu",
           ].includes(nation)
         ? nation
         : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");

@@ -1,6 +1,7 @@
 // Trains. Supply trains go between the place where a side's goods come in and each railhead that they feed, and a unit
 // that the sim has put on a train rides on one of its own. Only what the player may see is here: `session` has no more.
 import * as THREE from "three";
+import type { Noise } from "../data/sound.ts";
 import { isDesert } from "../data/look.ts";
 import type { Grid } from "../sim/hex.ts";
 import { type Session, type Unit, WATCHER } from "../sim/session.ts";
@@ -81,6 +82,8 @@ export class Trains {
   private at = new THREE.Object3D();
   private tint = new THREE.Color();
   private clock = 0;
+  /** The engines that run now. */
+  noises: Noise[] = [];
   private services: Service[] = [];
   /** Seconds until the services are looked at again. */
   private look = 0;
@@ -139,6 +142,7 @@ export class Trains {
   /** `dt` is zero while the war stands still. */
   update(dt: number, far: number) {
     this.clock += dt;
+    this.noises = [];
     const grow = Math.min(Math.max(far / 14, 1), 1.9);
     for (const { meshes } of this.fleets.values()) for (const m of Object.values(meshes)) m.count = 0;
     this.supply(dt, far, grow);
@@ -333,6 +337,7 @@ export class Trains {
       else tint.setRGB(worn, worn, worn * 0.97);
       mesh.setColorAt(mesh.count, tint);
       mesh.count++;
+      if (car === "engine" && !stands) this.noises.push({ bed: fleet.diesel ? "diesel" : "steam", x, z });
       if (car === "engine" && dt > 0 && far < 45) {
         const [fx, fy] = fleet.funnel;
         const [dx, dz] = [(a[0] - b[0]) / run, (a[1] - b[1]) / run];

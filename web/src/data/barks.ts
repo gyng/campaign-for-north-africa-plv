@@ -37,7 +37,8 @@ export type Place =
   | "peat"
   | "bocage"
   | "gravel"
-  | "upland";
+  | "upland"
+  | "wheatbelt";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the two deserts. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
@@ -48,7 +49,8 @@ export const fits = ([text, , where]: Line, place: Place) =>
   !(place === "taiga" && /Колодцы/.test(text)) &&
   !(place === "peat" && FALKLANDS.test(text)) &&
   !(place === "gravel" && GULF.test(text)) &&
-  !(place === "upland" && FULDA.test(text));
+  !(place === "upland" && FULDA.test(text)) &&
+  !(place === "wheatbelt" && WHEAT.test(text));
 /** What nobody could say on the Falklands, where there were no lorries. Nobody laughs at conscripts either. */
 const FALKLANDS = /pounder|trucks|Driver|scarper|Awfully|Jolly/;
 /** What nobody could say in the Gulf in 1991: the things and the enemy of an older war. Nor do they joke there. */
@@ -57,6 +59,8 @@ const GULF =
 /** What nobody could say in Germany in 1985, in any of the three languages: nor are there jokes in a war at home. */
 const FULDA =
   /K rations|Christmas|filling station|dropped us|chute|apple|Germans|thirty cal|bazooka|Jeep|canal|clips|flags|Führerwagen|Tommy|Kameraden|Pak links|schneit|Dosen|Bett|махорка|Шагом|Ни шагу|Колодцы/i;
+/** What nobody could say in Western Australia in 1932, to or of an emu. */
+const WHEAT = /stretcher|good mates|leave anyone|Town.s ours|Tank.s dry|No horses|holes|Bayonets|buggered/i;
 /** What nobody could say in 1931, or in Canada. */
 const LATER = /jeep|bazooka|K rations|chute|dropped us|Germans|Bren|Two pounder|windmill/i;
 export type Script = Record<Situation, Line[]>;
@@ -101,6 +105,8 @@ const VOICES = {
   northvietnamese: ["none"],
   nlf: ["none"],
   southvietnamese: ["none"],
+  // They drum and they grunt, but not when asked.
+  emu: ["none"],
 };
 /** Some units of the Commonwealth say who they are only by the start of their key. */
 const ABROAD: Record<string, string[]> = { aus: ["au1"], indian: ["in1"], polish: ["pl1"], south: ["za1"] };

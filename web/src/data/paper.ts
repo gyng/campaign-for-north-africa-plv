@@ -7,6 +7,7 @@ import type { Entry } from "./log.ts";
 import { DAYS, SKIES, dayOf, fullName, nearest, periodDays, sideName } from "./words.ts";
 import type { Words } from "./tongues.ts";
 import type { World } from "./world.ts";
+import { WILD_ADDS, WILD_HEADS, WILD_MAP, WILD_SUMS, harvest, interrupted, isWild } from "./wild.ts";
 
 /** From the war itself, with its `entry`, or real news of those days from elsewhere, with its `page`. */
 /** `line` is the dateline: where and when. `plain`: the English of a piece in another language. */
@@ -219,6 +220,17 @@ const ADDS: Press["adds"] = {
   ],
 };
 
+/** In a war against animals both papers have headlines of their own. */
+const wildSide = (s: Session) => (isWild(s) && !s.watching ? (s.side === 1 ? 1 : 0) : null);
+const ofSide = <T>(all: readonly [T, T], s: Session): T | undefined => {
+  const side = wildSide(s);
+  return side === null ? undefined : all[side];
+};
+const headsOf = (s: Session, press: Press) =>
+  ({ ...press.heads, ...ofSide(WILD_HEADS, s) }) as Press["heads"];
+const addsOf = (s: Session, press: Press) => ofSide(WILD_ADDS, s) ?? press.adds;
+export const mapLine = (s: Session, press: Press, near: string) => (ofSide(WILD_MAP, s) ?? press.map)(near);
+
 /** A text without the marks that stand for units. */
 export const plain = (s: Session, text: string) =>
   text.replace(/\{(\d+)\}/g, (_, id) => fullName(s, Number(id)));
@@ -316,6 +328,8 @@ const whoIn = (s: Session, e: Entry) => {
 };
 /** What the paper says of an entry of the log. */
 function tell(s: Session, press: Press, e: Entry) {
+  if (e.fight && isWild(s))
+    return wildSide(s) === 1 ? interrupted(nearest(s, e).name, e.fight.hurt[1]) : told(s, e.text);
   if (e.fight) {
     const { from, to, rounds, hurt } = e.fight;
     const lost: [number, number] = [Math.round(hurt[0]), Math.round(hurt[1])];
@@ -330,10 +344,10 @@ function story(s: Session, press: Press, entry: Entry): Story | null {
   const kind = kindOf(entry);
   // What a campaign has happen is only written in English, so only a paper in English has it.
   const own = press === ENGLISH && entry.head;
-  const head = own ? () => own : kind && pick(press.heads[kind], entry);
+  const head = own ? () => own : kind && pick(headsOf(s, press)[kind], entry);
   if (!head) return null;
   const place = press.town(nearest(s, entry).name);
-  const adds = s.watching || masthead(s).sober ? undefined : press.adds[entry.tone];
+  const adds = s.watching || masthead(s).sober ? undefined : addsOf(s, press)[entry.tone];
   const more = adds ? ` ${adds[entry.id % adds.length]}` : "";
   const day = short(s, press, dayOf(entry.stage, entry.part));
   const plain = press === ENGLISH ? null : story(s, ENGLISH, entry);
@@ -369,6 +383,8 @@ const LATE = 30;
 /** How many old items an issue may take, so that some are left for the next. */
 const SPARE = 5;
 function abroad(s: Session, press: Press, [from, to]: Issue["days"], printed: Set<string>): Story[] {
+  // An emu does not read about abroad.
+  if (wildSide(s) === 1) return [];
   const start = Date.parse(s.scene.from);
   const dated = news
     .filter((w) => w.theatre !== s.theatre.key)
@@ -445,12 +461,24 @@ function foreign(s: Session, entries: Entry[], number: number, press: Press, own
   return take(number, own);
 }
 
+/** What the paper of the emus always has. */
+const wheat = (s: Session, press: Press, number: number): Story => ({
+  key: `wheat${number}`,
+  head: "Wheat",
+  text:
+    number === latest(s)
+      ? `There is wheat. Of every hundred stalks that stood on the first day, ${Math.round(harvest(s) * 100)} are left. They are being seen to.`
+      : "There was wheat. Everybody had some.",
+  line: short(s, press, daysOf(number)[0]),
+});
+
 export function issue(s: Session, entries: Entry[], number: number, press = ENGLISH): Issue {
   const per = perIssue();
   const to = (number + 1) * per;
   const { week, ranked } = ranking(s, entries, number, press);
   const days = daysOf(number);
   const own = ranked.slice(0, FULL - 1);
+  if (wildSide(s) === 1) own.push(wheat(s, press, number));
   const [lead = null, ...rest] = [...own, ...foreign(s, entries, number, press, own.length)];
   const count = (type: string, tone?: Tone) =>
     week.filter((e) => e.type === type && (!tone || e.tone === tone)).length;
@@ -465,6 +493,12 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
         [press.sums.theirs, count("destroyed", "good") + count("surrendered", "good")],
         [press.sums.ours, count("destroyed", "bad") + count("surrendered", "bad")],
       ];
+  const [bare, gone, fired] = ofSide(WILD_SUMS, s) ?? WILD_SUMS[0];
+  const wildSums: Issue["sums"] = [
+    [bare, count("town")],
+    [gone, count("quit")],
+    [fired, week.reduce((sum, e) => sum + (e.fight?.rounds ?? 0), 0)],
+  ];
   const sky = week.findLast((e) => e.type === "weather");
   return {
     number,
@@ -478,8 +512,9 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
       .filter((t, i, all) => all.findIndex((o) => o.text === t.text) === i)
       .slice(0, 5)
       .map(({ text, plain }) => ({ text, plain })),
-    sums: [...sums, [press.sums.fights, week.filter((e) => e.fight).length]],
-    history: past(s.theatre.key, s.scene)
+    sums:
+      wildSide(s) !== null ? wildSums : [...sums, [press.sums.fights, week.filter((e) => e.fight).length]],
+    history: (wildSide(s) === 1 ? [] : past(s.theatre.key, s.scene))
       .filter((h) => h.day >= days[0] && h.day <= days[1])
       .map(({ day, date, text, page }) => {
         const [own] = press.abroad?.[`${date} ${text}`] ?? [];

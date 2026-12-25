@@ -56,7 +56,14 @@ export function Stats() {
       </p>
       {GRAPHS.map(({ name, unit }, g) => {
         let most = 1;
-        for (let i = 0; i < count; i++) for (const s of sides) most = Math.max(most, value(i, s, g));
+        let any = false;
+        for (let i = 0; i < count; i++)
+          for (const s of sides) {
+            any ||= value(i, s, g) > 0;
+            most = Math.max(most, value(i, s, g));
+          }
+        // A war without trucks needs no graph of them.
+        if (!any) return null;
         const spot = (i: number, s: number) => [(i / span) * W, H - 3 - (value(i, s, g) / most) * (H - 8)];
         const line = (s: number) =>
           shown

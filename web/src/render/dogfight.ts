@@ -1,6 +1,7 @@
 // Two flights that met: everybody turns after somebody, fires short bursts, and flies on after a while.
 // The sim has no losses in the air, so nobody is shot down here. At most one is hit and limps home on a smoking engine.
 import * as THREE from "three";
+import type { Heard } from "../audio/sound.ts";
 import { SHOT } from "../data/look.ts";
 import type { Fx } from "./fx.ts";
 
@@ -74,6 +75,7 @@ export class Dogfight {
   /** In the middle, where they stay near. */
   readonly at: Spot;
   over = false;
+  heard: Heard = () => {};
   private pilots: Pilot[] = [];
   private tracers: Tracer[] = [];
   private time = 0;
@@ -169,8 +171,10 @@ export class Dogfight {
     glide(plane, want, height, TURN / wide, SPEED * (0.7 + wide * 0.3), dt);
 
     const aimed = far < REACH * wide && Math.abs(wrap(toward(plane, prey) - plane.way)) < 0.3;
-    if ((p.cool -= dt) < 0 && aimed && plane.hunts)
+    if ((p.cool -= dt) < 0 && aimed && plane.hunts) {
       [p.cool, p.burst, p.gap] = [1.5 + Math.random() * 1.7, ROUNDS, 0];
+      this.heard("strafe", plane.x, plane.z, "");
+    }
     if (p.burst > 0 && (p.gap -= dt) <= 0) {
       p.burst--;
       p.gap = GAP;

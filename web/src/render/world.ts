@@ -18,6 +18,7 @@ import { Overlay } from "./overlay.ts";
 import { type Job, type Shot, VIEWS, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
 import { Mulberries } from "./mulberry.ts";
+import { Farms } from "./wheat.ts";
 import { Fence } from "./fence.ts";
 import { Wells } from "./wells.ts";
 import { Places } from "./places.ts";
@@ -92,6 +93,7 @@ export class World {
   private places: Places;
   private mulberries: Mulberries;
   private wells: Wells;
+  private farms: Farms;
   readonly convoys: Convoys;
   readonly flights: Flights;
   private helis: Helis;
@@ -141,6 +143,7 @@ export class World {
     this.trains = new Trains(session, this.grid, this.ground, this.fx, () => this.today.getTime());
     roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
+    this.farms = new Farms(session, this.ground);
     this.mulberries = new Mulberries(session, this.ground);
     this.wells = new Wells(session, this.ground, this.places.built, this.places.marks);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
@@ -172,6 +175,7 @@ export class World {
       roads.group,
       this.places.group,
       this.mulberries.group,
+      this.farms.group,
       this.wells.group,
       new Fence(session, this.ground).group,
       this.convoys.group,
@@ -507,6 +511,7 @@ export class World {
         const [x, z] = [e.x + (Math.random() - 0.5) * spread, e.z + (Math.random() - 0.5) * spread];
         combat.burst(x, z, power);
       }, after);
+    if (e.type === "round" || e.type === "quit") this.army.scare(e);
     if (e.type === "mines") for (const after of [0, 350, 900]) bang(after, 0.5, 1.5);
     if ((e.type === "raid" && e.b === 1) || e.type === "dumpBlown") {
       for (let i = 0; i < 6; i++) bang(i * 220, 0.45, 2);
@@ -518,6 +523,11 @@ export class World {
           this.fx.add("soot", x, y + 0.12, z, 1.6);
         }, i * 200);
     }
+  }
+
+  /** What makes a noise all the time, and where. */
+  get noises() {
+    return [...this.helis.noises, ...this.trains.noises, ...this.wells.noises];
   }
 
   /** Draws all that grows with the camera's distance as it looks from `far` hexes away. */
@@ -705,6 +715,7 @@ export class World {
     this.ground.rainfall.update(dt, this.now === RAIN, this.army.units.values());
     this.plants.update(this.camera.lens.position, this.army.units.values(), far, dt);
     this.places.update(far);
+    this.farms.update(dt, this.air.sand);
     this.mulberries.update();
     this.places.look();
     this.trains.update(running ? dt : 0, far);

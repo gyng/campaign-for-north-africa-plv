@@ -14,6 +14,7 @@ export const NATION = {
   finnish: "#5b86b5",
   argentine: "#6fa3cf",
   iraqi: "#a8874e",
+  emu: "#8b7355",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -31,6 +32,7 @@ export const COUNTER = {
   finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" },
   argentine: { base: "#93bfe0", box: "#eef5fa", wood: "#33608a" },
   iraqi: { base: "#c8a86c", box: "#f3e8cc", wood: "#5f4a22" },
+  emu: { base: "#b39a78", box: "#ece2d0", wood: "#4a3a28" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" };
@@ -67,6 +69,7 @@ export const PAINT: Record<Nation, string> = {
   finnish: "#6d7565",
   argentine: "#5b6244",
   iraqi: "#b9a06b",
+  emu: "#5b4a3a",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -81,6 +84,7 @@ export const UNIFORM: Record<Nation, string> = {
   finnish: "#e4e7e2",
   argentine: "#6e7650",
   iraqi: "#85805a",
+  emu: "#5b4a3a",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -161,7 +165,8 @@ export type Look =
   | "peat"
   | "bocage"
   | "gravel"
-  | "upland";
+  | "upland"
+  | "wheatbelt";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<

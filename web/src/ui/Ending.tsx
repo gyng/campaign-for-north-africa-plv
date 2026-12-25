@@ -1,6 +1,7 @@
 // The end of a war: who won and why, what it cost both sides, and how it went.
 import { useMemo, useState } from "react";
 import { SIDES, dayOf, ending, nearest, percent, sideName } from "../data/words.ts";
+import { harvest, isWild } from "../data/wild.ts";
 import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
@@ -25,7 +26,13 @@ function Table() {
   const own = session.side === 1 ? 1 : 0;
   const points = own ? [hud.killed, hud.lost] : [hud.lost, hud.killed];
   const rows = COUNTED.map(([key, name]): [string, number, number] => [name, hud[`${key}0`], hud[`${key}1`]]);
-  rows.splice(2, 0, ["Strength points lost with them", points[0], points[1]]);
+  if (isWild(session)) {
+    const { towns } = session.catalog;
+    const eaten = towns.filter((t, i) => t.wheat > 0 && session.towns[i].wheat <= 0.02).length;
+    const left = Math.round(harvest(session) * 100);
+    rows.splice(0, 9, ["Farms saved, farms eaten", towns.filter((t) => t.wheat > 0).length - eaten, eaten]);
+    rows.push(["Wheat, in a hundred", left, 100 - left]);
+  } else rows.splice(2, 0, ["Strength points lost with them", points[0], points[1]]);
   return (
     <table className="tally">
       <thead>

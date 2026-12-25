@@ -1,5 +1,6 @@
 // Everything that happened in a war, for the log. A fight is one line, however many rounds it has.
 import type { GameEvent, Session } from "../sim/session.ts";
+import { isWild, shots } from "./wild.ts";
 import { type News, mention, nearest, news } from "./words.ts";
 
 export type Kind = "fights" | "supply" | "other";
@@ -56,6 +57,7 @@ export const LASTING = new Set([
   "surrendered",
   "ships",
   "over",
+  "quit",
 ]);
 /** Rounds of one fight that are kept. Few last as long. */
 const ROLLS = 40;
@@ -65,6 +67,8 @@ const KINDS: Record<string, Kind> = {
   retreat: "fights",
   destroyed: "fights",
   surrendered: "fights",
+  quit: "fights",
+  jammed: "fights",
   town: "fights",
   dumpTaken: "supply",
   dumpFounded: "supply",
@@ -169,6 +173,10 @@ export class Log {
     fight.to = [...new Set([...fight.to, ...to])];
     const [a, d] = fight.hurt.map((v) => Math.round(v));
     const much = fight.rounds > 1 ? `${fight.rounds} rounds` : "1 round";
+    if (isWild(s)) {
+      entry.text = shots(list(fight.from), list(fight.to), nearest(s, e).name, fight.rounds, d);
+      return;
+    }
     entry.text = `${list(fight.from)} against ${list(fight.to)} near ${nearest(s, e).name}. ${much}: attackers lose ${a}%, defenders ${d}%.`;
   }
 

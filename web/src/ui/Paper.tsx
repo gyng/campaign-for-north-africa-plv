@@ -24,6 +24,7 @@ import {
   front,
   issue,
   latest,
+  mapLine,
   masthead,
   pressOf,
   sidesOf,
@@ -31,6 +32,7 @@ import {
 } from "../data/paper.ts";
 import { smalls } from "../data/goods.ts";
 import { type Words, LANG, type Notice, dateline, fixed, notices } from "../data/tongues.ts";
+import { isWild, wildNotices } from "../data/wild.ts";
 import { period } from "../data/words.ts";
 import { Advert, InEnglish, Say, SmallPrint } from "./Advert.tsx";
 import type { Press } from "../lang/press/press.ts";
@@ -482,7 +484,11 @@ export function Paper() {
   const own = fixed(style);
   const day = dateline(style, new Date(Date.parse(session.scene.from) + page.days[1] * 86400000));
   // A sober paper has only news.
-  const [ear, other, ...little] = head.sober ? [] : notices(style, at, session.theatre.look);
+  const wild = isWild(session) && !session.watching ? wildNotices(session.side, at) : null;
+  const [ear, other, ...little] = head.sober
+    ? []
+    : (wild?.notices ?? notices(style, at, session.theatre.look));
+  const lines = wild?.small ?? smalls(style, at);
   // They answer to the war as it stands, but do not change while the page is read.
   // oxlint-disable-next-line react/exhaustive-deps
   const ads = useMemo(
@@ -547,7 +553,9 @@ export function Paper() {
     if (b === "name") return name;
     if (b === "strip") return <p className="strip">{STRIPS[style]}</p>;
     if (b === "map")
-      return <FrontMap at={middle} name={near} text={press.map(press.town(near))} press={press} />;
+      return (
+        <FrontMap at={middle} name={near} text={mapLine(session, press, press.town(near))} press={press} />
+      );
     if (b === "lead")
       return (
         lead && (
@@ -622,7 +630,7 @@ export function Paper() {
       </article>
     )),
     ...ads.map((ad) => <Advert key={String(ad.firm)} ad={ad} />),
-    ...(head.sober ? [] : [<SmallPrint key="lines" title={own.small} lines={smalls(style, at)} />]),
+    ...(head.sober || !lines.length ? [] : [<SmallPrint key="lines" title={own.small} lines={lines} />]),
     ...little.map(([title, text]) => (
       <div className="notice" key={String(title)}>
         <strong>

@@ -1,6 +1,7 @@
 // The oil wells of Kuwait that Iraqi engineers blew up in February 1991, and the wall of sand along the border. More than
 // 600 wells burned, and the last was put out in November. A fire here stands for about twenty. The oil tanks of Singapore burn too.
 import * as THREE from "three";
+import type { Noise } from "../data/sound.ts";
 import type { Session } from "../sim/session.ts";
 import { type Fire, Flames } from "./flames.ts";
 import type { Ground } from "./ground.ts";
@@ -47,6 +48,12 @@ export class Wells {
   readonly group = new THREE.Group();
   private flames: Flames | null = null;
   private count = 0;
+  /** The fires, those that burn first come first, and how many burn now. */
+  private fires: Noise[] = [];
+  private lit = 0;
+  get noises() {
+    return this.fires.slice(0, this.lit);
+  }
   /** The day on which each fire of a tank farm starts, the first one first. */
   private from: number[] = [];
 
@@ -90,6 +97,7 @@ export class Wells {
       fires.unshift({ x: x + a * c + b * s, y: y + up * 0.8, z: z - a * s + b * c, size: 0.2, smoke: 1 });
     }
     this.count = fires.length;
+    this.fires = fires.map(({ x, z }) => ({ bed: "fire", x, z }));
     this.flames = new Flames(fires);
     const whole = Object.entries(WHOLE).map(([key, [count, wide]]) => place(key, count, wide, 0.24));
     const [rigs, wells] = [whole.flatMap((w) => w.slice(0, 1)), whole.flatMap((w) => w.slice(1))];
@@ -152,6 +160,7 @@ export class Wells {
     );
     if (!fires.length) return;
     this.from = farms.flatMap((f) => TANKS_FIRE.map((_, k) => f.day + k * 0.3)).toSorted((a, b) => a - b);
+    this.fires = fires.map(({ x, z }) => ({ bed: "fire", x, z }));
     this.flames = new Flames(fires);
     this.group.add(this.flames.mesh);
   }
@@ -213,6 +222,7 @@ export class Wells {
     const count = this.from.length
       ? this.from.filter((from) => day >= from).length
       : Math.round(this.count * share);
+    this.lit = count;
     this.flames?.update(renderer, dt, count, far, magnify(far, 3), light, night);
   }
 }

@@ -69,8 +69,8 @@ export class Fleet {
   private fx: Fx;
   private combat: Combat;
   private moor: (x: number, z: number) => Berth[];
-  /** Told of each broadside and of where it lands. */
-  heard: (what: "salvo" | "shells", x: number, z: number) => void = () => {};
+  /** Told of each broadside and of where it lands, and how big the guns are beside those of a battleship. */
+  heard: (what: "salvo" | "shells", x: number, z: number, big: number) => void = () => {};
 
   constructor(
     session: Session,
@@ -200,13 +200,13 @@ export class Fleet {
     if (dt <= 0 || s.gone || s.here < 1 || this.clock < s.due || !s.ships.length) return;
     s.due = this.clock + SALVO * (0.85 + Math.random() * 0.3);
     const [first] = s.ships;
-    this.heard("salvo", first.berth.x, first.berth.z);
+    const { guns, blow } = WARSHIPS[name];
+    this.heard("salvo", first.berth.x, first.berth.z, blow);
     s.ships.forEach((ship, i) => {
       ship.fired = this.clock + i * 0.16;
       ship.turrets.forEach((t, k) => (t.fires = ship.fired + k * RIPPLE));
     });
     // The guns are heard once, and so is the first shell to land.
-    const { guns, blow } = WARSHIPS[name];
     let told = false;
     for (let i = 0; i < guns; i++) {
       const { berth } = s.ships[i % s.ships.length];
@@ -214,7 +214,7 @@ export class Fleet {
       to.y = Math.max(this.ground.height(to.x, to.z), 0);
       this.combat.shoot("shell", 0, { x: berth.x, y: scale * HIGH, z: berth.z }, to, () => {
         this.combat.burst(to.x, to.z, 1.7 * blow ** 0.5);
-        if (!told) this.heard("shells", to.x, to.z);
+        if (!told) this.heard("shells", to.x, to.z, blow);
         told = true;
       });
     }

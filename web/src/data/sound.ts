@@ -6,11 +6,11 @@ import type { Place } from "./barks.ts";
 export type Cue = { files: string[]; gain: number; rate?: number };
 /** Decibels, from about -16 LUFS for single sounds and -20 for loops. */
 const amp = (db: number) => 10 ** (db / 20);
-const cue = (name: string, db: number, takes = 1): Cue => ({
+export const cue = (name: string, db: number, takes = 1): Cue => ({
   files: takes > 1 ? Array.from({ length: takes }, (_, i) => `${name}-${i + 1}.webm`) : [`${name}.webm`],
   gain: amp(db),
 });
-const at = (rate: number, c: Cue): Cue => ({ ...c, rate });
+export const at = (rate: number, c: Cue): Cue => ({ ...c, rate: rate * (c.rate ?? 1) });
 
 /** Answers to the player, the same wherever the camera is. All the parts of one start together. */
 export const DESK: Record<SoundName, Cue[]> = {
@@ -58,6 +58,10 @@ export const MAP: Record<string, Cue> = {
   noWater: cue("canteen", -9, 2),
   noFood: cue("tin", -7, 2),
   noPasta: cue("tin", -7, 2),
+  // A road or a railway blown up by guerrillas, and goods carried off.
+  cut: at(0.9, cue("mine", -9, 2)),
+  robbed: at(0.95, cue("dump", -8, 2)),
+  jammed: cue("jam", -4),
 };
 /** Small sounds, which are only heard where the camera is. */
 export const SMALL = new Set(["workDone", "well", "rearmed", "retreat"]);
@@ -70,19 +74,25 @@ export const BANG: Record<string, Cue[]> = {
   // Fifteen-inch guns, and what they do on shore.
   salvo: [at(0.62, cue("naval", -3, 2)), at(0.7, cue("blow", -10))],
   shells: [at(0.72, cue("bombs", -4, 4))],
+  // Aircraft have hit a unit.
+  bombed: [cue("bombs", -5, 4)],
+  // A squadron goes down.
+  shipsLost: [at(0.7, cue("blow", -6)), at(0.7, cue("wreck", -7, 2))],
 };
-/** A round of a battle is one of these, by who is in it. */
+/** A round of a battle is a shot of somebody in it, from `GUNS` in heard.ts, or one of these. */
 export const FIGHT = {
+  /** When nobody who shoots is seen. */
   always: [cue("gun", -5, 5), cue("rifles", -9, 3), cue("mg", -10, 3)],
-  tanks: [cue("tank", -7, 5), cue("pak", -9, 3), cue("hit", -12, 3)],
-  bombers: [cue("dive", -9, 2), cue("bombs", -8, 4)],
+  tanks: [cue("hit", -12, 3)],
+  bombers: [cue("bombs", -8, 4)],
   town: [cue("fall", -9, 2)],
   jungle: [cue("mortar", -8, 2)],
 };
+/** What aircraft do where the picture shows them. Their engines are in heard.ts. */
+export const ALOFT = { bombs: cue("bombs", -8, 4), strafe: at(1.15, cue("mg", -11, 3)) };
 /** Guns beyond the edge of the view, and guns at sea when a convoy is attacked. */
 export const FAR = cue("far", -13, 3);
 export const NAVAL = cue("naval", -12, 2);
-export const PLANE = cue("plane", -11, 2);
 export const THUNDER = cue("thunder", -7, 4);
 export const SHIPS = cue("horn", -13);
 
@@ -102,9 +112,19 @@ export const BEDS = {
   tanks: cue("engines", -12),
   trucks: cue("trucks", -15),
   battle: cue("battle", -9),
+  heli: cue("heli", -12),
+  steam: cue("steam", -14),
+  diesel: cue("diesel", -15),
+  // Burning oil.
+  fire: cue("fire", -10),
+  // Large birds, running and feeding.
+  herd: cue("herd", -11),
+  graze: cue("graze", -16),
   radio: cue("radio", -19),
 };
 export type Bed = keyof typeof BEDS;
+/** Something on the map that makes a noise all the time. */
+export type Noise = { bed: Bed; x: number; z: number };
 /** How loud the country itself is, by day and by night. */
 export const LAND: Record<
   Place,
@@ -124,6 +144,7 @@ export const LAND: Record<
   taiga: { day: { wind: 0.6 }, night: { wind: 0.6 }, rain: "rain" },
   peat: { day: { wind: 0.9 }, night: { wind: 0.8 }, rain: "rain" },
   bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain" },
+  wheatbelt: { day: { wind: 0.7 }, night: { wind: 0.3, night: 0.9 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },
 };
 /** Seconds at both ends of a loop that repeat the other end. The same as in tools/sfx.mjs. */

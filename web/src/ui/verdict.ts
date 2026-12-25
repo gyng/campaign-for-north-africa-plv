@@ -62,6 +62,8 @@ export function verdict(b: Sums, viewer: number): [text: string, tone: string] {
   if (leader === viewer) return [sure ? "Winning" : "Ahead", "good"];
   return [sure ? "Losing" : "Behind", "bad"];
 }
+/** The same where one side has wings that it cannot use. Nobody wins ground. */
+export const CHASED: [text: string, tone: string] = ["In good order", ""];
 /** How it came out, once it is over. `held` is whether the defenders are still there. */
 export function outcome(side: number, held: boolean, viewer: number): [text: string, tone: string] {
   const winner = held ? 1 - side : side;

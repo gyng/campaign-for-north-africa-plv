@@ -456,6 +456,11 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
     ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
     ["pacific", 6.6, COLONY, "F.M.S.R.|7214"],
   ],
+  // The state railways of Western Australia had the same narrow gauge, and Pacifics of their own.
+  emu: [
+    ["pacific", 6.6, COLONY, "W.A.G.R.|4312"],
+    ["pacific", 6.6, COLONY, "W.A.G.R.|4312"],
+  ],
   burma: [
     ["c56", 5.6, COLONY, "B.R.|21408"],
     ["yd", 6.6, COLONY, "B.R.|21408"],

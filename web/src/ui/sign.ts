@@ -41,11 +41,11 @@ export function sign(s: Session, id: number, signs: Signs) {
 }
 /** The same for a unit that is not among those this side has met. */
 export function signFor(s: Session, known: { row: number; group: number; arm: number }, signs: Signs) {
-  const { nation, name } = s.catalog.units[known.row];
+  const { nation, name, wild } = s.catalog.units[known.row];
   return icon({
     signs,
     nation,
-    symbol: symbolOf(known),
+    symbol: symbolOf(wild ? { ...known, group: 0 } : known),
     size: echelon(name, known.group),
   });
 }

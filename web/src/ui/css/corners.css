@@ -201,6 +201,48 @@
   color: var(--amber);
 }
 
+/* How much wheat is left. The mark is at half of it. */
+#wheat {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+#wheat b {
+  position: relative;
+  width: 150px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d9a93f calc(var(--v) * 100%), #0007 0);
+}
+#wheat b::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #f4ead2;
+}
+@media (max-width: 1180px) {
+  #wheat {
+    left: auto;
+    right: 468px;
+    transform: none;
+  }
+}
+@media (max-width: 950px) {
+  #wheat {
+    top: 84px;
+    right: var(--edge);
+  }
+}
+
 /* --- News, bottom left --- */
 #news {
   position: absolute;

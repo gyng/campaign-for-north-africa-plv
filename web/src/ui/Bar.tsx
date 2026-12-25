@@ -24,6 +24,7 @@ import {
   Wind,
 } from "lucide-react";
 import { DAYS, SKIES, SKY_ABOUT, clock, date, days, period, weatherNow } from "../data/words.ts";
+import { isWild } from "../data/wild.ts";
 import { frosty } from "../data/look.ts";
 import { FULL, PACES } from "../sim/session.ts";
 import { type Panel, useDesk } from "./desk.ts";
@@ -136,7 +137,7 @@ export function Tools() {
           <Ship />
         </Icon>
       )}
-      {!session.watching && (
+      {!session.watching && !isWild(session) && (
         <Icon
           name="Aircraft"
           auto={hud.autoAir > 0}

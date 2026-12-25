@@ -138,6 +138,18 @@ const LOOKS = {
     glow: 0,
     fall: 0,
   },
+  /** From a bird that was in the way. They come down slowly. */
+  feather: {
+    colour: "#7d6648",
+    to: "#a89272",
+    size: 0.032,
+    grow: 1.15,
+    alpha: 0.95,
+    life: 1.9,
+    rise: 0.34,
+    glow: 0,
+    fall: 0.24,
+  },
   steam: {
     colour: "#f4f3ef",
     to: "#ffffff",
