@@ -23,6 +23,7 @@ rommel = ""
 
 [scenario.barbarossa]
 name = "The road to Moscow"
+line = "It is a long way to Moscow, and the summer is short."
 about = "Germany has broken its treaty and invaded the Soviet Union. Two panzer groups drive for Minsk, Smolensk and Moscow."
 from = "1941-06-22"
 to = "1941-12-05"

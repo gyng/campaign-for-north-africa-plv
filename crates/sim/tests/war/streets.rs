@@ -115,3 +115,41 @@ fn by_the_book_a_city_is_a_town_like_any_other() {
     g.map.towns[t].streets = 3;
     assert_eq!(g.quarter(hex), None);
 }
+
+/// A dense quarter far from the sea with one unit in it, two that attack from one side, and two to spare behind them.
+#[test]
+fn the_computer_shuts_in_a_quarter_with_those_it_can_spare() {
+    let shut = |streets: usize| {
+        let mut g = Game::new(3);
+        let hex = place(&g, "msus");
+        let t = g.map.town(hex).unwrap();
+        g.map.towns[t].streets = streets;
+        g.owner[t] = 1;
+        only(&mut g, &[0, 1, 2, 3, 5]);
+        put(&mut g, 5, hex);
+        g.units[5].stance = Stance::Hold;
+        let grid = g.map.grid;
+        let near = grid.around(hex).into_iter().flatten().collect::<Vec<_>>();
+        let far: Vec<usize> = (0..grid.len())
+            .filter(|&h| grid.distance(h, near[0]) == 4 && grid.distance(h, hex) == 5)
+            .collect();
+        for (u, at) in [(0, near[0]), (2, near[1]), (1, far[0]), (3, far[1])] {
+            put(&mut g, u, at);
+        }
+        g.computer = [true, false];
+        (0..120).any(|_| {
+            for i in [0, 1, 2, 3, 5] {
+                let full = g.units[i].carries();
+                g.units[i].stock = full;
+            }
+            fair(&mut g, 1);
+            let notes = g.advise(AXIS).notes;
+            notes
+                .iter()
+                .any(|n| n.why.0 == cna_sim::brain::Why::Surrounds)
+        })
+    };
+    assert!(shut(3));
+    // A village is stormed.
+    assert!(!shut(1));
+}

@@ -34,6 +34,7 @@ rommel = ""
 
 [scenario.olympic]
 name = "Operation Olympic"
+line = "The landing that Japan's surrender made needless."
 about = "A what-if: Japan surrendered in August 1945, before this could happen. Three American corps land on Kyushu, and live off the beaches until they take a port."
 from = "1945-11-01"
 to = "1946-01-30"

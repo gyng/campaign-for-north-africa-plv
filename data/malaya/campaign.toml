@@ -29,6 +29,7 @@ rommel = ""
 
 [scenario.singapore]
 name = "Fall of Singapore"
+line = "One main road, 1,000 km long, with Singapore at its end."
 about = "Yamashita's army lands in the monsoon, more than 1,000 km by road from Singapore. One main road leads there, and the British mean to hold it until help comes."
 from = "1941-12-08"
 to = "1942-02-15"

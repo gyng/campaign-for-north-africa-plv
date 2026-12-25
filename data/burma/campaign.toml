@@ -22,6 +22,7 @@ rommel = ""
 
 [scenario.imphal]
 name = "Imphal and Kohima"
+line = "Cut off in the hills, and fed from the air."
 about = "Three Japanese divisions cross the hills into India with food for three weeks. Imphal is cut off, and lives on what aircraft bring."
 from = "1944-03-08"
 to = "1944-07-03"

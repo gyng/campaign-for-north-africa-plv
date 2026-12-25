@@ -29,6 +29,7 @@ beaten = [[], ["saigon", "danang", "quinhon"]]
 
 [scenario.vietnam]
 name = "Vietnam, 1972"
+line = "Three fronts at once, with most of the Americans gone."
 about = "The army of North Vietnam attacks on three fronts, with tanks and heavy guns. South Vietnam has to hold Hue, Kontum and An Loc, and most of the American troops have gone home."
 from = "1972-03-30"
 to = "1972-09-17"

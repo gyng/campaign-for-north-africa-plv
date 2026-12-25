@@ -620,6 +620,7 @@ row!(TankRow {
 row!(SceneRow {
     kind: String,
     name: String,
+    line: String,
     about: String,
     from: String,
     to: String,

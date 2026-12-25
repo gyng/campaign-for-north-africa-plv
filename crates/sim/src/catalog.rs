@@ -48,6 +48,33 @@ fn calls(r: &Rules, unit: &UnitRow) -> Vec<usize> {
     towns.flatten().collect()
 }
 
+/// One unit of each people on a side of a campaign, for its flag. Which country of the Commonwealth a unit is from, the
+/// first letters of its key say.
+fn party(units: &[UnitRow], scenario: usize, side: usize) -> String {
+    let mut seen = Vec::new();
+    list(
+        units
+            .iter()
+            .filter(|u| u.scenario == scenario && u.side == side)
+            .filter_map(|u| {
+                let start = u.key.trim_end_matches(|c: char| !c.is_ascii_alphabetic());
+                let start = start
+                    .split(|c: char| !c.is_ascii_alphabetic())
+                    .next()
+                    .unwrap_or(start);
+                let camp = camp(&u.nation);
+                let id = (if camp == "commonwealth" { start } else { "" }, &u.nation);
+                (!seen.contains(&id)).then(|| {
+                    seen.push(id);
+                    format!(
+                        r#"{{"key":"{}","nation":"{camp}","people":"{}"}}"#,
+                        u.key, u.nation
+                    )
+                })
+            }),
+    )
+}
+
 pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
@@ -76,9 +103,10 @@ pub fn catalog(g: &Game) -> String {
         // The stage in which the leader comes.
         let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","about":"{}","from":"{}","to":"{}","stages":{},"men":{},"goal":{},"endings":{},"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","line":"{}","about":"{}","from":"{}","to":"{}","stages":{},"men":{},"goal":{},"endings":{},"parties":[{},{}],"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
             s.kind,
             s.name,
+            s.line,
             s.about,
             s.from,
             s.to,
@@ -86,6 +114,8 @@ pub fn catalog(g: &Game) -> String {
             s.men,
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
+            party(&t.units, i, 0),
+            party(&t.units, i, 1),
             s.origin,
             !s.rommel.is_empty(),
             leader.map_or(0, |u| u.stage),

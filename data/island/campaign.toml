@@ -32,6 +32,7 @@ beaten = [[], ["bukittimah", "peirce", "macritchie", "woodleigh"]]
 
 [scenario.island]
 name = "Battle of Singapore"
+line = "A kilometre of water, and shells for about a week."
 about = "Three Japanese divisions stand across a kilometre of water from an island with a million people on it. The coast is too long to hold everywhere, and their shells will last about a week."
 from = "1942-02-08"
 to = "1942-02-17"

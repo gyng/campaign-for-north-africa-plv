@@ -27,6 +27,7 @@ beaten = [[], ["longdon", "twosisters", "harriet", "tumbledown", "wireless"]]
 
 [scenario.falklands]
 name = "Falklands 1982"
+line = "80 km to Stanley, no road, and few helicopters."
 about = "A British brigade lands at San Carlos and has to get to Stanley, 80 km away, where there is no road. What it eats and fires goes by helicopter, and there are few of them."
 from = "1982-05-21"
 to = "1982-06-22"

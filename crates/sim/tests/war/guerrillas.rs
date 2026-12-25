@@ -35,7 +35,7 @@ fn only_a_campaign_that_lists_bands_has_them() {
     for i in 0..campaigns().count() {
         let mut g = Game::of(1, i, 0);
         let listed = rules().bands.iter().any(|b| b.scenario == g.scenario);
-        assert_eq!(listed, number("luzon") == i);
+        assert_eq!(listed, [number("luzon"), number("wuhan")].contains(&i));
         run(&mut g, 1.0);
         assert!(g.bands.is_empty());
     }

@@ -29,6 +29,7 @@ forts = [["abucay", "@120.49,14.73", "@120.3,14.66"], ["orion", "@120.53,14.61",
 
 [scenario.luzon]
 name = "Luzon and Bataan"
+line = "Two forces must reach Bataan over one pair of bridges."
 about = "Homma's 14th Army lands on both sides of Manila. MacArthur's two forces must reach Bataan over one pair of bridges, and hold out there on half rations until help comes."
 from = "1941-12-22"
 to = "1942-05-06"

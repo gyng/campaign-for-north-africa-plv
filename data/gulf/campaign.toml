@@ -31,6 +31,7 @@ beaten = [["hafar", "echo", "khanjar", "khafji", "rafha"], []]
 
 [scenario.gulf]
 name = "Gulf 1991"
+line = "Round through the empty desert, as far as the fuel goes."
 about = "Free Kuwait, and go round through the empty desert to cut off the Republican Guard before it is back over the Euphrates. Nobody can stop your tanks but their own thirst. Or hold on with a bombed army, and get the Guard out."
 from = "1991-02-24"
 to = "1991-03-03"

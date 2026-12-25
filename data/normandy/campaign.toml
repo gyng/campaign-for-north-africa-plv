@@ -35,6 +35,7 @@ beaten = [["utah", "omaha", "arromanches", "courseulles", "ouistreham"], []]
 
 [scenario.normandy]
 name = "Normandy 1944"
+line = "Five beaches, and then the hedgerows."
 about = "Five beaches have to feed two armies until there is a port. Break out of the hedgerows and reach Falaise before the Germans can leave, or hold the ring around the beachhead shut."
 from = "1944-06-06"
 to = "1944-08-21"

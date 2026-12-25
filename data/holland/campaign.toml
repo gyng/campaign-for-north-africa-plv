@@ -20,6 +20,7 @@ rommel = ""
 [scenario.garden]
 kind = "campaign"
 name = "Market Garden"
+line = "One road, a row of bridges, and Arnhem at the end."
 about = "Three airborne divisions lie along one road, and a corps must drive up it to reach them. The last bridge is at Arnhem."
 from = "1944-09-17"
 to = "1944-09-26"

@@ -18,6 +18,8 @@ pub struct Plans {
     pub(crate) purpose: [crate::purpose::Purpose; 2],
     /// For each town, the stage after the one in which it last changed hands. 0 is never.
     pub(crate) taken: Vec<u32>,
+    /// Units that stand across a way out of a quarter: the unit, where, and the quarter.
+    pub(crate) rings: Vec<(usize, usize, usize)>,
 }
 
 /// What sort of general the computer is.
@@ -89,8 +91,10 @@ pub enum Why {
     Waits,
     /// Learns its trade in a camp far behind the front.
     Trains,
+    /// Stands across a way out of a quarter that others attack.
+    Surrounds,
 }
-pub const WHYS: [&str; 11] = [
+pub const WHYS: [&str; 12] = [
     "none",
     "goes",
     "holds",
@@ -102,6 +106,7 @@ pub const WHYS: [&str; 11] = [
     "rests",
     "waits",
     "trains",
+    "surrounds",
 ];
 
 /// What one unit was given to do, and what its commander makes of it.
@@ -154,11 +159,11 @@ pub struct Mind {
 }
 
 /// An enemy as this side knows it.
-struct Foe {
-    id: usize,
-    hex: usize,
-    attack: f32,
-    defence: f32,
+pub(crate) struct Foe {
+    pub(crate) id: usize,
+    pub(crate) hex: usize,
+    pub(crate) attack: f32,
+    pub(crate) defence: f32,
 }
 
 /// Hexes within which enemies worry a unit, and within which it can join an attack.
@@ -230,15 +235,19 @@ impl Game {
         }
         let posts = self.posts(side, &mine, &foes);
         self.strike(side, &mine, &posts, &foes);
+        if self.has_streets() {
+            self.surround(side, &mine, &posts, &foes);
+        }
         for (&u, &post) in mine.iter().zip(&posts) {
-            if self.plans.busy[u] <= self.tick {
+            let ring = self.rings(u).is_some() && self.units[u].state != State::Attacking;
+            if self.plans.busy[u] <= self.tick && !ring {
                 self.plans.why[u] = self.direct(side, u, post, &foes);
             }
             let why = self.plans.why[u];
             // Where it goes now, when that is not where it should be.
             let unit = &self.units[u];
             let at = unit.order.map(|o| o.to).or(unit.goal);
-            let at = at.filter(|_| matches!(why.0, Why::Strikes | Why::FallsBack));
+            let at = at.filter(|_| matches!(why.0, Why::Strikes | Why::FallsBack | Why::Surrounds));
             let note = Note {
                 unit: u,
                 task: post,
@@ -693,6 +702,12 @@ impl Game {
             // Only those count who can come: not who attacks somebody else, or has just been called back. Who only
             // marches to a post can be called from the road.
             ready.retain(|&u| self.going(u, f.hex) || self.at_hand(u));
+            // Who bars a way out may only join from where it stands.
+            ready.retain(|&u| {
+                self.rings(u).is_none_or(|(at, of)| {
+                    of == f.hex && self.units[u].hex == at && self.map.grid.distance(at, of) <= 1
+                })
+            });
             if ready.is_empty() {
                 continue;
             }
@@ -731,7 +746,7 @@ impl Game {
         unit.order.map_or(unit.goal, |o| Some(o.to)) == Some(to)
     }
     /// Whether a unit can be sent somewhere now.
-    fn at_hand(&self, u: usize) -> bool {
+    pub(crate) fn at_hand(&self, u: usize) -> bool {
         let tied = matches!(
             self.plans.why[u].0,
             Why::Strikes | Why::FallsBack | Why::BreaksOff
@@ -742,7 +757,7 @@ impl Game {
     }
 
     /// A garrison that is where it should be stays there, however good the chance looks.
-    fn guards(&self, u: usize, post: usize) -> bool {
+    pub(crate) fn guards(&self, u: usize, post: usize) -> bool {
         let unit = &self.units[u];
         let town = self
             .map

@@ -10,6 +10,7 @@
 [scenario.full]
 origin = "Units and dates from the board game's campaign, strengths and supply ours"
 name = "The Desert War"
+line = "All 111 weeks of it. Cook something first."
 about = "All 111 weeks of the board game's war, from Italy's attack on Egypt to the autumn of 1942. About five and a half hours. It saves itself."
 from = "1940-09-25"
 tins = 145

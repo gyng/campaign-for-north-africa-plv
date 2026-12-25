@@ -31,6 +31,7 @@ rommel = ""
 
 [scenario.red]
 name = "War Plan Red"
+line = "The plan was real. The war never came."
 about = "A what-if: the plan was real, and the war never came. The United States must take Halifax, Montreal and Quebec before the winter, and the British are at sea."
 from = "1931-07-01"
 to = "1931-10-31"

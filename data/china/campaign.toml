@@ -21,6 +21,7 @@ rommel = ""
 
 [scenario.wuhan]
 name = "Battle of Wuhan"
+line = "Up the Yangtze to the capital that China fights from."
 about = "Wuhan is the capital that China fights from. Japan comes for it up the Yangtze and round the Tapieh mountains."
 from = "1938-06-11"
 to = "1938-10-27"
@@ -41,6 +42,28 @@ wings = [9, 5]
 # navy in the battle of Wuhan" (Journal of the War of Resistance, 2024/3) and combinedfleet.com. China's navy had put most of its
 # guns ashore, into the forts at Matang, Hukow and Tienkiachen, and laid mines. The points are our estimate.
 warships = [10, 0]
+
+# The New Fourth Army, the communists' force on the Yangtze, which was then part of the Nationalist army. Its first detachments came
+# into southern Kiangsu in May 1938, ambushed a Japanese column at Weigang by Chinkiang on 17 June, and attacked the station at
+# Sinfeng on the railway from Nanking to Shanghai on 1 July: https://en.wikipedia.org/wiki/Battle_of_Xinfeng and
+# https://www.yzwb.net/news/wl/202507/t20250713_235598.html. Its 4th Detachment was in the middle of Anhwei:
+# https://en.wikipedia.org/wiki/New_Fourth_Army. Strengths are our estimates.
+[band.wuhan.first]
+name = "New Fourth Army, 1st Detachment"
+side = 1
+at = "chinkiang"
+stage = 1
+[band.wuhan.fourth]
+name = "New Fourth Army, 4th Detachment"
+side = 1
+at = "hofei"
+stage = 1
+[event.wuhan.sinfeng]
+when = ["stage 4"]
+tell = "Men of the New Fourth Army attack the railway station at Sinfeng, on the line from Nanking to Shanghai."
+head = "Raid on the Shanghai railway"
+at = "chinkiang"
+good = 1
 
 # Quiet places behind the Japanese front.
 [worth.wuhan]

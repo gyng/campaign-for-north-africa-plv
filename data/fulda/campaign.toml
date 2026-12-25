@@ -32,6 +32,7 @@ beaten = [["eisenach", "meiningen", "gotha", "muehlhausen"], []]
 
 [scenario.fulda]
 name = "Fulda Gap 1985"
+line = "The war that both sides planned for and nobody fought."
 about = "A what-if: a war that never happened, without the nuclear and chemical weapons that both sides had. The Warsaw Pact must break through to Frankfurt and the Rhine before NATO is all there. NATO has to hold on until it is."
 from = "1985-07-06"
 to = "1985-07-20"

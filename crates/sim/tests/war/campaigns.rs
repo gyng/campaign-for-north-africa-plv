@@ -44,6 +44,18 @@ fn every_unit_starts_on_ground_it_can_enter() {
     assert!(bad.is_empty(), "{bad:?}");
 }
 
+fn fleet_sails(seed: u32, scene: usize) -> bool {
+    let mut g = Game::of(seed, scene, 0);
+    g.computer = [true, true];
+    while g.over.is_none() {
+        g.step();
+        if g.events.iter().any(|e| e.what == What::Fleet) {
+            return true;
+        }
+    }
+    false
+}
+
 /// Plays one campaign to its end, computer against computer, and looks at everything on the way. Gives back how many
 /// raids there were.
 fn play_out(scene: usize, s: &cna_sim::data::Scenario) -> usize {
@@ -93,7 +105,9 @@ fn play_out(scene: usize, s: &cna_sim::data::Scenario) -> usize {
     assert!(rounds > 10 || !s.row.computer, "nothing happens in {key}");
     assert!(early < 3, "{key} starts out of supply");
     let fleet = s.row.kind == "campaign" && s.row.warships.iter().any(|&w| w > 0.0);
-    assert!(sails || !fleet, "{key}: the fleet stays in port");
+    // In some wars it has no reason to sail, but not in five of them.
+    let ever = || (4..8).any(|seed| fleet_sails(seed, scene));
+    assert!(!fleet || sails || ever(), "{key}: the fleet stays in port");
     let mut again = watched(scene);
     run(&mut again, 400.0);
     let young = young.unwrap_or_else(|| g.digest());

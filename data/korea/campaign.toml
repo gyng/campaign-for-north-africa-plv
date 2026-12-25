@@ -30,6 +30,7 @@ beaten = [["pyongyang", "kanggye", "sinuiju", "manpojin"], ["pusan"]]
 
 [scenario.korea]
 name = "Korea, 1950"
+line = "Down to one last port, and back again."
 about = "The army of the North crosses the 38th parallel and means to be in Pusan in weeks. The South and the United Nations have to hold a port, and then win back a country."
 from = "1950-06-25"
 to = "1950-12-07"
