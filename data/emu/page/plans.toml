@@ -1,0 +1,30 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken. An emu takes a farm by eating it.
+[hint]
+gimlet = "Ten thousand bushels, and one party of settlers a long way off."
+eastcampion = "Beside the railway, and near the guns. The wheat is very good."
+sandplain = "Nobody guards it. The dam is two hours away, at a walk."
+granite = "Behind the scrub, where a mob is hard to hit."
+goldroad = "The settlers of Westonia watch it. There are not many of them."
+southcampion = "It has the most wheat in the north, and is watched accordingly."
+northwalgoolan = "It has the most wheat in the south."
+
+[[plan.emu]]
+key = "southcampion"
+hurry = "Put a gun beside wheat or a dam and leave it there. A gun that lies still is not noticed, and shoots five times as well."
+calm = "They come to the wheat, and to the water when it is hot. Wait there. Running after them has been tried."
+[plan.emu.hold]
+title = "Save the harvest"
+why = "Half of the wheat must still stand on 10 December"
+watch = "gimlet"
+
+[[plan.emu]]
+key = "southcampion"
+first = ["take", "gimlet"]
+hurry = "The wheat is ripe. A mob eats only while it stands on a farm, so send each one to a farm of its own."
+calm = "Leave when somebody shoots. Come back when he has gone. Nobody can guard sixteen farms."
+[plan.emu.advance]
+title = "Eat"
+why = "More than half of the wheat is enough"
+towns = ["gimlet", "sandplain", "eastcampion", "granite", "goldroad", "southcampion", "northwalgoolan"]

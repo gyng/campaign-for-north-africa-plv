@@ -116,6 +116,11 @@ pub struct Game {
     pub forts: Vec<f32>,
     /// What fights have done to each town. Only towns with streets change.
     pub quarters: Vec<crate::streets::Quarter>,
+    /// Whether each side has animals in this campaign, and the share of its wheat that each town has left.
+    pub(crate) wild: [bool; 2],
+    pub crops: Vec<f32>,
+    /// Units whose gun has jammed, and the seconds until it works again.
+    pub(crate) jams: Vec<(usize, f32)>,
     /// Tons in the well of each town, and whether somebody spoiled it.
     pub wells: Vec<f32>,
     pub poisoned: Vec<bool>,
@@ -142,7 +147,17 @@ pub struct Game {
     pub plans: crate::brain::Plans,
 }
 
+/// Whether animals do not notice a unit. `near` has a bit for each side that is on its hex or next to it.
+fn overlooked(u: &Unit, near: u8, animals: u8) -> bool {
+    u.lies_in_wait() && near & animals == 0
+}
+
 impl Game {
+    /// Whether a side of animals looks at a unit and does not notice it.
+    pub fn unnoticed(&self, u: &Unit, by: usize) -> bool {
+        let near = self.held[u.hex] | self.beside[u.hex];
+        by < 2 && self.wild[by] && u.side != by && overlooked(u, near, 1 << by)
+    }
     /// The first scenario.
     pub fn new(seed: u32) -> Game {
         Game::of(seed, 0, 0)
@@ -231,6 +246,12 @@ impl Game {
             fields: vec![],
             forts: vec![0.0; n],
             quarters: vec![Default::default(); towns],
+            wild: [0, 1].map(|side| {
+                let mut mine = r.units.iter().filter(|u| u.scenario == scenario);
+                mine.any(|u| u.wild && u.side == side)
+            }),
+            crops: vec![1.0; towns],
+            jams: vec![],
             wells: vec![0.0; towns],
             poisoned: vec![false; towns],
             captives: vec![],
@@ -344,6 +365,7 @@ impl Game {
             self.unload(1.0);
             self.raid();
             self.bomb(1.0);
+            self.open_fire(1.0);
         }
         // One side at a time, so no tick is much longer than the others.
         if self.tick % 30 == 3 {
@@ -498,7 +520,9 @@ impl Game {
     fn give_up(&mut self) {
         for u in 0..self.units.len() {
             let unit = &self.units[u];
-            if !unit.gone && unit.state == State::Broken && self.enemy_near(unit.hex, unit.side) {
+            let caught = unit.state == State::Broken && self.enemy_near(unit.hex, unit.side);
+            // Nobody gives up to an animal, and no animal gives up.
+            if !unit.gone && caught && !self.has_wild() {
                 if unit.fake {
                     self.unmask(u);
                 } else {
@@ -703,7 +727,16 @@ impl Game {
             let (known, near) = (&mut self.known[side], &mut self.near_known[side]);
             known.fill(false);
             near.fill(false);
+            let (animals, bit) = (self.wild[side], 1 << side);
             for u in self.units.iter_mut().filter(|u| !u.gone && u.side != side) {
+                // Animals overlook whoever keeps still, until they are next to him.
+                if animals && overlooked(u, self.held[u.hex] | self.beside[u.hex], bit) {
+                    // They remember where somebody was.
+                    if let Some((hex, _)) = u.seen {
+                        known[hex] = true;
+                    }
+                    continue;
+                }
                 if sight[u.hex] {
                     u.seen = Some((u.hex, self.tick));
                     u.glimpse = if u.fake { crate::works::DUMMY } else { u.force };

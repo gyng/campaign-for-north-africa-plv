@@ -21,6 +21,7 @@ gun = ["akatsiya", "grad"]
 at = "bmp1"
 car = "btr70"
 man = "soviet"
+rifles = "automatic"
 supply = "ural"
 fighter = "mig21"
 bomber = "frogfoot"

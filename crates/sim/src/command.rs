@@ -487,6 +487,10 @@ impl Game {
     /// What a battlegroup would take, or why there cannot be one.
     pub fn split(&self, unit: usize, group: usize) -> Result<[f32; 5], Refusal> {
         let u = &self.units[unit];
+        if u.wild() {
+            let half = self.half(unit).filter(|h| h.0 == group + 1);
+            return half.map(|h| h.1).ok_or(Refusal::NothingLeft);
+        }
         if u.group > 0 || group >= GROUPS.len() || u.size < 3.0 || self.afloat(unit) {
             return Err(Refusal::NothingLeft);
         }
@@ -524,6 +528,9 @@ impl Game {
     fn detach(&mut self, side: usize, unit: usize, group: usize) -> Result<(), Refusal> {
         self.mine(side, unit)?;
         let part = self.split(unit, group)?;
+        if self.units[unit].wild() {
+            return self.part(unit).map(|_| ());
+        }
         let mut g = self.units[unit].clone();
         g.halt();
         // The engineers who are at work stay with the division.

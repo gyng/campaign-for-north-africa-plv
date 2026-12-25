@@ -1,0 +1,94 @@
+# The Emu War in Western Australia, 2 November to 10 December 1932. Not in the 1979 board game: its map, units and numbers are
+# ours, and so is everything about what an emu wants. new
+[theatre]
+name = "Western Australia"
+sides = ["Australia", "Emus"]
+flags = ["australian", "emu"]
+nations = ["commonwealth", "emu"]
+ends = ["walgoolan burracoppin", "@118.84,-31.15 @118.84,-30.96"]
+# 13 stages are 39 days, from the day the guns came to Campion to the day after Major Meredith was called back.
+days = 3
+edge = "Railway"
+fleet = false
+leader = ""
+regions = ["the west", "the fence", "the east"]
+look = "wheatbelt"
+source = "People, dates and rounds after Wikipedia, Australian Geographic and Scientific American. Farms, dams, mobs and strengths are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Cleared land"
+foot = 2
+motor = 2
+wear = 4
+[terrain.sand]
+name = "Sandplain"
+foot = 2.4
+motor = 4
+[terrain.wood]
+name = "Mallee and salmon gum"
+foot = 2.4
+motor = 5
+shift = 1
+[terrain.rough]
+name = "Granite"
+foot = 3
+motor = 7
+shift = 1
+[terrain.marsh]
+name = "Salt lake"
+foot = 2.6
+motor = 0
+shift = 0
+
+[way]
+road_foot = 1
+road_motor = 0.5
+track_foot = 1.2
+track_motor = 0.8
+# The most that a step costs an emu, wherever it is.
+ski = 1
+
+[effort]
+foot = 14
+motor = 20
+rest = 7
+
+[weather]
+# Rain falls everywhere here, and then there is water everywhere, and an emu needs no dam.
+rain_reach = 255
+wide = true
+
+[supply]
+goods = ["Petrol", "Rounds", "Stores", "Water"]
+carry = [2, 3, 6, 3]
+reach = 14
+refit = 0
+dumps = 0
+capture = [1, 1, 1, 1]
+trains = [0, 0]
+
+[command]
+delay = [1, 0.8]
+
+[fight]
+sight = 5
+sight_recon = 7
+
+[works]
+men = 99
+decoys = 0
+
+[rear]
+well = 200
+refill = 2
+
+# See `[wild]` in rules.toml. A point of emus is about 100 birds. A ton of ammunition is 100 rounds.
+[wild]
+burst = 0.35
+most = 0.08
+bite = 0.168
+feed = 2
+shake = 22
+steady = 6
+beat = 5

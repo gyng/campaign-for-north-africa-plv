@@ -33,6 +33,7 @@ fn main() {
         "sweep" => sweep(number(1, 16), scene),
         "front" => front(number(1, 8), scene),
         "pace" => pace(number(1, 48), scene),
+        "herds" => herds(number(1, 48), scene),
         "digest" => digests(number(1, 4), scene),
         _ => sweep(number(0, 16), scene),
     }
@@ -111,6 +112,9 @@ fn say(g: &Game, e: &Event) -> Option<String> {
             let how = if e.b > 0.0 { "leaves" } else { "is sunk" };
             format!("{} {how} near {at}", row.name)
         }
+        What::Quit => format!("{} has had enough near {at}", unit(e.a)),
+        What::Jammed => format!("the gun of {} jams near {at}", unit(e.a)),
+        What::Happened => rules().happenings[e.a as usize].tell.clone(),
         What::ShipsIn => format!("ships land {:.0} t, {:.0} t sunk", e.a, e.b),
         _ => return None,
     })
@@ -231,6 +235,49 @@ fn front(n: u32, scene: Scene) {
             "seed {seed:2} {:+} at {}{line}",
             g.over.unwrap_or(0),
             g.stage()
+        );
+    }
+}
+
+/// For a war with animals: the wheat that is left, the points of animals, the rounds that the other side still has, and how many
+/// mobs have left, at the start of each stage.
+fn herds(n: u32, scene: Scene) {
+    let runs = many(n, |seed| {
+        let mut g = both(seed, scene);
+        let (mut rows, mut stage, mut quit) = (vec![], u32::MAX, 0.0);
+        loop {
+            if g.stage() != stage || g.over.is_some() {
+                stage = g.stage();
+                let there = |side: usize| g.units.iter().filter(move |u| !u.gone && u.side == side);
+                let points: f32 = there(1).map(|u| u.points()).sum();
+                let mobs = there(1).count() as f32;
+                let dumps: f32 = g.dumps.iter().map(|d| d.goods[1]).sum();
+                let rounds = dumps + there(0).map(|u| u.stock[1]).sum::<f32>();
+                rows.push([g.harvest(), points, mobs, rounds, quit]);
+            }
+            if g.over.is_some() {
+                return rows;
+            }
+            g.step();
+            quit += g.events.iter().filter(|e| e.what == What::Quit).count() as f32;
+        }
+    });
+    println!("stage  wheat (10th to 90th)   points  mobs  rounds  left");
+    for i in 0..runs.iter().map(Vec::len).max().unwrap_or(0) {
+        let there: Vec<_> = runs.iter().filter_map(|r| r.get(i)).collect();
+        let mean = |k: usize| there.iter().map(|v| v[k]).sum::<f32>() / there.len() as f32;
+        let mut wheat: Vec<f32> = there.iter().map(|v| v[0]).collect();
+        wheat.sort_by(f32::total_cmp);
+        let at = |share: f32| wheat[((wheat.len() - 1) as f32 * share) as usize];
+        println!(
+            "{i:4}   {:.2} ({:.2} to {:.2})     {:6.1} {:5.1} {:7.1} {:5.1}",
+            mean(0),
+            at(0.1),
+            at(0.9),
+            mean(1),
+            mean(2),
+            mean(3),
+            mean(4)
         );
     }
 }

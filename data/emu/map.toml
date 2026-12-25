@@ -1,0 +1,317 @@
+# The ground, from real latitudes and longitudes. Points are [longitude, latitude]. Campion, Walgoolan, Burracoppin, Westonia,
+# Carrabin and Lake Brown stand where Wikipedia has them, and Warralakin about there. The rabbit-proof fence met the railways at
+# Burracoppin and at Campion. The farms, the dams and the scrub are ours: there were such farms, but these are nobody's in
+# particular. All of it is new.
+
+[map]
+west = 118.21
+north = -30.92
+cols = 41
+rows = 46
+km_lon = 95.4
+km_lat = 110.9
+hex_km = 1.5
+
+[shape.land]
+points = [[117.5, -30.0], [119.5, -30.0], [119.5, -32.5], [117.5, -32.5]]
+
+# --- What nobody had cleared yet, and land that was not worth it. ---
+[ground.northscrub]
+kind = "wood"
+points = [[118.52, -30.9], [118.9, -30.9], [118.9, -30.99], [118.74, -30.99], [118.64, -30.965], [118.55, -30.94]]
+[ground.eastscrub]
+kind = "wood"
+points = [[118.77, -31.02], [118.9, -31.0], [118.9, -31.32], [118.79, -31.31], [118.765, -31.2], [118.785, -31.1]]
+[ground.midscrub]
+kind = "wood"
+points = [[118.63, -31.06], [118.69, -31.07], [118.67, -31.14], [118.63, -31.16], [118.62, -31.1]]
+[ground.fencescrub]
+kind = "wood"
+points = [[118.52, -31.11], [118.57, -31.12], [118.575, -31.2], [118.545, -31.27], [118.53, -31.22]]
+[ground.westscrub]
+kind = "wood"
+points = [[118.2, -31.2], [118.29, -31.21], [118.34, -31.28], [118.35, -31.35], [118.27, -31.39], [118.2, -31.38]]
+[ground.northwest]
+kind = "wood"
+points = [[118.2, -30.9], [118.43, -30.9], [118.4, -30.94], [118.3, -30.95], [118.2, -30.98]]
+[ground.southscrub]
+kind = "wood"
+points = [[118.58, -31.42], [118.9, -31.41], [118.9, -31.52], [118.56, -31.52]]
+[ground.southwest]
+kind = "wood"
+points = [[118.2, -31.44], [118.43, -31.43], [118.45, -31.52], [118.2, -31.52]]
+[ground.sand1]
+kind = "sand"
+points = [[118.68, -31.09], [118.76, -31.1], [118.755, -31.2], [118.7, -31.21], [118.68, -31.17]]
+[ground.sand2]
+kind = "sand"
+points = [[118.42, -31.13], [118.48, -31.14], [118.47, -31.21], [118.42, -31.2]]
+[ground.rocks]
+kind = "rough"
+points = [[118.62, -31.255], [118.655, -31.25], [118.66, -31.285], [118.625, -31.29]]
+[ground.burrarock]
+kind = "rough"
+points = [[118.44, -31.415], [118.475, -31.415], [118.475, -31.44], [118.44, -31.44]]
+# The chain of salt lakes west of Campion. Their shapes are drawn by hand.
+[ground.campionlake]
+kind = "marsh"
+points = [[118.33, -31.06], [118.375, -31.075], [118.4, -31.12], [118.41, -31.17], [118.38, -31.185], [118.365, -31.13], [118.325, -31.095]]
+[ground.brownlake]
+kind = "marsh"
+points = [[118.21, -31.06], [118.28, -31.05], [118.285, -31.1], [118.25, -31.13], [118.21, -31.12]]
+
+# worth: how much the computer wants it. wheat: how much was sown, and `oasis` is a dam or a soak where a mob can drink.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+[town.campion]
+name = "Campion"
+at = [118.5, -31.029]
+worth = 3
+size = 1
+[town.walgoolan]
+name = "Walgoolan"
+at = [118.567, -31.383]
+worth = 3
+size = 2
+[town.burracoppin]
+name = "Burracoppin"
+at = [118.477, -31.397]
+worth = 3
+size = 2
+[town.westonia]
+name = "Westonia"
+at = [118.697, -31.302]
+worth = 2
+size = 2
+[town.carrabin]
+name = "Carrabin"
+at = [118.683, -31.383]
+worth = 1
+[town.lakebrown]
+name = "Lake Brown"
+at = [118.37, -30.972]
+worth = 1
+[town.warralakin]
+name = "Warralakin"
+at = [118.64, -31.0]
+worth = 1
+
+# --- The wheat. ---
+[town.northcampion]
+name = "North Campion"
+at = [118.47, -30.965]
+worth = 5
+wheat = 10
+[town.southcampion]
+name = "South Campion"
+at = [118.485, -31.095]
+worth = 5
+wheat = 12
+[town.eastcampion]
+name = "East Campion"
+at = [118.585, -31.045]
+worth = 5
+wheat = 10
+[town.laketop]
+name = "Lake View"
+at = [118.29, -31.01]
+worth = 5
+wheat = 8
+[town.brownhill]
+name = "Brown Hill"
+at = [118.4, -31.05]
+worth = 5
+wheat = 8
+[town.siding]
+name = "Siding Farm"
+at = [118.7, -31.035]
+worth = 5
+wheat = 8
+[town.gimlet]
+name = "Gimlet Farm"
+at = [118.6, -31.125]
+worth = 5
+wheat = 10
+[town.saltlake]
+name = "Salt Lake Farm"
+at = [118.34, -31.115]
+worth = 5
+wheat = 8
+[town.sandplain]
+name = "Sandplain Farm"
+at = [118.715, -31.15]
+worth = 5
+wheat = 10
+[town.fence]
+name = "Fence Farm"
+at = [118.505, -31.185]
+worth = 5
+wheat = 12
+[town.morrel]
+name = "Morrel Farm"
+at = [118.395, -31.235]
+worth = 5
+wheat = 10
+[town.granite]
+name = "Granite Farm"
+at = [118.6, -31.235]
+worth = 5
+wheat = 10
+[town.goldroad]
+name = "Westonia Road"
+at = [118.655, -31.335]
+worth = 5
+wheat = 10
+[town.northwalgoolan]
+name = "North Walgoolan"
+at = [118.545, -31.31]
+worth = 5
+wheat = 12
+[town.rock]
+name = "Rock Farm"
+at = [118.42, -31.345]
+worth = 5
+wheat = 10
+[town.goldfields]
+name = "Goldfields Road"
+at = [118.765, -31.35]
+worth = 5
+wheat = 8
+
+# --- The water. ---
+[town.campiondam]
+name = "Campion Dam"
+at = [118.535, -31.075]
+worth = 2
+oasis = true
+[town.northsoak]
+name = "North Soak"
+at = [118.57, -30.97]
+worth = 2
+oasis = true
+[town.lakesoak]
+name = "Lake Soak"
+at = [118.31, -31.17]
+worth = 2
+oasis = true
+[town.fencewell]
+name = "Fence Well"
+at = [118.47, -31.255]
+worth = 2
+oasis = true
+[town.gimletdam]
+name = "Eastern Dam"
+at = [118.66, -31.185]
+worth = 2
+oasis = true
+[town.goldsoak]
+name = "Gold Road Soak"
+at = [118.74, -31.265]
+worth = 2
+oasis = true
+[town.southdam]
+name = "Burracoppin Dam"
+at = [118.5, -31.345]
+worth = 2
+oasis = true
+
+# The two railways, each with a road beside it, and the tracks between the farms. Each line runs through these towns and points
+# in order. A word is a town.
+[road.eastern]
+kind = "rail"
+stops = ["@118.21,-31.46", "@118.35,-31.42", "burracoppin", "walgoolan", "carrabin", "@118.84,-31.371"]
+[road.northern]
+kind = "rail"
+stops = ["@118.21,-30.93", "lakebrown", "campion", "eastcampion", "@118.64,-31.0", "siding", "@118.84,-31.06"]
+[road.goldfields]
+kind = "road"
+stops = ["@118.21,-31.45", "@118.35,-31.41", "burracoppin", "walgoolan", "carrabin", "goldfields", "@118.84,-31.36"]
+[road.campion]
+kind = "road"
+stops = ["@118.21,-30.94", "lakebrown", "campion", "warralakin"]
+[road.westonia]
+kind = "road"
+stops = ["carrabin", "westonia"]
+# The boundary riders' track along the fence.
+[road.fenceline]
+kind = "track"
+stops = ["burracoppin", "southdam", "@118.485,-31.29", "fencewell", "fence", "southcampion", "campion", "northcampion", "@118.47,-30.93"]
+[road.walgoolan]
+kind = "track"
+stops = ["walgoolan", "northwalgoolan", "granite", "gimlet", "campiondam", "campion"]
+[road.west]
+kind = "track"
+stops = ["burracoppin", "rock", "morrel", "lakesoak", "saltlake", "laketop", "lakebrown"]
+[road.brown]
+kind = "track"
+stops = ["campion", "brownhill", "saltlake"]
+[road.east]
+kind = "track"
+stops = ["warralakin", "siding", "sandplain", "gimletdam", "goldsoak", "westonia", "goldroad", "walgoolan"]
+[road.eastcampion]
+kind = "track"
+stops = ["campion", "eastcampion", "northsoak"]
+[road.gimlet]
+kind = "track"
+stops = ["gimlet", "gimletdam"]
+[road.goldfieldsfarm]
+kind = "track"
+stops = ["goldfields", "westonia"]
+[road.morrel]
+kind = "track"
+stops = ["morrel", "fencewell", "northwalgoolan"]
+
+# What is written on the map.
+[name]
+kind = "place"
+size = 0.3
+[name.wa]
+text = "WESTERN AUSTRALIA"
+kind = "region"
+size = 0.9
+points = [[118.27, -31.29], [118.78, -31.215]]
+[name.fence]
+text = "No. 1 Rabbit-Proof Fence"
+kind = "place"
+size = 0.42
+points = [[118.518, -31.33], [118.528, -31.13]]
+[name.lake]
+text = "Lake Campion"
+kind = "sea"
+size = 0.42
+points = [[118.365, -31.08], [118.4, -31.165]]
+[name.mallee]
+text = "Uncleared mallee"
+kind = "sand"
+size = 0.55
+points = [[118.82, -31.03], [118.82, -31.24]]
+[name.rock]
+text = "Burracoppin Rock"
+kind = "hills"
+size = 0.26
+points = [[118.455, -31.43]]
+[name.crown]
+text = "Crown land, unsurveyed"
+kind = "sand"
+size = 0.45
+points = [[118.6, -31.455], [118.8, -31.455]]
+
+[border.fence]
+kind = "state"
+points = [[118.477, -31.47], [118.477, -31.397], [118.49, -31.25], [118.5, -31.1], [118.5, -31.029], [118.47, -30.92]]
+
+[sheet]
+title = "CAMPION AND WALGOOLAN"
+under = "AGRICULTURAL AREAS OF THE EASTERN WHEATBELT. WESTERN AUSTRALIA"
+scale = "SCALE 1:125,000"
+corners = ["LANDS AND SURVEYS", "SHEET 35"]
+notes = [
+  "Gates in the fence are to be left as they are found.",
+  "Tracks are passable to motor lorries when dry.",
+  "The position of emus is approximate.",
+]

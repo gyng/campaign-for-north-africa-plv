@@ -1,0 +1,16 @@
+# Its newspapers, one for each side. All names are made up. That of the emus has only one subject.
+[[paper]]
+side = 0
+style = "british"
+name = "The Wheatbelt Mercury"
+motto = "With which is incorporated the Settlers' Gazette"
+price = "Twopence"
+over = "From our special correspondent at the front"
+
+[[paper]]
+side = 1
+style = "british"
+name = "The Wheat"
+motto = "Concerning wheat"
+price = "One ear"
+over = "Wheat"

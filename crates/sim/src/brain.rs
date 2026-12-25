@@ -186,7 +186,7 @@ impl Game {
         // A player's units only listen to it if they were left to it.
         let whole = self.computer[side] && self.scene().computer;
         let every = (rules().command.think_secs * TICK_HZ) as u32;
-        let patient = whole && self.plans.general[side].skill == Skill::Hard;
+        let patient = whole && !self.has_wild() && self.plans.general[side].skill == Skill::Hard;
         if patient && !(self.tick / every).is_multiple_of(PATIENCE) {
             return;
         }
@@ -197,6 +197,9 @@ impl Game {
             .collect();
         if mine.is_empty() {
             return;
+        }
+        if self.has_wild() {
+            return self.think_wild(side, &mine);
         }
         let foes: Vec<Foe> = (0..self.units.len())
             .filter_map(|id| {

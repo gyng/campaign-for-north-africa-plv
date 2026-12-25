@@ -1,0 +1,34 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. The emus are drawn by `web/src/render/mobs.ts`.
+[[force]]
+nation = "commonwealth"
+truck = "lorry30"
+trucks = 1
+gun = "lewis"
+# Nobody here has these two. They stand for nothing that is ever drawn.
+at = "lewis"
+car = "lewisLorry"
+man = "settler"
+supply = "lorry30"
+
+[[force]]
+nation = "commonwealth"
+unit = "^gun"
+man = "digger"
+
+[[force]]
+nation = "commonwealth"
+unit = "^lorry$"
+trucks = 0
+gun = "lewisLorry"
+man = "digger"
+
+[[force]]
+nation = "commonwealth"
+arm = "foot"
+trucks = 0
+
+# Their name is for the sounds of web/src/data/heard.ts.
+[[force]]
+nation = "emu"
+man = "emu"
+trucks = 0

@@ -1,0 +1,110 @@
+# The wheat belt of Western Australia in early summer: red earth, wheat ready for harvest, grey-green mallee, salmon gums with
+# trunks the colour of the fish, and lakes that are mostly salt. The coats of the men are the khaki of the last war.
+[dress.paint]
+commonwealth = "#5f6b4c"
+emu = "#5b4a3a"
+[dress.uniform]
+commonwealth = "#a08a5a"
+emu = "#5b4a3a"
+
+[land.wheatbelt]
+water = { shallow = "#a9b39c", deep = "#5d7a78", foam = "#efe9dc" }
+ground = [
+  "#7d9a94",
+  "#c39a5e",
+  "#ab8767",
+  "#a8764e",
+  "#8d6a4c",
+  "#d9a768",
+  "#e6dccb",
+  "#c9a75c",
+  "#a5724a",
+  "#b9b4a4",
+  "#6f7a4d",
+  "#78834f",
+  "#d0b05e",
+  "#8a9c8f",
+]
+bounce = "#a27850"
+[land.wheatbelt.land]
+plainA = "#c79f63"
+plainB = "#b27c4c"
+stonyA = "#b98a66"
+stonyB = "#94603f"
+hillA = "#ad7f55"
+hillB = "#8c6546"
+duneA = "#e0b374"
+duneB = "#cb8f55"
+saltA = "#efe8dc"
+saltB = "#d9c3ae"
+fieldA = "#d6b159"
+fieldB = "#c49a54"
+fieldC = "#b98a55"
+rockA = "#c0a48c"
+rockB = "#8a6a55"
+beachA = "#e6d6bd"
+scrubA = "#85804f"
+greenA = "#7a7a4a"
+roadA = "#b3683f"
+trackA = "#b0643a"
+streetA = "#bd7a4d"
+[land.wheatbelt.flora]
+palm = "#7f8a5a"
+palmDry = "#a08a4c"
+trunk = "#c98a6b"
+juniper = "#7d8558"
+olive = "#8a9062"
+thorn = "#a59a62"
+stone = "#b38a6c"
+# The walls are cream boards, so these are the roofs: iron, new, painted or rusty.
+[land.wheatbelt.town]
+walls = ["#b9bcb8", "#a5a8a5", "#a34a36", "#b9bcb8", "#9a6246", "#8f9a8a", "#c4c4bc"]
+roof = "#a9aca8"
+tile = "#a34a36"
+shade = "#4a4038"
+mole = "#b7a68c"
+green = "#6f8a6a"
+iron = "#6b6862"
+[land.wheatbelt.green]
+lie = [0.35, 0.6]
+rock = 1.1
+wooded = [0.15, 0.3]
+firs = 0
+thick = 0.62
+bamboo = 0
+tilled = 0.5
+flooded = 0
+ripe = 0.7
+crops = [0.25, 0.6, 0.85]
+edges = 0.004
+groves = { rows = false, share = 0.03 }
+broad = 0.8
+spring = 9000
+avenues = 0.12
+farms = 0.04
+seasons = false
+[land.wheatbelt.green.colours]
+jungleA = "#66714a"
+jungleB = "#8b9162"
+woodA = "#667049"
+woodB = "#929868"
+gloom = "#5a4632"
+groveA = "#7a8156"
+groveB = "#949a6b"
+riceA = "#c9a558"
+riceB = "#dcb75c"
+riceC = "#c4a468"
+bund = "#a8774c"
+ploughed = "#a7643f"
+ditch = "#a06d45"
+riverA = "#b8b49c"
+riverB = "#8f9c8f"
+bank = "#c9a06c"
+brook = "#b9ab8c"
+[land.wheatbelt.green.plots]
+wide = 9
+blocks = 3
+across = 3
+along = 2
+turned = 0
+bent = 0

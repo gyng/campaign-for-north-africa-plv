@@ -36,6 +36,7 @@ mod supply;
 mod unit;
 pub mod view;
 mod weather;
+pub mod wild;
 pub mod works;
 
 pub use air::Mission;

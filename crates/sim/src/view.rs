@@ -4,7 +4,7 @@ use crate::game::Game;
 use crate::supply::Leg;
 use crate::unit::*;
 
-pub const UNIT: [&str; 62] = [
+pub const UNIT: [&str; 63] = [
     "id",
     "row",
     "group",
@@ -69,6 +69,8 @@ pub const UNIT: [&str; 62] = [
     // The hex that helicopters take it to or -1, and the share of it that is there.
     "lift",
     "lifted",
+    // Seconds until its gun works again.
+    "jam",
 ];
 /// What else lies on the map. See `MARKS` for `kind`; what `a` and `b` are depends on it.
 pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
@@ -154,7 +156,10 @@ pub const ROUND: [&str; 9] = [
     "diceStay",
     "needStay",
 ];
-pub const TOWN: [&str; 8] = ["hex", "x", "z", "side", "level", "ships", "grip", "rubble"];
+/// `wheat` is the share of it that is left, or below zero where none was sown.
+pub const TOWN: [&str; 9] = [
+    "hex", "x", "z", "side", "level", "ships", "grip", "rubble", "wheat",
+];
 pub const HUD: [&str; 62] = [
     "tick",
     "stage",
@@ -459,6 +464,7 @@ impl Views {
                 } else {
                     0.0
                 },
+                g.wheat(i).unwrap_or(-1.0),
             ]);
         }
         self.feed(g, side, all);
@@ -622,7 +628,7 @@ impl Views {
 
     fn unit(&mut self, g: &Game, side: usize, id: usize, u: &Unit) {
         let mine = u.side == side || side == WATCHER;
-        let now = mine || g.sight[side][u.hex];
+        let now = mine || (g.sight[side][u.hex] && !g.unnoticed(u, side));
         let Some(hex) = (if now {
             Some(u.hex)
         } else {
@@ -754,6 +760,7 @@ impl Views {
             scouted as u8 as f32,
             u.lift.filter(|_| mine).map_or(-1.0, |l| l.0 as f32),
             u.lift.filter(|_| mine).map_or(0.0, |l| l.1),
+            if mine { g.jammed(id) } else { 0.0 },
         ]);
     }
 

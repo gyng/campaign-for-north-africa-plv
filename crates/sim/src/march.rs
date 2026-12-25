@@ -246,6 +246,11 @@ impl Game {
             return;
         };
         if self.enemy_on(next, side) {
+            if unit.goal == Some(next) && unit.wild() {
+                // As close as it dares.
+                self.units[u].halt();
+                return;
+            }
             if unit.goal == Some(next) {
                 self.units[u].state = State::Attacking;
                 self.units[u].step = 0.0;
@@ -276,7 +281,7 @@ impl Game {
             return;
         };
         let cost = cost + self.through(unit, next);
-        let leaving = unit.step == 0.0 && self.enemy_near(hex, side);
+        let leaving = unit.step == 0.0 && !self.has_wild() && self.enemy_near(hex, side);
         let unit = &mut self.units[u];
         if unit.wheels() && unit.stock[FUEL] <= 0.0 {
             unit.state = State::NoFuel;
@@ -335,6 +340,12 @@ impl Game {
     /// What happens when a unit comes into a hex: it takes the town, the dump and any trucks.
     pub(crate) fn enter(&mut self, u: usize) {
         let (hex, side) = (self.units[u].hex, self.units[u].side);
+        if self.units[u].wild() {
+            if self.units[u].joining {
+                self.merge(u);
+            }
+            return;
+        }
         self.overrun(hex, side);
         if self.units[u].joining && self.merge(u) {
             return;
@@ -345,7 +356,7 @@ impl Game {
     }
     /// A town changes hands, unless it is that side's already.
     pub(crate) fn seize(&mut self, t: usize, side: usize) {
-        if self.owner[t] == side {
+        if self.owner[t] == side || self.bare_field(t) {
             return;
         }
         self.owner[t] = side;

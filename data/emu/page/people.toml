@@ -1,0 +1,6 @@
+# Who led each side and each gun. Major Meredith and his two men are named by all who tell of it. The settlers and the boundary
+# riders are nobody in particular, and nobody wrote down who led the emus.
+[people.emu]
+axis = { name = "G. P. W. Meredith", rank = "Major", under = "Sir George Pearce, Minister for Defence" }
+gun1 = { name = "S. McMurray", rank = "Sergeant", under = "G. P. W. Meredith, Seventh Heavy Battery" }
+gun2 = { name = "J. O'Halloran", rank = "Gunner", under = "G. P. W. Meredith, Seventh Heavy Battery" }

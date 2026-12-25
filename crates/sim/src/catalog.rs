@@ -21,7 +21,7 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" | "finnish" | "argentine" | "iraqi" => nation,
+        | "northvietnamese" | "finnish" | "argentine" | "iraqi" | "emu" => nation,
         // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
         // The Arab armies of 1991 fought beside the Americans, each with arms of its own: see the forces of that country.
@@ -52,7 +52,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"force":[{}],"leaves":{},"rearm":{},"roused":{}}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"wild":{},"force":[{}],"leaves":{},"rearm":{},"roused":{}}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -62,6 +62,7 @@ pub fn catalog(g: &Game) -> String {
             u.nation,
             u.stage,
             u.stride,
+            u.wild,
             u.force.map(|f| f.to_string()).join(","),
             u.leaves,
             list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]"))),
@@ -98,11 +99,11 @@ pub fn catalog(g: &Game) -> String {
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
         format!(
-            r#"{{"key":"{key}","name":"{}","size":{},"streets":{},"port":{},"levels":{},"fort":{},"oasis":{},"hex":{}}}"#,
+            r#"{{"key":"{key}","name":"{}","size":{},"streets":{},"port":{},"levels":{},"fort":{},"wheat":{},"oasis":{},"hex":{}}}"#,
             t.name,
             t.size,
             if r.streets.on { t.streets } else { 0 },
-            t.port, t.levels, t.fort, t.oasis, m.hex
+            t.port, t.levels, t.fort, t.wheat, t.oasis, m.hex
         )
     });
     let mut out = String::from("{");
@@ -320,6 +321,8 @@ pub fn catalog(g: &Game) -> String {
         ("heliFlights", r.heli.weight / r.heli.lift),
         ("heliPace", r.heli.pace),
         ("heliLoad", r.heli.load),
+        ("volley", r.wild.most),
+        ("steady", r.wild.steady),
     ] {
         put(k, v.to_string());
     }

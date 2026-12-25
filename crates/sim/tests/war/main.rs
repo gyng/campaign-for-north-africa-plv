@@ -14,6 +14,7 @@ mod squadrons;
 mod streets;
 mod supply;
 mod view;
+mod wild;
 mod works;
 
 use cna_sim::data::{rules, theatres, Arm, AMMO, FUEL, STORES, WATER};

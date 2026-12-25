@@ -1,0 +1,458 @@
+# From the day the guns came to Campion, 2 November 1932, to the day after Major Meredith was called back. All of it is new.
+# Who was there, the guns, the rounds and the dates: the articles on Wikipedia, in Australian Geographic and in Scientific American.
+# How many emus were in each mob, and where, nobody wrote down. A point of emus is about 100 birds, and a ton of ammunition 100
+# rounds. The farmers with rifles are ours: there were such men, but no list of them.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+# Rain had scattered the birds in October. November was dry, and it got hot.
+weather = [0.55, 0.3, 0, 0.15]
+seasons = [[0, 0.75, 0, 0, 0.25], [3, 0.5, 0.35, 0, 0.15], [7, 0.35, 0.6, 0, 0.05]]
+dug = [0.5, 0]
+sit = [0, 0]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+men = 100
+# Without a stalk of wheat left there is nothing to defend.
+beaten = [["northcampion", "southcampion", "eastcampion", "laketop", "brownhill", "siding", "gimlet", "saltlake", "sandplain", "fence", "morrel", "granite", "goldroad", "northwalgoolan", "rock", "goldfields"], []]
+
+[scenario.emu]
+name = "Emu War"
+about = "Some 20,000 emus are in the wheat round Campion and Walgoolan. The army sends a major, two men, two Lewis guns and 10,000 rounds."
+from = "1932-11-02"
+to = "1932-12-10"
+stages = 13
+goal = ["Save at least half of the wheat", "Eat more than half of the wheat"]
+axis = ["campion", "walgoolan", "burracoppin", "westonia", "carrabin", "lakebrown", "warralakin", "northcampion", "southcampion", "eastcampion", "laketop", "brownhill", "siding", "gimlet", "saltlake", "sandplain", "fence", "morrel", "granite", "goldroad", "northwalgoolan", "rock", "goldfields", "campiondam", "northsoak", "lakesoak", "fencewell", "gimletdam", "goldsoak", "southdam"]
+results = [["wheat 0.66"], ["wheat 0.57"], ["wheat 0.5"], ["wheat 0.42"], ["wheat 0.32"]]
+endings = ["The harvest is in, and most of the emus have left the district.",
+  "Most of the wheat is saved. The emus are still there.",
+  "Half of the wheat is saved. Both sides claim it as a success.",
+  "The guns go home. The emus stay, and so do their appetites.",
+  "Most of the wheat has been eaten. The army has suffered no casualties.",
+  "There is no harvest. The emus hold the field."]
+trucks = [0, 0]
+wings = [0, 0]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# The Defence Minister called the guns back on 8 November, after a week of bad news, and sent them again from the 13th. Here
+# they only stay if the first week goes much better than it did.
+[event.emu.praise]
+when = ["beaten 1 0.18", "without recall"]
+tell = "The minister tells Parliament that the guns are doing good work. They may stay."
+head = "Guns to stay at Campion"
+at = "campion"
+good = 0
+[event.emu.recall]
+when = ["stage 2", "without praise"]
+does = ["recall gun1 gun2 lorry"]
+tell = "Questions in Parliament. The minister withdraws the guns. The emus have not been asked for a statement."
+head = "Guns withdrawn from the wheat belt"
+at = "campion"
+good = 1
+[event.emu.again]
+when = ["stage 3.6", "after recall"]
+does = ["send gun1 gun2 lorry"]
+tell = "The farmers have asked again, and the Premier with them. The guns are back, with the rounds that were left."
+head = "Guns return to the emu front"
+at = "walgoolan"
+good = 0
+# A cameraman of Fox Movietone went with them.
+[event.emu.film]
+when = ["stage 0.7"]
+tell = "A newsreel cameraman has joined the column. He asks both sides to come closer."
+head = "Newsreel man at the front"
+at = "campion"
+good = 2
+# The West came into the wheat as the inland dried out.
+[event.emu.drought]
+when = ["stage 4.2"]
+tell = "It is hot, and the soaks in the east are dry. Settlers report more emus on the way, in good order and thousands strong."
+head = "Fresh mobs cross from the east"
+at = "@118.8,-31.1"
+good = 1
+[event.emu.half]
+when = ["stage 1"]
+tell = "The settlers have put the loss of wheat into figures. The figures have been sent to Perth."
+head = "Settlers count their losses"
+at = "burracoppin"
+good = 2
+
+# The rounds that came by rail. With what the guns and the farmers carry it is 10,000, and nobody sends more.
+[stock.emu.campion]
+side = 0
+base = "railhead"
+at = "campion"
+goods = [300, 30, 400, 200]
+[stock.emu.walgoolan]
+side = 0
+base = "railhead"
+at = "walgoolan"
+goods = [300, 20, 400, 200]
+[stock.emu.burracoppin]
+side = 0
+base = "railhead"
+at = "burracoppin"
+goods = [200, 8, 300, 200]
+
+# --- The Seventh Heavy Battery, Royal Australian Artillery: Major Meredith, a sergeant and a gunner. ---
+[unit.emu.gun1]
+name = "No. 1 Lewis gun"
+short = "Gun 1"
+side = 0
+nation = "australian"
+kind = "motor"
+force = [1, 0, 2, 0, 0]
+morale = 3
+at = "campion"
+
+[unit.emu.gun2]
+name = "No. 2 Lewis gun"
+short = "Gun 2"
+side = 0
+nation = "australian"
+kind = "motor"
+force = [1, 0, 2, 0, 0]
+morale = 3
+at = "campion"
+
+# One gun was put on a lorry. It was too slow for the birds and too rough for the gunner. Here it is a third one.
+[unit.emu.lorry]
+name = "Gun lorry"
+short = "Lorry"
+side = 0
+nation = "australian"
+kind = "motor"
+force = [0.5, 0, 1, 0, 0]
+morale = 1
+at = "campion"
+size = 1
+stage = 1
+stride = 1.3
+
+# --- The settlers, many of them soldiers of the last war. ---
+[unit.emu.north]
+name = "Campion settlers"
+short = "Campion"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "northcampion"
+
+[unit.emu.south]
+name = "South Campion settlers"
+short = "S Camp"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "southcampion"
+
+[unit.emu.brown]
+name = "Lake Brown settlers"
+short = "L Brown"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "brownhill"
+
+[unit.emu.morrel]
+name = "Morrel settlers"
+short = "Morrel"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "morrel"
+
+[unit.emu.walgoolan]
+name = "Walgoolan settlers"
+short = "Walg"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "northwalgoolan"
+
+[unit.emu.burra]
+name = "Burracoppin settlers"
+short = "Burra"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "rock"
+
+[unit.emu.westonia]
+name = "Westonia settlers"
+short = "Weston"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "goldroad"
+
+[unit.emu.warra]
+name = "Warralakin settlers"
+short = "Warra"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = 1
+at = "siding"
+
+# The men who kept up the fence, on horses and camels.
+[unit.emu.riders]
+name = "Boundary riders"
+short = "Riders"
+side = 0
+nation = "australian"
+kind = "foot"
+force = [1.5, 0, 0, 0, 0]
+morale = 2
+at = "fencewell"
+stride = 1.6
+
+
+# --- The emus. ---
+[unit.emu.first]
+name = "First Mob"
+short = "Mob 1"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [14, 0, 0, 0, 0]
+morale = 2
+at = "@118.62,-31.08"
+wild = true
+stride = 1.6
+
+[unit.emu.second]
+name = "Second Mob"
+short = "Mob 2"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = 2
+at = "@118.66,-31.11"
+wild = true
+stride = 1.6
+
+[unit.emu.third]
+name = "Third Mob"
+short = "Mob 3"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = 2
+at = "@118.79,-31.05"
+wild = true
+stride = 1.6
+
+[unit.emu.fourth]
+name = "Fourth Mob"
+short = "Mob 4"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = 2
+at = "@118.8,-31.12"
+wild = true
+stride = 1.6
+
+[unit.emu.fifth]
+name = "Fifth Mob"
+short = "Mob 5"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [9, 0, 0, 0, 0]
+morale = 2
+at = "@118.6,-30.95"
+wild = true
+stride = 1.6
+
+[unit.emu.sixth]
+name = "Sixth Mob"
+short = "Mob 6"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = 2
+at = "@118.72,-30.96"
+wild = true
+stride = 1.6
+
+[unit.emu.seventh]
+name = "Seventh Mob"
+short = "Mob 7"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [9, 0, 0, 0, 0]
+morale = 2
+at = "@118.56,-31.17"
+wild = true
+stride = 1.6
+
+[unit.emu.eighth]
+name = "Eighth Mob"
+short = "Mob 8"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = 2
+at = "@118.78,-31.22"
+wild = true
+stride = 1.6
+
+[unit.emu.ninth]
+name = "Ninth Mob"
+short = "Mob 9"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [9, 0, 0, 0, 0]
+morale = 2
+at = "@118.72,-31.24"
+wild = true
+stride = 1.6
+
+[unit.emu.tenth]
+name = "Tenth Mob"
+short = "Mob 10"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [8, 0, 0, 0, 0]
+morale = 2
+at = "@118.55,-31.24"
+wild = true
+stride = 1.6
+
+[unit.emu.eleventh]
+name = "Eleventh Mob"
+short = "Mob 11"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [8, 0, 0, 0, 0]
+morale = 2
+at = "@118.27,-31.25"
+wild = true
+stride = 1.6
+
+[unit.emu.twelfth]
+name = "Twelfth Mob"
+short = "Mob 12"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [9, 0, 0, 0, 0]
+morale = 2
+at = "@118.62,-31.27"
+wild = true
+stride = 1.6
+
+# Those that the heat drove in from the east in the middle of November.
+[unit.emu.thirteenth]
+name = "Thirteenth Mob"
+short = "Mob 13"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [14, 0, 0, 0, 0]
+morale = 2
+at = "@118.84,-31.0"
+wild = true
+stride = 1.6
+stage = 4
+
+[unit.emu.fourteenth]
+name = "Fourteenth Mob"
+short = "Mob 14"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = 2
+at = "@118.84,-31.15"
+wild = true
+stride = 1.6
+stage = 4
+
+[unit.emu.fifteenth]
+name = "Fifteenth Mob"
+short = "Mob 15"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = 2
+at = "@118.84,-31.27"
+wild = true
+stride = 1.6
+stage = 5
+
+[unit.emu.sixteenth]
+name = "Sixteenth Mob"
+short = "Mob 16"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = 2
+at = "@118.83,-31.42"
+wild = true
+stride = 1.6
+stage = 6
+
+[unit.emu.seventeenth]
+name = "Seventeenth Mob"
+short = "Mob 17"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = 2
+at = "@118.7,-30.925"
+wild = true
+stride = 1.6
+stage = 7
+
+[unit.emu.eighteenth]
+name = "Eighteenth Mob"
+short = "Mob 18"
+side = 1
+nation = "emu"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = 2
+at = "@118.84,-31.08"
+wild = true
+stride = 1.6
+stage = 8
+

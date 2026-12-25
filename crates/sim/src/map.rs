@@ -36,6 +36,8 @@ pub struct Town {
     pub size: usize,
     /// How dense its houses are, 0 to 3. Above 0 it is fought for as in `streets.rs`.
     pub streets: usize,
+    /// The wheat that was sown there, or 0. See `wild.rs`.
+    pub wheat: f32,
     pub oasis: bool,
     pub worth: f32,
 }
@@ -263,6 +265,7 @@ impl Map {
                 fort: t.fort,
                 size: t.size,
                 streets: t.streets,
+                wheat: t.wheat,
                 oasis: t.oasis,
                 worth: t.worth,
             });

@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 17] = [
+const THEATRES: [(&str, &str); 18] = [
     (
         "africa",
         files!(
@@ -171,6 +171,10 @@ const THEATRES: [(&str, &str); 17] = [
             "island/campaign"
         ),
     ),
+    (
+        "emu",
+        files!("emu/theatre", "emu/map", "emu/units", "emu/campaign"),
+    ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
 const MARK: &str = "#### ";
@@ -237,6 +241,7 @@ row!(TownRow {
     size: usize,
     streets: usize,
     fort: f32,
+    wheat: f32,
     oasis: bool,
     worth: f32,
 });
@@ -456,6 +461,29 @@ row!(Guerrillas {
     cut: f32,
     harm: f32,
     worth: f32,
+});
+row!(WildRow {
+    bite: f32,
+    feed: f32,
+    drink: f32,
+    thirst: f32,
+    rifles: f32,
+    guns: f32,
+    burst: f32,
+    tire: f32,
+    most: f32,
+    half: f32,
+    scrub: f32,
+    aim: [f32; 2],
+    steady: f32,
+    fright: f32,
+    shake: f32,
+    bolts: i32,
+    splits: f32,
+    least: f32,
+    jam: f32,
+    jam_secs: f32,
+    beat: i32,
 });
 row!(Streets {
     on: bool,
@@ -695,6 +723,8 @@ pub struct UnitRow {
     pub stage: u32,
     /// It comes by air, and waits for the weather.
     pub lift: bool,
+    /// Animals: they need no supplies, hold no ground, and eat wheat. See `wild.rs`.
+    pub wild: bool,
     /// The stage in which it is sent to another front, or 0.
     pub leaves: u32,
     /// Points of morale that it lacks until it has trained.
@@ -833,6 +863,7 @@ pub struct Rules {
     pub guerrillas: Guerrillas,
     pub bombing: Bombing,
     pub streets: Streets,
+    pub wild: WildRow,
     pub heli: Heli,
     pub bands: Vec<BandRow>,
     /// See `event.rs`.
@@ -919,6 +950,7 @@ impl Rules {
                 skis: t.get("skis")?,
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
+                wild: t.get("wild")?,
                 leaves: t.get("leaves")?,
                 green: t.get("green")?,
                 rearm,
@@ -1099,6 +1131,7 @@ impl Rules {
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
             bombing: Bombing::read(&one("bombing")?)?,
             streets: Streets::read(&one("streets")?)?,
+            wild: WildRow::read(&one("wild")?)?,
             heli: Heli::read(&one("heli")?)?,
             bands,
             happenings,

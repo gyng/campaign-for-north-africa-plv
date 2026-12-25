@@ -404,6 +404,10 @@ impl Game {
             if self.units[u].gone {
                 continue;
             }
+            if self.units[u].wild() {
+                self.graze(u, part);
+                continue;
+            }
             let (hex, side) = (self.units[u].hex, self.units[u].side);
             let carries = self.units[u].carries();
             let near = |d: &Dump| self.drawn_from(d, hex, side);

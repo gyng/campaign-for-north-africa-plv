@@ -30,6 +30,8 @@ pub enum Term {
     /// So many of these units are lost, broken, shut in by the enemy, or below half of their strength. They are rows of
     /// `Rules::units`.
     Down(usize, Vec<usize>),
+    /// At least this share of all the wheat is left. See `wild.rs`.
+    Wheat(f32),
 }
 
 /// One thing that it does.
@@ -47,6 +49,8 @@ pub enum Act {
     Rest(usize, u32),
     /// Units that wait for this may come.
     Send(Vec<usize>),
+    /// Units go home at once.
+    Recall(Vec<usize>),
     /// No road, bridge or railway at a place, for so many stages.
     Break(String, f32),
     Mend(String),
@@ -143,6 +147,7 @@ impl Term {
                     3,
                 )
             }
+            "wheat" => (Term::Wheat(number(rest.first())?), 1),
             "down" => (
                 Term::Down(number(rest.first())?, all(many, &names.unit)?),
                 rest.len(),
@@ -166,6 +171,7 @@ impl Act {
             "inflow" => (Act::Inflow(of?, number(much)?), 2),
             "rest" => (Act::Rest(of?, number(much)?), 2),
             "send" => (Act::Send(all(rest, &names.unit)?), rest.len()),
+            "recall" => (Act::Recall(all(rest, &names.unit)?), rest.len()),
             "break" => (Act::Break(place(rest.first()?)?, number(much)?), 2),
             "mend" => (Act::Mend(place(rest.first()?)?), 1),
             "helis" => (Act::Helis(of?, number(much)?), 2),
@@ -239,6 +245,8 @@ pub struct Course {
     pub rest: [u32; 2],
     /// Rows of `Rules::units` that have been sent for.
     pub sent: Vec<usize>,
+    /// Rows of units that were recalled, and can be sent for again.
+    pub away: Vec<usize>,
     /// Hexes without roads and rails, and the seconds until they are mended.
     pub broken: Vec<(usize, f32)>,
     /// Goes up when `broken` changes, for whoever remembers what a step costs.
@@ -262,6 +270,7 @@ impl Course {
             carried: [0.0; 2],
             rest: [0; 2],
             sent: vec![],
+            away: vec![],
             broken: vec![],
             breaks: 0,
             most: vec![],
@@ -349,6 +358,7 @@ impl Game {
             Term::After(event) => self.course.done[*event],
             Term::Without(event) => !self.course.done[*event],
             Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
+            Term::Wheat(least) => self.harvest() >= *least,
             Term::Down(many, rows) => {
                 let down = |row: &&usize| {
                     let mut there = self.units.iter().filter(|u| u.row == **row).peekable();
@@ -400,7 +410,35 @@ impl Game {
             }
             Act::Dry(towns) => c.dry.extend(towns),
             Act::Rest(side, stages) => c.rest[*side] = stage + stages,
-            Act::Send(units) => c.sent.extend(units),
+            Act::Send(units) => {
+                c.sent.extend(units);
+                let (back, away) = c.away.iter().partition(|r| units.contains(r));
+                c.away = away;
+                let back: Vec<usize> = back;
+                for row in back {
+                    self.send_again(row);
+                }
+            }
+            Act::Recall(rows) => {
+                for u in 0..self.units.len() {
+                    let unit = &self.units[u];
+                    if unit.gone || !rows.contains(&unit.row) {
+                        continue;
+                    }
+                    let (hex, side) = (unit.hex, unit.side);
+                    // What it has with it stays in the nearest dump.
+                    if let Some(d) = unit.dump {
+                        let left = std::mem::take(&mut self.units[u].stock);
+                        for (have, more) in self.dumps[d].goods.iter_mut().zip(left) {
+                            *have += more;
+                        }
+                    }
+                    self.units[u].gone = true;
+                    self.units[u].halt();
+                    self.course.away.push(self.units[u].row);
+                    self.tell(What::Left, side, hex, u as f32, 0.0);
+                }
+            }
             Act::Break(at, stages) => {
                 let hex = self.map.place(at);
                 self.course.broken.retain(|b| b.0 != hex);
@@ -415,6 +453,23 @@ impl Game {
             }
         }
         false
+    }
+    /// A unit that was recalled comes again, as strong as it went, and draws what it needs from the dump there.
+    fn send_again(&mut self, row: usize) {
+        let Some(u) = self.units.iter().position(|u| u.row == row && u.group == 0) else {
+            return;
+        };
+        let side = self.units[u].side;
+        let hex = self.map.place(&rules().units[row].at);
+        let hex = if self.enemy_on(hex, side) {
+            self.safe_end(side)
+        } else {
+            hex
+        };
+        let unit = &mut self.units[u];
+        (unit.gone, unit.hex, unit.from) = (false, hex, hex);
+        (unit.effort, unit.cohesion, unit.still) = (0.0, 0.0, 0.0);
+        self.tell(What::Arrived, side, hex, u as f32, 0.0);
     }
     /// Whether an event has left a hex without its roads, bridges and rails.
     pub fn broken(&self, hex: usize) -> bool {

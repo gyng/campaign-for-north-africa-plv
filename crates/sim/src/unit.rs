@@ -221,7 +221,7 @@ impl Unit {
     pub fn gait(&self) -> Gait {
         if self.wheels() {
             Gait::Wheels
-        } else if rules().way.ski > 0.0 && rules().units[self.row].skis {
+        } else if rules().way.ski > 0.0 && (rules().units[self.row].skis || self.wild()) {
             Gait::Skis
         } else {
             Gait::Foot
@@ -273,6 +273,10 @@ impl Unit {
     }
     /// Tons it fires in a round.
     pub fn salvo(&self) -> f32 {
+        let burst = rules().wild.burst;
+        if burst > 0.0 {
+            return self.fire() * burst;
+        }
         self.points() * rules().supply.ammo
     }
     /// Tons it uses in a stage just by being there.

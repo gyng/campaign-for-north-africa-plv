@@ -207,7 +207,8 @@ impl Game {
             h.num(b.0);
             h.all(&[b.1]);
         }
-        // Both are empty in a war without such events.
+        // All three are empty in a war without such events.
+        c.away.iter().for_each(|&r| h.num(r));
         for m in &c.most {
             h.num(m.0);
             h.all(&[m.1]);
@@ -273,6 +274,13 @@ impl Game {
             for q in &self.quarters {
                 h.num(q.by);
                 h.all(&[q.grip, q.rubble]);
+            }
+        }
+        if self.has_wild() {
+            h.all(&self.crops);
+            for j in &self.jams {
+                h.num(j.0);
+                h.all(&[j.1]);
             }
         }
         for f in &self.forming {

@@ -1,0 +1,6 @@
+# Guns that stand in the panel of a unit: the name, and an article in Wikipedia.
+[[kit]]
+nation = "commonwealth"
+guns = ["Lewis guns", "Lewis gun"]
+at = ["None", "Lewis gun"]
+cars = ["None", "Lewis gun"]

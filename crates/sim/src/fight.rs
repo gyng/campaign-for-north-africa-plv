@@ -164,6 +164,9 @@ impl Game {
     fn weigh(&self, from: &[usize], hex: usize, side: usize, guess: bool) -> Odds {
         let f = &rules().fight;
         let from = &self.in_front(from, hex)[..];
+        if self.has_wild() {
+            return self.aim_odds(from, hex);
+        }
         let foe = self.units_on(hex, 1 - side);
         let sum = |list: &[usize], raw: fn(&Unit) -> f32| {
             list.iter().map(|&u| raw(&self.units[u])).sum::<f32>()
@@ -253,6 +256,9 @@ impl Game {
         let foe = self.units_on(hex, 1 - side);
         if from.is_empty() || foe.is_empty() {
             return;
+        }
+        if self.has_wild() {
+            return self.volley(b, &from, &foe);
         }
         for &u in &foe {
             self.units[u].hot = f.round_secs + 2.0;

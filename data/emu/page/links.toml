@@ -1,0 +1,17 @@
+# Articles in Wikipedia on what the game names. `node tools/wiki.mjs` asks Wikipedia whether each one is still there.
+[unit]
+"No. 1 Lewis gun" = "Lewis gun"
+"No. 2 Lewis gun" = "Lewis gun"
+"Boundary riders" = "Rabbit-proof fence"
+"First Mob" = "Emu"
+
+[war]
+emu = "Emu War"
+
+[town]
+Campion = "Campion, Western Australia"
+Walgoolan = "Walgoolan, Western Australia"
+Burracoppin = "Burracoppin, Western Australia"
+Westonia = "Westonia, Western Australia"
+Carrabin = "Carrabin, Western Australia"
+"Lake Brown" = "Lake Brown, Western Australia"
