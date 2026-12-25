@@ -1,0 +1,894 @@
+# Hesse and the country round it, from the Rhine at Bonn to the Thuringian Forest. Points are [longitude, latitude], and a hex is
+# 3 km. The Rhine, the Moselle, the Main, the Werra with the Weser, the Lahn, the Eder, the lower Fulda and the border were simplified from
+# Natural Earth 1:10m, which is in the public domain. The upper Fulda, the small streams, the edges of hills and woods, the
+# roads were placed by hand along the towns, whose places are from their articles on Wikipedia. They are good to a
+# hex or two. All of it is new.
+
+[map]
+west = 7.0
+north = 51.42
+cols = 88
+rows = 74
+km_lon = 70.7
+km_lat = 111.25
+hex_km = 3
+
+[shape.land]
+points = [[6.5, 52.0], [11.3, 52.0], [11.3, 49.2], [6.5, 49.2]]
+
+# --- Most of it is fields in strips ("clear"). Later shapes paint over earlier ones. ---
+# Hills under woods and pasture, where the farms stop: the old volcanoes and the edge of the slate mountains.
+[ground.westerwald]
+kind = "rough"
+points = [[7.5, 50.72], [7.75, 50.8], [8.05, 50.8], [8.3, 50.68], [8.25, 50.55], [8.0, 50.5], [7.7, 50.52], [7.52, 50.6]]
+[ground.sauerland]
+kind = "wood"
+points = [[7.0, 51.42], [7.0, 51.05], [7.35, 50.88], [7.8, 50.95], [8.05, 50.95], [8.3, 50.8], [8.62, 50.93], [8.7, 51.12], [8.62, 51.42]]
+[ground.rothaar]
+kind = "mountain"
+points = [[8.12, 50.95], [8.3, 50.9], [8.45, 51.0], [8.65, 51.18], [8.55, 51.3], [8.3, 51.2], [8.12, 51.08]]
+[ground.siegerland]
+kind = "rough"
+points = [[7.9, 50.85], [8.1, 50.85], [8.12, 50.92], [7.92, 50.93]]
+[ground.kellerwald]
+kind = "wood"
+points = [[8.92, 51.17], [9.12, 51.14], [9.16, 51.0], [9.05, 50.95], [8.9, 51.02], [8.82, 51.1]]
+[ground.burgwald]
+kind = "wood"
+points = [[8.7, 51.0], [8.86, 51.0], [8.9, 50.88], [8.76, 50.88], [8.68, 50.93]]
+[ground.gladenbach]
+kind = "wood"
+points = [[8.35, 50.88], [8.62, 50.9], [8.7, 50.78], [8.6, 50.65], [8.38, 50.63], [8.3, 50.72]]
+[ground.habichtswald]
+kind = "wood"
+points = [[9.2, 51.4], [9.36, 51.38], [9.42, 51.27], [9.32, 51.2], [9.15, 51.25]]
+[ground.reinhardswald]
+kind = "wood"
+points = [[9.5, 51.42], [9.6, 51.42], [9.62, 51.35], [9.52, 51.36]]
+[ground.kaufungen]
+kind = "wood"
+points = [[9.62, 51.35], [9.85, 51.33], [9.9, 51.22], [9.72, 51.23], [9.58, 51.25]]
+[ground.meissner]
+kind = "rough"
+points = [[9.8, 51.26], [9.93, 51.25], [9.92, 51.15], [9.8, 51.15]]
+[ground.stoelzing]
+kind = "wood"
+points = [[9.58, 51.12], [9.78, 51.15], [9.85, 51.05], [9.72, 51.03], [9.58, 51.05]]
+[ground.seulingswald]
+kind = "wood"
+points = [[9.8, 50.95], [9.95, 50.96], [9.98, 50.9], [9.9, 50.86], [9.8, 50.86]]
+[ground.knuell]
+kind = "rough"
+points = [[9.32, 50.97], [9.48, 50.98], [9.58, 50.92], [9.55, 50.82], [9.4, 50.82], [9.3, 50.88]]
+[ground.vogelsberg]
+kind = "rough"
+points = [[9.0, 50.6], [9.12, 50.67], [9.3, 50.65], [9.42, 50.58], [9.45, 50.45], [9.35, 50.38], [9.15, 50.37], [9.02, 50.45]]
+# The Oberwald, its top.
+[ground.oberwald]
+kind = "wood"
+points = [[9.18, 50.57], [9.3, 50.56], [9.34, 50.48], [9.25, 50.45], [9.15, 50.48]]
+[ground.buedinger]
+kind = "wood"
+points = [[9.12, 50.36], [9.32, 50.38], [9.42, 50.32], [9.35, 50.24], [9.18, 50.24]]
+[ground.rhoen]
+kind = "rough"
+points = [[9.85, 50.62], [10.0, 50.65], [10.12, 50.6], [10.18, 50.48], [10.08, 50.35], [9.95, 50.3], [9.8, 50.36], [9.82, 50.5]]
+[ground.high_rhoen]
+kind = "mountain"
+points = [[9.92, 50.54], [10.02, 50.55], [10.07, 50.45], [9.98, 50.38], [9.9, 50.42]]
+[ground.brueckenau]
+kind = "wood"
+points = [[9.68, 50.38], [9.85, 50.34], [9.9, 50.24], [9.72, 50.18], [9.6, 50.25]]
+[ground.spessart]
+kind = "wood"
+points = [[9.22, 50.17], [9.4, 50.23], [9.58, 50.22], [9.62, 50.08], [9.56, 50.03], [9.52, 49.97], [9.55, 49.88], [9.5, 49.82], [9.3, 49.8], [9.2, 49.9], [9.22, 50.03], [9.14, 50.08]]
+[ground.odenwald]
+kind = "wood"
+points = [[8.7, 49.85], [8.95, 49.85], [9.1, 49.78], [9.15, 49.6], [8.68, 49.6]]
+[ground.odenwald_w]
+kind = "wood"
+points = [[9.2, 49.75], [9.4, 49.76], [9.45, 49.6], [9.2, 49.6]]
+[ground.taunus]
+kind = "wood"
+points = [[7.8, 50.1], [7.92, 50.2], [8.2, 50.24], [8.45, 50.35], [8.58, 50.38], [8.62, 50.3], [8.5, 50.2], [8.3, 50.14], [8.05, 50.1], [7.9, 50.05]]
+[ground.feldberg]
+kind = "mountain"
+points = [[8.38, 50.26], [8.5, 50.27], [8.5, 50.21], [8.38, 50.2]]
+[ground.nastaetten]
+kind = "rough"
+points = [[7.72, 50.3], [8.0, 50.32], [8.02, 50.24], [7.82, 50.16], [7.74, 50.18]]
+[ground.hunsrueck]
+kind = "wood"
+points = [[7.0, 49.95], [7.3, 50.05], [7.5, 50.2], [7.62, 50.16], [7.68, 50.06], [7.78, 50.0], [7.68, 49.93], [7.4, 49.85], [7.0, 49.7]]
+[ground.eifel]
+kind = "rough"
+points = [[7.0, 50.6], [7.12, 50.58], [7.25, 50.45], [7.35, 50.35], [7.3, 50.25], [7.0, 50.2]]
+[ground.donnersberg]
+kind = "rough"
+points = [[7.5, 49.75], [7.8, 49.76], [7.95, 49.68], [7.9, 49.55], [7.5, 49.55]]
+[ground.siebengebirge]
+kind = "wood"
+points = [[7.22, 50.68], [7.36, 50.7], [7.4, 50.55], [7.3, 50.58]]
+# The south of East Germany: the forest that shuts off Thuringia, and the hills along the Werra.
+[ground.thuringian_forest]
+kind = "mountain"
+points = [[10.28, 50.95], [10.4, 50.93], [10.62, 50.82], [10.9, 50.68], [10.9, 50.5], [10.72, 50.56], [10.55, 50.68], [10.4, 50.78], [10.3, 50.88]]
+[ground.hainich]
+kind = "wood"
+points = [[10.3, 51.17], [10.42, 51.14], [10.52, 51.05], [10.4, 51.03], [10.3, 51.08]]
+[ground.eichsfeld]
+kind = "rough"
+points = [[10.02, 51.3], [10.25, 51.3], [10.3, 51.2], [10.15, 51.22], [10.05, 51.24]]
+[ground.grabfeld_woods]
+kind = "wood"
+points = [[10.12, 50.72], [10.28, 50.75], [10.33, 50.65], [10.25, 50.6], [10.12, 50.64]]
+[ground.hassberge]
+kind = "wood"
+points = [[10.35, 50.22], [10.52, 50.24], [10.75, 50.12], [10.68, 50.04], [10.5, 50.1]]
+[ground.steigerwald]
+kind = "wood"
+points = [[10.35, 49.92], [10.5, 49.95], [10.62, 49.85], [10.5, 49.68], [10.35, 49.75]]
+[ground.gramschatz]
+kind = "wood"
+points = [[9.87, 49.97], [10.0, 49.97], [10.03, 49.9], [9.9, 49.88]]
+
+# --- Water. Vehicles cross it only on a bridge or where engineers have laid one. ---
+[river.rhine]
+points = [[8.33, 49.5], [8.36, 49.664], [8.379, 49.71], [8.45, 49.73], [8.476, 49.767], [8.416, 49.778], [8.34, 49.891], [8.335, 49.959], [8.255, 50.035], [8.201, 50.046], [8.048, 50.018], [7.962, 49.983], [7.878, 49.973], [7.85, 50.011], [7.765, 50.064], [7.723, 50.124], [7.72, 50.158], [7.651, 50.179], [7.6, 50.25], [7.62, 50.32], [7.613, 50.384], [7.581, 50.411], [7.463, 50.425], [7.387, 50.449], [7.333, 50.487], [7.269, 50.567], [7.213, 50.596], [7.205, 50.651], [7.175, 50.699], [7.106, 50.74], [7.043, 50.78], [6.976, 50.84], [6.9, 50.9]]
+[river.mosel]
+points = [[6.95, 50.1], [7.13, 50.09], [7.188, 50.103], [7.23, 50.151], [7.36, 50.185], [7.449, 50.233], [7.463, 50.309], [7.53, 50.32], [7.606, 50.364]]
+[river.main]
+points = [[10.95, 49.92], [10.836, 49.92], [10.725, 49.96], [10.549, 50.005], [10.491, 50.034], [10.375, 50.014], [10.28, 50.03], [10.2, 50.02], [10.175, 49.96], [10.176, 49.918], [10.19, 49.857], [10.213, 49.803], [10.157, 49.76], [10.121, 49.692], [10.06, 49.667], [9.985, 49.71], [9.92, 49.77], [9.86, 49.83], [9.84, 49.883], [9.79, 49.949], [9.758, 50.0], [9.7, 50.038], [9.62, 50.03], [9.57, 49.98], [9.603, 49.872], [9.61, 49.797], [9.557, 49.778], [9.491, 49.795], [9.34, 49.783], [9.248, 49.705], [9.185, 49.743], [9.177, 49.79], [9.139, 49.83], [9.13, 49.9], [9.107, 49.952], [9.068, 49.984], [9.032, 50.021], [8.98, 50.05], [8.947, 50.09], [8.888, 50.12], [8.8, 50.12], [8.761, 50.1], [8.65, 50.095], [8.549, 50.08], [8.467, 50.027], [8.421, 50.006], [8.292, 49.993]]
+[river.werra]
+points = [[10.95, 50.4], [10.799, 50.413], [10.646, 50.453], [10.609, 50.507], [10.45, 50.52], [10.39, 50.56], [10.368, 50.624], [10.33, 50.7], [10.3, 50.767], [10.24, 50.83], [10.15, 50.85], [10.05, 50.85], [9.979, 50.86], [10.03, 50.93], [10.07, 50.961], [10.11, 51.0], [10.22, 51.02], [10.27, 51.07], [10.275, 51.1], [10.18, 51.145], [10.16, 51.18], [10.06, 51.192], [9.99, 51.235], [9.985, 51.27], [9.95, 51.31], [9.88, 51.335], [9.8, 51.385], [9.65, 51.43], [9.63, 51.5]]
+[river.fulda]
+points = [[9.8, 50.46], [9.7, 50.49], [9.63, 50.55], [9.62, 50.61], [9.61, 50.68], [9.62, 50.76], [9.65, 50.82], [9.745, 50.86], [9.77, 50.91], [9.75, 50.97], [9.7, 51.01], [9.6, 51.07], [9.57, 51.13], [9.5, 51.18], [9.443, 51.2], [9.5, 51.27], [9.53, 51.32], [9.571, 51.361], [9.633, 51.401], [9.65, 51.43]]
+[river.eder]
+points = [[8.86, 51.12], [8.889, 51.147], [8.903, 51.192], [8.988, 51.183], [9.041, 51.196], [9.125, 51.175], [9.247, 51.15], [9.344, 51.14], [9.419, 51.16], [9.443, 51.2]]
+[river.lahn]
+points = [[8.74, 50.9], [8.79, 50.85], [8.79, 50.78], [8.745, 50.72], [8.702, 50.662], [8.64, 50.59], [8.5, 50.565], [8.341, 50.545], [8.283, 50.525], [8.246, 50.439], [8.173, 50.406], [8.06, 50.4], [7.971, 50.357], [7.851, 50.323], [7.699, 50.339], [7.61, 50.318]]
+
+# Streams that a tank fords in an hour, and a lorry does not.
+[wadi.kinzig]
+points = [[9.6, 50.33], [9.5, 50.32], [9.4, 50.29], [9.29, 50.25], [9.18, 50.2], [9.05, 50.17], [8.95, 50.14]]
+[wadi.nidda]
+points = [[9.2, 50.45], [9.05, 50.41], [8.98, 50.35], [8.88, 50.3], [8.8, 50.24], [8.7, 50.18], [8.58, 50.11]]
+[wadi.saale]
+points = [[10.4, 50.3], [10.22, 50.31], [10.12, 50.25], [10.08, 50.18], [9.98, 50.13], [9.88, 50.1], [9.75, 50.06]]
+[wadi.sinn]
+points = [[9.82, 50.32], [9.72, 50.24], [9.66, 50.15], [9.7, 50.07]]
+[wadi.haune]
+points = [[9.78, 50.6], [9.76, 50.68], [9.72, 50.76], [9.71, 50.83]]
+[wadi.ulster]
+points = [[10.0, 50.56], [9.98, 50.65], [9.96, 50.72], [9.99, 50.8], [10.02, 50.84]]
+[wadi.schwalm]
+points = [[9.28, 50.74], [9.22, 50.82], [9.2, 50.92], [9.26, 51.0], [9.3, 51.08], [9.37, 51.13]]
+[wadi.ohm]
+points = [[9.1, 50.62], [9.02, 50.7], [8.98, 50.77], [8.9, 50.83], [8.81, 50.85]]
+[wadi.lauter]
+points = [[9.32, 50.62], [9.45, 50.65], [9.58, 50.68]]
+
+# What a town is when its own table does not say. worth: how much the computer wants it.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+
+# --- East Germany ---
+[town.eisenach]
+name = "Eisenach"
+at = [10.32, 50.98]
+size = 2
+worth = 1
+[town.meiningen]
+name = "Meiningen"
+at = [10.43, 50.57]
+size = 2
+worth = 1
+[town.salzungen]
+name = "Bad Salzungen"
+at = [10.24, 50.8]
+worth = 1
+[town.vacha]
+name = "Vacha"
+at = [10.03, 50.82]
+worth = 1
+[town.geisa]
+name = "Geisa"
+at = [9.985, 50.71]
+worth = 1
+[town.heiligenstadt]
+name = "Heiligenstadt"
+at = [10.13, 51.375]
+worth = 1
+[town.muehlhausen]
+name = "Mühlhausen"
+at = [10.45, 51.21]
+size = 2
+worth = 1
+[town.gotha]
+name = "Gotha"
+at = [10.67, 50.95]
+size = 2
+worth = 1
+[town.suhl]
+name = "Suhl"
+at = [10.67, 50.61]
+size = 2
+worth = 1
+[town.hildburghausen]
+name = "Hildburghausen"
+at = [10.7, 50.41]
+worth = 1
+
+# --- The border country of Hesse ---
+# The first town on the way west, between the Rhön and the Vogelsberg. The 11th Armored Cavalry had its barracks here.
+[town.fulda]
+name = "Fulda"
+at = [9.69, 50.55]
+size = 2
+worth = 7
+[town.huenfeld]
+name = "Hünfeld"
+at = [9.8, 50.68]
+worth = 2
+[town.hersfeld]
+name = "Bad Hersfeld"
+at = [9.69, 50.875]
+size = 2
+worth = 3
+[town.bebra]
+name = "Bebra"
+at = [9.8, 50.975]
+worth = 2
+[town.sontra]
+name = "Sontra"
+at = [9.94, 51.07]
+worth = 1
+[town.eschwege]
+name = "Eschwege"
+at = [10.04, 51.17]
+worth = 2
+[town.lichtenau]
+name = "Hessisch Lichtenau"
+at = [9.72, 51.2]
+worth = 2
+[town.kassel]
+name = "Kassel"
+at = [9.46, 51.315]
+size = 3
+fort = 0.5
+worth = 6
+[town.melsungen]
+name = "Melsungen"
+at = [9.53, 51.12]
+worth = 1
+[town.homberg]
+name = "Homberg"
+at = [9.41, 51.03]
+worth = 2
+[town.fritzlar]
+name = "Fritzlar"
+at = [9.27, 51.115]
+worth = 2
+[town.schwalmstadt]
+name = "Schwalmstadt"
+at = [9.18, 50.93]
+worth = 2
+[town.alsfeld]
+name = "Alsfeld"
+at = [9.26, 50.755]
+worth = 4
+[town.lauterbach]
+name = "Lauterbach"
+at = [9.4, 50.635]
+worth = 2
+[town.schluechtern]
+name = "Schlüchtern"
+at = [9.53, 50.35]
+worth = 3
+[town.gersfeld]
+name = "Gersfeld"
+at = [9.88, 50.47]
+worth = 1
+[town.brueckenau]
+name = "Bad Brückenau"
+at = [9.79, 50.3]
+worth = 1
+
+# --- The Lahn and the Wetterau ---
+[town.marburg]
+name = "Marburg"
+at = [8.75, 50.81]
+size = 2
+worth = 3
+[town.stadtallendorf]
+name = "Stadtallendorf"
+at = [9.02, 50.825]
+worth = 2
+[town.frankenberg]
+name = "Frankenberg"
+at = [8.8, 51.06]
+worth = 1
+[town.korbach]
+name = "Korbach"
+at = [8.87, 51.275]
+worth = 1
+# Behind it the ground is open all the way to Frankfurt.
+[town.giessen]
+name = "Giessen"
+at = [8.68, 50.575]
+size = 3
+worth = 8
+[town.wetzlar]
+name = "Wetzlar"
+at = [8.5, 50.54]
+size = 2
+worth = 4
+[town.gruenberg]
+name = "Grünberg"
+at = [8.96, 50.59]
+worth = 3
+[town.friedberg]
+name = "Friedberg"
+at = [8.755, 50.335]
+size = 2
+worth = 3
+[town.buedingen]
+name = "Büdingen"
+at = [9.11, 50.29]
+worth = 2
+[town.gelnhausen]
+name = "Gelnhausen"
+at = [9.19, 50.22]
+worth = 4
+
+# --- The Main ---
+[town.hanau]
+name = "Hanau"
+at = [8.93, 50.15]
+size = 2
+worth = 7
+# Banks, the largest airport of the continent, and more than half a million people. The headquarters of V Corps stood here.
+[town.frankfurt]
+name = "Frankfurt"
+at = [8.68, 50.12]
+size = 3
+fort = 0.5
+worth = 10
+# The airport, with the American air base on its other side.
+[town.rheinmain]
+name = "Rhein-Main"
+at = [8.57, 50.03]
+worth = 5
+[town.darmstadt]
+name = "Darmstadt"
+at = [8.65, 49.87]
+size = 2
+worth = 4
+[town.aschaffenburg]
+name = "Aschaffenburg"
+at = [9.15, 49.98]
+size = 2
+worth = 5
+[town.lohr]
+name = "Lohr"
+at = [9.59, 50.0]
+worth = 1
+[town.gemuenden]
+name = "Gemünden"
+at = [9.7, 50.06]
+worth = 2
+[town.wuerzburg]
+name = "Würzburg"
+at = [9.95, 49.79]
+size = 3
+worth = 7
+[town.schweinfurt]
+name = "Schweinfurt"
+at = [10.23, 50.05]
+size = 2
+worth = 5
+[town.kitzingen]
+name = "Kitzingen"
+at = [10.17, 49.735]
+worth = 2
+[town.hammelburg]
+name = "Hammelburg"
+at = [9.89, 50.125]
+worth = 2
+[town.kissingen]
+name = "Bad Kissingen"
+at = [10.07, 50.2]
+worth = 2
+[town.neustadt]
+name = "Bad Neustadt"
+at = [10.22, 50.325]
+worth = 2
+
+# --- The Rhine, and what lies on the way to it ---
+[town.limburg]
+name = "Limburg"
+at = [8.06, 50.385]
+size = 2
+worth = 5
+[town.montabaur]
+name = "Montabaur"
+at = [7.825, 50.436]
+worth = 2
+[town.dillenburg]
+name = "Dillenburg"
+at = [8.285, 50.74]
+worth = 2
+[town.siegen]
+name = "Siegen"
+at = [8.02, 50.875]
+size = 2
+worth = 3
+[town.idstein]
+name = "Idstein"
+at = [8.27, 50.22]
+worth = 2
+[town.wiesbaden]
+name = "Wiesbaden"
+at = [8.24, 50.085]
+size = 3
+worth = 6
+[town.mainz]
+name = "Mainz"
+at = [8.25, 49.985]
+size = 3
+fort = 0.5
+worth = 9
+[town.bingen]
+name = "Bingen"
+at = [7.9, 49.95]
+worth = 3
+[town.kreuznach]
+name = "Bad Kreuznach"
+at = [7.87, 49.845]
+worth = 3
+[town.koblenz]
+name = "Koblenz"
+at = [7.575, 50.35]
+size = 3
+fort = 0.5
+worth = 8
+[town.neuwied]
+name = "Neuwied"
+at = [7.47, 50.45]
+worth = 3
+# The capital of West Germany, a quiet town on the left bank.
+[town.bonn]
+name = "Bonn"
+at = [7.08, 50.72]
+size = 3
+fort = 0.5
+worth = 9
+
+# --- Autobahns, as far as they were open in 1985. A road crosses a river on a bridge. ---
+[road.a4_east]
+kind = "road"
+stops = ["@10.74,50.94", "gotha", "eisenach", "@10.2,50.975"]
+# At the border it stopped: the bridge over the Werra was whole on one side only.
+[road.a4_border]
+kind = "road"
+stops = ["@10.2,50.975", "@10.02,50.955", "@9.88,50.9", "hersfeld", "@9.6,50.85", "@9.52,50.83"]
+[road.a5]
+kind = "road"
+stops = ["@9.52,50.83", "@9.4,50.77", "alsfeld", "@9.1,50.67", "gruenberg", "@8.8,50.56", "@8.73,50.48", "friedberg", "@8.65,50.2", "frankfurt", "rheinmain", "darmstadt", "@8.62,49.71"]
+[road.a7]
+kind = "road"
+stops = ["@9.55,51.41", "kassel", "@9.48,51.23", "@9.48,51.05", "homberg", "@9.52,50.9", "@9.52,50.83", "@9.57,50.72", "@9.6,50.6", "fulda", "@9.7,50.42", "@9.76,50.33", "@9.86,50.2", "hammelburg", "@10.02,50.0", "@10.03,49.86", "wuerzburg"]
+[road.a7_s]
+kind = "road"
+stops = ["@10.03,49.86", "@10.13,49.76", "kitzingen", "@10.2,49.7"]
+[road.a3_w]
+kind = "road"
+stops = ["@7.13,50.88", "@7.22,50.78", "@7.45,50.6", "@7.62,50.5", "montabaur", "limburg", "idstein", "@8.42,50.12", "rheinmain", "@8.78,50.06", "@8.95,50.02", "aschaffenburg", "@9.38,49.88", "@9.6,49.83", "@9.78,49.79", "wuerzburg"]
+[road.a45_n]
+kind = "road"
+stops = ["@7.75,51.05", "siegen", "dillenburg", "@8.42,50.64", "wetzlar", "@8.62,50.5", "@8.73,50.48", "@8.92,50.35", "@9.02,50.22", "hanau", "@8.97,50.06", "aschaffenburg"]
+[road.a48]
+kind = "road"
+stops = ["montabaur", "@7.65,50.41", "koblenz", "@7.35,50.33", "@7.02,50.23"]
+[road.a61]
+kind = "road"
+stops = ["@7.02,50.6", "@7.25,50.45", "@7.4,50.35", "koblenz", "@7.52,50.22", "@7.6,50.1", "bingen", "@8.05,49.85", "@8.15,49.71"]
+[road.a60]
+kind = "road"
+stops = ["bingen", "@8.08,49.97", "mainz", "@8.42,49.97", "rheinmain"]
+[road.a63]
+kind = "road"
+stops = ["mainz", "@8.15,49.85", "@8.05,49.71"]
+[road.a66]
+kind = "road"
+stops = ["wiesbaden", "@8.42,50.12", "frankfurt", "hanau"]
+[road.a643]
+kind = "road"
+stops = ["wiesbaden", "mainz"]
+[road.a555]
+kind = "road"
+stops = ["@7.01,50.87", "bonn", "@7.22,50.78"]
+[road.a44]
+kind = "road"
+stops = ["kassel", "@9.2,51.4"]
+
+# --- Main roads ---
+# Along the Kinzig, the shortest way from Fulda to Frankfurt.
+[road.b40]
+kind = "road"
+stops = ["fulda", "@9.62,50.46", "schluechtern", "@9.36,50.29", "gelnhausen", "@9.06,50.18", "hanau"]
+# The old road from Leipzig to Frankfurt. The border cut it at Rasdorf, below Point Alpha.
+[road.b84]
+kind = "road"
+stops = ["eisenach", "@10.12,50.87", "vacha", "@9.9,50.735", "huenfeld", "fulda"]
+[road.b84_s]
+kind = "road"
+stops = ["eisenach", "@10.26,50.88", "salzungen", "@10.13,50.82", "vacha"]
+[road.b27]
+kind = "road"
+stops = ["huenfeld", "@9.75,50.78", "hersfeld", "bebra", "sontra", "eschwege", "@9.9,51.27", "@9.88,51.38"]
+[road.b62]
+kind = "road"
+stops = ["vacha", "@9.88,50.85", "hersfeld"]
+[road.b62_w]
+kind = "road"
+stops = ["alsfeld", "@9.15,50.79", "stadtallendorf", "marburg", "@8.55,50.88", "@8.3,50.9", "siegen"]
+[road.b254]
+kind = "road"
+stops = ["fulda", "@9.55,50.6", "lauterbach", "alsfeld", "schwalmstadt", "homberg", "@9.4,51.12", "@9.45,51.22", "kassel"]
+[road.b275]
+kind = "road"
+stops = ["lauterbach", "@9.25,50.52", "@9.1,50.42", "@8.92,50.35", "friedberg"]
+[road.b49]
+kind = "road"
+stops = ["gruenberg", "giessen", "wetzlar", "@8.28,50.48", "limburg"]
+[road.a5_giessen]
+kind = "road"
+stops = ["giessen", "@8.73,50.48"]
+[road.b3]
+kind = "road"
+stops = ["kassel", "fritzlar", "@9.18,51.03", "@9.0,50.97", "marburg", "@8.74,50.7", "giessen", "@8.62,50.5"]
+[road.b7]
+kind = "road"
+stops = ["kassel", "lichtenau", "@9.85,51.17", "eschwege", "@10.2,51.1", "eisenach"]
+[road.b249]
+kind = "road"
+stops = ["eschwege", "@10.2,51.2", "muehlhausen", "@10.72,51.2"]
+[road.b80]
+kind = "road"
+stops = ["kassel", "@9.65,51.37", "@9.88,51.38", "heiligenstadt", "@10.4,51.4", "@10.72,51.4"]
+[road.b83]
+kind = "road"
+stops = ["bebra", "@9.66,51.03", "melsungen", "@9.45,51.22"]
+[road.b19]
+kind = "road"
+stops = ["eisenach", "@10.33,50.87", "salzungen", "@10.31,50.68", "meiningen", "@10.33,50.45", "neustadt", "@10.18,50.17", "schweinfurt", "@10.08,49.92", "wuerzburg"]
+[road.b287]
+kind = "road"
+stops = ["neustadt", "kissingen", "hammelburg", "gemuenden", "lohr", "@9.35,50.0", "aschaffenburg"]
+[road.b286]
+kind = "road"
+stops = ["schweinfurt", "kissingen", "@9.92,50.3", "brueckenau", "@9.76,50.33"]
+[road.b279]
+kind = "road"
+stops = ["neustadt", "@10.05,50.4", "gersfeld", "@9.75,50.49", "fulda"]
+[road.b278]
+kind = "road"
+stops = ["geisa", "@10.0,50.6", "@9.98,50.52", "gersfeld"]
+[road.geisa]
+kind = "road"
+stops = ["geisa", "@9.9,50.735"]
+[road.geisa_n]
+kind = "road"
+stops = ["vacha", "geisa", "@10.15,50.63", "meiningen"]
+[road.gemuenden]
+kind = "road"
+stops = ["gemuenden", "@9.8,49.93", "wuerzburg"]
+[road.b252]
+kind = "road"
+stops = ["marburg", "frankenberg", "korbach", "@9.0,51.4"]
+[road.b253]
+kind = "road"
+stops = ["dillenburg", "@8.5,50.97", "frankenberg", "fritzlar"]
+[road.b251]
+kind = "road"
+stops = ["korbach", "@9.15,51.32", "kassel"]
+[road.b454]
+kind = "road"
+stops = ["schwalmstadt", "@9.1,50.87", "stadtallendorf"]
+[road.b457]
+kind = "road"
+stops = ["giessen", "@8.92,50.45", "@9.05,50.36", "buedingen", "gelnhausen"]
+[road.b8]
+kind = "road"
+stops = ["siegen", "@7.8,50.75", "@7.6,50.72", "@7.32,50.78", "bonn"]
+[road.b255]
+kind = "road"
+stops = ["marburg", "@8.52,50.74", "dillenburg", "@8.05,50.56", "montabaur"]
+[road.b54]
+kind = "road"
+stops = ["dillenburg", "@8.12,50.6", "limburg"]
+[road.b42]
+kind = "road"
+stops = ["wiesbaden", "@8.0,50.06", "@7.82,50.08", "@7.76,50.18", "@7.67,50.3"]
+[road.b42_n]
+kind = "road"
+stops = ["@7.67,50.3", "@7.65,50.41", "neuwied", "@7.36,50.52", "@7.24,50.66", "bonn"]
+[road.b9]
+kind = "road"
+stops = ["bonn", "@7.15,50.6", "@7.3,50.45", "koblenz"]
+[road.neuwied]
+kind = "road"
+stops = ["neuwied", "@7.4,50.4", "@7.4,50.35"]
+[road.b41]
+kind = "road"
+stops = ["bingen", "kreuznach", "@7.6,49.78", "@7.2,49.72"]
+[road.b48]
+kind = "road"
+stops = ["kreuznach", "@7.88,49.71"]
+[road.b26]
+kind = "road"
+stops = ["darmstadt", "@8.9,49.92", "aschaffenburg"]
+[road.b44]
+kind = "road"
+stops = ["darmstadt", "@8.45,49.86", "@8.28,49.85", "@8.15,49.85"]
+[road.b303]
+kind = "road"
+stops = ["schweinfurt", "@10.45,50.1", "@10.72,50.24", "hildburghausen"]
+[road.b26_e]
+kind = "road"
+stops = ["schweinfurt", "@10.45,49.99", "@10.72,49.93"]
+[road.b89]
+kind = "road"
+stops = ["meiningen", "@10.58,50.49", "hildburghausen"]
+[road.b247]
+kind = "road"
+stops = ["gotha", "@10.72,50.8", "suhl", "@10.55,50.6", "meiningen"]
+[road.b247_n]
+kind = "road"
+stops = ["gotha", "@10.6,51.1", "muehlhausen", "heiligenstadt"]
+[road.b84_n]
+kind = "road"
+stops = ["eisenach", "@10.4,51.1", "muehlhausen"]
+[road.spessart]
+kind = "track"
+stops = ["gelnhausen", "@9.25,50.1", "aschaffenburg"]
+[road.schlitz]
+kind = "track"
+stops = ["huenfeld", "@9.57,50.72", "lauterbach"]
+[road.brueckenau]
+kind = "track"
+stops = ["brueckenau", "schluechtern"]
+[road.sinntal]
+kind = "track"
+stops = ["brueckenau", "@9.68,50.18", "gemuenden"]
+[road.knuell]
+kind = "track"
+stops = ["hersfeld", "@9.45,50.92", "schwalmstadt"]
+[road.vogelsberg]
+kind = "track"
+stops = ["schluechtern", "@9.35,50.42", "@9.25,50.52", "gruenberg"]
+[road.taunus]
+kind = "track"
+stops = ["friedberg", "@8.5,50.33", "@8.38,50.36", "limburg"]
+
+# --- Railways ---
+[road.rail_kinzig]
+kind = "rail"
+stops = ["frankfurt", "hanau", "gelnhausen", "schluechtern", "fulda", "huenfeld", "hersfeld", "bebra", "@9.66,51.03", "melsungen", "kassel"]
+[road.rail_thuringia]
+kind = "rail"
+stops = ["bebra", "@10.02,50.98", "eisenach", "gotha", "@10.74,50.96"]
+[road.rail_main_weser]
+kind = "rail"
+stops = ["frankfurt", "friedberg", "giessen", "marburg", "stadtallendorf", "schwalmstadt", "@9.3,51.08", "kassel", "@9.55,51.41"]
+[road.rail_rhine_w]
+kind = "rail"
+stops = ["@7.01,50.85", "bonn", "@7.18,50.6", "koblenz", "@7.68,50.13", "bingen", "mainz", "@8.3,49.85", "@8.32,49.7"]
+[road.rail_rhine_e]
+kind = "rail"
+stops = ["@7.15,50.85", "@7.26,50.62", "neuwied", "@7.76,50.18", "wiesbaden", "frankfurt"]
+[road.rail_mainz]
+kind = "rail"
+stops = ["mainz", "rheinmain", "frankfurt", "darmstadt", "@8.63,49.71"]
+[road.rail_spessart]
+kind = "rail"
+stops = ["hanau", "aschaffenburg", "lohr", "gemuenden", "wuerzburg", "kitzingen", "@10.3,49.7"]
+[road.rail_lahn]
+kind = "rail"
+stops = ["giessen", "wetzlar", "limburg", "koblenz"]
+[road.rail_dill]
+kind = "rail"
+stops = ["wetzlar", "dillenburg", "siegen", "@7.8,51.0"]
+[road.rail_vogelsberg]
+kind = "rail"
+stops = ["giessen", "gruenberg", "alsfeld", "lauterbach", "fulda"]
+[road.rail_werra]
+kind = "rail"
+stops = ["eisenach", "salzungen", "meiningen", "hildburghausen"]
+[road.rail_grabfeld]
+kind = "rail"
+stops = ["neustadt", "@10.15,50.2", "schweinfurt", "wuerzburg"]
+[road.rail_gotha]
+kind = "rail"
+stops = ["gotha", "muehlhausen", "heiligenstadt"]
+[road.rail_nahe]
+kind = "rail"
+stops = ["bingen", "kreuznach", "@7.6,49.76", "@7.2,49.7"]
+
+# --- Names on the map. ---
+[name]
+kind = "place"
+size = 0.3
+[name.gdr]
+text = "GERMAN DEMOCRATIC REPUBLIC"
+kind = "region"
+size = 1.5
+points = [[10.38, 51.33], [10.6, 51.0], [10.55, 50.45]]
+[name.frg]
+text = "FEDERAL REPUBLIC OF GERMANY"
+kind = "region"
+size = 2.0
+points = [[7.35, 50.95], [8.55, 50.68], [9.35, 50.72]]
+[name.hesse]
+text = "HESSE"
+kind = "region"
+size = 1.7
+points = [[8.62, 50.42], [9.08, 50.52]]
+[name.palatinate]
+text = "RHINELAND-PALATINATE"
+kind = "region"
+size = 1.1
+points = [[7.15, 49.8], [7.75, 50.02]]
+[name.bavaria]
+text = "BAVARIA"
+kind = "region"
+size = 1.4
+points = [[9.95, 49.95], [10.5, 50.14]]
+[name.westphalia]
+text = "NORTH RHINE-WESTPHALIA"
+kind = "region"
+size = 1.1
+points = [[7.25, 51.25], [8.2, 51.33]]
+[name.vogelsberg]
+text = "VOGELSBERG"
+kind = "hills"
+size = 0.9
+points = [[9.08, 50.48], [9.38, 50.53]]
+[name.rhoen]
+text = "RHÖN"
+kind = "hills"
+size = 0.9
+points = [[9.9, 50.56], [10.07, 50.4]]
+[name.spessart]
+text = "SPESSART"
+kind = "hills"
+size = 0.9
+points = [[9.3, 49.95], [9.42, 50.15]]
+[name.taunus]
+text = "TAUNUS"
+kind = "hills"
+size = 0.9
+points = [[8.05, 50.17], [8.48, 50.3]]
+[name.westerwald]
+text = "WESTERWALD"
+kind = "hills"
+size = 0.9
+points = [[7.65, 50.63], [8.12, 50.66]]
+[name.thuringian]
+text = "THURINGIAN FOREST"
+kind = "hills"
+size = 0.75
+points = [[10.36, 50.89], [10.7, 50.7]]
+[name.odenwald]
+text = "ODENWALD"
+kind = "hills"
+size = 0.7
+points = [[8.78, 49.78], [9.05, 49.75]]
+[name.sauerland]
+text = "SAUERLAND"
+kind = "hills"
+size = 1.0
+points = [[7.5, 51.12], [8.1, 51.15]]
+[name.hunsrueck]
+text = "HUNSRÜCK"
+kind = "hills"
+size = 0.8
+points = [[7.2, 49.95], [7.55, 50.03]]
+[name.eifel]
+text = "EIFEL"
+kind = "hills"
+size = 0.8
+points = [[7.04, 50.35], [7.22, 50.38]]
+[name.knuell]
+text = "Knüll"
+kind = "hills"
+size = 0.5
+points = [[9.38, 50.9], [9.5, 50.9]]
+[name.wetterau]
+text = "Wetterau"
+kind = "region"
+size = 0.6
+points = [[8.78, 50.4], [8.98, 50.38]]
+[name.rhine]
+text = "Rhine"
+kind = "sea"
+size = 0.55
+points = [[7.5, 50.42], [7.36, 50.47]]
+[name.main]
+text = "Main"
+kind = "sea"
+size = 0.45
+points = [[9.6, 49.9], [9.6, 49.8]]
+[name.fulda_river]
+text = "Fulda"
+kind = "sea"
+size = 0.35
+points = [[9.62, 50.62], [9.62, 50.76]]
+[name.werra]
+text = "Werra"
+kind = "sea"
+size = 0.35
+points = [[10.31, 50.75], [10.37, 50.62]]
+[name.lahn]
+text = "Lahn"
+kind = "sea"
+size = 0.35
+points = [[8.4, 50.555], [8.52, 50.57]]
+[name.eder]
+text = "Eder"
+kind = "sea"
+size = 0.3
+points = [[9.05, 51.19], [9.2, 51.16]]
+[name.mosel]
+text = "Moselle"
+kind = "sea"
+size = 0.35
+points = [[7.25, 50.16], [7.42, 50.22]]
+# Landmarks. Their shapes are in web/src/render/land.
+[name.alpha]
+text = "Point Alpha"
+size = 0.12
+# A little west of its true place, so that it stands on its own side of the simplified border.
+points = [[9.922, 50.735]]
+[name.wartburg]
+text = "Wartburg"
+size = 0.12
+points = [[10.306, 50.966]]
+[name.fulda_domes]
+text = "Fulda Cathedral"
+size = 0.1
+points = [[9.672, 50.554]]
+[name.towers]
+text = "Frankfurt towers"
+size = 0.1
+points = [[8.671, 50.112]]
+[name.marienberg]
+text = "Marienberg"
+size = 0.1
+points = [[9.921, 49.79]]
+[name.corner]
+text = "Deutsches Eck"
+size = 0.1
+points = [[7.606, 50.364]]
+
+# The border between the two German states. The line of the Länder in Natural Earth still follows it.
+[border.inner_german]
+kind = "frontier"
+points = [[10.7, 50.21], [10.617, 50.224], [10.591, 50.326], [10.552, 50.359], [10.497, 50.354], [10.449, 50.399], [10.397, 50.4], [10.399, 50.423], [10.341, 50.459], [10.328, 50.489], [10.232, 50.513], [10.197, 50.548], [10.13, 50.548], [10.126, 50.563], [10.047, 50.517], [10.046, 50.605], [10.076, 50.622], [10.06, 50.666], [10.004, 50.677], [9.951, 50.663], [9.948, 50.627], [9.88, 50.637], [9.881, 50.667], [9.933, 50.733], [9.921, 50.764], [9.946, 50.777], [9.949, 50.815], [10.023, 50.833], [10.056, 50.883], [10.009, 50.921], [9.974, 50.906], [9.953, 50.939], [10.041, 50.941], [10.024, 50.982], [10.051, 51.007], [10.191, 50.997], [10.205, 51.032], [10.141, 51.059], [10.169, 51.115], [10.126, 51.136], [10.174, 51.145], [10.199, 51.116], [10.233, 51.18], [10.077, 51.225], [10.049, 51.277], [9.95, 51.303], [9.93, 51.372], [9.97, 51.4], [9.97, 51.42]]
+
+[sheet]
+title = "FULDA GAP"
+under = "HESSE, WITH PARTS OF BAVARIA, THURINGIA AND THE RHINELAND"
+scale = "SCALE 1:500,000"
+corners = ["CENTRAL EUROPE", "EDITION 7, 1985"]
+notes = [
+  "Exercise sheet. None of what is marked on it took place.",
+  "Bridge classes and autobahn lanes to be confirmed by reconnaissance.",
+  "The border zone of the German Democratic Republic is closed to visitors for five kilometres inland.",
+]

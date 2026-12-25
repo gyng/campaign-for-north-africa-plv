@@ -1,0 +1,20 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "american"
+guns = ["M109 guns and M270 rockets", "M109 howitzer"]
+at = ["TOW missiles", "BGM-71 TOW"]
+cars = ["M3 Bradleys", "M3 Bradley"]
+
+[[kit]]
+nation = "german"
+guns = ["M109 guns", "M109 howitzer"]
+at = ["Milan missiles", "MILAN"]
+cars = ["Marders and M113s", "Marder (infantry fighting vehicle)"]
+
+[[kit]]
+nation = "soviet"
+guns = ["2S3 guns and BM-21 rockets", "2S3 Akatsiya"]
+at = ["Guided missiles", "9K111 Fagot"]
+cars = ["BMP-2 and BTR-70", "BMP-2"]

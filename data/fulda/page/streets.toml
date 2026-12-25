@@ -1,0 +1,45 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts. All are from general knowledge of the
+# towns, and none follows a plan.
+
+# The old town on the north bank of the Main, a belt of parks where its walls had been, and straight roads out from there. The
+# station with its streets is in the west.
+[town.frankfurt]
+streets = [
+  "-1,0.35 -0.4,0.18 0,0.12 0.5,0.1 1,-0.05",
+  "0,-1 0.02,-0.4 0.02,0.1 0.05,0.55 0.1,1",
+  "-0.95,-0.55 -0.3,-0.12 0.02,0.0",
+  "0.95,-0.6 0.35,-0.15 0.02,0.0",
+  "-0.5,0.9 -0.1,0.45 0.05,0.4 0.7,0.75",
+]
+rings = [[0.36, 170, 370], [0.78, 180, 360]]
+quarters = [
+  { area = "-0.9,-0.2 -0.35,-0.25 -0.3,0.15 -0.9,0.3", turn = -12, gaps = [0.17, 0.19] },
+  { area = "-0.7,-0.9 0,-0.9 0,-0.35 -0.35,-0.3", turn = 20, gaps = [0.18, 0.2] },
+  { area = "0.05,-0.9 0.8,-0.8 0.9,-0.1 0.35,-0.1 0.05,-0.35", turn = -16, gaps = [0.18, 0.2] },
+  { area = "-0.5,0.5 0.6,0.45 0.6,0.95 -0.4,0.95", turn = 8, gaps = [0.19, 0.21] },
+]
+
+# The cathedral and the palace in the north-west, the baroque quarter round them, and the station in the east.
+[town.fulda]
+streets = ["-0.4,-0.9 -0.12,-0.3 0.05,0.2 0.1,0.9", "-0.9,0.2 0,0.05 0.9,-0.15", "-0.3,-0.45 0.35,-0.3 0.75,-0.7"]
+quarters = [
+  { area = "-0.35,-0.25 0.3,-0.3 0.35,0.35 -0.3,0.35", turn = 14, gaps = [0.16, 0.18], crooked = 0.6 },
+  { area = "0.35,-0.5 0.9,-0.4 0.8,0.6 0.35,0.4", turn = -14, gaps = [0.19, 0.21] },
+]
+
+# Bombed flat in December 1944 and built again round a ring of wide streets.
+[town.giessen]
+streets = ["-0.95,-0.15 0,0 0.9,0.2", "0.05,-0.95 0,0 -0.1,0.9", "0.05,0.05 0.7,0.75"]
+rings = [[0.42, 0, 360]]
+quarters = [{ area = "0.1,-0.8 0.8,-0.6 0.85,0.1 0.4,0.1", turn = 18, gaps = [0.19, 0.21] }]
+
+# The old town in a bow of the Main, with the fortress on the other bank and parks round it in place of the walls.
+[town.wuerzburg]
+streets = ["-0.55,-0.05 0,0 0.55,0.05", "0.05,-0.95 0,0 0.1,0.9", "0.45,-0.5 0.55,0.05 0.35,0.6"]
+rings = [[0.6, -80, 85]]
+quarters = [{ area = "-0.1,-0.5 0.5,-0.4 0.5,0.45 -0.05,0.5", turn = 8, gaps = [0.16, 0.18], crooked = 0.4 }]
+
+# At the foot of the Wartburg, along the valley of a small river, with the car works in the east.
+[town.eisenach]
+streets = ["-0.95,-0.1 -0.2,-0.05 0.3,0.05 0.95,-0.1", "-0.15,-0.05 -0.2,0.45 -0.45,0.9", "0.2,-0.7 0.1,0"]
+quarters = [{ area = "-0.4,-0.35 0.35,-0.3 0.35,0.3 -0.35,0.35", turn = 6, gaps = [0.17, 0.19], crooked = 0.5 }]

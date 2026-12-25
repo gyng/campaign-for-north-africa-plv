@@ -1,0 +1,20 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# This war never happened, and many who would have been in it are alive. The two only report. Both are in English.
+[[paper]]
+side = 0
+style = "british"
+name = "The Thuringian Forest Observer"
+motto = "News of a war that never was"
+price = "15 pfennigs"
+over = "From headquarters"
+sober = true
+
+[[paper]]
+side = 1
+style = "american"
+name = "The Wetterau Dispatch"
+motto = "News of a war that never was"
+price = "Free to the troops"
+over = "From headquarters"
+sober = true

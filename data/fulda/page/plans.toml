@@ -1,0 +1,44 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+fulda = "The gap has its name from this town. Behind it one valley leads to Frankfurt and another to Giessen."
+huenfeld = "The first town behind the border, on the road to Fulda."
+hersfeld = "The autobahn from Eisenach to Frankfurt goes through here."
+alsfeld = "Halfway on the autobahn from Hersfeld to Giessen, with open land to the west of it."
+gelnhausen = "It shuts the valley of the Kinzig, the shortest way to Frankfurt."
+schluechtern = "The top of the Kinzig valley. The hills come close to the road here."
+hanau = "Bridges over the Main, and the back door of Frankfurt."
+giessen = "A knot of roads, and a large American depot. From here the way is open to the Rhine at Koblenz."
+frankfurt = "The largest town of Hesse, and the airport where America's soldiers come in."
+mainz = "Bridges over the Rhine."
+kassel = "The north of Hesse hangs on it."
+schweinfurt = "The brigades of VII Corps have their barracks here."
+wuerzburg = "Bridges over the Main, and the road to the south."
+
+[[plan.fulda]]
+key = "frankfurt"
+first = ["take", "fulda"]
+hurry = "NATO is weakest today. Every day brings it reservists and soldiers from America, and yours come only in the second week."
+calm = "Tanks that have outrun their fuel are no use to anybody. Let the lorries catch up, and go on along one road at a time."
+[plan.fulda.advance]
+title = "Down the two valleys"
+why = "One army goes for Frankfurt and one for Giessen, and NATO must guard both"
+towns = ["huenfeld", "hersfeld", "alsfeld", "schluechtern", "gelnhausen", "giessen", "hanau", "frankfurt", "mainz"]
+[plan.fulda.hold]
+title = "Keep Fulda"
+why = "All that goes west goes through it"
+watch = "fulda"
+
+[[plan.fulda]]
+key = "frankfurt"
+hurry = "The cavalry cannot hold the border, and is not meant to. Get your brigades out of their barracks and into the hills behind Fulda."
+calm = "Give ground for time. Wings on the roads can hold up their second wave, and your own reserves land from the second day on."
+[plan.fulda.hold]
+title = "Hold Frankfurt and Giessen"
+why = "The hills in front of them are worth more than the towns"
+watch = "gelnhausen"
+[plan.fulda.advance]
+title = "Take back what you can"
+why = "It counts how far east you stand on the last day"
+towns = ["schluechtern", "alsfeld", "fulda", "hersfeld"]

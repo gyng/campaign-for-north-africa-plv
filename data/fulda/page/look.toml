@@ -1,0 +1,119 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# NATO has the blue counters, as on its own maps.
+[side]
+blue = 1
+
+# Green for all of them: the Soviet army plain, the American one with brown and black in patches, and the West German one the same
+# from 1984 on. The cloth is the olive of the West German army, the brown of the Soviet one and the woodland green of the American.
+[dress.paint]
+american = "#5c6648"
+german = "#58634a"
+soviet = "#59663f"
+
+[dress.uniform]
+american = "#6f7350"
+german = "#747a62"
+soviet = "#94875d"
+
+# Hesse in July: strips of green maize and beet between yellow corn, meadows in the valleys, dark woods of beech and spruce on the
+# hills, and red roofs.
+[land.upland]
+water = { shallow = "#7fa294", deep = "#2f5a5f", foam = "#e6e6d8" }
+ground = [
+  "#4b7682",
+  "#9fae5c",
+  "#a49c78",
+  "#6b7d4c",
+  "#5c6b47",
+  "#dccb98",
+  "#718657",
+  "#8fa556",
+  "#8b8058",
+  "#74998f",
+  "#35523a",
+  "#48653c",
+  "#9caf63",
+  "#5a8690",
+]
+bounce = "#66734a"
+[land.upland.land]
+plainA = "#93b054"
+plainB = "#76994a"
+stonyA = "#a9a072"
+stonyB = "#8b8259"
+hillA = "#71854c"
+hillB = "#5f7247"
+duneA = "#e0cf9f"
+duneB = "#c6b27c"
+saltA = "#7d9059"
+saltB = "#5f744b"
+fieldA = "#73a046"
+fieldB = "#d6be68"
+fieldC = "#558640"
+rockA = "#a79f88"
+rockB = "#746d5c"
+beachA = "#dccba0"
+scrubA = "#61763f"
+greenA = "#50693a"
+roadA = "#55534f"
+trackA = "#94805a"
+streetA = "#b3aa92"
+[land.upland.flora]
+palm = "#6f8646"
+palmDry = "#a08c4c"
+trunk = "#655443"
+juniper = "#466240"
+olive = "#6d8246"
+thorn = "#7a7f52"
+stone = "#9d9682"
+[land.upland.town]
+walls = ["#f1ead8", "#e8dcc0", "#ecd9a8", "#dfd8cc", "#e6cfb4"]
+roof = "#8a7f6c"
+tile = "#a9523a"
+shade = "#46525a"
+mole = "#a9a493"
+green = "#5f7466"
+iron = "#4b4f50"
+[land.upland.green]
+lie = [0.4, 0.62]
+rock = 1.6
+wooded = [0.5, 0.75]
+firs = 0.42
+bamboo = 0
+tilled = 1
+flooded = 0.04
+ripe = 0.36
+crops = [0.42, 0.72, 0.93]
+edges = 0.005
+groves = { rows = false, share = 0.08 }
+broad = 1
+spring = 130
+avenues = 0.35
+farms = 0.5
+seasons = false
+[land.upland.green.colours]
+jungleA = "#3f6034"
+jungleB = "#6c8643"
+woodA = "#36553a"
+woodB = "#68823f"
+gloom = "#1a2c1e"
+groveA = "#567440"
+groveB = "#809550"
+riceA = "#7ea84c"
+riceB = "#d3bb63"
+riceC = "#8fa6a0"
+bund = "#6f8a48"
+ploughed = "#98774f"
+ditch = "#55784d"
+riverA = "#7d9c92"
+riverB = "#3f6a6c"
+bank = "#82915a"
+brook = "#5a868a"
+[land.upland.green.plots]
+wide = 9
+blocks = 6
+across = 9
+along = 2
+turned = 0.8
+bent = 0.3

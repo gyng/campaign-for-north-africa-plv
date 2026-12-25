@@ -1,0 +1,977 @@
+# The first two weeks of a war that never happened, from Saturday 6 July 1985. All of it is new.
+# Who stood where is real: https://en.wikipedia.org/wiki/Fulda_Gap, https://en.wikipedia.org/wiki/Central_Army_Group_(1989)_order_of_battle
+# (four years later, so the tanks were set back to what had come by 1985),
+# https://de.wikipedia.org/wiki/Gruppe_der_Sowjetischen_Streitkräfte_in_Deutschland, https://en.wikipedia.org/wiki/8th_Guards_Combined_Arms_Army,
+# the German Wikipedia on the 2nd, 5th and 12th divisions, on the home defence brigades and on the East German army, and
+# https://en.wikipedia.org/wiki/Exercise_Reforger. What each would have done is a guess, and so is every strength: a point is about a
+# hundred men who fight, five tanks or two batteries. No unit has a named commander. There are no nuclear and no chemical weapons
+# here, though both sides had thousands of them and plans to use them.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 6]
+# Fair, hot, storm, rain.
+weather = [0.66, 0.1, 0.06, 0.18]
+seasons = []
+dug = [0, 0]
+sit = [0, 0]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+# What engineers could lay behind the border in two days.
+mines = [[], ["@9.84,50.72", "@9.78,50.62", "@9.86,50.86", "@9.84,50.93", "@9.92,51.13", "@10.25,50.4", "@10.2,50.42"]]
+takes_rest = false
+gives_up = 8
+beaten = [["eisenach", "meiningen", "gotha", "muehlhausen"], []]
+
+[scenario.fulda]
+name = "Fulda Gap 1985"
+about = "A what-if: a war that never happened, without the nuclear and chemical weapons that both sides had. The Warsaw Pact must break through to Frankfurt and the Rhine before NATO is all there. NATO has to hold on until it is."
+from = "1985-07-06"
+to = "1985-07-20"
+stages = 28
+goal = ["Take Frankfurt and Giessen, and a crossing of the Rhine", "Hold Frankfurt, and stand as far east as you can at the end"]
+axis = ["eisenach", "meiningen", "salzungen", "vacha", "geisa", "heiligenstadt", "muehlhausen", "gotha", "suhl", "hildburghausen"]
+results = [["frankfurt", "1 of giessen hanau", "1 of mainz bingen koblenz neuwied bonn"],
+  ["frankfurt", "giessen"],
+  ["holds 0 frankfurt or holds 0 giessen hanau"],
+  ["1 of giessen hanau wuerzburg"],
+  ["fulda", "1 of alsfeld kassel marburg"]]
+endings = ["Frankfurt and Giessen have fallen, and the Warsaw Pact is over the Rhine. NATO has no line left to hold in Germany.",
+  "Frankfurt and Giessen have fallen, but NATO holds the Rhine.",
+  "NATO has lost the heart of Hesse. The rest of it still holds.",
+  "One of the great towns of Hesse and Franconia is lost, and Frankfurt is not.",
+  "The Warsaw Pact is through the Fulda Gap, but Frankfurt, Giessen, Hanau and Würzburg are out of its reach.",
+  "The attack has failed. The Warsaw Pact has little to show for two weeks of war."]
+trucks = [700, 450]
+wings = [18, 14]
+helis = [40, 30]
+# As many lorries as they could stand for by the book, which has no helicopters. A point of strength is about 100 men.
+heli_trucks = 12
+men = 100
+# Every Soviet and East German division brought missiles of its own on tracks or wheels, and the armies had more. NATO had two belts of
+# Hawk batteries across Germany, and guns and short missiles with the troops. The first Patriots had only just come. The points are
+# guesses beside the 100 of Iraq in 1991, whose radars were mostly gone.
+flak = [140, 90]
+# The Il-78, the first Soviet tanker for aircraft at the front, came into service only in 1987. NATO's KC-135s flew from England.
+tankers = [false, true]
+
+[stock.fulda.gotha]
+side = 0
+base = "edge"
+at = "gotha"
+goods = [5000, 9000, 5000, 400]
+[stock.fulda.eisenach]
+side = 0
+base = "railhead"
+at = "eisenach"
+goods = [3500, 7000, 3500, 300]
+[stock.fulda.meiningen]
+side = 0
+base = "railhead"
+at = "meiningen"
+goods = [2500, 5000, 2500, 300]
+[stock.fulda.muehlhausen]
+side = 0
+base = "edge"
+at = "muehlhausen"
+goods = [2500, 5000, 2500, 300]
+[stock.fulda.salzungen]
+side = 0
+base = "field"
+at = "salzungen"
+goods = [2000, 4000, 1500, 200]
+[stock.fulda.drop]
+side = 0
+base = "air"
+at = "@9.36,50.33"
+goods = [60, 200, 80, 50]
+[stock.fulda.koblenz]
+side = 1
+base = "edge"
+at = "koblenz"
+goods = [3500, 5000, 3500, 400]
+[stock.fulda.kreuznach]
+side = 1
+base = "edge"
+at = "kreuznach"
+goods = [4000, 6000, 4000, 400]
+[stock.fulda.mainz]
+side = 1
+base = "field"
+at = "mainz"
+goods = [2000, 3000, 2000, 300]
+[stock.fulda.bonn]
+side = 1
+base = "edge"
+at = "bonn"
+goods = [1500, 2500, 1500, 300]
+[stock.fulda.wuerzburg]
+side = 1
+base = "edge"
+at = "wuerzburg"
+goods = [2500, 4000, 2500, 300]
+[stock.fulda.darmstadt]
+side = 1
+base = "edge"
+at = "darmstadt"
+goods = [2500, 4000, 2500, 300]
+[stock.fulda.frankfurt]
+side = 1
+base = "field"
+at = "frankfurt"
+goods = [2000, 4000, 2000, 300]
+[stock.fulda.hanau]
+side = 1
+base = "field"
+at = "hanau"
+goods = [1200, 3000, 1200, 200]
+[stock.fulda.giessen]
+side = 1
+base = "field"
+at = "giessen"
+goods = [2500, 6000, 2500, 300]
+[stock.fulda.alsfeld]
+side = 1
+base = "field"
+at = "alsfeld"
+goods = [500, 1500, 600, 100]
+[stock.fulda.fuldat]
+side = 1
+base = "field"
+at = "fulda"
+goods = [400, 1200, 500, 100]
+[stock.fulda.schweinfurt]
+side = 1
+base = "field"
+at = "schweinfurt"
+goods = [700, 2000, 800, 200]
+[stock.fulda.marburg]
+side = 1
+base = "field"
+at = "marburg"
+goods = [800, 2500, 1000, 200]
+[stock.fulda.kassel]
+side = 1
+base = "edge"
+at = "@9.2,51.4"
+goods = [1500, 3500, 1500, 200]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# How such a war would have begun nobody knows, and the game does not say. On a Saturday many soldiers are at home.
+[event.fulda.border]
+when = ["stage 0.1"]
+tell = "Before dawn the Warsaw Pact crosses the border in Hesse, after two days in which everybody saw it coming. The cavalry on the border has orders to win time."
+head = "War in Hesse"
+at = "@9.94,50.735"
+good = 2
+[event.fulda.families]
+when = ["stage 1.3"]
+tell = "The autobahns to the west are full of families in cars, and the police keep one lane free for the army. Villages on the eastern side of the border were emptied in the night."
+head = "Families on the autobahn"
+at = "alsfeld"
+good = 2
+# NATO's engineers had chambers for explosives ready in many bridges and roads near the border.
+[event.fulda.fulda_bridges]
+when = ["near 0 fulda 2 or near 0 hersfeld 1", "holds 1 fulda"]
+does = ["break @9.63,50.57 3", "break @9.62,50.6 3", "break @9.63,50.52 3", "break @9.65,50.84 3"]
+tell = "NATO engineers blow up the bridges over the Fulda. It will take the Warsaw Pact a day and a half to lay others."
+head = "Bridges over the Fulda blown up"
+at = "fulda"
+good = 1
+[event.fulda.fallen]
+when = ["lost 1 fulda"]
+tell = "Fulda has fallen. The cathedral stands, and the streets round it are empty."
+head = "Fulda falls"
+at = "fulda"
+good = 0
+[event.fulda.back]
+when = ["after fallen", "holds 1 fulda"]
+tell = "NATO is back in Fulda. People come up from their cellars and ask what day it is."
+head = "NATO back in Fulda"
+at = "fulda"
+good = 1
+[event.fulda.kinzig]
+when = ["near 0 schluechtern 2 or near 0 gelnhausen 2", "stage 1.5"]
+tell = "The Warsaw Pact is in the valley of the Kinzig, on the shortest road from Fulda to Frankfurt."
+head = "Fighting in the Kinzig valley"
+at = "schluechtern"
+good = 0
+[event.fulda.call]
+when = ["stage 2.5"]
+tell = "West Germany calls up its reservists. Men stand in line in front of halls with tanks that are older than some of them."
+head = "Reservists called up"
+at = "mainz"
+good = 1
+# Exercise Reforger had tried it nearly every year since 1969.
+[event.fulda.reforger]
+when = ["stage 4"]
+does = ["wings 1 22"]
+tell = "Aircraft from America land in the Palatinate day and night. The soldiers in them are to take over tanks that have stood there in halls for years, and will need days to reach the front. More fighter squadrons have come with them."
+head = "Airlift from America"
+at = "kreuznach"
+good = 1
+# The Pact's plans counted on armies from Byelorussia in the second week. NATO meant to strike them on the way.
+[event.fulda.columns]
+when = ["stage 6", "wings 1 roads 3", "without third"]
+tell = "NATO aircraft go for the bridges and railway yards of Thuringia. The armies from Byelorussia will come later than their timetable says."
+head = "Air raids hold up the second wave"
+at = "gotha"
+good = 1
+[event.fulda.second]
+when = ["stage 9"]
+does = ["send gtd32"]
+tell = "The 32nd Guards Tank Division is on its way to the front. It is the reserve of the Soviet front in Germany."
+head = "Soviet reserve division sent in"
+at = "eisenach"
+good = 0
+[event.fulda.air_more]
+when = ["stage 10"]
+does = ["wings 1 27", "wings 0 15"]
+tell = "NATO has more aircraft over Hesse than on the first day, and the Warsaw Pact has fewer."
+head = "The balance in the air shifts"
+good = 1
+[event.fulda.phones]
+when = ["stage 11.4"]
+tell = "Telephone lines between the two German states have been dead for almost a week. Many thousands of families have somebody on the other side, and no way to ask after them."
+head = "No word from the other side"
+good = 2
+[event.fulda.third]
+when = ["stage 13", "without columns"]
+does = ["send gtd8 td29"]
+tell = "Two tank divisions from Byelorussia have come 1,100 kilometres by rail and road, and are on time."
+head = "Second wave arrives"
+at = "gotha"
+good = 0
+[event.fulda.third_late]
+when = ["stage 16", "after columns"]
+does = ["send gtd8 td29"]
+tell = "Two tank divisions from Byelorussia are here at last. NATO's aircraft have cost them a day and a half."
+head = "Second wave arrives late"
+at = "gotha"
+good = 0
+[event.fulda.main_bridges]
+when = ["near 0 hanau 2 or near 0 frankfurt 3 or near 0 aschaffenburg 2"]
+does = ["break @8.96,50.09 4", "break @8.93,50.11 4", "break @8.62,50.09 4", "break @9.12,49.95 4"]
+tell = "The autobahn bridges over the Main at Frankfurt, Hanau and Aschaffenburg are blown up."
+head = "Bridges over the Main blown up"
+at = "hanau"
+good = 1
+[event.fulda.giessen]
+when = ["lost 1 giessen"]
+tell = "Giessen has fallen, with its big American depot. Little of what was in it could be moved."
+head = "Giessen falls with its stores"
+at = "giessen"
+good = 0
+[event.fulda.frankfurt]
+when = ["lost 1 frankfurt"]
+tell = "Frankfurt has fallen. The Warsaw Pact's tanks stand among the towers of the banks, and most people have stayed in their cellars."
+head = "Frankfurt falls"
+at = "frankfurt"
+good = 0
+[event.fulda.frankfurt_back]
+when = ["after frankfurt", "holds 1 frankfurt"]
+tell = "NATO has Frankfurt back, block by block."
+head = "Frankfurt retaken"
+at = "frankfurt"
+good = 1
+[event.fulda.rhine_bridges]
+when = ["near 0 wiesbaden 2 or near 0 mainz 2"]
+does = ["break @8.25,50.035 5", "break @8.33,49.97 5"]
+tell = "The bridges over the Rhine at Mainz are blown up."
+head = "Rhine bridges at Mainz blown up"
+at = "mainz"
+good = 1
+[event.fulda.koblenz_bridges]
+when = ["near 0 koblenz 3 or near 0 neuwied 3 or near 0 bonn 3"]
+does = ["break @7.6,50.4 5", "break @7.46,50.425 5", "break @7.18,50.69 5"]
+tell = "The bridges over the Rhine from Koblenz to Bonn are blown up. The government left the capital days ago."
+head = "Rhine bridges at Koblenz blown up"
+at = "koblenz"
+good = 1
+[event.fulda.over_rhine]
+when = ["holds 0 mainz or holds 0 bingen or holds 0 koblenz or holds 0 neuwied or holds 0 bonn"]
+tell = "The Warsaw Pact has reached the Rhine and taken a town that commands a crossing."
+head = "Warsaw Pact on the Rhine"
+good = 0
+[event.fulda.worn]
+when = ["beaten 0 0.15"]
+does = ["rest 0 1"]
+tell = "The Warsaw Pact has lost a sixth of what it sent into Hesse. Its divisions stop for half a day to bring up shells and close their ranks."
+head = "Heavy Warsaw Pact losses"
+good = 1
+[event.fulda.thin]
+when = ["beaten 1 0.3"]
+tell = "NATO's brigades in Hesse have lost nearly a third of their strength. Some fight on with one tank in three."
+head = "Heavy NATO losses"
+good = 0
+[event.fulda.talks]
+when = ["stage 24"]
+tell = "In Geneva diplomats of both sides sit in one room for the first time since the war began. They talk of a ceasefire for Saturday. Until then the guns go on."
+head = "Talks in Geneva"
+good = 2
+
+
+# --- The 8th Guards Army, whose task in a war was the Fulda Gap ---
+# From Ohrdruf, the nearest of them all to the border.
+[unit.fulda.gmr39]
+name = "39th Guards Motor Rifle Division"
+short = "39 GMR"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [22, 42, 12, 9, 9]
+morale = 1
+at = "vacha"
+aim = "gelnhausen"
+posts = ["0 huenfeld", "1 fulda"]
+# From Naumburg.
+[unit.fulda.gmr57]
+name = "57th Guards Motor Rifle Division"
+short = "57 GMR"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [22, 42, 12, 9, 9]
+morale = 1
+at = "salzungen"
+aim = "hanau"
+posts = ["0 geisa", "1 fulda"]
+# From Halle. It had come to this army in 1983.
+[unit.fulda.gmr27]
+name = "27th Guards Motor Rifle Division"
+short = "27 GMR"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [22, 42, 12, 9, 9]
+morale = 1
+at = "eisenach"
+aim = "giessen"
+posts = ["0 hersfeld"]
+# From Jena: the army's reserve, to go through where the others had made a hole.
+[unit.fulda.gtd79]
+name = "79th Guards Tank Division"
+short = "79 GT"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [11, 62, 11, 5, 6]
+morale = 2
+at = "@10.55,50.95"
+aim = "giessen"
+posts = ["2 alsfeld"]
+# From Ohrdruf, with the rocket launchers of the army. The mix is our guess.
+[unit.fulda.gartillery]
+name = "390th Guards Artillery Brigade"
+short = "390 GA"
+side = 0
+nation = "soviet"
+kind = "motor"
+force = [3, 0, 14, 2, 0]
+morale = 1
+size = 3
+at = "@10.3,50.88"
+# From Cottbus. It dropped or landed where a road had to be open before the tanks came.
+[unit.fulda.assault]
+name = "35th Guards Air Assault Brigade"
+short = "35 GAA"
+side = 0
+nation = "soviet"
+kind = "foot"
+force = [14, 0, 3, 4, 2]
+morale = 3
+size = 3
+stage = 1
+lift = true
+at = "@9.36,50.33"
+aim = "gelnhausen"
+
+# --- The National People's Army of East Germany ---
+# From Erfurt. Whom it would have been under in a war is not certain.
+[unit.fulda.nva4]
+name = "4th Motor Rifle Division"
+short = "4 MSD"
+side = 0
+nation = "eastgerman"
+kind = "armour"
+tank = "t55"
+force = [21, 40, 11, 8, 8]
+morale = 0
+at = "meiningen"
+aim = "schweinfurt"
+posts = ["0 neustadt", "3 schweinfurt"]
+# From Halle.
+[unit.fulda.nva11]
+name = "11th Motor Rifle Division"
+short = "11 MSD"
+side = 0
+nation = "eastgerman"
+kind = "armour"
+tank = "t55"
+force = [21, 40, 11, 8, 8]
+morale = 0
+at = "@10.3,51.2"
+aim = "kassel"
+posts = ["0 eschwege", "2 kassel"]
+# From Dresden, with the T-72.
+[unit.fulda.nva7]
+name = "7th Panzer Division"
+short = "7 PzD"
+side = 0
+nation = "eastgerman"
+kind = "armour"
+tank = "t72"
+force = [10, 56, 10, 5, 6]
+morale = 1
+stage = 7
+at = "muehlhausen"
+aim = "kassel"
+# The border troops, who until then had watched their own people.
+[unit.fulda.border]
+name = "Border Command South"
+short = "GKS"
+side = 0
+nation = "eastgerman"
+kind = "foot"
+force = [14, 0, 1, 2, 2]
+morale = 0
+size = 3
+at = "meiningen"
+posts = ["0 meiningen"]
+
+# --- The 1st Guards Tank Army, behind the first line ---
+# From Grimma.
+[unit.fulda.gmr20]
+name = "20th Guards Motor Rifle Division"
+short = "20 GMR"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [22, 42, 12, 9, 9]
+morale = 1
+stage = 4
+at = "@10.7,50.95"
+aim = "frankfurt"
+# From Dresden.
+[unit.fulda.gtd11]
+name = "11th Guards Tank Division"
+short = "11 GT"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [11, 62, 11, 5, 6]
+morale = 2
+stage = 5
+at = "@10.7,50.95"
+aim = "frankfurt"
+# From Riesa.
+[unit.fulda.td9]
+name = "9th Tank Division"
+short = "9 TD"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t80"
+force = [11, 62, 11, 5, 6]
+morale = 1
+stage = 6
+at = "meiningen"
+aim = "hanau"
+
+# --- The second echelon. It comes when the events at the end of this file send it ---
+# From Jüterbog, out of the 20th Guards Army, as the reserve of the front.
+[unit.fulda.gtd32]
+name = "32nd Guards Tank Division"
+short = "32 GT"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t64"
+force = [11, 62, 11, 5, 6]
+morale = 1
+waits = true
+at = "@10.7,50.95"
+aim = "frankfurt"
+# The 5th Guards Tank Army came 1,100 km by rail from Byelorussia. Its tanks are our guess.
+[unit.fulda.gtd8]
+name = "8th Guards Tank Division"
+short = "8 GT"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t72"
+force = [11, 62, 11, 5, 6]
+morale = 0
+waits = true
+at = "@10.7,50.95"
+aim = "mainz"
+[unit.fulda.td29]
+name = "29th Tank Division"
+short = "29 TD"
+side = 0
+nation = "soviet"
+kind = "armour"
+tank = "t72"
+force = [11, 62, 11, 5, 6]
+morale = 0
+waits = true
+at = "meiningen"
+aim = "giessen"
+
+# --- V US Corps: the cavalry on the border, and behind it two divisions in their barracks ---
+# From Fulda. Its men stood watch at Point Alpha.
+[unit.fulda.acr1]
+name = "1st Squadron, 11th Cavalry"
+short = "1/11"
+side = 1
+nation = "american"
+kind = "recon"
+tank = "m1"
+force = [4, 9, 2, 2, 8]
+morale = 3
+size = 2
+at = "huenfeld"
+aim = "fulda"
+posts = ["0 huenfeld", "1 fulda"]
+# From Bad Kissingen.
+[unit.fulda.acr2]
+name = "2nd Squadron, 11th Cavalry"
+short = "2/11"
+side = 1
+nation = "american"
+kind = "recon"
+tank = "m1"
+force = [4, 9, 2, 2, 8]
+morale = 3
+size = 2
+at = "kissingen"
+aim = "kissingen"
+posts = ["0 neustadt"]
+# From Bad Hersfeld.
+[unit.fulda.acr3]
+name = "3rd Squadron, 11th Cavalry"
+short = "3/11"
+side = 1
+nation = "american"
+kind = "recon"
+tank = "m1"
+force = [4, 9, 2, 2, 8]
+morale = 3
+size = 2
+at = "hersfeld"
+aim = "hersfeld"
+posts = ["0 hersfeld"]
+# From Kirch-Göns, south of Giessen.
+[unit.fulda.ad3a]
+name = "1st Brigade, 3rd Armored"
+short = "1/3 A"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+at = "@8.68,50.46"
+aim = "alsfeld"
+posts = ["0 alsfeld", "8 giessen"]
+# From Gelnhausen, on the road to Fulda.
+[unit.fulda.ad3b]
+name = "2nd Brigade, 3rd Armored"
+short = "2/3 A"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+at = "gelnhausen"
+aim = "schluechtern"
+posts = ["0 fulda", "2 schluechtern"]
+# From Friedberg, where Elvis Presley had once served.
+[unit.fulda.ad3c]
+name = "3rd Brigade, 3rd Armored"
+short = "3/3 A"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+at = "friedberg"
+aim = "lauterbach"
+posts = ["0 lauterbach", "6 gruenberg"]
+# From Mainz.
+[unit.fulda.id8a]
+name = "1st Brigade, 8th Infantry"
+short = "1/8"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+at = "mainz"
+aim = "fulda"
+posts = ["0 fulda", "4 schluechtern"]
+# From Baumholder.
+[unit.fulda.id8b]
+name = "2nd Brigade, 8th Infantry"
+short = "2/8"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+stage = 1
+at = "@7.6,49.76"
+aim = "alsfeld"
+posts = ["1 alsfeld"]
+# From Mannheim.
+[unit.fulda.id8c]
+name = "3rd Brigade, 8th Infantry"
+short = "3/8"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+stage = 1
+at = "@8.63,49.72"
+aim = "gelnhausen"
+posts = ["1 schluechtern"]
+# From Babenhausen.
+[unit.fulda.fa41]
+name = "41st Field Artillery Brigade"
+short = "41 FA"
+side = 1
+nation = "american"
+kind = "motor"
+force = [2, 0, 11, 1, 0]
+morale = 2
+size = 2
+at = "@8.95,49.97"
+posts = ["0 gelnhausen"]
+# From Giessen.
+[unit.fulda.fa42]
+name = "42nd Field Artillery Brigade"
+short = "42 FA"
+side = 1
+nation = "american"
+kind = "motor"
+force = [2, 0, 11, 1, 0]
+morale = 2
+size = 2
+at = "giessen"
+posts = ["0 gruenberg"]
+
+# --- III German Corps in the north ---
+# From Göttingen and Kassel.
+[unit.fulda.pzg4]
+name = "4th Panzergrenadier Brigade"
+short = "PzGr 4"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard1"
+force = [15, 11, 3, 7, 2]
+morale = 2
+size = 3
+at = "@9.7,51.36"
+aim = "kassel"
+posts = ["0 kassel"]
+# From Homberg.
+[unit.fulda.pzg5]
+name = "5th Panzergrenadier Brigade"
+short = "PzGr 5"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard1"
+force = [15, 11, 3, 7, 2]
+morale = 2
+size = 3
+at = "homberg"
+aim = "kassel"
+posts = ["0 lichtenau", "3 kassel"]
+# From Hofgeismar, Arolsen and Wolfhagen.
+[unit.fulda.pz6]
+name = "6th Panzer Brigade"
+short = "Pz 6"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard2"
+force = [8, 22, 3, 5, 2]
+morale = 2
+size = 3
+at = "@9.1,51.36"
+aim = "kassel"
+posts = ["0 kassel"]
+# From Wetzlar.
+[unit.fulda.pzg13]
+name = "13th Panzergrenadier Brigade"
+short = "PzGr 13"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard1"
+force = [15, 11, 3, 7, 2]
+morale = 2
+size = 3
+at = "wetzlar"
+aim = "alsfeld"
+posts = ["0 alsfeld"]
+# From Neustadt and Stadtallendorf.
+[unit.fulda.pz14]
+name = "14th Panzer Brigade"
+short = "Pz 14"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard2"
+force = [8, 22, 3, 5, 2]
+morale = 2
+size = 3
+at = "stadtallendorf"
+aim = "schwalmstadt"
+posts = ["0 hersfeld", "4 schwalmstadt"]
+# From Koblenz and Westerburg.
+[unit.fulda.pz15]
+name = "15th Panzer Brigade"
+short = "Pz 15"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard2"
+force = [8, 22, 3, 5, 2]
+morale = 2
+size = 3
+stage = 1
+at = "koblenz"
+aim = "giessen"
+
+# --- The south of the Rhön: the 12th Panzer Division, and the 3rd Infantry Division of VII US Corps ---
+# From Hammelburg, Mellrichstadt and Wildflecken.
+[unit.fulda.pzg35]
+name = "35th Panzergrenadier Brigade"
+short = "PzGr 35"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard1"
+force = [15, 11, 3, 7, 2]
+morale = 2
+size = 3
+at = "hammelburg"
+aim = "kissingen"
+posts = ["0 neustadt", "3 kissingen"]
+# From Bad Mergentheim and Külsheim.
+[unit.fulda.pz36]
+name = "36th Panzer Brigade"
+short = "Pz 36"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard2"
+force = [8, 22, 3, 5, 2]
+morale = 2
+size = 3
+stage = 1
+at = "@9.75,49.72"
+aim = "schweinfurt"
+# From Koblenz, the furthest of its division from the border.
+[unit.fulda.pz34]
+name = "34th Panzer Brigade"
+short = "Pz 34"
+side = 1
+nation = "westgerman"
+kind = "armour"
+tank = "leopard2"
+force = [8, 22, 3, 5, 2]
+morale = 2
+size = 3
+stage = 3
+at = "koblenz"
+# From Schweinfurt.
+[unit.fulda.id3a]
+name = "1st Brigade, 3rd Infantry"
+short = "1/3 I"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+at = "schweinfurt"
+aim = "schweinfurt"
+posts = ["0 schweinfurt"]
+# From Kitzingen.
+[unit.fulda.id3b]
+name = "2nd Brigade, 3rd Infantry"
+short = "2/3 I"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+at = "kitzingen"
+aim = "wuerzburg"
+posts = ["0 schweinfurt"]
+# From Aschaffenburg.
+[unit.fulda.id3c]
+name = "3rd Brigade, 3rd Infantry"
+short = "3/3 I"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m1"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+at = "aschaffenburg"
+posts = ["0 gemuenden"]
+
+# --- Those who come later: paratroopers, reservists, and soldiers who fly over and take tanks out of a store ---
+# From Saarlouis, with guided missiles on small carriers.
+[unit.fulda.ll26]
+name = "26th Airborne Brigade"
+short = "LL 26"
+side = 1
+nation = "westgerman"
+kind = "foot"
+force = [15, 0, 1, 7, 0]
+morale = 3
+size = 3
+stage = 3
+at = "@7.3,49.73"
+aim = "hanau"
+posts = ["3 hanau"]
+# From Zweibrücken. Half of its men were called up from home.
+[unit.fulda.hs54]
+name = "54th Home Defence Brigade"
+short = "HSch 54"
+side = 1
+nation = "westgerman"
+kind = "motor"
+tank = "m48"
+force = [16, 8, 2, 4, 0]
+morale = 0
+size = 3
+stage = 5
+at = "kreuznach"
+aim = "frankfurt"
+# From Gau-Algesheim: tanks in a store, and nobody in it before the call.
+[unit.fulda.hs64]
+name = "64th Home Defence Brigade"
+short = "HSch 64"
+side = 1
+nation = "westgerman"
+kind = "motor"
+tank = "m48"
+force = [14, 6, 2, 3, 0]
+morale = -1
+size = 3
+stage = 8
+at = "mainz"
+aim = "mainz"
+# From Düren.
+[unit.fulda.hs53]
+name = "53rd Home Defence Brigade"
+short = "HSch 53"
+side = 1
+nation = "westgerman"
+kind = "motor"
+tank = "m48"
+force = [16, 8, 2, 4, 0]
+morale = 0
+size = 3
+stage = 6
+at = "bonn"
+aim = "limburg"
+# From Fort Knox, with tanks from Pirmasens.
+[unit.fulda.arm194]
+name = "194th Armored Brigade"
+short = "194"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m60a3"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+stage = 10
+at = "@7.3,49.73"
+# From Fort Carson in Colorado, with tanks from Kaiserslautern.
+[unit.fulda.id4a]
+name = "1st Brigade, 4th Infantry"
+short = "1/4"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m60a3"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+stage = 12
+at = "@7.7,49.74"
+[unit.fulda.id4b]
+name = "2nd Brigade, 4th Infantry"
+short = "2/4"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m60a3"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+stage = 14
+at = "@7.7,49.74"
+[unit.fulda.id4c]
+name = "3rd Brigade, 4th Infantry"
+short = "3/4"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m60a3"
+force = [8, 23, 4, 6, 2]
+morale = 2
+size = 3
+stage = 16
+at = "@7.7,49.74"
+# From Fort Benning, with tanks from Pirmasens.
+[unit.fulda.inf197]
+name = "197th Infantry Brigade"
+short = "197"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "m60a3"
+force = [11, 17, 4, 7, 2]
+morale = 2
+size = 3
+stage = 19
+at = "@7.3,49.73"

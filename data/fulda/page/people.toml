@@ -1,0 +1,5 @@
+# Nobody leads anybody here. The war is invented, and those who had these commands in 1985 are real people, so the game names none of
+# them. An empty name means nobody.
+[people.fulda]
+axis = { name = "", rank = "" }
+commonwealth = { name = "", rank = "" }

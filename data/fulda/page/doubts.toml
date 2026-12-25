@@ -1,0 +1,21 @@
+# Where the game knowingly differs from the record, or where the record is not certain, by the name of a person, unit,
+# tank, town or campaign. A small mark beside the item says so.
+
+[doubt]
+"Fulda Gap 1985" = "None of this happened. The units, the barracks and the towns are real, and the war is made up. Nobody says here who began it or why. Both sides had nuclear and chemical weapons in Germany, and most plans of that time that have become known use them early. There are none in the game, which makes this war kinder than it could have been. Strengths, morale, tons, wings and air defence are our estimates. The French, the Canadians, most of VII Corps and everything north of Kassel are left out. People in both German states would have paid for this war first, and the game shows little of that."
+"Fulda" = "The headquarters of the 11th Cavalry was here, with its first squadron."
+"Point Alpha" = "The Americans called it Observation Post Alpha. The hill lies near Rasdorf, and the tower of the East German border troops stood a stone's throw away. Both are a memorial now."
+"Frankfurt" = "Some 600,000 people lived here, and more than a million round it. The game cannot show what a battle would have meant for them. The three high houses stand for a dozen."
+"Kassel" = "III German Corps held this sector, and the Belgians the one to the north of it. The game leaves the Belgians out."
+"Eisenach" = "The border zone was closed to visitors for five kilometres inland. The game lets NATO cross the border, though its plans did not say that it would."
+"8th Guards Tank Division" = "It and the 29th stood in Belarus in the 1980s. That they would have come here, and by when, is our guess."
+"29th Tank Division" = "It and the 8th Guards stood in Belarus in the 1980s. That they would have come here, and by when, is our guess."
+"Border Command South" = "The border troops of East Germany would hardly have fought as one unit. We made one of them, about as strong as a regiment."
+"4th Motor Rifle Division" = "Which divisions of East Germany would have fought beside the 8th Guards Army is not certain to us."
+"35th Guards Air Assault Brigade" = "It could fly only a part of its men at a time. In the game it goes by road like the others."
+"194th Armored Brigade" = "Its soldiers would have flown from Kentucky and taken over tanks that stood in depots in Germany. The days they need are our guess."
+"197th Infantry Brigade" = "That it would have come to V Corps is our guess."
+"1st Brigade, 4th Infantry" = "The division would have flown from Colorado and taken over tanks that stood in depots in Germany. The days it needs are our guess."
+"T-55A" = "On the map it has the shape of the T-54, which was much the same."
+"T-80B" = "Which regiments had it in 1985 is not certain to us. We gave it to the Guards tank divisions."
+"Leopard 2" = "In 1985 not every battalion had it. We gave it to the tank brigades."

@@ -1,0 +1,66 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# The infantry rode beside its tanks. Bradleys had come to Germany from 1983 on, and many battalions still had the M113.
+[tank]
+"M1 Abrams" = ["abrams", "abrams", "bradley"]
+M60A3 = ["m60", "m60", "m113"]
+"Leopard 2" = ["leopard2", "leopard2", "marder"]
+"Leopard 1" = ["leopard1", "marder"]
+M48A2GA2 = ["m48", "m113"]
+T-80B = ["t80", "t80", "bmp2"]
+T-64B = ["t64", "t64", "bmp2"]
+T-72M = ["t72", "t72", "bmp1"]
+T-55A = ["t54", "t54", "btr70"]
+
+[[force]]
+nation = "soviet"
+truck = ["btr70", "ural"]
+gun = ["akatsiya", "grad"]
+at = "bmp1"
+car = "btr70"
+man = "soviet"
+supply = "ural"
+fighter = "mig21"
+bomber = "frogfoot"
+helis = ["hip8", "hip8", "hind"]
+
+# What came by air had to be light.
+[[force]]
+nation = "soviet"
+named = "Air Assault"
+gun = "m46"
+at = "recoilless"
+truck = "ural"
+car = "bmp1"
+
+[[force]]
+nation = "american"
+truck = ["m113", "m35"]
+gun = ["m109", "m109", "m270"]
+at = "humveeTow"
+car = "bradley"
+man = "kevlar"
+supply = ["m35", "hemttFuel", "hemtt"]
+fighter = "phantomF"
+bomber = "warthog"
+# The West Germans flew the Huey.
+helis = ["blackHawk", "huey", "chinook", "huey", "cobra"]
+
+[[force]]
+nation = "german"
+truck = ["marder", "m35"]
+gun = "m109"
+at = "marder"
+car = "m113"
+man = "soldado"
+supply = "m35"
+fighter = "phantomF"
+bomber = "phantomF"
+
+[[force]]
+nation = "german"
+named = "Airborne"
+truck = "m35"
+at = "milan"

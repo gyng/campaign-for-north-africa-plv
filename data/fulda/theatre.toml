@@ -1,0 +1,138 @@
+# Hesse in July 1985. A war that never happened: the Warsaw Pact attacks through the Fulda Gap. Who stood where, with what, is
+# real; every day of the war is ours. Why July 1985: the T-80 had come to East Germany and the M1 and Leopard 2 to the west of
+# it, and nobody had yet begun to take anything away. A Saturday, when many soldiers
+# are at home: that is our choice, too. Not in the 1979 board game. new
+[theatre]
+name = "Fulda Gap"
+sides = ["Warsaw Pact", "NATO"]
+# NATO fights here for German towns, so theirs is the flag over them.
+flags = ["soviet", "westgerman"]
+nations = ["soviet", "american"]
+# A beaten Soviet unit goes back over the border, a NATO one towards the Rhine.
+ends = ["gotha eisenach meiningen muehlhausen", "mainz koblenz bonn kreuznach"]
+# A stage is half a day.
+days = 0.5
+edge = "Supply line"
+fleet = false
+leader = ""
+regions = ["the north", "the Fulda Gap", "the Main"]
+look = "upland"
+source = "A what-if. Where units stood after Wikipedia: the Fulda Gap, the Central Army Group, and the Soviet, East German and West German armies. Rivers and borders by Natural Earth. The war, strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Fields"
+foot = 2
+motor = 2.4
+wear = 2
+[terrain.rough]
+name = "Wooded hills"
+foot = 3
+motor = 5
+wear = 4
+shift = 1
+[terrain.mountain]
+name = "High hills"
+foot = 4
+motor = 8
+wear = 6
+shift = 2
+hide = 1
+[terrain.wood]
+name = "Forest"
+foot = 3
+motor = 6
+wear = 4
+shift = 1
+hide = 1
+[terrain.wadi]
+name = "Stream"
+foot = 2.5
+motor = 4
+wear = 3
+shift = 1
+[terrain.river]
+name = "River"
+foot = 6
+motor = 0
+shift = 2
+
+[way]
+road_motor = 0.7
+road_wear = 0.3
+
+# In one stage of twelve hours. Soviet staffs planned on 30 to 60 km in a day of battle, and the roads were thick with people.
+[effort]
+foot = 6
+motor = 9
+armour = 9
+recon = 12
+rest = 2.2
+attack = 2.4
+defend = 1.6
+break_off = 1
+engaged = 2
+detach = 0.5
+dump = 1.2
+
+[weather]
+# There is no sea on this map, and it rains everywhere.
+rain_reach = 255
+wide = true
+storm_cost = 1.2
+rain_cost = 0.3
+
+[supply]
+water = 0.02
+stores = 0.3
+carry = [5, 9, 10, 40]
+fuel = 0.025
+ammo = 0.9
+lift = 10
+convoy_effort = 22
+reach = 10
+haul = 70
+stock = 1.6
+column = 12
+dump_stores = 4
+trains = [0, 0]
+capture = [0.4, 0.05, 0.6, 1]
+dumps = 24
+dump_gap = 4
+refit = 0.004
+ringed = 1.5
+drop = 200
+drop_bad = 0.4
+
+[ships]
+tripoli = 14000
+open = [false, false]
+[time]
+week = 2
+
+[command]
+delay = [3, 3]
+nerve = [0.6, 1.0]
+garrison = 25
+
+[air]
+strike = 0.5
+interdict = 0.05
+recon = 4
+
+[fight]
+scale = 14
+pace = 0.7
+sight = 2
+sight_recon = 4
+
+# Mi-8s, Black Hawks and Hueys. A stage has about eight hours of light in it.
+[heli]
+lift = 1.2
+pace = 160
+load = 0.08
+range = 40
+fuel = 0.01
+rain = 0.6
+keep = [120, 140, 60]
+wear = 0.015

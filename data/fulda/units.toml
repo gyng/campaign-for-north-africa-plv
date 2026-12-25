@@ -1,0 +1,91 @@
+# Tanks, rated to fit beside those of the other theatres, whose ratings go back to the 1979 charts. All of these are our estimates,
+# and nobody ever tried most of them against each other. The units themselves are in campaign.toml. A point is about 100 men who
+# fight, five tanks or two batteries. new
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# The first M1, with a 105 mm gun. The 120 mm gun came with the M1A1, which was not in Germany yet.
+[tank.m1]
+name = "M1 Abrams"
+gun = 15
+armour = 16
+attack = 11.5
+defence = 11
+fuel = 5
+wear = 0.8
+[tank.m60a3]
+name = "M60A3"
+gun = 13
+armour = 9
+attack = 8.5
+defence = 9
+fuel = 3
+wear = 1
+[tank.leopard2]
+name = "Leopard 2"
+gun = 18
+armour = 15
+attack = 12.5
+defence = 11.5
+fuel = 3.5
+wear = 0.7
+# Fast and thin.
+[tank.leopard1]
+name = "Leopard 1"
+gun = 12
+armour = 6
+attack = 8.5
+defence = 8
+fuel = 2.5
+wear = 0.7
+[tank.m48]
+name = "M48A2GA2"
+gun = 11.5
+armour = 7
+attack = 7
+defence = 7.5
+fuel = 3
+wear = 1.2
+# A gas turbine, a 125 mm gun that also fires missiles, and a crew of three. It had come to the 8th Guards Army first.
+[tank.t80]
+name = "T-80B"
+gun = 15
+armour = 14
+attack = 11
+defence = 9
+fuel = 5
+wear = 1.1
+[tank.t64]
+name = "T-64B"
+gun = 14.5
+armour = 13
+attack = 10.5
+defence = 8.5
+fuel = 3
+wear = 1.4
+[tank.t72]
+name = "T-72M"
+gun = 12.5
+armour = 11
+attack = 9
+defence = 7.5
+fuel = 3
+wear = 1.1
+# Most tanks of the East German army. A new sight made some of them better than they look.
+[tank.t55]
+name = "T-55A"
+gun = 9
+armour = 7
+attack = 6.5
+defence = 6
+fuel = 3
+wear = 1.2

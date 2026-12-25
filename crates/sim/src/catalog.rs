@@ -27,6 +27,9 @@ pub fn camp(nation: &str) -> &str {
         // The Arab armies of 1991 fought beside the Americans, each with arms of its own: see the forces of that country.
         "egyptian" | "syrian" | "saudi" | "kuwaiti" => "american",
         "nlf" => "northvietnamese",
+        // The two German armies of the Cold War, each with the arms of its camp or of its own.
+        "westgerman" => "german",
+        "eastgerman" => "soviet",
         // The Chinese People's Volunteers of 1950, who had another flag than the army of 1938.
         "volunteer" => "chinese",
         _ => "commonwealth",
