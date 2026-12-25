@@ -62,6 +62,8 @@ export const MAP: Record<string, Cue> = {
   cut: at(0.9, cue("mine", -9, 2)),
   robbed: at(0.95, cue("dump", -8, 2)),
   jammed: cue("jam", -4),
+  // Nobody sees where it came down, so it is far away, wherever the camera is. See `WRECKED`.
+  helisLost: at(0.8, cue("wreck", -10, 2)),
 };
 /** Small sounds, which are only heard where the camera is. */
 export const SMALL = new Set(["workDone", "well", "rearmed", "retreat"]);
@@ -85,9 +87,16 @@ export const FIGHT = {
   always: [cue("gun", -5, 5), cue("rifles", -9, 3), cue("mg", -10, 3)],
   tanks: [cue("hit", -12, 3)],
   bombers: [cue("bombs", -8, 4)],
-  town: [cue("fall", -9, 2)],
   jungle: [cue("mortar", -8, 2)],
 };
+/** What `audio/wreckage.ts` finds on the map: houses that came down, many at once, and a bridge or a road blown up. */
+export const RUINS = {
+  fall: cue("fall", -8, 2),
+  collapse: cue("collapse", -5, 2),
+  blown: at(0.8, cue("mine", -6, 2)),
+};
+/** A church that strikes far off, where `LAND` has one, on a quiet day. */
+export const BELL = cue("bell", -22);
 /** What aircraft do where the picture shows them. Their engines are in heard.ts. */
 export const ALOFT = { bombs: cue("bombs", -8, 4), strafe: at(1.15, cue("mg", -11, 3)) };
 /** Guns beyond the edge of the view, and guns at sea when a convoy is attacked. */
@@ -111,7 +120,15 @@ export const BEDS = {
   monsoon: cue("monsoon", -11),
   tanks: cue("engines", -12),
   trucks: cue("trucks", -15),
+  // Tanks since about 1960, and those with a gas turbine.
+  modern: cue("modern", -12),
+  turbine: cue("turbine", -13),
+  // Men on foot, and mules and horses.
+  march: cue("march", -14),
+  hooves: cue("hooves", -14),
   battle: cue("battle", -9),
+  // Many heavy bombers with propellers, high up.
+  drone: cue("drone", -13),
   heli: cue("heli", -12),
   steam: cue("steam", -14),
   diesel: cue("diesel", -15),
@@ -128,13 +145,13 @@ export type Noise = { bed: Bed; x: number; z: number };
 /** How loud the country itself is, by day and by night. */
 export const LAND: Record<
   Place,
-  { day: Partial<Record<Bed, number>>; night: Partial<Record<Bed, number>>; rain: Bed }
+  { day: Partial<Record<Bed, number>>; night: Partial<Record<Bed, number>>; rain: Bed; bell?: true }
 > = {
   desert: { day: { wind: 1 }, night: { wind: 0.5, night: 1 }, rain: "rain" },
   // It was winter: nothing sang at night.
   gravel: { day: { wind: 1 }, night: { wind: 0.8 }, rain: "rain" },
   jungle: { day: { jungleDay: 1 }, night: { jungleNight: 1 }, rain: "monsoon" },
-  upland: { day: { polder: 0.8, river: 0.2 }, night: { night: 0.8, river: 0.2 }, rain: "rain" },
+  upland: { day: { polder: 0.8, river: 0.2 }, night: { night: 0.8, river: 0.2 }, rain: "rain", bell: true },
   polder: { day: { polder: 1, river: 0.3 }, night: { polder: 0.4, night: 0.6, river: 0.3 }, rain: "rain" },
   river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },
   island: { day: { river: 0.5, wind: 0.4 }, night: { night: 0.7, river: 0.5 }, rain: "monsoon" },
@@ -143,7 +160,7 @@ export const LAND: Record<
   maple: { day: { polder: 0.8, river: 0.4 }, night: { night: 0.8, river: 0.4 }, rain: "rain" },
   taiga: { day: { wind: 0.6 }, night: { wind: 0.6 }, rain: "rain" },
   peat: { day: { wind: 0.9 }, night: { wind: 0.8 }, rain: "rain" },
-  bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain" },
+  bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain", bell: true },
   wheatbelt: { day: { wind: 0.7 }, night: { wind: 0.3, night: 0.9 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },
 };

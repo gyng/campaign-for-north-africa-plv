@@ -4,7 +4,7 @@ import { rmSync, writeFileSync } from "node:fs";
 
 export const RATE = 48000;
 /** Leave the account this much, whatever is asked for. */
-export const FLOOR = 20_000;
+export const FLOOR = 8_000;
 
 /** Left behind by a request whose answer never came. It may have been charged, so it is not sent again. */
 export const asked = (file) => `${file}.asked`;

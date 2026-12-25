@@ -525,6 +525,7 @@ export const WHY: Record<Why, [short: string, full: string]> = {
   rests: ["Worn out", "Rests, it is worn out"],
   waits: ["Short of supplies", "Waits for supplies"],
   trains: ["In training", "Trains behind the front"],
+  surrounds: ["Cuts off a quarter", "Stands across a way out of a quarter that others attack"],
 };
 
 /** What the admiral does, and how to do it yourself. */

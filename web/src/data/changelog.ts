@@ -14,6 +14,30 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.64",
+    date: "2026-12-26",
+    title: "A new page for the campaigns",
+    summary:
+      "The list of campaigns has tabs by part of the world, and says of each what it is, who fought and where to read more. The map beside it shows the whole world. Marching men, horses, modern tanks and falling houses have sounds of their own.",
+    kinds: {
+      New: [
+        "Campaigns are in five tabs: North Africa, Europe, Asia-Pacific, After 1945 and What if. Each has a line about it, the flags of both sides and a link to Wikipedia.",
+        "Point at a campaign to see it on the map of the world, or click on the map to see what was fought there.",
+        "In a city the general sends spare units round a quarter to cut it off.",
+        "The New Fourth Army raids the Japanese rear in the Battle of Wuhan.",
+        "Sounds for marching men, mules and horses, modern tanks, heavy bombers, houses that fall in, bridges that are blown up, and a church bell on quiet days in Normandy and Germany.",
+        "Helicopters, jets and rockets have new recordings.",
+      ],
+      Fixed: [
+        "Indian units fly the Union Jack, which was their official flag, in every campaign.",
+        "The Emu War is on the map of the world.",
+      ],
+      Docs: [
+        "The page About says what the game leaves out of these wars. The mark beside Nanking tells what happened there in December 1937.",
+      ],
+    },
+  },
+  {
     version: "0.63",
     date: "2026-12-26",
     title: "The Emu War, 1932",

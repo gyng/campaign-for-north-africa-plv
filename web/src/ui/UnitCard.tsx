@@ -20,7 +20,8 @@ import {
 import type { Unit } from "../sim/session.ts";
 import { Delegate } from "./Delegate.tsx";
 import { FightBrief } from "./FightBrief.tsx";
-import { Drape, flagOf } from "./Flag.tsx";
+import { flagOf } from "../data/flags.ts";
+import { Drape } from "./Flag.tsx";
 import { GroupCard } from "./GroupCard.tsx";
 import { AtWork, Orders } from "./Orders.tsx";
 import { PERSON_PAGES, TANK_PAGES, kitOf, unitPage } from "../data/wiki.ts";

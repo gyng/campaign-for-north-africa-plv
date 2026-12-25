@@ -14,7 +14,7 @@
   display: grid;
   gap: 8px;
   /* The last line stands clear of the small pages at the foot. */
-  padding-bottom: 64px;
+  padding: 24px 0 64px;
   width: 380px;
   max-width: calc(100vw - 40px);
   margin: auto auto auto clamp(20px, 7vw, 120px);
@@ -26,6 +26,13 @@
 }
 .veil:has(.settings) {
   background: linear-gradient(90deg, #14110ae6 0, #14110ac8 760px, #14110a00 1180px);
+}
+/* Parts of the world, their wars, and beside them the map. */
+.menu:has(> .campaigns > nav) {
+  width: 540px;
+}
+.veil:has(.campaigns > nav) {
+  background: linear-gradient(90deg, #14110ae6 0, #14110ac8 620px, #14110a60);
 }
 .menu h1 {
   text-wrap: balance;

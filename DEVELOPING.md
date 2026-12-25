@@ -49,8 +49,10 @@ To add one:
 4. `node tools/sfx.mjs pack CUE` makes the file in `web/public/sfx` and says how long and how loud it is. Listen to it, and to a loop at least three times round.
 5. Say when it plays:
    - an event: a row in `MAP` or `BANG`,
-   - the gun of a model: `GUNS` in `web/src/data/heard.ts`, and the engine of an aircraft: `ENGINES`. Which models an army has is in `forces.toml` of its country, so no code names a campaign,
+   - the gun of a model: `GUNS` in `web/src/data/heard.ts`, the engine of an aircraft: `ENGINES`, and of a tank or lorry: `DRIVES`. A heavy bomber that comes in numbers gets a row in `STREAMS`. Which models an army has is in `forces.toml` of its country, so no code names a campaign,
    - animals that run and feed: `BEASTS`, by the name of their `man`,
+   - houses that come down and bridges that are blown up: `audio/wreckage.ts` finds them, and `RUINS` has the cues,
+   - a church bell on quiet days: `bell: true` in the row of the country in `LAND`,
    - something that makes a noise all the time: a row in `BEDS`, its name in `MOVING` in `web/src/audio/sound.ts`, and where it is, from `noises` in `render/world.ts`,
    - something that only the picture knows of, like a bomb from an aircraft: `ALOFT`, told through `heard`.
 

@@ -420,60 +420,21 @@
     },
     "heli": {
       "loop": true,
-      "s": 4.5,
-      "beat": true,
-      "wish": "One military transport helicopter flying at a constant distance outdoors, a steady deep wop-wop of a two-blade rotor and a low turbine whine, close, constant speed and level.",
-      "make": [
-        [
-          {"src": "aevalsrc='sin(2*PI*(125*t-260*t*t))*exp(-26*t)*min(1,t*400)':s=48000:d=0.18", "every": 0.090909, "vary": 1.5, "gain": -7},
-          {"src": "anoisesrc=c=pink:r=48000:d=0.12:seed=3", "af": "highpass=f=250,lowpass=f=1500", "env": [[0, -20], [0.006, 0], [0.035, -9], [0.12, -50]], "every": 0.090909, "vary": 3, "gain": 6},
-          {"src": "anoisesrc=c=white:r=48000:d=0.05:seed=8", "af": "highpass=f=1200,lowpass=f=4200", "env": [[0, -12], [0.003, 0], [0.05, -40]], "every": 0.090909, "vary": 4, "gain": -8},
-          {"use": "storm-1", "af": "atrim=2:7,asetpts=PTS-STARTPTS,highpass=f=300,lowpass=f=2600,tremolo=f=11:d=0.6", "gain": -12},
-          {"src": "aevalsrc='0.5*sin(2*PI*1480*t)+0.3*sin(2*PI*2960.5*t)+0.2*sin(2*PI*3817*t)':s=48000:d=4.6", "af": "tremolo=f=11:d=0.25", "gain": -37}
-        ]
-      ]
+      "s": 3,
+      "takes": 1,
+      "text": "One military transport helicopter flying at a constant distance outdoors, a steady deep wop-wop of a two-blade rotor and a low turbine whine, close, constant speed and level."
     },
     "jet": {
-      "max": 3.4,
-      "s": 3.6,
-      "wish": "One military jet fighter passes low and very fast overhead: a sudden tearing roar that falls in pitch and rolls away.",
-      "make": [
-        [
-          {"use": "storm-1", "rate": 1.5, "af": "atrim=1:5,asetpts=PTS-STARTPTS,highpass=f=1200", "env": [[0, -34], [0.6, -14], [0.95, 0], [1.2, -9], [2.15, -32], [3.6, -60]], "gain": 2},
-          {"src": "anoisesrc=c=white:r=48000:d=3.6:seed=21", "af": "highpass=f=900,lowpass=f=7000", "env": [[0, -40], [0.65, -17], [0.95, -6], [1.15, -14], [1.85, -36], [3.6, -70]]},
-          {"src": "anoisesrc=c=pink:r=48000:d=3.6:seed=22", "af": "highpass=f=180,lowpass=f=1300", "env": [[0, -32], [0.65, -12], [1.0, 2], [1.45, -6], [2.55, -24], [3.6, -46]], "gain": 4},
-          {"src": "anoisesrc=c=brown:r=48000:d=3.6:seed=23", "af": "highpass=f=40,lowpass=f=260", "env": [[0, -34], [0.85, -12], [1.15, 0], [2.05, -8], [3.6, -34]], "gain": 6},
-          {"src": "aevalsrc='sin(2*PI*(2050*t-137*log(cosh((t-0.95)*4))))+0.5*sin(2*PI*(3190*t-210*log(cosh((t-0.95)*4))))':s=48000:d=3.6", "env": [[0, -46], [0.75, -24], [0.95, -20], [1.3, -38], [3.6, -80]]},
-          {"use": "thunder-2", "af": "lowpass=f=420,atrim=0:2.4", "at": [1.05], "env": [[0, -20], [0.4, -4], [2.4, -40]]}
-        ],
-        [
-          {"use": "storm-2", "rate": 1.5, "af": "atrim=1:5,asetpts=PTS-STARTPTS,highpass=f=1200", "env": [[0, -34], [0.8, -14], [1.15, 0], [1.4, -9], [2.53, -32], [3.6, -60]], "gain": 2},
-          {"src": "anoisesrc=c=white:r=48000:d=3.6:seed=31", "af": "highpass=f=900,lowpass=f=7000", "env": [[0, -40], [0.85, -17], [1.15, -6], [1.35, -14], [2.185, -36], [3.6, -70]]},
-          {"src": "anoisesrc=c=pink:r=48000:d=3.6:seed=32", "af": "highpass=f=180,lowpass=f=1300", "env": [[0, -32], [0.85, -12], [1.2, 2], [1.725, -6], [2.99, -24], [3.6, -46]], "gain": 4},
-          {"src": "anoisesrc=c=brown:r=48000:d=3.6:seed=33", "af": "highpass=f=40,lowpass=f=260", "env": [[0, -34], [1.05, -12], [1.35, 0], [2.415, -8], [3.6, -34]], "gain": 6},
-          {"src": "aevalsrc='sin(2*PI*(2050*t-137*log(cosh((t-1.15)*4))))+0.5*sin(2*PI*(3190*t-210*log(cosh((t-1.15)*4))))':s=48000:d=3.6", "env": [[0, -46], [0.95, -24], [1.15, -20], [1.5, -38], [3.6, -80]]},
-          {"use": "thunder-2", "af": "lowpass=f=420,atrim=0:2.4", "at": [1.25], "env": [[0, -20], [0.4, -4], [2.4, -40]]}
-        ]
-      ]
+      "max": 2.9,
+      "s": 3,
+      "takes": 1,
+      "text": "One military jet fighter passes low and very fast overhead: a sudden tearing roar that falls in pitch and rolls away."
     },
     "rockets": {
-      "max": 2.4,
-      "s": 2.6,
-      "wish": "A truck-mounted artillery rocket launcher fires four rockets quickly one after another, each a hard tearing whoosh, heard from two hundred metres outdoors.",
-      "make": [
-        [
-          {"src": "anoisesrc=c=white:r=48000:d=1.1:seed=41", "af": "highpass=f=500,lowpass=f=5200", "env": [[0, -26], [0.025, 0], [0.16, -5], [0.5, -20], [1.1, -60]], "at": [0, 0.36, 0.71, 1.09], "vary": 2, "gain": 0},
-          {"src": "anoisesrc=c=brown:r=48000:d=1.1:seed=42", "af": "highpass=f=45,lowpass=f=420", "env": [[0, -20], [0.02, 0], [0.2, -6], [0.7, -26], [1.1, -60]], "at": [0, 0.36, 0.71, 1.09], "vary": 2, "gain": 4},
-          {"use": "far-1", "rate": 1.3, "af": "atrim=0:0.7", "env": [[0, 0], [0.7, -40]], "at": [0, 0.36, 0.71, 1.09], "gain": -8, "vary": 3},
-          {"src": "anoisesrc=c=pink:r=48000:d=2.6:seed=46", "af": "lowpass=f=900", "env": [[0, -30], [0.4, -20], [1.6, -22], [2.6, -60]]}
-        ],
-        [
-          {"src": "anoisesrc=c=white:r=48000:d=1.1:seed=51", "af": "highpass=f=500,lowpass=f=5200", "env": [[0, -26], [0.025, 0], [0.16, -5], [0.5, -20], [1.1, -60]], "at": [0, 0.3, 0.63, 0.9, 1.24], "vary": 2, "gain": 0},
-          {"src": "anoisesrc=c=brown:r=48000:d=1.1:seed=52", "af": "highpass=f=45,lowpass=f=420", "env": [[0, -20], [0.02, 0], [0.2, -6], [0.7, -26], [1.1, -60]], "at": [0, 0.3, 0.63, 0.9, 1.24], "vary": 2, "gain": 4},
-          {"use": "far-1", "rate": 1.3, "af": "atrim=0:0.7", "env": [[0, 0], [0.7, -40]], "at": [0, 0.3, 0.63, 0.9, 1.24], "gain": -8, "vary": 3},
-          {"src": "anoisesrc=c=pink:r=48000:d=2.6:seed=56", "af": "lowpass=f=900", "env": [[0, -30], [0.4, -20], [1.6, -22], [2.6, -60]]}
-        ]
-      ]
+      "max": 1.9,
+      "s": 2,
+      "takes": 1,
+      "text": "A truck-mounted artillery rocket launcher fires four rockets quickly one after another, each a hard tearing whoosh, heard from two hundred metres outdoors."
     },
     "missile": {
       "max": 2.4,
@@ -597,6 +558,105 @@
           {"use": "mg-1", "rate": 0.9, "af": "atrim=0:0.55", "env": [[0, 0], [0.5, 0], [0.55, -40]]},
           {"use": "bolt-1", "at": [0.75], "gain": 4},
           {"use": "bolt-2", "at": [1.5], "gain": 2}
+        ]
+      ]
+    },
+    "march": {
+      "loop": true,
+      "s": 8.5,
+      "make": [
+        [
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=100", "af": "highpass=f=260,lowpass=f=2300", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.02, 0.52, 1.02, 1.52, 2.02, 2.52, 3.02, 3.52, 4.02, 4.52, 5.02, 5.52, 6.02, 6.52, 7.02, 7.52, 8.02], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-1", "rate": 0.36, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.02, 0.52, 1.02, 1.52, 2.02, 2.52, 3.02, 3.52, 4.02, 4.52, 5.02, 5.52, 6.02, 6.52, 7.02, 7.52, 8.02], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=101", "af": "highpass=f=320,lowpass=f=2650", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.05, 0.55, 1.05, 1.55, 2.05, 2.55, 3.05, 3.55, 4.05, 4.55, 5.05, 5.55, 6.05, 6.55, 7.05, 7.55, 8.05], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-2", "rate": 0.38, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.05, 0.55, 1.05, 1.55, 2.05, 2.55, 3.05, 3.55, 4.05, 4.55, 5.05, 5.55, 6.05, 6.55, 7.05, 7.55, 8.05], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=102", "af": "highpass=f=380,lowpass=f=3000", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-3", "rate": 0.39999999999999997, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=103", "af": "highpass=f=440,lowpass=f=3350", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.07, 0.57, 1.07, 1.57, 2.07, 2.57, 3.07, 3.57, 4.07, 4.57, 5.07, 5.57, 6.07, 6.57, 7.07, 7.57, 8.07], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-1", "rate": 0.42, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.07, 0.57, 1.07, 1.57, 2.07, 2.57, 3.07, 3.57, 4.07, 4.57, 5.07, 5.57, 6.07, 6.57, 7.07, 7.57, 8.07], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=104", "af": "highpass=f=500,lowpass=f=3700", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.11, 0.643, 1.177, 1.71, 2.243, 2.777, 3.31, 3.843, 4.377, 4.91, 5.443, 5.977, 6.51, 7.043, 7.577, 8.11], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-2", "rate": 0.44, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.11, 0.643, 1.177, 1.71, 2.243, 2.777, 3.31, 3.843, 4.377, 4.91, 5.443, 5.977, 6.51, 7.043, 7.577, 8.11], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.11:seed=105", "af": "highpass=f=560,lowpass=f=4050", "env": [[0, -24], [0.006, 0], [0.03, -9], [0.05, -6], [0.11, -40]], "at": [0.31, 0.781, 1.251, 1.722, 2.192, 2.663, 3.134, 3.604, 4.075, 4.545, 5.016, 5.486, 5.957, 6.428, 6.898, 7.369, 7.839, 8.31], "jitter": 0.035, "vary": 7, "wide": 0.7},
+          {"use": "pick-3", "rate": 0.45999999999999996, "af": "lowpass=f=320,highpass=f=45,atrim=0:0.25", "env": [[0, 0], [0.12, -8], [0.25, -40]], "at": [0.31, 0.781, 1.251, 1.722, 2.192, 2.663, 3.134, 3.604, 4.075, 4.545, 5.016, 5.486, 5.957, 6.428, 6.898, 7.369, 7.839, 8.31], "jitter": 0.035, "vary": 6, "wide": 0.6, "gain": -7},
+          {"use": "dig-2", "af": "atrim=0.55:0.75,asetpts=PTS-STARTPTS,highpass=f=300", "env": [[0, -20], [0.02, 0], [0.2, -30]], "every": 0.25, "jitter": 0.2, "vary": 8, "wide": 0.7, "gain": 10},
+          {"use": "canteen-1", "rate": 1.1, "af": "atrim=0.2:0.5,asetpts=PTS-STARTPTS,highpass=f=1500", "env": [[0, -20], [0.03, 0], [0.27, -30]], "at": [0.6, 2.1, 3.7, 5.55, 6.9], "jitter": 0.1, "vary": 6, "wide": 0.7, "gain": -13}
+        ]
+      ]
+    },
+    "hooves": {
+      "loop": true,
+      "s": 8.5,
+      "make": [
+        [
+          {"use": "pick-1", "rate": 0.62, "af": "highpass=f=110,lowpass=f=1100,atrim=0:0.2", "env": [[0, 0], [0.05, -5], [0.2, -40]], "at": [0.0, 0.22, 0.5, 0.73, 1.0, 1.22, 1.5, 1.73, 2.0, 2.22, 2.5, 2.73, 3.0, 3.22, 3.5, 3.73, 4.0, 4.22, 4.5, 4.73, 5.0, 5.22, 5.5, 5.73, 6.0, 6.22, 6.5, 6.73, 7.0, 7.22, 7.5, 7.73, 8.0, 8.22], "jitter": 0.012, "vary": 5, "wide": 0.6},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.09:seed=120", "af": "highpass=f=300,lowpass=f=2600", "env": [[0, -24], [0.008, 0], [0.09, -36]], "at": [0.0, 0.22, 0.5, 0.73, 1.0, 1.22, 1.5, 1.73, 2.0, 2.22, 2.5, 2.73, 3.0, 3.22, 3.5, 3.73, 4.0, 4.22, 4.5, 4.73, 5.0, 5.22, 5.5, 5.73, 6.0, 6.22, 6.5, 6.73, 7.0, 7.22, 7.5, 7.73, 8.0, 8.22], "jitter": 0.012, "vary": 5, "wide": 0.6, "gain": -6},
+          {"use": "pick-2", "rate": 0.6799999999999999, "af": "highpass=f=110,lowpass=f=1100,atrim=0:0.2", "env": [[0, 0], [0.05, -5], [0.2, -40]], "at": [0.21, 0.461, 0.781, 1.044, 1.353, 1.604, 1.924, 2.187, 2.496, 2.747, 3.067, 3.33, 3.639, 3.89, 4.21, 4.473, 4.781, 5.033, 5.353, 5.616, 5.924, 6.176, 6.496, 6.759, 7.067, 7.319, 7.639, 7.901, 8.21, 8.461], "jitter": 0.012, "vary": 5, "wide": 0.6},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.09:seed=121", "af": "highpass=f=300,lowpass=f=2600", "env": [[0, -24], [0.008, 0], [0.09, -36]], "at": [0.21, 0.461, 0.781, 1.044, 1.353, 1.604, 1.924, 2.187, 2.496, 2.747, 3.067, 3.33, 3.639, 3.89, 4.21, 4.473, 4.781, 5.033, 5.353, 5.616, 5.924, 6.176, 6.496, 6.759, 7.067, 7.319, 7.639, 7.901, 8.21, 8.461], "jitter": 0.012, "vary": 5, "wide": 0.6, "gain": -6},
+          {"use": "pick-3", "rate": 0.74, "af": "highpass=f=110,lowpass=f=1100,atrim=0:0.2", "env": [[0, 0], [0.05, -5], [0.2, -40]], "at": [0.47, 0.69, 0.97, 1.2, 1.47, 1.69, 1.97, 2.2, 2.47, 2.69, 2.97, 3.2, 3.47, 3.69, 3.97, 4.2, 4.47, 4.69, 4.97, 5.2, 5.47, 5.69, 5.97, 6.2, 6.47, 6.69, 6.97, 7.2, 7.47, 7.69, 7.97, 8.2, 8.47], "jitter": 0.012, "vary": 5, "wide": 0.6},
+          {"src": "anoisesrc=c=pink:r=48000:d=0.09:seed=122", "af": "highpass=f=300,lowpass=f=2600", "env": [[0, -24], [0.008, 0], [0.09, -36]], "at": [0.47, 0.69, 0.97, 1.2, 1.47, 1.69, 1.97, 2.2, 2.47, 2.69, 2.97, 3.2, 3.47, 3.69, 3.97, 4.2, 4.47, 4.69, 4.97, 5.2, 5.47, 5.69, 5.97, 6.2, 6.47, 6.69, 6.97, 7.2, 7.47, 7.69, 7.97, 8.2, 8.47], "jitter": 0.012, "vary": 5, "wide": 0.6, "gain": -6},
+          {"use": "canteen-1", "rate": 1.25, "af": "atrim=0.2:0.5,asetpts=PTS-STARTPTS,highpass=f=1800", "env": [[0, -20], [0.02, 0], [0.24, -30]], "at": [0.1, 1.1, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1, 8.1], "jitter": 0.08, "vary": 7, "wide": 0.6, "gain": -9},
+          {"use": "canteen-2", "rate": 1.35, "af": "atrim=0.15:0.45,asetpts=PTS-STARTPTS,highpass=f=2000", "env": [[0, -20], [0.02, 0], [0.24, -30]], "at": [0.4, 1.543, 2.686, 3.829, 4.971, 6.114, 7.257], "jitter": 0.08, "vary": 7, "wide": 0.6, "gain": -12}
+        ]
+      ]
+    },
+    "modern": {
+      "loop": true,
+      "s": 8.5,
+      "make": [
+        [
+          {"use": "engines-1", "rate": 0.66, "af": "lowpass=f=520"},
+          {"use": "trucks-2", "rate": 0.5, "af": "highpass=f=60,lowpass=f=380,tremolo=f=14:d=0.35", "gain": 3},
+          {"use": "engines-2", "rate": 0.9, "af": "atrim=0:8.6,highpass=f=1300,lowpass=f=5000", "gain": -3}
+        ]
+      ]
+    },
+    "turbine": {
+      "loop": true,
+      "s": 8.5,
+      "make": [
+        [
+          {"use": "storm-1", "rate": 1.3, "af": "atrim=0:8.6,highpass=f=700,lowpass=f=6500", "gain": -4},
+          {"src": "aevalsrc='0.6*sin(2*PI*1975*t+0.8*sin(2*PI*0.375*t))+0.35*sin(2*PI*2962.5*t+1.2*sin(2*PI*0.375*t))+0.2*sin(2*PI*4210*t+1.5*sin(2*PI*0.25*t))':s=48000:d=8.6", "gain": -36},
+          {"use": "engines-1", "rate": 0.72, "af": "lowpass=f=420", "gain": -5},
+          {"use": "engines-2", "rate": 0.9, "af": "atrim=0:8.6,highpass=f=1300,lowpass=f=5000", "gain": -6}
+        ]
+      ]
+    },
+    "drone": {
+      "loop": true,
+      "s": 8.5,
+      "beat": true,
+      "make": [
+        [
+          {"src": "aevalsrc='0.06*(1.0*sin(2*PI*97.5*t+2.908)+0.451*sin(2*PI*195.0*t+2.344)+0.283*sin(2*PI*292.5*t+0.87)+0.203*sin(2*PI*390.0*t+5.442)+0.157*sin(2*PI*487.5*t+0.04)+0.127*sin(2*PI*585.0*t+3.157)+0.45*sin(2*PI*48.75*t)+1.0*sin(2*PI*98.125*t+5.641)+0.451*sin(2*PI*196.25*t+0.508)+0.283*sin(2*PI*294.375*t+3.481)+0.203*sin(2*PI*392.5*t+3.873)+0.157*sin(2*PI*490.625*t+0.257)+0.127*sin(2*PI*588.75*t+2.38)+0.45*sin(2*PI*49.125*t)+1.0*sin(2*PI*99.25*t+4.418)+0.451*sin(2*PI*198.5*t+2.839)+0.283*sin(2*PI*297.75*t+4.553)+0.203*sin(2*PI*397.0*t+0.987)+0.157*sin(2*PI*496.25*t+1.495)+0.127*sin(2*PI*595.5*t+0.697)+0.45*sin(2*PI*49.625*t)+1.0*sin(2*PI*100.75*t+3.179)+0.451*sin(2*PI*201.5*t+5.802)+0.283*sin(2*PI*302.25*t+3.708)+0.203*sin(2*PI*403.0*t+4.862)+0.157*sin(2*PI*503.75*t+2.409)+0.127*sin(2*PI*604.5*t+4.685)+0.45*sin(2*PI*50.375*t)+1.0*sin(2*PI*101.875*t+0.638)+0.451*sin(2*PI*203.75*t+1.829)+0.283*sin(2*PI*305.625*t+4.234)+0.203*sin(2*PI*407.5*t+4.557)+0.157*sin(2*PI*509.375*t+2.649)+0.127*sin(2*PI*611.25*t+0.551)+0.45*sin(2*PI*51.0*t)+1.0*sin(2*PI*103*t+1.675)+0.451*sin(2*PI*206*t+1.318)+0.283*sin(2*PI*309*t+1.766)+0.203*sin(2*PI*412*t+5.084)+0.157*sin(2*PI*515*t+1.253)+0.127*sin(2*PI*618*t+5.567)+0.45*sin(2*PI*51.5*t)+1.0*sin(2*PI*104.375*t+5.522)+0.451*sin(2*PI*208.75*t+0.344)+0.283*sin(2*PI*313.125*t+2.379)+0.203*sin(2*PI*417.5*t+3.088)+0.157*sin(2*PI*521.875*t+0.147)+0.127*sin(2*PI*626.25*t+2.667)+0.45*sin(2*PI*52.25*t)+1.0*sin(2*PI*95.875*t+5.692)+0.451*sin(2*PI*191.75*t+0.704)+0.283*sin(2*PI*287.625*t+3.748)+0.203*sin(2*PI*383.5*t+0.761)+0.157*sin(2*PI*479.375*t+3.634)+0.127*sin(2*PI*575.25*t+5.623)+0.45*sin(2*PI*48.0*t))':s=48000:d=8.6", "af": "lowpass=f=620"},
+          {"src": "anoisesrc=c=brown:r=48000:d=8.6:seed=140", "af": "highpass=f=60,lowpass=f=700", "gain": -10}
+        ]
+      ]
+    },
+    "collapse": {
+      "max": 4.2,
+      "s": 4.4,
+      "make": [
+        [
+          {"use": "fall-1", "rate": 0.72},
+          {"use": "fall-2", "rate": 0.85, "at": [0.45], "gain": -3},
+          {"use": "mine-1", "rate": 0.7, "af": "lowpass=f=260", "at": [0.1], "gain": -5},
+          {"src": "anoisesrc=c=pink:r=48000:d=3.6:seed=150", "af": "highpass=f=200,lowpass=f=1500", "env": [[0, -30], [0.6, -20], [2, -26], [3.6, -60]], "at": [0.4], "gain": 4}
+        ],
+        [
+          {"use": "fall-2", "rate": 0.68},
+          {"use": "fall-1", "rate": 0.9, "at": [0.7], "gain": -4},
+          {"use": "mine-2", "rate": 0.65, "af": "lowpass=f=240", "at": [0.2], "gain": -5},
+          {"src": "anoisesrc=c=pink:r=48000:d=3.6:seed=151", "af": "highpass=f=200,lowpass=f=1500", "env": [[0, -30], [0.6, -20], [2, -26], [3.6, -60]], "at": [0.5], "gain": 4}
+        ]
+      ]
+    },
+    "bell": {
+      "max": 11,
+      "s": 11,
+      "make": [
+        [
+          {"src": "aevalsrc='0.5*exp(-0.45*t)*sin(2*PI*155.5*t)+0.28*exp(-0.5*t)*sin(2*PI*156.433*t)+0.55*exp(-0.9*t)*sin(2*PI*311*t)+0.6*exp(-1.1*t)*sin(2*PI*370.09*t)+0.3*exp(-1.2*t)*sin(2*PI*371.645*t)+0.2*exp(-1.6*t)*sin(2*PI*466.5*t)+0.7*exp(-1.5*t)*sin(2*PI*622*t)+0.3*exp(-1.7*t)*sin(2*PI*625.11*t)+0.18*exp(-2.6*t)*sin(2*PI*783.72*t)+0.22*exp(-3.2*t)*sin(2*PI*936.11*t)+0.12*exp(-5*t)*sin(2*PI*1296.87*t)+0.06*exp(-7*t)*sin(2*PI*1688.73*t)':s=48000:d=6", "af": "lowpass=f=2400,volume=0.3", "env": [[0, -30], [0.004, 0], [5, 0], [6, -40]], "at": [0, 2.05, 4.02, 6.1], "vary": 2, "gain": 0}
         ]
       ]
     }

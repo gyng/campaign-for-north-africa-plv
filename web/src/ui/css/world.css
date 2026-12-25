@@ -12,8 +12,8 @@ body.bare #layers:not(:hover) {
   position: fixed;
   top: 50%;
   right: clamp(16px, 3vw, 56px);
-  /* What is left beside the menu, with a wide gap between them. */
-  width: min(calc(100vw - clamp(20px, 7vw, 120px) - 380px - 64px - clamp(16px, 3vw, 56px)), 128vh);
+  /* What is left beside the list. */
+  width: min(calc(100vw - clamp(20px, 7vw, 120px) - 540px - 56px - clamp(16px, 3vw, 56px)), 128vh);
   translate: 0 -50%;
   border: 1px solid #26211c;
   outline: 5px solid #e6d9b6;
@@ -40,10 +40,6 @@ body.bare #layers:not(:hover) {
   stroke: #4f9fb430;
   stroke-width: 22;
 }
-.world .inset rect {
-  fill: #cfdcd4;
-  stroke: #26211c90;
-}
 .world .net {
   stroke: #5f3f7840;
   stroke-width: 1;
@@ -54,10 +50,16 @@ body.bare #layers:not(:hover) {
   border-radius: 1px;
   background: #b5321f1c;
 }
+.world button.pale {
+  border-color: #b5321f70;
+  background: none;
+}
 .world button:hover {
   background: #b5321f38;
 }
 .world button[aria-checked="true"] {
+  /* Its name lies over the frames of others. */
+  z-index: 1;
   border-width: 3px;
   background: #ffcf5c70;
 }
@@ -66,50 +68,27 @@ body.bare #layers:not(:hover) {
   top: calc(100% + 3px);
   left: 50%;
   translate: -50%;
-  display: grid;
-  justify-items: center;
   white-space: nowrap;
   color: #26211c;
-  font-family: var(--map);
+  font: 400 17px var(--map);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   text-shadow:
     0 0 3px #f3ead2,
     0 0 3px #f3ead2,
     0 0 6px #f3ead2;
 }
-/* Those with a neighbour to the east or the west make room for its name. */
+/* Near the edge a long name goes inwards. */
+.world button.west span {
+  right: 0;
+  left: auto;
+  translate: 0;
+}
 .world button.up span {
   top: auto;
   bottom: calc(100% + 3px);
 }
-/* Normandy and the Fulda Gap lie so close that one name ends under its frame and the other begins there, on two lines. */
-.world button.west span {
-  right: 0;
-  left: auto;
-  justify-items: end;
-  translate: 0;
-}
-.world button.east span {
-  left: 0;
-  justify-items: start;
-  width: min-content;
-  white-space: normal;
-  line-height: 1.1;
-  translate: 0;
-}
-.world button.clear span {
-  top: 0;
-  left: calc(100% + 4px);
-}
-.world button b {
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.world button small {
-  color: #5a3413;
-  font-size: 12px;
-}
+/* Too small to point at anything on it. */
 @media (max-width: 1100px) {
   .world {
     display: none;

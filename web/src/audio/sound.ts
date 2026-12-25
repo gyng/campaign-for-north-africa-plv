@@ -1,6 +1,6 @@
 // Plays the recordings: single sounds, and loops whose level follows what the camera is looking at.
 import { forceOf, nth, unitHas } from "../data/forces.ts";
-import { BEASTS, ENGINES, GUNS } from "../data/heard.ts";
+import { BEASTS, DRIVES, ENGINES, GUNS } from "../data/heard.ts";
 import { FORCES, TANKS_IN } from "../data/made/forces.ts";
 import {
   ALARM,
@@ -8,6 +8,7 @@ import {
   at,
   BANG,
   BEDS,
+  BELL,
   type Bed,
   BURST,
   type Cue,
@@ -19,16 +20,18 @@ import {
   MAP,
   NAVAL,
   type Noise,
+  RUINS,
   SHIPS,
   SMALL,
   THUNDER,
 } from "../data/sound.ts";
 import { today } from "../data/words.ts";
 import type { Camera } from "../render/camera.ts";
-import type { GameEvent, Session } from "../sim/session.ts";
+import type { GameEvent, Session, Unit } from "../sim/session.ts";
 import type { SoundName } from "../ui/desk.ts";
 import { cutoff, depthOf, Distance } from "./distance.ts";
 import { placeOf } from "./place.ts";
+import { Wreckage } from "./wreckage.ts";
 import { type Air, KEY, onAir } from "./radio.ts";
 
 /** The same sound twice within this many seconds is one sound. */
@@ -50,9 +53,27 @@ const RAIN = 3;
 const STORM = 2;
 type Near = (x: number, z: number) => number;
 /** Loops of what the picture shows, and of animals: see `noises` and `BEASTS`. */
-const MOVING = ["heli", "steam", "diesel", "fire", "herd", "graze"] as const;
+const MOVING = [
+  "tanks",
+  "modern",
+  "turbine",
+  "trucks",
+  "march",
+  "hooves",
+  "heli",
+  "drone",
+  "steam",
+  "diesel",
+  "fire",
+  "herd",
+  "graze",
+] as const;
+/** In the order of the sim. */
+const [ARMOUR, FOOT] = [0, 2];
+/** Seconds between two helicopters that are lost. */
+const LOST_GAP = 20;
 /** Loops of things that stand or drive somewhere. The others are all around. */
-const AFAR: Bed[] = ["tanks", "trucks", "battle", "town", "shore", ...MOVING];
+const AFAR: Bed[] = ["battle", "town", "shore", ...MOVING];
 /** What the picture tells of an aircraft. */
 export type Aloft = "pass" | keyof typeof ALOFT;
 /** Where somebody listens to it. */
@@ -93,6 +114,8 @@ export class Sound {
   private nextPlane = 20;
   private nextThunder = 5;
   private nextFar = 6;
+  private nextBell = 40;
+  private wreckage = new Wreckage();
 
   /** Browsers allow no sound before the first click. */
   wake() {
@@ -220,7 +243,13 @@ export class Sound {
     this.tick = menu ? 0 : tick;
     this.clock += dt;
     if (fresh) this.fought.clear();
+    const wreck = this.wreckage.look(session, fresh, dt, near);
     if (menu) return;
+    if (wreck) {
+      const { x, z } = wreck;
+      const pan = Math.max(-1, Math.min(1, (x - camera.target.x) / (camera.distance * 0.6))) * 0.6;
+      void this.cue(RUINS[wreck.what], { near: near(x, z), vary: 0.12, pan });
+    }
     for (const u of session.units.values()) {
       if (u.side !== session.side) continue;
       const state = session.catalog.states[u.state];
@@ -311,7 +340,6 @@ export class Sound {
       const bombers = theatre.nations.map((n) => forceOf(theatre.key, n, day).bomber);
       all.push(...FIGHT.bombers, ...bombers.flatMap((m) => (m && ENGINES[m]) ?? []));
     }
-    if (session.towns.some((t) => t.hex === b.hex)) all.push(...FIGHT.town);
     return all;
   }
   private shot(hex: number, near: number, pan: number) {
@@ -352,6 +380,7 @@ export class Sound {
     else if (e.type === "raid" && e.b !== 1)
       void this.cue(FIGHT.always[1], { near: Math.max(near, 0.25), pan: pan * 0.6 });
     else if (BANG[e.type]) this.bang(e.type, Math.max(near, 0.25), pan);
+    else if (e.type === "helisLost") void this.cue(MAP[e.type], { near: 0.3, vary: 0.1, gap: LOST_GAP });
     else if (MAP[e.type])
       void this.cue(MAP[e.type], {
         near: SMALL.has(e.type) ? near : Math.max(near, 0.25),
@@ -364,6 +393,29 @@ export class Sound {
     const { key, nations } = session.theatre;
     const { fighter = "hurricane" } = forceOf(key, nations[(Math.random() * 2) | 0], today(session));
     return ENGINES[fighter] ?? ENGINES.hurricane;
+  }
+  /** What a unit sounds like on its way. */
+  private going(session: Session, u: Unit, moves: boolean): Bed[] {
+    const { theatre, catalog } = session;
+    const kind = catalog.units[u.row];
+    const {
+      man = "allied",
+      truck = "cmp",
+      rider,
+      horses,
+    } = unitHas(theatre.key, kind, today(session), u.arm);
+    const beast = BEASTS[nth(man, 0)];
+    if (beast) return [moves ? beast.runs : beast.stands];
+    // A train or a ship makes the noise for those on board, and helicopters for those that they carry.
+    if (!moves || u.train || u.lift >= 0) return [];
+    if (u.arm === ARMOUR)
+      return [DRIVES[nth(TANKS_IN[theatre.key]?.[catalog.tanks[u.tank]] ?? "", 0)] ?? "tanks"];
+    if (horses) return ["hooves"];
+    const load = DRIVES[nth(truck, 0)] ?? "trucks";
+    if (u.arm !== FOOT) return [load];
+    // Bicycles are quiet.
+    if (rider && kind.stride > 1) return [];
+    return load === "hooves" ? ["march", "hooves"] : ["march"];
   }
   private level(bed: Bed, to: number) {
     if (to > 0.01 && !this.asked.has(bed)) void this.loop(bed);
@@ -398,26 +450,24 @@ export class Sound {
     const here = 0.08 + 0.92 * Math.exp(-off / 5);
     if (running) this.meet(session, camera, near, menu, dt);
     this.arm(session);
-    let [tanks, trucks, battle] = [0, 0, 0];
+    let battle = 0;
     const heard: Partial<Record<Bed, number>> = {};
-    const add = (bed: Bed, x: number, z: number) => (heard[bed] = (heard[bed] ?? 0) + near(x, z) ** 2);
+    const add = (bed: Bed | null, x: number, z: number, much = 1) => {
+      if (bed) heard[bed] = (heard[bed] ?? 0) + near(x, z) ** 2 * much;
+    };
     if (running) {
       const moving = session.catalog.states.indexOf("moving");
       for (const n of this.noises) add(n.bed, n.x, n.z);
-      for (const u of session.units.values()) {
-        const beast =
-          BEASTS[nth(unitHas(session.theatre.key, session.catalog.units[u.row]).man ?? "allied", 0)];
-        if (beast) add(u.state === moving ? beast.runs : beast.stands, u.x, u.z);
-        else if (u.state === moving) {
-          const n = near(u.x, u.z) ** 2;
-          if (u.arm === 0) tanks += n;
-          else trucks += n;
-        }
+      for (const u of session.units.values())
+        for (const bed of this.going(session, u, u.state === moving)) add(bed, u.x, u.z);
+      const { key, nations } = session.theatre;
+      for (const c of session.columns.values()) {
+        const lorry = nth(forceOf(key, nations[c.side], today(session)).supply ?? "cmp", c.id);
+        add(DRIVES[lorry] ?? "trucks", c.x, c.z, 0.3);
       }
-      for (const c of session.columns.values()) trucks += near(c.x, c.z) ** 2 * 0.3;
       for (const b of session.battles) battle = Math.max(battle, near(b.x, b.z));
     }
-    const { day, night, rain } = LAND[placeOf(session)];
+    const { day, night, rain, bell } = LAND[placeOf(session)];
     const storming = sky === STORM ? here : 0;
     const raining = sky === RAIN ? here : 0;
     // Birds and insects are quiet in bad weather.
@@ -430,8 +480,6 @@ export class Sound {
     this.level("storm", storming);
     this.level("rain", rain === "rain" ? raining : 0);
     this.level("monsoon", rain === "monsoon" ? raining : 0);
-    this.level("tanks", Math.min(tanks, 1) * close);
-    this.level("trucks", Math.min(trucks, 1) * close);
     this.level("battle", battle);
     for (const bed of MOVING) this.level(bed, Math.min(heard[bed] ?? 0, 1) * close);
     // The set in the tent: clear over the whole map, almost lost among the guns.
@@ -441,6 +489,12 @@ export class Sound {
       this.nextPlane = 25 + Math.random() * 45;
       if (sky < STORM && session.battles.length)
         void this.cue(this.fighter(session), { near: 0.4 + battle * 0.6, vary: 0.1 });
+    }
+    if (bell && (this.nextBell -= dt) < 0) {
+      this.nextBell = 100 + Math.random() * 120;
+      // Nobody rings it at night, in bad weather or in a battle.
+      if (town > 0.3 && this.night < 0.5 && sky < STORM && !battle)
+        void this.cue(BELL, { near: town, out: this.field });
     }
     if ((this.nextFar -= dt) < 0) {
       this.nextFar = 5 + Math.random() * 12;

@@ -1,5 +1,7 @@
 // The wasm sim, its catalog, and windows onto its rows. The only file that knows the exports.
 import type { Look, Nation } from "../data/look.ts";
+/** What tells whose flag a unit flies. */
+export type Fighter = Pick<UnitKind, "key" | "nation" | "people">;
 export type UnitKind = {
   key: string;
   name: string;
@@ -155,6 +157,8 @@ export type Catalog = {
     theatre: number;
     kind: "campaign" | "skirmish" | "lesson" | "draft";
     name: string;
+    /** A few words for the list of campaigns. */
+    line: string;
     about: string;
     from: string;
     to: string;
@@ -163,6 +167,8 @@ export type Catalog = {
     men: number;
     /** What each side must do. */
     goal: [axis: string, commonwealth: string];
+    /** One unit of each people on each side. */
+    parties: [first: Fighter[], other: Fighter[]];
     /** What each result means, the best one of the first side first. Small fights have none. */
     endings: string[];
     /** Where its numbers are from, if not where those of the whole theatre are. */
@@ -268,7 +274,8 @@ export type Why =
   | "fallsBack"
   | "rests"
   | "waits"
-  | "trains";
+  | "trains"
+  | "surrounds";
 export type ViewName = (typeof VIEWS)[number];
 const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea", "stream"] as const;
 export type LayerName = (typeof LAYERS)[number];

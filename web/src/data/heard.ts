@@ -1,10 +1,10 @@
-// What each model on the map sounds like: its guns, its engine in the air, and an animal on its feet. Which models an army has
+// What each model on the map sounds like: its guns, its engine on the ground and in the air, and an animal on its feet. Which models an army has
 // is in `data/<country>/page/forces.toml`, so a campaign picks its sounds with its models. `tools/tests/sounds.test.mjs` names
 // every model that somebody has and that is missing here.
 import { type Bed, type Cue, at, cue } from "./sound.ts";
 
 const [mg, tank, gun, pak] = [cue("mg", -10, 3), cue("tank", -7, 5), cue("gun", -5, 5), cue("pak", -9, 3)];
-const [plane, jet] = [cue("plane", -11, 2), cue("jet", -9, 2)];
+const [plane, jet] = [cue("plane", -11, 2), cue("jet", -9)];
 const cannon = cue("cannon", -10, 2);
 
 /** Turns a list of models with their sounds into a table by model. */
@@ -42,7 +42,7 @@ export const GUNS = table<Cue[]>([
   [[at(1.15, gun)], "mountain75 howitzer37 pack75 mod56 lightgun"],
   [[gun], "lefh18 gun75Italian pounder25 pounder18 type38 french75 f22 howitzer"],
   [[at(0.78, gun)], "m46 m109 m198 akatsiya"],
-  [[cue("rockets", -7, 2)], "m270 grad"],
+  [[cue("rockets", -7)], "m270 grad"],
   // They do not shoot.
   [[], "emu"],
 ]);
@@ -64,6 +64,21 @@ export const ENGINES = table<Cue>([
   [jet, "shooting harrier skyhawk dagger mig21 phantom phantomF dragonfly strikeEagle warthog frogfoot"],
   [at(0.72, jet), "stratofortress greyFortress"],
 ]);
+
+/** By tank or other vehicle: the loop when it drives. Without a row a tank is one of the Second World War, and anything else
+ * a lorry. */
+export const DRIVES = table<Bed>([
+  ["turbine", "abrams t80"],
+  [
+    "modern",
+    "m48 m60 m41 leopard1 leopard2 challenger t54 t62 t64 t72 pt76 amx10 bradley warrior marder bmp1 bmp2 m113 k63",
+  ],
+  // Its petrol engine came from a car.
+  ["tanks", "scorpion"],
+  ["hooves", "mules wagon"],
+]);
+/** Heavy bombers that come in numbers: one loop, and not one after another. */
+export const STREAMS = table<Bed>([["drone", "superfortress"]]);
 
 /** By man, for those who are none: the loop when they run, and when they stand. */
 export const BEASTS: Record<string, { runs: Bed; stands: Bed }> = {

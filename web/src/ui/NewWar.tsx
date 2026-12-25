@@ -2,6 +2,7 @@
 // behind one line, because most players never change them.
 import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
+import { shelve } from "../data/shelves.ts";
 import { WAR_PAGES } from "../data/wiki.ts";
 import type { Catalog } from "../sim/core.ts";
 import { type Skill, type Temper, WATCHER } from "../sim/session.ts";
@@ -10,6 +11,7 @@ import { Errata } from "./Errata.tsx";
 import { Choice, Switch, Steady } from "./kit.tsx";
 import { linkTo } from "./link.ts";
 import { savedWar } from "./resume.ts";
+import { Parties } from "./Parties.tsx";
 import { Share } from "./Share.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { WorldMap } from "./WorldMap.tsx";
@@ -85,54 +87,77 @@ const day = (iso: string) =>
 const length = (minutes: number) =>
   minutes < 120 ? `${Math.round(minutes)} min` : `${Math.round(minutes / 30) / 2} hours`;
 
-/** The first step: every campaign by country, and a map of the world that shows where each one is. */
+/** The shelf that was open last, for whoever comes back from the second step. */
+let left = 0;
+
+/** The first step: the campaigns of one part of the world at a time, and a map that shows where each one is. */
 export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (scenario: number) => void }) {
   const { catalog } = useDesk().session;
   /** The country in hand, on the map and in the list. */
   const [here, setHere] = useState<number | null>(null);
-  const countries = catalog.theatres
-    .map(({ name }, t) => ({
-      name,
-      t,
-      wars: catalog.scenarios.flatMap((s, i) =>
-        s.theatre === t && kinds.includes(s.kind) ? [{ s, i }] : [],
-      ),
-    }))
-    .filter((c) => c.wars.length);
-  const many = countries.length > 1;
+  /** Whoever points at the map sees all wars there. In the list each is lit by itself. */
+  const [mapped, setMapped] = useState(false);
+  const point = (theatre: number, onMap: boolean) => {
+    setHere(theatre);
+    setMapped(onMap);
+  };
+  const shelves = shelve(catalog, kinds);
+  const [tab, setTab] = useState(Math.min(left, shelves.length - 1));
+  const open = (i: number) => {
+    left = i;
+    setTab(i);
+  };
+  const countries = (wars: (typeof shelves)[number]["wars"]) => [...new Set(wars.map((w) => w.s.theatre))];
+  const shown = countries(shelves.flatMap((shelf) => shelf.wars));
   return (
     <div className="campaigns">
-      {many && (
+      {shown.length > 1 && (
         <WorldMap
           catalog={catalog}
-          shown={countries.map((c) => c.t)}
+          shown={shown}
+          open={countries(shelves[tab].wars)}
           value={here}
-          onHover={setHere}
+          onHover={(t) => point(t, true)}
           onPick={(t) => {
-            setHere(t);
-            const wars = countries.find((c) => c.t === t)?.wars ?? [];
-            if (wars.length === 1) onPick(wars[0].i);
+            point(t, true);
+            open(shelves.findIndex((shelf) => shelf.wars.some((w) => w.s.theatre === t)));
           }}
         />
       )}
-      {countries.map(({ name, t, wars }) => (
-        <section
-          key={name}
-          className={here === t ? "here" : ""}
-          onPointerEnter={() => setHere(t)}
-          onFocus={() => setHere(t)}
-        >
-          {many && <h3>{name}</h3>}
-          {wars.map(({ s, i }) => (
-            <button key={s.key} onClick={() => onPick(i)}>
-              {s.name}
-              <small>
-                {day(s.from)}, {length((s.stages * catalog.stageSecs) / 60)}
-              </small>
+      {shelves.length > 1 && (
+        <nav role="tablist" aria-label="Part of the world" aria-orientation="vertical">
+          {shelves.map(({ name }, i) => (
+            <button key={name} role="tab" aria-selected={tab === i} onClick={() => open(i)}>
+              {name}
             </button>
           ))}
-        </section>
-      ))}
+        </nav>
+      )}
+      {/* All lie on one another, so that the page keeps its height. */}
+      <div className="shelves">
+        {shelves.map(({ name, wars }, n) => (
+          <div key={name} role="tabpanel" aria-label={name} inert={n !== tab}>
+            {wars.map(({ s, i }) => (
+              <article
+                key={s.key}
+                className={mapped && here === s.theatre ? "here" : ""}
+                onPointerEnter={() => point(s.theatre, false)}
+                onFocus={() => point(s.theatre, false)}
+              >
+                <button onClick={() => onPick(i)}>
+                  {s.name}
+                  <small>
+                    {s.from.slice(0, 4)}, {length((s.stages * catalog.stageSecs) / 60)}
+                  </small>
+                  <span>{s.line}</span>
+                  <Parties scenario={i} />
+                </button>
+                <Wiki page={WAR_PAGES[s.key]} />
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -271,6 +296,7 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
   return (
     <>
       <Briefing scenario={picked} />
+      <Parties scenario={picked} named />
       <Sides scenario={picked} watch value={side} onPick={setSide} />
       <Level />
       <Terms rival />

@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { forceOf, nth } from "../../web/src/data/forces.ts";
-import { ENGINES, GUNS } from "../../web/src/data/heard.ts";
+import { Wreckage } from "../../web/src/audio/wreckage.ts";
+import { DRIVES, ENGINES, GUNS } from "../../web/src/data/heard.ts";
 import { FORCES, TANKS_IN } from "../../web/src/data/made/forces.ts";
 import * as sound from "../../web/src/data/sound.ts";
 import { Core } from "../../web/src/sim/core.ts";
@@ -18,7 +19,6 @@ const QUIET = {
   fleet: "the ships are heard when they fire, in render/fleet.ts",
   seaFight: "the same",
   flownIn: "the loop of the helicopters that bring them",
-  helisLost: "only news: nobody sees where it came down",
   wavering: "only news",
   left: "only news",
   freed: "only news",
@@ -55,11 +55,13 @@ test("every gun and every aircraft has a sound", () => {
   assert.deepEqual([...engines], [], "give it a row in ENGINES of web/src/data/heard.ts");
 });
 
-test("nobody fires a bolt-action rifle after 1960", async () => {
+test("nobody fires a bolt-action rifle or drives an old tank after 1960", async () => {
   for (const [i, { key, from }] of catalog.scenarios.entries()) {
     if (from < "1960") continue;
     const { catalog: c } = await Core.from(bytes, i);
     const { key: country, nations } = c.theatres[c.theatre];
+    for (const [name, models] of Object.entries(TANKS_IN[country] ?? {}))
+      assert.ok(DRIVES[nth(models, 0)], `${key}: give ${name} a row in DRIVES of web/src/data/heard.ts`);
     for (const nation of nations) {
       const { rifles, man } = forceOf(country, nation, from.slice(0, 10));
       assert.notEqual(
@@ -69,6 +71,31 @@ test("nobody fires a bolt-action rifle after 1960", async () => {
       );
     }
   }
+});
+
+test("a house is heard when it comes down, and not at every shot", () => {
+  const towns = [
+    { x: 0, z: 0, rubble: 0.5 },
+    { x: 9, z: 0, rubble: 0 },
+  ];
+  const war = { towns, things: [], catalog: { things: ["mines", "broken"] } };
+  const near = (x) => 1 / (1 + x);
+  const w = new Wreckage();
+  const look = (dt = 0.1, fresh = false) => w.look(war, fresh, dt, near)?.what;
+  assert.equal(look(), undefined, "what lies in ruins at the start is no news");
+  towns[0].rubble = 0.51;
+  assert.equal(look(), undefined, "a few shells are not enough");
+  towns[0].rubble = 0.53;
+  assert.equal(look(), "fall");
+  towns[1].rubble = 0.6;
+  assert.equal(look(), undefined, "not two at once");
+  assert.equal(look(6), "collapse", "a whole street, when the first has settled");
+  assert.equal(look(6), undefined);
+  war.things = [{ kind: 1, hex: 4, x: 1, z: 1 }];
+  assert.equal(look(), "blown");
+  assert.equal(look(), undefined);
+  towns[0].rubble = 1;
+  assert.equal(look(0.1, true), undefined, "another war begins");
 });
 
 test("every sound in the mix has its files, and every file is in the mix", () => {

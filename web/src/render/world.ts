@@ -527,7 +527,7 @@ export class World {
 
   /** What makes a noise all the time, and where. */
   get noises() {
-    return [...this.helis.noises, ...this.trains.noises, ...this.wells.noises];
+    return [...this.helis.noises, ...this.flights.noises, ...this.trains.noises, ...this.wells.noises];
   }
 
   /** Draws all that grows with the camera's distance as it looks from `far` hexes away. */

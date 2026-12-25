@@ -1,5 +1,5 @@
 // The army's flag, laid over the corner of the screen like a cloth over the corner of the table.
-import { FLAGS } from "../data/look.ts";
+import { flagOf } from "../data/flags.ts";
 import { useEffect, useRef, useState } from "react";
 import { useDesk } from "./desk.ts";
 import type { UnitKind } from "../sim/core.ts";
@@ -155,61 +155,6 @@ export function Flag({ side }: { side: number }) {
   // A canvas keeps its context, so each side gets its own.
   return <canvas key={side} ref={ref} className="flag" aria-hidden="true" />;
 }
-
-/** Units of the Commonwealth fly their own country's flag. The first letters of their key say which. */
-const ABROAD = {
-  aus: "australian",
-  indian: "indian",
-  polish: "polish",
-  south: "south",
-  nz: "zealand",
-  // The Free French of the desert, and the French of 1991.
-  french: "french",
-  daguet: "tricolour",
-  dutch: "dutch",
-};
-/** Peoples with a flag of their own beside the camp that they fought in. */
-const OWN: Record<string, string> = {
-  ina: "azad",
-  canadian: "canadian",
-  southkorean: "southkorean",
-  turkish: "turkish",
-  volunteer: "volunteer",
-  nlf: "nlf",
-  southvietnamese: "southvietnamese",
-  filipino: "filipino",
-  westgerman: "westgerman",
-  eastgerman: "eastgerman",
-  egyptian: "egyptian",
-  syrian: "syrian",
-  saudi: "saudi",
-  kuwaiti: "kuwaiti",
-  australian: "australian",
-};
-export const flagOf = (kind: UnitKind) => {
-  const flag = plainFlag(kind);
-  return FLAGS[flag] ?? flag;
-};
-const plainFlag = ({ key, nation, people }: UnitKind) =>
-  OWN[people]
-    ? OWN[people]
-    : nation === "german"
-      ? "axis"
-      : [
-            "italian",
-            "japanese",
-            "american",
-            "chinese",
-            "soviet",
-            "northkorean",
-            "northvietnamese",
-            "finnish",
-            "argentine",
-            "iraqi",
-            "emu",
-          ].includes(nation)
-        ? nation
-        : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
 
 /** Pictures of flags that have come to rest. Each is laid out once. */
 const still = new Map<string, Promise<string>>();

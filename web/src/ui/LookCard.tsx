@@ -11,7 +11,7 @@ import { Meter, Tip } from "./kit.tsx";
 import { FightSums } from "./FightSums.tsx";
 import { Rounds } from "./Rounds.tsx";
 import { Clash } from "./Tug.tsx";
-import { flagOf } from "./Flag.tsx";
+import { flagOf } from "../data/flags.ts";
 import { Rich } from "./Rich.tsx";
 
 function Units({ list }: { list: Unit[] }) {

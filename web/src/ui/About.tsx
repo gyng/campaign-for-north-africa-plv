@@ -25,6 +25,11 @@ export function About() {
         Alexandria. The further one side advanced, the longer its trucks had to drive, and the weaker it was
         when it arrived. The game leaves out much of that war, above all the people who lived there.
       </p>
+      <p>
+        The other campaigns are real wars too, but for the few that say otherwise, and most of the dead in
+        many of them were civilians. The game shows armies and supplies and takes no side. Flags only tell who
+        fought. The calendar and the papers also tell of crimes in these wars, with links.
+      </p>
       <h3>Links</h3>
       <ul>
         <li>

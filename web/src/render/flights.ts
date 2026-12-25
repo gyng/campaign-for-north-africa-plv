@@ -3,6 +3,8 @@
 import { isWild } from "../data/wild.ts";
 import * as THREE from "three";
 import type { Heard } from "../audio/sound.ts";
+import { STREAMS } from "../data/heard.ts";
+import type { Noise } from "../data/sound.ts";
 import { magnify } from "./magnify.ts";
 import { calm } from "./spring.ts";
 import type { Point } from "./trails.ts";
@@ -139,6 +141,13 @@ export class Flights {
   private fight: { a: Flight; b: Flight; air: Dogfight } | null = null;
   /** Told of each aircraft that comes past, of its bombs and of its guns. */
   heard: Heard = () => {};
+  /** Heavy bombers, which are heard all the time. */
+  get noises(): Noise[] {
+    return this.flights.flatMap((f) => {
+      const bed = f.goal && f.planes[0] && STREAMS[f.planes[0].model];
+      return bed ? [{ bed, x: f.x, z: f.z }] : [];
+    });
+  }
   private limping: { plane: Wing; side: number; home: Spot; left: number; puff: number }[] = [];
 
   /** Where aircraft are fighting now. */
@@ -249,7 +258,8 @@ export class Flights {
       f.shy -= dt;
       if (f.planes[0] && (f.hum -= dt) < 0) {
         f.hum = HUM * (0.7 + Math.random() * 0.6);
-        this.heard("pass", f.x, f.z, this.modelOf(f.planes[0], f.side, f.job));
+        const model = this.modelOf(f.planes[0], f.side, f.job);
+        if (!STREAMS[model]) this.heard("pass", f.x, f.z, model);
       }
       this.steer(f, dt, hud.sky > 1);
       if (f.goal) this.form(f, (f.job === "recon" ? 1 : Math.min(wings, 3)) - f.lost, scale, dt);

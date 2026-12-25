@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { ALONG, BUNTING, DOWN, KINDS, LONG, TALL, buntings } from "../render/bunting.ts";
 import { calm } from "../render/spring.ts";
 import type { Session } from "../sim/session.ts";
-import { flagOf } from "./Flag.tsx";
+import { flagOf } from "../data/flags.ts";
 import { dye, link, net, part } from "./webgl.ts";
 
 /** Poles in the row. The flags come round again until each has one. */
@@ -15,7 +15,7 @@ const AWAY = 1.35;
 function victors({ catalog, scenario, hud, flags }: Session) {
   const won = hud.over > 0 ? 0 : 1;
   const own = catalog.units.filter((u) => u.scenario === scenario && u.side === won);
-  const flown = [...new Set(own.map(flagOf))];
+  const flown = [...new Set(own.map((kind) => flagOf(kind)))];
   return flown.toSorted((a, b) => Number(b === flags[won]) - Number(a === flags[won]));
 }
 

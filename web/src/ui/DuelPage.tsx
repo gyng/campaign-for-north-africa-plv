@@ -4,6 +4,7 @@ import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
 import { Briefing, CLOCKS, Campaigns, Sides, type Steps, Terms } from "./NewWar.tsx";
 
+const BOTH = ["campaign", "skirmish"] as const;
 const CODE = /[A-HJKMNP-Z2-9]{6}$/;
 export const invited = () => CODE.exec(location.hash.toUpperCase())?.[0] ?? "";
 
@@ -69,7 +70,7 @@ export function DuelPage({ picked, pick }: Steps) {
       </form>
       {problem && <p className="bad">{problem}</p>}
       <p className="dim">Or pick a war, and send somebody the link.</p>
-      <Campaigns kinds={["campaign", "skirmish"]} onPick={pick} />
+      <Campaigns kinds={BOTH} onPick={pick} />
     </>
   );
 }
