@@ -64,8 +64,10 @@ pub enum What {
     Cut,
     /// They have carried off goods from a dump. `a` is the band, `b` the tons.
     Robbed,
+    /// An event of the campaign. `a` is a row of `Rules::happenings`.
+    Happened,
 }
-pub const EVENTS: [&str; 36] = [
+pub const EVENTS: [&str; 37] = [
     "town",
     "arrived",
     "round",
@@ -102,6 +104,7 @@ pub const EVENTS: [&str; 36] = [
     "shipsLost",
     "cut",
     "robbed",
+    "happened",
 ];
 
 /// A round of a fight with its dice. There is one for each `What::Round`, in the same order.

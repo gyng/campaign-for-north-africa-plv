@@ -88,9 +88,11 @@ impl Game {
 
     /// Whether they have made a hex useless to the trucks and trains of a side.
     pub fn cut_off(&self, hex: usize, side: usize) -> bool {
-        self.bands
+        let band = self
+            .bands
             .iter()
-            .any(|b| rules().bands[b.row].side != side && b.cut.is_some_and(|c| c.0 == hex))
+            .any(|b| rules().bands[b.row].side != side && b.cut.is_some_and(|c| c.0 == hex));
+        band
     }
 
     fn ambush(&mut self, i: usize, side: usize) {

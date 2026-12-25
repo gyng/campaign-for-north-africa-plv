@@ -50,7 +50,17 @@ endings = ["Halifax, Montreal, Quebec and the Niagara are in American hands. The
   "The Americans have next to nothing to show for a summer. In Washington somebody asks whose plan this was."]
 trucks = [320, 200]
 wings = [5, 2]
-wings_later = [[5, 9, 3], [10, 12, 4], [15, 12, 7]]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+[event.red.stage5]
+when = ["stage 5"]
+does = ["wings 0 9", "wings 1 3"]
+[event.red.stage10]
+when = ["stage 10"]
+does = ["wings 0 12", "wings 1 4"]
+[event.red.stage15]
+when = ["stage 15"]
+does = ["wings 1 7"]
 
 # How the stores were shared out is a guess. Canada had arsenals at Quebec and Lindsay and little in them.
 [stock.red.beach]

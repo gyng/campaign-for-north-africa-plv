@@ -31,10 +31,7 @@ endings = ["The Axis stands on the Nile.",
 rommel = "panzer21"
 trucks = [300, 220]
 trucks_new = [3, 3]
-# The Germans bring some of their own, and from the summer of 1941 American trucks reach Egypt.
-trucks_later = [[58, 5, 3], [90, 5, 6], [240, 5, 8]]
 wings = [7, 4]
-wings_later = [[40, 6, 5], [58, 8, 6], [105, 8, 7], [150, 8, 9], [186, 9, 8], [225, 10, 8], [265, 9, 10], [300, 8, 12]]
 # By the week: a slow first winter, a rush in June 1941, the worst weeks in December, and another good spring.
 turns = [0, 18, 35, 39, 58, 66, 78, 82, 91, 97]
 fixed = [8000, 12500, 22000, 11000, 7000, 10000, 21000, 13000, 9000, 8000]
@@ -54,6 +51,39 @@ drive = [9, 7]
 fit = [0.8, 0.6]
 beaten = [["nofilia", "agheila", "brega", "agedabia", "benghazi", "derna", "mechili", "tobruk", "bardia"],
   ["alexandria", "cairo"]]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+[event.full.stage40]
+when = ["stage 40"]
+does = ["wings 0 6", "wings 1 5"]
+# The Germans bring some of their own, and from the summer of 1941 American trucks reach Egypt.
+[event.full.stage58]
+when = ["stage 58"]
+does = ["wings 0 8", "wings 1 6", "trucks_new 0 5"]
+[event.full.stage90]
+when = ["stage 90"]
+does = ["trucks_new 1 6"]
+[event.full.stage105]
+when = ["stage 105"]
+does = ["wings 1 7"]
+[event.full.stage150]
+when = ["stage 150"]
+does = ["wings 1 9"]
+[event.full.stage186]
+when = ["stage 186"]
+does = ["wings 0 9", "wings 1 8"]
+[event.full.stage225]
+when = ["stage 225"]
+does = ["wings 0 10"]
+[event.full.stage240]
+when = ["stage 240"]
+does = ["trucks_new 1 8"]
+[event.full.stage265]
+when = ["stage 265"]
+does = ["wings 0 9", "wings 1 10"]
+[event.full.stage300]
+when = ["stage 300"]
+does = ["wings 0 8", "wings 1 12"]
 
 [stock.full.nofilia]
 side = 0

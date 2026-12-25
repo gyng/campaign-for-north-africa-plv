@@ -648,6 +648,7 @@ impl Game {
         let mut mark = 0xcbf2_9ce4_8422_2325_u64;
         let mut add = |v: usize| mark = (mark ^ v as u64).wrapping_mul(0x100_0000_01b3);
         add(self.sky as usize * 4 + self.sky_region);
+        add(self.course.breaks);
         for h in (0..shut.len()).filter(|&h| shut[h]) {
             add(h);
         }

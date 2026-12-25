@@ -542,8 +542,7 @@ impl Game {
         }
         self.plans.minds[side].keeps = keeps;
         // A side that sits tight keeps the rest where they stand. They still hit whoever comes close.
-        let lull = self.scene().lull[side];
-        if self.stage() < self.scene().sit[side] || (lull[0]..lull[1]).contains(&self.stage()) {
+        if self.stage() < self.scene().sit[side] || self.stage() < self.course.rest[side] {
             for (p, &u) in post.iter_mut().zip(mine) {
                 if *p == usize::MAX {
                     *p = self.units[u].hex;
@@ -637,7 +636,11 @@ impl Game {
         for (&u, p) in mine.iter().zip(post) {
             let unit = &self.units[u];
             let mut now = rules().units[unit.row].posts.iter();
-            let now = now.rfind(|o| o.0 <= self.stage()).map(|o| o.1);
+            let now = now.rfind(|o| match o.0 {
+                Since::Stage(from) => from <= self.stage(),
+                Since::Event(e) => self.happened(e),
+            });
+            let now = now.map(|o| o.1);
             if let Some(t) = now.filter(|&t| self.owner[t] == unit.side) {
                 *p = self.map.towns[t].hex;
             }

@@ -15,8 +15,6 @@ dug = [0, 0]
 sit = [0, 45]
 build = [0, 0]
 drive = [0, 0]
-# Homma broke off on 8 February and waited for fresh troops until 3 April.
-lull = [[17, 34], [0, 0]]
 towns = []
 rout = 0
 computer = true
@@ -46,8 +44,39 @@ endings = ["Corregidor has fallen, and all of Luzon with it.",
   "Manila held."]
 trucks = [330, 260]
 wings = [10, 2]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
 # Most of the 5th Air Group went to Burma in January. The 22nd Air Brigade came from Malaya in the middle of March.
-wings_later = [[6, 4, 1], [28, 10, 0]]
+# The last troops from the south crossed at Calumpit early on 1 January, and the engineers blew up both bridges at 6:15. Here they
+# wait for the enemy to come near, whatever the day. How long Japan needed to mend them is a guess.
+[event.luzon.calumpit]
+when = ["stage 3.4", "near 0 calumpit 3", "holds 1 calumpit"]
+does = ["break @120.81,14.88 3"]
+tell = "Engineers blow up the bridges at Calumpit. No vehicle crosses the Pampanga there until they are mended."
+head = "Calumpit bridges blown up"
+at = "calumpit"
+good = 1
+# MacArthur ordered the line at Abucay given up on 22 January, because it had been turned on the west.
+[event.luzon.abucay]
+when = ["stage 11 or lost 1 abucay"]
+tell = "The Americans leave the line at Abucay for the next one, from Orion to Bagac."
+head = "New line from Orion to Bagac"
+at = "balanga"
+good = 0
+[event.luzon.stage6]
+when = ["stage 6"]
+does = ["wings 0 4", "wings 1 1"]
+# Homma broke off on 8 February and waited for fresh troops until 3 April.
+[event.luzon.stage17]
+when = ["stage 17"]
+does = ["rest 0 17"]
+tell = "Homma breaks off the attack on Bataan and waits for fresh troops."
+head = "Attack on Bataan halts"
+at = "balanga"
+good = 1
+[event.luzon.stage28]
+when = ["stage 28"]
+does = ["wings 0 10", "wings 1 0"]
 
 # Guerrillas. They were few before the surrender, and most of what these did came later in 1942: see doubts.toml. Strengths are
 # our estimates.
@@ -486,7 +515,7 @@ kind = "foot"
 force = [16, 0, 1, 0, 0]
 morale = -2
 at = "damortis"
-posts = ["0 binalonan", "1 carmen", "2 tarlac", "3 pampanga", "5 balanga", "11 bagac"]
+posts = ["0 binalonan", "1 carmen", "2 tarlac", "3 pampanga", "5 balanga", "abucay bagac"]
 
 [unit.luzon.pa21]
 name = "21st Division"
@@ -497,7 +526,7 @@ kind = "foot"
 force = [16, 0, 3, 0, 0]
 morale = -1
 at = "dagupan"
-posts = ["0 carmen", "1 tarlac", "3 pampanga", "4 layac", "5 balanga", "11 orion"]
+posts = ["0 carmen", "1 tarlac", "3 pampanga", "4 layac", "5 balanga", "abucay orion"]
 
 [unit.luzon.pa71]
 name = "71st Division"
@@ -519,7 +548,7 @@ kind = "foot"
 force = [14, 0, 2, 0, 0]
 morale = -2
 at = "cabanatuan"
-posts = ["0 sanjose", "1 cabanatuan", "2 baliuag", "4 layac", "5 moron", "11 bagac"]
+posts = ["0 sanjose", "1 cabanatuan", "2 baliuag", "4 layac", "5 moron", "abucay bagac"]
 
 [unit.luzon.pa31]
 name = "31st Division"
@@ -530,7 +559,7 @@ kind = "foot"
 force = [15, 0, 1, 0, 0]
 morale = -2
 at = "olongapo"
-posts = ["0 olongapo", "4 abucay", "11 orion"]
+posts = ["0 olongapo", "4 abucay", "abucay orion"]
 
 # Philippine Scouts, on horses. They held up the tanks at Binalonan for a morning.
 [unit.luzon.cav26]
@@ -543,7 +572,7 @@ force = [4, 0, 0, 0, 2]
 morale = 4
 at = "rosario"
 size = 1
-posts = ["0 binalonan", "1 tayug", "2 cabanatuan", "4 layac", "6 moron", "11 bagac"]
+posts = ["0 binalonan", "1 tayug", "2 cabanatuan", "4 layac", "6 moron", "abucay bagac"]
 
 # --- South Luzon Force: Parker, then Jones. ---
 
@@ -556,7 +585,7 @@ kind = "foot"
 force = [16, 0, 2, 0, 0]
 morale = -1
 at = "tagaytay"
-posts = ["0 tagaytay", "2 abucay", "11 orion"]
+posts = ["0 tagaytay", "2 abucay", "abucay orion"]
 
 [unit.luzon.pa51]
 name = "51st Division"
@@ -567,7 +596,7 @@ kind = "foot"
 force = [15, 0, 1, 0, 0]
 morale = -2
 at = "lucena"
-posts = ["0 lucena", "1 tiaong", "2 sanpablo", "3 calumpit", "4 abucay", "11 limay"]
+posts = ["0 lucena", "1 tiaong", "2 sanpablo", "3 calumpit", "4 abucay", "abucay limay"]
 
 [unit.luzon.pa1]
 name = "1st Division"
@@ -578,7 +607,7 @@ kind = "foot"
 force = [10, 0, 1, 0, 0]
 morale = -1
 at = "mauban"
-posts = ["0 mauban", "1 lucena", "2 manila", "3 moron", "11 bagac"]
+posts = ["0 mauban", "1 lucena", "2 manila", "3 moron", "abucay bagac"]
 
 # --- In reserve: the Philippine Division, the tanks and the guns. The 45th and the 57th were Philippine Scouts. ---
 
@@ -591,7 +620,7 @@ kind = "foot"
 force = [11, 0, 2, 1, 0]
 morale = 3
 at = "pampanga"
-posts = ["0 layac", "4 moron", "11 orion"]
+posts = ["0 layac", "4 moron", "abucay orion"]
 
 [unit.luzon.scout57]
 name = "57th Infantry"
@@ -602,7 +631,7 @@ kind = "foot"
 force = [11, 0, 2, 1, 0]
 morale = 3
 at = "pampanga"
-posts = ["0 layac", "4 abucay", "11 bagac"]
+posts = ["0 layac", "4 abucay", "abucay bagac"]
 
 [unit.luzon.us31]
 name = "31st Infantry"
@@ -613,7 +642,7 @@ kind = "foot"
 force = [9, 0, 2, 1, 0]
 morale = 2
 at = "manila"
-posts = ["0 layac", "6 abucay", "11 limay"]
+posts = ["0 layac", "6 abucay", "abucay limay"]
 
 [unit.luzon.tanks]
 name = "Provisional Tank Group"
@@ -626,7 +655,7 @@ force = [2, 16, 0, 0, 0]
 morale = 1
 at = "carmen"
 size = 2
-posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "11 limay"]
+posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "abucay limay"]
 
 # Fifty 75 mm guns on half-tracks.
 [unit.luzon.spm]
@@ -639,7 +668,7 @@ force = [2, 0, 6, 6, 0]
 morale = 1
 at = "carmen"
 size = 1
-posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "11 limay"]
+posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "abucay limay"]
 
 # The Philippine Constabulary, which was the police.
 [unit.luzon.pc2]
@@ -651,7 +680,7 @@ kind = "foot"
 force = [10, 0, 0, 0, 0]
 morale = -2
 at = "manila"
-posts = ["0 limay", "11 mariveles"]
+posts = ["0 limay", "abucay mariveles"]
 
 # --- The harbour defences: Moore, and the 4th Marines under Howard. ---
 

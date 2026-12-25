@@ -37,25 +37,13 @@ impl Game {
         }
     }
 
-    /// Aircraft and new trucks by the calendar: the last line that has begun, or what the campaign starts with.
+    /// Aircraft now. Events change it. See `event.rs`.
     pub fn wings_of(&self, side: usize) -> usize {
-        let s = self.scene();
-        let now = self.stage();
-        let line = s.wings_later.iter().rfind(|l| l[0] as u32 <= now);
-        line.map_or(s.wings[side], |l| l[1 + side])
+        self.course.wings[side]
     }
-    pub(crate) fn trucks_new(&self, side: usize) -> f32 {
-        let s = self.scene();
-        let now = self.stage() as f32;
-        let line = s.trucks_later.iter().rfind(|l| l[0] <= now);
-        line.map_or(s.trucks_new[side], |l| l[1 + side])
-    }
-
     /// The share of its usual supplies that comes in from outside now.
     pub fn inflow(&self, side: usize) -> f32 {
-        let now = self.stage() as f32;
-        let line = self.scene().inflow_later.iter().rfind(|l| l[0] <= now);
-        line.map_or(1.0, |l| l[1 + side])
+        self.course.inflow[side]
     }
 
     /// Wings that have left are taken off the jobs of a side that shares them out by hand.

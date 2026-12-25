@@ -20,8 +20,9 @@ pub fn step_cost(g: &Game, gait: Gait, a: usize, b: usize) -> Option<(f32, f32)>
     let row = &r.terrain[t as usize];
     let bit = 1u8 << map.grid.side(a, b)?;
     let sky = g.sky_at(b);
-    let road = map.road[a] & bit != 0;
-    let track = map.track[a] & bit != 0 || (road && sky == Sky::Rain);
+    let whole = !g.broken(a) && !g.broken(b);
+    let road = whole && map.road[a] & bit != 0;
+    let track = (whole && map.track[a] & bit != 0) || (road && sky == Sky::Rain);
     let cliff = t == Terrain::Cliff && map.terrain[a] != Terrain::Cliff;
     let storm = match sky {
         Sky::Storm => r.weather.storm_cost,
@@ -99,7 +100,7 @@ impl Game {
             Sky::Normal | Sky::Hot => 0,
             sky => sky as usize * 4 + self.sky_region,
         };
-        sky + if self.winter() { 100 } else { 0 }
+        sky + if self.winter() { 100 } else { 0 } + self.course.breaks * 1000
     }
     /// Whether the ice of this country bears an army by now.
     pub fn winter(&self) -> bool {

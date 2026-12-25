@@ -172,19 +172,13 @@ lift = false
 # The town that its orders name. The computer sends the unit there before anywhere else, and keeps it there. new
 aim = ""
 # Where a computer has the unit stand from some stage on, as in "3 tarlac", for as long as its side holds that town. It is
-# for an army that falls back by a plan. new
+# for an army that falls back by a plan. The key of an event in place of the stage means from then on. new
 posts = []
-# Towns. The unit comes only while the enemy holds one of them, however late that is, and not before its stage. new
-roused = []
+# It comes only once an event has sent for it, however late that is, and not before its stage. new
+waits = false
 
 # For wars that go on for a long time. A campaign that says nothing about these has none of them. new
 [scenario]
-# Aircraft and new trucks from some later stage on: the stage, then the number for each side.
-wings_later = []
-trucks_later = []
-# The share of its usual supplies that reaches each side from outside by road, rail and sea from some later stage on: the stage, then
-# the share for each side. For harbours that are mined and bridges that are bombed far behind the map.
-inflow_later = []
 # Stages until a unit that was lost is formed again behind its own lines, for each side, and the share of its strength
 # that it has then. 0 stages is never.
 rebuild = [0, 0]
@@ -212,8 +206,6 @@ raiders = [0, 0]
 # In between it stands at its most forward town. 0 stages of building is a side that never stops for it.
 build = [0, 0]
 drive = [0, 0]
-# From one stage until another a side only holds what it has, on orders from its capital. 0 to 0 is never.
-lull = [[0, 0], [0, 0]]
 # The share of its strength it wants before it goes, and the share at which it stops.
 fit = [0.8, 0.55]
 
@@ -498,6 +490,23 @@ harm = 0.006
 bombed = 0.25
 # Points of guns that each level of an enemy fort on a river bank takes off boats beside it in a stage. new
 battery = 0.15
+
+# What happens in the course of a campaign, in tables called `[event.CAMPAIGN.KEY]`. An event happens once, as soon as every
+# line of `when` is true, and then it does every line of `does`. A side is 0 or 1. See `event.rs`. new
+#   when: "stage 3.5" has come, "holds 0 TOWN..." all of them, "lost 1 TOWN..." one of them or more, "near 0 TOWN 2" somebody
+#   within two hexes, "gone UNIT", "beaten 1 0.4" two fifths of all that came, "after EVENT". " or " joins two of these.
+#   does: "wings 0 4", "trucks 0 20" once, "trucks_new 0 5" in every stage from now on, "inflow 0 0.5" of the usual supplies,
+#   "rest 0 6" the computer only holds for six stages, "send UNIT..." those with `waits`, "break PLACE 4" no bridge, road or
+#   railway there for four stages, "mend PLACE".
+# `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
+# hear it, or 2.
+[event]
+when = []
+does = []
+tell = ""
+head = ""
+at = ""
+good = 2
 
 # Warships that meet each other on the map, where a campaign lists squadrons as `[squadron.CAMPAIGN.KEY]`. new
 [squadron]

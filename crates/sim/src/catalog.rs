@@ -30,6 +30,19 @@ pub fn camp(nation: &str) -> &str {
         _ => "commonwealth",
     }
 }
+/// The towns whose loss brings a unit that waits for an event.
+fn calls(r: &Rules, unit: &UnitRow) -> Vec<usize> {
+    use crate::event::{Act, Term};
+    let sends = |a: &Act| matches!(a, Act::Send(list) if list.iter().any(|&u| std::ptr::eq(&r.units[u], unit)));
+    let events = r.happenings.iter().filter(|e| e.acts.iter().any(sends));
+    let terms = events.flat_map(|e| e.when.iter().flatten());
+    let towns = terms.filter_map(|t| match t {
+        Term::Lost(_, towns) => Some(towns.clone()),
+        _ => None,
+    });
+    towns.flatten().collect()
+}
+
 pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
@@ -47,7 +60,7 @@ pub fn catalog(g: &Game) -> String {
             u.force.map(|f| f.to_string()).join(","),
             u.leaves,
             list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]"))),
-            words(u.roused.iter().map(|&t| r.towns[t].1.name.as_str()))
+            words(calls(r, u).iter().map(|&t| r.towns[t].1.name.as_str()))
         )
     });
     let scenarios = theatres().flat_map(|t| t.scenarios.iter().enumerate().map(move |s| (t, s)));
@@ -180,6 +193,14 @@ pub fn catalog(g: &Game) -> String {
         )
     });
     put("bands", list(bands));
+    let happenings = r.happenings.iter().map(|e| {
+        let (tell, head, scenario, good) = (&e.tell, &e.head, first + e.scenario, e.good);
+        format!(
+            r#"{{"tell":"{tell}","head":"{head}","scenario":{scenario},"good":{good},"placed":{}}}"#,
+            !e.at.is_empty()
+        )
+    });
+    put("happenings", list(happenings));
     put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
     put(
         "tankRules",

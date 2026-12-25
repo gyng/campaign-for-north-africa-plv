@@ -73,9 +73,10 @@ pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
 /// - well: `a` is how full it is, and `b` 1 if it is spoiled.
 /// - band: guerrillas, `a` is how strong they are and `b` a row of the bands in the catalogue. - cut: a road or railway
 ///   that they have cut, `a` is the seconds left and `b` the same row. Both sides know of these.
+/// - broken: a place without its bridge, road or railway, `a` is the seconds left.
 /// - captives: `a` is points of men. - party: raiders on their way, `a` is the dump and `b` the seconds left.
-pub const THINGS: [&str; 9] = [
-    "mines", "dummy", "fort", "well", "captives", "party", "fleet", "band", "cut",
+pub const THINGS: [&str; 10] = [
+    "mines", "dummy", "fort", "well", "captives", "party", "fleet", "band", "cut", "broken",
 ];
 /// A squadron. `task` is a row of `TASKS`, `goal` the hex it is about, `hull` a share, and `wait` the seconds left at sea or in
 /// port. What the enemy has is only shown while somebody sees it, and then not what it is about.
@@ -546,6 +547,9 @@ impl Views {
                 put(6, hex, s, f.guns, f.wait);
             }
         }
+        for &(hex, left) in &g.course.broken {
+            put(9, hex, 2, left, 0.0);
+        }
         for b in &g.bands {
             let whose = rules().bands[b.row].side;
             if b.strength > 0.0 {
@@ -561,7 +565,7 @@ impl Views {
     fn heard(&self, g: &Game, side: usize, e: &crate::events::Event) -> bool {
         use crate::events::What::*;
         match e.what {
-            Weather | Over | TownTaken | PortHit | Cut | Robbed => true,
+            Weather | Over | TownTaken | PortHit | Cut | Robbed | Happened => true,
             // Its own fleet and raiders report home, and so does whoever was hit by them.
             Fleet | Raid if e.a as usize == side || (e.b > 0.0 && matches!(e.what, Raid)) => true,
             ShipsLost if g.squadrons[e.a as usize].side == side => true,

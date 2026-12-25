@@ -2,6 +2,7 @@
 //! tests of one program at once.
 mod campaigns;
 mod cheat;
+mod events;
 mod fight;
 mod general;
 mod guerrillas;

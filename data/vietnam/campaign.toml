@@ -48,14 +48,35 @@ endings = ["The North holds two of the three cities that it went for. South Viet
   "The army of the North is back behind the frontiers of March."]
 trucks = [300, 300]
 trucks_new = [6, 8]
-trucks_later = [[10, 2, 8]]
 # The aircraft of the North stayed over their own country. Its wings here are the guns and missiles that marched with the army. The other side had 119
 # strike aircraft of the South and 76 American ones in the country, and many more from Thailand, Guam and the carriers by May.
 wings = [2, 6]
-wings_later = [[2, 2, 8], [5, 3, 11], [10, 3, 15], [22, 3, 16], [36, 3, 14]]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+[event.vietnam.stage2]
+when = ["stage 2"]
+does = ["wings 1 8"]
+[event.vietnam.stage5]
+when = ["stage 5"]
+does = ["wings 0 3", "wings 1 11"]
 # Linebacker and the mines before Haiphong, from 9 May. The army of the North wrote later that 30 percent of the supplies planned for May and
 # June reached the front.
-inflow_later = [[10, 0.45, 1], [23, 0.6, 1]]
+[event.vietnam.stage10]
+when = ["stage 10"]
+does = ["wings 1 15", "trucks_new 0 2", "inflow 0 0.45"]
+tell = "American aircraft lay mines before Haiphong and bomb the roads to the south. Less than half of the supplies come through."
+head = "Haiphong mined"
+at = "donghoi"
+good = 1
+[event.vietnam.stage22]
+when = ["stage 22"]
+does = ["wings 1 16"]
+[event.vietnam.stage23]
+when = ["stage 23"]
+does = ["inflow 0 0.6"]
+[event.vietnam.stage36]
+when = ["stage 36"]
+does = ["wings 1 14"]
 
 # What lay ready on 30 March. How much is a guess.
 [stock.vietnam.donghoi]

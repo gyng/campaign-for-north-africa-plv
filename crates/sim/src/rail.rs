@@ -53,8 +53,12 @@ impl Game {
     /// Every hex that a train of this side can reach from where its goods come in.
     fn run(&self, side: usize) -> Vec<bool> {
         let mut seen = vec![false; self.map.grid.len()];
-        let good =
-            |h: usize| self.gauge[h] == side as u8 && !self.shut(h, side) && !self.cut_off(h, side);
+        let good = |h: usize| {
+            self.gauge[h] == side as u8
+                && !self.shut(h, side)
+                && !self.cut_off(h, side)
+                && !self.broken(h)
+        };
         let from = self
             .dumps
             .iter()

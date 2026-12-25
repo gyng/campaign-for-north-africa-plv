@@ -194,6 +194,19 @@ impl Game {
             s.way.iter().for_each(|&w| h.num(w));
             h.all(&[s.step, s.hull, s.wait, s.loads]);
         }
+        let c = &self.course;
+        for on in &c.done {
+            h.num(*on as usize);
+        }
+        for side in 0..2 {
+            h.num(c.wings[side]);
+            h.num(c.rest[side] as usize);
+            h.all(&[c.trucks_new[side], c.inflow[side]]);
+        }
+        for b in &c.broken {
+            h.num(b.0);
+            h.all(&[b.1]);
+        }
         for b in &self.bands {
             h.num(b.row);
             h.maybe(b.cut.map(|c| c.0));

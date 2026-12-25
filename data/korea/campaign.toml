@@ -49,10 +49,39 @@ endings = ["The North has Seoul and Pusan. The whole peninsula is under its flag
   "The armies of the United Nations are on the Yalu, and hold nearly all of Korea."]
 trucks = [420, 260]
 trucks_new = [0, 8]
-trucks_later = [[21, 2, 12]]
 # The North had about 150 aircraft, and lost most of them in the first month. Fighters came over the Yalu from November.
 wings = [3, 5]
-wings_later = [[2, 2, 8], [6, 1, 12], [21, 1, 15], [36, 3, 14]]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+[event.korea.stage2]
+when = ["stage 2"]
+does = ["wings 0 2", "wings 1 8"]
+[event.korea.stage6]
+when = ["stage 6"]
+does = ["wings 0 1", "wings 1 12"]
+[event.korea.stage21]
+when = ["stage 21"]
+does = ["wings 1 15", "trucks_new 0 2", "trucks_new 1 12"]
+[event.korea.stage36]
+when = ["stage 36"]
+does = ["wings 0 3", "wings 1 14"]
+# The Chinese armies come only while the North has lost one of these towns, each wave when its time has come.
+[event.korea.wave1]
+when = ["stage 31", "lost 0 pyongyang wonsan sinanju hamhung chorwon sariwon"]
+does = ["send cn39 cn40 cn38 cn42"]
+tell = "Chinese armies cross the Yalu."
+head = "Chinese armies cross the Yalu"
+at = "sinuiju"
+good = 0
+[event.korea.wave2]
+when = ["stage 33", "lost 0 pyongyang wonsan sinanju hamhung chorwon sariwon"]
+does = ["send cn66 cn50"]
+[event.korea.wave3]
+when = ["stage 37", "lost 0 pyongyang wonsan sinanju hamhung chorwon sariwon"]
+does = ["send cn20 cn27"]
+[event.korea.wave4]
+when = ["stage 39", "lost 0 pyongyang wonsan sinanju hamhung chorwon sariwon"]
+does = ["send cn26"]
 
 # What lay ready on 25 June. How much is a guess.
 [stock.korea.sinuiju]
@@ -396,7 +425,7 @@ force = [30, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 31
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "sinuiju"
 [unit.korea.cn40]
 name = "40th Army"
@@ -409,7 +438,7 @@ force = [30, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 31
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "sinuiju"
 [unit.korea.cn38]
 name = "38th Army"
@@ -422,7 +451,7 @@ force = [30, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 31
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "manpojin"
 [unit.korea.cn42]
 name = "42nd Army"
@@ -435,7 +464,7 @@ force = [29, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 31
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "manpojin"
 [unit.korea.cn66]
 name = "66th Army"
@@ -448,7 +477,7 @@ force = [21, 0, 2, 1, 0]
 morale = 1
 size = 5
 stage = 33
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "sinuiju"
 [unit.korea.cn50]
 name = "50th Army"
@@ -461,7 +490,7 @@ force = [21, 0, 2, 1, 0]
 morale = 0
 size = 5
 stage = 33
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "sinuiju"
 [unit.korea.cn20]
 name = "20th Army"
@@ -474,7 +503,7 @@ force = [28, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 37
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "manpojin"
 [unit.korea.cn27]
 name = "27th Army"
@@ -487,7 +516,7 @@ force = [28, 0, 2, 1, 0]
 morale = 2
 size = 5
 stage = 37
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "manpojin"
 [unit.korea.cn26]
 name = "26th Army"
@@ -500,7 +529,7 @@ force = [25, 0, 2, 1, 0]
 morale = 1
 size = 5
 stage = 39
-roused = ["pyongyang", "wonsan", "sinanju", "hamhung", "chorwon", "sariwon"]
+waits = true
 at = "manpojin"
 
 # --- The army of the Republic of Korea. Eight divisions, half of them on the parallel and with a third of their men on leave. They

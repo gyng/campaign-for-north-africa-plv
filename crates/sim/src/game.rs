@@ -83,7 +83,7 @@ pub struct Game {
     /// How many of `events` are from the last step. Those after them came with orders.
     told: usize,
     /// Points of strength each side has been given so far.
-    arrived: [f32; 2],
+    pub(crate) arrived: [f32; 2],
     /// Points of strength each side has lost with whole units.
     pub fallen: [f32; 2],
     /// For the end of the war, by side: towns taken, whole units lost, retreats, and truck points lost.
@@ -126,6 +126,7 @@ pub struct Game {
     pub auto_fleet: [bool; 2],
     pub squadrons: Vec<crate::squadron::Squadron>,
     pub bands: Vec<crate::guerrilla::Band>,
+    pub course: crate::event::Course,
     pub parties: Vec<crate::fleet::Party>,
     /// Parties that were caught: the side, and the stage in which there is another.
     pub(crate) lost_parties: Vec<(usize, u32)>,
@@ -236,6 +237,7 @@ impl Game {
             auto_fleet: [true; 2],
             squadrons: vec![],
             bands: vec![],
+            course: crate::event::Course::new(&rules().scenarios[scenario].row),
             parties: vec![],
             lost_parties: vec![],
             auto_raids: [true; 2],
@@ -245,6 +247,7 @@ impl Game {
             map,
         };
         g.price_steps();
+        g.happen(0.0);
         g.reinforce(0);
         g.muster(0);
         g.rise(0);
@@ -319,6 +322,7 @@ impl Game {
             self.sail_on(1.0);
             self.sneak(1.0);
             self.resist(1.0);
+            self.happen(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();
@@ -369,6 +373,7 @@ impl Game {
         if stage >= self.scene().stages {
             return self.finish(self.standing());
         }
+        self.happen(0.0);
         // Columns take the way that was worked out in the old weather until the staff look again.
         self.find_ways();
         self.roll_weather();
@@ -383,7 +388,7 @@ impl Game {
             return;
         }
         for side in 0..2 {
-            self.trucks[side] += self.trucks_new(side);
+            self.trucks[side] += self.course.trucks_new[side];
         }
         if stage.is_multiple_of(rules().time.week) {
             self.spoil();
@@ -449,9 +454,10 @@ impl Game {
     /// Whether a unit arrives in this stage. One that comes by air tries again and again until the sky is good.
     fn due(&self, row: usize, stage: u32) -> bool {
         let r = &rules().units[row];
-        if !r.roused.is_empty() {
-            let roused = r.roused.iter().any(|&t| self.owner[t] != r.side);
-            return stage >= r.stage && roused && !self.units.iter().any(|u| u.row == row);
+        if r.waits {
+            return stage >= r.stage
+                && self.course.sent.contains(&row)
+                && !self.units.iter().any(|u| u.row == row);
         }
         if !r.lift {
             return r.stage == stage;

@@ -1,7 +1,9 @@
 //! Everything tunable, read from `data/*.toml`. The files are built in, and `load` swaps in others
 //! while the program runs, so a new number needs no compiler. Notes on each number are in the files.
 mod doc;
-use doc::{Doc, Table};
+use crate::event::{EventRow, Names};
+use doc::Doc;
+pub(crate) use doc::Table;
 use std::cell::Cell;
 use std::sync::atomic::{AtomicPtr, Ordering};
 
@@ -513,9 +515,6 @@ row!(SceneRow {
     towns: Vec<String>,
     rout: f32,
     computer: bool,
-    wings_later: Vec<[usize; 3]>,
-    trucks_later: Vec<[f32; 3]>,
-    inflow_later: Vec<[f32; 3]>,
     rebuild: [u32; 2],
     rebuilt: f32,
     beaten: [Vec<String>; 2],
@@ -526,7 +525,6 @@ row!(SceneRow {
     tins: u32,
     build: [u32; 2],
     drive: [u32; 2],
-    lull: [[u32; 2]; 2],
     fit: [f32; 2],
     mines: [Vec<String>; 2],
     forts: [Vec<String>; 3],
@@ -592,9 +590,16 @@ pub struct UnitRow {
     /// The town its orders name, a row of `towns`. Only the computer looks at it.
     pub aim: Option<usize>,
     /// Where the computer has it stand: from which stage, and a row of `towns`.
-    pub posts: Vec<(u32, usize)>,
-    /// It comes only while the other side holds one of these, rows of `towns`, and not before its stage.
-    pub roused: Vec<usize>,
+    pub posts: Vec<(Since, usize)>,
+    /// It comes only after an event has sent for it, and not before its stage.
+    pub waits: bool,
+}
+
+/// From when something holds: a stage, or an event, which is a row of `Rules::happenings`.
+#[derive(Clone, Copy, Debug)]
+pub enum Since {
+    Stage(u32),
+    Event(usize),
 }
 
 /// Warships of one side that keep together. See `squadron.rs`.
@@ -712,6 +717,8 @@ pub struct Rules {
     pub squadrons: Vec<SquadronRow>,
     pub guerrillas: Guerrillas,
     pub bands: Vec<BandRow>,
+    /// See `event.rs`.
+    pub happenings: Vec<EventRow>,
     pub raiders: Raiders,
     pub tanks: Vec<TankRow>,
     /// Of every scenario, the first one's first.
@@ -739,11 +746,20 @@ impl Rules {
             let at = towns.iter().position(|(k, _)| k == town);
             at.ok_or(format!("[{table}] there is no {town}"))
         };
-        let units = scenes.iter().enumerate().flat_map(|(i, (scene, _))| {
-            let rows = all(&format!("unit.{scene}")).into_iter();
-            rows.map(move |(key, table)| (i, key, table))
-        });
-        let units = units.map(|(scenario, key, table)| {
+        // Tables that belong to one campaign each: its place in the list, and the key and the whole name of the table.
+        let own = |what: &'static str| {
+            let all = &all;
+            scenes.iter().enumerate().flat_map(move |(i, (scene, _))| {
+                let rows = all(&format!("{what}.{scene}")).into_iter();
+                rows.map(move |(key, table)| (i, key, table))
+            })
+        };
+        let events: Vec<(usize, String, String)> = own("event").collect();
+        let event_row = |scenario: usize, name: &str| {
+            let mine = |e: &(usize, String, String)| e.0 == scenario && e.1 == name;
+            events.iter().position(mine)
+        };
+        let units = own("unit").map(|(scenario, key, table)| {
             let t = doc.table(&["unit", &table])?;
             let (kind, tank): (String, String) = (t.get("kind")?, t.get("tank")?);
             let tank_row = |name: &str| {
@@ -796,18 +812,18 @@ impl Rules {
                 posts: {
                     let lines = t.get::<Vec<String>>("posts")?.into_iter();
                     let read = |line: String| {
-                        let bad = || format!("[{table}] `{line}` is not a stage and a town");
+                        let bad =
+                            || format!("[{table}] `{line}` is not a stage or an event, and a town");
                         let (stage, town) = line.split_once(' ').ok_or_else(bad)?;
-                        Ok((stage.parse().map_err(|_| bad())?, row(&table, town)?))
+                        let since = match stage.parse() {
+                            Ok(stage) => Since::Stage(stage),
+                            Err(_) => Since::Event(event_row(scenario, stage).ok_or_else(bad)?),
+                        };
+                        Ok((since, row(&table, town)?))
                     };
                     lines.map(read).collect::<Result<_, String>>()?
                 },
-                roused: {
-                    let towns = t.get::<Vec<String>>("roused")?.into_iter();
-                    towns
-                        .map(|town| row(&table, &town))
-                        .collect::<Result<_, _>>()?
-                },
+                waits: t.get("waits")?,
             };
             t.done()?;
             Ok(row)
@@ -816,14 +832,25 @@ impl Rules {
         // What squadrons have in common. Most theatres have none that read it.
         one("squadron")?;
         one("band")?;
-        // Tables that belong to one campaign each: its place in the list, and the key and the whole name of the table.
-        let own = |what: &'static str| {
-            let all = &all;
-            scenes.iter().enumerate().flat_map(move |(i, (scene, _))| {
-                let rows = all(&format!("{what}.{scene}")).into_iter();
-                rows.map(move |(key, table)| (i, key, table))
-            })
-        };
+        one("event")?;
+        let happenings = events.iter().map(|(scenario, key, table)| {
+            let unit = |name: &str| {
+                let mine = |u: &UnitRow| u.scenario == *scenario && u.key == name;
+                units.iter().position(mine)
+            };
+            let names = Names {
+                town: &|name| towns.iter().position(|(k, _)| k == name),
+                unit: &unit,
+                event: &|name| event_row(*scenario, name),
+            };
+            EventRow::read(
+                &doc.table(&["event", table])?,
+                *scenario,
+                key.clone(),
+                &names,
+            )
+        });
+        let happenings = happenings.collect::<Result<Vec<_>, String>>()?;
         let bands = own("band")
             .map(|(i, key, table)| BandRow::read(&doc.table(&["band", &table])?, i, key))
             .collect::<Result<Vec<_>, String>>()?;
@@ -939,6 +966,7 @@ impl Rules {
             squadrons,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
             bands,
+            happenings,
             raiders: Raiders::read(&one("raiders")?)?,
             units,
             tanks: tanks
