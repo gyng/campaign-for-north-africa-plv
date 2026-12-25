@@ -1,0 +1,100 @@
+# Luzon and Bataan, December 1941 to May 1942. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Luzon"
+sides = ["Japan", "United States"]
+flags = ["japanese", "american"]
+nations = ["japanese", "american"]
+# A beaten Japanese unit goes back to a landing beach, an American one towards Bataan.
+ends = ["agoo atimonan", "mariveles corregidor"]
+# 45 stages are the 135 days from the landing in Lingayen Gulf to the surrender on Corregidor.
+days = 3
+edge = "Landing beach"
+fleet = false
+leader = ""
+regions = ["Zambales and Bataan", "the central plain", "the east coast"]
+look = "jungle"
+source = "Units, commanders and dates after Louis Morton, The Fall of the Philippines (1953), and Wikipedia. Coasts by Natural Earth. Strengths and ratings are our estimates"
+# The guns of Corregidor shut Manila Bay. No Japanese ship came in before the island fell.
+river = ["corregidor", "cavite", "manila"]
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Open ground"
+[terrain.rough]
+name = "Wooded hills"
+foot = 4
+motor = 0
+shift = 2
+[terrain.mountain]
+name = "Mountain jungle"
+foot = 7
+motor = 0
+shift = 3
+[terrain.marsh]
+name = "Swamp and fish ponds"
+foot = 5
+[terrain.jungle]
+name = "Jungle"
+foot = 4
+[terrain.wood]
+name = "Coconut groves"
+foot = 2
+motor = 5
+[terrain.paddy]
+name = "Dry rice fields"
+foot = 2.5
+motor = 4
+[terrain.river]
+name = "River"
+foot = 7
+
+# A stage here is 72 hours, and a hex is 4 km.
+[effort]
+foot = 18
+motor = 30
+armour = 34
+recon = 40
+
+[weather]
+rain_reach = 255
+
+[supply]
+# Water was short on Bataan at the end of the dry season, but never what decided anything.
+water = 0.02
+carry = [1.6, 8, 4, 40]
+stores = 0.6
+# The Japanese drove on American petrol and ate American rice from Cabanatuan.
+capture = [1, 0.5, 1, 1]
+trains = [0.3, 1]
+convoy_effort = 40
+refit = 0.008
+drafts = [1, 0]
+ringed = 4
+# Half rations from 6 January, and less in March. Malaria and dysentery came with the hunger.
+starve = [2, 0.05]
+
+[ships]
+# No convoy got through to Bataan.
+open = [true, false]
+
+[command]
+# The Philippine Army was ten weeks old, and many of its officers could not speak the language of their men.
+delay = [2.5, 5]
+nerve = [0.15, 0.8]
+# Homma sent all he had to the front and left a few companies behind it.
+garrison = 20
+
+# A stage is three days, so ships see and guard more than they would in one.
+[seas]
+reach = 7
+sight = 7
+
+# The last thing the Japanese needed was boats. They came through to Manila Bay at the end of April.
+[sealift]
+pace = [40, 0]
+room = 9
+least = 2
+from = [40, 0]
+islands = true
+# The town, and the two hexes of the tail.
+beaches = ["corregidor", "@120.6,14.386", "@120.64,14.386"]

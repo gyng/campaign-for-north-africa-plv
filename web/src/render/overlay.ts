@@ -94,6 +94,7 @@ export class Overlay {
       if (desk.panel === "air") this.sorties(time, w);
       if (desk.panel === "ships") this.lanes(time, w);
       this.counters.leaders(strokes, army.units);
+      this.courses(w);
       // Where the to-do list says to go.
       const spot = desk.step?.where;
       if (spot) {
@@ -152,6 +153,30 @@ export class Overlay {
     }
   }
 
+  /** Where our squadrons are bound, and round the one in hand the water that it keeps. */
+  private courses(w: number) {
+    const { desk, strokes } = this;
+    const { session } = desk;
+    for (const s of session.squadrons.values()) {
+      if (s.goal < 0) continue;
+      const mine = desk.look?.what === "ships" && desk.look.id === s.id;
+      const [x, z] = this.grid.centre(s.goal);
+      const colour = PENCIL.move[s.side];
+      if (Math.hypot(x - s.x, z - s.z) > 1.2)
+        strokes.line(
+          [
+            [s.x, s.z],
+            [x, z],
+          ],
+          (mine ? 0.09 : 0.05) * w,
+          colour,
+          mine ? 0.9 : 0.4,
+        );
+      if (mine && session.catalog.tasks[s.task] === "shell") strokes.target(x, z, 0.4 * w, ATTACK, 0.9);
+      else if (mine) strokes.ring(x, z, session.catalog.seaReach, 0.06 * w, colour, 0.6);
+    }
+  }
+
   /** Mines, forts, prisoners and spoiled wells, with the marks of staff maps. */
   private things(w: number) {
     const { strokes, desk } = this;
@@ -194,6 +219,30 @@ export class Overlay {
         case "captives":
           for (const i of [-1, 0, 1]) disc(x + i * s * 0.4, z + s * 0.3, s * 0.13, PICK);
           strokes.ring(x, z + s * 0.3, s * 0.75, 0.06 * s, colour, 0.9);
+          break;
+        case "band":
+          // A ring of hatches round their hills, fuller as they grow.
+          for (let i = 0; i < Math.ceil(t.a * 12); i++) {
+            const [dx, dz] = [Math.cos(i * 0.5236), Math.sin(i * 0.5236)];
+            const [from, to] = [s * 1.7, s * 2.2];
+            const hatch: Spot[] = [
+              [x + dx * from, z + dz * from],
+              [x + dx * to, z + dz * to],
+            ];
+            strokes.line(hatch, 0.09 * s, colour, 0.8);
+          }
+          break;
+        case "cut":
+          // Two strokes across the road, as sappers mark a gap.
+          for (const i of [-1, 1]) {
+            const [dx, dz] = [s * 0.55, i * s * 0.55];
+            const stroke: Spot[] = [
+              [x - dx, z - dz],
+              [x + dx, z + dz],
+            ];
+            strokes.line(stroke, 0.17 * s, ATTACK, 0.95);
+          }
+          strokes.ring(x, z, s * 0.95, 0.08 * s, ATTACK, 0.8);
           break;
         case "party":
           strokes.ring(x, z, s * 1.2, 0.07 * s, ATTACK, 0.7);

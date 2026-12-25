@@ -1,0 +1,34 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+carmen = "The road and the railway cross the Agno here."
+calumpit = "Everything that goes to Bataan from the south crosses these bridges."
+pampanga = "All roads to Bataan meet here."
+layac = "The gate of Bataan. Both of its roads start here."
+abucay = "The first line on Bataan. A mountain with no trail over it lies in the middle."
+olongapo = "The naval station on Subic Bay. The west road of Bataan starts here."
+orion = "The second line, from bay to sea. Mount Samat looks down on it."
+mariveles = "The southern tip of Bataan, with the port that faces Corregidor."
+corregidor = "An island. Ships carry troops there from the end of April."
+manila = "The best port and the capital. It is no use as long as Corregidor shuts the bay."
+
+[[plan.luzon]]
+key = "corregidor"
+first = ["take", "rosario"]
+hurry = "The enemy is walking to Bataan. Whoever is caught north or south of Calumpit will not be there to hold it."
+calm = "Fresh divisions come from Shanghai in March. Until then, keep your roads open and your men fed."
+[plan.luzon.advance]
+title = "Down to Bataan"
+why = "Get there before they dig in"
+towns = ["rosario", "binalonan", "carmen", "tarlac", "cabanatuan", "pampanga", "layac", "abucay", "orion", "mariveles", "corregidor"]
+
+[[plan.luzon]]
+key = "corregidor"
+first = ["back", "carmen"]
+hurry = "Your divisions are new and short of guns. Give ground a river at a time, and get both forces over the Calumpit bridges."
+calm = "Nothing more will come by sea. Bring what stores you can to Bataan, and dig in from bay to sea."
+[plan.luzon.hold]
+title = "Hold Corregidor"
+why = "It keeps Manila Bay shut"
+watch = "abucay"

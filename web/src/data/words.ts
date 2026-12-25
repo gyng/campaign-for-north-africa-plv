@@ -332,6 +332,25 @@ export function news(s: Session, e: GameEvent): News | null {
         : say(`Prisoners get away near ${near()}.`, "bad");
     case "trained":
       return say(`${who()} has finished its training.`, "good");
+    case "cut":
+      return say(
+        `${catalog.bands[e.a].name} cut the ${e.b ? "railway" : "road"} near ${near()}.`,
+        catalog.bands[e.a].side === side ? "good" : "bad",
+      );
+    case "robbed":
+      return say(
+        `${catalog.bands[e.a].name} carry off ${tons(e.b)} near ${near()}.`,
+        catalog.bands[e.a].side === side ? "good" : "bad",
+      );
+    case "seaFight":
+      return say(`Ships fight near ${near()}.`);
+    case "shipsLost": {
+      const row = s.squadrons.get(e.a)?.row ?? s.sailed.get(e.a) ?? 0;
+      const { name, side: whose } = catalog.squadrons[row];
+      const own = whose === side;
+      if (e.b > 0) return say(`${name} leaves for another sea.`, own ? "bad" : "good");
+      return say(`${name} is sunk near ${near()}.`, own ? "bad" : "good");
+    }
     case "fleet":
       return e.a === side
         ? say(`Our warships shell the shore near ${near()}.`, "good")

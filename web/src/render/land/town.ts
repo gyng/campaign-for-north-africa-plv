@@ -339,6 +339,29 @@ const MALAYA: Style = {
   ],
   farms: [["kampong", 1]],
 };
+/** Luzon: a square with a stone church in every town, and houses of wood and palm leaves round it. */
+const LUZON: Style = {
+  ...STYLES.jungle,
+  core: [
+    ["terrace3", 0.35],
+    ["terrace", 0.6],
+    ["flats", 0.8],
+    ["offices", 1],
+  ],
+  inner: [
+    ["bungalow", 0.5],
+    ["terrace", 0.7],
+    ["kampong", 1],
+  ],
+  outer: [
+    ["kampong", 0.8],
+    ["bungalow", 1],
+  ],
+  holy: "simbahan",
+  from: 1,
+  also: [["offices", 3]],
+  farms: [["kampong", 1]],
+};
 /** East of the frontier of 1939: Karelian and Russian villages of bare logs, with chapels of wood. */
 const KARELIA: Style = {
   ...STYLES.taiga,
@@ -419,6 +442,8 @@ export type Laid = Map<Building, Copy[]>;
 export type Marks = Map<string, { x: number; z: number; r: number; inside: boolean }>;
 type Size = { w: number; d: number };
 
+/** Countries with a style of their own on land that they share. */
+const HOME: Partial<Record<string, Style>> = { malaya: MALAYA, luzon: LUZON };
 export class Planner {
   readonly laid: Laid = new Map();
   /** The side streets of all towns. */
@@ -436,7 +461,7 @@ export class Planner {
 
   constructor(ground: Ground, theatre: string) {
     [this.ground, this.theatre] = [ground, theatre];
-    this.style = theatre === "malaya" ? MALAYA : STYLES[ground.land.look];
+    this.style = HOME[theatre] ?? STYLES[ground.land.look];
     this.holy = theatre === "burma" ? "zedi" : this.style.holy;
   }
   private dry(x: number, z: number) {
@@ -552,7 +577,8 @@ export class Planner {
       this.put(what, px, pz, -street, size);
       plan.fill(px, pz, (Math.max(w, d) / 2) * size + 0.012);
     };
-    if (t.name.startsWith("Fort")) middle("fort", 0.17, 0.13);
+    // Fort Stotsenburg on Luzon had barracks and a parade ground, and no walls.
+    if (t.name.startsWith("Fort") && this.theatre !== "luzon") middle("fort", 0.17, 0.13);
     if (watered) middle("well", 0.1, 0.11);
     if (t.size >= this.style.from || watered) middle(this.holy, 0.13, 0.1);
     if (t.size > 1) middle("market", 0.12, 0.13);

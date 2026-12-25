@@ -1,12 +1,13 @@
 // What a unit's counter says, and pictures of counters for the strip.
 import { echelon, shortName } from "../data/words.ts";
 import { type Face, PIXELS, draw } from "../render/face.ts";
-import type { Unit } from "../sim/session.ts";
+import type { Arm } from "../render/signs.ts";
+import type { Squadron, Unit } from "../sim/session.ts";
 import type { Desk } from "./desk.ts";
 import { worry } from "./worry.ts";
 
 /** The sign for an arm of service, or for the part a battlegroup was made from. */
-export const symbolOf = (u: { arm: number; group: number }): Face["symbol"] =>
+export const symbolOf = (u: { arm: number; group: number }): Arm =>
   u.group ? PARTS[u.group - 1] : (ARMS[u.arm] ?? "foot");
 const ARMS = ["armour", "motor", "foot", "recon"] as const;
 const PARTS = ["armour", "motor", "guns", "recon"] as const;
@@ -14,6 +15,28 @@ const PARTS = ["armour", "motor", "guns", "recon"] as const;
 /** Losses show on the counter itself, and a broken unit looks it. */
 const hurt = (strength: number, broken: boolean) =>
   Math.max(broken ? 3 : 0, [0.92, 0.75, 0.55, 0.35].filter((s) => strength < s).length);
+
+/** The counter of a squadron. */
+export function shipFace(desk: Desk, s: Squadron): Face {
+  const { session, look } = desk;
+  const { squadrons, theatres, theatre } = session.catalog;
+  const known = session.watching || s.side === session.side;
+  return {
+    nation: theatres[theatre].nations[s.side] as Face["nation"],
+    signs: desk.settings.signs,
+    symbol: "ships",
+    size: "",
+    name: squadrons[s.row].short,
+    strength: Math.round(s.hull * 25) / 25,
+    hurt: hurt(s.hull, false),
+    mark: s.fights ? "✦" : "",
+    alarm: false,
+    star: false,
+    led: false,
+    old: false,
+    picked: look?.what === "ships" && look.id === s.id && known && !desk.menu,
+  };
+}
 
 export function faceOf(desk: Desk, u: Unit): Face {
   const { session } = desk;

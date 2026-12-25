@@ -3,6 +3,7 @@ import { ORDER } from "../data/layers.ts";
 import { chance } from "../ui/odds.ts";
 import { MAPS } from "../ui/settings.ts";
 import type { World } from "../render/world.ts";
+import { shipsAt, shipsId } from "../render/counters.ts";
 import { PACES, SPEEDS, type Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
 import { worry } from "../ui/worry.ts";
@@ -164,6 +165,7 @@ export class Controls {
     const food = drag.button === LEFT && table.touch(camera.through(e.clientX, e.clientY), true);
     if (food) return desk.sound(food);
     const id = this.under(e.clientX, e.clientY);
+    const ships = desk.session.squadrons.get(shipsAt(id));
     const there = desk.session.units.get(id);
     if (desk.dropping) {
       const hex = this.hex(e.clientX, e.clientY);
@@ -177,11 +179,17 @@ export class Controls {
       return drag.button === LEFT && hex >= 0 ? desk.attack(hex, e.shiftKey) : desk.aim(false);
     }
     if (drag.button === RIGHT) {
-      const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
-      if (hex >= 0 && desk.units.length) this.pointer.splash(e.clientX, e.clientY);
+      const hex =
+        ships && ships.side !== desk.session.side
+          ? ships.hex
+          : there && there.side !== desk.session.side
+            ? there.hex
+            : this.hex(e.clientX, e.clientY);
+      if (hex >= 0 && (desk.units.length || desk.squadron)) this.pointer.splash(e.clientX, e.clientY);
       return hex >= 0 ? desk.move(hex, e.shiftKey) : undefined;
     }
     if (drag.button !== LEFT) return;
+    if (ships) return desk.inspect("ships", ships.id);
     if (e.pointerType === "touch" && desk.units.length && this.tap(e, drag, there)) return;
     const dump = this.dump(e);
     if (dump >= 0) return desk.pickDump(dump);
@@ -198,7 +206,7 @@ export class Controls {
       return desk.pick(id, e.shiftKey);
     }
     // With a finger there is no right button, so a tap on open ground is the order.
-    if (e.pointerType === "touch" && desk.units.length)
+    if (e.pointerType === "touch" && (desk.units.length || desk.squadron))
       return desk.move(this.hex(e.clientX, e.clientY), drag.held);
     if (this.look(e.clientX, e.clientY)) return;
     if (!e.shiftKey) desk.drop();
@@ -248,6 +256,11 @@ export class Controls {
       for (const [id, s] of army.units) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (d < least) [least, best] = [d, id];
+      }
+    if (p)
+      for (const s of this.desk.session.squadrons.values()) {
+        const d = Math.hypot(s.x - p.x, s.z - p.z);
+        if (d < least) [least, best] = [d, shipsId(s.id)];
       }
     return best;
   }
@@ -466,7 +479,10 @@ export class Controls {
       const tone = desk.hover?.odds && chance(desk.hover.odds.total)[1];
       return tone === "good" ? "strong" : tone === "bad" ? "risky" : "attack";
     }
-    const over = desk.session.units.get(this.under(mouse.x, mouse.y));
+    const id = this.under(mouse.x, mouse.y);
+    if (shipsAt(id) >= 0)
+      return desk.session.squadrons.get(shipsAt(id))?.side === desk.session.side ? "select" : "look";
+    const over = desk.session.units.get(id);
     if (over) return over.side === desk.session.side ? "select" : "look";
     const { fight, trucks } = this.beside(mouse.x, mouse.y);
     if (fight || trucks) return "look";

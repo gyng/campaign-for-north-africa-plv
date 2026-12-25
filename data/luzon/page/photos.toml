@@ -1,0 +1,50 @@
+# The photographs of these people, all free to use. The files are in web/public/people. Homma and MacArthur have theirs in the
+# folders of china and canada.
+
+[photo."Samuel Howard"]
+file = "howard.webp"
+credit = "U.S. Marine Corps"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:HowardSamuelUSMC.jpg"
+
+[photo."Clifford Bluemel"]
+file = "bluemel.webp"
+credit = "U.S. Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Clifford_Bluemel.jpg"
+
+[photo."Albert Jones"]
+file = "jones.webp"
+credit = "National Museum of the U.S. Navy"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Lot-9438-23_(24257331425).jpg"
+
+[photo."Jonathan Wainwright"]
+file = "wainwright.webp"
+credit = "Unknown photographer / U.S. War Department"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Jonathan_M._Wainwright_(cropped).jpg"
+
+[photo."Vicente Lim"]
+file = "lim.webp"
+credit = "The Howitzer, 1914"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Vicente_Podico_Lim_(1888%E2%80%931944)_at_West_Point_in_1914.png"
+
+[photo."James Weaver"]
+file = "weaver.webp"
+credit = "U.S. Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:James_R._N._Weaver.jpg"
+
+[photo."William Brougher"]
+file = "brougher.webp"
+credit = "U.S. Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:William_E._Brougher.jpg"
+
+[photo."Fidel Segundo"]
+file = "segundo.webp"
+credit = "U.S. Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Fidel_V._Segundo.jpg"

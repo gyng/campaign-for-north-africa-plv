@@ -1,0 +1,56 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Type 89 I-Go" = "type89"
+"Type 95 Ha-Go" = "hago"
+"M3 Stuart" = "stuart"
+
+# The ships of each squadron, the first one ahead.
+[squadron]
+lingayen = ["naka", "destroyer", "destroyer"]
+cover = ["ashigara", "ashigara", "naka"]
+lamon = ["naka", "destroyer", "destroyer"]
+blockade = ["destroyer", "patrol", "patrol"]
+submarines = ["submarine", "submarine"]
+boats = ["torpedoBoat", "torpedoBoat", "torpedoBoat"]
+patrol = ["patrol", "patrol"]
+
+[[force]]
+nation = "japanese"
+truck = "type94"
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+rider = "japaneseRider"
+supply = "type94"
+fighter = "ki43"
+bomber = "ki21"
+fleet = "naka"
+
+# The old flat helmet was still worn. After the first weeks the few P-40s that were left did all that aircraft did.
+[[force]]
+nation = "american"
+truck = "gmc"
+gun = "french75"
+at = "gun37"
+car = "scoutCar"
+man = "tommy"
+supply = "gmc"
+fighter = "p40"
+bomber = "p40"
+
+# The last regiment of the American army that fought on horseback.
+[[force]]
+nation = "american"
+unit = "^cavalry26$"
+rider = "trooper"
+horses = true
+
+# The 65th Brigade came to garrison, and had to walk.
+[[force]]
+nation = "japanese"
+unit = "^inf(122|141|142)$"
+truck = "mules"

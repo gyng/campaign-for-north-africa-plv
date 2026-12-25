@@ -110,6 +110,36 @@ export const EAST = {
     gable(kit, 0.44, 0.32, [-0.24, 0.34, -0.5], 0.2, roof, 0.08, dark);
     return kit.done();
   },
+  /** A church of the Spanish friars: thick walls with buttresses, a stepped front, and a bell tower that stands low against
+   * earthquakes. */
+  simbahan: ({ tile, shade }: Dyes) => {
+    const kit = new Kit();
+    const [wall, trim] = ["#cfbf9f", "#e6dabd"];
+    kit.box([1.25, 0.5, 0.56], [0.12, 0, 0], wall);
+    gable(kit, 1.25, 0.56, [0.12, 0.5, 0], 0.3, tile, 0.04, wall);
+    for (const x of [-0.2, 0.1, 0.4, 0.68])
+      for (const s of [-1, 1]) {
+        kit.box([0.09, 0.34, 0.12], [x, 0, s * 0.32], wall);
+        kit.box([0.09, 0.16, 0.02], [x + 0.15, 0.22, s * 0.285], shade);
+      }
+    // The front, with its curves told as steps.
+    kit.box([0.09, 0.62, 0.72], [-0.54, 0, 0], trim);
+    kit.box([0.09, 0.18, 0.46], [-0.54, 0.62, 0], trim);
+    kit.box([0.09, 0.12, 0.2], [-0.54, 0.8, 0], trim);
+    kit.box([0.02, 0.28, 0.17], [-0.59, 0, 0], shade);
+    kit.box([0.02, 0.13, 0.12], [-0.59, 0.42, 0], shade);
+    for (const [r, y, h] of [
+      [0.21, 0, 0.42],
+      [0.18, 0.42, 0.26],
+      [0.15, 0.68, 0.22],
+    ]) {
+      kit.drum(r, r, h, [-0.46, y, 0.52], wall, 8);
+      kit.drum(r + 0.025, r + 0.025, 0.03, [-0.46, y + h - 0.03, 0.52], trim, 8);
+    }
+    kit.box([0.32, 0.11, 0.06], [-0.46, 0.73, 0.52], shade);
+    kit.drum(0, 0.16, 0.14, [-0.46, 0.9, 0.52], tile, 8);
+    return kit.done();
+  },
   /** A Chinese temple: two halls with a court between them, and dragons on the ridges. */
   joss: ({ green }: Dyes) => {
     const kit = new Kit();

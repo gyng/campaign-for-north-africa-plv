@@ -21,7 +21,9 @@ export function Credits() {
         ))}
       </ul>
       <h3>Flags</h3>
-      <p className="dim">Wikimedia Commons, public domain. The Axis flag is drawn for this game.</p>
+      <p className="dim">
+        Wikimedia Commons, public domain. The Axis and Philippine flags are drawn for this game.
+      </p>
       <p className="dim">Voices and most sounds were made with ElevenLabs.</p>
     </div>
   );

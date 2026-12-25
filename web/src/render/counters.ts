@@ -2,13 +2,19 @@
 import * as THREE from "three";
 import type { Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
-import { faceOf } from "../ui/faces.ts";
+import { faceOf, shipFace } from "../ui/faces.ts";
 import type { Shown } from "./army.ts";
 import { type Face, PIXELS, draw, wood } from "./face.ts";
 import type { Ground } from "./ground.ts";
 import type { Fx } from "./fx.ts";
 import { Spring, calm } from "./spring.ts";
 import type { Strokes } from "./strokes.ts";
+
+/** Squadrons stand on the same table as units. Their numbers begin here. */
+const SHIPS_FROM = 1e6;
+export const shipsId = (squadron: number) => SHIPS_FROM + squadron;
+/** The squadron of a counter, or below zero when it is a unit's. */
+export const shipsAt = (id: number) => id - SHIPS_FROM;
 
 /** How thick a block is, by the marks for its size: a division is a bigger piece than a battalion. */
 const THICK: Record<string, number> = { XXXX: 0.24, XXX: 0.24, XX: 0.24, X: 0.17, III: 0.17 };
@@ -48,6 +54,8 @@ const NEAR = 34;
 /** Palms and roofs never cover a counter. */
 const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -60000 };
 
+/** What a counter stands for: a unit or a squadron. */
+type Piece = Pick<Unit, "id" | "strength">;
 export type Placed = {
   x: number;
   z: number;
@@ -67,6 +75,8 @@ export type Placed = {
   on: boolean;
   strength: number;
   flash: number;
+  /** It belongs on the water. */
+  afloat: boolean;
   mesh: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial[]>;
   pen: CanvasRenderingContext2D;
   paper: THREE.CanvasTexture;
@@ -127,7 +137,7 @@ export class Counters {
     const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
     const bounces = { pop: new Spring(), tilt: new Spring(150, 9), high: 0, fall: 0, wait: 0, flash: 0 };
     const place = { x: 0, z: 0, dx: 0, dz: 0, lift: 0, thick: THIN };
-    return { ...place, ...bounces, on: false, strength: -1, key: "", mesh, pen, paper };
+    return { ...place, ...bounces, on: false, strength: -1, afloat: false, key: "", mesh, pen, paper };
   }
   private print(p: Placed, face: Face) {
     const key = `${Object.values(face).join()}${this.fonts}`;
@@ -140,7 +150,7 @@ export class Counters {
   }
 
   update(dt: number, far: number, units: Map<number, Shown>) {
-    const { session, menu, picked } = this.desk;
+    const { session, menu, picked, look } = this.desk;
     this.size = THREE.MathUtils.clamp(far * SIZE, LEAST, MOST);
     const { size, placed } = this;
     const back = 0.68 * THREE.MathUtils.smoothstep(NEAR - far, 0, 8);
@@ -148,10 +158,19 @@ export class Counters {
     const sent = ping && ping.id > this.pinged ? ping.units : [];
     this.pinged = ping?.id ?? this.pinged;
     if (this.war !== this.desk.wars) this.sweep();
-    const list: { u: Unit; p: Placed; hx: number; hz: number }[] = [];
+    const list: { u: Piece; p: Placed; hx: number; hz: number; pace: number }[] = [];
+    const pieces: [Piece, { x: number; z: number; pace: number }, () => Face][] = [];
     for (const u of session.units.values()) {
       const at = units.get(u.id);
-      if (!at) continue;
+      if (at) pieces.push([u, at, () => faceOf(this.desk, u)]);
+    }
+    for (const s of session.squadrons.values())
+      pieces.push([
+        { id: shipsId(s.id), strength: s.hull },
+        { x: s.x, z: s.z, pace: s.next >= 0 ? 1 : 0 },
+        () => shipFace(this.desk, s),
+      ]);
+    for (const [u, at, look] of pieces) {
       let p = placed.get(u.id);
       if (!p) {
         placed.set(u.id, (p = this.make()));
@@ -165,17 +184,19 @@ export class Counters {
       p.dx *= k;
       p.dz *= k;
       [p.x, p.z] = [hx + p.dx, hz + p.dz];
-      list.push({ u, p, hx, hz });
-      const face = faceOf(this.desk, u);
+      list.push({ u, p, hx, hz, pace: at.pace });
+      p.afloat = shipsAt(u.id) >= 0;
+      const face = look();
       // On the map the sign above says that it is fighting.
       if (!face.alarm && this.desk.settings.info) face.mark = "";
       this.print(p, face);
     }
     this.spread(list.map((l) => l.p));
-    for (const { u, p, hx, hz } of list) {
+    for (const { u, p, hx, hz, pace } of list) {
       [p.dx, p.dz] = [p.x - hx, p.z - hz];
-      const on = picked.includes(u.id) && !menu;
-      const moving = (units.get(u.id)?.pace ?? 0) > 0.02;
+      const inHand = look?.what === "ships" && shipsId(look.id) === u.id;
+      const on = (picked.includes(u.id) || inHand) && !menu;
+      const moving = pace > 0.02;
       this.bounce(p, u, dt, on, sent.includes(u.id));
       p.lift += ((on ? 0.2 : moving ? 0.07 : 0) * size - p.lift) * (1 - Math.exp(-dt * 12));
       const r = size * 0.4;
@@ -191,7 +212,7 @@ export class Counters {
       p.mesh.rotation.y = (((u.id * 37) % 11) - 5) * 0.012;
     }
     for (const [id, p] of placed) {
-      if (units.has(id) && session.units.has(id)) continue;
+      if ((units.has(id) && session.units.has(id)) || session.squadrons.has(shipsAt(id))) continue;
       placed.delete(id);
       // One that only went out of sight is taken away quietly.
       if (session.graves.some((g) => g.id === id) && !calm.matches) this.gone.push({ p, age: 0 });
@@ -231,7 +252,7 @@ export class Counters {
     this.gone.length = 0;
   }
   /** What the hand and the enemy do to a counter: put down, picked, sent off, hit. */
-  private bounce(p: Placed, u: Unit, dt: number, on: boolean, sent: boolean) {
+  private bounce(p: Placed, u: Piece, dt: number, on: boolean, sent: boolean) {
     const { fx, size } = this;
     if (p.high > 0 && (p.wait -= dt) < 0) {
       p.fall += dt * 26;
@@ -264,9 +285,10 @@ export class Counters {
     const { grid, terrain } = this.desk.session.territory;
     return !terrain[grid.at(x, z)];
   }
-  /** Pushes two counters apart, half the way each. If that puts one in the sea, the other makes all the room. */
+  /** Pushes two counters apart, half the way each. If that puts one in the sea, or a ship ashore, the other makes all the room. */
   private part(a: Placed, b: Placed, way: "x" | "z", by: number) {
-    const wet = (p: Placed, d: number) => (way === "x" ? this.atSea(p.x + d, p.z) : this.atSea(p.x, p.z + d));
+    const wet = (p: Placed, d: number) =>
+      (way === "x" ? this.atSea(p.x + d, p.z) : this.atSea(p.x, p.z + d)) !== p.afloat;
     const [first, second] = [wet(a, -by), wet(b, by)];
     const share = first === second ? 0.5 : first ? 0 : 1;
     a[way] -= by * 2 * share;

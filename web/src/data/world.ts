@@ -6,7 +6,17 @@ export type World = {
   head: string;
   text: string;
   page: string;
-  theatre?: "africa" | "burma" | "china" | "finland" | "holland" | "korea" | "malaya" | "russia" | "vietnam";
+  theatre?:
+    | "africa"
+    | "burma"
+    | "china"
+    | "finland"
+    | "holland"
+    | "korea"
+    | "luzon"
+    | "malaya"
+    | "russia"
+    | "vietnam";
 };
 
 export const WORLD: World[] = [
@@ -2626,6 +2636,7 @@ export const WORLD: World[] = [
     head: "Japanese in Manila",
     text: "Japanese troops have marched into Manila. General MacArthur had declared it an open city and taken his army back to the peninsula of Bataan, across the bay. The navy yard at Cavite was burned. The guns of Corregidor still close the harbour.",
     page: "Philippines campaign (1941–1942)",
+    theatre: "luzon",
   },
   {
     date: "1942-01-06",
@@ -2897,6 +2908,7 @@ export const WORLD: World[] = [
     head: "MacArthur is in Australia",
     text: "General MacArthur has come from the Philippines to Australia on the President's order, first by small boat and then by air. He will command the Allied forces there. He says: I came through, and I shall return.",
     page: "March 1942",
+    theatre: "luzon",
   },
   {
     date: "1942-03-18",
@@ -2993,6 +3005,7 @@ export const WORLD: World[] = [
     head: "Bataan falls after long fight",
     text: "The American and Filipino troops on Bataan have laid down their arms after three months of fighting. They were short of food and weak from malaria. The island of Corregidor, in the mouth of Manila Bay, still holds out.",
     page: "Battle of Bataan",
+    theatre: "luzon",
   },
   {
     date: "1942-04-11",
@@ -3083,6 +3096,7 @@ export const WORLD: World[] = [
     head: "Corregidor surrenders",
     text: "General Wainwright has surrendered the island fortress of Corregidor in Manila Bay after weeks of shelling. The men had lived in tunnels in the rock. The Japanese now hold the sea gate of the Philippines, five months after they landed.",
     page: "Battle of Corregidor",
+    theatre: "luzon",
   },
   {
     date: "1942-05-08",

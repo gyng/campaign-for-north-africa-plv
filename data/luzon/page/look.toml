@@ -1,0 +1,8 @@
+# How it looks. The land is that of Malaya: `look` in theatre.toml says so.
+
+# American lorries and tanks, and the khaki of the Philippine Army and the Scouts.
+[dress.paint]
+american = "#5a5f3c"
+
+[dress.uniform]
+american = "#b39c69"

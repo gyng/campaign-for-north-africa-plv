@@ -45,6 +45,7 @@ const LISTS = [
     file: "forces",
     tables: {
       tank: { name: "TANKS_IN", type: "Tanks", from: "forces", one: true },
+      squadron: { name: "SQUADRONS_IN", type: "Ships", from: "forces", one: true },
       force: { name: "FORCES", type: "Force", from: "forces", list: true },
     },
   },

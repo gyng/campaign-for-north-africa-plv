@@ -14,7 +14,7 @@ import type { Aim } from "../render/pip.ts";
 import { Log } from "../data/log.ts";
 import { useSyncExternalStore } from "react";
 import type { Odds } from "../sim/core.ts";
-import { type Note, type Op, opName, type Session, type Unit } from "../sim/session.ts";
+import { type Note, type Op, opName, type Session, type Squadron, type Unit } from "../sim/session.ts";
 import type { Setting, Terms } from "./link.ts";
 import { type Settings, readSettings, writeSettings } from "./settings.ts";
 import { Duel } from "../net/duel.ts";
@@ -52,7 +52,7 @@ export type SoundName =
   | "wine";
 type Drag = { x0: number; y0: number; x1: number; y1: number };
 
-export type Look = { what: "town" | "fight" | "column"; id: number };
+export type Look = { what: "town" | "fight" | "column" | "ships"; id: number };
 const LEARNT = "africa.learnt";
 
 /** Milliseconds between two updates of the panels while the war runs. */
@@ -531,6 +531,20 @@ export class Desk {
     this.sound("pick");
     this.touch();
   }
+  /** The squadron in hand, if it is our own. */
+  get squadron(): Squadron | null {
+    const s = this.look?.what === "ships" && this.session.squadrons.get(this.look.id);
+    return s && s.side === this.session.side ? s : null;
+  }
+  /** Gives the squadron in hand a task. A click on the sea has it cover that water, and one on the coast shell it. */
+  sail(task: "home" | "cover" | "hunt" | "shell", hex = 0) {
+    const s = this.squadron;
+    if (!s) return;
+    const { tasks, cols, row } = this.session.catalog;
+    if (!this.send("sail", s.id * 4 + tasks.indexOf(task), hex) || !hex) return;
+    const r = Math.floor(hex / cols);
+    this.ping((hex % cols) + 0.5 * (r & 1), r * row, { units: [], foe: task === "shell" });
+  }
   drop() {
     this.picked = [];
     this.look = null;
@@ -609,6 +623,15 @@ export class Desk {
           for (const u of session.mine) session.send("delegate", u.id, on ? 1 : 0);
         },
       };
+    if (panel === "ships" && session.navy)
+      return {
+        name: "Delegate to the admiral",
+        tip: "Squadrons guard the ways of your own ships, go for the enemy's, and shell the coast. An order to a squadron takes that one back.",
+        on: [...session.squadrons.values()].every((s) => s.side !== side || !s.own),
+        set: (on) => {
+          if (on) this.send("sail", -1);
+        },
+      };
     if (panel === "ships" && !session.cargo)
       return {
         name: "Delegate to the admiral",
@@ -673,6 +696,7 @@ export class Desk {
   }
   /** An order takes a unit back from its commander. */
   move(hex: number, then = false) {
+    if (this.squadron) return this.sail(this.session.territory.terrain[hex] ? "shell" : "cover", hex);
     for (const u of this.units) if (u.delegated) this.session.send("delegate", u.id, 0);
     this.each(then ? "queue" : "move", hex);
     if (then) this.learn("move");

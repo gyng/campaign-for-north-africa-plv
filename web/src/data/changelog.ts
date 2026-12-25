@@ -14,6 +14,26 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.54",
+    date: "2026-12-25",
+    title: "Luzon and Bataan",
+    summary:
+      "A new campaign in the Philippines, from the landing in Lingayen Gulf to the fall of Corregidor, with battles at sea and guerrillas.",
+    kinds: {
+      New: [
+        "Luzon and Bataan, December 1941 to May 1942, for either side.",
+        "Squadrons of warships move on the map, fight each other, guard or stop landings and supplies, and shell the coast. You can order them yourself or leave them to the admiral.",
+        "Guerrillas grow where the enemy has few troops. They cut roads and railways and rob dumps.",
+        "Both rules are for this campaign only so far, and are off in By the book.",
+      ],
+      Art: [
+        "Manila has its walled city and cathedral, and Corregidor its hill and guns.",
+        "The Americans on Bataan have a newspaper of their own.",
+      ],
+      Fixed: ['The button at the end of a war said "Play the Japan".'],
+    },
+  },
+  {
     version: "0.53",
     date: "2026-12-25",
     title: "Lorries, aircraft and ships as data",

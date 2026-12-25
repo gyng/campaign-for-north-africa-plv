@@ -14,6 +14,7 @@ import { FINLAND, FINLAND_MOUNTS } from "./models/finland.ts";
 import { ITALY, ITALY_MOUNTS } from "./models/italy.ts";
 import { KOREA, KOREA_MOUNTS } from "./models/korea.ts";
 import { LATER, LATER_MOUNTS } from "./models/later.ts";
+import { LUZON } from "./models/luzon.ts";
 import { MALAYA, MALAYA_MOUNTS } from "./models/malaya.ts";
 import { NORTH, NORTH_MOUNTS } from "./models/north.ts";
 import { OLYMPIC, OLYMPIC_MOUNTS } from "./models/olympic.ts";
@@ -41,6 +42,7 @@ const FIGHTERS = {
   ...NORTH,
   ...VIETNAM,
   ...FINLAND,
+  ...LUZON,
 };
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;

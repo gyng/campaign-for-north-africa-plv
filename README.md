@@ -2,7 +2,7 @@
 
 > **Based on [*The Campaign for North Africa*](https://en.wikipedia.org/wiki/The_Campaign_for_North_Africa)**, the board game that Richard Berg designed and SPI published in 1979, famous for being too long to finish. This is an unofficial fan project, with no connection to SPI or to anybody who holds the rights.
 
-A real-time strategy game about supply in the Second World War and after. It began in the North African desert, with the board game's units and ratings, and has since gone on to Malaya, Burma, China, Holland, Russia, Finland, Japan, Korea, Vietnam and a Canada that was never invaded. It is free and runs in the browser, and most campaigns take about half an hour.
+A real-time strategy game about supply in the Second World War and after. It began in the North African desert, with the board game's units and ratings, and has since gone on to Malaya, the Philippines, Burma, China, Holland, Russia, Finland, Japan, Korea, Vietnam and a Canada that was never invaded. It is free and runs in the browser, and most campaigns take about half an hour.
 
 **[Play it now](https://gyng.github.io/campaign-for-the-world/)** · [Changelog](https://gyng.github.io/campaign-for-the-world/changelog.html) · [More games](https://games.awoo.party/)
 
@@ -16,7 +16,7 @@ Command either side on a table with NATO counters and miniature armies. Fuel, wa
 
 - **From the board game:** five campaigns in North Africa, from Operation Compass to El Alamein.
 - The whole desert war in one go: all 111 weeks, in about five and a half hours. It saves itself.
-- **Our own, not from the board game:** the fall of Singapore, Market Garden, the battle of Wuhan, the road to Moscow, and Imphal and Kohima. They use the same rules, with maps and units that we researched.
+- **Our own, not from the board game:** the fall of Singapore, Luzon and Bataan, Market Garden, the battle of Wuhan, the road to Moscow, and Imphal and Kohima. They use the same rules, with maps and units that we researched.
 - One that never happened: Operation Olympic, the landing on Kyushu that was planned for November 1945.
 - Three skirmishes and a four-minute tutorial.
 - Your staff run the dumps, ships and aircraft until you want to. Units can be handed to their commanders too.

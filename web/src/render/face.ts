@@ -1,7 +1,7 @@
 // The printed face of a counter: its sign, size, name and strength. The map and the strip share it.
 import { COUNTER } from "../data/look.ts";
 import type { Signs } from "../ui/settings.ts";
-import { type Part, type Stroke, signOf } from "./signs.ts";
+import { type Look, type Part, type Stroke, signOf } from "./signs.ts";
 import { wear } from "./wear.ts";
 
 export type Face = {
@@ -9,7 +9,7 @@ export type Face = {
   /** Whose signs it wears: NATO's, or those of its own army. */
   signs: Signs;
   /** The arm that the sign stands for. */
-  symbol: "armour" | "motor" | "foot" | "recon" | "guns";
+  symbol: "armour" | "motor" | "foot" | "recon" | "guns" | "ships";
   /** How big it is, as marks on top of the box: XX is a division. */
   size: string;
   name: string;
@@ -28,6 +28,13 @@ export type Face = {
   picked: boolean;
 };
 export const PIXELS = 256;
+/** A warship from the side. No army had a sign for one. */
+const SHIP: Stroke[] = [
+  { d: "M4 66H96L84 88H18Z", solid: true },
+  { d: "M34 64V46H60V64Z", solid: true },
+  { d: "M44 46V28H52V46Z", solid: true },
+  { d: "M66 58H92M8 58H28" },
+];
 const INK = "#1d1a14";
 const BOX = { x: 50, y: 64, w: 156, h: 96 };
 /** Where a period sign stands, which needs more height than a box. */
@@ -61,7 +68,7 @@ function grain() {
 export const wood = (nation: Face["nation"]) => COUNTER[nation].wood;
 
 export function draw(g: CanvasRenderingContext2D, f: Face) {
-  const sign = signOf(f);
+  const sign = f.symbol === "ships" ? { strokes: SHIP } : signOf(f as Look);
   const parts = "box" in sign ? sign.box : null;
   const { x, y, w, h } = parts ? BOX : FLAG;
   const cx = PIXELS / 2;

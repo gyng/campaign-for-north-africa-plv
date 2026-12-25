@@ -1,6 +1,6 @@
 // Places worth a look: fights, what your general wants, towns, and sights. A click goes there.
 import { useState } from "react";
-import { nearest } from "../data/words.ts";
+import { days, nearest, percent } from "../data/words.ts";
 import { TOWN_PAGES } from "../data/wiki.ts";
 import { type Desk, useDesk } from "./desk.ts";
 import { Pennant } from "./hood/Who.tsx";
@@ -54,7 +54,24 @@ function now(desk: Desk): Row[] {
         desk.goTo(b.x, b.z, 20);
       },
     }));
-  return [...fights, ...things(desk, { fleet: ["Warships", "fleets"], raid: ["Raiders", "raids"] })];
+  const { bands, things: kinds, stageSecs } = session.catalog;
+  const rebels = session.things
+    .filter((t) => ["band", "cut"].includes(kinds[t.kind]))
+    .map((t) => {
+      const cut = kinds[t.kind] === "cut";
+      return {
+        key: `g${t.kind}-${t.b}`,
+        name: cut ? `Roads cut near ${nearest(session, t).name}` : `Guerrillas: ${bands[t.b].name}`,
+        about: cut ? `${bands[t.b].name}, ${days(t.a / stageSecs)} more` : `Strength ${percent(t.a)}`,
+        side: t.side,
+        go: () => desk.goTo(t.x, t.z, 20),
+      };
+    });
+  return [
+    ...fights,
+    ...rebels,
+    ...things(desk, { fleet: ["Warships", "fleets"], raid: ["Raiders", "raids"] }),
+  ];
 }
 function towns(desk: Desk): Row[] {
   const { session } = desk;

@@ -1,6 +1,7 @@
 import { days, percent, tons } from "../data/words.ts";
 import { Delegate } from "./Delegate.tsx";
 import { Warships } from "./Coast.tsx";
+import { Squadrons } from "./Squadrons.tsx";
 import { useDesk } from "./desk.ts";
 import { Slider } from "./kit.tsx";
 
@@ -12,6 +13,7 @@ export function ShipsPanel() {
       <h2>Ships</h2>
       {session.cargo && <Convoys />}
       <Warships />
+      {session.navy && <Squadrons />}
     </section>
   );
 }

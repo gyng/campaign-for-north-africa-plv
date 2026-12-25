@@ -384,6 +384,13 @@ export function toolsFor(host: Host): Tool[] {
         ...session.things
           .filter((t) => kind(t) === "well" && t.b)
           .map((t) => `- the well ${where(t.hex)} is spoiled`),
+        ...session.things
+          .filter((t) => kind(t) === "cut")
+          .map((t) => `- ${catalog.bands[t.b].name} have cut the road ${where(t.hex)}`),
+        ...[...session.squadrons.values()].map(
+          (s) =>
+            `- ${s.side === side ? "your" : "enemy"} squadron ${catalog.squadrons[s.row].name} ${where(s.hex)}, ${Math.round(s.hull * 100)}% afloat`,
+        ),
       ];
       if (hud.guns > 0)
         own.push(`- your warships are ${hud.atCoast ? "at sea" : hud.sailing > 0 ? "in port" : "ready"}`);

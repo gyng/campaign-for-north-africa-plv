@@ -1,0 +1,54 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed.
+# Photographs are in photos.toml.
+
+# After Louis Morton, The Fall of the Philippines: https://www.ibiblio.org/hyperwar/USA/USA-P-PI/index.html
+# Units whose commander he does not name are left out.
+[people.luzon]
+axis = { name = "Masaharu Homma", rank = "Lieutenant General" }
+inf47 = { name = "Isamu Yanagi", rank = "Colonel", under = "Yuitsu Tsuchihashi, 48th Division" }
+formosa1 = { name = "Hifumi Imai", rank = "Colonel", under = "Yuitsu Tsuchihashi, 48th Division" }
+formosa2 = { name = "Toru Tanaka", rank = "Colonel", under = "Yuitsu Tsuchihashi, 48th Division" }
+recon48 = { name = "Kuro Kitamura", rank = "Lieutenant Colonel", under = "Yuitsu Tsuchihashi, 48th Division" }
+tank7 = { name = "Seinosuke Sonoda", rank = "Colonel" }
+guns1 = { name = "Gen Irie", rank = "Colonel" }
+inf9 = { name = "Kamijima", rank = "Colonel", under = "Susumu Morioka, 16th Division" }
+inf20 = { name = "Yorimasa Yoshioka", rank = "Colonel", under = "Susumu Morioka, 16th Division" }
+inf33 = { name = "Tatsunosuke Suzuki", rank = "Colonel", under = "Susumu Morioka, 16th Division" }
+inf122 = { name = "Yunosuke Watanabe", rank = "Colonel", under = "Akira Nara, 65th Brigade" }
+inf141 = { name = "Takeo Imai", rank = "Colonel", under = "Akira Nara, 65th Brigade" }
+inf142 = { name = "Masataro Yoshizawa", rank = "Colonel", under = "Akira Nara, 65th Brigade" }
+inf62 = { name = "Kameichiro Nagano", rank = "Major General" }
+inf8 = { name = "Haruji Morita", rank = "Colonel", under = "Kenzo Kitano, 4th Division" }
+inf37 = { name = "Jiro Koura", rank = "Colonel", under = "Kenzo Kitano, 4th Division" }
+inf61 = { name = "Gempachi Sato", rank = "Colonel", under = "Kenzo Kitano, 4th Division" }
+siege = { name = "Kishio Kitajima", rank = "Lieutenant General" }
+commonwealth = { name = "Douglas MacArthur", rank = "General" }
+pa11 = { name = "William Brougher", rank = "Colonel", under = "Jonathan Wainwright, North Luzon Force" }
+pa21 = { name = "Mateo Capinpin", rank = "Brigadier General", under = "Jonathan Wainwright, North Luzon Force" }
+pa31 = { name = "Clifford Bluemel", rank = "Brigadier General", under = "Jonathan Wainwright, North Luzon Force" }
+pa71 = { name = "Clyde Selleck", rank = "Brigadier General", under = "Jonathan Wainwright, North Luzon Force" }
+pa91 = { name = "Luther Stevens", rank = "Brigadier General", under = "Jonathan Wainwright, North Luzon Force" }
+cav26 = { name = "Clinton Pierce", rank = "Colonel", under = "Jonathan Wainwright, North Luzon Force" }
+pa41 = { name = "Vicente Lim", rank = "Brigadier General", under = "George Parker, South Luzon Force" }
+pa51 = { name = "Albert Jones", rank = "Brigadier General", under = "George Parker, South Luzon Force" }
+pa1 = { name = "Fidel Segundo", rank = "Brigadier General", under = "George Parker, South Luzon Force" }
+scout45 = { name = "Thomas Doyle", rank = "Colonel", under = "Maxon Lough, Philippine Division" }
+scout57 = { name = "George Clarke", rank = "Colonel", under = "Maxon Lough, Philippine Division" }
+us31 = { name = "Charles Steel", rank = "Colonel", under = "Maxon Lough, Philippine Division" }
+tanks = { name = "James Weaver", rank = "Brigadier General" }
+spm = { name = "David Babcock", rank = "Lieutenant Colonel" }
+pc2 = { name = "Guillermo Francisco", rank = "Major General" }
+harbour = { name = "George Moore", rank = "Major General" }
+marines4 = { name = "Samuel Howard", rank = "Colonel", under = "George Moore, Harbor Defenses" }
+
+# Those who took over later, and from which day.
+[after.luzon]
+commonwealth = [
+  { from = "1942-03-21", name = "Jonathan Wainwright", rank = "Lieutenant General" },
+]
+inf9 = [
+  { from = "1942-01-09", name = "Susumu Takechi", rank = "Colonel", under = "Akira Nara, 65th Brigade" },
+]
+scout57 = [
+  { from = "1942-02-01", name = "Edmund Lilly", rank = "Lieutenant Colonel", under = "Maxon Lough, Philippine Division" },
+]

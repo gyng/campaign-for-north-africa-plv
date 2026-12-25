@@ -1,11 +1,11 @@
 // What the signs on the counters mean, for the armies of this campaign.
 import { echelon } from "../data/words.ts";
-import type { Face } from "../render/face.ts";
+import type { Arm } from "../render/signs.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
 import { icon } from "./sign.ts";
 
-const ARMS: [Face["symbol"], string][] = [
+const ARMS: [Arm, string][] = [
   ["armour", "Tanks"],
   ["motor", "Infantry in trucks"],
   ["foot", "Infantry on foot"],
@@ -32,7 +32,7 @@ export function SignKey() {
   // The rest are the same for everyone.
   const nations = signs === "period" ? all : all.slice(0, 1);
   const boxes = signs === "nato" || signs === "american";
-  const row = (name: string, symbol: Face["symbol"], size: string) => (
+  const row = (name: string, symbol: Arm, size: string) => (
     <div key={name}>
       <dt>
         {nations.map((nation) => (

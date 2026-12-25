@@ -22,6 +22,7 @@ export const DRESS: Record<string, Dress> = {
   "holland": {"paint":{"german":"#a3966a","commonwealth":"#686a48","american":"#62643f"},"uniform":{"german":"#7d8473","commonwealth":"#8c7650","american":"#80795a"}},
   "korea": {"paint":{"american":"#5c5f3f","commonwealth":"#545c3e"},"uniform":{"american":"#7d7b52","commonwealth":"#86794f","chinese":"#a8935c"}},
   "kyushu": {"camo":{"stripe":"#8a7d4e"}},
+  "luzon": {"paint":{"american":"#5a5f3c"},"uniform":{"american":"#b39c69"}},
   "russia": {"paint":{"german":"#626b71"}},
   "vietnam": {"paint":{"american":"#5d6141"},"uniform":{"american":"#6f7650"}},
 };

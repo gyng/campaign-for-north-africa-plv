@@ -1,9 +1,9 @@
 // Warships off the coast. They sail in, train their turrets on the target, fire together, and leave again.
 // The sim only knows that a fleet shells a hex.
 import * as THREE from "three";
-import { forceOf } from "../data/forces.ts";
+import { forceOf, shipsOf } from "../data/forces.ts";
 import { today } from "../data/words.ts";
-import type { Session } from "../sim/session.ts";
+import type { Session, Squadron } from "../sim/session.ts";
 import type { Combat } from "./combat.ts";
 import type { Crowd } from "./crowd.ts";
 import type { Fx } from "./fx.ts";
@@ -35,12 +35,31 @@ const TRAINS = 0.55;
 const ARC = 2.45;
 /** Parts of a ship's own size: how high the guns are, how long, and how far they jump back. */
 const [HIGH, MUZZLE, JUMP] = [0.4, 0.5, 0.11];
+/** Hexes that touch are closer than this. */
+const BESIDE = 1.3;
+/** The turrets of a ship, pointing where they rest. */
+const rest = (name: keyof typeof WARSHIPS) =>
+  WARSHIPS[name].mounts.map(([, , way]): Turret => ({
+    yaw: way > 0 ? 0 : Math.PI,
+    back: 0,
+    fires: Infinity,
+  }));
 const near = (r: number) => (Math.random() - 0.5) * 2 * r;
 /** The short way round from one angle to another. */
 const between = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
+/** Where the ships of a squadron keep behind and beside the first, in lengths of a big one. */
+const FORM: [back: number, side: number][] = [
+  [0, 0],
+  [0.62, 0.5],
+  [0.62, -0.5],
+  [1.24, 0],
+];
+type Squad = { x: number; z: number; turn: number; list: Station[] };
+
 export class Fleet {
   private stations = new Map<number, Station>();
+  private squads = new Map<number, Squad>();
   private hull = new THREE.Object3D();
   private top = new THREE.Object3D();
   private part = new THREE.Matrix4();
@@ -96,6 +115,70 @@ export class Fleet {
       this.fire(s, s.name, scale, dt);
       s.ships.forEach((ship, i) => this.sail(s, ship, i, s.name, time, scale, dt, crowd, wake));
     }
+    this.cruise(dt, time, scale, crowd, wake);
+  }
+
+  /** Squadrons that the sim moves over the map. Each ship keeps her place behind the first and trains her guns on whatever
+   * the squadron fires at. */
+  private cruise(
+    dt: number,
+    time: number,
+    scale: number,
+    crowd: Crowd,
+    wake: (x: number, z: number, turn: number, size: number) => void,
+  ) {
+    const { session, squads } = this;
+    const { catalog, theatre } = session;
+    for (const id of squads.keys()) if (!session.squadrons.has(id)) squads.delete(id);
+    for (const q of session.squadrons.values()) {
+      let at = squads.get(q.id);
+      if (!at) {
+        const list = shipsOf(theatre.key, catalog.squadrons[q.row].key).map((name): Station => ({
+          name,
+          ships: [{ berth: { x: q.x, z: q.z, turn: 0 }, way: 0, turrets: rest(name), puff: 0, fired: -99 }],
+          x: q.x,
+          z: q.z,
+          here: 1,
+          due: this.clock,
+          gone: true,
+        }));
+        squads.set(q.id, (at = { x: q.x, z: q.z, turn: 0, list }));
+      }
+      const [dx, dz] = [q.x - at.x, q.z - at.z];
+      const moves = Math.hypot(dx, dz) > 0.02;
+      if (moves) at.turn += between(at.turn, Math.atan2(-dz, dx)) * Math.min(dt * 1.6, 1);
+      const near = Math.min(dt * 2.5, 1);
+      at.x += dx * near;
+      at.z += dz * near;
+      const aim = this.target(q);
+      const [cos, sin] = [Math.cos(at.turn), Math.sin(at.turn)];
+      for (const [i, s] of at.list.entries()) {
+        const [back, side] = FORM[i % FORM.length].map((v) => v * scale * 4);
+        const [x, z] = [at.x - cos * back + sin * side, at.z + sin * back + cos * side];
+        // Off a narrow coast those behind would lie on land.
+        if (i && this.ground.height(x, z) > 0.001) continue;
+        s.ships[0].berth = { x, z, turn: at.turn };
+        // Where it points when there is nothing to fire at.
+        [s.x, s.z] = aim ?? [x + cos, z - sin];
+        s.gone = !aim;
+        this.fire(s, s.name, scale, dt);
+        this.sail(s, s.ships[0], i, s.name, time, scale, dt, crowd, wake);
+        if (moves) wake(x, z, at.turn, scale * 0.8);
+      }
+    }
+  }
+  /** What a squadron fires at: the nearest of the enemy's in a fight, or the coast that it shells. */
+  private target(q: Squadron): [number, number] | null {
+    const { squadrons, catalog, grid } = this.session;
+    if (q.fights) {
+      const far = (s: Squadron) => Math.hypot(s.x - q.x, s.z - q.z);
+      const foes = [...squadrons.values()].filter((s) => s.side !== q.side && !s.port);
+      const foe = foes.toSorted((a, b) => far(a) - far(b))[0];
+      return foe ? [foe.x, foe.z] : null;
+    }
+    if (catalog.tasks[q.task] !== "shell") return null;
+    const [x, z] = grid.centre(q.goal);
+    return Math.hypot(x - q.x, z - q.z) < BESIDE ? [x, z] : null;
   }
 
   private arrive(x: number, z: number, name: keyof typeof WARSHIPS): Station {
@@ -107,12 +190,7 @@ export class Fleet {
       const [c, s] = [Math.cos(berth.turn), -Math.sin(berth.turn)];
       let way = 0;
       while (way < 4 && sea(b.x - c * (way + 0.9), b.z - s * (way + 0.9))) way += 0.1;
-      const turrets = WARSHIPS[name].mounts.map(([, , rest]) => ({
-        yaw: rest > 0 ? 0 : Math.PI,
-        back: 0,
-        fires: Infinity,
-      }));
-      return { berth, way, turrets, puff: 0, fired: -99 };
+      return { berth, way, turrets: rest(name), puff: 0, fired: -99 };
     });
     return { name, ships, x, z, here: 0, due: this.clock + COMES + 1.5, gone: false };
   }

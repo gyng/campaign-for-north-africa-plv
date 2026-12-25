@@ -1,0 +1,46 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+# Luzon. Sketches of the main streets from general knowledge, not traced from a survey of the time. Where the shore of our map
+# runs otherwise than the real one, the plan is turned with it.
+[town.manila]
+# Intramuros is the walled city south of the mouth of the Pasig. Escolta and Binondo lie over the river, Taft Avenue goes
+# south past the Luneta, and Dewey Boulevard follows the bay.
+streets = [
+  "0.05,0.05 -0.05,0.5 0,1.1",
+  "0.2,0.1 0.3,0.55 0.4,1.1",
+  "0.15,-0.2 0.45,-0.5 1,-0.8",
+  "0.1,-0.25 0.05,-0.7 0.1,-1.1",
+  "0.2,0.1 0.7,0.15 1.1,0.3",
+]
+quarters = [
+  { area = "-0.15,-0.1 0.2,-0.08 0.22,0.25 -0.12,0.25", turn = -20, gaps = [0.15, 0.17] },
+  { area = "-0.2,-1 0.4,-1 0.45,-0.3 -0.1,-0.25", turn = 8, gaps = [0.18, 0.2], crooked = 0.3 },
+  { area = "0.4,-0.9 1.1,-0.8 1.1,-0.1 0.5,-0.2", turn = 32, gaps = [0.21, 0.24] },
+  { area = "-0.05,0.35 0.6,0.3 0.7,1.1 0,1.1", turn = 6, gaps = [0.22, 0.26] },
+]
+dense = 1.6
+
+[town.baguio]
+# Daniel Burnham laid it out in 1905. Session Road climbs from the market, and the park lies along its other side.
+streets = ["-0.3,-0.2 0,0 0.35,0.3", "-0.3,-0.2 -0.5,0.3 -0.3,0.8", "0.35,0.3 0.8,0.2", "-0.3,-0.2 -0.4,-0.8"]
+quarters = [{ area = "-0.4,-0.4 0.1,-0.3 0.5,0.3 0,0.3", turn = 40, gaps = [0.22, 0.26], crooked = 0.4 }]
+
+[town.cabanatuan]
+# The church and the square, with the long street that is the road to the north.
+streets = ["0,-1 0.02,0 0.05,1", "-0.8,0.05 0.02,0 0.8,-0.1"]
+quarters = [{ area = "-0.5,-0.5 0.5,-0.5 0.5,0.5 -0.5,0.5", turn = 4, gaps = [0.2, 0.24] }]
+
+[town.tarlac]
+# The road and the railway side by side, and the square between them and the river.
+streets = ["-0.05,-1 0,0 0.1,1", "0,0 0.7,0.1", "-0.05,-0.4 0.6,-0.35"]
+quarters = [{ area = "-0.35,-0.6 0.55,-0.6 0.55,0.5 -0.3,0.5", turn = 6, gaps = [0.2, 0.24] }]
+
+[town.batangas]
+# A Spanish grid between the river and the bay.
+streets = ["0,-0.9 0,0 0.05,0.7", "-0.6,-0.05 0,0 0.8,-0.1"]
+quarters = [{ area = "-0.5,-0.6 0.5,-0.6 0.5,0.4 -0.5,0.4", turn = 0, gaps = [0.19, 0.22] }]
+
+[town.cavite]
+# A narrow tongue of land with the navy yard at its end. The bombs of 10 December burned most of it.
+streets = ["0.8,0.35 0.2,0.05 -0.6,-0.3"]
+quarters = [{ area = "-0.6,-0.45 0.5,0 0.5,0.35 -0.6,-0.05", turn = 26, gaps = [0.17, 0.2] }]

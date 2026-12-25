@@ -4,6 +4,7 @@ import type { Unit } from "../sim/session.ts";
 import { TOWN_PAGES } from "../data/wiki.ts";
 import { Wiki } from "./Wiki.tsx";
 import { Shell } from "./Coast.tsx";
+import { SquadronCard } from "./Squadrons.tsx";
 import { useDesk } from "./desk.ts";
 import { Meter, Tip } from "./kit.tsx";
 import { FightSums } from "./FightSums.tsx";
@@ -154,5 +155,6 @@ export function LookCard() {
   const { look } = useDesk();
   if (look?.what === "town") return <Town id={look.id} />;
   if (look?.what === "fight") return <Fight hex={look.id} />;
+  if (look?.what === "ships") return <SquadronCard id={look.id} />;
   return look ? <Column id={look.id} /> : null;
 }

@@ -46,7 +46,7 @@ async function sheet() {
     const italian = /m13|lancia|gun47|Italian|ab41|cr42/;
     const chinese = /t26|gaz|i16|chinese|volunteer/;
     const northkorean = /^(korean|t3485|su76|yak9|il10)/;
-    const american = /m1917|french75|gun37|libertyTruck|scoutCar|trooper|p12|keystone/;
+    const american = /m1917|french75|gun37|libertyTruck|scoutCar|trooper|p12|p40|keystone/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
     const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
     const columns = 8;
@@ -80,7 +80,7 @@ async function sheet() {
           ? 0.16
           : /dakota|ki21|ki67|b25|blenheim|vildebeest|sb2/.test(name)
             ? 0.3
-            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas|fokker/.test(
+            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|p40|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas|fokker/.test(
                   name,
                 )
               ? 0.55

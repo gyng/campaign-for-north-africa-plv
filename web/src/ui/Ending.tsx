@@ -1,6 +1,6 @@
 // The end of a war: who won and why, what it cost both sides, and how it went.
 import { useMemo, useState } from "react";
-import { SIDES, dayOf, ending, nearest, percent } from "../data/words.ts";
+import { SIDES, dayOf, ending, nearest, percent, sideName } from "../data/words.ts";
 import type { Entry } from "../data/log.ts";
 import type { Session, Tally } from "../sim/session.ts";
 import { Colours } from "./Colours.tsx";
@@ -91,7 +91,7 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
         {!duel.on && saved && <p className="dim">Another war replaces the campaign you have now.</p>}
         {!duel.on && !watching && (
           <button className="big" onClick={() => replayAs(1 - side)}>
-            Play the {SIDES[1 - side]}
+            Play {sideName(1 - side)}
           </button>
         )}
         {!duel.on && (

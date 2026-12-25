@@ -9,7 +9,7 @@
 import type { Face } from "./face.ts";
 
 export type Stroke = { d: string; solid?: boolean };
-type Arm = Face["symbol"];
+export type Arm = Exclude<Face["symbol"], "ships">;
 type Style = "box" | "german" | "british" | "italian" | "japanese" | "soviet" | "turkish";
 
 /** Whose signs a nation's units wear. We found no Finnish, Polish, Chinese, Korean or Vietnamese manual, so those borrow from an ally. */
@@ -29,6 +29,7 @@ const STAFF: Record<string, Style> = {
   // Finnish officers had learnt their trade in Germany and wrote their maps much the same way.
   finnish: "german",
   southkorean: "box",
+  filipino: "box",
   turkish: "turkish",
 };
 
@@ -223,7 +224,7 @@ function turkish(arm: Arm, size: string): Stroke[] {
   return [line("M30 6V96"), ...(flag[size] ?? [solid("M30 14L82 36L30 58Z")]), ...extra[arm]];
 }
 
-export type Look = Pick<Face, "signs" | "symbol" | "size"> & { nation: string };
+export type Look = Pick<Face, "signs" | "size"> & { nation: string; symbol: Arm };
 const DRAW = { german, british, italian, japanese, soviet, turkish };
 
 /** The strokes of a period sign, or the parts of a box. */

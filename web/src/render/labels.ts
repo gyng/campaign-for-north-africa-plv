@@ -6,7 +6,7 @@ import { type Factor, NAMES, SIGNS, helps, outcome, verdict } from "../ui/verdic
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
-import { SIDES, WHY, days, fullName, shortName, tons } from "../data/words.ts";
+import { SIDES, WHY, days, fullName, shortName, sideName, tons } from "../data/words.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
@@ -72,7 +72,7 @@ const signs = (all: Factor[], side: number) =>
   all
     .map(
       (f) =>
-        `<svg class="helps side${side} by-${f}" viewBox="0 0 16 16"><title>${NAMES[f]} helps the ${SIDES[side]}</title><path d="${SIGNS[f]}"/></svg>`,
+        `<svg class="helps side${side} by-${f}" viewBox="0 0 16 16"><title>${NAMES[f]} helps ${sideName(side)}</title><path d="${SIGNS[f]}"/></svg>`,
     )
     .join("");
 /** What a unit is doing, as a small sign. */
@@ -307,7 +307,19 @@ export class Labels {
     this.plans();
     this.dumps(far);
     this.graves();
+    this.cuts();
     this.sweep();
+  }
+  /** Where guerrillas have cut a road or a railway, and who they are. */
+  private cuts() {
+    const { catalog, things } = this.desk.session;
+    const cut = catalog.things.indexOf("cut");
+    for (const t of things) {
+      if (t.kind !== cut) continue;
+      const left = days(t.a / catalog.stageSecs);
+      const html = `<b>Cut by guerrillas</b><span>${catalog.bands[t.b].name}, ${left}</span>`;
+      this.put(`cut:${t.hex}`, "cut", html, t.x, t.z, 0, 44);
+    }
   }
   /** What lies in each dump. Small, unless supply is what you are looking at. From far off only the empty ones show. */
   private dumps(far: number) {

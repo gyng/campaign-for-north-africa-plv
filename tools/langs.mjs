@@ -21,6 +21,7 @@ const PAPERS = {
   canada: [],
   vietnam: [],
   finland: [],
+  luzon: ["ja"],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

@@ -227,6 +227,48 @@ export const WARSHIPS = {
     6,
     0.5,
   ),
+  ashigara: armed(
+    "twinTurret",
+    "twinBarrels",
+    [
+      [1.42, 0.24, 1],
+      [1.13, 0.34, 1],
+      [0.86, 0.24, -1],
+      [-1.0, 0.34, -1],
+      [-1.32, 0.24, -1],
+    ],
+    [0.12, -0.2],
+    8,
+    0.7,
+  ),
+  naka: armed(
+    "shield",
+    "gun",
+    [
+      [1.12, 0.21, 1],
+      [0.88, 0.27, 1],
+      [-0.62, 0.23, -1],
+      [-0.86, 0.23, -1],
+      [-1.12, 0.21, -1],
+    ],
+    [0.34, 0.16, -0.02, -0.2],
+    5,
+    0.5,
+  ),
+  destroyer: armed(
+    "shield",
+    "gun",
+    [
+      [0.72, 0.21, 1],
+      [-0.52, 0.2, -1],
+      [-0.8, 0.17, -1],
+    ],
+    [0.12, -0.12],
+    3,
+    0.45,
+  ),
+  submarine: armed("shield", "gun", [[-0.3, 0.09, 1]], [], 1, 0.4),
+  torpedoBoat: armed("shield", "gun", [], [], 1, 0.3),
 };
 /** Boats in their davits on both sides. */
 const boats = (at: number[], y: number, z: number, colour = "#b9b39c") =>
@@ -571,7 +613,124 @@ function junk() {
   g.computeVertexNormals();
   return g;
 }
+/** Myoko class, as Ashigara was after her refit of 1939 to 1941: 204 m long and 21 m wide, five twin 8-inch turrets, a tall
+ * bridge, and two funnels of which the first leans back into the second. */
+function ashigara() {
+  const [hull, house, deck] = ["#6d7779", "#78838a", "#7a5f48"];
+  const g = mergeGeometries([
+    plan(-1.98, 1.95, 0.2, -0.1, 0.02, BOOT),
+    plan(-1.98, 2.02, 0.18, 0.02, 0.17, hull),
+    plan(0.3, 2.0, 0.15, 0.17, 0.2, hull),
+    plan(-1.94, 1.9, 0.14, 0.18, 0.205, deck),
+    box([1.3, 0.09, 0.28], [-0.1, 0.24, 0], house),
+    box([0.24, 0.3, 0.2], [0.5, 0.42, 0], house),
+    box([0.18, 0.16, 0.24], [0.48, 0.63, 0], house),
+    box([0.12, 0.05, 0.18], [0.49, 0.73, 0], "#39424a"),
+    rod(0.012, 0.4, [0.36, 0.86, 0], "#4a5258"),
+    // The big funnel leans, and is two pipes in one.
+    rod(0.08, 0.36, [0.14, 0.44, 0], house, 0.3),
+    rod(0.083, 0.05, [0.09, 0.6, 0], "#2d3236", 0.3),
+    rod(0.055, 0.32, [-0.2, 0.42, 0], house, 0.15),
+    rod(0.058, 0.05, [-0.22, 0.57, 0], "#2d3236", 0.15),
+    box([0.2, 0.16, 0.16], [-0.62, 0.36, 0], house),
+    pole(0.013, 0.6, [-0.5, 0.6, 0]),
+    rod(0.13, 0.1, [1.13, 0.27, 0], house),
+    rod(0.13, 0.1, [-1.0, 0.27, 0], house),
+    // Two catapults for her seaplanes.
+    ...[-1, 1].map((s) => box([0.3, 0.025, 0.035], [-0.42, 0.3, s * 0.13], "#4a5560")),
+    ...boats([0.3], 0.32, 0.17),
+    ...flak([0.26, 0.02, -0.12, -0.3], 0.3, 0.14),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** Sendai class: 162 m long and 14 m wide, four slim funnels, and single 14 cm guns behind shields. */
+function naka() {
+  const [hull, house, deck] = ["#6d7779", "#78838a", "#7a5f48"];
+  const g = mergeGeometries([
+    plan(-1.58, 1.55, 0.15, -0.1, 0.02, BOOT),
+    plan(-1.58, 1.62, 0.14, 0.02, 0.15, hull),
+    plan(0.45, 1.6, 0.12, 0.15, 0.2, hull),
+    plan(-1.54, 0.46, 0.12, 0.15, 0.165, deck),
+    box([1.05, 0.06, 0.18], [0.0, 0.2, 0], house),
+    box([0.2, 0.2, 0.18], [0.56, 0.3, 0], house),
+    box([0.16, 0.06, 0.2], [0.56, 0.43, 0], "#4a5560"),
+    pole(0.012, 0.6, [0.47, 0.66, 0]),
+    ...[0.34, 0.16, -0.02, -0.2].flatMap((x, i) => [
+      rod(0.038, 0.3, [x, 0.37, 0], house, 0.05),
+      rod(0.041, 0.035, [x - 0.007, 0.5 + (i ? 0 : 0.01), 0], "#2d3236", 0.05),
+    ]),
+    pole(0.011, 0.5, [-0.42, 0.45, 0]),
+    box([0.16, 0.08, 0.14], [-0.44, 0.24, 0], house),
+    // Torpedo tubes on both sides.
+    ...[-1, 1].map((s) => box([0.18, 0.03, 0.05], [-0.3, 0.2, s * 0.1], "#4a5258")),
+    ...boats([0.08], 0.27, 0.12),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** A Japanese destroyer of the twenties and thirties: some 112 m long and 10 m wide, two raked funnels and a high bow. */
+function destroyer() {
+  const [hull, house] = ["#6d7779", "#78838a"];
+  const g = mergeGeometries([
+    plan(-1.12, 1.1, 0.11, -0.08, 0.01, BOOT),
+    plan(-1.12, 1.16, 0.1, 0.01, 0.1, hull),
+    plan(0.4, 1.15, 0.09, 0.1, 0.16, hull),
+    box([0.7, 0.05, 0.12], [-0.05, 0.12, 0], house),
+    box([0.15, 0.14, 0.13], [0.43, 0.22, 0], house),
+    box([0.12, 0.05, 0.14], [0.43, 0.31, 0], "#4a5560"),
+    pole(0.009, 0.42, [0.34, 0.42, 0]),
+    ...[0.12, -0.12].flatMap((x) => [
+      rod(0.042, 0.2, [x, 0.24, 0], house, 0.14),
+      rod(0.045, 0.03, [x - 0.013, 0.33, 0], "#2d3236", 0.14),
+    ]),
+    box([0.16, 0.035, 0.05], [0.0, 0.16, 0], "#4a5258"),
+    box([0.16, 0.035, 0.05], [-0.26, 0.16, 0], "#4a5258"),
+    box([0.12, 0.07, 0.1], [-0.42, 0.17, 0], house),
+    pole(0.008, 0.3, [-0.4, 0.33, 0]),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** An American fleet submarine on the surface: 94 m long, low in the water, with one gun on deck. */
+function submarine() {
+  const [hull, deck] = ["#2f363a", "#3a4146"];
+  const g = mergeGeometries([
+    plan(-0.92, 0.94, 0.07, -0.06, 0.05, hull),
+    plan(-0.86, 0.94, 0.045, 0.05, 0.08, deck),
+    box([0.26, 0.1, 0.06], [0.06, 0.13, 0], hull),
+    box([0.12, 0.05, 0.055], [0.08, 0.2, 0], hull),
+    pole(0.007, 0.16, [0.03, 0.29, 0]),
+    pole(0.007, 0.12, [0.08, 0.27, 0]),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
+/** A 77-foot motor torpedo boat by Elco, drawn at more than twice her size so that she can be seen at all. */
+function torpedoBoat() {
+  const [hull, house] = ["#4c5a4e", "#59675a"];
+  const g = mergeGeometries([
+    plan(-0.55, 0.62, 0.15, -0.04, 0.02, BOOT),
+    plan(-0.55, 0.66, 0.16, 0.02, 0.1, hull),
+    box([0.42, 0.06, 0.18], [0.06, 0.13, 0], house),
+    box([0.03, 0.05, 0.17], [0.22, 0.18, 0], "#9fb0b4"),
+    pole(0.007, 0.2, [-0.02, 0.25, 0]),
+    // Two turrets with machine guns, and a torpedo tube at each corner.
+    ...[-1, 1].flatMap((s) => [
+      rod(0.035, 0.05, [-0.05 * s - 0.08, 0.17, s * 0.09], "#39424a"),
+      box([0.3, 0.045, 0.045], [0.2, 0.13, s * 0.15], "#39424a"),
+      box([0.28, 0.045, 0.045], [-0.3, 0.13, s * 0.15], "#39424a"),
+    ]),
+  ]);
+  g.computeVertexNormals();
+  return g;
+}
 export const SHIPS = {
+  ashigara: ashigara(),
+  naka: naka(),
+  destroyer: destroyer(),
+  submarine: submarine(),
+  torpedoBoat: torpedoBoat(),
   ship: freighter(),
   liberty: liberty(),
   lander: lander(),

@@ -174,6 +174,7 @@ const OWN: Record<string, string> = {
   volunteer: "volunteer",
   nlf: "nlf",
   southvietnamese: "southvietnamese",
+  filipino: "filipino",
 };
 export const flagOf = ({ key, nation, people }: UnitKind) =>
   OWN[people]

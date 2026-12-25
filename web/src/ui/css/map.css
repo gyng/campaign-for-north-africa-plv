@@ -292,3 +292,18 @@ kbd {
   background: #b3106de6;
   color: #fff;
 }
+/* A road that guerrillas have cut. */
+.cut {
+  display: grid;
+  padding: 2px 7px 3px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #c8200f99;
+  color: #f8efd8;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.cut b {
+  color: #ff8a6e;
+}

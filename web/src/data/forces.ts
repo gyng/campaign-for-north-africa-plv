@@ -3,7 +3,7 @@ import type { UnitKind } from "../sim/core.ts";
 import type { ModelName } from "../render/models.ts";
 import type { WARSHIPS } from "../render/models/ships.ts";
 import type { Nation } from "./look.ts";
-import { FORCES } from "./made/forces.ts";
+import { FORCES, SQUADRONS_IN } from "./made/forces.ts";
 
 /** In the order of the sim. */
 const ARMS = ["armour", "motor", "foot", "recon"] as const;
@@ -11,6 +11,8 @@ const ARMS = ["armour", "motor", "foot", "recon"] as const;
 type Models = ModelName | ModelName[];
 /** Men have a model for each thing that they do: `alliedWalker`, `alliedKneeler` and `alliedTeam`. */
 type Man = ModelName extends infer M ? (M extends `${infer Name}Walker` ? Name : never) : never;
+/** For each squadron of a campaign, its ships from the first to the last. */
+export type Ships = Record<string, (keyof typeof WARSHIPS)[]>;
 export type Tanks = Record<string, Models>;
 /** What a force has. */
 type Has = {
@@ -46,6 +48,9 @@ export type Force = Has & {
   people?: string;
   from?: string;
 };
+
+/** The ships of a squadron. */
+export const shipsOf = (country: string, squadron: string) => SQUADRONS_IN[country]?.[squadron] ?? [];
 
 /** The one for place `n` in a line. */
 export const nth = <T extends string>(of: T | T[], n: number): T =>

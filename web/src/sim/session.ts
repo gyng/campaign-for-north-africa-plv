@@ -1,6 +1,7 @@
 // One war. Everything the player does goes through `send`, which logs it, so the seed and the log
 // rebuild the war after a hot swap or from a save.
 import { settle } from "../data/words.ts";
+import { Grid } from "./hex.ts";
 import { Territory } from "./territory.ts";
 import type { Lockstep } from "../net/lockstep.ts";
 import { type Order, PAUSE, type Setup, SPEED, TURN } from "../net/protocol.ts";
@@ -33,6 +34,8 @@ export const OPS = {
   fleet: 19,
   /** Raiders go for dump `a`, or the staff decide when it is -1. */
   raid: 20,
+  /** A squadron and its task, `id * 4 + task`, at hex `b`. The admiral takes all of them back when `a` is -1. */
+  sail: 21,
   // From here on they are cheats of the dev menu. See `cheat.rs`.
   refit: 40,
   drop: 41,
@@ -176,6 +179,23 @@ export type Unit = Row<
 >;
 /** Mines, wells, prisoners and more. `kind` is a row of `catalog.things`; see `THINGS` in the sim. */
 export type Thing = Row<"kind" | "hex" | "x" | "z" | "side" | "a" | "b">;
+/** A squadron. See `SHIP` in the sim: `task` is a row of `catalog.tasks`, and below zero for the enemy's. */
+export type Squadron = Row<
+  | "id"
+  | "row"
+  | "side"
+  | "hex"
+  | "x"
+  | "z"
+  | "next"
+  | "task"
+  | "goal"
+  | "hull"
+  | "wait"
+  | "port"
+  | "own"
+  | "fights"
+>;
 export type Dump = Row<
   | "id"
   | "hex"
@@ -347,7 +367,10 @@ export class Session {
   battles: Battle[] = [];
   towns: Town[] = [];
   things: Thing[] = [];
+  squadrons = new Map<number, Squadron>();
   sight: Uint8Array = new Uint8Array(0);
+  /** Which squadron each was, also after it is gone. */
+  readonly sailed = new Map<number, number>();
   /** Who each unit is, also after it is gone. */
   readonly names = new Map<number, { row: number; group: number; arm: number }>();
   onEvent: (e: GameEvent) => void = () => {};
@@ -360,6 +383,7 @@ export class Session {
   constructor(core: Core) {
     this.core = core;
     settle(core.catalog);
+    this.grid = new Grid(core.catalog);
     this.territory = new Territory(this);
   }
 
@@ -373,6 +397,7 @@ export class Session {
   get scene() {
     return this.catalog.scenarios[this.scenario];
   }
+  readonly grid: Grid;
   /** Where it is fought. */
   get theatre() {
     return this.catalog.theatres[this.catalog.theatre];
@@ -395,7 +420,15 @@ export class Session {
     return this.side === 0 && this.theatre.fleet;
   }
   get ships() {
-    return this.cargo || this.hud.guns > 0;
+    return this.cargo || this.hud.guns > 0 || this.navy;
+  }
+  /** Whether this campaign gives this side squadrons. Not under every ruleset. */
+  get navy() {
+    const { squadrons } = this.catalog;
+    const listed = squadrons.some(
+      (s) => s.scenario === this.scenario && (this.watching || s.side === this.side),
+    );
+    return listed && this.catalog.rulesets[this.ruleset]?.changes.every((c) => c !== "seas.on=false");
   }
   get watching() {
     return this.side === WATCHER;
@@ -504,6 +537,7 @@ export class Session {
     this.cheats = { used: false, bare: [false, false], led };
     // Else units of the last war keep their places in the order, and the first is no longer the lead.
     this.units.clear();
+    this.squadrons.clear();
     this.dumps.clear();
     this.names.clear();
     this.tracks.clear();
@@ -830,12 +864,14 @@ export class Session {
     this.rows("hud", catalog.hud, () => this.hud);
     this.keyed("units", catalog.unit, this.units);
     this.keyed("dumps", catalog.dump, this.dumps);
+    this.keyed("ships", catalog.ship, this.squadrons);
     this.listed("columns", catalog.column, this.columns);
     this.listed("battles", catalog.battle, this.battles);
     this.listed("towns", catalog.town, this.towns);
     this.listed("things", catalog.thing, this.things);
     for (const u of this.units.values())
       if (!this.names.has(u.id)) this.names.set(u.id, { row: u.row, group: u.group, arm: u.arm });
+    for (const q of this.squadrons.values()) this.sailed.set(q.id, q.row);
     this.hope();
     if (this.hud.tick % 5 === 0 || !emit) {
       this.sight = core.layer("sight");

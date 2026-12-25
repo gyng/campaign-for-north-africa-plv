@@ -35,6 +35,18 @@ Kanbalu カンバル,Monywa モニワ,Gangaw ガンガウ,Sagaing サガイン,M
 Myingyan ミンギャン,Pakokku パコック,Meiktila メイクテーラ,Thazi タージ,Taunggyi タウンジー,Yenangyaung エナンジョン,
 Magwe マグウェ,Pyinmana ピンマナ,Toungoo トングー,Prome プローム,Pegu ペグー,Henzada ヘンザダ,Bassein バセイン,
 Rangoon ラングーン,Moulmein モールメン,Akyab アキャブ,Maungdaw モンドウ,Buthidaung ブチドン,Taungup タンガップ`);
+const LUZON = {
+  "San Fernando, La Union": "北サンフェルナンド",
+  "San Fernando, Pampanga": "サンフェルナンド",
+  ...list(`Bauang バウアン,Agoo アゴー,Damortis ダモルティス,Rosario ロサリオ,Baguio バギオ,Bayombong バヨンボン,
+Balete Pass バレテ峠,Binalonan ビナロナン,Dagupan ダグパン,Lingayen リンガエン,Alaminos アラミノス,Tayug タユグ,Carmen カルメン,
+Camiling カミリン,Tarlac タルラック,San Jose サンホセ,Cabanatuan カバナツアン,Gapan ガパン,Baler バレル,
+Fort Stotsenburg ストッツェンバーグ,Calumpit カルンピット,Baliuag バリワグ,Malolos マロロス,Iba イバ,Olongapo オロンガポ,
+Layac ラヤック,Abucay アブカイ,Balanga バランガ,Moron モロン,Bagac バガック,Orion オリオン,Limay リマイ,Cabcaben カブカーベン,
+Mariveles マリベレス,Corregidor コレヒドール,Manila マニラ,Cavite カビテ,Ternate テルナテ,Nasugbu ナスグブ,Tagaytay タガイタイ,
+Batangas バタンガス,Lipa リパ,Calamba カランバ,Santa Cruz サンタクルス,San Pablo サンパブロ,Tiaong ティアオン,Lucena ルセナ,
+Atimonan アチモナン,Mauban マウバン,Siain シアイン,Infanta インファンタ`),
+};
 
 const PRESS: Press = {
   heads: {
@@ -106,7 +118,7 @@ const PRESS: Press = {
       "餘は記者に於て省略を求められたり。",
     ],
   },
-  town: from({ ...CHINA, ...KYUSHU, ...MALAYA, ...BURMA }),
+  town: from({ ...CHINA, ...KYUSHU, ...MALAYA, ...BURMA, ...LUZON }),
   unit: units(
     {
       "Hada Detachment": "波田支隊",
@@ -127,6 +139,16 @@ const PRESS: Press = {
       "149th Regiment RAC": "英機甲第一四九聯隊",
       "3rd Indian Cavalry": "印度騎兵第三聯隊",
       "7th Light Cavalry": "印度輕騎兵第七聯隊",
+      "1st Formosa Infantry": "臺灣步兵第一聯隊",
+      "2nd Formosa Infantry": "臺灣步兵第二聯隊",
+      "26th Cavalry": "敵騎兵第二十六聯隊",
+      "45th Infantry": "敵步兵第四十五聯隊",
+      "57th Infantry": "敵步兵第五十七聯隊",
+      "31st Infantry": "米步兵第三十一聯隊",
+      "Provisional Tank Group": "米臨時戰車隊",
+      "Self-Propelled Mounts": "米自走砲隊",
+      "Harbor Defenses": "敵灣口要塞守備隊",
+      "4th Marine Regiment": "米海兵第四聯隊",
       "An enemy unit": "敵の一部隊",
       "Dummy tanks": "僞戰車",
     },
@@ -138,6 +160,7 @@ const PRESS: Press = {
       "Reconnaissance Regiment": "搜索第#聯隊",
       "Tank Regiment": "戰車第#聯隊",
       "Tank Battalion": "戰車第#大隊",
+      "Field Artillery Regiment": "野砲兵第#聯隊",
       "Heavy Artillery Regiment": "野戰重砲兵第#聯隊",
       "Mountain Artillery Regiment": "山砲兵第#聯隊",
       "Field Heavy Artillery Brigade": "野戰重砲兵第#旅團",

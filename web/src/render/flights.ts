@@ -38,6 +38,7 @@ export const TIP: Partial<Record<ModelName, number>> = {
   fw190: 5.2,
   typhoon: 6.3,
   buffalo: 5.3,
+  p40: 5.6,
   ki43: 5.6,
   a5m: 5.4,
   i16: 4.4,

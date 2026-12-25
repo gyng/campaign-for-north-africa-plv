@@ -1,0 +1,11 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. The name is made up.
+
+# Many of the men on Bataan died there or as prisoners, so this one only reports.
+[[paper]]
+side = 1
+style = "american"
+name = "The Manila Bay Messenger"
+motto = "News of the war"
+price = "Free to the troops"
+over = "From headquarters"
+sober = true

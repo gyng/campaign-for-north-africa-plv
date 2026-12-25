@@ -1,0 +1,41 @@
+# Tanks, rated to fit beside the African ones, whose ratings are from the 1979 charts. All of these are our estimates. new
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# 12 tons, 17 mm, a short 57 mm gun, from 1929. The 7th Tank Regiment still had them.
+[tank.otsu]
+name = "Type 89 I-Go"
+gun = 2
+armour = 2
+attack = 2.8
+defence = 2.4
+fuel = 1.6
+wear = 1.4
+# 7.4 tons, 12 mm, a 37 mm gun. Quick, and it rarely broke down.
+[tank.hago]
+name = "Type 95 Ha-Go"
+gun = 2
+armour = 2
+attack = 2.8
+defence = 2.4
+fuel = 1.5
+wear = 0.8
+# 13 tons, up to 44 mm, a 37 mm gun and machine guns. Two battalions of the National Guard had 108 of them.
+[tank.stuart]
+name = "M3 Stuart"
+gun = 3
+armour = 3.5
+attack = 3
+defence = 3
+fuel = 2.5
+wear = 0.9

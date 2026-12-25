@@ -96,6 +96,20 @@ export type Catalog = {
   /** Lines that only the printed map has. */
   borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
   sheet: SheetRow;
+  /** Warships that move over the map. Most campaigns have none. */
+  /** Guerrillas. `stage` is when they begin. */
+  bands: { key: string; name: string; side: number; stage: number; scenario: number }[];
+  squadrons: {
+    key: string;
+    name: string;
+    short: string;
+    side: number;
+    guns: number;
+    hull: number;
+    /** Hexes in a stage. */
+    speed: number;
+    scenario: number;
+  }[];
   tanks: string[];
   /** What each kind of tank is worth, in the same order. */
   tankRules: ({ name: string } & Record<"gun" | "armour" | "attack" | "defence" | "fuel" | "wear", number>)[];
@@ -118,6 +132,8 @@ export type Catalog = {
   battle: string[];
   round: string[];
   town: string[];
+  ship: string[];
+  tasks: ("home" | "cover" | "hunt" | "shell")[];
   hud: string[];
   mark: string[];
   cols: number;
@@ -180,6 +196,8 @@ export type Catalog = {
   airPort: number;
   airSea: number;
   airRecon: number;
+  /** Hexes round a squadron where it decides whose ships pass. */
+  seaReach: number;
 };
 
 type Exports = {
@@ -219,6 +237,7 @@ const VIEWS = [
   "advice",
   "things",
   "rounds",
+  "ships",
 ] as const;
 /** See `Why` in the sim. */
 export type Why =

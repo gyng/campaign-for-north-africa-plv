@@ -203,3 +203,27 @@ button.status:hover {
 .sums .total b {
   border: 0;
 }
+
+.squadrons {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.squadrons button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  text-align: start;
+}
+.squadrons .num {
+  font-variant-numeric: tabular-nums;
+}
+.squadrons .dim {
+  grid-column: 1 / -1;
+}
+.sails {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-end: 0.5rem;
+}

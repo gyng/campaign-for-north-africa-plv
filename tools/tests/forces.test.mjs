@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { forceOf, unitHas } from "../../web/src/data/forces.ts";
-import { TANKS_IN } from "../../web/src/data/made/forces.ts";
+import { SQUADRONS_IN, TANKS_IN } from "../../web/src/data/made/forces.ts";
 import { Core } from "../../web/src/sim/core.ts";
 
 const bytes = readFileSync(new URL("../../web/public/africa.wasm", import.meta.url));
@@ -17,6 +17,8 @@ test("every unit, tank and side has its models", async () => {
     for (const u of c.units.filter((u) => u.scenario === i))
       for (const part of ["truck", "gun", "at", "car", "man"])
         assert.ok(unitHas(key, u)[part], `${scenario.key}: ${u.name} has no ${part}`);
+    for (const s of c.squadrons.filter((s) => s.scenario === i))
+      assert.ok(SQUADRONS_IN[key]?.[s.key]?.length, `${scenario.key}: ${s.name} has no ships`);
     if (seen.has(key)) continue;
     seen.add(key);
     for (const nation of nations)

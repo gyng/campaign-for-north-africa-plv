@@ -65,6 +65,8 @@ const VOICES = {
   northkorean: ["none"],
   // Nor a Finnish one.
   finnish: ["none"],
+  // Nor a Filipino one.
+  filipino: ["none"],
   southkorean: ["none"],
   turkish: ["none"],
   // Our Chinese voice says "sir" and "brothers", as in the army of 1938. That does not fit the men of 1950.

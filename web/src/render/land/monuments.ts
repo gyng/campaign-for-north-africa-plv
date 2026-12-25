@@ -960,6 +960,56 @@ export const MONUMENTS = {
     for (let k = 0; k < 5; k++) kit.box([0.07, 0.24, 0.52], [-0.15 + k * 0.17, 0.1, 0], "#5d7f9c");
     return kit.done();
   },
+
+  // Luzon.
+  /** Intramuros, the old Spanish city: low thick walls with a bastion at each corner, and red roofs inside. */
+  intramuros: ({ tile, shade }: Dyes) => {
+    const kit = new Kit();
+    const wall = "#8d8672";
+    walls(kit, [1.7, 1.15], 0.2, wall, (x, z) => {
+      kit.drum(0.19, 0.23, 0.2, [x, 0, z], wall, 5);
+    });
+    for (const s of [-1, 1]) {
+      kit.box([0.3, 0.3, 0.12], [0, 0, s * 0.58], "#a59c84");
+      kit.box([0.12, 0.18, 0.13], [0, 0, s * 0.585], shade);
+    }
+    for (const z of [-0.28, 0.02, 0.32])
+      for (const x of [-0.5, 0, 0.5]) {
+        if (x === 0 && z > 0) continue;
+        kit.box([0.36, 0.2, 0.17], [x, 0, z], "#e2d5b8");
+        hip(kit, 0.4, 0.21, [x, 0.2, z], 0.1, tile, 0.2);
+      }
+    // One of its seven churches: San Agustin, which stands today.
+    kit.box([0.22, 0.32, 0.4], [0, 0, 0.24], "#cfbf9f");
+    gable(kit, 0.4, 0.22, [0, 0.32, 0.24], 0.12, tile, 0.02, "#cfbf9f");
+    kit.box([0.1, 0.5, 0.1], [0.14, 0, 0.42], "#d9cbaa");
+    return kit.done();
+  },
+  /** Manila Cathedral as it stood from 1879 to 1945: a long stone church with a dome over the crossing. */
+  manilacathedral: ({ shade }: Dyes) => {
+    const kit = new Kit();
+    const [wall, lead] = ["#d3c4a3", "#8d9a94"];
+    kit.box([1.4, 0.5, 0.62], [0, 0, 0], wall);
+    gable(kit, 1.4, 0.4, [0, 0.5, 0], 0.22, "#a9654a", 0.02, wall);
+    kit.box([0.36, 0.62, 0.92], [0.3, 0, 0], wall);
+    kit.box([0.1, 0.72, 0.66], [-0.7, 0, 0], "#e4d8bb");
+    kit.drum(0, 0.2, 0.16, [-0.7, 0.72, 0], "#e4d8bb", 4);
+    for (const z of [-0.2, 0, 0.2]) kit.box([0.02, 0.3, 0.12], [-0.76, 0, z], shade);
+    kit.drum(0.19, 0.19, 0.2, [0.3, 0.68, 0], wall, 8);
+    onion(kit, 0.21, [0.3, 0.88, 0], lead);
+    return kit.done();
+  },
+  /** Malinta Hill on Corregidor, with the mouth of the tunnel and the tram line that ran through it. */
+  malinta: ({ shade }: Dyes) => {
+    const kit = new Kit();
+    kit.drum(0.42, 0.95, 0.5, [0, 0, 0], "#66753f", 9);
+    kit.drum(0.12, 0.42, 0.16, [0, 0.5, 0], "#728248", 9);
+    kit.box([0.5, 0.32, 0.4], [0, 0, 0.72], "#bdb5a0");
+    kit.box([0.56, 0.06, 0.44], [0, 0.32, 0.72], "#d2cab4");
+    kit.box([0.26, 0.24, 0.02], [0, 0, 0.93], shade);
+    for (const x of [-0.05, 0.05]) kit.box([0.02, 0.012, 0.5], [x, 0, 1.15], "#5d5a52");
+    return kit.done();
+  },
 };
 
 /** Which shape stands for a name on the map (see `name` in data/<theatre>/map.toml), how big it is, and the way it faces.
@@ -1084,4 +1134,10 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Helsinki Cathedral": { shape: "suurkirkko", size: 0.17 },
   "St. Isaac's Cathedral": { shape: "isaac", size: 0.18 },
   "Valaam Monastery": { shape: "valaam", size: 0.17 },
+  Intramuros: { shape: "intramuros", size: 0.2, town: "Manila", off: [-0.02, 0.12], turn: 0.35 },
+  "Manila Cathedral": { shape: "manilacathedral", size: 0.13, town: "Manila", off: [0.3, -0.35] },
+  "Malinta Tunnel": { shape: "malinta", size: 0.13 },
+  Topside: { shape: "bigguns", size: 0.13, turn: 0.4 },
+  "Clark Field": { shape: "airfield", size: 0.2, turn: 0.5 },
+  "Fort McKinley": { shape: "hillfort", size: 0.15 },
 };

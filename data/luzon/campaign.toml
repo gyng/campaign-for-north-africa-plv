@@ -1,0 +1,679 @@
+# From the landing in Lingayen Gulf on 22 December 1941 to the surrender of Corregidor on 6 May 1942. All of it is new.
+# Who was there, and when it came: Louis Morton, The Fall of the Philippines (Office of the Chief of Military History, 1953),
+# which is in the public domain: https://www.ibiblio.org/hyperwar/USA/USA-P-PI/index.html
+# A battalion of infantry is about four points of men, five tanks are one, and guns count by batteries. The Philippine Army's
+# divisions were called up from September 1941 and were short of everything, so they count for less than their numbers.
+# How the guns are shared out among the units is a guess, and so is all morale.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [3, 0]
+# Fair in the dry season, with a shower now and then. April is hot.
+weather = [0.86, 0, 0, 0.14]
+seasons = [[0, 0.82, 0, 0, 0.18], [8, 0.92, 0, 0, 0.08], [30, 0.6, 0.35, 0, 0.05]]
+dug = [0, 0]
+sit = [0, 45]
+build = [0, 0]
+drive = [0, 0]
+# Homma broke off on 8 February and waited for fresh troops until 3 April.
+lull = [[17, 34], [0, 0]]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = true
+beaten = [[], ["corregidor"]]
+# The lines that War Plan Orange had marked, dug from January: Abucay to Mauban, then Orion to Bagac.
+forts = [["abucay", "@120.49,14.73", "@120.3,14.66"], ["orion", "@120.53,14.61", "@120.49,14.61", "@120.44,14.6", "bagac"], []]
+
+[scenario.luzon]
+name = "Luzon and Bataan"
+about = "Homma's 14th Army lands on both sides of Manila. MacArthur's two forces must reach Bataan over one pair of bridges, and hold out there on half rations until help comes."
+from = "1941-12-22"
+to = "1942-05-06"
+stages = 45
+goal = ["Take Bataan and Corregidor by the end", "Still hold Corregidor at the end"]
+axis = ["bauang", "agoo", "sanfernando"]
+results = [["corregidor", "mariveles", "manila", "cabanatuan", "lucena", "olongapo"], ["corregidor", "mariveles"], ["corregidor"], ["mariveles"], ["manila"]]
+endings = ["Corregidor has fallen, and all of Luzon with it.",
+  "Corregidor and Bataan have fallen.",
+  "Corregidor fell.",
+  "Bataan has fallen, but Corregidor holds, and Manila Bay is still shut.",
+  "Bataan and Corregidor hold. Manila is lost.",
+  "Manila held."]
+trucks = [330, 260]
+wings = [10, 2]
+# Most of the 5th Air Group went to Burma in January. The 22nd Air Brigade came from Malaya in the middle of March.
+wings_later = [[6, 4, 1], [28, 10, 0]]
+
+# Guerrillas. They were few before the surrender, and most of what these did came later in 1942: see doubts.toml. Strengths are
+# our estimates.
+# Lieutenant Colonel Claude Thorp went through the Japanese lines with a dozen men on 27 January 1942, to the mountains west of
+# Fort Stotsenburg. In April he had about a hundred: https://en.wikipedia.org/wiki/Robert_Lapham
+[band.luzon.thorp]
+name = "Thorp's men"
+side = 1
+at = "stotsenburg"
+stage = 12
+# Felipa Culala's peasants beat a Japanese force at Candaba on 13 March, and on the 29th the Hukbalahap was founded near by:
+# https://en.wikipedia.org/wiki/Hukbalahap
+[band.luzon.huk]
+name = "The Hukbalahap"
+side = 1
+at = "@120.83,15.2"
+stage = 27
+keen = 1.5
+
+# Warships. After Morton, chapters 6 to 8 and 26, and the Wikipedia articles on the ships. The numbers are our estimates: a
+# heavy cruiser is about eight points of guns, a light one four and a destroyer one.
+# Two light cruisers, the Naka and the Natori, and sixteen destroyers brought the transports into Lingayen Gulf.
+[squadron.luzon.lingayen]
+name = "Lingayen escort"
+short = "Esc"
+side = 0
+guns = 24
+flak = 0.8
+hull = 45
+speed = 45
+home = "@120.2,16.35"
+leaves = 5
+# Takahashi with the heavy cruisers Ashigara and Maya and the light cruiser Kuma, out at sea to the west.
+[squadron.luzon.cover]
+name = "Covering force"
+short = "Cov"
+side = 0
+guns = 22
+flak = 0.8
+hull = 45
+speed = 50
+home = "@119.75,16.6"
+leaves = 5
+# Kubo, with the light cruiser Nagara and destroyers.
+[squadron.luzon.lamon]
+name = "Lamon Bay escort"
+short = "Lam"
+side = 0
+guns = 10
+flak = 0.5
+hull = 25
+speed = 45
+home = "@122.1,14.25"
+stage = 1
+leaves = 6
+# What was left to keep the bay shut when the big ships had gone to Java: patrol boats, minesweepers and a few destroyers.
+[squadron.luzon.blockade]
+name = "Blockade patrol"
+short = "Blk"
+side = 0
+guns = 7
+flak = 0.4
+hull = 22
+speed = 35
+home = "@119.75,15.3"
+# Admiral Hart's cruisers and destroyers had gone south before the landings. The submarines stayed until 31 December. Their
+# torpedoes ran too deep or did not go off.
+[squadron.luzon.submarines]
+name = "Submarines"
+short = "Sub"
+side = 1
+guns = 6
+flak = 3
+hull = 14
+speed = 30
+home = "manila"
+leaves = 3
+# Bulkeley, with six boats. Four of them took MacArthur away on 11 March.
+[squadron.luzon.boats]
+name = "Motor Torpedo Boat Squadron 3"
+short = "MTB"
+side = 1
+guns = 5
+flak = 1
+hull = 6
+speed = 60
+home = "mariveles"
+leaves = 27
+# Three river gunboats, the Mindanao, Luzon and Oahu, with minesweepers and tugs.
+[squadron.luzon.patrol]
+name = "Inshore Patrol"
+short = "Pat"
+side = 1
+guns = 4
+flak = 0.4
+hull = 14
+speed = 25
+home = "corregidor"
+
+[stock.luzon.agoo]
+side = 0
+base = "edge"
+at = "agoo"
+goods = [1500, 2500, 1200, 400]
+[stock.luzon.bauang]
+side = 0
+base = "edge"
+at = "bauang"
+goods = [600, 900, 500, 300]
+[stock.luzon.atimonan]
+side = 0
+base = "edge"
+at = "atimonan"
+goods = [500, 900, 500, 300]
+[stock.luzon.binalonan]
+side = 1
+base = "field"
+at = "binalonan"
+goods = [300, 700, 400, 200]
+[stock.luzon.tarlac]
+side = 1
+base = "railhead"
+at = "tarlac"
+goods = [700, 1200, 700, 300]
+# The government store of rice here was left behind.
+[stock.luzon.cabanatuan]
+side = 1
+base = "field"
+at = "cabanatuan"
+goods = [300, 500, 900, 300]
+[stock.luzon.stotsenburg]
+side = 1
+base = "field"
+at = "stotsenburg"
+goods = [500, 600, 400, 200]
+[stock.luzon.pampanga]
+side = 1
+base = "railhead"
+at = "pampanga"
+goods = [600, 900, 600, 300]
+[stock.luzon.manila]
+side = 1
+base = "depot"
+at = "manila"
+goods = [9000, 9000, 9000, 9000]
+[stock.luzon.sanpablo]
+side = 1
+base = "railhead"
+at = "sanpablo"
+goods = [400, 900, 500, 300]
+[stock.luzon.lucena]
+side = 1
+base = "field"
+at = "lucena"
+goods = [200, 500, 300, 200]
+# Bataan had been stocked for 43,000 men. About 80,000 soldiers and 26,000 civilians came.
+[stock.luzon.balanga]
+side = 1
+base = "field"
+at = "balanga"
+goods = [300, 1500, 1300, 200]
+[stock.luzon.limay]
+side = 1
+base = "field"
+at = "limay"
+goods = [900, 3000, 800, 400]
+[stock.luzon.mariveles]
+side = 1
+base = "field"
+at = "mariveles"
+goods = [900, 3000, 1000, 400]
+[stock.luzon.bagac]
+side = 1
+base = "field"
+at = "bagac"
+goods = [200, 900, 500, 200]
+[stock.luzon.corregidor]
+side = 1
+base = "field"
+at = "corregidor"
+goods = [400, 2500, 900, 600]
+
+# --- 48th Division: Tsuchihashi. A battalion in each regiment had bicycles. It left for Java in January. ---
+
+[unit.luzon.inf47]
+name = "47th Infantry Regiment"
+short = "47 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [13, 0, 3, 2, 0]
+morale = 3
+at = "agoo"
+stride = 1.4
+leaves = 6
+
+[unit.luzon.formosa1]
+name = "1st Formosa Infantry"
+short = "1 For"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [13, 0, 3, 2, 0]
+morale = 3
+at = "agoo"
+stride = 1.4
+leaves = 6
+
+# Tanaka. It had landed at Aparri and Vigan on 10 December, and came down the coast.
+[unit.luzon.formosa2]
+name = "2nd Formosa Infantry"
+short = "2 For"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 2, 2, 0]
+morale = 3
+at = "sanfernando"
+stride = 1.4
+leaves = 7
+
+[unit.luzon.recon48]
+name = "48th Reconnaissance Regiment"
+short = "48 Rec"
+side = 0
+nation = "japanese"
+kind = "recon"
+force = [3, 0, 0, 1, 4]
+morale = 3
+at = "agoo"
+size = 1
+leaves = 6
+
+# --- Tanks and guns of the 14th Army. ---
+
+[unit.luzon.tank4]
+name = "4th Tank Regiment"
+short = "4 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "hago"
+force = [2, 8, 0, 0, 0]
+morale = 2
+at = "agoo"
+size = 2
+leaves = 6
+
+[unit.luzon.tank7]
+name = "7th Tank Regiment"
+short = "7 Tk"
+side = 0
+nation = "japanese"
+kind = "armour"
+tank = "otsu"
+force = [2, 8, 0, 0, 0]
+morale = 2
+at = "bauang"
+size = 2
+
+[unit.luzon.guns1]
+name = "1st Field Artillery Regiment"
+short = "1 Art"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [3, 0, 10, 0, 0]
+morale = 1
+at = "agoo"
+size = 2
+stage = 1
+
+# --- 16th Division: Morioka. ---
+
+# Kamijima, at Bauang. It fought under other divisions until February.
+[unit.luzon.inf9]
+name = "9th Infantry Regiment"
+short = "9 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 2, 2, 0]
+morale = 2
+at = "bauang"
+aim = "balanga"
+
+# It landed on both sides of Atimonan on 24 December.
+[unit.luzon.inf20]
+name = "20th Infantry Regiment"
+short = "20 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 3, 2, 0]
+morale = 2
+at = "@121.97,13.98"
+stage = 1
+aim = "bagac"
+
+[unit.luzon.recon16]
+name = "16th Reconnaissance Regiment"
+short = "16 Rec"
+side = 0
+nation = "japanese"
+kind = "recon"
+force = [2, 0, 0, 1, 3]
+morale = 2
+at = "@121.97,13.98"
+size = 1
+stage = 1
+
+# Kimura, from Legaspi. One battalion was at Davao.
+[unit.luzon.inf33]
+name = "33rd Infantry Regiment"
+short = "33 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [9, 0, 2, 1, 0]
+morale = 2
+at = "@122.2,13.87"
+stage = 3
+
+# --- 65th Brigade: Nara. It was sent to guard what had been taken, and got the attack on Bataan. ---
+
+[unit.luzon.inf122]
+name = "122nd Infantry Regiment"
+short = "122 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 1.5, 1, 0]
+morale = 1
+at = "agoo"
+stage = 4
+aim = "balanga"
+
+[unit.luzon.inf141]
+name = "141st Infantry Regiment"
+short = "141 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 1.5, 1, 0]
+morale = 1
+at = "agoo"
+stage = 4
+aim = "balanga"
+
+[unit.luzon.inf142]
+name = "142nd Infantry Regiment"
+short = "142 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 1.5, 1, 0]
+morale = 1
+at = "agoo"
+stage = 4
+aim = "balanga"
+
+# --- What came in February and March: a regiment of the 21st Division, the 4th Division and the siege guns. ---
+
+# The Nagano Detachment.
+[unit.luzon.inf62]
+name = "62nd Infantry Regiment"
+short = "62 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [13, 0, 4, 2, 0]
+morale = 3
+at = "sanfernando"
+stage = 22
+
+[unit.luzon.inf8]
+name = "8th Infantry Regiment"
+short = "8 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 4, 1, 0]
+morale = 2
+at = "sanfernando"
+stage = 23
+
+# It was to land on Corregidor on the second night.
+[unit.luzon.inf37]
+name = "37th Infantry Regiment"
+short = "37 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 4, 1, 0]
+morale = 2
+at = "sanfernando"
+stage = 25
+
+# It landed on the tail of Corregidor on the night of 5 May.
+[unit.luzon.inf61]
+name = "61st Infantry Regiment"
+short = "61 Inf"
+side = 0
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 4, 1, 0]
+morale = 2
+at = "sanfernando"
+stage = 25
+aim = "corregidor"
+
+# Kitajima, with howitzers of up to 240 mm.
+[unit.luzon.siege]
+name = "1st Artillery Command"
+short = "1 AC"
+side = 0
+nation = "japanese"
+kind = "motor"
+force = [4, 0, 20, 0, 0]
+morale = 1
+at = "sanfernando"
+size = 3
+stage = 24
+
+# --- The way back to Bataan is War Plan Orange 3, which MacArthur ordered on 23 December: `posts` has the lines of each week.
+# The first line on Bataan was given up from 22 January. ---
+
+# --- North Luzon Force: Wainwright. ---
+
+[unit.luzon.pa11]
+name = "11th Division"
+short = "11 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [16, 0, 1, 0, 0]
+morale = -2
+at = "damortis"
+posts = ["0 binalonan", "1 carmen", "2 tarlac", "3 pampanga", "5 balanga", "11 bagac"]
+
+[unit.luzon.pa21]
+name = "21st Division"
+short = "21 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [16, 0, 3, 0, 0]
+morale = -1
+at = "dagupan"
+posts = ["0 carmen", "1 tarlac", "3 pampanga", "4 layac", "5 balanga", "11 orion"]
+
+[unit.luzon.pa71]
+name = "71st Division"
+short = "71 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [12, 0, 2, 0, 0]
+morale = -3
+at = "rosario"
+posts = ["0 binalonan", "1 cabanatuan", "3 layac", "5 bagac"]
+
+[unit.luzon.pa91]
+name = "91st Division"
+short = "91 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [14, 0, 2, 0, 0]
+morale = -2
+at = "cabanatuan"
+posts = ["0 sanjose", "1 cabanatuan", "2 baliuag", "4 layac", "5 moron", "11 bagac"]
+
+[unit.luzon.pa31]
+name = "31st Division"
+short = "31 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [15, 0, 1, 0, 0]
+morale = -2
+at = "olongapo"
+posts = ["0 olongapo", "4 abucay", "11 orion"]
+
+# Philippine Scouts, on horses. They held up the tanks at Binalonan for a morning.
+[unit.luzon.cav26]
+name = "26th Cavalry"
+short = "26 Cav"
+side = 1
+nation = "filipino"
+kind = "recon"
+force = [4, 0, 0, 0, 2]
+morale = 4
+at = "rosario"
+size = 1
+posts = ["0 binalonan", "1 tayug", "2 cabanatuan", "4 layac", "6 moron", "11 bagac"]
+
+# --- South Luzon Force: Parker, then Jones. ---
+
+[unit.luzon.pa41]
+name = "41st Division"
+short = "41 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [16, 0, 2, 0, 0]
+morale = -1
+at = "tagaytay"
+posts = ["0 tagaytay", "2 abucay", "11 orion"]
+
+[unit.luzon.pa51]
+name = "51st Division"
+short = "51 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [15, 0, 1, 0, 0]
+morale = -2
+at = "lucena"
+posts = ["0 lucena", "1 tiaong", "2 sanpablo", "3 calumpit", "4 abucay", "11 limay"]
+
+[unit.luzon.pa1]
+name = "1st Division"
+short = "1 PA"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [10, 0, 1, 0, 0]
+morale = -1
+at = "mauban"
+posts = ["0 mauban", "1 lucena", "2 manila", "3 moron", "11 bagac"]
+
+# --- In reserve: the Philippine Division, the tanks and the guns. The 45th and the 57th were Philippine Scouts. ---
+
+[unit.luzon.scout45]
+name = "45th Infantry"
+short = "45 PS"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [11, 0, 2, 1, 0]
+morale = 3
+at = "pampanga"
+posts = ["0 layac", "4 moron", "11 orion"]
+
+[unit.luzon.scout57]
+name = "57th Infantry"
+short = "57 PS"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [11, 0, 2, 1, 0]
+morale = 3
+at = "pampanga"
+posts = ["0 layac", "4 abucay", "11 bagac"]
+
+[unit.luzon.us31]
+name = "31st Infantry"
+short = "31 US"
+side = 1
+nation = "american"
+kind = "foot"
+force = [9, 0, 2, 1, 0]
+morale = 2
+at = "manila"
+posts = ["0 layac", "6 abucay", "11 limay"]
+
+[unit.luzon.tanks]
+name = "Provisional Tank Group"
+short = "PTG"
+side = 1
+nation = "american"
+kind = "armour"
+tank = "stuart"
+force = [2, 16, 0, 0, 0]
+morale = 1
+at = "carmen"
+size = 2
+posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "11 limay"]
+
+# Fifty 75 mm guns on half-tracks.
+[unit.luzon.spm]
+name = "Self-Propelled Mounts"
+short = "SPM"
+side = 1
+nation = "american"
+kind = "motor"
+force = [2, 0, 6, 6, 0]
+morale = 1
+at = "carmen"
+size = 1
+posts = ["0 carmen", "2 tarlac", "3 calumpit", "4 layac", "5 balanga", "11 limay"]
+
+# The Philippine Constabulary, which was the police.
+[unit.luzon.pc2]
+name = "2nd Division"
+short = "2 PC"
+side = 1
+nation = "filipino"
+kind = "foot"
+force = [10, 0, 0, 0, 0]
+morale = -2
+at = "manila"
+posts = ["0 limay", "11 mariveles"]
+
+# --- The harbour defences: Moore, and the 4th Marines under Howard. ---
+
+# The coast artillery on the four fortified islands.
+[unit.luzon.harbour]
+name = "Harbor Defenses"
+short = "HD"
+side = 1
+nation = "american"
+kind = "foot"
+force = [7, 0, 6, 1, 0]
+morale = 2
+at = "corregidor"
+aim = "corregidor"
+
+[unit.luzon.marines4]
+name = "4th Marine Regiment"
+short = "4 Mar"
+side = 1
+nation = "american"
+kind = "foot"
+force = [7, 0, 0, 1, 0]
+morale = 4
+at = "corregidor"
+aim = "corregidor"
