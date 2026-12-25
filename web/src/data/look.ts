@@ -13,6 +13,7 @@ export const NATION = {
   northvietnamese: "#b06a3f",
   finnish: "#5b86b5",
   argentine: "#6fa3cf",
+  iraqi: "#a8874e",
 } as const;
 /** Those with a look, tools and counters of their own. */
 export type Nation = keyof typeof NATION;
@@ -29,6 +30,7 @@ export const COUNTER = {
   northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" },
   finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" },
   argentine: { base: "#93bfe0", box: "#eef5fa", wood: "#33608a" },
+  iraqi: { base: "#c8a86c", box: "#f3e8cc", wood: "#5f4a22" },
 } as const;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" };
@@ -64,6 +66,7 @@ export const PAINT: Record<Nation, string> = {
   northvietnamese: "#56633f",
   finnish: "#6d7565",
   argentine: "#5b6244",
+  iraqi: "#b9a06b",
 };
 export const UNIFORM: Record<Nation, string> = {
   german: "#a39c72",
@@ -77,6 +80,7 @@ export const UNIFORM: Record<Nation, string> = {
   northvietnamese: "#7c8452",
   finnish: "#e4e7e2",
   argentine: "#6e7650",
+  iraqi: "#85805a",
 };
 export const CAMO = {
   slate: "#5d6a66",
@@ -149,7 +153,8 @@ export type Look =
   | "monsoon"
   | "taiga"
   | "peat"
-  | "bocage";
+  | "bocage"
+  | "gravel";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -244,6 +249,8 @@ export type Green = {
   spring: number;
   /** Trees along this share of the roads. */
   avenues: number;
+  /** A desert with rivers in it: bare hills, dry wadis, drifts of sand, and palms on the watered land. */
+  arid?: boolean;
   /** Dry beds are rivers of grey boulders, as on the Falkland Islands, and have no water. */
   runs?: boolean;
   /** Farms on this share of the open hexes. */
@@ -264,6 +271,8 @@ export type Country = {
 };
 
 export const COUNTRY = LANDS as Record<Look, Country>;
+/** Whether a country is a desert, with rivers or without. */
+export const isDesert = (look: Look) => look === "desert" || look === "gravel";
 /** Whether a storm there is hard frost, and not sand. */
 export const frosty = (look: Look) => !!COUNTRY[look].green?.seasons;
 /** Snow, leaves that have turned, and stubble. */

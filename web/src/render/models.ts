@@ -12,6 +12,7 @@ import { BURMA, BURMA_MOUNTS } from "./models/burma.ts";
 import { CHINA, CHINA_MOUNTS } from "./models/china.ts";
 import { FALKLANDS, FALKLANDS_MOUNTS } from "./models/falklands.ts";
 import { FINLAND, FINLAND_MOUNTS } from "./models/finland.ts";
+import { GULF, GULF_MOUNTS } from "./models/gulf.ts";
 import { ITALY, ITALY_MOUNTS } from "./models/italy.ts";
 import { KOREA, KOREA_MOUNTS } from "./models/korea.ts";
 import { LATER, LATER_MOUNTS } from "./models/later.ts";
@@ -47,6 +48,7 @@ const FIGHTERS = {
   ...LUZON,
   ...FALKLANDS,
   ...NORMANDY,
+  ...GULF,
 };
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;
@@ -79,6 +81,7 @@ export const MOUNTS: Partial<Record<ModelName, Mount>> = {
   ...FINLAND_MOUNTS,
   ...FALKLANDS_MOUNTS,
   ...NORMANDY_MOUNTS,
+  ...GULF_MOUNTS,
 };
 export const turretOf = (name: ModelName) => {
   const turret = `${name}Turret` as ModelName;

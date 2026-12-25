@@ -83,7 +83,7 @@ const { smoothstep } = THREE.MathUtils;
 const FOREVER = 1e6;
 const near = (shape: THREE.BufferGeometry, to: number): Level => ({ shape, from: 0, to, shadow: true });
 const WHITE = "#ffffff";
-const desert = ({ flora: FLORA }: Country): Sort[] => [
+const desert = ({ flora: FLORA, green }: Country): Sort[] => [
   {
     levels: [
       near(palm(15, 4, 5, FLORA), 17),
@@ -95,7 +95,12 @@ const desert = ({ flora: FLORA }: Country): Sort[] => [
         tries: 76,
         size: [0.15, 0.24],
         colour: WHITE,
-        chance: (s) => Math.max((s.garden - 0.1) * 1.1 * (1 - s.town * 0.6), s.town * 0.05, s.delta * 0.07),
+        chance: (s) =>
+          Math.max(
+            (s.garden - 0.1) * 1.1 * (1 - s.town * 0.6),
+            s.town * 0.05,
+            s.delta * (green ? 0.42 : 0.07),
+          ),
         suits: (p) => (p.steep > 0.5 || p.way < 0.06 ? 0 : p.clump > 0.42 ? 1 : 0.12),
       },
     ],
@@ -454,10 +459,12 @@ export class Plants {
             snow: SEASON.snow,
           }
         : undefined;
-    this.stands = (green ? wet(country) : desert(country)).map(({ levels, patch, rules, turns }) => {
-      const copies = rules.flatMap((rule) => this.sow(ground, rule, seed++));
-      return new Stand(levels, copies, patch, habit(turns ?? null), this.lush);
-    });
+    this.stands = (green && !green.arid ? wet(country) : desert(country)).map(
+      ({ levels, patch, rules, turns }) => {
+        const copies = rules.flatMap((rule) => this.sow(ground, rule, seed++));
+        return new Stand(levels, copies, patch, habit(turns ?? null), this.lush);
+      },
+    );
     if (green) {
       const { groveA, woodB } = green.colours;
       if (green.groves.rows) {

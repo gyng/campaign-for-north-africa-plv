@@ -1,7 +1,7 @@
 // Towns and ports (laid out in land/town.ts), and dumps.
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
-import { SEASON, SIDE } from "../data/look.ts";
+import { SEASON, SIDE, isDesert } from "../data/look.ts";
 import type { Session } from "../sim/session.ts";
 import { Crowd } from "./crowd.ts";
 import type { Ground } from "./ground.ts";
@@ -107,7 +107,7 @@ export class Places {
       const levels = [{ shape, from: 0, to, shadow: true }];
       if (copies.length > 60 && !REACH[what] && shape.getAttribute("position").count > 200) {
         levels[0].to = SIMPLE;
-        levels.push({ shape: simple(shape, ground.land.look === "desert"), from: SIMPLE, to, shadow: true });
+        levels.push({ shape: simple(shape, isDesert(ground.land.look)), from: SIMPLE, to, shadow: true });
       }
       this.stands.push(new Stand(levels, copies, PATCH, green?.seasons ? roofs : undefined));
     }

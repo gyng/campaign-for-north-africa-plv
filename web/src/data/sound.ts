@@ -111,6 +111,8 @@ export const LAND: Record<
   { day: Partial<Record<Bed, number>>; night: Partial<Record<Bed, number>>; rain: Bed }
 > = {
   desert: { day: { wind: 1 }, night: { wind: 0.5, night: 1 }, rain: "rain" },
+  // It was winter: nothing sang at night.
+  gravel: { day: { wind: 1 }, night: { wind: 0.8 }, rain: "rain" },
   jungle: { day: { jungleDay: 1 }, night: { jungleNight: 1 }, rain: "monsoon" },
   polder: { day: { polder: 1, river: 0.3 }, night: { polder: 0.4, night: 0.6, river: 0.3 }, rain: "rain" },
   river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },

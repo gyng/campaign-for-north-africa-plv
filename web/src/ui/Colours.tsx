@@ -11,11 +11,12 @@ const POLES = 14;
 /** How much further off the last pole is than the first. */
 const AWAY = 1.35;
 
-/** The countries of the side that won, each once. */
-function victors({ catalog, scenario, hud }: Session) {
+/** The countries of the side that won, each once. The one that leads the side comes first. */
+function victors({ catalog, scenario, hud, flags }: Session) {
   const won = hud.over > 0 ? 0 : 1;
   const own = catalog.units.filter((u) => u.scenario === scenario && u.side === won);
-  return [...new Set(own.map(flagOf))];
+  const flown = [...new Set(own.map(flagOf))];
+  return flown.toSorted((a, b) => Number(b === flags[won]) - Number(a === flags[won]));
 }
 
 const VERTEX = `

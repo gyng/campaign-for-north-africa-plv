@@ -1,7 +1,7 @@
 // The printed map: its roads, wadis, frontier and signs, and the margin with the title, the key and the scale.
 // After the War Office sheets of the desert, such as G.S.G.S. 2871 (1:2,000,000) and 4386 (1:250,000).
 import * as THREE from "three";
-import { BRIGHT, PRINT } from "../../data/look.ts";
+import { BRIGHT, PRINT, isDesert } from "../../data/look.ts";
 import type { Catalog } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
 import type { Ground } from "../ground.ts";
@@ -132,11 +132,10 @@ export class Sheet {
 
   /** What stands on the land: water first, then ways, so that roads cross over wadis. */
   private land({ land, ways }: Ground) {
-    const bed = land.look === "desert" ? PENS.wadi : PENS.brook;
+    const bed = isDesert(land.look) ? PENS.wadi : PENS.brook;
     for (const { points, size } of land.beds)
       if (points.length > 6 && Math.max(...size) > 0.16)
-        for (const part of land.look === "desert" ? [points] : this.inside(points))
-          this.lines.draw(part, bed);
+        for (const part of isDesert(land.look) ? [points] : this.inside(points)) this.lines.draw(part, bed);
     for (const points of land.scarps) {
       // The ticks point down the slope.
       const [[ax, az], [bx, bz]] = [points[(points.length / 2) | 0], points[((points.length / 2) | 0) + 1]];

@@ -61,6 +61,8 @@ export const UI: Record<string, Row> = {
   Close: ["Chiudi", "Schließen", "Закрыть", "閉じる", "關閉"],
   "Last week": ["Settimana precedente", "Vorige Woche", "Предыдущая неделя", "前の週", "上一週"],
   "Next week": ["Settimana successiva", "Nächste Woche", "Следующая неделя", "次の週", "下一週"],
+  "The day before": ["Il giorno prima", "Am Tag davor", "Предыдущий день", "前の日", "前一日"],
+  "The day after": ["Il giorno dopo", "Am Tag danach", "Следующий день", "次の日", "後一日"],
   // The settings
   Language: ["Lingua", "Sprache", "Язык", "言語", "語言"],
   Units: ["Unità", "Einheiten", "Части", "部隊", "部隊"],

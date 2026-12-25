@@ -3,6 +3,7 @@ import { Camera, Download, Newspaper, X } from "lucide-react";
 import { useState } from "react";
 import { FILMS, type Film } from "./album.ts";
 import { useDesk } from "./desk.ts";
+import { period } from "../data/words.ts";
 import { Choice, Icon, Slider } from "./kit.tsx";
 
 const NAMES = Object.keys(FILMS) as Film[];
@@ -60,7 +61,7 @@ export function PhotoMode() {
           </button>
           <Icon
             name="Newspaper"
-            about="Your last picture of a week goes on its front page."
+            about={`Your last picture of a ${period()} goes on its front page.`}
             keys="F7"
             onClick={() => desk.set({ photo: false, paper: true })}
           >

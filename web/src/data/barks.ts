@@ -35,18 +35,23 @@ export type Place =
   | "monsoon"
   | "taiga"
   | "peat"
-  | "bocage";
+  | "bocage"
+  | "gravel";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
- * "wet" is every place but the desert. */
+ * "wet" is every place but the two deserts. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
 export const fits = ([text, , where]: Line, place: Place) =>
-  (!where || where === place || (where === "wet" && place !== "desert")) &&
+  (!where || where === place || (where === "wet" && place !== "desert" && place !== "gravel")) &&
   !(place === "maple" && LATER.test(text)) &&
   // The wells are empty nowhere in a country of snow and lakes.
   !(place === "taiga" && /Колодцы/.test(text)) &&
-  !(place === "peat" && FALKLANDS.test(text));
+  !(place === "peat" && FALKLANDS.test(text)) &&
+  !(place === "gravel" && GULF.test(text));
 /** What nobody could say on the Falklands, where there were no lorries. Nobody laughs at conscripts either. */
 const FALKLANDS = /pounder|trucks|Driver|scarper|Awfully|Jolly/;
+/** What nobody could say in the Gulf in 1991: the things and the enemy of an older war. Nor do they joke there. */
+const GULF =
+  /Two pounder|Bren|scarper|petrol|pub\?|rations|chute|apple|Germans|dropped us|bazooka|thirty cal|Jeep|canal|clips|bridge|filling station|flags|ditch|Christmas|booby|brew|Kettle|Awfully|Jolly|windmill|tree line|piano/i;
 /** What nobody could say in 1931, or in Canada. */
 const LATER = /jeep|bazooka|K rations|chute|dropped us|Germans|Bren|Two pounder|windmill/i;
 export type Script = Record<Situation, Line[]>;
@@ -72,6 +77,14 @@ const VOICES = {
   finnish: ["none"],
   // Nor a Spanish one.
   argentine: ["none"],
+  // Nor a French one.
+  french: ["none"],
+  // Nor an Arabic one, of any country.
+  iraqi: ["none"],
+  egyptian: ["none"],
+  syrian: ["none"],
+  saudi: ["none"],
+  kuwaiti: ["none"],
   // Nor a Filipino one.
   filipino: ["none"],
   southkorean: ["none"],

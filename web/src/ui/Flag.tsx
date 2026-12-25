@@ -162,7 +162,9 @@ const ABROAD = {
   polish: "polish",
   south: "south",
   nz: "zealand",
+  // The Free French of the desert, and the French of 1991.
   french: "french",
+  daguet: "tricolour",
   dutch: "dutch",
 };
 /** Peoples with a flag of their own beside the camp that they fought in. */
@@ -175,6 +177,10 @@ const OWN: Record<string, string> = {
   nlf: "nlf",
   southvietnamese: "southvietnamese",
   filipino: "filipino",
+  egyptian: "egyptian",
+  syrian: "syrian",
+  saudi: "saudi",
+  kuwaiti: "kuwaiti",
 };
 export const flagOf = ({ key, nation, people }: UnitKind) =>
   OWN[people]
@@ -191,6 +197,7 @@ export const flagOf = ({ key, nation, people }: UnitKind) =>
             "northvietnamese",
             "finnish",
             "argentine",
+            "iraqi",
           ].includes(nation)
         ? nation
         : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");

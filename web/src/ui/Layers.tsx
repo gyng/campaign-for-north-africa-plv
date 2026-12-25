@@ -1,6 +1,7 @@
 // Buttons above the small map that paint the whole map, with the key to the colours.
 import { Camera, EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
 import { LAYERS, type Layer, ORDER, soils } from "../data/layers.ts";
+import { isDesert } from "../data/look.ts";
 import { SIDES } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -33,7 +34,7 @@ export function Layers() {
   const desk = useDesk();
   const { map } = desk.settings;
   const { theatre } = desk.session;
-  const blue = theatre.look === "desert" ? "Dashed blue is a dry river bed." : "Blue is water.";
+  const blue = isDesert(theatre.look) ? "Dashed blue is a dry river bed." : "Blue is water.";
   // What changed hands in the last week, to the nearest hundred.
   const area = (side: number) =>
     `${(Math.round(desk.session.territory.area(side) / 100) * 100).toLocaleString("en")} km²`;

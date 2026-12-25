@@ -8,8 +8,10 @@ import type { Session } from "../sim/session.ts";
 import { Crowd } from "./crowd.ts";
 import type { Ground } from "./ground.ts";
 import { magnify } from "./magnify.ts";
-import { ROTORS } from "./models/falklands.ts";
+import { ROTORS as FALKLANDS_ROTORS } from "./models/falklands.ts";
+import { GULF_ROTORS } from "./models/gulf.ts";
 
+const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS };
 type Name = keyof typeof ROTORS;
 /** The most that are drawn, in all and for one dump. */
 const [MOST, EACH] = [36, 4];
@@ -26,6 +28,8 @@ export class Helis {
     "seaking",
     "wessex",
     "chinook",
+    "apache",
+    "blackHawk",
     "rotor5",
     "rotor4",
     "rotor3",

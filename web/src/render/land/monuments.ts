@@ -6,6 +6,7 @@ import { Kit } from "./kit.ts";
 import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
+import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
@@ -1027,6 +1028,7 @@ type Landmark = {
     | keyof typeof TAIGA_MONUMENTS
     | keyof typeof PEAT_MONUMENTS
     | keyof typeof BOCAGE_MONUMENTS
+    | keyof typeof GULF_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1038,6 +1040,10 @@ type Landmark = {
   off?: [east: number, south: number];
 };
 export const LANDMARKS: Record<string, Landmark> = {
+  "Kuwait Towers": { shape: "towers", size: 0.2, apart: 0.06 },
+  "Telecom tower": { shape: "shaft", size: 0.17 },
+  "Ziggurat of Ur": { shape: "ziggurat", size: 0.24, turn: 0.7 },
+  "Mina al Ahmadi": { shape: "refinery", size: 0.24, apart: 0.05 },
   "Pyramids of Giza": { shape: "pyramids", size: 0.4, apart: 0.14 },
   "Cairo Citadel": { shape: "citadel", size: 0.2 },
   "Fort Qaitbay": { shape: "keep", size: 0.15 },

@@ -133,7 +133,7 @@ float hills = smoothstep(0.25, 0.6, a.r + a.g);
 float high = smoothstep(0.3, 0.65, a.g);
 // The Jebel is green near the sea. Hills in the desert are bare.
 #ifdef GREEN
-float rain = 1.0;
+float rain = DEW;
 #else
 float rain = b.a;
 #endif
@@ -165,7 +165,7 @@ float blur = smoothstep(0.03, 0.09, pixel) * 0.7;
 float swamp = smoothstep(0.3, 0.6, a.a + (small.r - 0.5) * 0.3);
 float paddy = smoothstep(0.4, 0.6, b.a + (small.r - 0.5) * 0.12);
 float open = (1.0 - hills) * (1.0 - sand) * (1.0 - gravel) * (1.0 - swamp) * (1.0 - paddy);
-float tilled = max(open * step(plot.b, TILLED) * (1.0 - smoothstep(0.35, 0.7, steep)), farm);
+float tilled = max(open * step(0.001, TILLED) * step(plot.b, TILLED) * (1.0 - smoothstep(0.35, 0.7, steep)), farm);
 vec3 usual = (fieldA * CROPS.x + fieldB * (CROPS.y - CROPS.x) + fieldC * (CROPS.z - CROPS.y) + ploughed * (1.0 - CROPS.z));
 vec3 field = mix(crop(plot), usual, blur * 0.7) * (0.92 + 0.16 * tiny.r);
 field = mix(field, ditch, lines_ * 0.85);
@@ -218,7 +218,17 @@ land = mix(land, mix(plainA, duneA, 0.35), drift * 0.55 * (1.0 - a.a));
 float bed = smoothstep(0.42, 0.8, mark.r + (small.r - 0.5) * 0.25);
 float shoulder = smoothstep(0.08, 0.35, mark.r) * (1.0 - bed);
 #ifdef GREEN
+#ifndef ARID
 land = mix(land, greenA, max(shoulder, bed) * 0.4 * (1.0 - sand) * (1.0 - cover) * (1.0 - tilled));
+#endif
+#ifdef ARID
+// A desert with rivers: here the beds are pale and dry, and the flats by the sea have a crust of salt and not of moss.
+land = mix(land, scrubA, shoulder * bush * 0.55 * (1.0 - sand));
+land = mix(land, mix(plainA, beachA, 0.4), bed * 0.6 * (1.0 - sand));
+float sabkha = swamp * (1.0 - smoothstep(9.0, 13.0, shoreOff));
+vec3 crust = mix(mix(beachA, plainB, 0.45), mix(beachA, vec3(1.0), 0.3), smoothstep(0.2, 0.7, broad.a * 0.5 + small.r * 0.5));
+land = mix(land, crust * (0.8 + 0.25 * smoothstep(0.35, 0.6, tiny.b)), sabkha);
+#endif
 #ifdef RUNS
 // Stone runs: boulders side by side with dark gaps between them, and grass along the edges.
 float heap = smoothstep(0.1, 0.3, mark.r + (small.r - 0.5) * 0.3 + (tiny.r - 0.5) * 0.25);
@@ -606,9 +616,11 @@ function rules({ green }: Country) {
   return {
     GREEN: "",
     ...(green.runs && { RUNS: "" }),
+    ...(green.arid && { ARID: "" }),
+    DEW: green.arid ? "0.0" : "1.0",
     ROCK: n(green.rock),
-    STONY: "0.15",
-    DRIFTS: "0.2",
+    STONY: green.arid ? "0.8" : "0.15",
+    DRIFTS: green.arid ? "0.9" : "0.2",
     PLOTS: n(green.plots.wide),
     HEDGE: n(HEDGE),
     EDGES: n(green.edges),

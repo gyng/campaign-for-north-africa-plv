@@ -8,7 +8,7 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|Finland|Britain|Argentina|North |South )/.test(SIDES[side])
+  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|North |South )/.test(SIDES[side])
     ? SIDES[side]
     : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
@@ -166,6 +166,7 @@ const ADJECTIVES: Record<string, string> = {
   "United States": "American",
   Britain: "British",
   Argentina: "Argentine",
+  Iraq: "Iraqi",
 };
 const RESULTS = [3, 2, 1, -1, -2, -3];
 const DEGREES = ["", "Decisive ", "Strategic "];
@@ -204,6 +205,9 @@ export function dayName(from: string, day: number, how: Intl.DateTimeFormatOptio
   const at = new Date(Date.parse(from) + day * 86400000);
   return at.toLocaleDateString("en-GB", { ...how, timeZone: "UTC" });
 }
+/** What a newspaper tells of, and what is called the latest: a week, or a day in a war that is over in one. */
+export const period = () => (DAYS < 1 ? "day" : "week");
+export const periodDays = () => (DAYS < 1 ? 1 : 7);
 export const tons = (v: number) =>
   v >= 9950 ? `${Math.round(v / 1000)}k t` : `${(Math.round(v / 10) * 10).toLocaleString("en-GB")} t`;
 export const percent = (v: number) => `${Math.round(v * 100)}%`;

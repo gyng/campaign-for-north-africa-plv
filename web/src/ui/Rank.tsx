@@ -25,6 +25,10 @@ const ALONE = [
   "volunteer",
   "nlf",
   "southvietnamese",
+  "egyptian",
+  "syrian",
+  "saudi",
+  "kuwaiti",
 ] as const;
 type Army = Nation | (typeof ALONE)[number];
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
@@ -118,6 +122,12 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   finnish: {},
   // Suns of gold on the shoulders, which we have not drawn.
   argentine: {},
+  // Eagles, stars and crossed swords, which we have not drawn.
+  iraqi: {},
+  egyptian: {},
+  syrian: {},
+  saudi: {},
+  kuwaiti: {},
   southkorean: {},
   turkish: {},
   // Nor of those of the two Vietnamese armies in 1972.

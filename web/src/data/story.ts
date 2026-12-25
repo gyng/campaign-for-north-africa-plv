@@ -1,7 +1,7 @@
 // The war told as a story, for somebody who only watches: what each side is after, which fights matter and why, and how
 // they end. It reads the same generals and events as the rest of the page, and the sim knows nothing of it.
 import type { Battle, GameEvent, Mind, Session, Unit } from "../sim/session.ts";
-import { DAYS, does, mention, nearest, sideName } from "./words.ts";
+import { DAYS, does, mention, nearest, period, periodDays, sideName } from "./words.ts";
 
 export type Beat = {
   id: number;
@@ -178,7 +178,7 @@ export class Story {
   private open(s: Session) {
     if (this.beats.length || !s.scene.about) return;
     this.tell(s, { text: s.scene.about, weight: 2 });
-    this.week = Math.floor((s.hud.stage * DAYS) / 7);
+    this.week = Math.floor((s.hud.stage * DAYS) / periodDays());
   }
 
   private fighting(s: Session) {
@@ -297,13 +297,13 @@ export class Story {
     } else if (!this.ends.now) this.ends = { now: m.now, stage };
   }
   private weekly(s: Session) {
-    const week = Math.floor((s.hud.stage * DAYS) / 7);
+    const week = Math.floor((s.hud.stage * DAYS) / periodDays());
     if (week <= this.week) return;
     this.week = week;
     const held = [0, 1].map((side) => s.towns.filter((t) => t.side === side).length);
     const [a, b] = this.lost;
     this.tell(s, {
-      text: `Week ${week + 1}. ${capital(does(0, "hold"))} ${held[0]} towns, and ${sideName(1)} ${held[1]}.`,
+      text: `${capital(period())} ${week + 1}. ${capital(does(0, "hold"))} ${held[0]} towns, and ${sideName(1)} ${held[1]}.`,
       why: a + b ? `Units lost so far: ${a} and ${b}.` : "Neither side has lost a whole unit yet.",
       weight: 1,
     });

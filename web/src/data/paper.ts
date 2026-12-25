@@ -1,10 +1,10 @@
-// A newspaper for each week of a war, made from the log. The facts are the log's, the tone is that of the paper.
+// A newspaper for each week of a war, or for each day of a short one, made from the log. The facts are the log's, the tone is that of the paper.
 import { OWN_PAPERS } from "./made/paper.ts";
 import type { Abroad, NewsKind, Press, Tone } from "../lang/press/press.ts";
 import type { Session } from "../sim/session.ts";
 import { past } from "./calendar.ts";
 import type { Entry } from "./log.ts";
-import { DAYS, SKIES, dayOf, fullName, nearest, sideName } from "./words.ts";
+import { DAYS, SKIES, dayOf, fullName, nearest, periodDays, sideName } from "./words.ts";
 import type { Words } from "./tongues.ts";
 import type { World } from "./world.ts";
 
@@ -235,7 +235,7 @@ const short = (s: Session, press: Press, day: number) =>
   press.day(new Date(Date.parse(s.scene.from) + Math.floor(day) * 86400000));
 
 /** Stages in one issue. */
-export const perIssue = () => Math.max(1, Math.round(7 / DAYS));
+export const perIssue = () => Math.max(1, Math.round(periodDays() / DAYS));
 /** The first and last day of an issue, counted from the start of the war. */
 export const daysOf = (number: number): Issue["days"] => {
   const per = perIssue();
@@ -335,20 +335,24 @@ function story(s: Session, press: Press, entry: Entry): Story | null {
   const place = press.town(nearest(s, entry).name);
   const adds = s.watching || masthead(s).sober ? undefined : press.adds[entry.tone];
   const more = adds ? ` ${adds[entry.id % adds.length]}` : "";
+  const day = short(s, press, dayOf(entry.stage, entry.part));
   const plain = press === ENGLISH ? null : story(s, ENGLISH, entry);
   return {
     key: `e${entry.id}`,
     entry,
     head: head(place, press.unit(whoIn(s, entry))),
-    line: `${place.toUpperCase()}, ${short(s, press, dayOf(entry.stage, entry.part))}`,
+    // What a campaign has happen nowhere on the map has no place in the paper either.
+    line: entry.at || !own ? `${place.toUpperCase()}, ${day}` : day,
     text: tell(s, press, entry) + more,
     plain: plain ? `${plain.head}. ${plain.text}` : undefined,
   };
 }
 /** How far up the page an entry belongs. */
-function weigh(e: Entry) {
+function weigh(s: Session, e: Entry) {
   const kind = kindOf(e);
-  const weight = kind ? WEIGHTS[kind] : e.head ? 8 : 0;
+  // A city comes before a crossroads.
+  const size = kind === "town" ? nearest(s, e).size / 2 : 0;
+  const weight = (kind ? WEIGHTS[kind] : e.head ? 8 : 0) + size;
   // A long and bloody fight is front page news.
   return e.fight
     ? weight + Math.min(e.fight.rounds / 3 + (e.fight.hurt[0] + e.fight.hurt[1]) / 30, 6)
@@ -404,13 +408,13 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
   const [from, to] = [number * per, (number + 1) * per];
   const week = entries.filter((e) => e.stage >= from && e.stage < to);
   let ranked = week
-    .toSorted((a, b) => weigh(b) - weigh(a) || b.id - a.id)
+    .toSorted((a, b) => weigh(s, b) - weigh(s, a) || b.id - a.id)
     .flatMap((e) => story(s, press, e) ?? [])
     // The same place makes the page only once with each kind of news.
     .filter((t, i, all) => all.findIndex((o) => o.head === t.head) === i);
   // The lead also tells what else happened there.
   const [first] = ranked;
-  if (first?.entry) {
+  if (first?.entry?.at) {
     const { entry } = first;
     const close = ranked
       .filter((t) => t.entry && t !== first && Math.hypot(t.entry.x - entry.x, t.entry.z - entry.z) < AROUND)

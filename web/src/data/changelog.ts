@@ -14,6 +14,30 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.58",
+    date: "2026-12-25",
+    title: "The Gulf, 1991",
+    summary:
+      "A new campaign of a hundred hours: into Kuwait from the south, round through the empty desert in the west, and a race for the Republican Guard before it is back over the Euphrates.",
+    kinds: {
+      New: [
+        "The land war of February 1991, for the Coalition or for Iraq. A stage is not quite five hours, and the war is over in a week.",
+        "The result counts the divisions of the Republican Guard that are lost, broken or shut in, and not only towns.",
+        "Burning oil wells lay smoke over Kuwait and keep aircraft down until the weather clears. A brigade flies 150 km into Iraq on the first morning.",
+        "In a war this short the newspaper comes out every day.",
+        "The newspapers have news from the rest of the world for February and March 1991.",
+      ],
+      Art: [
+        "A new country of gravel plains, dry wadis, salt flats and sand, with palms along the Euphrates, the marshes, airfields, burning wells, the bank of sand along the border and the Kuwait Towers.",
+        "The Abrams, Challenger, T-72, T-62, Bradley, Warrior, BMP-1, rocket launchers, Humvees, the Apache, the Black Hawk, the A-10 and the F-15E.",
+      ],
+      Fixed: ["The notes on where the game differs from the record now show for towns too."],
+      "Under the hood": [
+        "The results of a campaign can ask for anything that an event can ask for, for instance how many of some divisions are down. Older campaigns use none of this and play as before.",
+      ],
+    },
+  },
+  {
     version: "0.57",
     date: "2026-12-25",
     title: "Normandy, 1944",

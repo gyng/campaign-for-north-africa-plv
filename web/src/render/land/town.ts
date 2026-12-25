@@ -18,6 +18,7 @@ import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
+import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
@@ -36,6 +37,8 @@ export const SHAPES = {
   ...PEAT_MONUMENTS,
   ...BOCAGE_HOUSES,
   ...BOCAGE_MONUMENTS,
+  ...GULF_HOUSES,
+  ...GULF_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -85,6 +88,29 @@ const STYLES: Record<Look, Style> = {
     outer: [
       ["small", 0.68],
       ["court", 0.86],
+      ["tall", 1],
+    ],
+    holy: "mosque",
+    from: 2,
+    farms: [],
+  },
+  gravel: {
+    plans: ["ribbon", "grid", "grid"],
+    core: [
+      ["estate", 0.6],
+      ["flats", 0.85],
+      ["tall", 1],
+    ],
+    inner: [
+      ["walled", 0.35],
+      ["tall", 0.65],
+      ["estate", 0.8],
+      ["court", 1],
+    ],
+    outer: [
+      ["walled", 0.3],
+      ["small", 0.7],
+      ["court", 0.9],
       ["tall", 1],
     ],
     holy: "mosque",
@@ -455,6 +481,10 @@ export const BEACHES = /^(utah|omaha|arromanches|courseulles|ouistreham)$/;
 /** Places on the Falklands where nobody lived. The hills among them have only rocks on top. */
 const HILLS = /^(sapper|wireless|tumbledown|william|longdon|twosisters|harriet|kent|challenger|fanning)$/;
 const EMPTY = /^(airport|camilla|swan)$/;
+/** Places in the desert of 1991 where nobody lived: airfields, oil fields, and names that soldiers gave to empty ground. */
+const AIRFIELDS = /^(jaber|salem|airport|jalibah|tallil)$/;
+const OILFIELDS = /^(burgan|gudair|manaqish|rawdatayn|rumaila|wafra)$/;
+const BARREN = /^(easting|ridge|mutla|cobra|causeway|echo|khanjar|abraq|ruqi|salmi|abdali)$/;
 /** Soviet towns by their keys, in the winter of 1939. The great cities among them keep the look of the rest of Russia. */
 const EASTERN =
   /^(leningrad|kronstadt|beloostrov|vaskelovo|volkhovstroy|lodeynoye|olonets|vidlitsa|vedlozero|petrozavodsk|medgora|porosozero|reboly|rugozero|kochkoma|soroka|kem|ukhta|voknavolok|kontokki)$/;
@@ -498,6 +528,7 @@ const STATIONS: Record<Look, Building> = {
   desert: "stopDesert",
   jungle: "stopJungle",
   polder: "stopPolder",
+  gravel: "stopDesert",
   river: "stopRiver",
   island: "stopIsland",
   // Built by the same railway men from Japan.
@@ -631,6 +662,7 @@ export class Planner {
     const { land } = this.ground;
     if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
     if (land.look === "peat" && EMPTY.test(t.key)) return null;
+    if (land.look === "gravel" && this.camped(t.key, x, z, roll)) return null;
     const beach = this.theatre === "normandy" && BEACHES.test(t.key);
     if (beach) this.surf(x, z, roll);
     // Nobody lived behind Utah Beach.
@@ -727,6 +759,36 @@ export class Planner {
     return t.port > 0 ? bay : null;
   }
 
+  /** What stood where nobody lived, or nothing for a real town. */
+  private camped(key: string, x: number, z: number, roll: () => number) {
+    const free = (px: number, pz: number, r: number) =>
+      [0, 1, 2, 3, 4, 5].every((k) => {
+        const [qx, qz] = [px + Math.cos(k * 1.047) * r, pz + Math.sin(k * 1.047) * r];
+        return this.dry(qx, qz) && this.ground.land.wayOff(qx, qz) > 0.05;
+      });
+    const near = (what: Building, size: number, r: number, turn = roll() * 3.14) => {
+      for (let k = 0; k < 60; k++) {
+        const [a, off] = [k * 2.4 + roll(), 0.16 + 0.06 * Math.sqrt(k)];
+        const [px, pz] = [x + Math.cos(a) * off, z + Math.sin(a) * off];
+        if (!free(px, pz, r) || this.kept.some((o) => Math.hypot(o.x - px, o.z - pz) < o.r + r)) continue;
+        this.kept.push({ x: px, z: pz, r });
+        this.put(what, px, pz, turn, size);
+        return;
+      }
+    };
+    if (AIRFIELDS.test(key)) {
+      const turn = key === "airport" ? 1.1 : 0.4 + roll();
+      near("runway", 0.13, 0.36, turn);
+      for (let k = 0; k < 7; k++) near("shelter", 0.055, 0.045, turn + (k % 2 ? 0 : Math.PI));
+      return true;
+    }
+    if (OILFIELDS.test(key)) {
+      near("tankfarm", 0.15, 0.15);
+      for (let k = 0; k < 3; k++) near("gathering", 0.1, 0.08);
+      return key !== "wafra";
+    }
+    return BARREN.test(key);
+  }
   /** The top of a hill: a few crags in a line. */
   private summit(x: number, z: number, roll: () => number) {
     const turn = -0.25 + roll() * 0.5;

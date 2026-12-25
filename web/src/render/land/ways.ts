@@ -1,4 +1,5 @@
 // Where the roads, tracks and the railway run. The ground is levelled for them and painted with them.
+import { isDesert } from "../../data/look.ts";
 import type { Core } from "../../sim/core.ts";
 import type { Grid } from "../../sim/hex.ts";
 import { Field, type Frame, FINE, type Point } from "./frame.ts";
@@ -61,7 +62,7 @@ export class Ways {
       this.spot = next;
     }
     // In the desert the line keeps to the coast. Lines that run north to south would change sides at every bend.
-    const wet = core.catalog.theatres[core.catalog.theatre].look !== "desert";
+    const wet = !isDesert(core.catalog.theatres[core.catalog.theatre].look);
     const side = wet ? this.sided(layers[1]) : null;
     this.rails = new Rails(
       grid,

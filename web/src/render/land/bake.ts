@@ -229,7 +229,7 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
   }
   const beds = green && !green.spring ? [] : wadis(slice(ground0, 0), land, soak, shore, green?.spring);
   const runs: Bed[] = [];
-  const dry = green?.runs ? runs : beds;
+  const dry = green?.runs || green?.arid ? runs : beds;
   for (const points of chains(grid, terrain, WADI, 3))
     dry.push({
       points: points.map(([x, z]) => [x + wander(x, z), z + wander(x + 50, z)]),

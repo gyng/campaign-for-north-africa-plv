@@ -12,6 +12,7 @@ export type World = {
     | "china"
     | "falklands"
     | "finland"
+    | "gulf"
     | "holland"
     | "korea"
     | "luzon"
@@ -6307,5 +6308,239 @@ export const WORLD: World[] = [
     head: "A son for the Prince of Wales",
     text: "The Princess of Wales has had a boy in St Mary's Hospital in London.",
     page: "William, Prince of Wales",
+  },
+  {
+    date: "1991-02-07",
+    head: "Mortar bombs fall behind Downing Street",
+    text: "The IRA has fired three mortar bombs at 10 Downing Street while Mr Major sat with his war cabinet. One went off in the garden. Nobody in the cabinet was hurt, and four other people have minor injuries.",
+    page: "Downing Street mortar attack",
+  },
+  {
+    date: "1991-02-07",
+    head: "Soviet space station comes down",
+    text: "Salyut 7 has fallen out of orbit after almost nine years. It was meant to come down over the ocean, but pieces fell round the town of Capitán Bermúdez in Argentina.",
+    page: "Salyut 7",
+  },
+  {
+    date: "1991-02-07",
+    head: "Haiti swears in its president",
+    text: "Father Jean-Bertrand Aristide has taken office. He is the first president of Haiti to be chosen in a free election.",
+    page: "Jean-Bertrand Aristide",
+  },
+  {
+    date: "1991-02-09",
+    head: "Lithuania votes to leave",
+    text: "More than nine in ten of those who voted in Lithuania want an independent state. The republic declared its independence eleven months ago.",
+    page: "1991 Lithuanian independence referendum",
+  },
+  {
+    date: "1991-02-10",
+    head: "East wins the All-Star Game",
+    text: "The East has beaten the West at basketball in Charlotte, 116 to 114.",
+    page: "1991 NBA All-Star Game",
+  },
+  {
+    date: "1991-02-13",
+    head: "Twelve nominations for Dances with Wolves",
+    text: "Kevin Costner's film about a soldier among the Sioux leads the nominations for the Academy Awards. Dick Tracy and the third Godfather have seven each.",
+    page: "63rd Academy Awards",
+  },
+  {
+    date: "1991-02-14",
+    head: "A thriller opens on St Valentine's Day",
+    text: "The Silence of the Lambs has opened in American cinemas. Jodie Foster plays a student of the FBI, and Anthony Hopkins the prisoner whom she must ask for help.",
+    page: "The Silence of the Lambs (film)",
+  },
+  {
+    date: "1991-02-15",
+    head: "Three neighbours meet at Visegrád",
+    text: "The leaders of Czechoslovakia, Hungary and Poland have met in the Hungarian castle town of Visegrád and agreed to work together on their way into Europe.",
+    page: "Visegrád Group",
+  },
+  {
+    date: "1991-02-17",
+    head: "Cape Verde chooses a president",
+    text: "António Mascarenhas Monteiro has beaten President Pereira, who has led the islands since they became independent. It is the first time that the people could choose.",
+    page: "1991 Cape Verdean presidential election",
+  },
+  {
+    date: "1991-02-17",
+    head: "Irvan wins at Daytona on his last drops",
+    text: "Ernie Irvan has won the Daytona 500. Dale Earnhardt spun with three laps to go, and Irvan rolled to the line with almost nothing in his tank.",
+    page: "1991 Daytona 500",
+  },
+  {
+    date: "1991-02-17",
+    head: "Skiers go home from Val di Fiemme",
+    text: "The Nordic world championships in Italy are over. For the first time since 1939 the Germans came as one team.",
+    page: "FIS Nordic World Ski Championships 1991",
+  },
+  {
+    date: "1991-02-18",
+    head: "Bombs at two London stations",
+    text: "A bomb of the IRA has killed a man at Victoria Station in the morning rush. Another went off at Paddington some hours before.",
+    page: "1991 in the United Kingdom",
+  },
+  {
+    date: "1991-02-20",
+    head: "Six Grammys for Quincy Jones",
+    text: "Quincy Jones won six Grammy awards in New York, among them the one for the album of the year.",
+    page: "33rd Annual Grammy Awards",
+  },
+  {
+    date: "1991-02-20",
+    head: "New government in Albania",
+    text: "President Alia has dismissed his prime minister after weeks of protest, and named Fatos Nano in his place.",
+    page: "Fatos Nano",
+  },
+  {
+    date: "1991-02-20",
+    head: "Eight goals and no winner at Goodison",
+    text: "Everton and Liverpool have drawn 4-4 in the FA Cup. Liverpool led four times. They must play once more.",
+    page: "Kenny Dalglish",
+  },
+  {
+    date: "1991-02-21",
+    head: "Dame Margot Fonteyn",
+    text: "The dancer Margot Fonteyn has died in Panama City, aged 71. It is 29 years to the day since she first danced Giselle with Rudolf Nureyev.",
+    page: "Margot Fonteyn",
+  },
+  {
+    date: "1991-02-22",
+    head: "Dalglish leaves Liverpool",
+    text: "Kenny Dalglish has resigned as manager of Liverpool, two days after the draw with Everton. He said that he had been in the front line for twenty years.",
+    page: "Kenny Dalglish",
+  },
+  {
+    date: "1991-02-23",
+    head: "Army takes power in Thailand",
+    text: "The armed forces of Thailand have arrested Prime Minister Chatichai at an airfield and taken over the government. No blood was shed.",
+    page: "1991 Thai coup d'état",
+  },
+  {
+    date: "1991-02-23",
+    head: "Masters meet at Linares",
+    text: "Some of the best chess players of the world have sat down at the Hotel Anibal in Linares, in the south of Spain. They will play until the middle of March.",
+    page: "Linares International Chess Tournament",
+  },
+  {
+    date: "1991-02-25",
+    head: "Warsaw Pact ends its military alliance",
+    text: "The ministers of the six countries that are left in the Warsaw Pact have met in Hungary and declared its military side at an end.",
+    page: "Warsaw Pact",
+  },
+  {
+    date: "1991-02-26",
+    head: "Golden Bear for an Italian love story",
+    text: "The Berlin film festival has closed. The Golden Bear went to The House of Smiles by Marco Ferreri.",
+    page: "41st Berlin International Film Festival",
+  },
+  {
+    date: "1991-02-26",
+    head: "A new way to read on a computer",
+    text: "At the physics laboratory CERN near Geneva, Mr Tim Berners-Lee has brought out a program called WorldWideWeb. It opens a page on another machine when the reader clicks on a word.",
+    page: "WorldWideWeb",
+  },
+  {
+    date: "1991-02-27",
+    head: "Bangladesh goes to the polls",
+    text: "Voters in Bangladesh have chosen a parliament, after the protests that brought down President Ershad in December. The party of Begum Khaleda Zia is ahead. Observers call the vote free and fair.",
+    page: "1991 Bangladeshi general election",
+  },
+  {
+    date: "1991-02-27",
+    head: "Economists see an end of the slump",
+    text: "The National Institute of Economic and Social Research in London expects the recession in Britain to end this summer.",
+    page: "1991 in the United Kingdom",
+  },
+  {
+    date: "1991-03-01",
+    head: "Inventor of the instant camera dies",
+    text: "Edwin Land, who gave the world the Polaroid camera, has died in Cambridge, Massachusetts. He was 81.",
+    page: "Edwin H. Land",
+  },
+  {
+    date: "1991-03-02",
+    head: "Shots in a town in Croatia",
+    text: "Serb rebels had seized the police station of Pakrac in Croatia. Before dawn 200 Croatian policemen came and took it back, and there was shooting. Now tanks of the Yugoslav army stand between the two.",
+    page: "Pakrac clash",
+  },
+  {
+    date: "1991-03-02",
+    head: "Minister killed in Colombo",
+    text: "A bomb in a car has killed Ranjan Wijeratne, the minister who led Sri Lanka's war against the Tamil Tigers. Eighteen other people died with him in the morning traffic.",
+    page: "Ranjan Wijeratne",
+  },
+  {
+    date: "1991-03-02",
+    head: "Serge Gainsbourg is dead",
+    text: "The singer and writer of songs Serge Gainsbourg has died at his home in Paris, aged 62.",
+    page: "Serge Gainsbourg",
+  },
+  {
+    date: "1991-03-03",
+    head: "Latvia and Estonia vote",
+    text: "Three in four voters in Latvia, and more than that in Estonia, have voted for independence from the Soviet Union.",
+    page: "1991 Latvian independence and democracy referendum",
+  },
+  {
+    date: "1991-03-03",
+    head: "Airliner crashes at Colorado Springs",
+    text: "A Boeing 737 of United Airlines has crashed shortly before it was to land at Colorado Springs. All 25 people on board are dead, and nobody knows the cause.",
+    page: "United Airlines Flight 585",
+  },
+  {
+    date: "1991-03-03",
+    head: "One name on the ballot in São Tomé",
+    text: "Miguel Trovoada has been elected president of São Tomé and Príncipe, the first to be chosen by the people. The others who wished to stand had withdrawn.",
+    page: "1991 São Toméan presidential election",
+  },
+  {
+    date: "1991-03-05",
+    head: "Film of a beating in Los Angeles",
+    text: "A man in Los Angeles has filmed from his balcony how policemen beat a driver, Rodney King, who lay on the ground. Television shows the pictures all over the country.",
+    page: "Rodney King",
+  },
+  {
+    date: "1991-03-07",
+    head: "Government loses a safe seat",
+    text: "The Liberal Democrats have won the by-election at Ribble Valley, which was one of the safest Conservative seats in Britain.",
+    page: "1991 Ribble Valley by-election",
+  },
+  {
+    date: "1991-03-10",
+    head: "Indoor athletes meet in Seville",
+    text: "The world indoor championships in Seville are over. 518 athletes came from 80 countries, and relays were run for the first time.",
+    page: "1991 IAAF World Indoor Championships",
+  },
+  {
+    date: "1991-03-14",
+    head: "Six men go free after sixteen years",
+    text: "The Court of Appeal in London has quashed the sentences of the six men who were imprisoned for the bombs in Birmingham in 1974.",
+    page: "Birmingham Six",
+  },
+  {
+    date: "1991-03-15",
+    head: "Germany is fully sovereign",
+    text: "The treaty between the two German states and the four powers of the last war is in force. The powers have given up their last rights in Germany.",
+    page: "Treaty on the Final Settlement with Respect to Germany",
+  },
+  {
+    date: "1991-03-17",
+    head: "The Soviet Union asks its people",
+    text: "Three in four voters want to keep the Soviet Union, in a new form. Six of its fifteen republics did not take part.",
+    page: "1991 Soviet Union referendum",
+  },
+  {
+    date: "1991-03-25",
+    head: "Seven Oscars for Costner",
+    text: "Dances with Wolves is the best film of the year at the Academy Awards, and Kevin Costner the best director. It won seven Oscars.",
+    page: "63rd Academy Awards",
+  },
+  {
+    date: "1991-03-26",
+    head: "Four countries plan a common market",
+    text: "Argentina, Brazil, Paraguay and Uruguay have signed a treaty in Asunción for a common market.",
+    page: "Treaty of Asunción",
   },
 ];

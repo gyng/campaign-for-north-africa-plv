@@ -29,6 +29,11 @@ const STAFF: Record<string, Style> = {
   // Finnish officers had learnt their trade in Germany and wrote their maps much the same way.
   finnish: "german",
   argentine: "box",
+  iraqi: "box",
+  egyptian: "box",
+  syrian: "box",
+  saudi: "box",
+  kuwaiti: "box",
   southkorean: "box",
   filipino: "box",
   turkish: "turkish",

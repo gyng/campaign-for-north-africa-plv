@@ -1,4 +1,5 @@
 import { Bomb } from "lucide-react";
+import { isDesert } from "../data/look.ts";
 import { BASES, PRIORITIES, tons } from "../data/words.ts";
 import { hold } from "./chain.ts";
 import { Raid } from "./Coast.tsx";
@@ -24,7 +25,7 @@ export function DumpCard() {
       <h2>
         {town
           ? `${town} ${BASES[d.base].toLowerCase()}`
-          : session.theatre.look === "desert"
+          : isDesert(session.theatre.look)
             ? "Desert dump"
             : "Field dump"}
       </h2>

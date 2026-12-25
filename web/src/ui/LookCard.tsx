@@ -2,6 +2,7 @@
 import { SIDES, mention, percent, sideName, tons } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { townPage } from "../data/wiki.ts";
+import { Errata } from "./Errata.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { Shell } from "./Coast.tsx";
 import { SquadronCard } from "./Squadrons.tsx";
@@ -47,7 +48,8 @@ function Town({ id }: { id: number }) {
         <Tip text="Look at it">
           <button onClick={() => desk.goTo(t.x, t.z, 24)}>{kind.name}</button>
         </Tip>{" "}
-        <Wiki page={townPage(session.theatre.key, kind.name)} />
+        <Wiki page={townPage(session.theatre.key, kind.name)} />{" "}
+        <Errata of={kind.name} at={session.theatre.key} />
       </h2>
       <p>Held by {sideName(t.side)}</p>
       {kind.port > 0 && (

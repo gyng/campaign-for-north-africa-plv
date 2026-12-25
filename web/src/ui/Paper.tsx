@@ -31,6 +31,7 @@ import {
 } from "../data/paper.ts";
 import { smalls } from "../data/goods.ts";
 import { type Words, LANG, type Notice, dateline, fixed, notices } from "../data/tongues.ts";
+import { period } from "../data/words.ts";
 import { Advert, InEnglish, Say, SmallPrint } from "./Advert.tsx";
 import type { Press } from "../lang/press/press.ts";
 import { DULL, type Print } from "./album.ts";
@@ -352,6 +353,8 @@ export function Paper() {
   const newest = latest(session);
   const head = masthead(session);
   const { style } = head;
+  const [previous, following] =
+    period() === "day" ? ["The day before", "The day after"] : ["Last week", "Next week"];
   const { pressed } = desk.settings;
   const english = pressed === "english";
   const foreign = !LANG[style].startsWith("en");
@@ -586,7 +589,7 @@ export function Paper() {
       : []),
     <article key="sums" data-face={0} data-plain={plain?.sums.map(([what, n]) => `${what}: ${n}`).join(". ")}>
       <h3>
-        <Say>{own.figures}</Say>
+        <Say>{period() === "day" ? "The day in figures" : own.figures}</Say>
       </h3>
       <dl>
         {page.sums.map(([what, n]) => (
@@ -646,16 +649,16 @@ export function Paper() {
         <nav>
           {!shelf && (
             <p className="week">
-              <b>Week {at + 1}</b> {weekOf(session, at)}
+              <b>{`${capital(period())} ${at + 1}`}</b> {weekOf(session, at)}
             </p>
           )}
           <Icon name="All issues" keys="↑" on={desk.shelf} onClick={() => desk.set({ shelf: !desk.shelf })}>
             <LayoutGrid />
           </Icon>
-          <Icon name="Last week" keys="←" onClick={() => leaf(-1)}>
+          <Icon name={previous} keys="←" onClick={() => leaf(-1)}>
             <ChevronLeft />
           </Icon>
-          <Icon name="Next week" keys="→" onClick={() => leaf(1)}>
+          <Icon name={following} keys="→" onClick={() => leaf(1)}>
             <ChevronRight />
           </Icon>
           {!desk.shelf && (
@@ -690,11 +693,11 @@ export function Paper() {
         </nav>
         {!desk.shelf && (
           <>
-            <button className="leaf" aria-label="Last week" disabled={at === 0} onClick={() => leaf(-1)}>
+            <button className="leaf" aria-label={previous} disabled={at === 0} onClick={() => leaf(-1)}>
               <ChevronLeft />
               {at > 0 && <span>{weekOf(session, at - 1)}</span>}
             </button>
-            <button className="leaf" aria-label="Next week" disabled={at === newest} onClick={() => leaf(1)}>
+            <button className="leaf" aria-label={following} disabled={at === newest} onClick={() => leaf(1)}>
               <ChevronRight />
               {at < newest && <span>{weekOf(session, at + 1)}</span>}
             </button>

@@ -11,6 +11,7 @@ const [SLOW, LATEST] = [0.005, 0.5];
 const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   // Nothing in the way: thin and long.
   desert: [2.6, 0.45, 0.3],
+  gravel: [2.7, 0.45, 0.28],
   steppe: [2.8, 0.45, 0.25],
   polder: [1.8, 0.4, 0.3],
   river: [2.2, 0.5, 0.25],

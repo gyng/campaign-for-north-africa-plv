@@ -2,8 +2,8 @@
 import type { Layer } from "../data/layers.ts";
 import { Paint } from "../sim/paint.ts";
 import * as THREE from "three";
-import { FROST, SKY, frosty } from "../data/look.ts";
-import { DAYS } from "../data/words.ts";
+import { FROST, SKY, frosty, isDesert } from "../data/look.ts";
+import { DAYS, periodDays } from "../data/words.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Desk } from "../ui/desk.ts";
 import { Army } from "./army.ts";
@@ -18,6 +18,7 @@ import { Overlay } from "./overlay.ts";
 import { type Job, type Shot, VIEWS, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
 import { Mulberries } from "./mulberry.ts";
+import { Wells } from "./wells.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
 import { Roads } from "./roads.ts";
@@ -89,6 +90,7 @@ export class World {
   private calm = matchMedia("(prefers-reduced-motion: reduce)");
   private places: Places;
   private mulberries: Mulberries;
+  private wells: Wells;
   readonly convoys: Convoys;
   readonly flights: Flights;
   private helis: Helis;
@@ -139,6 +141,7 @@ export class World {
     roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
     this.mulberries = new Mulberries(session, this.ground);
+    this.wells = new Wells(session, this.ground);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.helis = new Helis(session, this.ground);
@@ -168,6 +171,7 @@ export class World {
       roads.group,
       this.places.group,
       this.mulberries.group,
+      this.wells.group,
       this.convoys.group,
       this.flights.group,
       this.helis.group,
@@ -295,7 +299,7 @@ export class World {
 
     this.air = {
       // Only a dry country has dust in the air.
-      sand: now === STORM && near && !cold ? 1 : theatre.look === "desert" ? 0.06 : 0,
+      sand: now === STORM && near && !cold ? 1 : isDesert(theatre.look) ? 0.06 : 0,
       rain: now === RAIN && near ? 0.8 : cold ? 0.9 : 0,
       // The great cold brings snow, and so does a wet day in winter.
       snow: cold || this.ground.uniforms.season.value.y > 0.5,
@@ -445,7 +449,7 @@ export class World {
         dumps: new Map(),
         units: new Map(units.map((u) => [u.id, u])),
       });
-      const week = 7 / DAYS;
+      const week = periodDays() / DAYS;
       const before = reel.film.at(Math.max(reel.time - week, reel.film.start));
       this.desk.paint = this.paint.film(holders(still), holders(before));
       this.shown = still.still;
@@ -713,6 +717,15 @@ export class World {
     this.flags.update(dt, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
     const wind = 0.12 + this.air.sand * 0.9;
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
+    const { hud } = this.desk.session;
+    this.wells.update(
+      running ? dt : dt * 0.15,
+      (hud.stage + hud.part) * DAYS,
+      this.renderer.domElement.height,
+      this.camera.lens,
+      this.fill.color,
+      this.night,
+    );
     if (this.desk.reel) this.replay.update(this.desk.reel);
     else this.labels.update();
     if (this.plain) return;

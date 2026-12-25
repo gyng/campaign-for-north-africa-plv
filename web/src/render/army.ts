@@ -1,7 +1,7 @@
 // Units and truck columns as groups of miniatures: who stands where, which way they face, and when they fire.
 import * as THREE from "three";
 import { unitHas } from "../data/forces.ts";
-import { NATION, PAINT, SIDE, UNIFORM, season } from "../data/look.ts";
+import { NATION, PAINT, SIDE, UNIFORM, isDesert, season } from "../data/look.ts";
 import { Grid } from "../sim/hex.ts";
 import type { Session, Unit } from "../sim/session.ts";
 import { Combat, type Round, type Spot } from "./combat.ts";
@@ -109,7 +109,7 @@ export class Army {
   constructor(session: Session, ground: Ground, roads: Roads, fx: Fx) {
     [this.session, this.ground, this.roads, this.fx] = [session, ground, roads, fx];
     this.grid = new Grid(session.catalog);
-    DRY.value = Number(session.theatre.look === "desert");
+    DRY.value = Number(isDesert(session.theatre.look));
     this.onRoad = session.core.layer("road").slice();
     this.combat = new Combat(session, ground, fx);
     this.crowd.group.add(this.combat.group);

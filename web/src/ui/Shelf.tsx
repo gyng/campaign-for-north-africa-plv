@@ -1,7 +1,8 @@
 // Every issue of the newspaper so far, as small front pages.
 import { useEffect, useMemo, useRef } from "react";
-import { issue, latest, masthead, weekOf } from "../data/paper.ts";
+import { capital, issue, latest, masthead, weekOf } from "../data/paper.ts";
 import { dateline } from "../data/tongues.ts";
+import { period } from "../data/words.ts";
 import type { Press } from "../lang/press/press.ts";
 import { Say } from "./Advert.tsx";
 import { DULL } from "./album.ts";
@@ -72,7 +73,7 @@ export function Shelf({ at, press, open }: { at: number; press: Press; open: (is
               ))}
             </button>
             <p className="week" id={`week-${page.number}`}>
-              <b>Week {page.number + 1}</b> {weekOf(session, page.number)}
+              <b>{`${capital(period())} ${page.number + 1}`}</b> {weekOf(session, page.number)}
             </p>
           </div>
         );

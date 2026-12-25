@@ -719,7 +719,7 @@ function phantom() {
   return k;
 }
 /** Eight engines, and a wing of fifty-six metres. Three together laid their bombs over a box of about a kilometre by two or three. */
-function stratofortress() {
+export function stratofortress(leaf = LEAF, tan = TAN, deep = DEEP) {
   const k = new Kit(PLAIN);
   const NIGHT = "#2b2c2b";
   k.tube(
@@ -732,7 +732,7 @@ function stratofortress() {
       [-23.8, 1.2, 0.5, 0.45],
     ],
     12,
-    LEAF,
+    leaf,
   );
   k.box(28, 0.7, 2.2, 5.5, -1.62, 0, NIGHT);
   k.hull(
@@ -748,15 +748,15 @@ function stratofortress() {
     [11, 0.4, 1.5, 1.2, 1.3],
     [-9.4, -12.0, 1.0, 28.2, 0.3],
   ];
-  panel(k, a, b, LEAF);
+  panel(k, a, b, leaf);
   onWings(
     k,
     a,
     b,
     patches([
-      [2.6, 6, 4.2, 2.6, TAN],
-      [-3.0, 14.5, 3.0, 2.8, DEEP],
-      [-7.4, 22, 2.6, 2.6, TAN],
+      [2.6, 6, 4.2, 2.6, tan],
+      [-3.0, 14.5, 3.0, 2.8, deep],
+      [-7.4, 22, 2.6, 2.6, tan],
     ]),
   );
   // Two engines in each of four pods, hung out before the wing.
@@ -788,7 +788,7 @@ function stratofortress() {
         ],
         s * z - 0.1,
         s * z + 0.1,
-        DEEP,
+        deep,
       );
     }
   // Tanks near the tips.
@@ -808,7 +808,7 @@ function stratofortress() {
   for (const s of both)
     for (const y of [-0.05, -0.5])
       k.rod([6.4, y, s * 4.6], [0.6, y, s * 4.6], 0.36, 0.36, 6, "#5d6248", true);
-  panel(k, [-17.6, -21.8, 1.4, 0.6, 0.5], [-21.6, -23.6, 1.6, 7.9, 0.2], DEEP);
+  panel(k, [-17.6, -21.8, 1.4, 0.6, 0.5], [-21.6, -23.6, 1.6, 7.9, 0.2], deep);
   fin(
     k,
     [

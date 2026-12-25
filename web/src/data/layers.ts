@@ -1,4 +1,4 @@
-import type { Look } from "./look.ts";
+import { type Look, isDesert } from "./look.ts";
 
 // What can be painted over the map, and its key. `sim/paint.ts` works out the colours of the hexes.
 export type Layer = "plan" | "held" | "ground" | "going" | "fed";
@@ -40,7 +40,7 @@ export const soils = (look: Look, terrain: Uint8Array, names: string[]) =>
   [...new Set(terrain)]
     .filter((t) => t > 0)
     .sort((a, b) => a - b)
-    .map((t) => [KINDS[t], look === "desert" ? SOILS[t] : names[t]] as const);
+    .map((t) => [KINDS[t], isDesert(look) ? SOILS[t] : names[t]] as const);
 export const GOING = ["#5f9a4c", "#d9b23c", "#d97a2b", "#a3271a"] as const;
 export const FED = ["#c46a2a", "#ffcf5c"] as const;
 

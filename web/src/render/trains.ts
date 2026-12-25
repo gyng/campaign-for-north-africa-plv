@@ -1,6 +1,7 @@
 // Trains. Supply trains go between the place where a side's goods come in and each railhead that they feed, and a unit
 // that the sim has put on a train rides on one of its own. Only what the player may see is here: `session` has no more.
 import * as THREE from "three";
+import { isDesert } from "../data/look.ts";
 import type { Grid } from "../sim/hex.ts";
 import { type Session, type Unit, WATCHER } from "../sim/session.ts";
 import type { Fx } from "./fx.ts";
@@ -323,7 +324,7 @@ export class Trains {
       mesh.setMatrixAt(mesh.count, o.matrix);
       // No two wagons are equally dirty.
       const worn = car === "engine" ? 1 : 0.84 + ((i * 7) % 5) * 0.07;
-      if (car === "panzer") tint.set(ground.land.look === "desert" ? "#c2a26c" : "#5d6047");
+      if (car === "panzer") tint.set(isDesert(ground.land.look) ? "#c2a26c" : "#5d6047");
       else tint.setRGB(worn, worn, worn * 0.97);
       mesh.setColorAt(mesh.count, tint);
       mesh.count++;

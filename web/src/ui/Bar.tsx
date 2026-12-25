@@ -23,7 +23,7 @@ import {
   VolumeX,
   Wind,
 } from "lucide-react";
-import { DAYS, SKIES, SKY_ABOUT, clock, date, days, weatherNow } from "../data/words.ts";
+import { DAYS, SKIES, SKY_ABOUT, clock, date, days, period, weatherNow } from "../data/words.ts";
 import { frosty } from "../data/look.ts";
 import { FULL, PACES } from "../sim/session.ts";
 import { type Panel, useDesk } from "./desk.ts";
@@ -206,7 +206,7 @@ export function Tools() {
       </Icon>
       <Icon
         name="Newspaper"
-        about="The week as your side's paper tells it."
+        about={`The ${period()} as your side's paper tells it.`}
         keys="F7"
         fresh={desk.unread}
         onClick={() => desk.set({ paper: true })}
