@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import type { Dyes } from "./buildings.ts";
 import { Kit } from "./kit.ts";
+import { refinery } from "./oil.ts";
 
 const [CONCRETE, PALE, TAR, STEEL, SAND] = ["#c9c1ae", "#e6dfcd", "#6f6c66", "#a9aca8", "#d8bf8f"];
 const [BLUE, TEAL] = ["#4f8fa8", "#6fa79c"];
@@ -186,19 +187,5 @@ export const GULF_MONUMENTS = {
     }
     return kit.done();
   },
-  /** A refinery by the sea, with its flare, and a pier for tankers. */
-  refinery: ({ iron }: Dyes) => {
-    const kit = new Kit();
-    for (const [x, h] of [
-      [-0.6, 0.9],
-      [-0.42, 1.15],
-      [-0.2, 0.75],
-    ])
-      kit.drum(0.05, 0.06, h, [x, 0, -0.1], STEEL, 9).drum(0.07, 0.07, 0.03, [x, h * 0.6, -0.1], iron, 9);
-    kit.box([0.6, 0.3, 0.16], [-0.4, 0, 0.2], iron).box([0.62, 0.02, 0.2], [-0.4, 0.3, 0.2], STEEL);
-    for (const x of [0.15, 0.5, 0.85])
-      for (const z of [-0.2, 0.18]) kit.drum(0.15, 0.15, 0.17, [x, 0, z], PALE, 12);
-    kit.drum(0.012, 0.03, 1.3, [1.15, 0, -0.1], iron, 5);
-    return kit.done();
-  },
+  refinery,
 };

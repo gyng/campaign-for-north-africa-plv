@@ -1,129 +1,120 @@
 // The oil wells of Kuwait that Iraqi engineers blew up in February 1991, and the wall of sand along the border. More than
-// 600 wells burned, and the last was put out in November. A fire here stands for about twenty. The page does nothing for them
-// in a frame but give the time: each puff finds its own place in the shader.
+// 600 wells burned, and the last was put out in November. A fire here stands for about twenty.
 import * as THREE from "three";
 import type { Session } from "../sim/session.ts";
+import { type Fire, Flames } from "./flames.ts";
 import type { Ground } from "./ground.ts";
+import { TANK_FIRE, lake, rig, stump, wellhead } from "./land/oil.ts";
+import type { Built } from "./land/town.ts";
+import { magnify } from "./magnify.ts";
 import { dice } from "./noise.ts";
 
 /** Fires by the oil field that they stand in: how many, and how far out in hexes. */
 const FIELDS: Partial<Record<string, Record<string, [count: number, wide: number]>>> = {
   gulf: { burgan: [17, 1.9], gudair: [4, 1.0], manaqish: [3, 0.7], rawdatayn: [6, 1.3], wafra: [3, 0.9] },
 };
-/** Puffs of smoke and tongues of flame at each. */
-const [PUFFS, FLAMES] = [12, 3];
+/** Fields whose wells still stand, and how many of them are shown beside those that burn. */
+const WHOLE: Record<string, [count: number, wide: number]> = {
+  burgan: [9, 2.0],
+  gudair: [3, 1.1],
+  rawdatayn: [4, 1.4],
+  wafra: [3, 1.0],
+  rumaila: [12, 1.7],
+  zubayr: [4, 1.0],
+};
 /** Most were lit from the 22nd to the 24th. This share burns when the war begins, and all of them after a day and a half. */
 const [LIT, ALL] = [0.6, 1.5];
+/** How high a flame stands, in hexes, and how big a well and a rig are beside it. */
+const [HIGH_FLAME, WELL, RIG] = [0.46, 0.056, 0.064];
 /** The wall of sand: half its foot, how high, and how long a piece of it is, in hexes. */
 const [FOOT, HIGH, PIECE] = [0.055, 0.03, 0.16];
 /** Roads and tracks go through it. */
 const GAP = 0.09;
+type Site = [x: number, z: number];
 
 export class Wells {
   readonly group = new THREE.Group();
+  private flames: Flames | null = null;
   private count = 0;
-  private uniforms = {
-    time: { value: 0 },
-    zoom: { value: 1 },
-    light: { value: new THREE.Color(1, 1, 1) },
-    night: { value: 0 },
-  };
-  private shape = new THREE.BufferGeometry();
 
-  constructor(session: Session, ground: Ground) {
-    const { catalog } = session;
+  constructor(session: Session, ground: Ground, built: Built[]) {
     const fields = FIELDS[session.theatre.key];
     if (!fields) return;
     const roll = dice(1991);
-    const fires: [x: number, y: number, z: number][] = [];
-    // The first of each field before the second of any, so that all of them burn from the start.
-    const spots = Object.entries(fields).flatMap(([key, [count, wide]]) => {
-      const home = session.towns[catalog.towns.findIndex((t) => t.key === key)];
-      if (!home) return [];
-      const kept: [number, number][] = [];
-      for (let k = 0; k < 200 && kept.length < count; k++) {
-        const [a, r] = [roll() * Math.PI * 2, 0.35 + Math.sqrt(roll()) * wide];
+    const taken: Site[] = [];
+    const place = (field: string, count: number, wide: number, apart: number) => {
+      const home = session.towns[session.catalog.towns.findIndex((t) => t.key === field)];
+      const kept: Site[] = [];
+      for (let k = 0; home && k < 240 && kept.length < count; k++) {
+        const [a, r] = [roll() * Math.PI * 2, 0.62 + Math.sqrt(roll()) * (wide - 0.2)];
         const [x, z] = [home.x + Math.cos(a) * r, home.z + Math.sin(a) * r * 1.2];
-        const free = ground.height(x, z) > 0.014 && ground.land.wayOff(x, z) > 0.1;
-        if (free && kept.every(([u, v]) => Math.hypot(u - x, v - z) > 0.42)) kept.push([x, z]);
+        const free = ground.height(x, z) > 0.014 && ground.land.wayOff(x, z) > 0.12;
+        // Not on a runway, nor in a town.
+        const near = session.towns.some((t) => Math.hypot(t.x - x, t.z - z) < 0.62);
+        if (!free || near || taken.some(([u, v]) => Math.hypot(u - x, v - z) < apart)) continue;
+        kept.push([x, z]);
+        taken.push([x, z]);
       }
-      return kept.map((at, i) => ({ at, i: i / count }));
-    });
-    for (const { at } of spots.toSorted((a, b) => a.i - b.i))
-      fires.push([at[0], ground.height(...at), at[1]]);
+      return kept;
+    };
+    const burning = Object.entries(fields).flatMap(([key, [count, wide]]) =>
+      place(key, count, wide, 0.42).map((at, i) => ({ at, i: i / count })),
+    );
+    // The first of each field before the second of any, so that all of them burn from the start.
+    const lost = burning.toSorted((a, b) => a.i - b.i).map((b) => b.at);
+    const fires: Fire[] = lost.map(([x, z]) => ({
+      x,
+      y: ground.height(x, z) + 0.012,
+      z,
+      size: HIGH_FLAME * (0.75 + roll() * 0.6),
+      smoke: 0.7 + roll() * 0.3,
+    }));
+    // The tanks of the refinery burn too, from the first hour.
+    for (const { x, y, z, size, turn } of built.filter((b) => b.shape === "refinery")) {
+      const [a, up, b] = TANK_FIRE.map((v) => v * size);
+      const [c, s] = [Math.cos(turn), Math.sin(turn)];
+      fires.unshift({ x: x + a * c + b * s, y: y + up * 0.8, z: z - a * s + b * c, size: 0.2, smoke: 1 });
+    }
     this.count = fires.length;
-    this.group.add(this.smoke(fires), this.berm(session, ground));
-  }
-
-  private smoke(fires: [number, number, number][]) {
-    const each = PUFFS + FLAMES;
-    const at = new Float32Array(fires.length * each * 3);
-    const own = new Float32Array(fires.length * each * 3);
-    fires.forEach((p, f) => {
-      for (let k = 0; k < each; k++) {
-        const i = (f * each + k) * 3;
-        at.set(p, i);
-        // Its place in the plume or in the flame, which of the two it is, and a number of its own.
-        const flame = k < FLAMES;
-        own.set([flame ? k / FLAMES : (k - FLAMES) / PUFFS, flame ? 1 : 0, (f * 7.31 + k * 3.17) % 10], i);
-      }
+    this.flames = new Flames(fires);
+    const whole = Object.entries(WHOLE).map(([key, [count, wide]]) => place(key, count, wide, 0.24));
+    const [rigs, wells] = [whole.flatMap((w) => w.slice(0, 1)), whole.flatMap((w) => w.slice(1))];
+    const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.15 });
+    const oil = new THREE.MeshStandardMaterial({
+      color: "#0b0908",
+      roughness: 0.16,
+      metalness: 0.1,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -8,
     });
-    this.shape.setAttribute("position", new THREE.BufferAttribute(at, 3));
-    this.shape.setAttribute("own", new THREE.BufferAttribute(own, 3));
-    const material = new THREE.ShaderMaterial({
-      uniforms: this.uniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.OneFactor,
-      blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec3 own; uniform float time, zoom; varying float age, flame, odd;
-        void main() {
-          odd = own.z; flame = own.y;
-          age = fract(own.x + time * (flame > 0.5 ? 0.9 : 0.035) + odd * 0.013);
-          vec3 p = position;
-          float size;
-          if (flame > 0.5) { p.y += 0.02 + age * 0.15; size = 0.13 * (1.0 - age * 0.6); }
-          else {
-            // Up at first, and then away to the south-east under the lid of cold air.
-            float up = 1.0 - exp(-age * 4.5);
-            p.y += 0.1 + up * 0.62;
-            p.x += age * age * 2.7 + age * 0.35 + sin(odd * 5.0 + age * 6.0) * 0.07 * age;
-            p.z += age * age * 1.5 + age * 0.16 + cos(odd * 3.0 + age * 5.0) * 0.07 * age;
-            size = 0.2 + age * 0.95;
-          }
-          vec4 q = modelViewMatrix * vec4(p, 1.0);
-          gl_PointSize = clamp(size * zoom / -q.z, 1.5, 260.0);
-          gl_Position = projectionMatrix * q;
-        }`,
-      fragmentShader: `uniform vec3 light; uniform float night; varying float age, flame, odd;
-        void main() {
-          vec2 at = gl_PointCoord - 0.5;
-          float d = length(at) * 2.0;
-          float a; vec3 c;
-          if (flame > 0.5) {
-            a = smoothstep(1.0, 0.0, d) * (1.0 - age);
-            c = mix(vec3(1.0, 0.72, 0.28), vec3(0.95, 0.25, 0.06), clamp(d + age, 0.0, 1.0));
-            gl_FragColor = vec4(c, 1.0);
-            #include <colorspace_fragment>
-            gl_FragColor = vec4(gl_FragColor.rgb * a, a * 0.35);
-            return;
-          }
-          float lump = sin(at.x * 11.0 + odd * 4.0) * sin(at.y * 9.0 + odd * 2.3);
-          a = smoothstep(1.0, 0.15, d + lump * 0.16) * smoothstep(0.0, 0.05, age) * pow(1.0 - age, 1.25) * 0.72;
-          if (a < 0.01) discard;
-          c = mix(vec3(0.028, 0.026, 0.024), vec3(0.13, 0.125, 0.12), age) * light * (1.0 + dot(at, vec2(-0.6, -0.7)));
-          // Lit from below by its own fire, which showed most at night.
-          c += vec3(0.5, 0.15, 0.03) * smoothstep(0.16, 0.0, age) * (0.35 + night);
-          gl_FragColor = vec4(c, 1.0);
-          #include <colorspace_fragment>
-          gl_FragColor = vec4(gl_FragColor.rgb * a, a);
-        }`,
-    });
-    const points = new THREE.Points(this.shape, material);
-    points.frustumCulled = false;
-    points.renderOrder = 4;
-    return points;
+    const stand = (
+      shape: THREE.BufferGeometry,
+      material: THREE.Material,
+      at: Site[],
+      size: number,
+      lift = 0,
+    ) => {
+      const mesh = new THREE.InstancedMesh(shape, material, at.length);
+      const [m, o, up] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(0, 1, 0)];
+      at.forEach(([x, z], i) => {
+        const s = size * (0.85 + roll() * 0.3);
+        o.setFromAxisAngle(up, roll() * Math.PI * 2);
+        mesh.setMatrixAt(
+          i,
+          m.compose(new THREE.Vector3(x, ground.height(x, z) + lift, z), o, new THREE.Vector3(s, s, s)),
+        );
+      });
+      mesh.castShadow = lift === 0;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      this.group.add(mesh);
+    };
+    stand(lake(), oil, lost, 0.115, 0.004);
+    stand(stump(), paint, lost, WELL * 1.25);
+    stand(wellhead(), paint, wells, WELL);
+    stand(rig(), paint, rigs, RIG);
+    this.group.add(this.flames.mesh, this.berm(session, ground));
   }
 
   /** The wall that the Saudis and the Iraqis had pushed up along the whole of the border, twice as high as a man. */
@@ -170,22 +161,16 @@ export class Wells {
     return mesh;
   }
 
-  /** `day` is how much of the war has gone, in days, and `height` that of the picture in pixels. */
+  /** `day` is how much of the war has gone, in days. */
   update(
+    renderer: THREE.WebGLRenderer,
     dt: number,
     day: number,
-    height: number,
-    lens: THREE.PerspectiveCamera,
+    far: number,
     light: THREE.Color,
     night: number,
   ) {
-    if (!this.count) return;
-    const { time, zoom, light: lit, night: dark } = this.uniforms;
-    time.value += dt;
-    zoom.value = height / (2 * Math.tan((lens.fov * Math.PI) / 360));
-    lit.value.copy(light);
-    dark.value = night;
-    const burning = Math.round(this.count * Math.min(LIT + ((1 - LIT) * day) / ALL, 1));
-    this.shape.setDrawRange(0, burning * (PUFFS + FLAMES));
+    const share = Math.min(LIT + ((1 - LIT) * day) / ALL, 1);
+    this.flames?.update(renderer, dt, Math.round(this.count * share), far, magnify(far, 3), light, night);
   }
 }

@@ -38,6 +38,8 @@ export const OPS = {
   sail: 21,
   /** Helicopters take unit `a` to hex `b`. */
   fly: 22,
+  /** Aircraft bomb unit `a` of the enemy, or the staff pick one when it is -1. */
+  bomb: 23,
   // From here on they are cheats of the dev menu. See `cheat.rs`.
   refit: 40,
   drop: 41,
@@ -300,6 +302,13 @@ export type Hud = Row<
   | "helis"
   | "heliSky"
   | "heliNeed"
+  | "airWar"
+  | "target"
+  | "chosen"
+  | "harm"
+  | "mending"
+  | "flak"
+  | "foeFlak"
 >;
 /** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
 export type Rolled = Row<

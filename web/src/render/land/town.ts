@@ -553,6 +553,9 @@ export type Laid = Map<Building, Copy[]>;
 export type Marks = Map<string, { x: number; z: number; r: number; inside: boolean }>;
 type Size = { w: number; d: number };
 
+/** A landmark that stands: its size is that of one unit of its model, in hexes. */
+export type Built = { shape: string; x: number; y: number; z: number; turn: number; size: number };
+
 /** Countries with a style of their own on land that they share. */
 const HOME: Partial<Record<string, Style>> = { malaya: MALAYA, luzon: LUZON };
 export class Planner {
@@ -566,6 +569,8 @@ export class Planner {
   private theatre: string;
   /** Where each landmark stands, by its name, and how wide it is from its middle. */
   readonly marks: Marks = new Map();
+  /** Where each shape of a landmark stands. */
+  readonly built: Built[] = [];
   /** Landmarks take their place before any house. */
   private kept: { x: number; z: number; r: number }[] = [];
   private sizes = new Map<Building, Size>();
@@ -644,6 +649,7 @@ export class Planner {
         if (!plot.every(([u, v]) => this.dry(px + u, pz + v) && land.wayOff(px + u, pz + v) > 0.05)) continue;
         this.kept.push({ x: px, z: pz, r: r + (mark.apart ?? 0) });
         this.put(shape, px, pz, turn, size);
+        this.built.push({ shape, x: px, y: this.ground.height(px, pz), z: pz, turn, size });
         const inside = !!home || [...towns.values()].some(([tx, tz]) => Math.hypot(tx - px, tz - pz) < 0.6);
         this.marks.set(text, { x: px, z: pz, r, inside });
         break;

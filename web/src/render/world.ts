@@ -141,7 +141,7 @@ export class World {
     roads.group.add(this.trains.group);
     this.places = new Places(session, this.ground);
     this.mulberries = new Mulberries(session, this.ground);
-    this.wells = new Wells(session, this.ground);
+    this.wells = new Wells(session, this.ground, this.places.built);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.helis = new Helis(session, this.ground);
@@ -719,10 +719,10 @@ export class World {
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
     const { hud } = this.desk.session;
     this.wells.update(
+      this.renderer,
       running ? dt : dt * 0.15,
       (hud.stage + hud.part) * DAYS,
-      this.renderer.domElement.height,
-      this.camera.lens,
+      far,
       this.fill.color,
       this.night,
     );

@@ -9,7 +9,7 @@ import { hip } from "./land/buildings.ts";
 import { Kit } from "./land/kit.ts";
 import { Stand } from "./land/stand.ts";
 import type { Street } from "./land/plan.ts";
-import { type Building, type Marks, Planner, SHAPES } from "./land/town.ts";
+import { type Built, type Building, type Marks, Planner, SHAPES } from "./land/town.ts";
 
 /** Small things are left out beyond this distance from the camera. */
 const REACH: Partial<Record<Building, number>> = { wire: 46, post: 62, well: 50 };
@@ -54,6 +54,7 @@ export class Places {
   private session: Session;
   private ground: Ground;
   marks: Marks = new Map();
+  built: Built[] = [];
   /** Open sea beside each port. */
   readonly bay = new Map<number, [number, number]>();
 
@@ -73,6 +74,7 @@ export class Places {
       new Map(towns.map((t, i) => [t.name, [session.towns[i].x, session.towns[i].z]])),
     );
     this.marks = planner.marks;
+    this.built = planner.built;
     // The list of places goes to where they really stand.
     for (const n of names) {
       const mark = this.marks.get(n.text);

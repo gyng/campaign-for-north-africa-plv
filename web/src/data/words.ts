@@ -388,6 +388,12 @@ export function news(s: Session, e: GameEvent): News | null {
       return mine ? say(`Helicopters put ${who()} down near ${near()}.`, "good") : null;
     case "helisLost":
       return e.b === side ? say(`A helicopter is lost. ${Math.floor(e.a)} still fly.`, "bad", false) : null;
+    case "bombed": {
+      const share = percent(Math.floor(e.b * 20) / 20);
+      return mine
+        ? say(`Enemy aircraft hit ${who()} near ${near()}. ${share} lost to bombs so far.`, "bad")
+        : say(`Our aircraft hit ${who()} near ${near()}. Bombs have cost it ${share} so far.`, "good");
+    }
     case "seaFight":
       return say(`Ships fight near ${near()}.`);
     case "shipsLost": {

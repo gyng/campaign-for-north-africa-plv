@@ -14,6 +14,27 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.59",
+    date: "2026-12-25",
+    title: "Fire in the oil fields",
+    summary:
+      "In the Gulf War you pick what your aircraft bomb, and the enemy's air defences shoot back. The burning wells of Kuwait have real flames.",
+    kinds: {
+      New: [
+        "Click an enemy unit in the Gulf War and press Bomb it. Units on the move lose most, and those dug in or in a town least. The staff pick a target when you do not.",
+        "Air defences keep some of your wings in repair. Wings on cover destroy them.",
+        "Aircraft without tankers do little far behind the front. The Coalition has tankers, and Iraq does not.",
+      ],
+      Art: [
+        "Each oil fire is burning gas, worked out as you watch, with the colours of glowing soot, black smoke and light on the sand.",
+        "Wellheads, drilling rigs, blown-up wells in lakes of oil, and a large refinery at Mina al Ahmadi with a tank on fire.",
+      ],
+      Balance: ["The computer's Coalition wins a little over half of its wars in the Gulf, as before."],
+      Fixed: ["Long names of weapons no longer push the card of a unit out of its frame."],
+      "Under the hood": ["All other campaigns play as before, and so does the Gulf by the book."],
+    },
+  },
+  {
     version: "0.58",
     date: "2026-12-25",
     title: "The Gulf, 1991",

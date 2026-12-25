@@ -27,7 +27,10 @@ export function Air() {
           columns={[
             { name: "Job", cell: (k) => catalog.missions[JOBS.indexOf(k)] },
             { name: "Wings", number: true, cell: (k) => hud[k] },
-            { name: "What they do", cell: (k) => <span className="wrap">{effect(catalog, k, hud[k])}</span> },
+            {
+              name: "What they do",
+              cell: (k) => <span className="wrap">{effect(catalog, k, hud[k], hud.airWar > 0)}</span>,
+            },
           ]}
         />
         <p className="dim">

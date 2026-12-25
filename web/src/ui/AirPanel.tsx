@@ -5,6 +5,7 @@ import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
 import { Raiders } from "./Coast.tsx";
+import { Target } from "./Target.tsx";
 
 /** How many there are, what they do, and whether that is enough. */
 function Helicopters() {
@@ -50,7 +51,7 @@ export function AirPanel() {
               <>
                 {MISSIONS[i]}
                 <br />
-                <b>Now:</b> {effect(catalog, k, hud[k])}.
+                <b>Now:</b> {effect(catalog, k, hud[k], hud.airWar > 0)}.
               </>
             }
           >
@@ -75,6 +76,7 @@ export function AirPanel() {
           </button>
         </div>
       ))}
+      <Target />
       <Helicopters />
       <Raiders />
     </section>

@@ -1043,7 +1043,7 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Kuwait Towers": { shape: "towers", size: 0.2, apart: 0.06 },
   "Telecom tower": { shape: "shaft", size: 0.17 },
   "Ziggurat of Ur": { shape: "ziggurat", size: 0.24, turn: 0.7 },
-  "Mina al Ahmadi": { shape: "refinery", size: 0.24, apart: 0.05 },
+  "Mina al Ahmadi": { shape: "refinery", size: 0.2, apart: 0.05 },
   "Pyramids of Giza": { shape: "pyramids", size: 0.4, apart: 0.14 },
   "Cairo Citadel": { shape: "citadel", size: 0.2 },
   "Fort Qaitbay": { shape: "keep", size: 0.15 },

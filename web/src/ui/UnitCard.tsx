@@ -29,6 +29,7 @@ import { given, task, thought } from "./thought.ts";
 import { Rank } from "./Rank.tsx";
 import { Wiki } from "./Wiki.tsx";
 import { Shell } from "./Coast.tsx";
+import { Strike } from "./Target.tsx";
 import { Errata } from "./Errata.tsx";
 import { Entries } from "./Entries.tsx";
 import { Meter, Tip } from "./kit.tsx";
@@ -381,6 +382,7 @@ export function UnitCard() {
         {u.seen > 0 && <Live u={u} />}
         {u.scouted > 0 && <p className="good">Counted by a patrol</p>}
         <Force u={u} exact={u.scouted > 0} />
+        {u.seen > 0 && <Strike id={u.id} />}
         <Shell hex={u.hex} />
         <Recent id={u.id} />
       </section>

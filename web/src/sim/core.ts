@@ -198,6 +198,9 @@ export type Catalog = {
   airPort: number;
   airSea: number;
   airRecon: number;
+  bombHarm: number;
+  bombMoving: number;
+  bombSeek: number;
   /** Hexes round a squadron where it decides whose ships pass. */
   seaReach: number;
   /** Flights of one helicopter for a point of men or guns, hexes it flies in a stage, and stages to load and unload once. */

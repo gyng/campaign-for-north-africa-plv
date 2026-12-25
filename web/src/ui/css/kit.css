@@ -10,7 +10,7 @@
 }
 .kit li {
   display: grid;
-  grid-template-columns: 20px 1fr auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   gap: 6px;
   align-items: baseline;
 }
@@ -51,9 +51,6 @@
 .worth dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
-}
-.kit li > span {
-  white-space: nowrap;
 }
 .kit small {
   font-size: 12px;

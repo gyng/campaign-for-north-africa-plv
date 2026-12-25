@@ -443,6 +443,14 @@ export function toolsFor(host: Host): Tool[] {
   /** Orders that no unit carries out. */
   const FAR: Record<string, (to: unknown) => [Op, number, number]> = {
     shell: (to) => ["fleet", place(to), 0],
+    bomb: (to) => {
+      if (!session.hud.airWar) throw new Wrong("This war has no targets for aircraft. They help in fights.");
+      const u = unit(
+        to,
+        [...session.units.values()].filter((o) => o.side !== session.side),
+      );
+      return ["bomb", u.id, 0];
+    },
     raid: (to) => {
       const hex = place(to);
       const theirs = [...session.dumps.values()].filter((d) => d.side !== session.side);
@@ -524,7 +532,7 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "order",
       description:
-        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. fly takes a unit by helicopter. hold, delay and fall_back say what to do when attacked. Engineers of a division that stands still can lay mines, build a fort and more, and patrol counts the enemy close by. shell (warships, on the coast) and raid (a small party, on an enemy dump) need only to. Refused orders say why; the rest still count.",
+        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. fly takes a unit by helicopter. hold, delay and fall_back say what to do when attacked. Engineers of a division at rest can lay mines, build a fort and more; patrol counts the enemy close by. shell (warships), raid (on an enemy dump) and bomb (on an enemy unit) need only to. Refused orders say why.",
       inputSchema: object(
         {
           orders: {
@@ -536,7 +544,7 @@ export function toolsFor(host: Host): Tool[] {
                 unit: text("One of your units, by name"),
                 do: { type: "string", enum: [...Object.keys(DOES), ...Object.keys(FAR)] },
                 to: text(
-                  'For move, push, move_next, fly, shell and raid: a town, an enemy unit, or "40 km south of Tobruk"',
+                  'For move, push, move_next, fly, shell, raid and bomb: a town, an enemy unit, or "40 km south of Tobruk"',
                 ),
               },
               ["do"],

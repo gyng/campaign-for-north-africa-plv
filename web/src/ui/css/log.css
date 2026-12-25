@@ -235,7 +235,8 @@
   align-items: center;
   gap: 4px;
 }
-.rounds h4 button {
+.rounds h4 button,
+h3.aim button {
   display: grid;
   place-items: center;
   min-width: 28px;

@@ -191,6 +191,8 @@ export class Flights {
       const foe = this.flights.find((f) => f.side !== side && f.goal && f.stay > 0);
       return foe?.goal ?? pick(units.filter((u) => u.side === side));
     }
+    if (job === "strike" && side === this.own && session.hud.target >= 0 && Math.random() < 0.7)
+      return session.units.get(session.hud.target) ?? pick(session.battles);
     if (job === "strike")
       return pick(session.battles) ?? pick(units.filter((u) => u.side !== side && u.seen));
     if (job === "sea") {
