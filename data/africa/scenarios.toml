@@ -3,7 +3,7 @@
 # from, to: the first and the last day. A stage is seven thirds of a day.
 # axis: the towns it holds at the start. The Commonwealth holds the rest.
 # results: what the Axis must hold for each result, its best victory first, then three defeats. The first line
-#   that fits counts, and none is the worst defeat. `2 of a b` is any two of them.
+#   that fits counts, and none is the worst defeat. `2 of a b` is any two of them. Conditions of an `[event]` fit too.
 # endings: what each of the six results means, in the same order. None is for a small fight, where the goals say it.
 # origin: where its numbers are from, for the player. Without it the theatre's `source` says it.
 # rommel: the unit he starts with. Nobody can lead without him.

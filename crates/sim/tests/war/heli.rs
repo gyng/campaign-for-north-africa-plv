@@ -30,9 +30,9 @@ fn named(g: &Game, key: &str) -> usize {
 }
 
 #[test]
-fn nobody_else_has_helicopters() {
+fn only_the_falklands_and_the_gulf_have_helicopters() {
     for (i, s) in theatres().flat_map(|t| &t.scenarios).enumerate() {
-        if s.key != "falklands" {
+        if !["falklands", "gulf"].contains(&s.key.as_str()) {
             assert_eq!(s.row.helis, [0.0, 0.0], "{}", s.key);
             continue;
         }

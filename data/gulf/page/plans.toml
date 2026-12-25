@@ -1,0 +1,47 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+kuwait = "The capital, which all this is about. The Marines come from the south and the Arab divisions from the west and along the coast."
+jahra = "Every road from Kuwait City to the north goes through here."
+mutla = "The only high ground in Kuwait, and the road to Basra climbs it."
+airport = "South of the city. The last Iraqi tanks before it stand here."
+jaber = "The first airfield behind the minefields."
+salman = "An airfield and a crossroads. The French go for it to guard the open flank."
+cobra = "Nothing but gravel, halfway to the Euphrates. The helicopters of the 101st fill up here."
+khidr = "Here Highway 8 runs beside the Euphrates. Whoever stands on it cuts the road from Baghdad."
+busayyah = "A village and a depot in the middle of the desert. Tracks from here lead east to the Guard."
+easting = "A line on the map, and no more. The Tawakalna Division waits behind it."
+ridge = "A low rise with the Medina Division behind it."
+jalibah = "An airfield near Highway 8. From here the way is open to Basra."
+tallil = "A big airfield beside the ruins of Ur."
+rumaila = "The oil field through which the Guard must go to reach the causeway."
+causeway = "The road over the lake to the north. For vehicles it is the last way out besides Basra."
+safwan = "The border on the road from Kuwait to Basra."
+
+[[plan.gulf]]
+key = "kuwait"
+first = ["take", "jaber"]
+hurry = "The Iraqi front is weakest today, before the Guard has turned round to face you. Send the tanks of VII Corps north at once, and the Marines straight at the city."
+calm = "An Abrams burns more fuel than anything else you have. Let the lorries catch up, build a dump in the desert, and go on from there."
+[plan.gulf.advance]
+title = "Round the flank and into the city"
+why = "The Marines hold them in Kuwait while the tanks go round"
+towns = ["jaber", "salman", "cobra", "busayyah", "easting", "airport", "mutla", "jahra", "kuwait", "ridge", "jalibah", "safwan"]
+[plan.gulf.hold]
+title = "Keep the road through the desert open"
+why = "The tanks far in the north live on what comes up it"
+watch = "echo"
+
+[[plan.gulf]]
+key = "kuwait"
+hurry = "Do not wait on the border. Bring the Guard round to face the desert, and get everything that can roll out of the south of Kuwait."
+calm = "In daylight and clear air their aircraft see every column. Move at night and under the smoke, and keep the causeway and the bridges for the Guard."
+[plan.gulf.hold]
+title = "Hold the city, and save the Guard"
+why = "Every division that comes over the river counts"
+watch = "kuwait"
+[plan.gulf.advance]
+title = "Win time in the west"
+why = "Their tanks run dry far from the border"
+towns = ["easting", "busayyah", "salmi"]

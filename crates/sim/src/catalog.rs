@@ -21,9 +21,11 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" | "finnish" | "argentine" => nation,
+        | "northvietnamese" | "finnish" | "argentine" | "iraqi" => nation,
         // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
+        // The Arab armies of 1991 fought beside the Americans, each with arms of its own: see the forces of that country.
+        "egyptian" | "syrian" | "saudi" | "kuwaiti" => "american",
         "nlf" => "northvietnamese",
         // The Chinese People's Volunteers of 1950, who had another flag than the army of 1938.
         "volunteer" => "chinese",

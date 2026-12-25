@@ -1,0 +1,21 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# Many who fought here, and the families of those who died, are alive. These two only report. Both are in English, as we
+# have no news in Arabic.
+[[paper]]
+side = 0
+style = "american"
+name = "The Pipeline Road Bulletin"
+motto = "News of the war"
+price = "Free to the troops"
+over = "From headquarters"
+sober = true
+
+[[paper]]
+side = 1
+style = "british"
+name = "The Shatt al-Arab Courier"
+motto = "News of the war"
+price = "250 fils"
+over = "From headquarters"
+sober = true

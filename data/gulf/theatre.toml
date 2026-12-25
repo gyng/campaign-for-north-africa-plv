@@ -1,0 +1,151 @@
+# The Gulf War on the ground, 24 February to 3 March 1991. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Gulf"
+sides = ["Coalition", "Iraq"]
+flags = ["american", "iraqi"]
+nations = ["american", "iraqi"]
+# A beaten Coalition unit goes back to the pipeline road, an Iraqi one towards Basra.
+ends = ["rafha echo qaysumah khafji", "basra qurnah"]
+# A stage is 4 hours and 48 minutes, five to the day: the ground war was over in a hundred hours.
+days = 0.2
+edge = "Pipeline road"
+fleet = false
+leader = ""
+regions = ["As Salman and the Euphrates", "Busayyah and the Wadi al-Batin", "Kuwait"]
+look = "gravel"
+source = "Units, commanders and dates after the US Army's history, The Whirlwind War, and Wikipedia. Coasts and rivers by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Gravel plain"
+foot = 2
+motor = 2
+wear = 1
+[terrain.gravel]
+name = "Stony plain"
+foot = 2
+motor = 2.3
+wear = 2
+[terrain.sand]
+name = "Soft sand"
+foot = 3
+motor = 3
+wear = 3
+[terrain.rough]
+name = "Broken ground"
+foot = 3
+motor = 3.5
+wear = 3
+shift = 1
+[terrain.wadi]
+name = "Wadi"
+foot = 2.5
+motor = 3
+wear = 2
+[terrain.marsh]
+name = "Marsh and salt flat"
+foot = 2.6
+motor = 0
+shift = 1
+[terrain.delta]
+name = "Palm groves"
+foot = 2.5
+motor = 4
+wear = 1
+shift = 2
+hide = 1
+# Nobody went there, and nobody can.
+[terrain.paddy]
+name = "Iran"
+foot = 0
+motor = 0
+
+# The desert was as good as a road for whatever had tracks, so a road saves less here than elsewhere.
+[way]
+road_motor = 1.4
+road_wear = 0.3
+track_motor = 1.8
+track_foot = 1.6
+
+# In one stage of less than five hours. On their best day the 24th Division's tanks made 110 km, and fuel lorries set the pace.
+[effort]
+foot = 2.6
+motor = 4
+armour = 3.9
+recon = 4.7
+rest = 1.6
+# Units that had been bombed for six weeks gave up by the battalion.
+yields = -13
+broken = -22
+# A round costs what an hour of fighting does, beside so short a stage.
+attack = 1.2
+defend = 1.2
+break_off = 0.5
+engaged = 1
+detach = 0.3
+dump = 0.6
+
+[weather]
+# Showers on the first two days, a south wind with sand on the third, and a clear sky for the end. It covers all of the map.
+rain_reach = 255
+wide = true
+storm_cost = 1.35
+rain_cost = 0.3
+
+[supply]
+water = 0.02
+stores = 0.12
+# Petrol for a day of marching, and food for five. A division of tanks burned more than two million litres in a day.
+carry = [5, 9, 25, 40]
+fuel = 0.03
+ammo = 0.8
+lift = 10
+convoy_effort = 19
+reach = 10
+haul = 90
+stock = 1.5
+column = 10
+dump_stores = 3
+trains = [0, 0]
+capture = [0.5, 0.1, 0.6, 1]
+dumps = 26
+dump_gap = 4
+refit = 0.002
+# Men who are shut in lose heart quickly.
+ringed = 2
+# What a C-130 or a string of Chinooks brings to an airhead in a stage.
+drop = 260
+drop_bad = 0.4
+
+[ships]
+# What the pipeline road brings to each of its ends in a day of five stages.
+tripoli = 20000
+open = [false, false]
+[time]
+week = 5
+
+[command]
+delay = [2, 6]
+nerve = [0.25, 1.3]
+garrison = 25
+
+[air]
+strike = 0.5
+interdict = 0.06
+recon = 3
+
+[fight]
+scale = 14
+pace = 0.8
+
+# Black Hawks and Chinooks. A stage is half a day of flying.
+[heli]
+lift = 1.6
+pace = 130
+load = 0.12
+range = 48
+fuel = 0.01
+rain = 0.6
+keep = [150, 120, 60]
+wear = 0.002
+trucks = 25

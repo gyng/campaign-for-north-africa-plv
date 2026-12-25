@@ -1,6 +1,7 @@
 //! What a side has to do to win: how the war would end now, which towns would make that better, and which of its own
 //! the enemy needs. It comes from the scenario's `results`, so a new campaign needs nothing else.
 use crate::data::*;
+use crate::event::Term;
 use crate::game::Game;
 
 /// Most towns of a scenario's results that count, and most that one plan takes.
@@ -11,8 +12,8 @@ const WIN: f32 = 3.0;
 /// A new plan has to be this much better than the one in hand.
 const STICK: f32 = 1.3;
 
-/// A line of `results`: how many of which towns, all of them together.
-type Line = Vec<(usize, Vec<usize>)>;
+/// A line of `results`: what it asks for, all of it together.
+type Line = Vec<Need>;
 
 /// What a side is after. The results run from 3, its best, to -3.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -27,33 +28,37 @@ pub struct Purpose {
     pub late: f32,
 }
 
-fn lines(s: &SceneRow) -> Vec<Line> {
-    let row = |t: &str| rules().towns.iter().position(|(k, _)| k == t);
-    let part = |need: &String| match need.split_once(" of ") {
-        Some((many, list)) => (
-            many.parse().unwrap_or(1),
-            list.split(' ').filter_map(row).collect(),
-        ),
-        None => (1, row(need).into_iter().collect()),
-    };
-    s.results
-        .iter()
-        .map(|line| line.iter().map(part).collect())
-        .collect()
+/// The towns that a need is about. Of its conditions only those about towns can be planned for.
+fn towns(need: &Need) -> Vec<usize> {
+    match need {
+        Need::Towns(_, list) => list.clone(),
+        Need::Facts(any) => any.iter().flat_map(about).copied().collect(),
+    }
 }
-/// How it ends for `side` when side 0 has these towns. The same as `Game::standing`.
-fn end(lines: &[Line], side: usize, first: impl Fn(usize) -> bool) -> i32 {
-    let met =
-        |(many, list): &(usize, Vec<usize>)| list.iter().filter(|&&t| first(t)).count() >= *many;
-    let line = lines.iter().position(|line| line.iter().all(met));
-    let end = line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied());
-    end.unwrap_or(-3) * if side == 0 { 1 } else { -1 }
+fn about(term: &Term) -> &[usize] {
+    match term {
+        Term::Holds(0, list) => list,
+        _ => &[],
+    }
 }
 fn worth(end: i32) -> f32 {
     end as f32 + if end > 0 { WIN } else { 0.0 }
 }
 
 impl Game {
+    /// How it ends for `side` when side 0 has these towns and all else is as it is now. The same as `Game::standing`.
+    fn end(&self, lines: &[Line], side: usize, first: impl Fn(usize) -> bool) -> i32 {
+        let met = |need: &Need| match need {
+            Need::Towns(many, list) => list.iter().filter(|&&t| first(t)).count() >= *many,
+            Need::Facts(any) => any.iter().any(|term| match about(term) {
+                [] => self.holds_true(term),
+                list => list.iter().all(|&t| first(t)),
+            }),
+        };
+        let line = lines.iter().position(|line| line.iter().all(met));
+        let end = line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied());
+        end.unwrap_or(-3) * if side == 0 { 1 } else { -1 }
+    }
     /// The best few towns for `side` to take, for what they cost, and how it ends then.
     fn path(
         &self,
@@ -62,12 +67,8 @@ impl Game {
         cost: &dyn Fn(usize) -> f32,
         had: &[usize],
     ) -> (i32, Vec<usize>) {
-        let now = end(lines, side, |t| self.owner[t] == 0);
-        let mut towns: Vec<usize> = lines
-            .iter()
-            .flatten()
-            .flat_map(|(_, l)| l.clone())
-            .collect();
+        let now = self.end(lines, side, |t| self.owner[t] == 0);
+        let mut towns: Vec<usize> = lines.iter().flatten().flat_map(towns).collect();
         towns.sort_unstable();
         towns.dedup();
         towns.retain(|&t| self.owner[t] != side);
@@ -82,7 +83,7 @@ impl Game {
                 .filter(|i| set >> i & 1 == 1)
                 .map(|i| towns[i])
                 .collect();
-            let then = end(lines, side, |t| (self.owner[t] == 0) != take.contains(&t));
+            let then = self.end(lines, side, |t| (self.owner[t] == 0) != take.contains(&t));
             if then <= now {
                 continue;
             }
@@ -105,11 +106,11 @@ impl Game {
         cost: [&dyn Fn(usize) -> f32; 2],
         had: &[usize],
     ) -> Purpose {
-        let lines = lines(self.scene());
-        let (then, take) = self.path(side, &lines, cost[0], had);
-        let (_, keep) = self.path(1 - side, &lines, cost[1], &[]);
+        let lines = &rules().scenarios[self.scenario].needs;
+        let (then, take) = self.path(side, lines, cost[0], had);
+        let (_, keep) = self.path(1 - side, lines, cost[1], &[]);
         Purpose {
-            now: end(&lines, side, |t| self.owner[t] == 0),
+            now: self.end(lines, side, |t| self.owner[t] == 0),
             then,
             take,
             keep,

@@ -531,19 +531,14 @@ impl Game {
     }
     /// How it would end now: the first line of the scenario's `results` that the Axis lives up to. [61.8]
     pub fn standing(&self) -> Outcome {
-        let ours = |t: &str| self.holds(t) == 0;
-        let met = |need: &String| match need.split_once(" of ") {
-            Some((many, list)) => {
-                let held = list.split(' ').filter(|t| ours(t)).count();
-                many.parse().is_ok_and(|n: usize| held >= n)
+        let met = |need: &Need| match need {
+            Need::Towns(many, list) => {
+                list.iter().filter(|&&t| self.owner[t] == 0).count() >= *many
             }
-            None => ours(need),
+            Need::Facts(any) => any.iter().any(|term| self.holds_true(term)),
         };
-        let line = self
-            .scene()
-            .results
-            .iter()
-            .position(|need| need.iter().all(met));
+        let needs = &rules().scenarios[self.scenario].needs;
+        let line = needs.iter().position(|line| line.iter().all(met));
         line.and_then(|i| [3, 2, 1, -1, -2].get(i).copied())
             .unwrap_or(-3)
     }

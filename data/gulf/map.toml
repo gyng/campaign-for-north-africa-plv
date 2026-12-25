@@ -1,0 +1,580 @@
+# The ground, from real latitudes and longitudes. Points are [longitude, latitude].
+# Coasts, rivers, Lake Hammar and the borders were simplified from Natural Earth 1:10m, which is in the public domain. The
+# places are from their articles on Wikipedia where those give a position. The edges of the sand, the marshes and the palm groves,
+# the desert tracks and the belts of mines were placed by hand after the maps in the US Army's history, The Whirlwind War, to
+# within a hex or two. All of it is new.
+
+[map]
+west = 43.15
+north = 31.4
+cols = 92
+rows = 70
+km_lon = 96
+km_lat = 110.8
+hex_km = 6
+
+[shape.land]
+points = [[49.3, 31.9], [49.3, 30.05], [48.66, 30.052], [48.643, 30.055], [48.641, 30.038], [48.662, 29.993], [48.651, 29.975], [48.611, 29.957], [48.537, 29.97], [48.531, 29.956], [48.559, 29.947], [48.521, 29.929], [48.412, 29.938], [48.119, 30.045], [48.038, 30.037], [47.969, 30.004], [47.935, 30.107], [47.996, 29.828], [48.052, 29.743], [48.079, 29.744], [48.181, 29.562], [48.177, 29.542], [48.086, 29.575], [47.966, 29.576], [47.807, 29.468], [47.705, 29.364], [47.837, 29.388], [47.851, 29.38], [47.816, 29.338], [47.858, 29.323], [47.986, 29.394], [48.025, 29.355], [48.1, 29.35], [48.095, 29.258], [48.158, 29.017], [48.226, 28.918], [48.279, 28.894], [48.277, 28.84], [48.329, 28.76], [48.394, 28.743], [48.387, 28.675], [48.366, 28.689], [48.38, 28.668], [48.353, 28.661], [48.352, 28.641], [48.387, 28.654], [48.405, 28.57], [48.499, 28.493], [48.508, 28.416], [48.499, 28.393], [48.469, 28.387], [48.535, 28.408], [48.522, 28.319], [48.618, 28.217], [48.601, 28.148], [48.652, 28.046], [48.788, 28.01], [49.1, 27.6], [42.8, 27.6], [42.8, 31.9]]
+[ground.failaka]
+kind = "clear"
+points = [[48.338, 29.463], [48.389, 29.425], [48.397, 29.387], [48.317, 29.427], [48.269, 29.43], [48.281, 29.471], [48.338, 29.463]]
+
+# --- Most of it is a hard plain of gravel ("clear"), flat enough to see the curve of the earth. ---
+# The stony desert that the Bedouin call al-Hajarah: slabs of limestone, cut by dry valleys.
+[ground.hajarah]
+kind = "rough"
+points = [[43.15, 30.9], [43.9, 30.75], [44.3, 30.62], [44.75, 30.75], [45.0, 31.0], [44.6, 31.15], [43.8, 31.2], [43.15, 31.3]]
+[ground.salman_step]
+kind = "rough"
+points = [[44.05, 30.0], [44.3, 29.95], [44.42, 30.35], [44.3, 30.5], [44.1, 30.35]]
+# Dunes south of the Euphrates, and the soft country between them.
+[ground.euphrates_sand]
+kind = "sand"
+points = [[45.15, 30.95], [45.6, 30.78], [46.0, 30.62], [46.35, 30.42], [46.4, 30.25], [46.05, 30.35], [45.6, 30.55], [45.1, 30.75]]
+[ground.dibdibah]
+kind = "gravel"
+points = [[45.7, 30.2], [46.4, 30.15], [47.0, 30.3], [47.45, 30.25], [47.4, 30.1], [47.1, 29.97], [46.8, 29.5], [46.4, 29.3], [45.7, 29.4]]
+[ground.dahna]
+kind = "sand"
+points = [[43.15, 28.9], [44.0, 28.6], [44.9, 28.1], [45.2, 27.7], [44.2, 27.7], [43.15, 28.2]]
+[ground.kuwait_sand]
+kind = "sand"
+points = [[47.15, 29.55], [47.5, 29.62], [47.6, 29.75], [47.4, 29.95], [47.2, 29.9], [47.05, 29.7]]
+[ground.wafra_sand]
+kind = "sand"
+points = [[47.75, 28.5], [48.1, 28.5], [48.2, 28.75], [47.95, 28.8], [47.7, 28.7]]
+[ground.saudi_sand]
+kind = "sand"
+points = [[47.3, 28.3], [48.0, 28.4], [48.3, 28.2], [48.2, 27.7], [47.4, 27.7]]
+# The Mutla Ridge and the edge of the plateau north of the bay, the only hills in Kuwait.
+[ground.jal]
+kind = "rough"
+points = [[47.45, 29.36], [47.66, 29.37], [47.8, 29.5], [47.95, 29.62], [47.9, 29.7], [47.7, 29.58], [47.45, 29.46]]
+# Salt flats that no vehicle crosses: along the bay and the coast, Bubiyan and the land behind Faw.
+[ground.bubiyan]
+kind = "marsh"
+points = [[48.383, 29.71], [48.259, 29.6], [48.112, 29.63], [47.996, 29.8], [48.063, 29.839], [48.045, 29.895], [48.109, 29.879], [48.147, 29.925], [48.097, 29.935], [48.071, 29.981], [48.139, 29.984], [48.374, 29.791], [48.383, 29.71]]
+[ground.faw]
+kind = "marsh"
+points = [[47.98, 30.02], [48.02, 30.28], [48.2, 30.2], [48.36, 30.1], [48.42, 29.95]]
+[ground.sabkha_south]
+kind = "marsh"
+points = [[48.25, 28.62], [48.42, 28.62], [48.42, 28.78], [48.27, 28.84]]
+# Lake Hammar and the reeds round it. They were drained after the uprising of March 1991, and part of them has come back.
+[ground.hammar_reeds]
+kind = "marsh"
+points = [[46.6, 30.92], [46.62, 30.72], [46.95, 30.66], [47.3, 30.62], [47.62, 30.62], [47.66, 30.74], [47.5, 30.9], [47.2, 30.93], [46.85, 30.94]]
+[ground.hammar]
+kind = "sea"
+points = [[46.78, 30.76], [47.0, 30.72], [47.3, 30.7], [47.42, 30.68], [47.42, 30.8], [47.1, 30.82], [46.85, 30.84]]
+[ground.central_marsh]
+kind = "marsh"
+points = [[46.6, 31.02], [47.0, 31.02], [47.38, 31.06], [47.36, 31.4], [46.75, 31.45], [46.55, 31.2]]
+[ground.hawizeh]
+kind = "marsh"
+points = [[47.5, 31.12], [47.66, 31.05], [47.68, 31.45], [47.48, 31.45]]
+# Palm groves and fields along the rivers.
+[ground.groves_west]
+kind = "delta"
+points = [[44.95, 31.5], [45.3, 31.4], [45.6, 31.27], [46.0, 31.18], [46.3, 31.12], [46.6, 30.96], [46.5, 30.85], [46.2, 30.98], [45.75, 31.1], [45.4, 31.25], [45.0, 31.36]]
+[ground.groves_shatt]
+kind = "delta"
+points = [[47.62, 30.8], [47.8, 30.75], [47.95, 30.56], [48.15, 30.5], [48.25, 30.38], [48.45, 30.12], [48.5, 29.98], [48.36, 30.12], [48.1, 30.36], [47.85, 30.44], [47.68, 30.5], [47.6, 30.62]]
+# Iran was no party to the war, and nobody can go there.
+[ground.iran]
+kind = "paddy"
+points = [[47.67, 31.9], [47.67, 31.03], [48.03, 31.03], [48.03, 30.5], [48.17, 30.47], [48.23, 30.344], [48.326, 30.34], [48.426, 30.241], [48.411, 30.166], [48.483, 30.022], [48.562, 29.981], [49.4, 29.9], [49.4, 31.9]]
+
+# The dry valley that runs from Hafar al-Batin along the border of Kuwait to the plain of Basra. Schwarzkopf's staff wanted Iraq
+# to expect the main attack along it.
+[wadi.batin]
+points = [[46.0, 28.5], [46.3, 28.85], [46.53, 29.09], [46.71, 29.27], [46.84, 29.43], [46.96, 29.62], [47.02, 29.77], [47.11, 29.96]]
+[wadi.khadd]
+points = [[44.6, 29.55], [44.85, 29.9], [45.0, 30.2]]
+[wadi.ubayyid]
+points = [[43.3, 30.35], [43.6, 30.6], [43.85, 30.8]]
+
+[river.euphrates]
+points = [[44.977, 31.441], [45.2, 31.402], [45.238, 31.328], [45.526, 31.293], [45.55, 31.211], [45.687, 31.162], [46.041, 31.126], [46.104, 31.072], [46.252, 31.044], [46.511, 30.884], [46.748, 30.962], [47.009, 30.979], [47.297, 30.95], [47.433, 31.016], [47.469, 30.968]]
+[river.shatt]
+points = [[47.469, 30.968], [47.62, 30.785], [47.729, 30.744], [47.756, 30.585], [47.874, 30.488], [48.13, 30.448], [48.2, 30.324], [48.305, 30.313], [48.408, 30.203], [48.381, 30.146], [48.453, 30.002], [48.532, 29.961]]
+[river.tigris]
+points = [[45.809, 32.502]]
+
+# What a town is when its own table does not say. worth: how much the computer wants it.
+[town]
+port = 0
+levels = 0
+size = 1
+fort = 0
+oasis = false
+worth = 0
+
+# --- Kuwait ---
+# The capital. About half of its people had left. Iraqi mines in the harbour kept ships out until March.
+[town.kuwait]
+name = "Kuwait City"
+at = [47.978, 29.34]
+worth = 10
+size = 3
+port = 400
+levels = 2
+# The town at the foot of the Mutla Ridge, where every road to the north comes together.
+[town.jahra]
+name = "Al Jahra"
+at = [47.67, 29.335]
+worth = 7
+size = 2
+# The road to Basra climbs it here.
+[town.mutla]
+name = "Mutla Ridge"
+at = [47.62, 29.42]
+worth = 7
+[town.airport]
+name = "Kuwait Airport"
+at = [47.97, 29.225]
+worth = 6
+# The town of the oil company, with the tanks and the pipes to the piers.
+[town.ahmadi]
+name = "Al Ahmadi"
+at = [48.08, 29.09]
+worth = 5
+size = 2
+# The second largest oil field on earth. Its wells had burned since the middle of February.
+[town.burgan]
+name = "Burgan"
+at = [47.93, 28.96]
+worth = 4
+[town.jaber]
+name = "Al Jaber Airfield"
+at = [47.79, 28.935]
+worth = 5
+[town.salem]
+name = "Ali Al Salem Airfield"
+at = [47.52, 29.33]
+worth = 4
+# An oil field in the bend of the border that the Marines called the elbow.
+[town.manaqish]
+name = "Manaqish"
+at = [47.52, 29.05]
+worth = 2
+[town.gudair]
+name = "Umm Gudair"
+at = [47.68, 28.83]
+worth = 2
+# Farms with green fields, and an oil field.
+[town.wafra]
+name = "Al Wafrah"
+at = [47.93, 28.6]
+worth = 2
+# A power station by the sea.
+[town.zour]
+name = "Az Zawr"
+at = [48.34, 28.73]
+worth = 2
+# The customs post on the road along the Wadi al-Batin.
+[town.salmi]
+name = "As Salmi"
+at = [46.72, 29.14]
+worth = 3
+[town.abraq]
+name = "Al Abraq"
+at = [47.1, 29.3]
+worth = 2
+# An oil field with one of the few sweet wells of Kuwait.
+[town.rawdatayn]
+name = "Ar Rawdatayn"
+at = [47.72, 29.86]
+worth = 4
+[town.subiyah]
+name = "As Subiyah"
+at = [48.05, 29.6]
+worth = 1
+[town.abdali]
+name = "Al Abdali"
+at = [47.7, 30.02]
+worth = 3
+
+# --- Iraq ---
+# A border town with an airstrip and a hill. The generals met here on 3 March.
+[town.safwan]
+name = "Safwan"
+at = [47.72, 30.115]
+worth = 7
+# Its harbour was mined, and nothing came in.
+[town.umm_qasr]
+name = "Umm Qasr"
+at = [47.93, 30.04]
+worth = 2
+port = 100
+levels = 1
+[town.faw]
+name = "Al Faw"
+at = [48.44, 29.99]
+[town.zubayr]
+name = "Az Zubayr"
+at = [47.69, 30.385]
+worth = 6
+size = 2
+# Iraq's second city. Every bridge over the Shatt al-Arab had been bombed, and pontoons stood in for them.
+[town.basra]
+name = "Basra"
+at = [47.81, 30.51]
+worth = 9
+size = 3
+# The great oil field west of Basra, and the road that runs through it.
+[town.rumaila]
+name = "Rumaila"
+at = [47.38, 30.29]
+worth = 5
+# The road over the lake to the north. It was the last way out of the pocket for vehicles besides Basra.
+[town.causeway]
+name = "Hammar Causeway"
+at = [47.19, 30.62]
+worth = 5
+[town.madinah]
+name = "Al Madinah"
+at = [47.27, 30.95]
+worth = 2
+# Where the Tigris and the Euphrates meet.
+[town.qurnah]
+name = "Al Qurnah"
+at = [47.43, 31.01]
+worth = 4
+[town.jalibah]
+name = "Jalibah Airfield"
+at = [46.6, 30.54]
+worth = 5
+# An air base beside the ziggurat of Ur.
+[town.tallil]
+name = "Tallil Airfield"
+at = [46.09, 30.94]
+worth = 5
+[town.nasiriyah]
+name = "An Nasiriyah"
+at = [46.26, 31.05]
+worth = 5
+size = 2
+[town.suq]
+name = "Suq ash Shuyukh"
+at = [46.46, 30.88]
+worth = 2
+# Here the 101st Airborne Division reached Highway 8.
+[town.khidr]
+name = "Al Khidr"
+at = [45.55, 31.19]
+worth = 3
+[town.samawah]
+name = "As Samawah"
+at = [45.29, 31.31]
+worth = 4
+size = 2
+# A line on the map and nothing else. On 26 February the 2nd Armored Cavalry met the Tawakalna Division here.
+[town.easting]
+name = "73 Easting"
+at = [46.79, 29.845]
+worth = 2
+# A low rise without a name until the 1st Armored Division found the Medina Division behind it.
+[town.ridge]
+name = "Medina Ridge"
+at = [46.94, 30.17]
+worth = 2
+# A village with a well, a store and a garrison of commandos.
+[town.busayyah]
+name = "Al Busayyah"
+at = [46.11, 30.11]
+worth = 4
+# An old desert fort and an airfield, 150 km from the Saudi border.
+[town.salman]
+name = "As Salman"
+at = [44.55, 30.49]
+worth = 4
+# Bare desert until the first morning. The helicopters were to fly on from here to the Euphrates.
+[town.cobra]
+name = "Cobra"
+at = [44.95, 30.15]
+worth = 3
+[town.shabakah]
+name = "Ash Shabakah"
+at = [43.65, 30.82]
+
+# --- Saudi Arabia ---
+[town.rafha]
+name = "Rafha"
+at = [43.5, 29.63]
+worth = 2
+size = 2
+# One of the depots that the Army built along the pipeline road in January, with fuel for a week.
+[town.echo]
+name = "Log Base Echo"
+at = [45.5, 28.68]
+worth = 3
+[town.hafar]
+name = "Hafar al-Batin"
+at = [45.96, 28.43]
+worth = 3
+size = 2
+[town.qaysumah]
+name = "Al Qaysumah"
+at = [46.13, 28.31]
+worth = 2
+[town.ruqi]
+name = "Ar Ruqi"
+at = [46.5, 28.98]
+worth = 2
+# The Marines' depot, dug into the sand by the Seabees and their own engineers in two weeks.
+[town.khanjar]
+name = "Al Khanjar"
+at = [47.45, 28.42]
+worth = 3
+# Iraqi troops held it for two days at the end of January.
+[town.khafji]
+name = "Khafji"
+at = [48.47, 28.43]
+worth = 3
+size = 2
+port = 100
+levels = 1
+
+# --- Roads. The computer's columns and most of the players' follow them, and a road crosses a river on a bridge. ---
+# Highway 8, from Baghdad to Basra along the south of the Euphrates and the lake.
+[road.eight]
+kind = "road"
+stops = ["@44.95,31.4", "samawah", "khidr", "@45.8,31.06", "tallil", "@46.45,30.78", "@46.62,30.66", "@46.9,30.56", "@47.19,30.54", "@47.5,30.42", "zubayr", "basra"]
+# Highway 80, the road from Kuwait to Basra.
+[road.eighty]
+kind = "road"
+stops = ["kuwait", "jahra", "mutla", "@47.65,29.65", "rawdatayn", "abdali", "safwan", "zubayr"]
+[road.safwan_basra]
+kind = "road"
+stops = ["safwan", "@47.82,30.3", "basra"]
+[road.umm_qasr]
+kind = "road"
+stops = ["safwan", "umm_qasr"]
+[road.umm_qasr_basra]
+kind = "road"
+stops = ["umm_qasr", "@47.86,30.2", "@47.82,30.3"]
+[road.faw]
+kind = "road"
+stops = ["basra", "@48.05,30.38", "@48.25,30.18", "faw"]
+[road.north]
+kind = "road"
+stops = ["basra", "@47.7,30.6", "@47.64,30.72", "@47.52,30.88", "qurnah", "@47.42,31.15", "@47.4,31.39"]
+# The causeway, and the road on the north bank of the Euphrates.
+[road.causeway]
+kind = "road"
+stops = ["@47.19,30.54", "causeway", "@47.22,30.8", "madinah", "qurnah"]
+[road.bank]
+kind = "road"
+stops = ["nasiriyah", "suq", "@46.75,30.95", "@47.0,30.96", "madinah"]
+[road.nasiriyah_n]
+kind = "road"
+stops = ["nasiriyah", "@46.3,31.25", "@46.2,31.39"]
+[road.nasiriyah_s]
+kind = "road"
+stops = ["nasiriyah", "tallil"]
+[road.suq_s]
+kind = "road"
+stops = ["suq", "@46.45,30.78"]
+[road.samawah_n]
+kind = "road"
+stops = ["samawah", "@45.22,31.39"]
+[road.salman_n]
+kind = "road"
+stops = ["salman", "@44.9,30.9", "samawah"]
+[road.salman_s]
+kind = "road"
+stops = ["salman", "@44.35,30.1", "@44.0,29.75", "rafha"]
+[road.jalibah]
+kind = "track"
+stops = ["jalibah", "@46.62,30.66"]
+[road.rumaila]
+kind = "road"
+stops = ["rumaila", "@47.35,30.42", "@47.32,30.5"]
+[road.rumaila_s]
+kind = "track"
+stops = ["rumaila", "@47.35,30.15", "@47.25,30.02", "@47.0,29.75"]
+[road.rumaila_safwan]
+kind = "road"
+stops = ["rumaila", "@47.55,30.15", "safwan"]
+[road.busayyah_n]
+kind = "track"
+stops = ["busayyah", "@46.3,30.35", "jalibah"]
+[road.busayyah_w]
+kind = "track"
+stops = ["busayyah", "@45.6,30.15", "cobra", "@44.7,30.3", "salman"]
+[road.busayyah_e]
+kind = "track"
+stops = ["busayyah", "@46.6,30.15", "@47.0,30.2", "rumaila"]
+[road.busayyah_s]
+kind = "track"
+stops = ["busayyah", "@46.0,29.7", "@45.85,29.3", "@45.8,28.95", "echo"]
+[road.cobra_s]
+kind = "track"
+stops = ["cobra", "@44.8,29.7", "@44.65,29.2", "@44.62,28.98"]
+[road.cobra_n]
+kind = "track"
+stops = ["cobra", "@45.3,30.6", "@45.6,30.95", "khidr"]
+[road.west_n]
+kind = "track"
+stops = ["shabakah", "@44.0,30.6", "salman"]
+# The pipeline road, on which two corps went west in three weeks: a lorry every fifteen seconds, day and night.
+[road.tapline]
+kind = "road"
+stops = ["@43.16,29.8", "rafha", "@44.05,29.27", "@44.62,28.98", "@45.1,28.82", "echo", "hafar", "qaysumah", "@46.8,28.05", "@47.0,27.95"]
+[road.ruqi]
+kind = "road"
+stops = ["hafar", "@46.25,28.72", "ruqi", "salmi"]
+[road.salmi]
+kind = "road"
+stops = ["salmi", "abraq", "salem", "jahra"]
+[road.khanjar]
+kind = "track"
+stops = ["qaysumah", "@46.8,28.4", "khanjar", "@47.65,28.42", "@48.1,28.42", "khafji"]
+[road.khanjar_n]
+kind = "track"
+stops = ["khanjar", "@47.5,28.7", "manaqish"]
+[road.coast]
+kind = "road"
+stops = ["@48.6,28.1", "khafji", "zour", "@48.2,28.95", "ahmadi", "kuwait"]
+[road.airport]
+kind = "road"
+stops = ["kuwait", "airport", "ahmadi"]
+[road.wafra]
+kind = "road"
+stops = ["wafra", "@47.98,28.8", "burgan", "ahmadi"]
+[road.wafra_s]
+kind = "track"
+stops = ["wafra", "@47.95,28.45"]
+[road.gudair]
+kind = "road"
+stops = ["wafra", "gudair", "jaber"]
+[road.jaber]
+kind = "road"
+stops = ["jaber", "@47.85,29.1", "airport"]
+[road.sixth]
+kind = "road"
+stops = ["airport", "@47.8,29.28", "jahra"]
+[road.manaqish]
+kind = "road"
+stops = ["manaqish", "jaber"]
+[road.manaqish_n]
+kind = "track"
+stops = ["manaqish", "@47.5,29.2", "salem"]
+[road.subiyah]
+kind = "road"
+stops = ["jahra", "@47.85,29.52", "subiyah"]
+[road.subiyah_n]
+kind = "track"
+stops = ["subiyah", "@47.95,29.8", "umm_qasr"]
+
+# --- Names on the map. ---
+# size: the height of the letters in hexes. They grow and fade with the zoom: the big ones are for the whole map.
+[name]
+kind = "place"
+size = 0.18
+[name.gulf]
+text = "PERSIAN GULF"
+kind = "sea"
+size = 1.3
+points = [[48.4, 29.25], [48.85, 28.9]]
+[name.bay]
+text = "Kuwait Bay"
+kind = "sea"
+size = 0.5
+points = [[47.76, 29.43], [47.98, 29.46]]
+[name.iraq]
+text = "IRAQ"
+kind = "region"
+size = 2.2
+points = [[44.6, 29.9], [46.0, 29.85]]
+[name.saudi]
+text = "SAUDI ARABIA"
+kind = "region"
+size = 1.9
+points = [[43.7, 28.75], [45.9, 28.2]]
+[name.kuwait]
+text = "KUWAIT"
+kind = "region"
+size = 1.1
+points = [[47.12, 29.18], [47.62, 29.18]]
+[name.iran]
+text = "IRAN"
+kind = "region"
+size = 1.3
+points = [[48.35, 30.75], [48.8, 30.72]]
+[name.hajarah]
+text = "Al-Hajarah"
+kind = "hills"
+size = 0.8
+points = [[43.6, 31.02], [44.4, 30.88]]
+[name.hammar]
+text = "Lake Hammar"
+kind = "sea"
+size = 0.45
+points = [[46.85, 30.79], [47.28, 30.75]]
+[name.batin]
+text = "Wadi al-Batin"
+size = 0.55
+points = [[46.3, 28.9], [46.62, 29.26]]
+[name.bubiyan]
+text = "Bubiyan"
+kind = "sand"
+size = 0.5
+points = [[48.1, 29.78], [48.3, 29.75]]
+[name.euphrates]
+text = "Euphrates"
+kind = "sea"
+size = 0.4
+points = [[45.6, 31.24], [45.95, 31.16]]
+[name.towers]
+text = "Kuwait Towers"
+size = 0.08
+points = [[48.003, 29.39]]
+# Its shaft was up, and work on it had stopped with the invasion. It was finished in 1993 as the Liberation Tower.
+[name.shaft]
+text = "Telecom tower"
+size = 0.08
+points = [[47.99, 29.366]]
+[name.ziggurat]
+text = "Ziggurat of Ur"
+size = 0.08
+points = [[46.103, 30.963]]
+[name.mina]
+text = "Mina al Ahmadi"
+size = 0.08
+points = [[48.155, 29.065]]
+[name.shatt]
+text = "Shatt al-Arab"
+kind = "sea"
+size = 0.35
+points = [[47.92, 30.5], [48.12, 30.44]]
+
+# The borders of 1990. The line between Iraq and Kuwait was marked on the ground only after the war.
+[border.iraq_saudi]
+kind = "frontier"
+points = [[42.783, 30.551], [44.692, 29.202], [46.357, 29.063], [46.532, 29.096]]
+[border.iraq_kuwait]
+kind = "frontier"
+points = [[46.532, 29.096], [46.712, 29.271], [46.853, 29.445], [47.145, 30.003], [47.358, 30.092], [47.674, 30.098], [47.731, 30.089], [47.948, 29.994]]
+[border.kuwait_saudi]
+kind = "frontier"
+points = [[46.532, 29.096], [47.433, 28.995], [47.433, 28.995], [47.494, 28.904], [47.55, 28.771], [47.582, 28.631], [47.668, 28.534], [48.433, 28.54]]
+[border.iraq_iran]
+kind = "frontier"
+points = [[48.119, 30.451], [48.014, 30.464], [48.012, 30.989], [47.673, 30.995], [47.679, 31.408], [47.837, 31.784], [47.678, 31.995]]
+# The railway from Baghdad to Basra. Its bridges were down.
+[border.railway]
+kind = "rail"
+points = [[44.95, 31.46], [45.25, 31.36], [45.7, 31.12], [46.08, 30.98], [46.5, 30.74], [46.9, 30.6], [47.3, 30.5], [47.6, 30.45], [47.76, 30.5]]
+
+[sheet]
+title = "THE GULF"
+under = "KUWAIT AND SOUTHERN IRAQ"
+scale = "SCALE 1:500,000"
+corners = ["IRAQ", "JANUARY 1991"]
+notes = [
+  "Drawn from satellite pictures. Few tracks are shown, and most ground carries tracked vehicles anywhere.",
+  "Sand and the berm move with the wind. Steer by satellite navigation where a set can be had.",
+  "Bridges over the Euphrates and the Shatt al-Arab are down. Pontoons are not shown.",
+]

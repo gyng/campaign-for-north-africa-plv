@@ -1,0 +1,91 @@
+# Tanks, rated to fit beside those of the other theatres, whose ratings go back to the 1979 charts. All of these are our
+# estimates. The units themselves are in campaign.toml. A point is about 100 men who fight, five tanks or two batteries. new
+[unit]
+tank = "none"
+size = 5
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# 120 mm gun, and thermal sights that saw a hot engine through sand and smoke at 2,500 metres. It also burned the most fuel.
+[tank.abrams]
+name = "M1A1 Abrams"
+gun = 20
+armour = 18
+attack = 14
+defence = 12
+fuel = 5
+wear = 0.6
+# The Marines' tank, with reactive armour bolted on. Their 2nd Division had borrowed some M1A1s.
+[tank.m60]
+name = "M60A1"
+gun = 11
+armour = 9
+attack = 8
+defence = 7
+fuel = 3
+wear = 1
+[tank.challenger]
+name = "Challenger 1"
+gun = 19
+armour = 18
+attack = 13
+defence = 12
+fuel = 4
+wear = 0.9
+# Wheels and a 105 mm gun: fast on the road, thin everywhere.
+[tank.amx10]
+name = "AMX-10 RC and AMX-30"
+gun = 11
+armour = 5
+attack = 8
+defence = 4
+fuel = 2
+wear = 0.7
+[tank.amx30]
+name = "AMX-30"
+gun = 11
+armour = 6
+attack = 7.5
+defence = 5
+fuel = 3
+wear = 1.1
+# The Guard's tank, and that of two army divisions. Its sights saw as far as a man does, and in the sand that was not far.
+[tank.t72]
+name = "T-72"
+gun = 11
+armour = 9
+attack = 7
+defence = 6
+fuel = 3
+wear = 1.2
+[tank.t62]
+name = "T-62"
+gun = 9
+armour = 7
+attack = 6
+defence = 5
+fuel = 3
+wear = 1.3
+[tank.t55]
+name = "T-55"
+gun = 8
+armour = 6
+attack = 5
+defence = 4.5
+fuel = 3
+wear = 1.3
+# The Yugoslav T-72, which the Kuwaitis had ordered before the invasion.
+[tank.m84]
+name = "M-84"
+gun = 11
+armour = 9
+attack = 7.5
+defence = 6
+fuel = 3
+wear = 1.1

@@ -1,7 +1,7 @@
 //! Everything tunable, read from `data/*.toml`. The files are built in, and `load` swaps in others
 //! while the program runs, so a new number needs no compiler. Notes on each number are in the files.
 mod doc;
-use crate::event::{EventRow, Names};
+use crate::event::{EventRow, Names, Term};
 use doc::Doc;
 pub(crate) use doc::Table;
 use std::cell::Cell;
@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 14] = [
+const THEATRES: [(&str, &str); 15] = [
     (
         "africa",
         files!(
@@ -148,6 +148,10 @@ const THEATRES: [(&str, &str); 14] = [
             "normandy/units",
             "normandy/campaign"
         ),
+    ),
+    (
+        "gulf",
+        files!("gulf/theatre", "gulf/map", "gulf/units", "gulf/campaign"),
     ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
@@ -585,6 +589,16 @@ pub struct Scenario {
     /// Towns whose worth, or whose port, is not what the map says: a row of `towns`, and the number.
     pub worth: Vec<(usize, f32)>,
     pub level: Vec<(usize, f32)>,
+    /// What each line of `results` asks for, all of it together.
+    pub needs: Vec<Vec<Need>>,
+}
+/// One thing that a result asks for.
+#[derive(Clone, Debug)]
+pub enum Need {
+    /// The first side holds so many of these towns, rows of `towns`.
+    Towns(usize, Vec<usize>),
+    /// One of these conditions of an event is true at the end.
+    Facts(Vec<Term>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -872,23 +886,21 @@ impl Rules {
         one("squadron")?;
         one("band")?;
         one("event")?;
+        let names = |scenario: usize| {
+            let (towns, units, event_row, own) = (&towns, &units, &event_row, &own);
+            let mine = move |u: &UnitRow, name: &str| u.scenario == scenario && u.key == name;
+            Names {
+                town: Box::new(|name| towns.iter().position(|(k, _)| k == name)),
+                unit: Box::new(move |name| units.iter().position(|u| mine(u, name))),
+                event: Box::new(move |name| event_row(scenario, name)),
+                squadron: Box::new(move |name| {
+                    own("squadron").position(|s| s.0 == scenario && s.1 == name)
+                }),
+            }
+        };
         let happenings = events.iter().map(|(scenario, key, table)| {
-            let unit = |name: &str| {
-                let mine = |u: &UnitRow| u.scenario == *scenario && u.key == name;
-                units.iter().position(mine)
-            };
-            let names = Names {
-                town: &|name| towns.iter().position(|(k, _)| k == name),
-                unit: &unit,
-                event: &|name| event_row(*scenario, name),
-                squadron: &|name| own("squadron").position(|s| s.0 == *scenario && s.1 == name),
-            };
-            EventRow::read(
-                &doc.table(&["event", table])?,
-                *scenario,
-                key.clone(),
-                &names,
-            )
+            let table = doc.table(&["event", table])?;
+            EventRow::read(&table, *scenario, key.clone(), &names(*scenario))
         });
         let happenings = happenings.collect::<Result<Vec<_>, String>>()?;
         let bands = own("band")
@@ -919,14 +931,28 @@ impl Rules {
                 .axis
                 .iter()
                 .chain(&s.towns)
-                .chain(s.results.iter().flatten())
                 .chain(s.beaten.iter().flatten())
             {
-                let list = town.split_once(" of ").map_or(town.as_str(), |(_, l)| l);
-                for t in list.split(' ') {
-                    row(table, t)?;
-                }
+                row(table, town)?;
             }
+            let scenario = scenes.iter().position(|(k, _)| k == key).unwrap_or(0);
+            let need = |text: &String| -> Result<Need, String> {
+                let all = |list: &str| -> Result<Vec<usize>, String> {
+                    list.split(' ').map(|t| row(table, t)).collect()
+                };
+                if let Some((many, list)) = text.split_once(" of ") {
+                    let many = many.parse().map_err(|_| format!("[{table}] `{text}`"))?;
+                    return Ok(Need::Towns(many, all(list)?));
+                }
+                if !text.contains(' ') {
+                    return Ok(Need::Towns(1, all(text)?));
+                }
+                Term::any(text, &names(scenario))
+                    .map(Need::Facts)
+                    .map_err(|part| format!("[{table}] `{part}` is not a condition"))
+            };
+            let needs = s.results.iter().map(|line| line.iter().map(need).collect());
+            let needs = needs.collect::<Result<Vec<Vec<Need>>, String>>()?;
             Ok(Scenario {
                 key: key.clone(),
                 row: s,
@@ -936,6 +962,7 @@ impl Rules {
                     .collect::<Result<_, _>>()?,
                 worth: changes(format!("worth.{key}"))?,
                 level: changes(format!("level.{key}"))?,
+                needs,
             })
         });
         let scenarios = scenarios.collect::<Result<_, String>>()?;

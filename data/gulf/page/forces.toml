@@ -1,0 +1,110 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# The infantry of an armoured division rode beside its tanks. Our M60 and AMX-30 are the hull and turret of the M48, and the M-84
+# is the T-72 that Yugoslavia built.
+[tank]
+"M1A1 Abrams" = ["abrams", "abrams", "bradley"]
+M60A1 = ["m48", "m48", "m113"]
+"Challenger 1" = ["challenger", "challenger", "warrior"]
+"AMX-10 RC and AMX-30" = ["amx10", "amx10", "m48"]
+AMX-30 = ["m48", "m113"]
+T-72 = ["t72", "t72", "bmp1"]
+T-62 = ["t62", "t62", "bmp1"]
+T-55 = ["t54", "t54", "t54", "bmp1"]
+M-84 = "t72"
+
+# Fuel was half of all that was driven. A-10s and F-15Es did much of the work near the ground, and the B-52s of 1972 came again.
+[[force]]
+nation = "american"
+truck = ["humvee", "hemtt"]
+gun = ["m109", "m270"]
+at = "humveeTow"
+car = "bradley"
+man = "kevlar"
+supply = ["hemttFuel", "hemtt"]
+fighter = "strikeEagle"
+bomber = "warthog"
+heavy = "greyFortress"
+fleet = "carolina"
+cargo = "ship"
+helis = ["blackHawk", "blackHawk", "chinook", "blackHawk", "blackHawk", "apache"]
+
+# What the airborne divisions had, and the Marines, was towed.
+[[force]]
+nation = "american"
+named = "Airborne|Marine"
+truck = "humvee"
+gun = "m198"
+car = "humveeTow"
+
+[[force]]
+nation = "commonwealth"
+truck = "hemtt"
+gun = ["m109", "m270"]
+at = "warrior"
+car = "scorpion"
+man = "kevlar"
+supply = ["hemttFuel", "hemtt"]
+fighter = "strikeEagle"
+bomber = "warthog"
+fleet = "frigate"
+
+[[force]]
+nation = "commonwealth"
+people = "french"
+gun = "m198"
+at = "milan"
+car = "amx10"
+
+# The Arab armies had American carriers, and the Syrians Soviet ones.
+[[force]]
+nation = "american"
+people = "saudi"
+truck = "m113"
+gun = "m109"
+at = "m113"
+car = "m113"
+man = "soldado"
+
+[[force]]
+nation = "american"
+people = "egyptian"
+truck = "m113"
+gun = "m109"
+at = "m113"
+car = "m113"
+man = "soldado"
+
+[[force]]
+nation = "american"
+people = "kuwaiti"
+truck = "bmp1"
+gun = "m109"
+at = "bmp1"
+car = "bmp1"
+man = "soldado"
+
+[[force]]
+nation = "american"
+people = "syrian"
+truck = "bmp1"
+gun = "m46"
+at = "bmp1"
+car = "bmp1"
+man = "soldado"
+
+# None of the aircraft of Iraq took part.
+[[force]]
+nation = "iraqi"
+truck = "ural"
+gun = "m46"
+at = "recoilless"
+car = "bmp1"
+man = "soldado"
+supply = "ural"
+fighter = "mig21"
+bomber = "mig21"
+fleet = "patrol"
+cargo = "ship"

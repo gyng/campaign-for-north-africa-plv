@@ -500,7 +500,9 @@ battery = 0.15
 # line of `when` is true, and then it does every line of `does`. A side is 0 or 1. See `event.rs`. new
 #   when: "stage 3.5" has come, "holds 0 TOWN..." all of them, "lost 1 TOWN..." one of them or more, "near 0 TOWN 2" somebody
 #   within two hexes, "gone UNIT", "beaten 1 0.4" two fifths of all that came, "after EVENT", "without EVENT",
-#   "wings 1 sea 1.5" at least so many wings at work there, after enemy cover and weather. " or " joins two of these.
+#   "wings 1 sea 1.5" at least so many wings at work there, after enemy cover and weather, "down 2 UNIT..." two of them or
+#   more are lost, broken, shut in by the enemy or below half of their strength. " or " joins two of these.
+#   A line of `results` can ask for the same things, beside towns, as they are at the end.
 #   does: "wings 0 4", "trucks 0 20" once, "trucks_new 0 5" in every stage from now on, "inflow 0 0.5" of the usual supplies,
 #   "rest 0 6" the computer only holds for six stages, "send UNIT..." those with `waits`, "break PLACE 4" no bridge, road or
 #   railway there for four stages, "mend PLACE", "helis 0 -4" four helicopters fewer, "harm 0 PLACE 0.2" a fifth

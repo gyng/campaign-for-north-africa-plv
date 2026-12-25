@@ -4,7 +4,7 @@ use crate::air::{Mission, JOBS, MISSIONS};
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
-use crate::unit::{Unit, MEN};
+use crate::unit::{State, Unit, MEN};
 
 /// One condition.
 #[derive(Clone, Debug)]
@@ -27,6 +27,9 @@ pub enum Term {
     Without(usize),
     /// A side has so many wings on a job, after what the enemy's cover and the weather take off them.
     Wings(usize, Mission, f32),
+    /// So many of these units are lost, broken, shut in by the enemy, or below half of their strength. They are rows of
+    /// `Rules::units`.
+    Down(usize, Vec<usize>),
 }
 
 /// One thing that it does.
@@ -79,11 +82,13 @@ pub struct EventRow {
 
 /// What the names in an event stand for.
 pub struct Names<'a> {
-    pub town: &'a dyn Fn(&str) -> Option<usize>,
-    pub unit: &'a dyn Fn(&str) -> Option<usize>,
-    pub event: &'a dyn Fn(&str) -> Option<usize>,
-    pub squadron: &'a dyn Fn(&str) -> Option<usize>,
+    pub town: Find<'a>,
+    pub unit: Find<'a>,
+    pub event: Find<'a>,
+    pub squadron: Find<'a>,
 }
+/// Finds the row of a name.
+pub type Find<'a> = Box<dyn Fn(&str) -> Option<usize> + 'a>;
 
 fn number<T: std::str::FromStr>(word: Option<&&str>) -> Option<T> {
     word.and_then(|w| w.parse().ok())
@@ -98,6 +103,11 @@ fn all(words: &[&str], find: &dyn Fn(&str) -> Option<usize>) -> Option<Vec<usize
 }
 
 impl Term {
+    /// Reads conditions of which one has to be true, with " or " between them.
+    pub(crate) fn any(line: &str, names: &Names) -> Result<Vec<Term>, String> {
+        let one = |part: &str| Term::read(part, names).ok_or(part.to_string());
+        line.split(" or ").map(one).collect()
+    }
     fn read(text: &str, names: &Names) -> Option<Term> {
         let words: Vec<&str> = text.split_whitespace().collect();
         let (&what, rest) = words.split_first()?;
@@ -105,11 +115,11 @@ impl Term {
         let (term, takes) = match what {
             "stage" => (Term::Stage(number(rest.first())?), 1),
             "holds" => (
-                Term::Holds(side(rest.first())?, all(many, names.town)?),
+                Term::Holds(side(rest.first())?, all(many, &names.town)?),
                 rest.len(),
             ),
             "lost" => (
-                Term::Lost(side(rest.first())?, all(many, names.town)?),
+                Term::Lost(side(rest.first())?, all(many, &names.town)?),
                 rest.len(),
             ),
             "near" => {
@@ -131,6 +141,10 @@ impl Term {
                     3,
                 )
             }
+            "down" => (
+                Term::Down(number(rest.first())?, all(many, &names.unit)?),
+                rest.len(),
+            ),
             _ => return None,
         };
         (rest.len() == takes).then_some(term)
@@ -149,7 +163,7 @@ impl Act {
             "trucks_new" => (Act::TrucksNew(of?, number(much)?), 2),
             "inflow" => (Act::Inflow(of?, number(much)?), 2),
             "rest" => (Act::Rest(of?, number(much)?), 2),
-            "send" => (Act::Send(all(rest, names.unit)?), rest.len()),
+            "send" => (Act::Send(all(rest, &names.unit)?), rest.len()),
             "break" => (Act::Break(place(rest.first()?)?, number(much)?), 2),
             "mend" => (Act::Mend(place(rest.first()?)?), 1),
             "helis" => (Act::Helis(of?, number(much)?), 2),
@@ -176,10 +190,9 @@ impl EventRow {
         names: &Names,
     ) -> Result<Self, String> {
         let bad = |line: &str, what: &str| format!("[event {key}] `{line}` is not {what}");
-        let when = t.get::<Vec<String>>("when")?.into_iter().map(|line| {
-            let one = |part: &str| Term::read(part, names).ok_or(bad(part, "a condition"));
-            line.split(" or ").map(one).collect()
-        });
+        let when = t.get::<Vec<String>>("when")?.into_iter();
+        let when =
+            when.map(|line| Term::any(&line, names).map_err(|part| bad(&part, "a condition")));
         let when: Vec<Vec<Term>> = when.collect::<Result<_, String>>()?;
         let acts = t.get::<Vec<String>>("does")?.into_iter();
         let acts = acts.map(|line| Act::read(&line, names).ok_or(bad(&line, "something to do")));
@@ -300,7 +313,7 @@ impl Game {
     pub fn happened(&self, event: usize) -> bool {
         self.course.done[event]
     }
-    fn holds_true(&self, term: &Term) -> bool {
+    pub(crate) fn holds_true(&self, term: &Term) -> bool {
         match term {
             Term::Stage(at) => self.stage() as f32 + self.stage_part() >= *at,
             Term::Holds(side, towns) => towns.iter().all(|&t| self.owner[t] == *side),
@@ -318,11 +331,22 @@ impl Game {
             Term::Beaten(side, share) => {
                 let left = self.units.iter().filter(|u| !u.gone && u.side == *side);
                 let left: f32 = left.map(|u| u.force.iter().sum::<f32>()).sum();
-                left <= self.arrived[*side] * (1.0 - share)
+                // Before a war starts nobody is there, and nobody is beaten.
+                let came = self.arrived[*side];
+                came > 0.0 && left <= came * (1.0 - share)
             }
             Term::After(event) => self.course.done[*event],
             Term::Without(event) => !self.course.done[*event],
             Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
+            Term::Down(many, rows) => {
+                let down = |row: &&usize| {
+                    let mut there = self.units.iter().filter(|u| u.row == **row).peekable();
+                    let weak = |u: &Unit| u.points() < u.full_points() * 0.5;
+                    let out = |u: &Unit| u.gone || u.ringed || u.state == State::Broken || weak(u);
+                    there.peek().is_some() && there.all(out)
+                };
+                rows.iter().filter(down).count() >= *many
+            }
         }
     }
     /// Says whether it changed the roads.

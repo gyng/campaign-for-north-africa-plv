@@ -1,0 +1,31 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed.
+# Photographs are in photos.toml.
+
+# After the US Army's history, The Whirlwind War, and the articles on Wikipedia about the order of battle, the battles and
+# the people. The general of a division, or of an Iraqi corps, stands with one of its units: which one is in doubts.toml.
+# Units whose commander none of these names are left out.
+[people.gulf]
+axis = { name = "Norman Schwarzkopf", rank = "General" }
+daguet = { name = "Bernard Janvier", rank = "Brigadier General", under = "Michel Roquejeoffre, French forces" }
+abn82 = { name = "James Johnson", rank = "Major General", under = "Gary Luck, XVIII Airborne Corps" }
+abn101a = { name = "Binford Peay", rank = "Major General", under = "Gary Luck, XVIII Airborne Corps" }
+inf24a = { name = "Barry McCaffrey", rank = "Major General", under = "Gary Luck, XVIII Airborne Corps" }
+inf24b = { name = "Paul Kern", rank = "Colonel", under = "Barry McCaffrey, 24th Infantry Division" }
+acr3 = { name = "Douglas Starr", rank = "Colonel", under = "Gary Luck, XVIII Airborne Corps" }
+acr2 = { name = "Leonard Holder", rank = "Colonel", under = "Frederick Franks, VII Corps" }
+arm1a = { name = "Ronald Griffith", rank = "Major General", under = "Frederick Franks, VII Corps" }
+arm1b = { name = "Montgomery Meigs", rank = "Colonel", under = "Ronald Griffith, 1st Armored Division" }
+arm3a = { name = "Paul Funk", rank = "Major General", under = "Frederick Franks, VII Corps" }
+inf1a = { name = "Thomas Rhame", rank = "Major General", under = "Frederick Franks, VII Corps" }
+inf1b = { name = "Anthony Moreno", rank = "Colonel", under = "Thomas Rhame, 1st Infantry Division" }
+inf1c = { name = "David Weisman", rank = "Colonel", under = "Thomas Rhame, 1st Infantry Division" }
+uk7 = { name = "Patrick Cordingley", rank = "Brigadier", under = "Rupert Smith, 1st Armoured Division" }
+uk4 = { name = "Christopher Hammerbeck", rank = "Brigadier", under = "Rupert Smith, 1st Armoured Division" }
+cav1 = { name = "John Tilelli", rank = "Major General", under = "Frederick Franks, VII Corps" }
+mar1 = { name = "James Myatt", rank = "Major General", under = "Walter Boomer, I Marine Expeditionary Force" }
+mar2 = { name = "William Keys", rank = "Major General", under = "Walter Boomer, I Marine Expeditionary Force" }
+tiger = { name = "John Sylvester", rank = "Colonel", under = "William Keys, 2nd Marine Division" }
+commonwealth = { name = "Hussein Rashid Mohammed", rank = "Lieutenant General" }
+mech1 = { name = "Iyad Khalil Zaki", rank = "Major General" }
+arm3iq = { name = "Salah Aboud Mahmoud", rank = "Major General" }
+hammurabi = { name = "Iyad Futayyih al-Rawi", rank = "Lieutenant General" }

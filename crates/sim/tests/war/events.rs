@@ -95,6 +95,9 @@ fn bad_words_in_an_event_are_found_when_the_data_is_read() {
         ("when", r#"["lost 1 atlantis"]"#),
         ("when", r#"["holds 2 manila"]"#),
         ("when", "[]"),
+        ("when", r#"["down many ija16"]"#),
+        ("when", r#"["down 1 nobody"]"#),
+        ("when", r#"["down 1"]"#),
         ("does", r#"["wings 0"]"#),
         ("does", r#"["send nobody"]"#),
         ("does", r#"["dance 1 2"]"#),
@@ -176,4 +179,70 @@ fn ground_that_hides_is_seen_only_from_close_by() {
         assert!(near, "hex {hex} is seen from too far");
     }
     assert!(hidden > 0, "nobody stands in such ground");
+}
+
+const GUARD: [&str; 7] = [
+    "tawakalna",
+    "medina",
+    "hammurabi",
+    "nebuchadnezzar",
+    "adnan",
+    "alfaw",
+    "saiqa",
+];
+
+#[test]
+fn a_result_can_ask_for_more_than_towns() {
+    let mut g = quiet("gulf");
+    let hold = |g: &mut Game, town: &str| {
+        let town = g.map.town(place(g, town)).unwrap();
+        g.owner[town] = 0;
+    };
+    for town in ["kuwait", "jahra"] {
+        hold(&mut g, town);
+    }
+    assert_eq!(g.standing(), -1);
+    let guard = |g: &Game, key: &str| {
+        let mine = |u: &cna_sim::Unit| rules().units[u.row].key == key;
+        g.units.iter().position(mine).unwrap()
+    };
+    // Gone, broken, shut in or bled white: each is one division less.
+    let lost = guard(&g, GUARD[0]);
+    g.units[lost].gone = true;
+    assert_eq!(g.standing(), 1);
+    let broken = guard(&g, GUARD[1]);
+    g.units[broken].state = State::Broken;
+    assert_eq!(g.standing(), 2);
+    g.units[broken].state = State::Resting;
+    assert_eq!(g.standing(), 1);
+    let shut = guard(&g, GUARD[2]);
+    g.units[shut].ringed = true;
+    assert_eq!(g.standing(), 2);
+    g.units[shut].ringed = false;
+    assert_eq!(g.standing(), 1);
+    let weak = guard(&g, GUARD[3]);
+    let force = &mut g.units[weak].force;
+    *force = force.map(|points| points * 0.45);
+    assert_eq!(g.standing(), 2);
+    // The way out has to be shut too.
+    hold(&mut g, "safwan");
+    assert_eq!(g.standing(), 3);
+    // It was dear, so it is not the best of all.
+    let heavy = event(&g, "heavy");
+    assert!(!g.happened(heavy));
+    g.course.done[heavy] = true;
+    assert_eq!(g.standing(), 2);
+}
+
+#[test]
+fn bad_words_in_a_result_are_found_when_the_data_is_read() {
+    for line in [
+        "atlantis",
+        "2 of kuwait atlantis",
+        "down 1 nobody",
+        "some of kuwait",
+    ] {
+        let change = format!(r#"scenario.gulf.results=[["{line}"]]"#);
+        assert!(cna_sim::data::load(None, &[change]).is_err(), "{line}");
+    }
 }

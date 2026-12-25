@@ -1,0 +1,118 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Iraq has the brown counters, and its arrows are red like those of any second side.
+
+# American vehicles of the VII Corps came from Germany in green, and most were painted sand on the quays. The Iraqi army painted
+# its own a darker sand.
+[dress.paint]
+american = "#c9b28a"
+commonwealth = "#c4a878"
+iraqi = "#b3a27a"
+
+[dress.uniform]
+american = "#b8a684"
+commonwealth = "#b8a27a"
+iraqi = "#7f7c58"
+
+# The desert west of Kuwait at the end of a wet February: grey-brown gravel, as flat as a floor, with a breath of green in the
+# hollows, pale sand, white salt by the coast, and beyond it all the palms and the reeds of the Euphrates.
+[land.gravel]
+water = { shallow = "#6fa8a0", deep = "#27586b", foam = "#efeadb" }
+ground = [
+  "#477f8e",
+  "#c9b38a",
+  "#b3a282",
+  "#a08c68",
+  "#8a7a5c",
+  "#dcbd85",
+  "#b9b795",
+  "#73874f",
+  "#8f7f62",
+  "#b5a47c",
+  "#5e7340",
+  "#6f7f4a",
+  "#8fa25c",
+  "#5b8790",
+]
+bounce = "#8a7552"
+[land.gravel.land]
+plainA = "#cdb891"
+plainB = "#b39c74"
+stonyA = "#b7a688"
+stonyB = "#978569"
+hillA = "#a8926c"
+hillB = "#94805f"
+duneA = "#e3c48d"
+duneB = "#caa267"
+saltA = "#8f9a62"
+saltB = "#6d7548"
+fieldA = "#7f9450"
+fieldB = "#a39a5e"
+fieldC = "#647a42"
+rockA = "#bba888"
+rockB = "#7f6d55"
+beachA = "#e2d6b8"
+scrubA = "#8a8659"
+greenA = "#75794a"
+roadA = "#5b5751"
+trackA = "#86694a"
+streetA = "#d6c39d"
+[land.gravel.flora]
+palm = "#6f8d42"
+palmDry = "#a08a52"
+trunk = "#78614a"
+juniper = "#69753f"
+olive = "#87925f"
+thorn = "#93905c"
+stone = "#9c8b6f"
+[land.gravel.town]
+walls = ["#efe5cf", "#e2d3b4", "#d8c8a6", "#f4ecdb"]
+roof = "#c8bb9c"
+tile = "#a87a5a"
+shade = "#50555a"
+mole = "#b8ae98"
+green = "#6d9a90"
+iron = "#5c5b56"
+[land.gravel.green]
+lie = [0.35, 0.55]
+rock = 0.9
+wooded = [0, 0]
+firs = 0
+bamboo = 0
+tilled = 0
+flooded = 0.45
+ripe = 0
+crops = [0.45, 0.6, 0.85]
+edges = 0.006
+groves = { rows = false, share = 0 }
+broad = 0.9
+spring = 0
+avenues = 0
+farms = 0
+seasons = false
+arid = true
+[land.gravel.green.colours]
+jungleA = "#6f8d42"
+jungleB = "#87994e"
+woodA = "#6b8440"
+woodB = "#8b9654"
+gloom = "#3a4427"
+groveA = "#6f8842"
+groveB = "#94945c"
+riceA = "#7e9354"
+riceB = "#a8a066"
+riceC = "#7f978a"
+bund = "#8c8258"
+ploughed = "#9a815c"
+ditch = "#56684a"
+riverA = "#8c9a7c"
+riverB = "#54746c"
+bank = "#8a9160"
+brook = "#6f8f86"
+[land.gravel.green.plots]
+wide = 6
+blocks = 7
+across = 6
+along = 3
+turned = 0.6
+bent = 0.1

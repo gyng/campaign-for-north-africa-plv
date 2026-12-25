@@ -1,0 +1,69 @@
+# The photographs of these people, all free to use, with the licence as it stands on their pages. The files are in
+# web/public/people. The pictures of Hussein Rashid and Iyad Futayyih on Commons are official portraits that somebody
+# put there as his own work, so we do not use them. In the picture with Janvier we could not tell which man is he.
+
+[photo."Norman Schwarzkopf"]
+file = "schwarzkopf.webp"
+credit = "SSGT Charles Regner, US armed forces"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Schwarzkopf_showing_his_key_to_New_York_City.jpg"
+
+[photo."James Johnson"]
+file = "johnson.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:James_H._Johnson_Jr.,_LTG,_US_Army_(1992).jpg"
+
+[photo."Binford Peay"]
+file = "peay.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Binford_Peay,_official_military_photo,_1991.jpg"
+
+[photo."Barry McCaffrey"]
+file = "mccaffrey.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MGEN_Barry_R._McCaffrey,_USA_(uncovered).jpg"
+
+[photo."Paul Kern"]
+file = "kern.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Brig._GEN._Paul_J._Kern,_USA_(uncovered).jpg"
+
+[photo."Paul Funk"]
+file = "funk.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Portrait_of_U.S._Army_Maj._Gen._Paul_E._Funk.jpg"
+
+[photo."Thomas Rhame"]
+file = "rhame.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Portrait_of_Maj._Gen._Thomas_G._Rhame,_USA.jpg"
+
+[photo."John Tilelli"]
+file = "tilelli.webp"
+credit = "Russell Roederer, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MAJ._GEN._John_H._Tilelli_Jr.,_USA_(uncovered).jpg"
+
+[photo."William Keys"]
+file = "keys.webp"
+credit = "US Marine Corps"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Keys_WM_LTG.jpg"
+
+[photo."John Sylvester"]
+file = "sylvester.webp"
+credit = "Scott Davis, US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Portrait_of_U.S._Army_Brig._Gen._John_B._Sylvester.jpg"
+
+[photo."Salah Aboud Mahmoud"]
+file = "salah.webp"
+credit = "Unknown Iraqi photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Salah_Aboud_Mahmoud_(Cropped).jpg"

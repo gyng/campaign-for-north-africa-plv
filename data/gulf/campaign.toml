@@ -1,0 +1,1158 @@
+# From H-hour on 24 February 1991 to the talks at Safwan on 3 March. All of it is new.
+# Who was there, and when it got where: The Whirlwind War, the US Army's history (F. N. Schubert and T. L. Kraus, ed.), chapter 8,
+# https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm, and on Wikipedia
+# https://en.wikipedia.org/wiki/Liberation_of_Kuwait_campaign, its order of battle, and the article of each battle. A point is about
+# a hundred men who fight, five tanks or two batteries. Six weeks of bombing had come first: the Iraqi divisions stand here at the
+# strength that they had left, which nobody knows to better than a third. Most of their places are to within ten kilometres.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+weather = [0.8, 0, 0.1, 0.1]
+# Showers and low cloud on the 24th and 25th, a sandstorm on the 26th, and clear sky from the 27th on.
+seasons = [[0, 0.62, 0, 0, 0.38], [10, 0.3, 0, 0.6, 0.1], [15, 0.85, 0, 0.05, 0.1]]
+dug = [0, 1]
+# The Iraqi army was tied to its holes: it had hardly any orders and no eyes. The Guard turned to the west on the second day.
+sit = [1, 36]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+# Two belts of mines from the sea to the Wadi al-Batin, and none in the open desert to the west of it.
+mines = [[], ["@48.3,28.62", "@48.18,28.62", "@48.05,28.62", "@47.93,28.63", "@47.8,28.63", "@47.7,28.68", "@47.62,28.78", "@47.55,28.95", "@47.42,29.06", "@47.3,29.08", "@47.15,29.1", "@47.0,29.12", "@46.88,29.14", "@46.4,29.18", "@46.25,29.16", "@46.1,29.16"]]
+takes_rest = false
+gives_up = 6
+beaten = [["hafar", "echo", "khanjar", "khafji", "rafha"], []]
+
+[scenario.gulf]
+name = "Gulf 1991"
+about = "Free Kuwait, and go round through the empty desert to cut off the Republican Guard before it is back over the Euphrates. Nobody can stop your tanks but their own thirst. Or hold on with a bombed army, and get the Guard out."
+from = "1991-02-24"
+to = "1991-03-03"
+stages = 36
+goal = ["Take Kuwait City and catch the Republican Guard", "Hold Kuwait City, or bring the Republican Guard out"]
+axis = ["rafha", "echo", "hafar", "qaysumah", "ruqi", "khanjar", "khafji"]
+results = [["kuwait", "jahra", "safwan", "down 2 tawakalna medina hammurabi nebuchadnezzar adnan alfaw saiqa", "without heavy"],
+  ["kuwait", "down 2 tawakalna medina hammurabi nebuchadnezzar adnan alfaw saiqa"],
+  ["kuwait", "down 1 tawakalna medina hammurabi nebuchadnezzar adnan alfaw saiqa"],
+  ["kuwait"],
+  ["1 of jahra airport ahmadi burgan jalibah busayyah tallil"]]
+endings = ["Kuwait is free, the way out at Safwan is shut, and two divisions or more of the Republican Guard are lost, shut in or broken. It cost the Coalition little.",
+  "Kuwait is free, and two divisions or more of the Republican Guard are lost, shut in or broken. But others got away, or the price was high.",
+  "Kuwait is free. One division of the Republican Guard is gone, and the rest got over the river.",
+  "Kuwait is free, but the Republican Guard got away whole, and Baghdad will need it.",
+  "The Coalition stands deep in the desert, but Kuwait City is still in Iraqi hands.",
+  "The attack has failed. Iraq holds Kuwait."]
+trucks = [900, 130]
+wings = [20, 0]
+helis = [110, 0]
+
+[level.gulf]
+kuwait = 0
+umm_qasr = 0
+
+# What lay along the pipeline road.
+[stock.gulf.rafha]
+side = 0
+base = "edge"
+at = "rafha"
+goods = [2200, 2500, 2000, 300]
+[stock.gulf.echo]
+side = 0
+base = "edge"
+at = "echo"
+goods = [4500, 5000, 4000, 300]
+[stock.gulf.hafar]
+side = 0
+base = "edge"
+at = "hafar"
+goods = [3500, 5000, 4000, 300]
+[stock.gulf.khanjar]
+side = 0
+base = "edge"
+at = "khanjar"
+goods = [2200, 3500, 2500, 300]
+[stock.gulf.khafji]
+side = 0
+base = "edge"
+at = "khafji"
+goods = [1200, 2000, 1500, 300]
+# Fuel for the helicopters and lorries of the 101st, flown to the middle of the desert on the first morning.
+[stock.gulf.cobra]
+side = 0
+base = "air"
+at = "cobra"
+goods = [500, 500, 300, 100]
+# What six weeks of bombing had left in the Iraqi depots, and the one road from the north.
+[stock.gulf.qurnah]
+side = 1
+base = "edge"
+at = "@47.4,31.39"
+goods = [900, 1500, 5500, 200]
+[stock.gulf.kut]
+side = 1
+base = "edge"
+at = "@46.2,31.39"
+goods = [300, 600, 600, 100]
+[stock.gulf.zubayr]
+side = 1
+base = "field"
+at = "zubayr"
+goods = [1400, 5000, 2500, 200]
+[stock.gulf.basra]
+side = 1
+base = "field"
+at = "basra"
+goods = [600, 2500, 3500, 300]
+[stock.gulf.rumaila]
+side = 1
+base = "field"
+at = "rumaila"
+goods = [700, 3000, 1200, 200]
+[stock.gulf.jahra]
+side = 1
+base = "field"
+at = "jahra"
+goods = [450, 2500, 1200, 200]
+[stock.gulf.kuwait]
+side = 1
+base = "field"
+at = "kuwait"
+goods = [300, 3000, 2000, 300]
+[stock.gulf.burgan]
+side = 1
+base = "field"
+at = "burgan"
+goods = [200, 1500, 600, 100]
+[stock.gulf.salem]
+side = 1
+base = "field"
+at = "salem"
+goods = [200, 1500, 700, 100]
+[stock.gulf.wadi]
+side = 1
+base = "field"
+at = "@46.75,29.55"
+goods = [250, 1500, 600, 100]
+[stock.gulf.nasiriyah]
+side = 1
+base = "field"
+at = "nasiriyah"
+goods = [200, 800, 700, 100]
+[stock.gulf.salman]
+side = 1
+base = "field"
+at = "salman"
+goods = [40, 400, 200, 50]
+[stock.gulf.busayyah]
+side = 1
+base = "field"
+at = "busayyah"
+goods = [100, 800, 300, 50]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# The bridges on the roads from Baghdad were down. What a pontoon carried came by night.
+[event.gulf.air_war]
+when = ["stage 0"]
+does = ["inflow 1 0.055"]
+# Tawakalna, the 12th Armoured and other brigades turned to face the west in the night to the 26th.
+[event.gulf.screen]
+when = ["stage 6 or lost 1 busayyah"]
+tell = "Brigades of the Republican Guard leave their holes and form a line across the desert, facing west."
+head = "Guard turns to face west"
+at = "ridge"
+good = 1
+# Baghdad radio gave the order to leave Kuwait early on 26 February.
+[event.gulf.withdraw]
+when = ["stage 10.3 or lost 1 jahra kuwait airport", "stage 5"]
+tell = "Baghdad orders its army out of Kuwait. The divisions there are to go back to Basra as best they can."
+head = "Baghdad orders retreat from Kuwait"
+at = "basra"
+good = 0
+[event.gulf.heavy]
+when = ["beaten 0 0.2"]
+tell = "The Coalition has lost more than anybody expected. In Washington and London people ask what it is for."
+head = "Losses shock the Coalition"
+good = 1
+# President Bush stopped it at 08:00 on 28 February, a hundred hours after the Marines had crossed the border.
+[event.gulf.ceasefire]
+when = ["stage 21.7", "holds 0 kuwait"]
+does = ["wings 0 8", "inflow 0 0.4", "rest 0 5"]
+tell = "Kuwait is free, and President Bush wants to stop. The Coalition's divisions have orders to attack no further."
+head = "Washington calls a halt"
+at = "kuwait"
+good = 1
+
+# Two walls of sand, wire, and mines in belts. The Coalition had practised on copies of them.
+[event.gulf.breach]
+when = ["near 0 manaqish 4 or near 0 jaber 4", "stage 0.8"]
+tell = "The first columns are through the wall of sand and the belts of mines. Far fewer shells fell on them there than anybody had feared."
+head = "Through the mines"
+at = "manaqish"
+good = 0
+# Some 17,000 Marines stayed on their ships, and four Iraqi divisions or more stayed on the beaches to meet them.
+[event.gulf.offshore]
+when = ["stage 2.4", "holds 1 kuwait"]
+tell = "Ships lie off the coast as if the Marines on board would land tonight. Iraqi divisions stay in their holes by the sea and wait for them."
+head = "Fleet off Kuwait"
+at = "zour"
+good = 0
+# Under the smoke of more than six hundred burning wells it was dark at noon. The wind went round to the north on the 27th.
+[event.gulf.smoke]
+when = ["stage 5.5"]
+does = ["wings 0 15"]
+tell = "The smoke of the burning oil wells lies over Kuwait like a lid, and drivers need their lamps at noon. Some aircraft bring their bombs home again."
+head = "Dark at noon over Kuwait"
+at = "burgan"
+good = 1
+[event.gulf.clear]
+when = ["stage 15.4", "after smoke"]
+does = ["wings 0 20"]
+tell = "The wind has gone round to the north and blows the smoke out to sea. All aircraft can work again."
+head = "Sky clears over Kuwait"
+at = "burgan"
+good = 0
+# It fell at about 20:40 on 25 February, on a warehouse where a company of reservists from Pennsylvania slept.
+[event.gulf.dhahran]
+when = ["stage 9.3"]
+tell = "An Iraqi missile has hit a barracks at Dhahran, three hundred kilometres behind the front. Twenty-eight American soldiers are dead."
+head = "Missile hits barracks at Dhahran"
+good = 2
+[event.gulf.highway]
+when = ["holds 0 khidr"]
+does = ["inflow 1 0.03"]
+tell = "The road from Baghdad to Basra is cut at Al Khidr. What still comes to the Iraqi army has to come from the north."
+head = "Road from Baghdad cut"
+at = "khidr"
+good = 0
+[event.gulf.free]
+when = ["holds 0 kuwait"]
+tell = "Kuwait City is free after nearly seven months. People come out into the streets with flags that they had hidden."
+head = "Kuwait City is free"
+at = "kuwait"
+good = 0
+# Aircraft had bombed both ends of the column. Nobody knows how many died there.
+[event.gulf.wrecks]
+when = ["after withdraw", "near 0 mutla 1"]
+tell = "The road over the Mutla Ridge is full of burnt-out vehicles, one behind the other for kilometres. Many who were in them had only wanted to go home."
+head = "Wrecks on the road to Basra"
+at = "mutla"
+good = 2
+# --- The Coalition, from west to east. XVIII Airborne Corps: Luck. It was to cut Highway 8 along the Euphrates. ---
+# Janvier. French marines, cavalry and the Foreign Legion, with American paratroopers and guns. It went for the airfield of As
+# Salman.
+[unit.gulf.daguet]
+name = "Division Daguet"
+short = "Dag"
+side = 0
+nation = "french"
+kind = "recon"
+tank = "amx10"
+force = [14, 12, 7, 6, 14]
+morale = 2
+size = 4
+at = "@43.85,29.68"
+aim = "salman"
+posts = ["6 salman"]
+# Johnson. It cleared the road behind the French, and then followed the others to the Euphrates.
+[unit.gulf.abn82]
+name = "82nd Airborne Division"
+short = "82"
+side = 0
+nation = "american"
+kind = "motor"
+force = [26, 0, 6, 6, 0]
+morale = 3
+size = 4
+at = "@43.95,29.6"
+aim = "salman"
+posts = ["4 salman"]
+# Peay led the division. 300 helicopters flew this brigade 150 km into Iraq on the first morning.
+[unit.gulf.abn101a]
+name = "1st Brigade, 101st Airborne"
+short = "1/101"
+side = 0
+nation = "american"
+kind = "foot"
+force = [13, 0, 2.5, 4, 0]
+morale = 4
+size = 3
+at = "cobra"
+lift = true
+stage = 1
+posts = ["1 cobra", "9 khidr", "16 suq"]
+[unit.gulf.abn101b]
+name = "2nd Brigade, 101st Airborne"
+short = "2/101"
+side = 0
+nation = "american"
+kind = "foot"
+force = [13, 0, 2.5, 4, 0]
+morale = 4
+size = 3
+at = "cobra"
+lift = true
+stage = 3
+posts = ["3 cobra"]
+# In the rain of 25 February it was flown on to the Euphrates, and stood on Highway 8 the same evening.
+[unit.gulf.abn101c]
+name = "3rd Brigade, 101st Airborne"
+short = "3/101"
+side = 0
+nation = "american"
+kind = "foot"
+force = [13, 0, 2.5, 4, 0]
+morale = 4
+size = 3
+at = "@45.62,31.08"
+lift = true
+stage = 7
+aim = "khidr"
+posts = ["7 khidr"]
+# McCaffrey led the division: 25,000 men and more than 8,000 vehicles. It had 370 km to go.
+[unit.gulf.inf24a]
+name = "1st Brigade, 24th Infantry"
+short = "1/24"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [10, 21, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.05,29.05"
+aim = "rumaila"
+posts = ["0 echo", "3 jalibah", "15 rumaila"]
+[unit.gulf.inf24b]
+name = "2nd Brigade, 24th Infantry"
+short = "2/24"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [10, 21, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.15,29.03"
+aim = "jalibah"
+posts = ["0 echo", "3 jalibah"]
+[unit.gulf.inf197]
+name = "197th Infantry Brigade"
+short = "197"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [12, 12, 4, 6, 0]
+morale = 2
+size = 3
+at = "@45.0,29.0"
+aim = "tallil"
+posts = ["0 echo", "3 tallil"]
+# Between the two corps.
+[unit.gulf.acr3]
+name = "3rd Armored Cavalry"
+short = "3 ACR"
+side = 0
+nation = "american"
+kind = "recon"
+tank = "abrams"
+force = [7, 22, 4, 4, 12]
+morale = 3
+size = 3
+at = "@45.35,29.05"
+aim = "jalibah"
+
+# --- VII Corps: Franks. 1,587 tanks, to go round the Iraqi army's flank and break the Guard. ---
+# Holder. It led the corps, and ran into the Tawakalna Division on 26 February, in a sandstorm, at a line on the map called 73
+# Easting.
+[unit.gulf.acr2]
+name = "2nd Armored Cavalry"
+short = "2 ACR"
+side = 0
+nation = "american"
+kind = "recon"
+tank = "abrams"
+force = [7, 24, 4, 4, 12]
+morale = 4
+size = 3
+at = "@45.6,29.03"
+aim = "ridge"
+posts = ["0 echo", "4 busayyah", "8 easting", "14 ridge", "20 rumaila"]
+# Griffith led the division.
+[unit.gulf.arm1a]
+name = "1st Brigade, 1st Armored"
+short = "1/1 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 23, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.35,28.95"
+aim = "ridge"
+posts = ["0 echo", "5 busayyah", "11 ridge", "18 rumaila"]
+# It met the Medina Division behind a ridge on 27 February.
+[unit.gulf.arm1b]
+name = "2nd Brigade, 1st Armored"
+short = "2/1 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [8, 25, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.45,28.92"
+aim = "rumaila"
+posts = ["0 echo", "5 busayyah", "11 ridge", "17 rumaila"]
+[unit.gulf.arm1c]
+name = "3rd Brigade, 1st Armored"
+short = "3/1 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [8, 25, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.4,28.86"
+aim = "ridge"
+posts = ["0 echo", "5 busayyah", "11 ridge", "19 rumaila"]
+# Funk led the division.
+[unit.gulf.arm3a]
+name = "1st Brigade, 3rd Armored"
+short = "1/3 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 24, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.62,28.9"
+aim = "easting"
+posts = ["0 echo", "6 easting", "15 abdali"]
+[unit.gulf.arm3b]
+name = "2nd Brigade, 3rd Armored"
+short = "2/3 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 24, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.72,28.95"
+aim = "abdali"
+posts = ["0 echo", "6 easting", "14 abdali", "20 safwan"]
+[unit.gulf.arm3c]
+name = "3rd Brigade, 3rd Armored"
+short = "3/3 A"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [8, 24, 5, 6, 0]
+morale = 3
+size = 3
+at = "@45.68,28.84"
+aim = "ridge"
+posts = ["0 echo", "6 easting", "14 ridge", "19 rumaila"]
+# Rhame led the division. It opened the way through the mines on the first morning and went on to the road from Kuwait to
+# Basra.
+[unit.gulf.inf1a]
+name = "1st Brigade, 1st Infantry"
+short = "1/1"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 22, 5, 6, 0]
+morale = 3
+size = 3
+at = "@46.05,29.0"
+aim = "safwan"
+posts = ["9 easting", "14 abdali", "18 safwan"]
+[unit.gulf.inf1b]
+name = "2nd Brigade, 1st Infantry"
+short = "2/1"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 22, 5, 6, 0]
+morale = 3
+size = 3
+at = "@46.15,29.0"
+aim = "abdali"
+posts = ["9 easting", "14 abdali", "18 safwan"]
+# From Germany, out of the 2nd Armored Division.
+[unit.gulf.inf1c]
+name = "3rd Brigade, 1st Infantry"
+short = "3/1"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [9, 23, 5, 6, 0]
+morale = 3
+size = 3
+at = "@46.1,28.92"
+aim = "safwan"
+posts = ["9 easting", "14 safwan"]
+# Smith led the 1st Armoured Division. Cordingley's brigade, the Desert Rats.
+[unit.gulf.uk7]
+name = "7th Armoured Brigade"
+short = "7 Br"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "challenger"
+force = [8, 23, 4, 5, 3]
+morale = 3
+size = 3
+at = "@46.2,28.82"
+aim = "kuwait"
+posts = ["0 hafar", "7 salmi", "13 kuwait"]
+# Hammerbeck.
+[unit.gulf.uk4]
+name = "4th Armoured Brigade"
+short = "4 Br"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "challenger"
+force = [13, 12, 5, 5, 3]
+morale = 3
+size = 3
+at = "@46.12,28.8"
+aim = "salmi"
+posts = ["0 hafar", "7 salmi", "17 mutla"]
+# Tilelli. It feinted up the Wadi al-Batin for a week, and was held back until the third morning.
+[unit.gulf.cav1]
+name = "1st Cavalry Division"
+short = "1 Cav"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [16, 46, 8, 10, 3]
+morale = 3
+size = 4
+at = "@46.42,28.85"
+aim = "rumaila"
+posts = ["0 ruqi", "12 busayyah", "16 rumaila"]
+
+# --- Joint Forces Command North: Egyptians, Syrians, Saudis and Kuwaitis. ---
+# Halabi led the Egyptian corps.
+[unit.gulf.egypt3]
+name = "3rd Mechanized Division"
+short = "3 Eg"
+side = 0
+nation = "egyptian"
+kind = "armour"
+tank = "m60"
+force = [20, 24, 7, 8, 0]
+morale = 0
+size = 4
+at = "@46.8,29.02"
+aim = "abraq"
+posts = ["0 ruqi", "5 salmi"]
+[unit.gulf.egypt4]
+name = "4th Armoured Division"
+short = "4 Eg"
+side = 0
+nation = "egyptian"
+kind = "armour"
+tank = "m60"
+force = [12, 34, 7, 6, 0]
+morale = 0
+size = 4
+at = "@46.92,28.95"
+aim = "salem"
+posts = ["0 ruqi", "9 salmi"]
+# It stood behind the Egyptians as a reserve.
+[unit.gulf.syria9]
+name = "9th Armoured Division"
+short = "9 Syr"
+side = 0
+nation = "syrian"
+kind = "armour"
+tank = "t62"
+force = [14, 30, 6, 5, 0]
+morale = -1
+size = 4
+at = "@46.7,28.85"
+posts = ["0 ruqi"]
+# Force Khalid, with Kuwaitis beside it.
+[unit.gulf.saudi20]
+name = "20th Mechanized Brigade"
+short = "20 Sa"
+side = 0
+nation = "saudi"
+kind = "motor"
+tank = "amx30"
+force = [12, 7, 3, 3, 2]
+morale = 0
+size = 3
+at = "@47.2,28.95"
+aim = "abraq"
+posts = ["0 khanjar", "5 abraq"]
+# It had fought at the bridges west of Jahra on the first day of the invasion. Its tanks were Chieftains then and Yugoslav
+# M-84s now.
+[unit.gulf.kuwait35]
+name = "35th Kuwaiti Armoured Brigade"
+short = "35 Kw"
+side = 0
+nation = "kuwaiti"
+kind = "armour"
+tank = "m84"
+force = [6, 6, 2, 2, 0]
+morale = 3
+size = 2
+at = "@47.27,28.97"
+aim = "kuwait"
+posts = ["0 khanjar", "5 abraq"]
+
+# --- I Marine Expeditionary Force: Boomer. ---
+# Myatt. Two of its regiments had walked through the mines in the two nights before.
+[unit.gulf.mar1]
+name = "1st Marine Division"
+short = "1 Mar"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "m60"
+force = [34, 24, 9, 14, 8]
+morale = 3
+at = "@47.85,28.45"
+aim = "kuwait"
+# Keys.
+[unit.gulf.mar2]
+name = "2nd Marine Division"
+short = "2 Mar"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "m60"
+force = [34, 26, 9, 14, 8]
+morale = 3
+at = "@47.6,28.55"
+aim = "jahra"
+# Sylvester. An Army brigade lent to the Marines for its tanks. It reached the Mutla Ridge on the afternoon of the 26th.
+[unit.gulf.tiger]
+name = "Tiger Brigade"
+short = "Tiger"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "abrams"
+force = [8, 23, 4, 5, 0]
+morale = 3
+size = 3
+at = "@47.52,28.62"
+aim = "mutla"
+
+# --- Joint Forces Command East, along the coast. ---
+# The 10th Saudi Mechanized Brigade and a battalion from the Emirates.
+[unit.gulf.omar]
+name = "Force Omar"
+short = "Omar"
+side = 0
+nation = "saudi"
+kind = "motor"
+tank = "m60"
+force = [14, 7, 4, 4, 4]
+morale = 0
+size = 3
+at = "@48.45,28.5"
+aim = "zour"
+posts = ["0 khafji", "2 zour", "10 ahmadi"]
+# The 8th Saudi Mechanized Brigade, a company from Bahrain and a Kuwaiti brigade.
+[unit.gulf.othman]
+name = "Force Othman"
+short = "Oth"
+side = 0
+nation = "saudi"
+kind = "motor"
+tank = "m60"
+force = [14, 7, 4, 4, 4]
+morale = 0
+size = 3
+at = "@48.4,28.45"
+aim = "kuwait"
+posts = ["5 ahmadi"]
+
+# --- Iraq. The line along the border, from west to east: infantry divisions at half strength, whose men had been leaving. ---
+[unit.gulf.inf49]
+name = "49th Infantry Division"
+short = "49"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 3, 3, 0]
+morale = -3
+size = 4
+at = "@45.2,31.05"
+# The French met it on the way to As Salman.
+[unit.gulf.inf45]
+name = "45th Infantry Division"
+short = "45"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 3, 4, 3, 0]
+morale = -3
+size = 4
+at = "salman"
+posts = ["0 salman"]
+[unit.gulf.cdo]
+name = "Commando Battalion"
+short = "Cdo"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [4, 1, 0, 1, 0]
+morale = 0
+size = 1
+at = "busayyah"
+posts = ["0 busayyah"]
+[unit.gulf.inf26]
+name = "26th Infantry Division"
+short = "26"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [13, 2, 3, 3, 0]
+morale = -4
+size = 4
+at = "@45.95,29.3"
+# The 1st Infantry Division went over its trenches in two hours.
+[unit.gulf.inf48]
+name = "48th Infantry Division"
+short = "48"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [13, 2, 4, 3, 0]
+morale = -4
+size = 4
+at = "@46.18,29.27"
+[unit.gulf.inf25]
+name = "25th Infantry Division"
+short = "25"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [13, 2, 4, 3, 0]
+morale = -4
+size = 4
+at = "@46.38,29.28"
+[unit.gulf.inf27]
+name = "27th Infantry Division"
+short = "27"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@46.6,29.25"
+[unit.gulf.inf47]
+name = "47th Infantry Division"
+short = "47"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [13, 2, 5, 3, 0]
+morale = -3
+size = 4
+at = "@46.5,29.45"
+[unit.gulf.arm52]
+name = "52nd Armoured Division"
+short = "52 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t55"
+force = [10, 22, 4, 4, 2]
+morale = -1
+size = 4
+at = "@46.35,29.5"
+[unit.gulf.inf30]
+name = "30th Infantry Division"
+short = "30"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@46.92,29.22"
+posts = ["withdraw basra"]
+[unit.gulf.inf20]
+name = "20th Infantry Division"
+short = "20"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@47.12,29.2"
+posts = ["withdraw basra"]
+[unit.gulf.inf16]
+name = "16th Infantry Division"
+short = "16"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@47.32,29.15"
+posts = ["withdraw basra"]
+[unit.gulf.inf36]
+name = "36th Infantry Division"
+short = "36"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@47.45,29.12"
+posts = ["withdraw basra"]
+[unit.gulf.inf7]
+name = "7th Infantry Division"
+short = "7"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -4
+size = 4
+at = "@47.6,28.95"
+posts = ["withdraw basra"]
+[unit.gulf.inf14]
+name = "14th Infantry Division"
+short = "14"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -4
+size = 4
+at = "@47.68,28.78"
+posts = ["withdraw basra"]
+[unit.gulf.inf29]
+name = "29th Infantry Division"
+short = "29"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -4
+size = 4
+at = "@47.8,28.72"
+posts = ["withdraw basra"]
+[unit.gulf.inf8]
+name = "8th Infantry Division"
+short = "8"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "wafra"
+posts = ["0 wafra", "withdraw basra"]
+[unit.gulf.inf18]
+name = "18th Infantry Division"
+short = "18"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "zour"
+posts = ["0 zour", "withdraw basra"]
+[unit.gulf.inf19]
+name = "19th Infantry Division"
+short = "19"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 2, 4, 3, 0]
+morale = -3
+size = 4
+at = "@48.12,28.95"
+posts = ["withdraw basra"]
+
+# --- Behind it: the army's armour, and the garrison of Kuwait City. III Corps was led by Salah Aboud Mahmoud. ---
+[unit.gulf.mech1]
+name = "1st Mechanized Division"
+short = "1 M"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t55"
+force = [14, 16, 4, 4, 4]
+morale = -1
+size = 4
+at = "@47.4,29.25"
+posts = ["withdraw zubayr"]
+[unit.gulf.arm6]
+name = "6th Armoured Division"
+short = "6 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t62"
+force = [10, 24, 4, 4, 3]
+morale = -1
+size = 4
+at = "salem"
+posts = ["0 salem", "withdraw mutla"]
+# It had taken Khafji in January. On 25 February it came out of the smoke of the burning wells at the Marines.
+[unit.gulf.mech5]
+name = "5th Mechanized Division"
+short = "5 M"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t62"
+force = [14, 16, 5, 4, 4]
+morale = 0
+size = 4
+at = "burgan"
+posts = ["0 burgan", "withdraw airport"]
+[unit.gulf.arm3iq]
+name = "3rd Armoured Division"
+short = "3 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [12, 24, 5, 4, 3]
+morale = 1
+size = 4
+at = "airport"
+posts = ["0 airport", "withdraw mutla"]
+[unit.gulf.inf11]
+name = "11th Infantry Division"
+short = "11"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [16, 1, 4, 3, 0]
+morale = -2
+size = 4
+at = "kuwait"
+posts = ["0 kuwait", "withdraw basra"]
+[unit.gulf.inf15]
+name = "15th Infantry Division"
+short = "15"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 1, 4, 3, 0]
+morale = -3
+size = 4
+at = "ahmadi"
+posts = ["0 ahmadi", "withdraw basra"]
+[unit.gulf.inf2]
+name = "2nd Infantry Division"
+short = "2"
+side = 1
+nation = "iraqi"
+kind = "foot"
+tank = "t55"
+force = [14, 1, 4, 3, 0]
+morale = -3
+size = 4
+at = "subiyah"
+posts = ["0 subiyah", "withdraw umm_qasr"]
+[unit.gulf.mech51]
+name = "51st Mechanized Division"
+short = "51 M"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t62"
+force = [12, 15, 4, 4, 3]
+morale = -1
+size = 4
+at = "rawdatayn"
+posts = ["0 rawdatayn", "withdraw safwan"]
+[unit.gulf.arm12]
+name = "12th Armoured Division"
+short = "12 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t62"
+force = [10, 22, 4, 4, 3]
+morale = 0
+size = 4
+at = "@46.75,29.6"
+posts = ["0 salmi", "screen easting", "14 rumaila"]
+[unit.gulf.arm17]
+name = "17th Armoured Division"
+short = "17 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [10, 24, 5, 4, 3]
+morale = 0
+size = 4
+at = "@47.1,29.85"
+posts = ["withdraw safwan"]
+[unit.gulf.arm10]
+name = "10th Armoured Division"
+short = "10 A"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [10, 24, 5, 4, 3]
+morale = 0
+size = 4
+at = "@47.35,30.0"
+posts = ["withdraw zubayr"]
+
+# --- The Republican Guard: Rawi. ---
+# It stood between VII Corps and the rest, and was gone in a day and a night.
+[unit.gulf.tawakalna]
+name = "Tawakalna Division"
+short = "Tawak"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [18, 30, 7, 7, 4]
+morale = 2
+at = "@46.95,29.95"
+posts = ["0 easting"]
+[unit.gulf.medina]
+name = "Medina Division"
+short = "Medina"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [15, 36, 7, 6, 4]
+morale = 2
+at = "@47.1,30.2"
+posts = ["0 ridge"]
+# Most of it got to Basra. On 2 March a column of it, on the road to the causeway, was destroyed in an hour by the 24th
+# Division.
+[unit.gulf.hammurabi]
+name = "Hammurabi Division"
+short = "Hammur"
+side = 1
+nation = "iraqi"
+kind = "armour"
+tank = "t72"
+force = [15, 38, 7, 6, 4]
+morale = 2
+at = "@47.45,30.12"
+posts = ["0 rumaila", "19 basra"]
+[unit.gulf.nebuchadnezzar]
+name = "Nebuchadnezzar Division"
+short = "Nebuch"
+side = 1
+nation = "iraqi"
+kind = "motor"
+tank = "t55"
+force = [24, 5, 6, 6, 2]
+morale = 1
+at = "@47.05,30.42"
+posts = ["0 causeway", "withdraw madinah"]
+[unit.gulf.adnan]
+name = "Adnan Division"
+short = "Adnan"
+side = 1
+nation = "iraqi"
+kind = "motor"
+tank = "t55"
+force = [24, 6, 6, 6, 2]
+morale = 1
+at = "@46.85,30.45"
+posts = ["0 jalibah", "withdraw madinah"]
+[unit.gulf.alfaw]
+name = "Al Faw Division"
+short = "Faw"
+side = 1
+nation = "iraqi"
+kind = "motor"
+tank = "t55"
+force = [24, 4, 6, 6, 2]
+morale = 1
+at = "@47.2,30.4"
+posts = ["0 causeway", "withdraw basra"]
+# Commandos and special forces.
+[unit.gulf.saiqa]
+name = "As Saiqa Division"
+short = "Saiqa"
+side = 1
+nation = "iraqi"
+kind = "motor"
+force = [22, 0, 4, 6, 2]
+morale = 2
+size = 4
+at = "@47.55,30.25"
+posts = ["0 rumaila", "withdraw basra"]
+
+# --- On the Euphrates. ---
+[unit.gulf.euphrates]
+name = "Euphrates Garrison"
+short = "Euph"
+side = 1
+nation = "iraqi"
+kind = "foot"
+force = [12, 0, 3, 3, 0]
+morale = -2
+size = 4
+at = "nasiriyah"
+posts = ["0 nasiriyah"]
+[unit.gulf.tallilcdo]
+name = "Tallil Garrison"
+short = "Tallil"
+side = 1
+nation = "iraqi"
+kind = "foot"
+force = [8, 1, 2, 2, 0]
+morale = -2
+size = 2
+at = "tallil"
+posts = ["0 tallil"]
