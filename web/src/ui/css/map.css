@@ -95,6 +95,9 @@
 .town.cw::before {
   background-image: var(--flag1);
 }
+.town.vacant::before {
+  display: none;
+}
 .town i {
   display: block;
   font: 400 9px/1 var(--sans);

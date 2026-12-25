@@ -403,7 +403,7 @@ export class Session {
 
   constructor(core: Core) {
     this.core = core;
-    settle(core.catalog);
+    settle(core.catalog, this.scene);
     this.grid = new Grid(core.catalog);
     this.territory = new Territory(this);
   }
@@ -423,11 +423,17 @@ export class Session {
   get theatre() {
     return this.catalog.theatres[this.catalog.theatre];
   }
+  /** Whether a town shows no flag, because no soldiers are in it. The Germans came to the abbey of Monte Cassino only when
+   * it had been bombed. */
+  vacant(i: number): boolean {
+    const { side, rubble } = this.towns[i];
+    return this.catalog.towns[i].empty && side === 1 && rubble < 0.5;
+  }
   /** The flag of each side today. Until the first Germans landed at Tripoli, the war in the desert was Italy's, and the
    * South Koreans fought under their own flag until there was a United Nations Command on 7 July 1950. */
   get flags(): [string, string] {
-    const { flags, look, days } = this.theatre;
-    const today = Date.parse(this.scene.from) + this.hud.stage * days * 86400000;
+    const { flags, look } = this.theatre;
+    const today = Date.parse(this.scene.from) + this.hud.stage * this.scene.days * 86400000;
     if (look === "ridges" && today < Date.parse("1950-07-07")) return [flags[0], "southkorean"];
     return look === "desert" && today < Date.parse("1941-02-14") ? ["italian", flags[1]] : flags;
   }
@@ -551,9 +557,9 @@ export class Session {
     Object.assign(this, { shared: false, link: null, debt: 0, late: 0, spent: 0, stepped: 0, told: true });
     if (this.roams && !this.core.here(scenario)) {
       this.core.visit(scenario);
-      settle(this.catalog);
       this.territory = new Territory(this);
     }
+    settle(this.catalog, this.scene);
     const led = [side !== 0, side !== 1].map((on) => on || demo);
     this.cheats = { used: false, bare: [false, false], led };
     // Else units of the last war keep their places in the order, and the first is no longer the lead.
@@ -801,7 +807,6 @@ export class Session {
   swap(core: Core) {
     const { save, paused, speed, demo } = this;
     this.core = core;
-    settle(core.catalog);
     if (demo) this.begin(save.seed, save.side, { demo, scenario: save.scenario });
     else this.load(save);
     this.paused = paused;

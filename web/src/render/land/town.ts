@@ -21,6 +21,7 @@ import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { ISLAND_MONUMENTS } from "./singapore.ts";
 import { UPLAND_HOUSES, UPLAND_MONUMENTS } from "./upland.ts";
+import { STONY_HOUSES, STONY_MONUMENTS } from "./cassino.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
@@ -44,6 +45,8 @@ export const SHAPES = {
   ...ISLAND_MONUMENTS,
   ...UPLAND_HOUSES,
   ...UPLAND_MONUMENTS,
+  ...STONY_HOUSES,
+  ...STONY_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -400,6 +403,25 @@ const STYLES: Record<Look, Style> = {
       ["fachwerk", 1],
     ],
   },
+  // Southern Lazio: limestone under low roofs of round tiles, in tight villages on the hills.
+  stony: {
+    plans: ["ribbon", "lanes", "lanes"],
+    core: [["palazzo", 1]],
+    inner: [
+      ["palazzo", 0.55],
+      ["casa", 1],
+    ],
+    outer: [
+      ["casa", 0.75],
+      ["casale", 1],
+    ],
+    holy: "chiesa",
+    from: 1,
+    farms: [
+      ["casale", 0.7],
+      ["casa", 1],
+    ],
+  },
   // The wheat belt: boards under iron, along one street, with a hall that was church and dance floor in turn.
   wheatbelt: {
     plans: ["ribbon", "ribbon", "grid"],
@@ -594,6 +616,7 @@ const STATIONS: Record<Look, Building> = {
   peat: "stopTaiga",
   bocage: "stopPolder",
   upland: "stopPolder",
+  stony: "stopDesert",
   wheatbelt: "stopTaiga",
 };
 /** Half the width of a dredge with its pond, in hexes. */
@@ -625,6 +648,8 @@ export class Planner {
   readonly marks: Marks = new Map();
   /** Where each shape of a landmark stands. */
   readonly built: Built[] = [];
+  /** Landmarks that have another shape once they lie in ruins. */
+  readonly falls: { whole: Building; ruin: Building; x: number; z: number }[] = [];
   /** Landmarks take their place before any house. */
   private kept: { x: number; z: number; r: number }[] = [];
   private sizes = new Map<Building, Size>();
@@ -703,6 +728,10 @@ export class Planner {
         if (!plot.every(([u, v]) => this.dry(px + u, pz + v) && land.wayOff(px + u, pz + v) > 0.05)) continue;
         this.kept.push({ x: px, z: pz, r: r + (mark.apart ?? 0) });
         this.put(shape, px, pz, turn, size);
+        if (mark.ruin) {
+          this.put(mark.ruin, px, pz, turn, size);
+          this.falls.push({ whole: shape, ruin: mark.ruin, x: px, z: pz });
+        }
         this.built.push({ shape, x: px, y: this.ground.height(px, pz), z: pz, turn, size });
         const inside = !!home || [...towns.values()].some(([tx, tz]) => Math.hypot(tx - px, tz - pz) < 0.6);
         this.marks.set(text, { x: px, z: pz, r, inside });
@@ -720,6 +749,10 @@ export class Planner {
     if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
+    // On a bare hill there are rocks, if nothing else was built on it.
+    if (t.bare)
+      return this.kept.some((o) => Math.hypot(o.x - x, o.z - z) < 0.5) ? null : this.summit(x, z, roll);
+    if (land.look === "stony" && t.key === "abbey") return null;
     if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
     if (land.look === "peat" && EMPTY.test(t.key)) return null;
     // The farms and the dams there are drawn by wheat.ts.

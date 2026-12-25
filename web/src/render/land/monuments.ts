@@ -9,6 +9,7 @@ import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { ISLAND_MONUMENTS } from "./singapore.ts";
 import type { UPLAND_MONUMENTS } from "./upland.ts";
+import type { STONY_MONUMENTS } from "./cassino.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
@@ -1033,6 +1034,7 @@ type Landmark = {
     | keyof typeof GULF_MONUMENTS
     | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
+    | keyof typeof STONY_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1040,6 +1042,8 @@ type Landmark = {
   bridge?: true;
   apart?: number;
   town?: string;
+  /** What takes its place once half of its quarter lies in ruins. */
+  ruin?: keyof typeof STONY_MONUMENTS;
   /** From the middle of that town, in hexes. */
   off?: [east: number, south: number];
 };
@@ -1171,5 +1175,7 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Pointe du Hoc": { shape: "hoc", size: 0.17 },
   "Abbaye aux Hommes": { shape: "hommes", size: 0.17, town: "Caen", off: [-0.42, 0.05] },
   "Bayeux Cathedral": { shape: "bayeux", size: 0.17, town: "Bayeux", off: [0.1, 0.14] },
+  Badia: { shape: "abbazia", ruin: "macerie", size: 0.3, town: "Abbey of Monte Cassino", off: [0, 0] },
+  "Rocca Janula": { shape: "rocca", ruin: "roccarotta", size: 0.17, town: "Castle Hill", off: [0, 0] },
   "Pegasus Bridge": { shape: "pegasus", size: 0.2, bridge: true },
 };

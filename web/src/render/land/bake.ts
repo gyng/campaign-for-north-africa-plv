@@ -34,6 +34,9 @@ export const ROWS_TURNED = 0.32;
 /** Coarse points each way that a height is evened out over. */
 const CALM = 2;
 
+/** The letters of `[heights]`, from the lowest. */
+const LETTERS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
 type Uniforms = Record<string, { value: unknown }>;
 
 const painter = (fragmentShader: string, uniforms: Uniforms = {}) =>
@@ -200,8 +203,15 @@ export function bake(renderer: THREE.WebGLRenderer, core: Core, grid: Grid, fram
     edge: { value: EDGE },
     map: { value: map },
   });
+  // The kind of ground of each hex, and beside it its real height where the map has them.
+  const { step, stands, rows: letters } = core.catalog.heights;
+  const laid = new Uint8Array(terrain.length * 2);
+  for (let i = 0; i < terrain.length; i++)
+    laid.set([terrain[i], ((LETTERS.indexOf(letters[i] ?? "0") * 255) / (LETTERS.length - 1)) | 0], i * 2);
+  const highest = ((LETTERS.length - 1) * step * stands) / (core.catalog.hexKm * 1000);
   const inputs: Uniforms = {
-    hexes: { value: picture(terrain, grid.cols, grid.rows, THREE.RedFormat, THREE.NearestFilter) },
+    hexes: { value: picture(laid, grid.cols, grid.rows, THREE.RGFormat, THREE.NearestFilter) },
+    highest: { value: highest },
     cliffs: { value: picture(cliffs(frame, grid, terrain), ...coarseSize) },
     coarse: { value: COARSE },
     ...(green && { lie: { value: new THREE.Vector2(...green.lie) } }),
@@ -376,6 +386,7 @@ function mark(
       field.along(points[i - 1], points[i], wide, (at, off) => more(at * 4, deep * (1 - off / wide)));
     }
   for (const t of core.catalog.towns) {
+    if (t.bare) continue;
     const p = grid.centre(t.hex);
     const reach = townReach(t.size) * 1.5;
     field.along(p, p, reach, (at, off) => more(at * 4 + 1, Math.min((1 - off / reach) * 2, 1)));

@@ -976,5 +976,331 @@ const ABROAD: Abroad = {
     "St. Louis spielt gegen sich selbst",
     "Die World Series im Baseball hat zwischen den beiden Klubs von St. Louis begonnen, die sich einen Platz teilen. Die Browns gewannen das erste Spiel 2:1 mit nur zwei Treffern. Selbst die Wohnung teilen sich die Trainer, da ihre Mannschaften nie zugleich zu Hause spielen.",
   ],
+  "1944-01-15 Earthquake destroys San Juan": [
+    "Erdbeben zerstört San Juan",
+    "Ein Erdbeben hat die Stadt San Juan im Westen Argentiniens zerstört. Etwa zehntausend Menschen sind tot, und ein Drittel der Provinz ist ohne Obdach. Züge bringen Ärzte und Zelte aus Buenos Aires.",
+  ],
+  "1944-01-17 Meat is rationed in Australia": [
+    "Fleisch in Australien nur auf Marken",
+    "In Australien gibt es Fleisch von heute an nur noch auf Marken. Das Land liefert viel davon nach Großbritannien und an die alliierten Truppen im Pazifik.",
+  ],
+  "1944-01-21 Canberra and Wellington sign a pact": [
+    "Vertrag zwischen Canberra und Wellington",
+    "Australien und Neuseeland haben in Canberra einen Vertrag geschlossen. Sie wollen gefragt werden, wenn die Großmächte nach dem Krieg über den Pazifik entscheiden.",
+  ],
+  "1944-01-23 Edvard Munch is dead": [
+    "Edvard Munch gestorben",
+    "Der norwegische Maler Edvard Munch ist bei Oslo im Alter von 80 Jahren gestorben. Sein bekanntestes Bild zeigt eine Gestalt, die auf einer Brücke unter rotem Himmel schreit.",
+  ],
+  "1944-01-23 Fifteen goals at Detroit": [
+    "Fünfzehn Tore in Detroit",
+    "Die Detroit Red Wings schlugen die New York Rangers mit fünfzehn zu null Toren. So hoch hat in der amerikanischen Eishockeyliga noch niemand gewonnen.",
+  ],
+  "1944-01-26 Argentina breaks with Berlin and Tokyo": [
+    "Argentinien bricht mit Berlin und Tokio",
+    "Argentinien hat seine Beziehungen zu Deutschland und Japan abgebrochen. Washington hatte lange darauf gedrängt.",
+  ],
+  "1944-01-27 Leningrad is free": [
+    "Leningrad nicht mehr eingeschlossen",
+    "Die Belagerung von Leningrad ist nach mehr als 870 Tagen zu Ende. Hunderttausende Einwohner sind an Hunger und Kälte gestorben. Am Abend schossen Kanonen über der Newa Salut.",
+  ],
+  "1944-01-30 French Africa meets at Brazzaville": [
+    "Konferenz in Brazzaville",
+    "In Brazzaville hat eine Konferenz über die Zukunft der französischen Kolonien in Afrika begonnen. General de Gaulle sprach. Von Reformen ist die Rede, von Unabhängigkeit nicht.",
+  ],
+  "1944-02-01 Buttons and pockets are free again": [
+    "Knöpfe und Taschen wieder erlaubt",
+    "Britische Schneider dürfen wieder so viele Knöpfe, Taschen und Falten an einen Anzug setzen, wie sie wollen. Die Vorschrift dagegen galt zwei Jahre und war nicht beliebt.",
+  ],
+  "1944-02-01 Piet Mondrian dies in New York": [
+    "Piet Mondrian in New York gestorben",
+    "Der niederländische Maler Piet Mondrian ist in New York im Alter von 71 Jahren gestorben. Er malte mit geraden schwarzen Linien und mit Rot, Gelb und Blau.",
+  ],
+  "1944-02-04 Americans hold Kwajalein": [
+    "Kwajalein in amerikanischer Hand",
+    "Amerikanische Truppen haben Kwajalein in den Marshallinseln genommen. Es sind die ersten Inseln in ihrer Hand, die schon vor dem Krieg japanisch waren.",
+  ],
+  "1944-02-09 Bishop speaks against the bombing": [
+    "Bischof gegen die Bombenangriffe",
+    "Dr. Bell, der Bischof von Chichester, hat im britischen Oberhaus gefragt, ob es recht sein kann, ganze deutsche Städte zu bombardieren. Nur wenige Lords stimmten ihm zu.",
+  ],
+  "1944-02-12 Prison ship lost in a storm": [
+    "Gefangenenschiff im Sturm verloren",
+    "Der Dampfer Oria ist auf der Fahrt von Rhodos nach Piräus im Sturm gesunken. An Bord waren mehr als viertausend italienische Gefangene, und nur sehr wenige wurden gerettet.",
+  ],
+  "1944-02-17 Great blow against Truk": [
+    "Schwerer Schlag gegen Truk",
+    "Amerikanische Trägerflugzeuge haben zwei Tage lang Truk angegriffen, den wichtigsten japanischen Stützpunkt in den Karolinen. Viele Schiffe und etwa 250 Flugzeuge wurden zerstört.",
+  ],
+  "1944-02-18 Bombs open a prison at Amiens": [
+    "Bomben öffnen Gefängnis in Amiens",
+    "Britische Tiefflieger haben die Mauern des Gefängnisses von Amiens aufgebrochen, und 258 Gefangene entkamen. Viele andere starben durch die Bomben oder durch die Wachen.",
+  ],
+  "1944-02-20 Ferry sunk on a Norwegian lake": [
+    "Fähre auf norwegischem See gesunken",
+    "Die Eisenbahnfähre Hydro ist auf dem Tinnsjø in Norwegen nach einer Explosion gesunken, und einige Reisende ertranken. Die Polizei vermutet Sabotage. Was in den Waggons war, wird nicht gesagt.",
+  ],
+  "1944-03-15 Moscow has a new anthem": [
+    "Neue Hymne in Moskau",
+    "Der Moskauer Rundfunk spielt jetzt eine neue Nationalhymne statt der Internationale, die als Lied französischer Arbeiter begann. Die Weise ist von Alexandrow, dem Leiter des Chors der Roten Armee. Der Text spricht von Rußland, Lenin und Stalin.",
+  ],
+  "1944-03-18 Vesuvius breaks out": [
+    "Der Vesuv bricht aus",
+    "Der Vesuv hat seinen stärksten Ausbruch seit vielen Jahren. Lavaströme haben große Teile von San Sebastiano begraben, und Tausende haben ihre Häuser verlassen. Alliierte Soldaten helfen mit Lastwagen. Heiße Asche hat Dutzende amerikanischer Flugzeuge zerstört.",
+  ],
+  "1944-03-19 New oratorio by Michael Tippett": [
+    "Neues Oratorium von Michael Tippett",
+    "Im Adelphi-Theater in London wurde „A Child of Our Time“ von Michael Tippett gesungen. Anlaß des Werks war das Schicksal des jungen Juden, der 1938 einen deutschen Diplomaten erschoß. Wo Bach Choräle gesetzt hätte, stehen Lieder der amerikanischen Schwarzen.",
+  ],
+  "1944-03-19 German troops occupy Hungary": [
+    "Deutsche Truppen besetzen Ungarn",
+    "Deutsche Truppen haben Ungarn besetzt, den eigenen Verbündeten. Admiral Horthy war zu Hitler gerufen und dort festgehalten worden, während sie einmarschierten. Eine neue Regierung unter dem Gesandten in Berlin, Sztójay, ist ernannt. Viele Menschen wurden verhaftet.",
+  ],
+  "1944-03-20 Marines land without a shot": [
+    "Landung ohne einen Schuß",
+    "Amerikanische Marineinfanterie ist auf Emirau nördlich von Neuirland gelandet und traf auf keinen Feind. Pioniere roden den Wald für einen Flugplatz. Der große japanische Stützpunkt Rabaul ist damit eingekreist.",
+  ],
+  "1944-03-23 Bomb kills German police in Rome": [
+    "Bombe tötet deutsche Polizisten in Rom",
+    "In der Via Rasella in Rom hat eine Bombe in einem Müllkarren mehr als dreißig Männer einer deutschen Polizeikompanie getötet. Die Deutschen teilen mit, daß sie für jeden Toten zehn Italiener erschossen haben. Wer die Opfer waren, hat die Stadt nicht erfahren.",
+  ],
+  "1944-03-26 Russians reach their old frontier": [
+    "Russen an ihrer alten Grenze",
+    "Truppen des Marschalls Konjew haben auf mehr als achtzig Kilometern den Pruth erreicht, die Grenze zu Rumänien. Dort stand die Rote Armee seit 1941 nicht mehr. Der Schlamm hat sie nicht aufgehalten. Moskau schoß 24 Salven.",
+  ],
+  "1944-03-27 Communist leader back in Italy": [
+    "Kommunistenführer wieder in Italien",
+    "Palmiro Togliatti, der Führer der italienischen Kommunisten, ist nach 18 Jahren im Ausland, meist in Moskau, in Neapel gelandet. Er überraschte seine Partei: Sie solle jetzt in die Regierung eintreten und die Frage des Königs vertagen.",
+  ],
+  "1944-03-28 Utah's young team is champion": [
+    "Junge Mannschaft aus Utah ist Meister",
+    "Utah schlug Dartmouth in New York nach Verlängerung mit 42 zu 40 Punkten und gewann die Meisterschaft der amerikanischen Hochschulen im Korbball. Eingeladen wurde die Mannschaft nur, weil eine andere einen Autounfall hatte. Die meisten Spieler sind 18 Jahre alt.",
+  ],
+  "1944-03-28 Commons vote for equal pay": [
+    "Unterhaus für gleichen Lohn",
+    "Das britische Unterhaus stimmte mit einer Stimme Mehrheit dafür, daß Lehrerinnen so viel verdienen wie Lehrer. Churchill stellte die Vertrauensfrage, und zwei Tage später wurde der Beschluß aufgehoben. Das große neue Schulgesetz kann nun weitergehen.",
+  ],
+  "1944-03-30 Heavy losses over Nuremberg": [
+    "Schwere britische Verluste über Nürnberg",
+    "Das Luftfahrtministerium in London meldet, daß mehr als neunzig Bomber von einem Angriff auf Nürnberg nicht zurückgekehrt sind, die höchsten Verluste in einer Nacht. Der Mond schien hell, und deutsche Nachtjäger trafen den Strom lange vor dem Ziel.",
+  ],
+  "1944-04-01 Swiss town bombed by mistake": [
+    "Schweizer Stadt aus Versehen bombardiert",
+    "Amerikanische Bomber haben Schaffhausen in der Schweiz angegriffen, das sie für eine deutsche Stadt hielten. Etwa vierzig Menschen starben, und das Museum mit seinen alten Bildern brannte. Washington hat sich entschuldigt und will den Schaden bezahlen.",
+  ],
+  "1944-04-02 Revolt fails in Salvador": [
+    "Aufstand in Salvador gescheitert",
+    "Offiziere erhoben sich gegen General Hernández Martínez, der seit 1931 in Salvador herrscht, und Flugzeuge warfen Bomben auf die Hauptstadt. Nach zwei Tagen hatte die Regierung den Aufstand niedergeschlagen. Der General glaubt an Geister und an Kuren mit blauem Wasser.",
+  ],
+  "1944-04-03 Tirpitz hit in Norwegian fjord": [
+    "Tirpitz im Fjord getroffen",
+    "Flugzeuge britischer Träger haben das deutsche Schlachtschiff Tirpitz im Altafjord im Norden Norwegens angegriffen, als es gerade auslaufen wollte. Es wurde viele Male getroffen. Schon im vorigen Jahr hatten Kleinst-U-Boote es beschädigt.",
+  ],
+  "1944-04-03 Black voters win Texas case": [
+    "Schwarze Wähler gewinnen Prozeß in Texas",
+    "Das Oberste Gericht in Washington hat mit acht zu eins Stimmen entschieden, daß eine Partei in Texas schwarze Bürger nicht von der Wahl ihrer Kandidaten ausschließen darf. Geklagt hatte Dr. Lonnie Smith, ein Zahnarzt aus Houston.",
+  ],
+  "1944-04-04 Chaplin cleared by jury": [
+    "Chaplin freigesprochen",
+    "Geschworene in Los Angeles haben Charlie Chaplin von dem Vorwurf freigesprochen, eine junge Schauspielerin in unsittlicher Absicht über die Staatsgrenze gebracht zu haben. Die Zuhörer jubelten. Ein weiterer Prozeß steht ihm bevor. Sie sagt, er sei der Vater ihres Kindes.",
+  ],
+  "1944-04-08 Dancer and sailors in a new show": [
+    "Tänzerin und Matrosen in neuer Revue",
+    "In New York hatte „Follow the Girls“ Premiere. Es geht um eine Varietétänzerin, die in einer Kantine für Matrosen aushilft. Gertrude Niesen singt, und Jackie Gleason, ein beleibter junger Mann aus Brooklyn, spielt ihren eifersüchtigen Freund.",
+  ],
+  "1944-04-09 De Gaulle has command alone": [
+    "De Gaulle führt allein",
+    "General de Gaulle steht jetzt an der Spitze aller französischen Streitkräfte. General Giraud, der die Führung einst mit ihm teilte, hat das angebotene Amt eines Inspekteurs abgelehnt. Giraud war vor zwei Jahren aus einer deutschen Festung entkommen.",
+  ],
+  "1944-04-10 Red Army frees Odessa": [
+    "Rote Armee in Odessa",
+    "Russische Truppen haben Odessa am Schwarzen Meer genommen, das Rumänien zweieinhalb Jahre besetzt hielt und für sich beanspruchte. Partisanen kamen aus den Gängen unter der Stadt zu Hilfe. Die Rote Armee bricht auch in die Krim ein.",
+  ],
+  "1944-04-13 Montreal win with Richard's goals": [
+    "Montreal siegt mit Richards Toren",
+    "Die Montreal Canadiens schlugen Chicago in vier Spielen und gewannen den Stanley Cup. Toe Blake schoß das letzte Tor in der Verlängerung. In einer früheren Runde hatte Maurice Richard alle fünf Tore seiner Mannschaft geschossen.",
+  ],
+  "1944-04-14 Ship blows up in Bombay docks": [
+    "Schiff explodiert im Hafen von Bombay",
+    "Ein Schiff mit Sprengstoff und Baumwolle geriet im Hafen von Bombay in Brand und explodierte zweimal. Viele Hundert Menschen starben. Andere Schiffe sanken neben ihm, und große Teile der Stadt am Hafen brannten. Goldbarren fielen vom Himmel.",
+  ],
+  "1944-04-16 Belgrade bombed at Easter": [
+    "Bomben auf Belgrad zu Ostern",
+    "Amerikanische Bomber haben am orthodoxen Ostersonntag Bahnen und Werke in Belgrad angegriffen. Viele Bomben fielen in die Stadt, und sehr viele Menschen starben. Vor drei Jahren hatten die Deutschen dieselbe Stadt am Palmsonntag bombardiert.",
+  ],
+  "1944-04-19 Canadian wins Boston race again": [
+    "Kanadier siegt wieder in Boston",
+    "Der kanadische Sergeant Gérard Côté hat den Marathonlauf von Boston zum dritten Mal gewonnen, zum zweiten Mal hintereinander. Er schlug John Kelley um nur dreizehn Sekunden. Côté ist Zeitungsverkäufer aus St. Hyacinthe in Quebec.",
+  ],
+  "1944-04-19 New Japanese attack in China": [
+    "Neuer japanischer Angriff in China",
+    "Japanische Truppen haben mit starken Kräften den Gelben Fluß überschritten und stoßen in Honan an der Bahn nach Süden vor. Tschungking meint, sie wollten ihre Fronten von Peking bis Kanton verbinden. Es ist die größte Bewegung in China seit Jahren.",
+  ],
+  "1944-04-21 French women are to have the vote": [
+    "Französinnen sollen wählen dürfen",
+    "Der französische Ausschuß in Algier unter General de Gaulle hat beschlossen, daß Frauen wählen und gewählt werden dürfen wie Männer, sobald Frankreich frei ist. Der Senat hatte das vor dem Krieg immer wieder abgelehnt.",
+  ],
+  "1944-04-22 MacArthur leaps to Hollandia": [
+    "MacArthurs Sprung nach Hollandia",
+    "Amerikanische Truppen sind bei Hollandia in Niederländisch-Neuguinea gelandet, Hunderte von Kilometern hinter der japanischen Front. Der Widerstand war gering, denn der Feind hatte sie weiter östlich erwartet. Drei gute Flugplätze sind der Gewinn.",
+  ],
+  "1944-04-24 A murder for insurance money": [
+    "Mord um eine Versicherung",
+    "In Amerika läuft der Film „Double Indemnity“ von Billy Wilder an. Ein Versicherungsmann und eine Ehefrau planen, ihren Mann zu töten. Barbara Stanwyck und Fred MacMurray spielen das Paar. Wilder verließ Berlin, als Hitler an die Macht kam.",
+  ],
+  "1944-04-24 All parties in Badoglio's cabinet": [
+    "Alle Parteien in Badoglios Kabinett",
+    "Marschall Badoglio hat eine neue italienische Regierung gebildet, an der alle sechs Parteien gegen den Faschismus teilnehmen. Der Philosoph Benedetto Croce und der Kommunist Togliatti haben beide einen Sitz. Die Frage des Königs soll warten.",
+  ],
+  "1944-04-25 Black colleges ask for help together": [
+    "Schwarze Hochschulen sammeln gemeinsam",
+    "Siebenundzwanzig private Hochschulen für schwarze Studenten in Amerika haben sich zusammengetan, um in eine gemeinsame Kasse zu sammeln. Die Idee hatte Dr. Frederick Patterson aus Tuskegee. Allein gebe jede zu viel aus, um zu wenig einzunehmen.",
+  ],
+  "1944-04-28 American Navy Secretary dies": [
+    "Amerikanischer Marineminister gestorben",
+    "Frank Knox, der amerikanische Marineminister, ist in Washington im Alter von 70 Jahren gestorben. Er war Zeitungsverleger und Republikaner und trat 1936 gegen die Partei Roosevelts an. Er baute die größte Flotte der Welt auf.",
+  ],
+  "1944-04-30 A house made in a factory": [
+    "Ein Haus aus der Fabrik",
+    "In der Tate Gallery in London ist ein kleines Haus aus Stahl zu sehen, das in wenigen Tagen steht. Es hat eine eingebaute Küche mit Kühlschrank, ein Bad und einen Garten. Churchill will eine halbe Million davon für ausgebombte Familien.",
+  ],
+  "1944-05-02 Spain to stop wolfram for Germany": [
+    "Spanien liefert kaum noch Wolfram",
+    "Spanien ist mit Großbritannien und den Vereinigten Staaten übereingekommen, fast kein Wolfram mehr an Deutschland zu verkaufen. Das Metall macht Stahl so hart, daß er Panzer durchschlägt. Die Alliierten hatten seit dem Winter kein Öl mehr nach Spanien gelassen.",
+  ],
+  "1944-05-03 Bing Crosby as a young priest": [
+    "Bing Crosby als junger Priester",
+    "In „Going My Way“, der in New York angelaufen ist, spielt Bing Crosby einen Priester, der Straßenjungen das Singen beibringt. Barry Fitzgerald ist der alte Mann, dessen Kirche er retten soll. Zuerst sahen den Film die Truppen an der Front.",
+  ],
+  "1944-05-04 Ingrid Bergman driven to fear": [
+    "Ingrid Bergman in Angst",
+    "Im Film „Gaslight“ will Charles Boyer als Ehemann seiner Frau einreden, daß sie den Verstand verliert. Ingrid Bergman ist die Frau, und Joseph Cotten durchschaut ihn. Angela Lansbury, 18 Jahre alt, spielt ein freches Dienstmädchen.",
+  ],
+  "1944-05-06 Pensive wins in Kentucky": [
+    "Pensive gewinnt in Kentucky",
+    "Pensive unter Conn McCreary hat für den Stall Calumet das Kentucky Derby gewonnen, bei Quoten von etwa sieben zu eins. Derselbe Trainer, Ben Jones, siegte vor drei Jahren mit Whirlaway. Das Rennen wurde zum 70. Mal gelaufen.",
+  ],
+  "1944-05-06 Mr Gandhi is set free": [
+    "Gandhi freigelassen",
+    "Gandhi, 74 Jahre alt und an Malaria erkrankt, ist nach 21 Monaten aus dem Palast des Aga Khan in Poona entlassen worden. Seine Frau Kasturba starb dort im Februar. Die Regierung sagt, sie habe nur wegen seiner Gesundheit so gehandelt.",
+  ],
+  "1944-05-08 Strike drives out a dictator": [
+    "Streik vertreibt einen Diktator",
+    "General Hernández Martínez hat in Salvador die Macht abgegeben und das Land verlassen. Läden, Banken, Bahnen und sogar die Ärzte hatten in einem stillen Streik, den Studenten begannen, die Arbeit niedergelegt. Am Ende fiel kein Schuß.",
+  ],
+  "1944-05-09 New York hospital stores eyes": [
+    "New Yorker Klinik verwahrt Augen",
+    "Krankenhäuser in New York haben eine Augenbank eröffnet. Die klare Hornhaut kann Toten entnommen und einem Menschen eingesetzt werden, der durch Narben erblindet ist. Der Chirurg Dr. Townley Paton steht hinter dem Plan.",
+  ],
+  "1944-05-09 Sevastopol is free again": [
+    "Sewastopol gefallen",
+    "Die Rote Armee hat Sewastopol nach drei Tagen im Sturm genommen. Die Deutschen hatten vor zwei Jahren 250 Tage dafür gebraucht. Nur einige Tausend von ihnen halten noch eine Landzunge am Meer und warten auf Schiffe. Moskau schoß Salut.",
+  ],
+  "1944-05-12 Cornish man of letters dies": [
+    "Schriftsteller aus Cornwall gestorben",
+    "Sir Arthur Quiller-Couch, seinen Lesern als Q bekannt, ist in Fowey in Cornwall im Alter von 80 Jahren gestorben. Er stellte das Oxford Book of English Verse zusammen und lehrte mehr als dreißig Jahre in Cambridge. Er schrieb auch viele Romane von der See.",
+  ],
+  "1944-05-15 Patriarch of Moscow is dead": [
+    "Patriarch von Moskau gestorben",
+    "Sergius, der Patriarch von Moskau, ist im Alter von 77 Jahren gestorben. Stalin ließ ihn im vorigen September von der Kirche wählen, nachdem es 18 Jahre keinen Patriarchen gegeben hatte. 1941 rief er als Erster die Gläubigen auf, das Land zu verteidigen.",
+  ],
+  "1944-01-17 The British X Corps crosses the lower Garigliano in the night. The first battle for the Gustav Line has begun.":
+    [
+      "Das britische X. Korps geht in der Nacht über den unteren Garigliano. Die erste Schlacht um die Gustav-Linie hat begonnen.",
+    ],
+  "1944-01-20 Two regiments of the 36th Division try to cross the Gari at Sant'Angelo in the dark. After two days nearly 1,700 of their men are dead, wounded or missing, and nobody is left on the far bank.":
+    [
+      "Zwei Regimenter der 36. Division versuchen im Dunkeln bei Sant'Angelo den Gari zu überschreiten. Nach zwei Tagen sind fast 1700 ihrer Männer tot, verwundet oder vermißt, und niemand ist mehr am anderen Ufer.",
+    ],
+  "1944-01-22 An Allied corps lands at Anzio, behind the Gustav Line. It does not get far.": [
+    "Ein alliiertes Korps landet bei Anzio hinter der Gustav-Linie. Es kommt nicht weit.",
+  ],
+  "1944-01-25 Tunisian troops of the French Expeditionary Corps climb Colle Belvedere and hold it for days without food.":
+    [
+      "Tunesische Truppen des französischen Expeditionskorps ersteigen den Colle Belvedere und halten ihn tagelang ohne Verpflegung.",
+    ],
+  "1944-01-30 The 34th Division takes the hills by Caira, across flooded fields.": [
+    "Die 34. Division nimmt über überflutete Felder die Hügel bei Caira.",
+  ],
+  "1944-02-07 American infantry stands on Point 445, a few hundred metres from the abbey.": [
+    "Amerikanische Infanterie steht auf Punkt 445, wenige Hundert Meter vor der Abtei.",
+  ],
+  "1944-02-12 The last attacks of the American II Corps fail. Its battalions are down to a quarter of their men.":
+    [
+      "Die letzten Angriffe des amerikanischen II. Korps scheitern. Seine Bataillone haben noch ein Viertel ihrer Männer.",
+    ],
+  "1944-02-15 Allied bombers destroy the abbey of Monte Cassino, and some 230 Italian civilians who had taken shelter there are killed.":
+    [
+      "Alliierte Bomber zerstören die Abtei Monte Cassino, und etwa 230 italienische Zivilisten, die dort Schutz gesucht hatten, kommen um.",
+    ],
+  "1944-02-17 Indian and Gurkha battalions attack Point 593 and the ruins of the abbey in the night, and are beaten back. The Maori Battalion takes the station.":
+    [
+      "Indische Bataillone und Gurkhas greifen in der Nacht Punkt 593 und die Ruinen der Abtei an und werden abgewiesen. Das Maori-Bataillon nimmt den Bahnhof.",
+    ],
+  "1944-02-18 Two tanks and some infantry drive the Maoris out of the station. The second battle is over.": [
+    "Zwei Panzer und etwas Infanterie werfen die Maori aus dem Bahnhof. Die zweite Schlacht ist zu Ende.",
+  ],
+  "1944-03-15 Bombers and guns turn the town of Cassino into rubble. The paratroopers in its cellars fight on, and in the evening it begins to rain.":
+    [
+      "Bomber und Geschütze machen aus der Stadt Cassino ein Trümmerfeld. Die Fallschirmjäger in den Kellern kämpfen weiter, und am Abend beginnt es zu regnen.",
+    ],
+  "1944-03-17 New Zealanders take the station. On Hangman's Hill, under the walls of the abbey, a battalion of Gurkhas is cut off.":
+    [
+      "Neuseeländer nehmen den Bahnhof. Auf Punkt 435 unter den Mauern der Abtei ist ein Bataillon Gurkhas abgeschnitten.",
+    ],
+  "1944-03-19 Paratroopers attack the castle at dawn and almost take it. A raid by tanks over a mountain road behind the abbey fails.":
+    [
+      "Fallschirmjäger greifen im Morgengrauen die Burg an und nehmen sie beinahe. Ein Vorstoß von Panzern auf einem Bergweg hinter der Abtei scheitert.",
+    ],
+  "1944-03-23 The attack on Cassino is called off. Two nights later the men on Hangman's Hill come down through the German lines.":
+    [
+      "Der Angriff auf Cassino wird eingestellt. Zwei Nächte später kommen die Männer von Punkt 435 durch die deutschen Linien herunter.",
+    ],
+  "1944-05-11 At eleven in the evening sixteen hundred guns open fire between Cassino and the sea.": [
+    "Um elf Uhr abends eröffnen sechzehnhundert Geschütze zwischen Cassino und dem Meer das Feuer.",
+  ],
+  "1944-05-12 The Polish II Corps attacks the ridges behind the abbey and loses half of the men it sent. In the valley an Indian division has bridged the Gari.":
+    [
+      "Das polnische II. Korps greift die Höhenrücken hinter der Abtei an und verliert die Hälfte der eingesetzten Männer. Im Tal hat eine indische Division Brücken über den Gari gebaut.",
+    ],
+  "1944-05-13 Moroccan troops take Monte Majo. South of the Liri the Gustav Line is broken.": [
+    "Marokkanische Truppen nehmen den Monte Majo. Südlich des Liri ist die Gustav-Linie durchbrochen.",
+  ],
+  "1944-05-15 In these days soldiers of the French Expeditionary Corps begin to rape and kill Italian civilians in the villages of the Aurunci Mountains; there are thousands of victims.":
+    [
+      "In diesen Tagen beginnen Soldaten des französischen Expeditionskorps, in den Dörfern der Aurunkischen Berge italienische Zivilisten zu vergewaltigen und zu töten; es gibt Tausende von Opfern.",
+    ],
+  "1944-05-18 Polish lancers enter the ruins of the abbey and raise their flag. The four battles have cost the Allies about 55,000 men and the Germans about 20,000.":
+    [
+      "Polnische Ulanen betreten die Ruinen der Abtei und hissen ihre Fahne. Die vier Schlachten haben die Alliierten etwa 55 000 Mann gekostet und die Deutschen etwa 20 000.",
+    ],
+  "1944-03-06 Americans bomb Berlin by day": [
+    "Amerikaner bei Tag über Berlin",
+    "Mehr als sechshundert amerikanische Bomber griffen Berlin am hellen Tag an, mit Jägern an ihrer Seite auf dem ganzen Weg. Die Abwehr war stark, und 69 der Bomber gingen verloren. Bisher hatte nur die britische Luftwaffe die Stadt in Massen angegriffen.",
+  ],
+  "1944-03-08 Britain plans 300,000 new houses": [
+    "London plant 300 000 neue Häuser",
+    "Die britische Regierung will nach dem Krieg 300 000 Häuser bauen. Bomben haben sehr viele zerstört oder beschädigt, und seit 1939 sind kaum neue entstanden. Viele junge Paare wohnen bei den Eltern.",
+  ],
+  "1944-03-10 Dublin refuses American request": [
+    "Dublin lehnt Bitte Washingtons ab",
+    "De Valera hat es abgelehnt, die deutsche und die japanische Gesandtschaft in Dublin zu schließen. Washington fürchtet, sie könnten alliierte Pläne erfahren. Irland sei neutral, sagt er, und die Spione, die kamen, seien alle gefaßt.",
+  ],
+  "1944-03-11 House of horror found in Paris": [
+    "Schreckenshaus in Paris entdeckt",
+    "Nachbarn in der Rue Le Sueur in Paris klagten über schwarzen Rauch, und Feuerwehrleute fanden im Keller eines Hauses menschliche Überreste. Es gehört einem Arzt, Marcel Petiot, der verschwunden ist. Die Polizei sucht ihn in ganz Frankreich.",
+  ],
+  "1944-03-04 Head of a murder gang executed": [
+    "Chef einer Mörderbande hingerichtet",
+    "Louis Buchalter, genannt Lepke, ist im Gefängnis Sing Sing in New York auf dem elektrischen Stuhl gestorben. Er führte eine Bande, die für Geld tötete. 1939 hatte er sich gestellt.",
+  ],
+  "1944-03-05 Poet Max Jacob dies in a camp": [
+    "Dichter Max Jacob im Lager gestorben",
+    "Aus Frankreich wird gemeldet, daß der Dichter und Maler Max Jacob im Lager Drancy bei Paris an Lungenentzündung gestorben ist. Er war 67. Er war als Jude geboren und katholisch geworden. Mit Picasso teilte er ein Zimmer, als beide arm waren.",
+  ],
+  "1944-03-02 Casablanca is named best film": [
+    "„Casablanca“ ist bester Film",
+    "„Casablanca“ wurde beim Preisabend in Hollywood zum besten Film des Jahres erklärt. Er fand zum ersten Mal in einem großen Theater statt. Paul Lukas und Jennifer Jones erhielten die Preise für ihr Spiel. Zweihundert Soldaten und Matrosen saßen auf der Bühne.",
+  ],
 };
 export default ABROAD;

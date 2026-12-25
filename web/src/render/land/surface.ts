@@ -54,6 +54,8 @@ float calm(vec2 p) {
 uniform highp sampler2DArray growth;
 /** How far the leaves have turned, and how much snow lies. */
 uniform vec2 season;
+// Snow on high mountains only: from which height, and how much.
+uniform vec2 caps;
 // Hexes from the land that are under ice now, and how much of a river is.
 uniform vec2 ice;
 uniform float thin;
@@ -341,7 +343,8 @@ tilt = mix(tilt, shape.xy * 0.6, paved * 0.8);
 
 #ifdef GREEN
 // Snow lies thinly at first, and less under trees and on roads.
-float white = smoothstep(0.0, 0.4, season.y * 1.45 - 0.45 * mix(small.r, broad.a, 0.5)) * (1.0 - 0.75 * paved) * (1.0 - cover * (0.85 - 0.45 * crown.b)) * (1.0 - tilled * lines_ * 0.45) * (1.0 - 0.3 * tilled * plot.a);
+float peaks = caps.y * smoothstep(caps.x - 0.25, caps.x + 0.45, height + (broad.a - 0.5) * 0.5 + (small.r - 0.5) * 0.3);
+float white = smoothstep(0.0, 0.4, max(season.y, peaks) * 1.45 - 0.45 * mix(small.r, broad.a, 0.5)) * (1.0 - 0.75 * paved) * (1.0 - cover * (0.85 - 0.45 * crown.b)) * (1.0 - tilled * lines_ * 0.45) * (1.0 - 0.3 * tilled * plot.a);
 land = mix(land, snowA * (0.94 + 0.1 * tiny.r), white * 0.93);
 tilt = mix(tilt, shape.xy, white * 0.5);
 // Water that flows. From afar a river is never thinner than a line, or it could not be read.

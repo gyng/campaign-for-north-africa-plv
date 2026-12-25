@@ -198,7 +198,7 @@ export class Labels {
           ? `<i>${"▪".repeat(Math.ceil(t.level))}${"▫".repeat(Math.max(0, kind.levels - Math.ceil(t.level)))}</i>`
           : "";
       const due = far < 60 ? this.due(t) : "";
-      const look = `town s${kind.size} ${t.side ? "cw" : "ax"}`;
+      const look = `town s${kind.size} ${session.vacant(i) ? "vacant" : t.side ? "cw" : "ax"}`;
       const tag = this.tag(
         `town:${i}`,
         look,

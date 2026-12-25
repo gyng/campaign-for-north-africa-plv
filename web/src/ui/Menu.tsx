@@ -120,7 +120,7 @@ function Home({ start }: { start: Start }) {
   const side = save?.side ?? session.side;
   const { scenarios, theatres } = session.catalog;
   const scene = save ? scenarios[placeOf(save, session.catalog)] : session.scene;
-  const { sides, days } = theatres[scene.theatre];
+  const { sides } = theatres[scene.theatre];
   const stage = save ? save.tick / tickHz / stageSecs : session.hud.stage + session.hud.part;
   return (
     <>
@@ -141,7 +141,7 @@ function Home({ start }: { start: Start }) {
         <button className="item" onClick={() => void resume(desk)}>
           {t("Continue")}
           <small>
-            {side === WATCHER ? t("Watching") : sides[side]}, {date(stage, 0, scene.from, days)}
+            {side === WATCHER ? t("Watching") : sides[side]}, {date(stage, 0, scene.from, scene.days)}
           </small>
         </button>
       )}

@@ -7,7 +7,8 @@ import { horse } from "./soviet.ts";
  * of the Chinese with its flaps down. `pith` is the sun helmet of North Vietnam, `bush` the soft hat with a brim of the men
  * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
  * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
- * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines. */
+ * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines, and `turban` that of the
+ * Moroccan Goums. */
 type Helmet =
   | "steel"
   | "bowl"
@@ -22,7 +23,8 @@ type Helmet =
   | "m1"
   | "hood"
   | "point"
-  | "beret";
+  | "beret"
+  | "turban";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -96,6 +98,20 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.78,
       [x, z],
     );
+  } else if (helmet === "turban") {
+    // Wool wound round the head in a thick ring, with an end that hangs down.
+    k.loft(
+      circle(0.15, 9),
+      [
+        [y + 0.14, 0.9],
+        [y + 0.18, 1.12],
+        [y + 0.25, 1.06],
+        [y + 0.29, 0.5],
+      ],
+      "#6f5a40",
+      [x, z],
+    );
+    k.box(0.04, 0.2, 0.08, x - 0.13, y + 0.02, z, "#6f5a40");
   } else if (helmet === "cap") {
     // Soft and high, with a short peak and two buttons over it.
     k.loft(

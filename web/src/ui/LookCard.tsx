@@ -51,7 +51,7 @@ function Town({ id }: { id: number }) {
         <Wiki page={townPage(session.theatre.key, kind.name)} />{" "}
         <Errata of={kind.name} at={session.theatre.key} />
       </h2>
-      <p>Held by {sideName(t.side)}</p>
+      <p>{session.vacant(id) ? "No soldiers in it" : `Held by ${sideName(t.side)}`}</p>
       {kind.port > 0 && (
         <Meter
           name="Port"

@@ -16,7 +16,7 @@ export const GUNS = table<Cue[]>([
   // Men with bolt-action rifles, and with automatic ones.
   [
     [cue("rifles", -9, 3), mg],
-    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger",
+    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum",
   ],
   [[cue("autos", -10, 3), mg], "automatic soldado kevlar pith bush arvn"],
   [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63"],
@@ -43,6 +43,7 @@ export const GUNS = table<Cue[]>([
   [[gun], "lefh18 gun75Italian pounder25 pounder18 type38 french75 f22 howitzer"],
   [[at(0.78, gun)], "m46 m109 m198 akatsiya"],
   [[cue("rockets", -7)], "m270 grad"],
+  [[at(0.8, cue("rockets", -7))], "nebelwerfer"],
   // They do not shoot.
   [[], "emu"],
 ]);
@@ -57,7 +58,7 @@ export const ENGINES = table<Cue>([
   // Two engines or more.
   [
     at(0.78, plane),
-    "ki21 ki67 b25 blenheim blenheimBare sb2 vildebeest keystone superfortress dakota dakotaEast",
+    "ki21 ki67 b25 blenheim blenheimBare sb2 vildebeest keystone superfortress b17 dakota dakotaEast",
   ],
   [at(1.12, plane), "pucara"],
   [cue("dive", -9, 2), "stuka stukaEast vengeance"],
@@ -78,7 +79,7 @@ export const DRIVES = table<Bed>([
   ["hooves", "mules wagon"],
 ]);
 /** Heavy bombers that come in numbers: one loop, and not one after another. */
-export const STREAMS = table<Bed>([["drone", "superfortress"]]);
+export const STREAMS = table<Bed>([["drone", "superfortress b17"]]);
 
 /** By man, for those who are none: the loop when they run, and when they stand. */
 export const BEASTS: Record<string, { runs: Bed; stands: Bed }> = {

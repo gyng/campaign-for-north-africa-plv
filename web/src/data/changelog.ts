@@ -14,6 +14,31 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.65",
+    date: "2026-12-26",
+    title: "Monte Cassino, 1944",
+    summary:
+      "Four new battles on one map, from January to May 1944: the river crossings, the abbey, the ruined town, and the attack that broke the Gustav Line. In the third the town is fought for house by house.",
+    kinds: {
+      New: [
+        "The first battle: cross the Garigliano and the Gari in flood, and climb to the abbey from the north through the snow.",
+        "The second: four days for the station, the castle and a ridge of bare rock.",
+        "The third: bombers lay Cassino in ruins, and New Zealanders and Indians go in against the paratroopers in its cellars. Nine days, in stages of half a day.",
+        "The fourth: Poles, British, Indians, Canadians and French attack at once, and the way round the mountain may be shorter than the way up.",
+        "The papers and the calendar tell what happened, also to the people who lived there.",
+      ],
+      Art: [
+        "Hills after the real heights of the land, snow that melts towards May, the abbey and the castle whole and in ruins, rocket launchers, heavy bombers and Moroccan goumiers.",
+      ],
+      Balance: [
+        "Between two computers the Allies win 54, 54, 53 and 49 in a hundred wars of the first, second, third and fourth battle by the standard rules.",
+      ],
+      "Under the hood": [
+        "A country can bring the heights of its land, a campaign the length of its stages, and an event can lay a town in ruins. All other campaigns play as before.",
+      ],
+    },
+  },
+  {
     version: "0.64",
     date: "2026-12-26",
     title: "A new page for the campaigns",

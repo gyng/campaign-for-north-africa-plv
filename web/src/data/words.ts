@@ -25,8 +25,8 @@ export let DAYS = 1;
 export let KM = 1;
 /** Whether rain and storms cover the whole map, and not a third of it. */
 let wide = false;
-/** Takes the names and measures of the theatre that the war is in. */
-export function settle({ theatres, theatre, hexKm }: Catalog) {
+/** Takes the names and measures of the theatre that the war is in, and the days in a stage of this campaign. */
+export function settle({ theatres, theatre, hexKm }: Catalog, scene: Catalog["scenarios"][number]) {
   const t = theatres[theatre];
   SIDES.splice(0, 2, ...t.sides);
   tell(t.key);
@@ -35,7 +35,7 @@ export function settle({ theatres, theatre, hexKm }: Catalog) {
   const sky = SKY_IN[t.look] ?? DRY;
   SKIES.splice(0, 4, ...sky.names);
   SKY_ABOUT.splice(0, 4, ...sky.about);
-  [DAYS, KM, wide] = [t.days, hexKm, t.wide];
+  [DAYS, KM, wide] = [scene.days, hexKm, t.wide];
 }
 export const GOODS = ["Fuel", "Ammunition", "Stores", "Water"];
 export const STANCES = [
@@ -120,6 +120,14 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
     names: ["Clear", "Hot", "Thunderstorm", "Rain"],
     about: [DRY.about[0], DRY.about[1], DRY.about[2], WET],
   },
+  stony: {
+    names: ["Clear", "Hot", "Sleet", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "Movement costs double. Two in five aircraft stay down.",
+      "Mud. Roads and tracks are slow, and two in five aircraft stay down.",
+    ],
+  },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {
     names: ["Clear", "Hot", "Hard frost", "Rain"],
@@ -175,6 +183,7 @@ export const MISSIONS = [
 const ADJECTIVES: Record<string, string> = {
   Japan: "Japanese",
   China: "Chinese",
+  Allies: "Allied",
   Germany: "German",
   "Soviet Union": "Soviet",
   "United States": "American",

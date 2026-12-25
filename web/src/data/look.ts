@@ -166,7 +166,8 @@ export type Look =
   | "bocage"
   | "gravel"
   | "upland"
-  | "wheatbelt";
+  | "wheatbelt"
+  | "stony";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -267,6 +268,8 @@ export type Green = {
   runs?: boolean;
   /** Farms on this share of the open hexes. */
   farms: number;
+  /** Snow lies only above this height, in hexes, until spring: a warm country with high mountains. */
+  snowline?: number;
   /** Whether leaves turn and snow falls when the date says so. */
   seasons: boolean;
 };

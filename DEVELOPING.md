@@ -19,6 +19,7 @@ You need Node 24, Rust with the `wasm32-unknown-unknown` target, and Chrome for 
 - Edit `crates/sim`. It rebuilds and swaps in the same way, by playing your orders again from the start.
 - `node tools/shots.mjs [name…]` takes pictures of the whole game into `.shots/`. `node tools/frozen.mjs` serves a built copy that no edit reloads, and `node tools/frames.mjs` measures frame times on one.
 - `npm run sweep -- 24 supply.lift=12` tries a rule over many wars.
+- `cna quarters 48 scenario=cassino` counts the rounds fought for each quarter of a town, how often it fell, and whether it was cut off first.
 - `cna pace 96 scenario=singapore` tells on which day each town falls over many wars, and how lively each week is. Compare it with the real dates.
 - `GENERAL=1:5 npm run sweep -- 24` gives side 1 another sort of general: its temper (steady, bold, careful) plus four times its skill (easy, normal, hard).
 
@@ -98,6 +99,9 @@ To add one:
 - `crates/wasm` is the thin layer for the browser, and `crates/cli` plays wars without one.
 - `web/src/sim` talks to the sim, `render` draws the table, `ui` is React over it, `input` is mouse and keys, `audio` is sound.
 - `look` in a theatre's `theatre.toml` picks a land in one of the `page/look.toml` files: soils, fields, woods, houses and seasons. `render/land/rivers.ts` turns rows of river hexes into water with bridges, and `render/plants.ts` plants the trees. Their shapes are in `render/land/flora.ts`: tufts of leaves, cut from the picture that `leaves.ts` draws, over a dark heart. `blow()` in `land/stand.ts` sways whatever has leaves; shadows keep still on purpose. `render/quality.ts` holds the levels of quality, and guesses one from the name of the graphics card; each patch is in random order, so a stand draws fewer by lowering its count.
+- `[heights]` in a country's `map.toml` has a letter for each hex, from the ground up, and `render/bake.ts` builds the hills from them. Without it the page makes hills from the terrain. They are only drawn: the rules go by the terrain.
+- `bare = true` for a town is a height with no houses. `days` in a campaign's `[scenario]` row changes how long its stages are. `ruin 0.9 centre` in an event lays a town in ruins.
+- A `Landmark` in `render/land/monuments.ts` with `ruin` changes to that model when half of its houses are down. `snowline` in `look.toml` is the height of the snow in January; it rises until May.
 - `web/src/data` has the words, the colours, the sound cues and the changelog.
 - `node tools/wiki.mjs` asks Wikipedia whether the articles in `links.toml`, `history.toml` and `kit.toml` are all still there.
 - `art/sfx/cues.json` says how each sound was made. See [Sounds](#sounds).

@@ -235,7 +235,8 @@ export class Stand {
       const dark = new THREE.MeshDepthMaterial({ side });
       const built = !!l.shape.userData.built;
       if (built) l.shape.computeBoundingBox();
-      const top = built ? l.shape.boundingBox!.max.y : 0;
+      // What is `solid` has a shape of its own for its ruin.
+      const top = built && !l.shape.userData.solid ? l.shape.boundingBox!.max.y : 0;
       return {
         ...l,
         look: faded(plain, l.from, l.to, last, leafy, lush, habit, built, top),

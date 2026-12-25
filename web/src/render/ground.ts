@@ -65,6 +65,8 @@ export class Ground {
     thin: { value: 1 },
     /** How far the leaves have turned, and how much snow lies. */
     season: { value: new THREE.Vector2() },
+    /** From which height snow lies in a warm country, and how much. */
+    caps: { value: new THREE.Vector2() },
     /** How far from the land the water is frozen, in hexes, and how much of the rivers is. */
     ice: { value: new THREE.Vector2() },
   };
@@ -142,7 +144,15 @@ export class Ground {
 
   /** Autumn and snow, where there are any. The first snow of 1941 fell in October, and the frost came in November. */
   date(today: Date, stage: number) {
-    if (!this.land.country.green?.seasons) return;
+    const { green } = this.land.country;
+    if (green?.snowline) {
+      const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;
+      const { smoothstep } = THREE.MathUtils;
+      // It melts from below.
+      const line = green.snowline + 0.75 * smoothstep(day, 30, 90);
+      this.uniforms.caps.value.set(line, 1 - smoothstep(day, 95, 120));
+    }
+    if (!green?.seasons) return;
     // The ice grows out from the shore, and bears an army when it has come as far as the rules let one go.
     const [bears, reach] = this.bears;
     if (bears) {

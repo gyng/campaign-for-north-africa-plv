@@ -26,6 +26,8 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   taiga: [1.7, 0.35, 0.16],
   // Bare hills, and soft ground between them.
   peat: [2.5, 0.5, 0.24],
+  // Bare mountains on both sides of a valley.
+  stony: [2.3, 0.55, 0.28],
   // Every bank and hedge takes some of it.
   bocage: [1.3, 0.38, 0.2],
   // Leaves swallow it.

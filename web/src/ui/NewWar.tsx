@@ -172,7 +172,8 @@ export function Briefing({ scenario }: { scenario: number }) {
       {"\u00a0"}
       <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
       <small>
-        {theatres[theatre].name}, {day(from)} to {day(to)}. {origin || theatres[theatre].source}.
+        {theatres[theatre].name}, {day(from)}
+        {day(to) !== day(from) && ` to ${day(to)}`}. {origin || theatres[theatre].source}.
       </small>
     </p>
   );

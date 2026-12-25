@@ -36,6 +36,9 @@ const OWN: Record<string, string> = {
   kuwaiti: "kuwaiti",
   australian: "australian",
 };
+/** Armies whose units say who they are, where the key does not. Moroccans, Algerians and Tunisians served in the army of
+ * France, and Gurkhas in that of British India. */
+const ARMY: Record<string, string> = { zealand: "zealand", french: "tricolour" };
 /** `flags` are those that a country's war changes: the map's own, when nothing else is said. */
 export const flagOf = (unit: Fighter, flags = FLAGS) => {
   const flag = plainFlag(unit);
@@ -61,7 +64,9 @@ const plainFlag = ({ key, nation, people }: Fighter) =>
             "emu",
           ].includes(nation)
         ? nation
-        : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ?? "commonwealth");
+        : (Object.entries(ABROAD).find(([start]) => key.startsWith(start))?.[1] ??
+          ARMY[people] ??
+          "commonwealth");
 
 /** Whose flag it is. */
 const NAMES: Record<string, string> = {

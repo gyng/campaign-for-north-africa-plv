@@ -60,6 +60,9 @@ export class Places {
   /** Open sea beside each port. */
   readonly bay = new Map<number, [number, number]>();
 
+  /** Landmarks with a second shape for when their quarter lies in ruins. */
+  private falls: { whole: THREE.Group; ruin: THREE.Group; town?: number }[] = [];
+
   constructor(session: Session, ground: Ground) {
     [this.session, this.ground] = [session, ground];
     this.group.add(this.moving.group);
@@ -115,8 +118,18 @@ export class Places {
         levels[0].to = SIMPLE;
         levels.push({ shape: simple(shape, isDesert(ground.land.look)), from: SIMPLE, to, shadow: true });
       }
+      const falls = planner.falls.find((f) => f.whole === what || f.ruin === what);
+      if (falls) shape.userData.solid = true;
       this.stands.push(new Stand(levels, copies, PATCH, green?.seasons ? roofs : undefined));
     }
+    const nearest = (x: number, z: number) =>
+      this.dense.toSorted((a, b) => {
+        const off = (t: number) => Math.hypot(session.towns[t].x - x, session.towns[t].z - z);
+        return off(a) - off(b);
+      })[0];
+    const stand = (what: Building) => this.stands[[...planner.laid.keys()].indexOf(what)].group;
+    for (const { whole, ruin, x, z } of planner.falls)
+      this.falls.push({ whole: stand(whole), ruin: stand(ruin), town: nearest(x, z) });
     this.group.add(...this.stands.map((s) => s.group));
   }
 
@@ -168,6 +181,10 @@ export class Places {
     const { session, ground, moving } = this;
     const scale = magnify(far);
     this.dense.forEach((t, i) => ruin(i, session.towns[t].rubble));
+    for (const f of this.falls) {
+      const down = f.town !== undefined && session.towns[f.town].rubble >= 0.5;
+      [f.whole.visible, f.ruin.visible] = [!down, down];
+    }
     moving.clear();
     for (const d of session.dumps.values()) {
       const [cx, z] = ground.camp(d.x, d.z);

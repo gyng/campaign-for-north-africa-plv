@@ -38,7 +38,8 @@ export type Place =
   | "bocage"
   | "gravel"
   | "upland"
-  | "wheatbelt";
+  | "wheatbelt"
+  | "stony";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the two deserts. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];

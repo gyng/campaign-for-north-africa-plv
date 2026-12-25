@@ -9,6 +9,7 @@ export type World = {
   theatre?:
     | "africa"
     | "burma"
+    | "cassino"
     | "china"
     | "emu"
     | "falklands"
@@ -4411,6 +4412,102 @@ export const WORLD: World[] = [
     page: "Galeazzo Ciano",
   },
   {
+    date: "1944-01-15",
+    head: "Earthquake destroys San Juan",
+    text: "An earthquake has destroyed the town of San Juan in the west of Argentina. Some ten thousand people are dead, and a third of the province has no roof. Trains bring doctors and tents from Buenos Aires.",
+    page: "January 1944",
+  },
+  {
+    date: "1944-01-17",
+    head: "Meat is rationed in Australia",
+    text: "Meat may be bought only with coupons in Australia from today. The country sends a great deal of it to Britain and to the Allied troops in the Pacific.",
+    page: "January 1944",
+  },
+  {
+    date: "1944-01-21",
+    head: "Canberra and Wellington sign a pact",
+    text: "Australia and New Zealand have signed a treaty in Canberra. They want to be asked when the great powers settle the future of the Pacific after the war.",
+    page: "January 1944",
+  },
+  {
+    date: "1944-01-23",
+    head: "Edvard Munch is dead",
+    text: "The Norwegian painter Edvard Munch has died near Oslo at the age of 80. His best known picture shows a figure that cries out on a bridge under a red sky.",
+    page: "Edvard Munch",
+  },
+  {
+    date: "1944-01-23",
+    head: "Fifteen goals at Detroit",
+    text: "The Detroit Red Wings beat the New York Rangers by fifteen goals to none. Nobody has won by so much in the National Hockey League before.",
+    page: "January 1944",
+  },
+  {
+    date: "1944-01-26",
+    head: "Argentina breaks with Berlin and Tokyo",
+    text: "Argentina has ended its relations with Germany and Japan. Washington had pressed for this for a long time.",
+    page: "January 1944",
+  },
+  {
+    date: "1944-01-27",
+    head: "Leningrad is free",
+    text: "The siege of Leningrad has been lifted after more than 870 days. Hundreds of thousands of its people have died of hunger and cold. In the evening guns fired a salute over the Neva.",
+    page: "Siege of Leningrad",
+  },
+  {
+    date: "1944-01-30",
+    head: "French Africa meets at Brazzaville",
+    text: "A conference on the future of the French colonies in Africa has opened at Brazzaville. General de Gaulle spoke. Reforms are on the paper, independence is not.",
+    page: "Brazzaville Conference of 1944",
+  },
+  {
+    date: "1944-02-01",
+    head: "Buttons and pockets are free again",
+    text: "British tailors may again put as many buttons, pockets and pleats on a suit as they like. The rule against them had lasted for two years and was not loved.",
+    page: "February 1944",
+  },
+  {
+    date: "1944-02-01",
+    head: "Piet Mondrian dies in New York",
+    text: "The Dutch painter Piet Mondrian has died in New York at the age of 71. He painted with straight black lines and with red, yellow and blue.",
+    page: "Piet Mondrian",
+  },
+  {
+    date: "1944-02-04",
+    head: "Americans hold Kwajalein",
+    text: "American troops have taken Kwajalein in the Marshall Islands. These are the first islands they have won that were Japanese before the war.",
+    page: "Battle of Kwajalein",
+  },
+  {
+    date: "1944-02-09",
+    head: "Bishop speaks against the bombing",
+    text: "Dr Bell, the Bishop of Chichester, has asked in the House of Lords whether the bombing of whole German towns can be right. Few of the lords agreed with him.",
+    page: "George Bell (bishop)",
+  },
+  {
+    date: "1944-02-12",
+    head: "Prison ship lost in a storm",
+    text: "The steamer Oria has sunk in a storm on the way from Rhodes to Piraeus. More than four thousand Italian prisoners were on board, and very few were saved.",
+    page: "SS Oria (1920)",
+  },
+  {
+    date: "1944-02-17",
+    head: "Great blow against Truk",
+    text: "Aircraft from American carriers have attacked Truk, the chief Japanese base in the Carolines, for two days. Many ships and some 250 aircraft were destroyed.",
+    page: "Operation Hailstone",
+  },
+  {
+    date: "1944-02-18",
+    head: "Bombs open a prison at Amiens",
+    text: "Low-flying British aircraft have broken the walls of the prison at Amiens, and 258 prisoners got away. Many others were killed by the bombs or by the guards.",
+    page: "Operation Jericho",
+  },
+  {
+    date: "1944-02-20",
+    head: "Ferry sunk on a Norwegian lake",
+    text: "The railway ferry Hydro has sunk on lake Tinnsjo in Norway after an explosion, and some passengers drowned. The police suspect sabotage. What was in the wagons is not said.",
+    page: "SF Hydro",
+  },
+  {
     date: "1944-03-02",
     head: "Casablanca is named best film",
     text: "Casablanca was named the best film of the year at the Hollywood prize evening, held for the first time in a large theatre. Paul Lukas and Jennifer Jones took the prizes for acting. Two hundred soldiers and sailors sat on the stage.",
@@ -4457,6 +4554,7 @@ export const WORLD: World[] = [
     head: "Cassino is bombed to ruins",
     text: "Allied bombers and guns have turned the town of Cassino in Italy into a heap of stones. New Zealand and Indian troops then went forward, but the German parachutists came up out of the cellars. Tanks cannot pass through the craters.",
     page: "Battle of Monte Cassino",
+    theatre: "cassino",
   },
   {
     date: "1944-03-15",
@@ -4701,6 +4799,7 @@ export const WORLD: World[] = [
     head: "Great attack opens in Italy",
     text: "The Allies have opened a great attack in Italy with the fire of some 1,600 guns between Cassino and the sea. Poles, British, Indians, Canadians, Americans and French are taking part. The French are moving over mountains thought impassable.",
     page: "Operation Diadem",
+    theatre: "cassino",
   },
   {
     date: "1944-05-12",
@@ -4719,6 +4818,7 @@ export const WORLD: World[] = [
     head: "Polish flag on Monte Cassino",
     text: "Polish troops have raised their flag on the ruins of the monastery of Monte Cassino. It is the fourth battle there since January. The way to Rome through the valley of the Liri is open. Many Poles lie on the slopes.",
     page: "Battle of Monte Cassino",
+    theatre: "cassino",
   },
   {
     date: "1944-05-19",

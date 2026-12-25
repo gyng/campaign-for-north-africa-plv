@@ -35,6 +35,10 @@ export type TownKind = {
   levels: number;
   fort: number;
   oasis: boolean;
+  /** A hill or a pass, without houses. */
+  bare: boolean;
+  /** No soldiers are in it at first. See `Session.vacant`. */
+  empty: boolean;
   /** How much wheat stands at a farm on the first day, or 0. */
   wheat: number;
   hex: number;
@@ -47,8 +51,6 @@ export type Theatre = {
   flags: [string, string];
   /** Whose paint stands for each side. */
   nations: [Nation, Nation];
-  /** Days in a stage. */
-  days: number;
   /** What brings the goods of whoever starts at the edge of the map. */
   edge: string;
   /** The first side ships its goods, and chooses the ports. */
@@ -101,6 +103,8 @@ export type Catalog = {
   units: UnitKind[];
   towns: TownKind[];
   names: NameRow[];
+  /** Real heights where a map has them: a letter for each hex, the metres between two letters, and how high they stand. */
+  heights: { step: number; stands: number; rows: string };
   /** Lines that only the printed map has. */
   borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
   sheet: SheetRow;
@@ -163,6 +167,8 @@ export type Catalog = {
     from: string;
     to: string;
     stages: number;
+    /** Days in a stage. */
+    days: number;
     /** Men in a point of strength. */
     men: number;
     /** What each side must do. */

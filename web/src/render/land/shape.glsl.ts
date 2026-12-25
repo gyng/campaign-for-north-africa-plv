@@ -21,6 +21,8 @@ layout(location = 0) out vec4 ground;
 layout(location = 1) out vec4 kindA;
 layout(location = 2) out vec4 kindB;
 ${green ? "#define GREEN\nlayout(location = 3) out vec4 kindC;\nuniform vec2 lie;" : ""}
+/** How many hexes high the highest letter of the real heights stands, or 0. */
+uniform float highest;
 uniform sampler2D hexes, cliffs;
 uniform float coarse;
 ${NOISE}
@@ -36,7 +38,7 @@ void main() {
   int r0 = int(round(q.y / ROW));
   float w[15];
   for (int i = 0; i < 15; i++) w[i] = 0.0;
-  float low = 1.0;
+  float low = 1.0, rise = 0.0;
   float land = 0.0, all = 0.0, dry = 0.0, middle = -1.0;
   for (int j = -2; j <= 2; j++) {
     int r = r0 + j;
@@ -46,7 +48,8 @@ void main() {
     for (int i = -2; i <= 2; i++) {
       int c = c0 + i;
       if (c < 0 || c >= size.x) continue;
-      int t = int(texelFetch(hexes, ivec2(c, r), 0).r * 255.0 + 0.5);
+      vec2 hex = texelFetch(hexes, ivec2(c, r), 0).rg;
+      int t = int(hex.r * 255.0 + 0.5);
       vec2 heart = vec2(float(c) + shift, float(r) * ROW);
       vec2 d = heart - q;
       float d2 = dot(d, d), a = exp(-d2 * 1.7), b = exp(-d2 * 1.8);
@@ -58,6 +61,7 @@ void main() {
       }
       dry += b;
       w[t] += b;
+      rise += b * hex.g;
       // The heart of a land hex is always land, because units stand there.
       middle = max(middle, 0.2 * (1.0 - length(heart - p) / 0.45));
     }
@@ -91,6 +95,10 @@ void main() {
   h = mix(0.035, plain, even) + (h - mix(0.035, plain, even)) * lie.y;
   calm = plain * even + (calm - plain * even) * lie.y;
 #endif
+
+  rise *= highest / max(dry, 1e-4);
+  h += rise;
+  calm += rise;
 
   // A cliff: steps down on one side, and a long slow fall on the other. Gullies eat into its edge.
   vec4 near = texture(cliffs, within(cliffs, coarse, p));

@@ -149,13 +149,14 @@ export class Flags {
         flag.high -= dt * HOIST;
         if (flag.high <= 0) [flag.side, flag.high] = [t.side, 0];
       } else flag.high = Math.min(1, flag.high + dt * HOIST);
-      const grown = size * (this.session.catalog.towns[i].size > 1 ? 1.15 : 0.85);
+      const bare = this.session.vacant(i);
+      const grown = bare ? 0 : size * (this.session.catalog.towns[i].size > 1 ? 1.15 : 0.85);
       o.position.set(t.x - 0.3, this.ground.height(t.x - 0.3, t.z - 0.12), t.z - 0.12);
       o.rotation.set(0, -0.12, 0);
       o.scale.setScalar(grown);
       o.updateMatrix();
       this.poles.setMatrixAt(i, o.matrix);
-      if (flag.side > 1 || flag.side < 0) return;
+      if (bare || flag.side > 1 || flag.side < 0) return;
       // It runs up fast, goes a little too far, and settles.
       const left = flag.high - 1;
       const high = flag.side === t.side ? 1 + 2.7 * left ** 3 + 1.7 * left ** 2 : flag.high;
