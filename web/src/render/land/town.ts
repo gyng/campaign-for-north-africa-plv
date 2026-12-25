@@ -19,6 +19,7 @@ import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
+import { UPLAND_HOUSES, UPLAND_MONUMENTS } from "./upland.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
@@ -39,6 +40,8 @@ export const SHAPES = {
   ...BOCAGE_MONUMENTS,
   ...GULF_HOUSES,
   ...GULF_MONUMENTS,
+  ...UPLAND_HOUSES,
+  ...UPLAND_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -368,6 +371,33 @@ const STYLES: Record<Look, Style> = {
       ["ferme", 1],
     ],
   },
+  // Hesse: timber frames in the villages and round the market places, and what was built after the bombs in the towns.
+  upland: {
+    plans: ["ribbon", "ribbon", "rings"],
+    core: [
+      ["buero", 0.3],
+      ["wohnblock", 0.72],
+      ["fachwerk3", 1],
+    ],
+    inner: [
+      ["fachwerk3", 0.32],
+      ["putz", 0.72],
+      ["wohnblock", 0.88],
+      ["fachwerk", 1],
+    ],
+    outer: [
+      ["putz", 0.55],
+      ["fachwerk", 0.9],
+      ["hof", 1],
+    ],
+    holy: "dorfkirche",
+    from: 1,
+    also: [["works", 3]],
+    farms: [
+      ["hof", 0.55],
+      ["fachwerk", 1],
+    ],
+  },
   steppe: {
     plans: ["ribbon", "rings", "rings"],
     core: [
@@ -522,6 +552,8 @@ const SIZES: Partial<Record<Building, number>> = {
   redbarn: 0.95,
   narrow: 0.92,
   villa: 1.05,
+  hof: 0.85,
+  wohnblock: 0.95,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
 const STATIONS: Record<Look, Building> = {
@@ -541,6 +573,7 @@ const STATIONS: Record<Look, Building> = {
   // There were no railways.
   peat: "stopTaiga",
   bocage: "stopPolder",
+  upland: "stopPolder",
 };
 /** Half the width of a dredge with its pond, in hexes. */
 const DREDGE = 0.19;

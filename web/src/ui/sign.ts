@@ -1,7 +1,7 @@
 // The small counter that stands beside a unit's name, as markup, for React and for tags on the map.
 import { COUNTER } from "../data/look.ts";
 import { echelon } from "../data/words.ts";
-import { type Look, type Part, signOf } from "../render/signs.ts";
+import { type Look, type Part, signOf, styleOf } from "../render/signs.ts";
 import type { Session } from "../sim/session.ts";
 import { symbolOf } from "./faces.ts";
 import type { Signs } from "./settings.ts";
@@ -17,7 +17,7 @@ const PARTS: Record<Part, string> = {
 const kept = new Map<string, string>();
 
 export function icon(look: Look) {
-  const key = Object.values(look).join();
+  const key = `${Object.values(look).join()} ${styleOf(look.nation)}`;
   let svg = kept.get(key);
   if (!svg) {
     const paper = COUNTER[look.nation as keyof typeof COUNTER].base;

@@ -7,7 +7,7 @@ import { type Session, type Unit, WATCHER } from "../sim/session.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 import type { Point } from "./land/frame.ts";
-import { type Car, CARS, chimney, EARLY, rake, TRAINS } from "./models/trains.ts";
+import { type Car, CARS, chimney, EARLY, isDiesel, rake, TRAINS } from "./models/trains.ts";
 import { GAUGE, RAIL } from "./roads.ts";
 import { rolling } from "./patina.ts";
 
@@ -32,7 +32,12 @@ const EMPTY: Car[] = ["flat", "van", "tanker", "van", "flat", "open", "van"];
 
 type Line = { points: Point[]; far: number[] };
 type Rake = ReturnType<typeof rake>;
-type Fleet = { cars: Rake; meshes: Partial<Record<Car, THREE.InstancedMesh>>; funnel: [number, number] };
+type Fleet = {
+  cars: Rake;
+  meshes: Partial<Record<Car, THREE.InstancedMesh>>;
+  funnel: [number, number];
+  diesel: boolean;
+};
 /** A train of a side between two of its towns. */
 type Service = {
   line: Line;
@@ -94,7 +99,7 @@ export class Trains {
     let fleet = this.fleets.get(name);
     if (!fleet) {
       const set = early ? EARLY : TRAINS[this.key][side as 0 | 1];
-      fleet = { cars: rake(set), meshes: {}, funnel: chimney(set) };
+      fleet = { cars: rake(set), meshes: {}, funnel: chimney(set), diesel: isDiesel(set) };
       const [iron, wood] = [rolling(true, set[3]), rolling(false, set[3])];
       for (const car of CARS) {
         const made = fleet.cars[car];
@@ -333,9 +338,9 @@ export class Trains {
         const [dx, dz] = [(a[0] - b[0]) / run, (a[1] - b[1]) / run];
         const [k, y] = [fx * big, (ya + yb) / 2 + RAIL];
         // Hard at work it smokes, and at a stand it only simmers.
-        if (Math.random() < dt * (stands ? 3 : 15))
+        if (Math.random() < dt * (stands ? 3 : 15) * (fleet.diesel ? 0.12 : 1))
           this.fx.add("coal", x + dx * k, y + fy * big, z + dz * k, grow);
-        if (far < 16 && Math.random() < dt * (stands ? 5 : 2.5)) {
+        if (!fleet.diesel && far < 16 && Math.random() < dt * (stands ? 5 : 2.5)) {
           const side = Math.random() < 0.5 ? 1 : -1;
           const push: [number, number] = [-dz * side * 0.12, dx * side * 0.12];
           this.fx.add(

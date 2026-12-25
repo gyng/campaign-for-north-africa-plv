@@ -13,6 +13,16 @@ const [WEST, SOUTH, EAST, NORTH] = FRAME;
 /** A small country still needs a frame that can be seen and clicked, in units of the drawing. */
 const LEAST = 34;
 
+/** Where a name goes that has a neighbour below its frame: Kyushu, Malaya, North Africa, and the three in the west of Europe. */
+const BESIDE: Partial<Record<string, "up" | "west" | "east">> = {
+  korea: "up",
+  vietnam: "up",
+  falklands: "up",
+  holland: "up",
+  gulf: "up",
+  normandy: "west",
+  fulda: "east",
+};
 export function WorldMap({
   catalog,
   shown,
@@ -61,8 +71,7 @@ export function WorldMap({
           <button
             key={name}
             role="radio"
-            // Under their frames the names would lie on Kyushu, on Malaya and on Normandy, or touch that of North Africa.
-            className={["korea", "vietnam", "falklands", "holland", "gulf"].includes(key) ? "up" : ""}
+            className={BESIDE[key] ?? ""}
             aria-checked={t === value}
             onClick={() => onPick(t)}
             onPointerEnter={() => onHover(t)}

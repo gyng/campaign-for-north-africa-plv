@@ -14,6 +14,30 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.61",
+    date: "2026-12-25",
+    title: "The Fulda Gap, 1985",
+    summary:
+      "A new campaign of a war that never happened: two weeks in July 1985, from the border between the two German states to Frankfurt and the Rhine.",
+    kinds: {
+      New: [
+        "Lead the Warsaw Pact down the two valleys to Frankfurt and Giessen, or hold them for NATO until its reserves have landed. A stage is half a day.",
+        "Nobody in it has a name, and there are no nuclear or chemical weapons. The papers and the calendar tell what the summer of 1985 was really like.",
+        "Bridges over the Fulda, the Main and the Rhine can be blown up. Reservists, soldiers from America and a second wave from the east come as the war goes.",
+        "Both sides pick what their aircraft bomb, against dense air defences, and fly out their wounded.",
+      ],
+      Art: [
+        "Hesse in July: strips of corn and beet, dark woods, half-timbered villages with red roofs, and the border with its fence, bare strip and watch towers.",
+        "Leopards, M60s, T-80s, T-64s, BMPs, Marders, Hinds, Cobras, Phantoms and Su-25s, and diesel engines on the railways.",
+        "Point Alpha, the Wartburg, Fulda Cathedral, the towers of Frankfurt, the fortress of Würzburg and the Deutsches Eck.",
+      ],
+      Balance: [
+        "The computer's Warsaw Pact wins a little over half of its wars, and all six results happen.",
+      ],
+      "Under the hood": ["All other campaigns play as before."],
+    },
+  },
+  {
     version: "0.60",
     date: "2026-12-25",
     title: "Dust off",

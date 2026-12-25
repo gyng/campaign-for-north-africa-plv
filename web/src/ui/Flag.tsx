@@ -177,6 +177,8 @@ const OWN: Record<string, string> = {
   nlf: "nlf",
   southvietnamese: "southvietnamese",
   filipino: "filipino",
+  westgerman: "westgerman",
+  eastgerman: "eastgerman",
   egyptian: "egyptian",
   syrian: "syrian",
   saudi: "saudi",

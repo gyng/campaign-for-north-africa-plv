@@ -8,6 +8,7 @@ import { news } from "./data/words.ts";
 import { Director } from "./input/director.ts";
 import { Controls } from "./input/controls.ts";
 import { limiter } from "./render/quality.ts";
+import { staffs } from "./render/signs.ts";
 import { World } from "./render/world.ts";
 import { Core } from "./sim/core.ts";
 import { clearSave, writeLog, writeSave } from "./sim/save.ts";
@@ -49,6 +50,7 @@ const core = await first(
 );
 const place = core.catalog.theatres[core.catalog.theatre];
 dress(place.look, place.key);
+staffs(place.key);
 place.flags.forEach(pictureOf);
 const session = new Session(core);
 /** The war behind the menu is the first one on this map. */

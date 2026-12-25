@@ -15,7 +15,15 @@ type Spot = [x: number, y: number];
 const [GREY, LIGHT, DARK, OLIVE, LAMP] = ["#7d868c", "#99a2a6", "#474d51", "#4d5340", "#d8d2b8"];
 
 /** Wheels of one size with a sprocket and an idler, the belt, and the plates that hang before them. */
-function runs(k: Kit, at: number[], r: number, z: number, wide: number, ends: [Spot, Spot], big = 0.28) {
+export function runs(
+  k: Kit,
+  at: number[],
+  r: number,
+  z: number,
+  wide: number,
+  ends: [Spot, Spot],
+  big = 0.28,
+) {
   const [first, last] = [at[0], at[at.length - 1]];
   for (const s of both) {
     k.track(
@@ -29,21 +37,21 @@ function runs(k: Kit, at: number[], r: number, z: number, wide: number, ends: [S
   }
 }
 /** Armour plates along the upper half of the track, with a gap between each two. */
-function skirts(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, count: number) {
+export function skirts(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, count: number) {
   const long = (x1 - x0) / count;
   for (const s of both)
     for (let i = 0; i < count; i++)
       k.box(long - 0.04, y1 - y0, 0.07, x0 + long * (i + 0.5), (y0 + y1) / 2, s * z, i % 2 ? 0.95 : 1);
 }
 /** A long gun with a sleeve, and the fat ring that draws the smoke out of it. */
-function gun(k: Kit, x: number, y: number, end: number, r: number, ring: number) {
+export function gun(k: Kit, x: number, y: number, end: number, r: number, ring: number) {
   k.slides = true;
   k.rod([x, y, 0], [end, y, 0], r, r * 0.82, 8, 0.84, true);
   k.rod([ring - 0.42, y, 0], [ring + 0.42, y, 0], r * 1.5, r * 1.5, 8, 0.78, true);
   k.slides = false;
 }
 /** A low ring with a lid, and a machine gun on it. */
-function hatch(k: Kit, x: number, y: number, z: number, r = 0.34, armed = true) {
+export function hatch(k: Kit, x: number, y: number, z: number, r = 0.34, armed = true) {
   k.loft(
     circle(r, 8),
     [
@@ -782,7 +790,7 @@ function ural() {
 }
 
 /** A wing or a tail that stands up. */
-function fin(k: Kit, outline: Spot[], coat: string | number, z = 0, thick = 0.1) {
+export function fin(k: Kit, outline: Spot[], coat: string | number, z = 0, thick = 0.1) {
   k.side(outline, z - thick / 2, z + thick / 2, coat);
 }
 /** Straight wings, two engines on its back, and a gun as long as a car. It flew slowly and could be hit a great deal. */
@@ -924,13 +932,13 @@ function strikeEagle() {
   return k;
 }
 /** Wheels on short legs, a tail wheel, and the blades of the tail. */
-function legs(k: Kit, x: number, z: number, y: number) {
+export function legs(k: Kit, x: number, z: number, y: number) {
   for (const s of both) {
     k.rod([x, y, s * z * 0.6], [x - 0.3, 0.34, s * z], 0.07, 0.06, 5, STEEL);
     k.wheel(x - 0.3, 0.32, s * z, 0.32, 0.22, s, 0.3);
   }
 }
-function tailRotor(k: Kit, x: number, y: number, z: number, r: number, count: number) {
+export function tailRotor(k: Kit, x: number, y: number, z: number, r: number, count: number) {
   for (let i = 0; i < count; i++) {
     const t = (i / count) * Math.PI + 0.4;
     const [c, s] = [Math.cos(t) * r, Math.sin(t) * r];

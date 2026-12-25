@@ -154,7 +154,8 @@ export type Look =
   | "taiga"
   | "peat"
   | "bocage"
-  | "gravel";
+  | "gravel"
+  | "upland";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<

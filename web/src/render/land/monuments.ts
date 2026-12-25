@@ -7,6 +7,7 @@ import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
+import type { UPLAND_MONUMENTS } from "./upland.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
@@ -1029,6 +1030,7 @@ type Landmark = {
     | keyof typeof PEAT_MONUMENTS
     | keyof typeof BOCAGE_MONUMENTS
     | keyof typeof GULF_MONUMENTS
+    | keyof typeof UPLAND_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1040,6 +1042,12 @@ type Landmark = {
   off?: [east: number, south: number];
 };
 export const LANDMARKS: Record<string, Landmark> = {
+  "Point Alpha": { shape: "alpha", size: 0.13, turn: 0.2 },
+  Wartburg: { shape: "wartburg", size: 0.17, turn: -0.4 },
+  "Fulda Cathedral": { shape: "fuldadom", size: 0.17, town: "Fulda", off: [-0.12, -0.12] },
+  "Frankfurt towers": { shape: "banken", size: 0.2, town: "Frankfurt", off: [-0.16, 0.02] },
+  Marienberg: { shape: "marienberg", size: 0.17, town: "Würzburg", off: [-0.42, 0.12] },
+  "Deutsches Eck": { shape: "eck", size: 0.13, town: "Koblenz", off: [0.16, -0.12] },
   "Kuwait Towers": { shape: "towers", size: 0.2, apart: 0.06 },
   "Telecom tower": { shape: "shaft", size: 0.17 },
   "Ziggurat of Ur": { shape: "ziggurat", size: 0.24, turn: 0.7 },

@@ -18,6 +18,7 @@ import { Overlay } from "./overlay.ts";
 import { type Job, type Shot, VIEWS, expose, stand } from "./photo.ts";
 import { Pip } from "./pip.ts";
 import { Mulberries } from "./mulberry.ts";
+import { Fence } from "./fence.ts";
 import { Wells } from "./wells.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
@@ -172,6 +173,7 @@ export class World {
       this.places.group,
       this.mulberries.group,
       this.wells.group,
+      new Fence(session, this.ground).group,
       this.convoys.group,
       this.flights.group,
       this.helis.group,

@@ -25,6 +25,8 @@ const ALONE = [
   "volunteer",
   "nlf",
   "southvietnamese",
+  "westgerman",
+  "eastgerman",
   "egyptian",
   "syrian",
   "saudi",
@@ -124,6 +126,9 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   argentine: {},
   // Eagles, stars and crossed swords, which we have not drawn.
   iraqi: {},
+  // Nobody in the war of 1985 has a name, and so nobody has a rank.
+  westgerman: {},
+  eastgerman: {},
   egyptian: {},
   syrian: {},
   saudi: {},

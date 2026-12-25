@@ -51,6 +51,8 @@ async function sheet() {
     const gulf91 =
       /^(abrams|challenger|bradley|warrior|m270|m109|m198|amx10|humvee|hemtt|warthog|strikeEagle|greyFortress|apache|blackHawk|kevlar)/;
     const iraqi = /^(t72|t62|bmp1|ural)/;
+    const pact85 = /^(t80|t64|bmp2|btr70|akatsiya|grad|hind|hip8|frogfoot)/;
+    const american85 = /^(m60|cobra)/;
     const british82 =
       /^(harrier|seaking|wessex|chinook|rotor[345]|sling|scorpion|bv202|lightgun|milan|marine)/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
@@ -60,43 +62,46 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation = gulf91.test(name)
-        ? "american"
-        : iraqi.test(name)
-          ? "iraqi"
-          : argentine.test(name)
-            ? "argentine"
-            : british82.test(name)
-              ? "commonwealth"
-              : finnish.test(name)
-                ? "finnish"
-                : northvietnamese.test(name)
-                  ? "northvietnamese"
-                  : northkorean.test(name)
-                    ? "northkorean"
-                    : soviet.test(name)
-                      ? "soviet"
-                      : british.test(name)
-                        ? "commonwealth"
-                        : japanese.test(name)
-                          ? "japanese"
-                          : italian.test(name)
-                            ? "italian"
-                            : chinese.test(name)
-                              ? "chinese"
-                              : american.test(name)
-                                ? "american"
-                                : "german";
+      const nation =
+        gulf91.test(name) || american85.test(name)
+          ? "american"
+          : pact85.test(name)
+            ? "soviet"
+            : iraqi.test(name)
+              ? "iraqi"
+              : argentine.test(name)
+                ? "argentine"
+                : british82.test(name)
+                  ? "commonwealth"
+                  : finnish.test(name)
+                    ? "finnish"
+                    : northvietnamese.test(name)
+                      ? "northvietnamese"
+                      : northkorean.test(name)
+                        ? "northkorean"
+                        : soviet.test(name)
+                          ? "soviet"
+                          : british.test(name)
+                            ? "commonwealth"
+                            : japanese.test(name)
+                              ? "japanese"
+                              : italian.test(name)
+                                ? "italian"
+                                : chinese.test(name)
+                                  ? "chinese"
+                                  : american.test(name)
+                                    ? "american"
+                                    : "german";
       const colour = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name)
         ? 3
-        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|rotor|seaking|wessex|huey|sioux/.test(
+        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|hind|hip8|cobra|rotor|seaking|wessex|huey|sioux/.test(
               name,
             )
           ? 0.16
           : /dakota|ki21|ki67|b25|blenheim|vildebeest|sb2/.test(name)
             ? 0.3
-            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|p40|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas|fokker|harrier|skyhawk|dagger|pucara|warthog|strikeEagle/.test(
+            : /stuka|hurricane|bf109|il2|ki43|a5m|i16|buffalo|p40|typhoon|fw190|corsair|ki84|cr42|chute|vengeance|mustang|shooting|yak9|il10|p12|keystone|skyraider|dragonfly|phantom|mig21|siskin|atlas|fokker|harrier|skyhawk|dagger|pucara|warthog|strikeEagle|frogfoot/.test(
                   name,
                 )
               ? 0.55

@@ -624,7 +624,12 @@ function dragonfly() {
   return k;
 }
 /** Bent wings, a drooping tail, and two engines that smoked. */
-function phantom() {
+export function phantom(
+  leaf = LEAF,
+  tan = TAN,
+  deep = DEEP,
+  badge = (r: number, x: number, z: number, along: boolean) => star47(r, x, z, along),
+) {
   const k = new Kit(PLAIN);
   k.tube(
     [
@@ -637,7 +642,7 @@ function phantom() {
       [-8.2, 0.5, 0.26, 0.22],
     ],
     11,
-    LEAF,
+    leaf,
   );
   k.tube(
     [
@@ -666,10 +671,10 @@ function phantom() {
         [-3.8, 0.5, 0.36],
         [-3.8, -0.5, 0.36],
       ],
-      TAN,
+      tan,
       s * 0.98,
     );
-    k.box(0.05, 1.0, 0.46, 3.84, 0, s * 1.0, "#24231f").box(0.9, 1.1, 0.05, 4.1, 0, s * 0.72, LEAF);
+    k.box(0.05, 1.0, 0.46, 3.84, 0, s * 1.0, "#24231f").box(0.9, 1.1, 0.05, 4.1, 0, s * 0.72, leaf);
     k.rod([-3.8, -0.05, s * 0.72], [-5.6, 0.0, s * 0.66], 0.52, 0.46, 9, "#4a4844", true);
   }
   const [a, b, c]: Edge[] = [
@@ -677,15 +682,15 @@ function phantom() {
     [-1.2, -4.5, -0.4, 4.1, 0.2],
     [-3.0, -4.9, 0.0, 5.85, 0.08],
   ];
-  panel(k, a, b, TAN);
-  panel(k, b, c, LEAF);
+  panel(k, a, b, tan);
+  panel(k, b, c, leaf);
   onWings(
     k,
     a,
     b,
     patches([
-      [-1.6, 2.4, 1.9, 0.9, DEEP],
-      [-3.2, 3.5, 1.0, 0.7, LEAF],
+      [-1.6, 2.4, 1.9, 0.9, deep],
+      [-3.2, 3.5, 1.0, 0.7, leaf],
     ]),
   );
   // The tail planes slope down.
@@ -698,7 +703,7 @@ function phantom() {
       [-9.0, 2.75],
       [-9.0, 0.6],
     ],
-    DEEP,
+    deep,
   );
   for (const s of both) {
     k.tube(
@@ -714,8 +719,8 @@ function phantom() {
     );
     for (const z of [1.8, 2.3]) k.rod([0.8, -1.0, s * z], [-1.4, -1.0, s * z], 0.2, 0.16, 6, "#5d6248", true);
   }
-  onWings(k, a, b, star47(0.46, -2.6, 3.3, false), [-1]);
-  onSides(k, star47(0.36, 0.2, 0.1, true), 1.31, 0.02, 0.2);
+  onWings(k, a, b, badge(0.46, -2.6, 3.3, false), [-1]);
+  onSides(k, badge(0.36, 0.2, 0.1, true), 1.31, 0.02, 0.2);
   return k;
 }
 /** Eight engines, and a wing of fifty-six metres. Three together laid their bombs over a box of about a kilometre by two or three. */

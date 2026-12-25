@@ -9,10 +9,11 @@ import { Crowd } from "./crowd.ts";
 import type { Ground } from "./ground.ts";
 import { magnify } from "./magnify.ts";
 import { ROTORS as FALKLANDS_ROTORS } from "./models/falklands.ts";
+import { FULDA_ROTORS } from "./models/fulda.ts";
 import { GULF_ROTORS } from "./models/gulf.ts";
 import { ROTORCRAFT_ROTORS } from "./models/rotorcraft.ts";
 
-const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS, ...ROTORCRAFT_ROTORS };
+const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS, ...ROTORCRAFT_ROTORS, ...FULDA_ROTORS };
 type Name = keyof typeof ROTORS;
 /** The most that are drawn, in all and for one dump. */
 const [MOST, EACH] = [36, 4];
@@ -33,6 +34,9 @@ export class Helis {
     "chinook",
     "apache",
     "blackHawk",
+    "hind",
+    "hip8",
+    "cobra",
     "huey",
     "sioux",
     "rotor2",
@@ -40,6 +44,7 @@ export class Helis {
     "rotor5",
     "rotor4",
     "rotor3",
+    "rotor2",
     "sling",
   ]);
   readonly group = this.crowd.group;

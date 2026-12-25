@@ -81,6 +81,21 @@ body.bare #layers:not(:hover) {
   top: auto;
   bottom: calc(100% + 3px);
 }
+/* Normandy and the Fulda Gap lie so close that one name ends under its frame and the other begins there, on two lines. */
+.world button.west span {
+  right: 0;
+  left: auto;
+  justify-items: end;
+  translate: 0;
+}
+.world button.east span {
+  left: 0;
+  justify-items: start;
+  width: min-content;
+  white-space: normal;
+  line-height: 1.1;
+  translate: 0;
+}
 .world button b {
   font-size: 15px;
   font-weight: 400;

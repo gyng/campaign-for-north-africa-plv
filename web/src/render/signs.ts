@@ -39,6 +39,14 @@ const STAFF: Record<string, Style> = {
   turkish: "turkish",
 };
 
+/** Armies that had taken over other signs by the time of a war: the West German one had those of NATO. */
+const LATER: Partial<Record<string, Record<string, Style>>> = { fulda: { german: "box" } };
+let theatre = "";
+/** Says which war it is. */
+export const staffs = (key: string) => void (theatre = key);
+/** Whose signs a nation wears in this war. */
+export const styleOf = (nation: string): Style => LATER[theatre]?.[nation] ?? STAFF[nation] ?? "box";
+
 /** What stands in a box. */
 export type Part = "slash" | "back" | "middle" | "oval" | "dot";
 const BOX: Record<Arm, Part[]> = {
@@ -242,7 +250,7 @@ export function signOf({
 }: Look): { strokes: Stroke[] } | { box: Part[] } {
   if (signs === "nato") return { box: BOX[symbol] };
   const one = signs === "american" ? "box" : signs;
-  const style = one === "period" ? (STAFF[nation] ?? "box") : one;
+  const style = one === "period" ? styleOf(nation) : one;
   // We have no Japanese sign above a division.
   const size = style === "japanese" && whole.startsWith("XX") ? "XX" : whole;
   return style === "box" ? { box: BOX_1943[symbol] } : { strokes: DRAW[style](symbol, size) };

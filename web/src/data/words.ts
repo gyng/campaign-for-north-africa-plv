@@ -8,7 +8,7 @@ import type { GameEvent, Session, Unit } from "../sim/session.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|North |South )/.test(SIDES[side])
+  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|NATO|North |South )/.test(SIDES[side])
     ? SIDES[side]
     : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
@@ -105,6 +105,10 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "The surf is too high for landing craft, and nothing comes over the beaches. Movement is slow, and two in five aircraft stay down.",
       "Roads are slow, less comes over the beaches, and two in five aircraft stay down.",
     ],
+  },
+  upland: {
+    names: ["Clear", "Hot", "Thunderstorm", "Rain"],
+    about: [DRY.about[0], DRY.about[1], DRY.about[2], WET],
   },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {

@@ -12,6 +12,7 @@ export type World = {
     | "china"
     | "falklands"
     | "finland"
+    | "fulda"
     | "gulf"
     | "holland"
     | "korea"
@@ -6308,6 +6309,216 @@ export const WORLD: World[] = [
     head: "A son for the Prince of Wales",
     text: "The Princess of Wales has had a boy in St Mary's Hospital in London.",
     page: "William, Prince of Wales",
+  },
+  {
+    date: "1985-06-15",
+    head: "Balloon flies on Venus",
+    text: "The Soviet probe Vega 2 has set down a lander on Venus and left a balloon in its air, as Vega 1 did four days ago. Nobody has flown a balloon on another planet before. Both go on to meet Halley's Comet.",
+    page: "Vega program",
+  },
+  {
+    date: "1985-06-17",
+    head: "Prince goes into space",
+    text: "Prince Sultan bin Salman of Saudi Arabia is on board the space shuttle Discovery, with Patrick Baudry of France. He is the first Arab in space, and the first member of a royal family.",
+    page: "STS-51-G",
+  },
+  {
+    date: "1985-06-24",
+    head: "Discovery is home",
+    text: "The space shuttle Discovery has landed in California after seven days.",
+    page: "STS-51-G",
+  },
+  {
+    date: "1985-06-28",
+    head: "Tour de France begins",
+    text: "Bernard Hinault has won the first yellow jersey of the race, in the time trial on the first day. Asked if he is sure of himself, he says that he is.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-02",
+    head: "Giotto leaves for the comet",
+    text: "An Ariane rocket has sent up a European probe from Kourou. It is to fly past Halley's Comet and take pictures of it from close by.",
+    page: "Giotto (spacecraft)",
+  },
+  {
+    date: "1985-07-02",
+    head: "Zimbabwe votes",
+    text: "Zimbabwe has voted for 80 of the 100 seats in the House of Assembly, for the first time since independence.",
+    page: "1985 Zimbabwean parliamentary election",
+  },
+  {
+    date: "1985-07-03",
+    head: "Thirty years back in a car",
+    text: "Back to the Future is in American cinemas. A boy goes back to the 1950s in a car and meets his parents, who are as young as he is.",
+    page: "Back to the Future",
+  },
+  {
+    date: "1985-07-05",
+    head: "Search for the Titanic",
+    text: "A French ship has begun to look for the wreck of the Titanic on the floor of the Atlantic. It sails to and fro in long rows. An American ship is to join it.",
+    page: "Wreck of the Titanic",
+  },
+  {
+    date: "1985-07-06",
+    head: "Sixth Wimbledon for Navratilova",
+    text: "Martina Navratilova has beaten Chris Evert Lloyd in three sets. It is her sixth title in the singles.",
+    page: "1985 Wimbledon Championships",
+  },
+  {
+    date: "1985-07-07",
+    head: "Boy of 17 wins Wimbledon",
+    text: "Boris Becker of Leimen has beaten Kevin Curren in four sets. No man so young has won the title before, and no German, and nobody who was not among the seeds.",
+    page: "Boris Becker",
+  },
+  {
+    date: "1985-07-07",
+    head: "Piquet wins in the south of France",
+    text: "Nelson Piquet of Brazil has won the French Grand Prix at the Paul Ricard circuit, in a Brabham.",
+    page: "1985 French Grand Prix",
+  },
+  {
+    date: "1985-07-10",
+    head: "Rainbow Warrior sinks at the quay",
+    text: "Two explosions have sunk the ship of Greenpeace in the harbour of Auckland. A photographer, Fernando Pereira, went back for his cameras and drowned. The police do not know yet who did it.",
+    page: "Sinking of the Rainbow Warrior",
+  },
+  {
+    date: "1985-07-10",
+    head: "Mad Max is back",
+    text: "The third film about Mad Max is in Australian cinemas. Mel Gibson and Tina Turner are in it.",
+    page: "Mad Max Beyond Thunderdome",
+  },
+  {
+    date: "1985-07-10",
+    head: "Cowboys ride again",
+    text: "Silverado, a new Western, is in American cinemas. There have been few of late.",
+    page: "Silverado (film)",
+  },
+  {
+    date: "1985-07-10",
+    head: "A Colombian day at the Tour",
+    text: "Fabio Parra of Colombia has won the stage from Morzine to Lans-en-Vercors, over the mountains.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-11",
+    head: "The old Coke comes back",
+    text: "Coca-Cola will sell its old drink again, 79 days after it brought out a new one. Too many people had complained.",
+    page: "New Coke",
+  },
+  {
+    date: "1985-07-11",
+    head: "Four thousand strikeouts",
+    text: "Nolan Ryan of Houston has struck out his 4,000th batter. Nobody has done so before.",
+    page: "Nolan Ryan",
+  },
+  {
+    date: "1985-07-12",
+    head: "Challenger stays on the ground",
+    text: "Three seconds before the start the computers stopped the space shuttle Challenger, with its engines already burning. A valve had failed. Nobody was hurt.",
+    page: "STS-51-F",
+  },
+  {
+    date: "1985-07-13",
+    head: "A concert for Ethiopia",
+    text: "Musicians have played all day in London and Philadelphia to raise money against the famine in Ethiopia. Much of the world saw it on television. Bob Geldof and Midge Ure organised it.",
+    page: "Live Aid",
+  },
+  {
+    date: "1985-07-13",
+    head: "Over six metres",
+    text: "Sergey Bubka has cleared six metres with the pole in Paris. No one has jumped so high before.",
+    page: "Sergey Bubka",
+  },
+  {
+    date: "1985-07-13",
+    head: "Hinault breaks his nose",
+    text: "The leader of the Tour de France fell at the end of the stage into Saint-Étienne. He finished with blood on his face and means to go on. Luis Herrera of Colombia won the day.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-13",
+    head: "Bond song is first",
+    text: "A View to a Kill by Duran Duran is the first song from a James Bond film at the top of the American charts.",
+    page: "A View to a Kill (song)",
+  },
+  {
+    date: "1985-07-14",
+    head: "Bolivia votes",
+    text: "Bolivians have chosen a new congress and voted for a president. It is the first time since the soldiers gave up power in 1982.",
+    page: "1985 Bolivian general election",
+  },
+  {
+    date: "1985-07-15",
+    head: "Women of 157 countries meet",
+    text: "A conference of the United Nations has opened in Nairobi. Some 1,400 delegates are to say what ten years of work for the rights of women have brought. Margaret Kenyatta is in the chair.",
+    page: "World Conference on Women, 1985",
+  },
+  {
+    date: "1985-07-16",
+    head: "Under three and a half minutes",
+    text: "Steve Cram of Britain has run 1,500 metres in 3 minutes 29.67 seconds. He is the first to need less than three and a half minutes.",
+    page: "Steve Cram",
+  },
+  {
+    date: "1985-07-16",
+    head: "National League wins",
+    text: "The National League has beaten the American League by six to one in the All-Star Game at Minneapolis.",
+    page: "1985 Major League Baseball All-Star Game",
+  },
+  {
+    date: "1985-07-16",
+    head: "Delgado first in the Pyrenees",
+    text: "Pedro Delgado of Spain has won the stage of the Tour de France up to Luz Ardiden.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-17",
+    head: "Europe agrees on research",
+    text: "Ministers have founded a programme in Paris, called Eureka, for research by firms and institutes of several countries.",
+    page: "Eureka (organisation)",
+  },
+  {
+    date: "1985-07-17",
+    head: "Roche wins on the Aubisque",
+    text: "Stephen Roche of Ireland has won the morning stage of the Tour de France, from Luz to the top of the Aubisque.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-18",
+    head: "Open begins at Sandwich",
+    text: "The best golfers have begun four days at Royal St George's in Kent.",
+    page: "1985 Open Championship",
+  },
+  {
+    date: "1985-07-19",
+    head: "Dam breaks in the Alps",
+    text: "Two dams of a mine have broken above the village of Stava, near Tesero in Italy. The mud took houses, hotels and bridges with it. Hundreds are feared dead.",
+    page: "Val di Stava dam collapse",
+  },
+  {
+    date: "1985-07-19",
+    head: "A teacher for space",
+    text: "Christa McAuliffe, who teaches at a school in New Hampshire, is to fly in the space shuttle. More than 11,000 teachers had asked to.",
+    page: "Christa McAuliffe",
+  },
+  {
+    date: "1985-07-20",
+    head: "Emergency in South Africa",
+    text: "President Botha has declared a state of emergency in 36 districts, after months of unrest in the black townships.",
+    page: "1985",
+  },
+  {
+    date: "1985-07-21",
+    head: "Fifth Tour for Hinault",
+    text: "Bernard Hinault has won the Tour de France for the fifth time, ahead of Greg LeMond of his own team.",
+    page: "1985 Tour de France",
+  },
+  {
+    date: "1985-07-21",
+    head: "Lyle wins the Open",
+    text: "Sandy Lyle of Scotland has won by one stroke from Payne Stewart.",
+    page: "1985 Open Championship",
   },
   {
     date: "1991-02-07",

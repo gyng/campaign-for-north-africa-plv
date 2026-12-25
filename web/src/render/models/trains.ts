@@ -28,10 +28,64 @@ type Engine = {
   grid?: boolean;
   /** Half the width of the cab. */
   wide?: number;
+  /** A diesel, and how long it is: a box with a cab at each end. It has no boiler. */
+  diesel?: number;
 };
-export const LONG = (e: Engine) => 2 + e.lead * 1.05 + e.drive * (e.wheel * 2 + 0.14) + e.trail * 1.2;
+export const LONG = (e: Engine) =>
+  e.diesel ?? 2 + e.lead * 1.05 + e.drive * (e.wheel * 2 + 0.14) + e.trail * 1.2;
 
+/** A diesel with a cab at both ends, on two bogies. */
+function diesel({ diesel: long = 16, paint = "#7e2a24", wheel, drive }: Engine) {
+  const kit = new Kit();
+  const half = long / 2;
+  for (const end of [1, -1])
+    for (let k = 0; k < drive; k++)
+      for (const s of [1, -1])
+        kit.wheel(end * (half - 2.6 - k * (wheel * 2 + 0.55)), wheel, s * 0.8, wheel, 0.16, s, 0.14, GREY);
+  kit.box(long - 1, 0.5, 2.5, 0, 1.12, 0, SOOT);
+  kit.box(3, 0.7, 2.3, 0, 0.75, 0, SOOT);
+  // The body: a plain lower part, a pale band, and windows and grilles above it.
+  kit.box(long - 1.6, 1.15, 2.96, 0, 1.92, 0, paint);
+  kit.box(long - 1.6, 0.16, 3.0, 0, 2.55, 0, "#d9cfb4");
+  kit.box(long - 2.6, 0.95, 2.9, 0, 3.08, 0, paint);
+  vault(kit, -half + 1.25, half - 1.25, 1.45, 3.54, 0.42, "#6d6c67");
+  for (const end of [1, -1]) {
+    const x = end * (half - 0.8);
+    kit.hull(
+      [
+        [x - end * 0.9, 1.35, 1.42],
+        [x, 1.35, 1.4],
+        [x + end * 0.25, 2.5, 1.36],
+        [x - end * 0.45, 3.6, 1.24],
+        [x - end * 0.9, 3.6, 1.32],
+      ],
+      paint,
+    );
+    // The windscreen lies on the slope of the front.
+    kit.hull(
+      [
+        [x + end * 0.2, 2.66, 1.12],
+        [x - end * 0.32, 3.48, 1.02],
+        [x - end * 0.5, 3.4, 1.02],
+        [x + end * 0.02, 2.6, 1.12],
+      ],
+      "#20262a",
+    );
+    kit.box(0.14, 0.45, 2.6, end * (half - 0.45), 1.05, 0, SOOT);
+    for (const s of [1, -1]) {
+      kit.rod([end * (half - 0.5), 1.05, s * 0.85], [end * half, 1.05, s * 0.85], 0.2, 0.22, 8, STEEL);
+      kit.box(0.1, 0.24, 0.24, end * (half - 0.55), 1.75, s * 1.0, "#ece6cf");
+      kit.box(0.7, 0.6, 0.05, end * (half - 2.1), 3.1, s * 1.46, "#20262a");
+    }
+  }
+  for (const s of [1, -1])
+    for (const x of [-0.24, -0.08, 0.08, 0.24])
+      kit.box(long * 0.1, 0.55, 0.05, x * long, 3.1, s * 1.46, "#4d4b47");
+  kit.box(1.4, 0.2, 0.8, 0, 4.0, 0, SOOT);
+  return kit.done();
+}
 function engine(e: Engine) {
+  if (e.diesel) return diesel(e);
   const kit = new Kit();
   const { paint = BLACK, wheels = GREY, wide = 1.4 } = e;
   const [r, y] = e.boiler;
@@ -352,6 +406,9 @@ const ENGINES = {
   tk3: { lead: 1, drive: 4, trail: 0, wheel: 0.64, boiler: [0.72, 2.45], lamp: true, wide: 1.4 },
   /** JNR D51, 2-8-2. */
   d51: { lead: 1, drive: 4, trail: 1, wheel: 0.7, boiler: [0.82, 2.55], ears: true, lamp: true, wide: 1.35 },
+  /** Diesels of the two German railways: DB class 218, 16.4 m long, and DR class 132, built at Luhansk, 20.6 m long. */
+  db218: { diesel: 16.4, lead: 0, drive: 2, trail: 0, wheel: 0.5, boiler: [0, 0] },
+  dr132: { diesel: 20.6, lead: 0, drive: 3, trail: 0, wheel: 0.52, boiler: [0, 0], paint: "#93352b" },
 } satisfies Record<string, Engine>;
 type EngineName = keyof typeof ENGINES;
 
@@ -361,6 +418,7 @@ const SOVIET: Stock = { long: 7.2, body: "#7a3a2a", roof: "#5f6a5c" };
 const JAPAN: Stock = { long: 7.2, body: "#4b423a", roof: "#6a6760" };
 const COLONY: Stock = { long: 9.2, body: "#73706a", roof: "#a9a79b", bogies: true };
 const AMERICA: Stock = { long: 11, body: "#7d3f30", roof: "#55524d", bogies: true };
+const MODERN: Stock = { long: 10.6, body: "#6e3b2c", roof: "#8b8a84" };
 const CHINA: Stock = { long: 9.6, body: "#5b3b30", roof: "#6d6a63", bogies: true };
 
 /** The last is painted on the wagons: the railway, and a number that we made up. */
@@ -381,6 +439,8 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - normandy: the Americans brought engines with eight driving wheels, much like the British austerity, and used French wagons.
  * - luzon: the Manila Railroad had engines from Britain and America. Japan ran what it took. Which classes is a guess.
  * - finland: the Tk3 was the usual goods engine of the Finnish State Railways, and both countries have the same gauge.
+ * - fulda: most lines in the west of the map were electric by 1985, and the goods trains of the army would have run without the wire.
+ *   Both engines were common there. A tank on a wagon is the one of the 1940s.
  * - korea: both sides ran the engines that the railway had before the country was divided.
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
@@ -428,6 +488,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
     ["pacific", 6.6, COLONY, "M.R.R.|1041"],
     ["pacific", 6.6, COLONY, "M.R.R.|1041"],
   ],
+  fulda: [
+    ["dr132", 0, { ...MODERN, body: "#5f3a2d" }, "DR|21 50 104"],
+    ["db218", 0, MODERN, "DB|21 80 137"],
+  ],
   finland: [
     ["e", 7, SOVIET, "НКПС|615-204"],
     ["tk3", 6, { ...SOVIET, body: "#7d4030" }, "V. R.|G 41 208"],
@@ -473,5 +537,8 @@ export function rake([name, coal, stock]: Set_): Record<
 }
 /** Where the chimney is: from the middle of the engine, and its height. */
 export function chimney([name]: Set_): [x: number, y: number] {
-  return [LONG(ENGINES[name]) / 2 - 1.35, 4.2];
+  const e: Engine = ENGINES[name];
+  return e.diesel ? [0, 4.2] : [LONG(e) / 2 - 1.35, 4.2];
 }
+/** Whether it burns oil, and gives no steam. */
+export const isDiesel = ([name]: Set_) => "diesel" in ENGINES[name];
