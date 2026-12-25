@@ -53,6 +53,8 @@ pub struct Map {
     pub stream: Vec<u8>,
     /// Water that can freeze, and rivers. Empty in a country without ice. See `[ice]`.
     pub shallow: Vec<bool>,
+    /// Which island each hex of land is on. Empty where that does not matter. See `[sealift] islands`.
+    isle: Vec<u16>,
     /// The town on each hex, plus one.
     town_at: Vec<u8>,
 }
@@ -124,6 +126,34 @@ impl Map {
         }
         *sea = open;
     }
+    fn find_islands(&mut self) {
+        if !rules().sealift.islands {
+            return;
+        }
+        let mut isle = vec![0; self.grid.len()];
+        let mut count = 0;
+        for start in 0..self.grid.len() {
+            if isle[start] != 0 || !self.is_land(start) {
+                continue;
+            }
+            count += 1;
+            isle[start] = count;
+            let mut line = vec![start];
+            while let Some(h) = line.pop() {
+                for n in self.grid.around(h).into_iter().flatten() {
+                    if isle[n] == 0 && self.is_land(n) {
+                        isle[n] = count;
+                        line.push(n);
+                    }
+                }
+            }
+        }
+        self.isle = isle;
+    }
+    /// Whether only water lies between two places.
+    pub(crate) fn apart(&self, a: usize, b: usize) -> bool {
+        !self.isle.is_empty() && self.isle[a] != self.isle[b]
+    }
     fn find_shallows(&mut self) {
         let ice = &rules().ice;
         if ice.from == 0 {
@@ -183,6 +213,7 @@ impl Map {
             from_sea: vec![255; grid.len()],
             stream: vec![255; grid.len()],
             shallow: vec![],
+            isle: vec![],
             town_at: vec![0; grid.len()],
         };
         for h in 0..grid.len() {
@@ -235,6 +266,7 @@ impl Map {
         }
         map.follow_river();
         map.find_shallows();
+        map.find_islands();
         for w in &r.ways {
             let stops: Vec<usize> = w.stops.iter().map(|s| map.place(s)).collect();
             for pair in stops.windows(2) {
@@ -247,6 +279,27 @@ impl Map {
         map
     }
 
+    /// The hex of water at a place, or the nearest one to it.
+    pub fn water(&self, name: &str) -> usize {
+        let at = match name.strip_prefix('@') {
+            Some(at) => {
+                let mut n = at
+                    .split(',')
+                    .map(|v| v.trim().parse::<f32>().unwrap_or(0.0));
+                point(rules(), [n.next().unwrap_or(0.0), n.next().unwrap_or(0.0)])
+            }
+            None => self.grid.centre(self.place(name)),
+        };
+        let at = self.grid.at(at.0, at.1).unwrap_or(0);
+        (0..self.grid.len())
+            .filter(|&h| !self.is_land(h))
+            .min_by_key(|&h| (self.grid.distance(h, at), h))
+            .unwrap_or(at)
+    }
+    /// The town that a place names, if it is one.
+    pub fn town_key(&self, name: &str) -> Option<usize> {
+        rules().towns.iter().position(|(k, _)| k == name)
+    }
     /// A town by its key, or `@longitude,latitude`.
     pub fn place(&self, name: &str) -> usize {
         let r = rules();

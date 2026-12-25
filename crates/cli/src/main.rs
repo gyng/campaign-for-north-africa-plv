@@ -33,6 +33,7 @@ fn main() {
         "sweep" => sweep(number(1, 16), scene),
         "front" => front(number(1, 8), scene),
         "pace" => pace(number(1, 48), scene),
+        "digest" => digests(number(1, 4), scene),
         _ => sweep(number(0, 16), scene),
     }
 }
@@ -97,6 +98,19 @@ fn say(g: &Game, e: &Event) -> Option<String> {
         What::Wavering => format!("{} is wavering near {at}", unit(e.a)),
         What::DumpTaken => format!("a dump is taken near {at}"),
         What::DumpFounded => format!("side {} opens a dump near {at}", e.side),
+        What::SeaFight => {
+            let name = |i: f32| &rules().squadrons[g.squadrons[i as usize].row].name;
+            format!("{} fires at {} near {at}", name(e.a), name(e.b))
+        }
+        What::Cut | What::Robbed => {
+            let name = &rules().bands[g.bands[e.a as usize].row].name;
+            format!("{} {:?} near {at}", name, e.what)
+        }
+        What::ShipsLost => {
+            let row = &rules().squadrons[g.squadrons[e.a as usize].row];
+            let how = if e.b > 0.0 { "leaves" } else { "is sunk" };
+            format!("{} {how} near {at}", row.name)
+        }
         What::ShipsIn => format!("ships land {:.0} t, {:.0} t sunk", e.a, e.b),
         _ => return None,
     })
@@ -136,6 +150,24 @@ fn tell(seed: u32, scene: Scene) {
                 .filter(|(_, d)| !d.gone && d.units > 0)
             {
                 println!("     dump {i} {:?} side {} goods {:.0?} through {:.0?} want {} far {:.0} from {:?}", d.base, d.side, d.goods, d.through, d.want, d.far, d.source);
+            }
+        }
+        if g.tick % 300 == 1 {
+            for (i, s) in g.squadrons.iter().enumerate().filter(|(_, s)| !s.gone) {
+                let near = (0..g.map.towns.len())
+                    .min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, s.hex));
+                let r = &rules().squadrons[s.row];
+                println!(
+                    "     ship {i} {:4} {:?} port {} near {} hull {:.0}/{:.0} wait {:.0}{}",
+                    r.short,
+                    s.task,
+                    s.in_port,
+                    near.map_or("?", |t| rules().towns[t].1.name.as_str()),
+                    s.hull,
+                    r.hull,
+                    s.wait,
+                    if g.engaged(i) { " FIGHTS" } else { "" }
+                );
             }
         }
         g.step();
@@ -338,11 +370,25 @@ fn keys(scene: usize) -> &'static str {
     all.nth(scene).map_or("", |s| s.key.as_str())
 }
 
-/// Plays `n` wars on half the cores, so the computer stays usable.
+/// The digest of each war at its end, to see whether a change to the rules changed a campaign.
+fn digests(n: u32, scene: Scene) {
+    let ends = many(n, |seed| {
+        let mut g = both(seed, scene);
+        while g.over.is_none() {
+            g.step();
+        }
+        g.digest()
+    });
+    let ends = ends.iter().map(|d| format!("{d:08x}")).collect::<Vec<_>>();
+    println!("{} {} {}", keys(scene.0), scene.1, ends.join(" "));
+}
+
+/// Plays `n` wars on half the cores, so the computer stays usable. `HANDS=6` says how many at once.
 fn many<T: Send>(n: u32, play: impl Fn(u32) -> T + Sync) -> Vec<T> {
     let next = AtomicU32::new(1);
     let from: u32 = std::env::var("FROM").map_or(0, |v| v.parse().unwrap());
-    let hands = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
+    let half = std::thread::available_parallelism().map_or(1, |c| c.get().div_ceil(2));
+    let hands = var("HANDS").parse().unwrap_or(half);
     let mut runs: Vec<(u32, T)> = std::thread::scope(|s| {
         let work = || {
             let seeds = std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed));

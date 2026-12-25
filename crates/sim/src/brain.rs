@@ -458,11 +458,15 @@ impl Game {
             .filter(|&t| stakes[t] > 0.0)
             .collect();
         let mut post = vec![usize::MAX; mine.len()];
+        let sails = self.has_ships(1 - side);
         let enemy_town = |h: usize| {
             let near = towns
                 .iter()
                 .filter(|&&t| self.owner[t] != side)
-                .map(|&t| far(self.map.towns[t].hex, h));
+                .map(|&t| self.map.towns[t].hex)
+                // Without ships he stays on his island.
+                .filter(|&at| !self.map.apart(at, h) || sails)
+                .map(|at| far(at, h));
             near.fold(f32::MAX, f32::min)
         };
         // First the towns that matter and could be next.
@@ -474,12 +478,14 @@ impl Game {
                 let threat: f32 = foes
                     .iter()
                     .filter(|f| far(f.hex, hex) < THREAT)
+                    .filter(|f| !self.map.apart(f.hex, hex) || sails)
                     .map(|f| f.attack)
                     .sum();
-                let near = (1.0 - enemy_town(hex) / 45.0).max(0.0);
                 let worth = stakes[t];
+                let enemy = enemy_town(hex);
+                let near = (1.0 - enemy / 45.0).max(0.0);
                 // The places that decide the war are never left empty.
-                let least = if worth >= 8.0 && enemy_town(hex) < 60.0 {
+                let least = if worth >= 8.0 && enemy < 60.0 {
                     rules().command.garrison
                 } else {
                     0.0
@@ -511,6 +517,7 @@ impl Game {
                     18.0
                 }
             };
+            order.retain(|&i| !self.map.apart(self.units[mine[i]].hex, hex));
             // Whoever has orders for another town is not called away from them.
             order.retain(|&i| self.aim(mine[i]).is_none_or(|a| a == t));
             let sent = |i: usize| {
@@ -546,6 +553,7 @@ impl Game {
             self.plans.minds[side].wants.clear();
             self.plans.minds[side].purpose = self.plans.purpose[side].clone();
             self.sail_orders(mine, &mut post);
+            self.planned_posts(mine, &mut post);
             return post;
         }
         // The rest go for the best town the enemy has.
@@ -568,8 +576,17 @@ impl Game {
                 continue;
             }
             let hex = self.units[mine[i]].hex;
+            // A town on another island is for who has orders for it, or for all once this island is won.
+            let over = |t: usize| self.map.apart(hex, self.map.towns[t].hex);
+            let won = wants.iter().all(|w| over(w.0) || w.1 < 4.0);
+            let near = |t: usize| {
+                !over(t)
+                    || self.aim(mine[i]) == Some(t)
+                    || (won && self.crosses(mine[i], self.map.towns[t].hex).is_some())
+            };
             let target = wants
                 .iter()
+                .filter(|w| near(w.0))
                 .map(|&(t, worth, guard)| {
                     let at = self.map.towns[t].hex;
                     let safe = if free > guard * GUARD { 1.0 } else { 0.25 };
@@ -602,7 +619,8 @@ impl Game {
                 .min_by(|&a, &b| enemy_town(a).total_cmp(&enemy_town(b)).then(a.cmp(&b)));
             for (i, p) in post.iter_mut().enumerate() {
                 if self.map.town(*p).is_none_or(|t| self.owner[t] != side) {
-                    *p = line.unwrap_or(self.units[mine[i]].hex);
+                    let hex = self.units[mine[i]].hex;
+                    *p = line.filter(|&l| !self.map.apart(hex, l)).unwrap_or(hex);
                 }
             }
         }
@@ -611,7 +629,19 @@ impl Game {
         mind.wants = wants;
         mind.purpose = self.plans.purpose[side].clone();
         self.sail_orders(mine, &mut post);
+        self.planned_posts(mine, &mut post);
         post
+    }
+    /// An army that falls back by a plan goes where that says, while the place is its own.
+    fn planned_posts(&self, mine: &[usize], post: &mut [usize]) {
+        for (&u, p) in mine.iter().zip(post) {
+            let unit = &self.units[u];
+            let mut now = rules().units[unit.row].posts.iter();
+            let now = now.rfind(|o| o.0 <= self.stage()).map(|o| o.1);
+            if let Some(t) = now.filter(|&t| self.owner[t] == unit.side) {
+                *p = self.map.towns[t].hex;
+            }
+        }
     }
     /// Who is to land from the sea does nothing else until then, whatever the others do.
     fn sail_orders(&self, mine: &[usize], post: &mut [usize]) {
@@ -712,6 +742,10 @@ impl Game {
         let grid = self.map.grid;
         let unit = &self.units[u];
         let hex = unit.hex;
+        // Whoever is on another island is no danger to it.
+        let foes: Vec<&Foe> = (foes.iter())
+            .filter(|f| !self.map.apart(f.hex, hex))
+            .collect();
         let close = |far: i32| {
             foes.iter()
                 .filter(move |f| grid.distance(f.hex, hex) <= far)
@@ -744,6 +778,12 @@ impl Game {
         if self.sails_for(u) == Some(post) {
             if !self.going(u, post) {
                 let _ = self.command(side, Command::Move { unit: u, to: post });
+            }
+            return (Why::Goes, PLAIN);
+        }
+        if let Some(to) = self.crosses(u, post) {
+            if !self.going(u, to) && hex != to {
+                let _ = self.command(side, Command::Move { unit: u, to });
             }
             return (Why::Goes, PLAIN);
         }

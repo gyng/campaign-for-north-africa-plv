@@ -13,7 +13,7 @@ const DUMP_NEAR: i32 = 3;
 const FIRST: [f32; 3] = [0.3, 0.5, 0.3];
 
 impl Game {
-    fn sea(&self, h: usize) -> bool {
+    pub(crate) fn sea(&self, h: usize) -> bool {
         self.map.terrain[h] == Terrain::Sea && !self.frozen(h)
     }
     /// Whether a unit is on a ship, or in a port about to leave on one.
@@ -31,12 +31,44 @@ impl Game {
                 .iter()
                 .any(|b| self.map.place(b) == hex)
     }
+    pub(crate) fn has_ships(&self, side: usize) -> bool {
+        let r = &rules().sealift;
+        r.pace[side] > 0.0 && self.stage() >= r.from[side]
+    }
+    /// The next step to a place on another island: over the water if the unit can sail, and else to the port with the
+    /// shortest way there. It is for the computer.
+    pub(crate) fn crosses(&self, u: usize, to: usize) -> Option<usize> {
+        let (side, from) = (self.units[u].side, self.units[u].hex);
+        if !self.map.apart(from, to) || !self.has_ships(side) {
+            return None;
+        }
+        let beaches = rules().sealift.beaches.iter().map(|b| self.map.place(b));
+        let ashore: Vec<usize> = beaches
+            .chain([to])
+            .filter(|&h| !self.map.apart(h, to) && self.landing(side, h))
+            .collect();
+        // Rather not into the guns.
+        let shore = |&h: &usize| (self.enemy_on(h, side), self.map.grid.distance(from, h), h);
+        let beach = ashore.iter().copied().min_by_key(shore)?;
+        if self.by_sea(u, beach).is_some() {
+            return Some(beach);
+        }
+        let port = |t: &usize| {
+            let town = &self.map.towns[*t];
+            self.owner[*t] == side && town.port > 0.0 && !self.map.apart(from, town.hex)
+        };
+        (0..self.owner.len())
+            .filter(port)
+            .map(|t| self.map.towns[t].hex)
+            .filter(|&h| !self.enemy_near(h, side))
+            .min_by_key(|&h| (self.map.grid.distance(h, beach), h))
+    }
     /// The way by sea from where a unit stands, if it is in a port of its own or already on board.
     pub(crate) fn by_sea(&self, u: usize, to: usize) -> Option<Vec<usize>> {
         let r = &rules().sealift;
         let unit = &self.units[u];
         let (side, from) = (unit.side, unit.hex);
-        if r.pace[side] <= 0.0 {
+        if !self.has_ships(side) {
             return None;
         }
         let quay = |t: usize| self.owner[t] == side && self.map.towns[t].port > 0.0;
@@ -144,6 +176,8 @@ impl Game {
         if unit.train.is_empty() {
             unit.stand();
             self.beach(u);
+        } else {
+            self.run_past(u);
         }
     }
     /// Ashore. Ships go on feeding a beach until there is a port.
@@ -169,7 +203,7 @@ impl Game {
     /// The town by the sea that a unit's orders name, while the enemy has it and ships can take the unit there. It is
     /// for the computer.
     pub(crate) fn sails_for(&self, u: usize) -> Option<usize> {
-        if rules().sealift.pace[self.units[u].side] <= 0.0 {
+        if !self.has_ships(self.units[u].side) {
             return None;
         }
         let t = rules().units[self.units[u].row].aim?;

@@ -140,7 +140,8 @@ impl Game {
             _ => 1.0,
         };
         let raids = self.wings(1 - side, Mission::Sea) - self.wings(side, Mission::Sea);
-        r.supply.beach * sea * (1.0 - (raids * r.air.ships).clamp(0.0, 0.8))
+        let ships = self.water(side, hex);
+        r.supply.beach * sea * ships * (1.0 - (raids * r.air.ships).clamp(0.0, 0.8))
     }
 
     /// Whether a side's ships can come to a town: on a river, not past one that the enemy holds. new
@@ -175,11 +176,12 @@ impl Game {
                     if !self.enemy_near(dump.hex, side) {
                         self.level[t] = (self.level[t] + part * r.ships.mend).min(town.levels);
                     }
-                    (Some(t), town.port * self.level[t] / town.levels.max(1.0))
+                    let tons = town.port * self.level[t] / town.levels.max(1.0);
+                    (Some(t), tons * self.water(side, dump.hex))
                 }
                 (Base::Edge, _) => (
                     Some(self.ship_to.len()),
-                    r.ships.tripoli / r.time.week as f32,
+                    r.ships.tripoli / r.time.week as f32 * self.water(side, dump.hex),
                 ),
                 (Base::Railhead, _) => (None, self.by_train(d)),
                 (Base::Air, _) => (None, self.dropped(dump.hex, side)),

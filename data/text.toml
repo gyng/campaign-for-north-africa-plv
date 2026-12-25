@@ -24,4 +24,6 @@ lines = [
   "The fleet is not ready to sail",
   "The fleet cannot reach that",
   "No raiders are ready",
+  "They are in port",
+  "Ships cannot go there",
 ]

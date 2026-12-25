@@ -116,20 +116,7 @@ impl Game {
             };
             let near = self.map.grid.around(at).into_iter().flatten();
             for hex in std::iter::once(at).chain(near) {
-                let guns = self.broadside(side, hex) * part;
-                if guns <= 0.0 {
-                    continue;
-                }
-                self.batter(hex, guns * 60.0);
-                for u in self.units_on(hex, 1 - side) {
-                    // Whoever has dug in feels less of it.
-                    let cover = 1.0 + self.units[u].dug().max(self.walls(hex));
-                    let hurt = guns * r.fleet.harm / cover;
-                    self.units[u].cohesion -= hurt * 40.0;
-                    for v in &mut self.units[u].force {
-                        *v *= 1.0 - hurt.min(0.5);
-                    }
-                }
+                self.shell(side, hex, self.broadside(side, hex) * part);
             }
             // Bombers find ships close to the shore. [30.4]
             let bombs = self.wings(1 - side, Mission::Sea) * r.fleet.bombed * part;
@@ -143,15 +130,32 @@ impl Game {
             }
         }
     }
+    /// So many points of guns on a hex: they break up what is built there, and hurt who is on it.
+    pub(crate) fn shell(&mut self, side: usize, hex: usize, guns: f32) {
+        if guns <= 0.0 {
+            return;
+        }
+        self.batter(hex, guns * 60.0);
+        for u in self.units_on(hex, 1 - side) {
+            // Whoever has dug in feels less of it.
+            let cover = 1.0 + self.units[u].dug().max(self.walls(hex));
+            let hurt = guns * rules().fleet.harm / cover;
+            self.units[u].cohesion -= hurt * 40.0;
+            for v in &mut self.units[u].force {
+                *v *= 1.0 - hurt.min(0.5);
+            }
+        }
+    }
     /// What the admiral would shell: a fight by the sea, or enemies there whom our own troops face.
     fn shell_what(&self, side: usize) -> Option<usize> {
+        self.shore_target(side, |h| self.in_reach(side, h))
+    }
+    pub(crate) fn shore_target(&self, side: usize, reach: impl Fn(usize) -> bool) -> Option<usize> {
         let fight = self.battles.iter().map(|b| (b.hex, b.side));
-        let fight = fight
-            .filter(|&(h, by)| by == side && self.in_reach(side, h))
-            .map(|b| b.0);
+        let fight = fight.filter(|&(h, by)| by == side && reach(h)).map(|b| b.0);
         let camp = self.units.iter().filter(|u| {
             let seen = !u.gone && u.side != side && self.known[side][u.hex];
-            seen && self.in_reach(side, u.hex) && self.enemy_near(u.hex, 1 - side)
+            seen && reach(u.hex) && self.enemy_near(u.hex, 1 - side)
         });
         let camp = camp.max_by(|a, b| a.defence().total_cmp(&b.defence()).then(b.hex.cmp(&a.hex)));
         fight.min().or(camp.map(|u| u.hex))
@@ -265,6 +269,7 @@ impl Game {
             self.map.rail[h] != 0
                 && !self.enemy_near(h, side)
                 && !self.enemy_on(h, side)
+                && !self.cut_off(h, side)
                 && self.map.town(h).is_none_or(|t| self.owner[t] == side)
                 && self.gauge.get(h).is_none_or(|&g| g as usize == side)
         };

@@ -32,6 +32,8 @@ pub enum Refusal {
     NoFleet,
     OutOfRange,
     NoRaiders,
+    InPort,
+    NoSea,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -125,6 +127,12 @@ pub enum Command {
         side: usize,
         sort: usize,
     },
+    /// A task for a squadron, at a hex. Beyond the list, the admiral decides about all of them.
+    Sail {
+        squadron: usize,
+        task: usize,
+        hex: usize,
+    },
     /// From the dev menu.
     Cheat(Cheat),
 }
@@ -170,6 +178,12 @@ impl Command {
             },
             19 => Command::Fleet { hex: x },
             20 => Command::Raid { dump: x },
+            // The squadron and its task share a number.
+            21 => Command::Sail {
+                squadron: x >> 2,
+                task: x & 3,
+                hex: y,
+            },
             _ => return Cheat::decode(op, a, b).map(Command::Cheat),
         })
     }
@@ -353,6 +367,32 @@ impl Game {
                 }
                 self.auto_fleet[side] = false;
                 self.sail_fleet(side, hex);
+            }
+            Sail {
+                squadron,
+                task,
+                hex,
+            } => {
+                use crate::squadron::Task;
+                if squadron >= self.squadrons.len() {
+                    for s in self.squadrons.iter_mut().filter(|s| s.side == side) {
+                        s.own = false;
+                    }
+                    return Ok(());
+                }
+                let s = &self.squadrons[squadron];
+                if s.gone || s.side != side {
+                    return Err(Refusal::NotYours);
+                }
+                if s.in_port && s.wait > 0.0 {
+                    return Err(Refusal::InPort);
+                }
+                let task = [Task::Home, Task::Cover, Task::Hunt, Task::Shell][task.min(3)];
+                let needs = matches!(task, Task::Cover | Task::Shell);
+                if (needs && hex >= self.map.grid.len()) || !self.sail_out(squadron, task, hex) {
+                    return Err(Refusal::NoSea);
+                }
+                self.squadrons[squadron].own = true;
             }
             Command::Cheat(c) => self.cheat(side, c)?,
             Raid { dump } => {

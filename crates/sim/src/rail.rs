@@ -13,7 +13,7 @@ impl Game {
         rules().rail.relay.iter().any(|&r| r > 0.0)
     }
     /// Whose country a hex is in: that of the side that holds the nearest town.
-    fn country(&self, hex: usize) -> u8 {
+    pub(crate) fn country(&self, hex: usize) -> u8 {
         let near = (0..self.map.towns.len())
             .min_by_key(|&t| self.map.grid.distance(self.map.towns[t].hex, hex));
         near.map_or(NOBODY, |t| self.owner[t] as u8)
@@ -53,7 +53,8 @@ impl Game {
     /// Every hex that a train of this side can reach from where its goods come in.
     fn run(&self, side: usize) -> Vec<bool> {
         let mut seen = vec![false; self.map.grid.len()];
-        let good = |h: usize| self.gauge[h] == side as u8 && !self.shut(h, side);
+        let good =
+            |h: usize| self.gauge[h] == side as u8 && !self.shut(h, side) && !self.cut_off(h, side);
         let from = self
             .dumps
             .iter()

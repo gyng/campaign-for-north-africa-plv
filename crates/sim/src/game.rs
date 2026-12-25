@@ -96,8 +96,8 @@ pub struct Game {
     pub known: [Vec<bool>; 2],
     pub near_known: [Vec<bool>; 2],
     /// Which side has a unit on each hex, one bit a side, and the same for the hexes round it.
-    held: Vec<u8>,
-    beside: Vec<u8>,
+    pub(crate) held: Vec<u8>,
+    pub(crate) beside: Vec<u8>,
     /// Distance from each side's safe end, for retreats.
     pub(crate) home: [Vec<f32>; 2],
     /// Effort for each step in this weather, six to a hex: on foot, then on wheels.
@@ -124,6 +124,8 @@ pub struct Game {
     pub taken: [f32; 2],
     pub fleets: [crate::fleet::Fleet; 2],
     pub auto_fleet: [bool; 2],
+    pub squadrons: Vec<crate::squadron::Squadron>,
+    pub bands: Vec<crate::guerrilla::Band>,
     pub parties: Vec<crate::fleet::Party>,
     /// Parties that were caught: the side, and the stage in which there is another.
     pub(crate) lost_parties: Vec<(usize, u32)>,
@@ -232,6 +234,8 @@ impl Game {
                 ..Default::default()
             }),
             auto_fleet: [true; 2],
+            squadrons: vec![],
+            bands: vec![],
             parties: vec![],
             lost_parties: vec![],
             auto_raids: [true; 2],
@@ -242,6 +246,8 @@ impl Game {
         };
         g.price_steps();
         g.reinforce(0);
+        g.muster(0);
+        g.rise(0);
         g.rommel = g
             .units
             .iter()
@@ -310,7 +316,9 @@ impl Game {
             self.herd(part);
             self.train(part);
             self.steam(1.0);
+            self.sail_on(1.0);
             self.sneak(1.0);
+            self.resist(1.0);
             self.ring(1.0);
             self.unload(1.0);
             self.raid();
@@ -367,6 +375,8 @@ impl Game {
         self.bake();
         self.price_steps();
         self.reinforce(stage);
+        self.muster(stage);
+        self.rise(stage);
         self.long_war(stage);
         self.welcome_back(stage);
         if self.over.is_some() {
@@ -489,6 +499,15 @@ impl Game {
         };
         let hopeless = |side: usize| !alive(side) && self.scene().rebuild[side] == 0;
         if hopeless(0) || hopeless(1) {
+            let won = hopeless(0) as usize;
+            if self.scene().takes_rest && alive(won) {
+                for t in 0..self.owner.len() {
+                    let hex = self.map.towns[t].hex;
+                    if self.enemy_on(hex, 1 - won) || self.enemy_near(hex, 1 - won) {
+                        self.seize(t, won);
+                    }
+                }
+            }
             self.finish(self.standing());
         }
     }
@@ -647,7 +666,7 @@ impl Game {
                 .zip(&self.owner)
                 .filter(|(_, &o)| o == side)
                 .map(|(t, _)| (t.hex, 1));
-            for (hex, far) in eyes.chain(watch) {
+            for (hex, far) in eyes.chain(watch).chain(self.whispers(side)) {
                 for row in self.map.grid.disc(hex, far) {
                     sight[row].fill(true);
                 }

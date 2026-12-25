@@ -9,7 +9,7 @@ changes = []
 [ruleset.book]
 name = "By the book"
 about = "Supply as the board game prints it: armies eat a third more and fire four times as much. Slow, dry and hungry."
-changes = ["supply.stores=1.35", "supply.ammo=3.6", "fight.barrage_most=0"]
+changes = ["supply.stores=1.35", "supply.ammo=3.6", "fight.barrage_most=0", "seas.on=false", "guerrillas.on=false"]
 
 [ruleset.quick]
 name = "Loose reins"

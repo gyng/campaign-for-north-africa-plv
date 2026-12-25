@@ -279,8 +279,8 @@ impl Game {
         }
         let next = col.way[if out { col.at + 1 } else { col.at - 1 }];
         // Trucks wait rather than drive into the enemy.
-        let step =
-            step_cost(self, Gait::Wheels, col.hex, next).filter(|_| !self.shut(next, col.side));
+        let step = step_cost(self, Gait::Wheels, col.hex, next)
+            .filter(|_| !self.shut(next, col.side) && !self.cut_off(next, col.side));
         let Some((cost, _)) = step else {
             return self.wait(c);
         };
@@ -693,7 +693,10 @@ impl Game {
     /// Works out how far each dump delivers, and which dump each one loads at.
     pub(crate) fn link(&mut self, side: usize) {
         // Most of the time nothing that matters has moved.
-        let shut = self.all_shut(side);
+        let mut shut = self.all_shut(side);
+        for (h, _) in self.bands.iter().filter_map(|b| b.cut) {
+            shut[h] |= self.cut_off(h, side);
+        }
         let mark = self.supply_mark(side, &shut);
         if self.linked[side] == mark {
             return;

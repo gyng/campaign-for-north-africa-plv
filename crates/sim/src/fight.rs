@@ -121,7 +121,7 @@ impl Game {
                 force[GUNS]
             })
             .sum();
-        let guns = guns + self.broadside(side, target);
+        let guns = guns + self.broadside(side, target) + self.ships_near(side, target);
         guns * rules().fight.gun_barrage
     }
 

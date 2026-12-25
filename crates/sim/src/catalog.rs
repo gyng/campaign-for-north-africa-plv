@@ -22,8 +22,8 @@ pub fn camp(nation: &str) -> &str {
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
         | "northvietnamese" | "finnish" => nation,
-        // So had South Vietnam, and the National Liberation Front had those of the North.
-        "southkorean" | "turkish" | "southvietnamese" => "american",
+        // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
+        "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
         "nlf" => "northvietnamese",
         // The Chinese People's Volunteers of 1950, who had another flag than the army of 1938.
         "volunteer" => "chinese",
@@ -164,6 +164,22 @@ pub fn catalog(g: &Game) -> String {
             r.map.hex_km
         ),
     );
+    let first = r.first;
+    let ships = r.squadrons.iter().map(|s| {
+        format!(
+            r#"{{"key":"{}","name":"{}","short":"{}","side":{},"guns":{},"hull":{},"speed":{},"scenario":{}}}"#,
+            s.key, s.name, s.short, s.side, s.guns, s.hull, s.speed, first + s.scenario
+        )
+    });
+    put("squadrons", list(ships));
+    let bands = r.bands.iter().map(|b| {
+        let (key, name, scenario) = (&b.key, &b.name, first + b.scenario);
+        let (side, stage) = (b.side, b.stage);
+        format!(
+            r#"{{"key":"{key}","name":"{name}","side":{side},"stage":{stage},"scenario":{scenario}}}"#
+        )
+    });
+    put("bands", list(bands));
     put("tanks", words(r.tanks.iter().map(|t| t.name.as_str())));
     put(
         "tankRules",
@@ -208,6 +224,8 @@ pub fn catalog(g: &Game) -> String {
     put("battle", words(BATTLE));
     put("round", words(ROUND));
     put("town", words(TOWN));
+    put("ship", words(SHIP));
+    put("tasks", words(crate::squadron::TASKS));
     put("hud", words(HUD));
     put("mark", words(MARK));
     let nums = |v: &[f32]| list(v.iter().map(f32::to_string));
@@ -264,6 +282,7 @@ pub fn catalog(g: &Game) -> String {
         ("airWreck", r.air.wreck),
         ("airPort", r.air.port),
         ("airSea", r.air.ships),
+        ("seaReach", r.seas.reach as f32),
         ("airRecon", r.air.recon as f32),
     ] {
         put(k, v.to_string());

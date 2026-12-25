@@ -184,6 +184,21 @@ impl Game {
             h.maybe(f.at);
             h.all(&[f.guns, f.wait]);
         }
+        for s in &self.squadrons {
+            for v in [s.row, s.hex, s.task as usize, s.goal, s.way.len()] {
+                h.num(v);
+            }
+            for on in [s.in_port, s.own, s.gone] {
+                h.num(on as usize);
+            }
+            s.way.iter().for_each(|&w| h.num(w));
+            h.all(&[s.step, s.hull, s.wait, s.loads]);
+        }
+        for b in &self.bands {
+            h.num(b.row);
+            h.maybe(b.cut.map(|c| c.0));
+            h.all(&[b.strength, b.cut.map_or(0.0, |c| c.1)]);
+        }
         for p in &self.parties {
             h.num(p.side);
             h.num(p.dump);

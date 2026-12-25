@@ -236,7 +236,7 @@ fn a_drop_zone_works_again_for_the_side_that_takes_it_back() {
 }
 
 #[test]
-fn a_beach_fills_from_the_sea_in_fair_weather_only() {
+fn a_beach_fills_ships_near_in_fair_weather_only() {
     let landed = |sky: Sky, foe: bool| {
         let mut g = quiet("olympic");
         g.auto_air = [false, false];

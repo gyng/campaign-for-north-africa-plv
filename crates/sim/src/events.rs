@@ -56,8 +56,16 @@ pub enum What {
     Unmasked,
     /// `a` is the town, `b` 1 for a spoiled well and 0 for a good one.
     Well,
+    /// A squadron fires at another. `a` is the one, `b` the other.
+    SeaFight,
+    /// `a` is a squadron, `b` 0 when it was sunk and 1 when it has left for another sea.
+    ShipsLost,
+    /// Guerrillas have cut a road, or a railway if `b` is 1. `a` is the band.
+    Cut,
+    /// They have carried off goods from a dump. `a` is the band, `b` the tons.
+    Robbed,
 }
-pub const EVENTS: [&str; 32] = [
+pub const EVENTS: [&str; 36] = [
     "town",
     "arrived",
     "round",
@@ -90,6 +98,10 @@ pub const EVENTS: [&str; 32] = [
     "scouted",
     "unmasked",
     "well",
+    "seaFight",
+    "shipsLost",
+    "cut",
+    "robbed",
 ];
 
 /// A round of a fight with its dice. There is one for each `What::Round`, in the same order.

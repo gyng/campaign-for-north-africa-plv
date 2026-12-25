@@ -171,6 +171,9 @@ rearm = []
 lift = false
 # The town that its orders name. The computer sends the unit there before anywhere else, and keeps it there. new
 aim = ""
+# Where a computer has the unit stand from some stage on, as in "3 tarlac", for as long as its side holds that town. It is
+# for an army that falls back by a plan. new
+posts = []
 # Towns. The unit comes only while the enemy holds one of them, however late that is, and not before its stage. new
 roused = []
 
@@ -190,6 +193,8 @@ rebuilt = 0.5
 beaten = [[], []]
 # Stages that a broken unit without food or water lasts before it gives up, with no enemy near. 0 is for ever.
 gives_up = 0
+# Whether the towns beside the last enemies go to the side that has beaten them all.
+takes_rest = false
 # The most of one kind of goods that ships put into a dump, as a share of its room, so that shells do not crowd out
 # the food. 1 is no such rule.
 one_kind = 1
@@ -390,6 +395,11 @@ room = 10
 least = 20
 # Where they can land besides ports of their own: towns, or points on the coast.
 beaches = []
+# The stage in which each side has its ships.
+from = [0, 0]
+# Whether the computer goes to a port first for a town on another island, and leaves such a town to those who can sail. It
+# is off where no town that matters is on an island.
+islands = false
 
 [air]
 # Steps added to a battle for each wing on it. new
@@ -488,6 +498,63 @@ harm = 0.006
 bombed = 0.25
 # Points of guns that each level of an enemy fort on a river bank takes off boats beside it in a stage. new
 battery = 0.15
+
+# Warships that meet each other on the map, where a campaign lists squadrons as `[squadron.CAMPAIGN.KEY]`. new
+[squadron]
+flak = 0
+stage = 0
+leaves = 0
+[seas]
+on = true
+# Hexes round a squadron where it decides whose ships pass, and that it can see. Then the hexes from its towns that each
+# wing at sea or on reconnaissance watches, and the points of guns that a wing at sea is worth.
+reach = 4
+sight = 3
+patrol = 6
+wing = 2
+# Share of a unit on board that is lost for each hex where the enemy holds all of the water.
+transports = 0.08
+# Hexes that the guns of a fort with a harbour reach, and what each level of it shoots off ships there in a stage.
+coast = 6
+battery = 20
+# Stages that a squadron stays out, and that a port needs to mend a wreck.
+at_sea = 3
+mend = 4
+# Seconds between rounds of a fight at sea, the hull that a point of guns takes off in one, and that a wing takes off
+# in a stage.
+round_secs = 3
+harm = 0.08
+bombs = 3
+# Shares of its hull at which it breaks off and at which it is lost, the share of the enemy's guns that it wants before
+# it stands up to him, and the guns that make a squadron worth sending against the coast.
+breaks = 0.5
+sinks = 0.15
+dares = 0.8
+big = 10
+
+# Guerrillas, in a campaign that lists `band` tables. Our own rule. new
+[guerrillas]
+on = true
+# Hexes round their place that they know, and the points of troops there that keep them down.
+near = 3
+calm = 6
+# What they gain and lose of their strength in a stage, from 0 to 1.
+grow = 0.08
+falls = 0.3
+# Strength at which they strike and at which they tell what they see. Then how often a band at full strength strikes in a
+# stage, and what each time costs it.
+least = 0.25
+eyes = 0.4
+often = 0.5
+cost = 0.15
+# Stages that a cut road or railway stays cut, the share of a dump that they carry off, and the tons that make it worth it.
+cut = 1
+harm = 0.1
+worth = 100
+# What a band is when its own table does not say.
+[band]
+stage = 0
+keen = 1
 
 # Small parties behind the lines. See `raiders` of a scenario. [27.0]
 [raiders]

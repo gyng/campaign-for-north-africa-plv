@@ -13,7 +13,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 11] = [
+const THEATRES: [(&str, &str); 12] = [
     (
         "africa",
         files!(
@@ -118,6 +118,15 @@ const THEATRES: [(&str, &str); 11] = [
             "finland/map",
             "finland/units",
             "finland/campaign"
+        ),
+    ),
+    (
+        "luzon",
+        files!(
+            "luzon/theatre",
+            "luzon/map",
+            "luzon/units",
+            "luzon/campaign"
         ),
     ),
 ];
@@ -352,6 +361,8 @@ row!(Sealift {
     room: f32,
     least: i32,
     beaches: Vec<String>,
+    from: [u32; 2],
+    islands: bool,
 });
 row!(Rear {
     well: f32,
@@ -368,6 +379,39 @@ row!(FleetRow {
     harm: f32,
     bombed: f32,
     battery: f32,
+});
+row!(Seas {
+    on: bool,
+    reach: i32,
+    sight: i32,
+    patrol: f32,
+    wing: f32,
+    transports: f32,
+    coast: i32,
+    battery: f32,
+    at_sea: f32,
+    mend: f32,
+    round_secs: f32,
+    harm: f32,
+    bombs: f32,
+    breaks: f32,
+    sinks: f32,
+    dares: f32,
+    big: f32,
+});
+row!(Guerrillas {
+    on: bool,
+    near: i32,
+    calm: f32,
+    grow: f32,
+    falls: f32,
+    least: f32,
+    eyes: f32,
+    often: f32,
+    cost: f32,
+    cut: f32,
+    harm: f32,
+    worth: f32,
 });
 row!(Raiders {
     pace: f32,
@@ -476,6 +520,7 @@ row!(SceneRow {
     rebuilt: f32,
     beaten: [Vec<String>; 2],
     gives_up: f32,
+    takes_rest: bool,
     one_kind: f32,
     small_port: f32,
     tins: u32,
@@ -546,8 +591,82 @@ pub struct UnitRow {
     pub at: String,
     /// The town its orders name, a row of `towns`. Only the computer looks at it.
     pub aim: Option<usize>,
+    /// Where the computer has it stand: from which stage, and a row of `towns`.
+    pub posts: Vec<(u32, usize)>,
     /// It comes only while the other side holds one of these, rows of `towns`, and not before its stage.
     pub roused: Vec<usize>,
+}
+
+/// Warships of one side that keep together. See `squadron.rs`.
+#[derive(Clone, Debug)]
+pub struct SquadronRow {
+    pub key: String,
+    /// A row of the theatre's own campaigns.
+    pub scenario: usize,
+    pub name: String,
+    pub short: String,
+    pub side: usize,
+    /// Points of guns, share of the bombers its flak keeps off, and what it can take.
+    pub guns: f32,
+    pub flak: f32,
+    pub hull: f32,
+    /// Hexes in a stage.
+    pub speed: f32,
+    /// A port, or a point at the edge of the map.
+    pub home: String,
+    pub stage: u32,
+    /// The stage in which it is sent to another sea, or 0.
+    pub leaves: u32,
+}
+impl SquadronRow {
+    fn read(t: &Table, scenario: usize, key: String) -> Result<Self, String> {
+        let row = Self {
+            key,
+            scenario,
+            name: t.get("name")?,
+            short: t.get("short")?,
+            side: t.get("side")?,
+            guns: t.get("guns")?,
+            flak: t.get("flak")?,
+            hull: t.get("hull")?,
+            speed: t.get("speed")?,
+            home: t.get("home")?,
+            stage: t.get("stage")?,
+            leaves: t.get("leaves")?,
+        };
+        t.done()?;
+        Ok(row)
+    }
+}
+
+/// Guerrillas in one part of the country. See `guerrilla.rs`.
+#[derive(Clone, Debug)]
+pub struct BandRow {
+    pub key: String,
+    /// A row of the theatre's own campaigns.
+    pub scenario: usize,
+    pub name: String,
+    /// Whom they help.
+    pub side: usize,
+    pub at: String,
+    /// When they begin, and how much faster than others they grow.
+    pub stage: u32,
+    pub keen: f32,
+}
+impl BandRow {
+    fn read(t: &Table, scenario: usize, key: String) -> Result<Self, String> {
+        let row = Self {
+            key,
+            scenario,
+            name: t.get("name")?,
+            side: t.get("side")?,
+            at: t.get("at")?,
+            stage: t.get("stage")?,
+            keen: t.get("keen")?,
+        };
+        t.done()?;
+        Ok(row)
+    }
 }
 
 pub struct Rules {
@@ -589,6 +708,10 @@ pub struct Rules {
     pub works: Works,
     pub rear: Rear,
     pub fleet: FleetRow,
+    pub seas: Seas,
+    pub squadrons: Vec<SquadronRow>,
+    pub guerrillas: Guerrillas,
+    pub bands: Vec<BandRow>,
     pub raiders: Raiders,
     pub tanks: Vec<TankRow>,
     /// Of every scenario, the first one's first.
@@ -670,6 +793,15 @@ impl Rules {
                     "" => None,
                     town => Some(row(&table, town)?),
                 },
+                posts: {
+                    let lines = t.get::<Vec<String>>("posts")?.into_iter();
+                    let read = |line: String| {
+                        let bad = || format!("[{table}] `{line}` is not a stage and a town");
+                        let (stage, town) = line.split_once(' ').ok_or_else(bad)?;
+                        Ok((stage.parse().map_err(|_| bad())?, row(&table, town)?))
+                    };
+                    lines.map(read).collect::<Result<_, String>>()?
+                },
                 roused: {
                     let towns = t.get::<Vec<String>>("roused")?.into_iter();
                     towns
@@ -681,6 +813,23 @@ impl Rules {
             Ok(row)
         });
         let units = units.collect::<Result<Vec<_>, String>>()?;
+        // What squadrons have in common. Most theatres have none that read it.
+        one("squadron")?;
+        one("band")?;
+        // Tables that belong to one campaign each: its place in the list, and the key and the whole name of the table.
+        let own = |what: &'static str| {
+            let all = &all;
+            scenes.iter().enumerate().flat_map(move |(i, (scene, _))| {
+                let rows = all(&format!("{what}.{scene}")).into_iter();
+                rows.map(move |(key, table)| (i, key, table))
+            })
+        };
+        let bands = own("band")
+            .map(|(i, key, table)| BandRow::read(&doc.table(&["band", &table])?, i, key))
+            .collect::<Result<Vec<_>, String>>()?;
+        let squadrons = own("squadron")
+            .map(|(i, key, table)| SquadronRow::read(&doc.table(&["squadron", &table])?, i, key))
+            .collect::<Result<Vec<_>, String>>()?;
         let changes = |table: String| -> Result<Vec<(usize, f32)>, String> {
             if !doc.has(&table) {
                 return Ok(vec![]);
@@ -786,6 +935,10 @@ impl Rules {
             works: Works::read(&one("works")?)?,
             rear: Rear::read(&one("rear")?)?,
             fleet: FleetRow::read(&one("fleet")?)?,
+            seas: Seas::read(&one("seas")?)?,
+            squadrons,
+            guerrillas: Guerrillas::read(&one("guerrillas")?)?,
+            bands,
             raiders: Raiders::read(&one("raiders")?)?,
             units,
             tanks: tanks

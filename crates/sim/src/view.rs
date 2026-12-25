@@ -71,9 +71,17 @@ pub const UNIT: [&str; 60] = [
 pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
 /// - fort: `a` is its level.
 /// - well: `a` is how full it is, and `b` 1 if it is spoiled.
+/// - band: guerrillas, `a` is how strong they are and `b` a row of the bands in the catalogue. - cut: a road or railway
+///   that they have cut, `a` is the seconds left and `b` the same row. Both sides know of these.
 /// - captives: `a` is points of men. - party: raiders on their way, `a` is the dump and `b` the seconds left.
-pub const THINGS: [&str; 7] = [
-    "mines", "dummy", "fort", "well", "captives", "party", "fleet",
+pub const THINGS: [&str; 9] = [
+    "mines", "dummy", "fort", "well", "captives", "party", "fleet", "band", "cut",
+];
+/// A squadron. `task` is a row of `TASKS`, `goal` the hex it is about, `hull` a share, and `wait` the seconds left at sea or in
+/// port. What the enemy has is only shown while somebody sees it, and then not what it is about.
+pub const SHIP: [&str; 14] = [
+    "id", "row", "side", "hex", "x", "z", "next", "task", "goal", "hull", "wait", "port", "own",
+    "fights",
 ];
 pub const DUMP: [&str; 21] = [
     "id",
@@ -223,6 +231,8 @@ pub struct Views {
     pub events: Vec<f32>,
     /// Rows of `ROUND`: one for each round among the events, in the same order.
     pub rounds: Vec<f32>,
+    /// Rows of `SHIP`.
+    pub ships: Vec<f32>,
     /// Rows of `THING`.
     pub things: Vec<f32>,
     /// One for each hex this side can see.
@@ -440,6 +450,7 @@ impl Views {
         ]);
         self.hud.extend(g.taken);
         self.lay_out(g, side);
+        self.at_sea(g, side);
         self.events.clear();
         for e in &g.events {
             if all || e.side == side || (e.side == 2 && self.heard(g, side, e)) {
@@ -460,6 +471,40 @@ impl Views {
                 .extend([r.hex as f32, r.side as f32, r.edge, r.hurt[0], r.hurt[1]]);
             self.rounds.extend(r.dice);
             self.rounds.push(need);
+        }
+    }
+
+    fn at_sea(&mut self, g: &Game, side: usize) {
+        self.ships.clear();
+        for (i, s) in g.squadrons.iter().enumerate().filter(|(_, s)| !s.gone) {
+            let mine = side == WATCHER || s.side == side;
+            if !mine && !g.spies(side, s.hex) {
+                continue;
+            }
+            let (x, z) = between(g, s.hex, s.way.last().copied(), s.step);
+            let next = s.way.last().map_or(-1.0, |&h| h as f32);
+            let hull = s.hull / rules().squadrons[s.row].hull;
+            let own = |v: f32| if mine { v } else { -1.0 };
+            self.ships.extend([
+                i as f32,
+                s.row as f32,
+                s.side as f32,
+                s.hex as f32,
+                x,
+                z,
+                next,
+                own(s.task as u8 as f32),
+                own(s.goal as f32),
+                if mine {
+                    hull
+                } else {
+                    (hull * 4.0).ceil() / 4.0
+                },
+                own(s.wait),
+                s.in_port as u8 as f32,
+                own(s.own as u8 as f32),
+                g.engaged(i) as u8 as f32,
+            ]);
         }
     }
 
@@ -501,15 +546,25 @@ impl Views {
                 put(6, hex, s, f.guns, f.wait);
             }
         }
+        for b in &g.bands {
+            let whose = rules().bands[b.row].side;
+            if b.strength > 0.0 {
+                put(7, b.hex, whose, b.strength, b.row as f32);
+            }
+            if let Some((hex, left)) = b.cut {
+                put(8, hex, whose, left, b.row as f32);
+            }
+        }
     }
 
     /// News for both sides still needs somebody of ours to see it, unless everybody would hear.
     fn heard(&self, g: &Game, side: usize, e: &crate::events::Event) -> bool {
         use crate::events::What::*;
         match e.what {
-            Weather | Over | TownTaken | PortHit => true,
+            Weather | Over | TownTaken | PortHit | Cut | Robbed => true,
             // Its own fleet and raiders report home, and so does whoever was hit by them.
             Fleet | Raid if e.a as usize == side || (e.b > 0.0 && matches!(e.what, Raid)) => true,
+            ShipsLost if g.squadrons[e.a as usize].side == side => true,
             Freed if e.b as usize == side => true,
             Unmasked if e.a as usize == side => true,
             ColumnLost | DumpTaken | Destroyed | Surrendered if e.b as usize == side => true,
