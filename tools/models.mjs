@@ -40,7 +40,7 @@ async function sheet() {
     const finnish = /^(fokker|blenheimBare|sledge|finn)/;
     const soviet = /^(t28|sb2|winter|t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
-      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn/;
+      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn|huey|sioux/;
     const japanese =
       /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|ki21|ki67|a5m|chinu|ki84/;
     const italian = /m13|lancia|gun47|Italian|ab41|cr42/;
@@ -51,7 +51,8 @@ async function sheet() {
     const gulf91 =
       /^(abrams|challenger|bradley|warrior|m270|m109|m198|amx10|humvee|hemtt|warthog|strikeEagle|greyFortress|apache|blackHawk|kevlar)/;
     const iraqi = /^(t72|t62|bmp1|ural)/;
-    const british82 = /^(harrier|seaking|wessex|chinook|rotor|sling|scorpion|bv202|lightgun|milan|marine)/;
+    const british82 =
+      /^(harrier|seaking|wessex|chinook|rotor[345]|sling|scorpion|bv202|lightgun|milan|marine)/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
     const names = FIGHTER_NAMES.filter((n) => !/Turret|bomb/.test(n));
     const columns = 8;
@@ -89,7 +90,9 @@ async function sheet() {
       const colour = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name)
         ? 3
-        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|rotor|seaking|wessex/.test(name)
+        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|rotor|seaking|wessex|huey|sioux/.test(
+              name,
+            )
           ? 0.16
           : /dakota|ki21|ki67|b25|blenheim|vildebeest|sb2/.test(name)
             ? 0.3

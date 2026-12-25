@@ -153,6 +153,8 @@ export type Catalog = {
     from: string;
     to: string;
     stages: number;
+    /** Men in a point of strength. */
+    men: number;
     /** What each side must do. */
     goal: [axis: string, commonwealth: string];
     /** What each result means, the best one of the first side first. Small fights have none. */

@@ -10,8 +10,9 @@ import type { Ground } from "./ground.ts";
 import { magnify } from "./magnify.ts";
 import { ROTORS as FALKLANDS_ROTORS } from "./models/falklands.ts";
 import { GULF_ROTORS } from "./models/gulf.ts";
+import { ROTORCRAFT_ROTORS } from "./models/rotorcraft.ts";
 
-const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS };
+const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS, ...ROTORCRAFT_ROTORS };
 type Name = keyof typeof ROTORS;
 /** The most that are drawn, in all and for one dump. */
 const [MOST, EACH] = [36, 4];
@@ -21,6 +22,8 @@ const [SPEED, STAY] = [1.15, 1.6];
 const [HIGH, METRE] = [0.55, 0.027];
 /** Radians a second. Slower than the real one, or it would seem to stand still. */
 const SPIN = 17;
+/** A dump that lorries fill, in `Base` of supply.rs. Helicopters do not load there. */
+const FIELD = 0;
 const { smoothstep } = THREE.MathUtils;
 
 export class Helis {
@@ -30,6 +33,10 @@ export class Helis {
     "chinook",
     "apache",
     "blackHawk",
+    "huey",
+    "sioux",
+    "rotor2",
+    "rotor2small",
     "rotor5",
     "rotor4",
     "rotor3",
@@ -44,6 +51,9 @@ export class Helis {
   /** Runs only while the war does. The rotors turn with it. */
   private clock = 0;
   private drawn = 0;
+  /** Wounded flown out when last looked, and the time until which machines are seen fetching more. */
+  private saved = -1;
+  private until = 0;
   /** No more than the side has. */
   private most = 0;
 
@@ -74,7 +84,25 @@ export class Helis {
       const to = { x: (u.lift % cols) + 0.5 * (r & 1), z: r * row };
       for (let i = 0; i < EACH; i++) this.shuttle(u, to, u.id * 5 + i, i / EACH, u.side, scale, false);
     }
+    this.fetch(scale);
     crowd.done();
+  }
+
+  /** They fetch the wounded from our fights, while the sim says that they do. */
+  private fetch(scale: number) {
+    const { session } = this;
+    if (session.watching) return;
+    const now = session.hud.flownOut;
+    if (this.saved >= 0 && now > this.saved) this.until = this.clock + 20;
+    this.saved = now;
+    if (this.clock > this.until) return;
+    const bases = [...session.dumps.values()].filter((d) => d.side === session.side && d.base !== FIELD);
+    session.battles.slice(0, 6).forEach((b, i) => {
+      const far = (d: { x: number; z: number }) => Math.hypot(d.x - b.x, d.z - b.z);
+      const base = bases.sort((p, q) => far(p) - far(q))[0];
+      if (base)
+        for (let j = 0; j < 2; j++) this.shuttle(base, b, i * 5 + j, j / 2, session.side, scale, false);
+    });
   }
 
   private shuttle(

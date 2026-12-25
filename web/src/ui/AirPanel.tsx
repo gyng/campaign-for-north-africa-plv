@@ -10,8 +10,9 @@ import { Target } from "./Target.tsx";
 /** How many there are, what they do, and whether that is enough. */
 function Helicopters() {
   const { session } = useDesk();
-  const { helis, heliSky, heliNeed } = session.hud;
+  const { helis, heliSky, heliNeed, flownOut } = session.hud;
   if (helis < 1) return null;
+  const wounded = Math.round((flownOut * session.catalog.scenarios[session.scenario].men) / 10) * 10;
   const lifted = session.mine.find((u) => u.lift >= 0);
   const sky = heliSky <= 0 ? "None can fly in this storm" : heliSky < 1 ? "Rain keeps many of them down" : "";
   return (
@@ -28,6 +29,13 @@ function Helicopters() {
             ? `The dumps lack ${heliNeed > 9 ? "far" : `${heliNeed.toFixed(1)} times`} more than they can bring soon`
             : "They bring all that the dumps lack"}
         </p>
+      )}
+      {wounded > 0 && (
+        <Tip text="Some of the men lost in a fight are flown out, and come back to their unit over the next weeks.">
+          <p tabIndex={0}>
+            Wounded flown out <b>{wounded.toLocaleString("en-GB")}</b>
+          </p>
+        </Tip>
       )}
     </>
   );

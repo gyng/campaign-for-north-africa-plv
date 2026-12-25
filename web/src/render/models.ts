@@ -21,6 +21,7 @@ import { MALAYA, MALAYA_MOUNTS } from "./models/malaya.ts";
 import { NORTH, NORTH_MOUNTS } from "./models/north.ts";
 import { NORMANDY, NORMANDY_MOUNTS } from "./models/normandy.ts";
 import { OLYMPIC, OLYMPIC_MOUNTS } from "./models/olympic.ts";
+import { ROTORCRAFT } from "./models/rotorcraft.ts";
 import { VIETNAM, VIETNAM_MOUNTS } from "./models/vietnam.ts";
 import { SOVIET, SOVIET_MOUNTS } from "./models/soviet.ts";
 import { WEST, WEST_MOUNTS } from "./models/west.ts";
@@ -49,6 +50,7 @@ const FIGHTERS = {
   ...FALKLANDS,
   ...NORMANDY,
   ...GULF,
+  ...ROTORCRAFT,
 };
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;

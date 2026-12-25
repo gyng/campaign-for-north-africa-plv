@@ -302,6 +302,7 @@ export type Hud = Row<
   | "helis"
   | "heliSky"
   | "heliNeed"
+  | "flownOut"
   | "airWar"
   | "target"
   | "chosen"

@@ -14,6 +14,26 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.60",
+    date: "2026-12-25",
+    title: "Dust off",
+    summary:
+      "Aircraft bomb a target of your choice in Korea, Vietnam and the Falklands too, and helicopters fly out the wounded.",
+    kinds: {
+      New: [
+        "Korea, Vietnam and the Falklands have the air war of the Gulf: click an enemy unit and press Bomb it, and mind the air defences.",
+        "Helicopters fly some of the wounded out of a fight, and the men come back to their unit over the next weeks. The Aircraft panel counts them.",
+        "South Vietnam has its helicopters. They bring supplies to towns that are cut off, and can take a small unit over the hills.",
+        "In Korea a handful of them come in August 1950, to fetch the wounded.",
+        "Air defences shoot down helicopters.",
+      ],
+      Art: ["The Huey of Vietnam, and the Sioux of Korea with its glass ball and a litter on each side."],
+      Balance: [
+        "The Pusan perimeter holds a little longer before the armies of the United Nations go forward.",
+      ],
+    },
+  },
+  {
     version: "0.59",
     date: "2026-12-25",
     title: "Fire in the oil fields",
