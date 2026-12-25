@@ -66,6 +66,8 @@ pub enum Act {
     Ease(usize, usize, f32),
     /// Towns whose wells and taps give nothing any more, nor do dumps there get new water.
     Dry(Vec<usize>),
+    /// At least this share of the houses in these towns lies in ruins.
+    Ruin(f32, Vec<usize>),
 }
 
 #[derive(Clone, Debug)]
@@ -186,6 +188,10 @@ impl Act {
                 (Act::Ease(of?, ground, number(rest.get(2))?), 3)
             }
             "dry" => (Act::Dry(all(rest, &names.town)?), rest.len()),
+            "ruin" => {
+                let share = number(rest.first()).filter(|s| (0.0..=1.0).contains(s))?;
+                (Act::Ruin(share, all(&rest[1..], &names.town)?), rest.len())
+            }
             _ => return None,
         };
         (rest.len() == takes).then_some(act)
@@ -409,6 +415,11 @@ impl Game {
                 c.ease.push((*side, *ground, *steps));
             }
             Act::Dry(towns) => c.dry.extend(towns),
+            Act::Ruin(share, towns) => {
+                for &t in towns {
+                    self.quarters[t].rubble = self.quarters[t].rubble.max(*share);
+                }
+            }
             Act::Rest(side, stages) => c.rest[*side] = stage + stages,
             Act::Send(units) => {
                 c.sent.extend(units);

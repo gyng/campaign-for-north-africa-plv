@@ -103,7 +103,7 @@ pub fn catalog(g: &Game) -> String {
         // The stage in which the leader comes.
         let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","line":"{}","about":"{}","from":"{}","to":"{}","stages":{},"men":{},"goal":{},"endings":{},"parties":[{},{}],"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","line":"{}","about":"{}","from":"{}","to":"{}","stages":{},"days":{},"men":{},"goal":{},"endings":{},"parties":[{},{}],"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
             s.kind,
             s.name,
             s.line,
@@ -111,6 +111,7 @@ pub fn catalog(g: &Game) -> String {
             s.from,
             s.to,
             s.stages,
+            t.days(i),
             s.men,
             words(s.goal.iter().map(String::as_str)),
             words(s.endings.iter().map(String::as_str)),
@@ -129,11 +130,11 @@ pub fn catalog(g: &Game) -> String {
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
         format!(
-            r#"{{"key":"{key}","name":"{}","size":{},"streets":{},"port":{},"levels":{},"fort":{},"wheat":{},"oasis":{},"hex":{}}}"#,
+            r#"{{"key":"{key}","name":"{}","size":{},"streets":{},"port":{},"levels":{},"fort":{},"wheat":{},"oasis":{},"bare":{},"empty":{},"hex":{}}}"#,
             t.name,
             t.size,
             if r.streets.on { t.streets } else { 0 },
-            t.port, t.levels, t.fort, t.wheat, t.oasis, m.hex
+            t.port, t.levels, t.fort, t.wheat, t.oasis, t.bare, t.empty, m.hex
         )
     });
     let mut out = String::from("{");
@@ -145,13 +146,12 @@ pub fn catalog(g: &Game) -> String {
     let theatres = theatres().map(|t| {
         let (p, m) = (&t.place, &t.map);
         format!(
-            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"days":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","ice":[{},{}],"source":"{}","frame":[{},{},{},{}]}}"#,
+            r#"{{"key":"{}","name":"{}","sides":{},"flags":{},"nations":{},"edge":"{}","fleet":{},"leader":"{}","regions":{},"wide":{},"look":"{}","ice":[{},{}],"source":"{}","frame":[{},{},{},{}]}}"#,
             t.key,
             p.name,
             words(p.sides.iter().map(String::as_str)),
             words(p.flags.iter().map(String::as_str)),
             words(p.nations.iter().map(String::as_str)),
-            p.days,
             p.edge,
             p.fleet,
             p.leader,
@@ -200,6 +200,16 @@ pub fn catalog(g: &Game) -> String {
     let borders =
         borders.map(|b| format!(r#"{{"kind":"{}","points":{}}}"#, b.kind, line(&b.points)));
     put("borders", list(borders));
+    // Only a country with heights has a letter for each hex.
+    put(
+        "heights",
+        format!(
+            r#"{{"step":{},"stands":{},"rows":"{}"}}"#,
+            r.heights.step,
+            r.heights.stands,
+            r.heights.rows.concat()
+        ),
+    );
     let quoted = |all: &[String]| words(all.iter().map(String::as_str));
     put(
         "sheet",

@@ -252,11 +252,9 @@ impl Map {
             let hex = map.ashore(point(r, t.at));
             // A port has its feet in the water: the nearest land hex with the sea or a wide river beside it.
             let hex = if t.port > 0.0 { map.coast(hex) } else { hex };
-            map.terrain[hex] = if map.terrain[hex] == Delta {
-                Delta
-            } else {
-                Clear
-            };
+            if !t.bare && map.terrain[hex] != Delta {
+                map.terrain[hex] = Clear;
+            }
             map.town_at[hex] = i as u8 + 1;
             map.towns.push(Town {
                 hex,

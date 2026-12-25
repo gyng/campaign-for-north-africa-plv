@@ -1,0 +1,2566 @@
+# The battles for Cassino, 17 January to 18 May 1944. All of it is new.
+# Who was there, who led it and when it came: Martin Blumenson, Salerno to Cassino (1969), chapters 18 to 25; Ernest F. Fisher,
+# Cassino to the Alps (1977), chapters 2 to 4; The Tiger Triumphs (Government of India, 1946), chapter 6; and Wikipedia on the battle
+# and the divisions. A point is about a hundred men, five tanks, or a battery of four guns. Battalions were far below their full
+# strength, the Germans most of all. How the guns are shared out is a guess, and so is all morale.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+weather = [0.7, 0, 0, 0.3]
+seasons = []
+dug = [0, 6]
+sit = [0, 0]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = false
+men = 100
+
+# --- Third battle, 15 to 23 March 1944: the town. It is the first in this file, and the one that a new player sees first. ---
+[scenario.cassino]
+name = "Third Battle of Cassino"
+line = "One small town, in ruins, fought for house by house."
+about = "Bombers have turned the town of Cassino into rubble, and the New Zealanders go in behind them. The paratroopers come out of their cellars."
+from = "1944-03-15"
+to = "1944-03-23"
+days = 0.5
+stages = 18
+goal = ["Take the town with the Continental Hotel, or the abbey, by the end", "Still hold the Continental Hotel and the abbey at the end"]
+axis = ["barracks", "maiola", "snakeshead", "castellone", "caira", "santelia", "belmonte", "valvori", "valleluce", "vallerotonda", "acquafondata", "viticuso", "cervaro", "trocchio", "sanvittore", "sanpietro", "mignano", "porchia", "roccaevandro", "galluccio", "camino", "belvedere", "ornito", "castelforte", "suio", "ambrogio"]
+results = [["abbey"], ["continental", "centre", "baron", "station"], ["continental", "3 of north centre convent station castle"], ["4 of north centre convent station castle hangman"], ["2 of north centre convent station castle hangman"]]
+endings = ["The Allies are in the ruins of the abbey, and the Gustav Line is broken.",
+  "The whole town is taken, and Highway 6 is open.",
+  "The Continental Hotel has fallen, and the town with it. The mountain still stands over the road.",
+  "Most of the town is taken, but the way out of it is shut. The attack is called off.",
+  "The attack has taken a few streets of ruins.",
+  "The paratroopers hold the town as if there had been no bombs."]
+towns = ["centre", "north", "convent", "continental", "baron", "station", "castle", "abbey", "hangman", "p236", "p593", "p445", "snakeshead", "albaneta", "santangelohill", "phantom", "maiola", "castellone", "barracks", "caira", "trocchio", "cervaro", "santangelo", "villa", "pignataro", "piedimonte", "villasantalucia", "piumarola"]
+# It had rained for three weeks. It began again on the evening of the first day.
+weather = [0.55, 0, 0, 0.45]
+seasons = [[0, 1, 0, 0, 0], [1, 0.1, 0, 0, 0.9], [4, 0.6, 0, 0, 0.4]]
+trucks = [120, 90]
+wings = [9, 1]
+sit = [0, 0]
+
+# 435 aircraft dropped a thousand tons, about a third of it in the town itself. Half of the three hundred men in it were killed or
+# buried. The guns followed with some two hundred thousand shells.
+[event.cassino.bombs]
+when = ["stage 0"]
+does = ["ruin 0.6 centre north convent continental", "ruin 0.6 castle baron station", "ruin 0.85 abbey", "harm 1 centre 0.4", "break @13.8405,41.4895 3", "break santangelo 99"]
+tell = "Bombers have dropped a thousand tons on Cassino and the fields around it. No house in the town is whole."
+head = "Cassino bombed for three and a half hours"
+at = "centre"
+good = 0
+# The last wave comes a moment after the start, so that houses fall before the eyes of the player and are heard.
+[event.cassino.wave]
+when = ["stage 0.03"]
+does = ["ruin 0.9 centre north convent continental"]
+# Craters fill with water, and the tanks wait for bulldozers.
+[event.cassino.craters]
+when = ["stage 1"]
+tell = "Rain fills the craters. Tanks cannot get into the town until a way is cleared for them."
+head = "Rain and rubble stop the tanks"
+at = "north"
+good = 1
+[event.cassino.bridge]
+when = ["stage 3"]
+tell = "Engineers have a bridge over the Rapido at Highway 6."
+head = "Bridge at Cassino"
+at = "convent"
+good = 0
+[event.cassino.reserve]
+when = ["lost 1 castle", "stage 6"]
+[event.cassino.closing]
+when = ["stage 14"]
+tell = "Both sides are worn out. Freyberg has two days left before the attack is stopped."
+head = "Fighting dies down in the ruins"
+at = "continental"
+good = 1
+
+# --- Supplies: fuel, ammunition, stores, water. Places and tons are our guesses. ---
+[stock.cassino.mignano]
+side = 0
+base = "edge"
+at = "mignano"
+goods = [900, 4500, 1500, 800]
+[stock.cassino.cervaro]
+side = 0
+base = "field"
+at = "cervaro"
+goods = [400, 2600, 700, 500]
+[stock.cassino.porters]
+side = 0
+base = "field"
+at = "caira"
+goods = [150, 1500, 500, 300]
+[stock.cassino.trocchio]
+side = 0
+base = "field"
+at = "@13.862,41.485"
+goods = [200, 1800, 400, 300]
+[stock.cassino.roccasecca]
+side = 1
+base = "edge"
+at = "roccasecca"
+goods = [600, 2600, 1200, 600]
+[stock.cassino.pontecorvo]
+side = 1
+base = "edge"
+at = "pontecorvo"
+goods = [400, 1500, 700, 400]
+[stock.cassino.piedimonte]
+side = 1
+base = "field"
+at = "piedimonte"
+goods = [150, 1500, 500, 300]
+[stock.cassino.villa]
+side = 1
+base = "field"
+at = "villasantalucia"
+goods = [60, 1300, 400, 300]
+[stock.cassino.pignataro]
+side = 1
+base = "field"
+at = "pignataro"
+goods = [60, 700, 300, 200]
+
+# --- New Zealand Corps: Freyberg. 2nd New Zealand Division: Parkinson, since Kippenberger stepped on a mine on 2 March. ---
+# 6th Brigade: Bonifant. It goes in from the north behind the bombs.
+[unit.cassino.nz25]
+name = "25th Battalion"
+short = "25 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+at = "barracks"
+size = 1.5
+aim = "north"
+posts = ["0 centre"]
+
+[unit.cassino.nz26]
+name = "26th Battalion"
+short = "26 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+at = "@13.831,41.5095"
+size = 1.5
+aim = "station"
+posts = ["0 station"]
+
+[unit.cassino.nz24]
+name = "24th Battalion"
+short = "24 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+at = "@13.8285,41.5095"
+size = 1.5
+aim = "centre"
+posts = ["0 continental"]
+
+# 5th Brigade: Burrows. It comes in when the first battalions are spent.
+[unit.cassino.nz21]
+name = "21st Battalion"
+short = "21 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6, 0, 0, 0.7, 0]
+morale = 3
+at = "@13.862,41.485"
+size = 1.5
+stage = 4
+aim = "convent"
+posts = ["0 convent"]
+
+[unit.cassino.nz23]
+name = "23rd Battalion"
+short = "23 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+at = "@13.8285,41.515"
+size = 1.5
+stage = 8
+aim = "continental"
+posts = ["0 continental"]
+
+[unit.cassino.nz28]
+name = "28th (Maori) Battalion"
+short = "28 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 4
+at = "@13.862,41.485"
+size = 1.5
+stage = 6
+aim = "continental"
+posts = ["0 baron"]
+
+[unit.cassino.tank19]
+name = "19th Armoured Regiment"
+short = "19 Arm"
+side = 0
+nation = "zealand"
+kind = "armour"
+force = [1, 9, 0, 0, 0]
+morale = 2
+at = "barracks"
+size = 1.5
+tank = "sherman"
+aim = "centre"
+
+[unit.cassino.tank20]
+name = "20th Armoured Regiment"
+short = "20 Arm"
+side = 0
+nation = "zealand"
+kind = "armour"
+force = [1, 9, 0, 0, 0]
+morale = 2
+at = "@13.862,41.485"
+size = 1.5
+tank = "sherman"
+stage = 3
+aim = "convent"
+
+[unit.cassino.guns4]
+name = "4th Field Regiment"
+short = "4 Fd"
+side = 0
+nation = "zealand"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.8578,41.4674"
+size = 1
+
+[unit.cassino.guns6]
+name = "6th Field Regiment"
+short = "6 Fd"
+side = 0
+nation = "zealand"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.862,41.485"
+size = 1
+
+# --- 4th Indian Division: Galloway. ---
+# 5th Brigade: Bateman.
+[unit.cassino.essex]
+name = "1/4th Essex"
+short = "1/4 Essex"
+side = 0
+nation = "british"
+kind = "foot"
+force = [6, 0, 0, 0.6, 0]
+morale = 3
+at = "@13.8245,41.504"
+size = 1.5
+aim = "castle"
+posts = ["0 castle"]
+
+[unit.cassino.raj1]
+name = "1/6th Rajputana Rifles"
+short = "1/6 Raj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [6, 0, 0, 0.6, 0]
+morale = 3
+at = "@13.8245,41.508"
+size = 1.5
+stage = 1
+aim = "p236"
+posts = ["0 p236"]
+
+[unit.cassino.gurkha9]
+name = "1/9th Gurkha Rifles"
+short = "1/9 GR"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [6.5, 0, 0, 0.6, 0]
+morale = 4
+at = "@13.823,41.51"
+size = 1.5
+stage = 1
+aim = "hangman"
+posts = ["0 hangman"]
+
+[unit.cassino.raj4]
+name = "4/6th Rajputana Rifles"
+short = "4/6 Raj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 3
+at = "@13.8245,41.512"
+size = 1.5
+stage = 3
+aim = "hangman"
+posts = ["0 hangman"]
+
+# 7th Brigade: Lovett. It has held the ridge since February.
+[unit.cassino.sussex]
+name = "1st Royal Sussex"
+short = "1 R Sx"
+side = 0
+nation = "british"
+kind = "foot"
+force = [4.5, 0, 0, 0.6, 0]
+morale = 2
+at = "snakeshead"
+size = 1.5
+posts = ["0 snakeshead"]
+
+[unit.cassino.punjab]
+name = "4/16th Punjab"
+short = "4/16 Punj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [5.5, 0, 0, 0.6, 0]
+morale = 2
+at = "maiola"
+size = 1.5
+posts = ["0 snakeshead"]
+
+[unit.cassino.gurkha2]
+name = "1/2nd Gurkha Rifles"
+short = "1/2 GR"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [4.5, 0, 0, 0.6, 0]
+morale = 3
+at = "@13.808,41.506"
+size = 1.5
+posts = ["0 snakeshead"]
+
+# 11th Brigade: Griffiths.
+[unit.cassino.gurkha7]
+name = "2/7th Gurkha Rifles"
+short = "2/7 GR"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [6, 0, 0, 0.6, 0]
+morale = 3
+at = "castellone"
+size = 1.5
+stage = 8
+aim = "p445"
+
+[unit.cassino.guns1]
+name = "1st Field Regiment"
+short = "1 Fd"
+side = 0
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "caira"
+size = 1
+
+[unit.cassino.guns11]
+name = "11th Field Regiment"
+short = "11 Fd"
+side = 0
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.85,41.52"
+size = 1
+
+# The tanks for the raid by the mountain road: New Zealand Shermans, and American and Indian light tanks. It went on the 19th.
+[unit.cassino.raid]
+name = "Cavendish Road tanks"
+short = "Cavendish"
+side = 0
+nation = "american"
+kind = "armour"
+force = [1, 5, 0, 0, 0]
+morale = 2
+at = "caira"
+size = 1
+tank = "stuart"
+stage = 8
+aim = "albaneta"
+
+# --- Fifth Army lends its guns. ---
+[unit.cassino.corps1]
+name = "II Corps artillery"
+short = "II Arty"
+side = 0
+nation = "american"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "cervaro"
+size = 1
+
+[unit.cassino.corps2]
+name = "Army Group Royal Artillery"
+short = "AGRA"
+side = 0
+nation = "british"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "@13.8578,41.4674"
+size = 1
+
+# 78th Division: Keightley. Two of its battalions came into the line at the castle on the 20th.
+[unit.cassino.kent]
+name = "6th Royal West Kent"
+short = "6 RWK"
+side = 0
+nation = "british"
+kind = "foot"
+force = [7, 0, 0, 0.7, 0]
+morale = 2
+at = "@13.8285,41.515"
+size = 1.5
+stage = 10
+aim = "castle"
+posts = ["0 castle"]
+
+[unit.cassino.bde11]
+name = "11th Infantry Brigade"
+short = "11 Bde"
+side = 0
+nation = "british"
+kind = "motor"
+force = [18, 0, 0, 2, 0]
+morale = 1
+at = "@13.8578,41.4674"
+size = 3
+posts = ["0 trocchio"]
+
+# --- 1st Parachute Division: Heidrich. Two hundred to three hundred and fifty men in a battalion. ---
+# 3rd Regiment: Heilmann. The 2nd Battalion was in the town when the bombs came.
+[unit.cassino.fjr3b]
+name = "2nd Battalion, 3rd Parachute"
+short = "II/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [6.2, 0, 0, 0.6, 0]
+morale = 5
+at = "centre"
+size = 1.5
+posts = ["0 centre"]
+
+[unit.cassino.fjr3a]
+name = "1st Battalion, 3rd Parachute"
+short = "I/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "castle"
+size = 1.5
+posts = ["0 castle"]
+
+[unit.cassino.fjr3c]
+name = "3rd Battalion, 3rd Parachute"
+short = "III/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "continental"
+size = 1.5
+posts = ["0 continental"]
+
+# 4th Regiment: Walther. The heights.
+[unit.cassino.fjr4a]
+name = "1st Battalion, 4th Parachute"
+short = "I/FJR 4"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "abbey"
+size = 1.5
+posts = ["0 abbey"]
+
+[unit.cassino.fjr4b]
+name = "2nd Battalion, 4th Parachute"
+short = "II/FJR 4"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "p593"
+size = 1.5
+posts = ["0 p593"]
+
+[unit.cassino.fjr4c]
+name = "3rd Battalion, 4th Parachute"
+short = "III/FJR 4"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4.5, 0, 0, 0.6, 0]
+morale = 5
+at = "p445"
+size = 1.5
+posts = ["0 p445"]
+
+# 1st Regiment: Schulz.
+[unit.cassino.fjr1a]
+name = "1st Battalion, 1st Parachute"
+short = "I/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4.5, 0, 0, 0.6, 0]
+morale = 5
+at = "albaneta"
+size = 1.5
+posts = ["0 albaneta"]
+
+[unit.cassino.fjr1b]
+name = "2nd Battalion, 1st Parachute"
+short = "II/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4.5, 0, 0, 0.6, 0]
+morale = 5
+at = "santangelohill"
+size = 1.5
+posts = ["0 santangelohill", "reserve castle"]
+
+# Heidrich's reserve. On the 19th it went for the castle at dawn.
+[unit.cassino.fjr1c]
+name = "3rd Battalion, 1st Parachute"
+short = "III/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "villasantalucia"
+size = 1.5
+stage = 5
+aim = "baron"
+posts = ["0 baron"]
+
+[unit.cassino.fallmg]
+name = "Parachute Machine Gun Battalion"
+short = "Fsch MG 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4.5, 0, 0, 0.4, 0]
+morale = 4
+at = "station"
+size = 1.5
+posts = ["0 station"]
+
+[unit.cassino.fallpi]
+name = "Parachute Engineer Battalion"
+short = "Fsch Pi 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4.5, 0, 0, 0.4, 0]
+morale = 5
+at = "baron"
+size = 1
+posts = ["0 baron"]
+
+[unit.cassino.fallpz]
+name = "Assault guns at Cassino"
+short = "StuG"
+side = 1
+nation = "german"
+kind = "armour"
+force = [0.5, 2.5, 0, 0, 0]
+morale = 4
+at = "@13.822,41.482"
+size = 1
+tank = "stug"
+posts = ["0 baron"]
+
+[unit.cassino.fallart]
+name = "Parachute Artillery Regiment"
+short = "Fsch Art 1"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 9, 0, 0]
+morale = 2
+at = "villasantalucia"
+size = 1
+
+[unit.cassino.werfer]
+name = "71st Werfer Regiment"
+short = "Werf 71"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 2
+at = "piedimonte"
+size = 1
+
+[unit.cassino.hart]
+name = "XIV Panzer Corps artillery"
+short = "XIV Art"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 1
+at = "piumarola"
+size = 1
+
+# --- The neighbours. 15th Panzer Grenadier Division: Rodt. It lost the river line only in May. ---
+[unit.cassino.pg115]
+name = "115th Panzer Grenadier Regiment"
+short = "PGR 115"
+side = 1
+nation = "german"
+kind = "motor"
+force = [9, 0, 1, 1, 0]
+morale = 2
+at = "santangelo"
+size = 2.5
+posts = ["0 santangelo"]
+
+[unit.cassino.pg104]
+name = "104th Panzer Grenadier Regiment"
+short = "PGR 104"
+side = 1
+nation = "german"
+kind = "motor"
+force = [8, 0, 1, 1, 0]
+morale = 2
+at = "pignataro"
+size = 2.5
+posts = ["0 pignataro", "reserve villa"]
+
+# --- First battle, 17 January to 11 February 1944: rivers, mud and the mountains in snow. ---
+[scenario.rapido]
+name = "First Battle of Cassino"
+line = "Three rivers in flood, and snow on the mountains behind."
+about = "Fifth Army attacks the Gustav Line on its whole front: over the Garigliano, over the Gari at Sant'Angelo, and through the flooded fields north of Cassino. The rivers are high and there is snow on the hills."
+from = "1944-01-17"
+to = "1944-02-11"
+days = 1.25
+stages = 20
+goal = ["Break into the Gustav Line in three places by the end", "Let them hold no more than two places in the line at the end"]
+axis = ["santelia", "valvori", "valleluce", "vallerotonda", "acquafondata", "viticuso", "cervaro", "trocchio", "sanvittore", "sanpietro", "mignano", "porchia", "roccaevandro", "galluccio", "camino"]
+results = [["5 of p593 p445 santangelo centre castelforte ambrogio"], ["4 of p593 p445 santangelo centre castelforte ambrogio"], ["3 of p593 p445 santangelo centre castelforte ambrogio"], ["3 of belvedere castellone caira barracks snakeshead maiola suio"], ["1 of belvedere castellone caira barracks snakeshead maiola suio"]]
+endings = ["The Gustav Line is broken, and the road to Rome lies open.",
+  "The line is broken in four places. The Germans begin to leave it.",
+  "Fifth Army has three holes in the line, and no fresh division to send through them.",
+  "The Allies hold hills north of the town and a bridgehead over the Garigliano. The line stands.",
+  "One foothold in the hills is all that the attack has brought.",
+  "The attack has failed everywhere."]
+towns = ["p593", "p445", "snakeshead", "maiola", "castellone", "albaneta", "phantom", "santangelohill", "centre", "north", "convent", "castle", "station", "barracks", "caira", "belvedere", "abate", "terelle", "santelia", "cervaro", "trocchio", "mignano", "santangelo", "pignataro", "piedimonte", "villa", "apollinare", "ambrogio", "andrea", "castelforte", "suio", "faito", "majo", "ornito", "vallemaio", "ausonia", "sangiorgio"]
+weather = [0.62, 0, 0.03, 0.35]
+trucks = [170, 130]
+wings = [6, 1]
+dug = [0, 4]
+
+[event.rapido.bridges]
+when = ["stage 0"]
+does = ["break @13.8405,41.4895 99", "break @13.838,41.53 9"]
+tell = "X Corps crosses the Garigliano in the dark. The Germans have blown up the dam of the Rapido, and the fields before Cassino are under water."
+head = "Fifth Army over the Garigliano"
+at = "suio"
+good = 0
+[event.rapido.reserves]
+when = ["stage 1", "lost 1 suio castelforte or stage 2"]
+does = ["send pg15 pg71"]
+tell = "Kesselring sends two divisions from Rome to the Garigliano. They will be missing at Anzio."
+head = "German reserves leave Rome"
+at = "castelforte"
+good = 1
+[event.rapido.gari]
+when = ["stage 2.5"]
+tell = "Two regiments of the 36th Division go down to the Gari at Sant'Angelo in the fog, with their boats on their shoulders."
+head = "Texans at the river"
+at = "santangelo"
+good = 2
+[event.rapido.anzio]
+when = ["stage 4"]
+tell = "An Allied corps has landed at Anzio, a hundred kilometres behind the front."
+head = "Landing at Anzio"
+good = 0
+[event.rapido.baade]
+when = ["stage 13"]
+tell = "Baade and the 90th Panzer Grenadier Division take over the hills round the abbey."
+head = "Fresh troops at Cassino"
+at = "albaneta"
+good = 1
+
+[stock.rapido.mignano]
+side = 0
+base = "edge"
+at = "mignano"
+goods = [1500, 7000, 3000, 1200]
+[stock.rapido.sanpietro]
+side = 0
+base = "edge"
+at = "sanpietro"
+goods = [800, 4000, 1500, 800]
+[stock.rapido.cervaro]
+side = 0
+base = "field"
+at = "cervaro"
+goods = [300, 2200, 700, 400]
+[stock.rapido.santelia]
+side = 0
+base = "field"
+at = "santelia"
+goods = [150, 1800, 600, 400]
+[stock.rapido.rocca]
+side = 0
+base = "field"
+at = "roccaevandro"
+goods = [250, 2500, 700, 400]
+[stock.rapido.roccasecca]
+side = 1
+base = "edge"
+at = "roccasecca"
+goods = [700, 3400, 1500, 700]
+[stock.rapido.pontecorvo]
+side = 1
+base = "edge"
+at = "pontecorvo"
+goods = [600, 3000, 1300, 600]
+[stock.rapido.piedimonte]
+side = 1
+base = "field"
+at = "piedimonte"
+goods = [150, 1500, 500, 300]
+[stock.rapido.ausonia]
+side = 1
+base = "field"
+at = "ausonia"
+goods = [200, 1800, 600, 300]
+[stock.rapido.pignataro]
+side = 1
+base = "field"
+at = "pignataro"
+goods = [150, 1200, 400, 200]
+[stock.rapido.terelle]
+side = 1
+base = "field"
+at = "terelle"
+goods = [40, 900, 300, 200]
+
+# --- British X Corps: McCreery. Its left, by the sea, is off the map. ---
+# 56th (London) Division: Templer.
+[unit.rapido.bde169]
+name = "169th (Queen's) Brigade"
+short = "169 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [18, 0, 1, 2, 0]
+morale = 2
+at = "@13.873,41.292"
+size = 3
+aim = "castelforte"
+
+[unit.rapido.bde167]
+name = "167th Brigade"
+short = "167 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 1
+at = "@13.89,41.306"
+size = 3
+aim = "suio"
+
+# 46th Division: Hawkesworth. Its 128th Brigade failed at Sant'Ambrogio in the night of the 19th.
+[unit.rapido.bde128]
+name = "128th (Hampshire) Brigade"
+short = "128 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 1
+at = "@13.89,41.392"
+size = 3
+stage = 2
+aim = "ambrogio"
+
+[unit.rapido.bde138]
+name = "138th Brigade"
+short = "138 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [16, 0, 1, 2, 0]
+morale = 1
+at = "@13.896,41.32"
+size = 3
+stage = 5
+aim = "faito"
+
+[unit.rapido.guns10]
+name = "X Corps artillery"
+short = "X Arty"
+side = 0
+nation = "british"
+kind = "motor"
+force = [2, 0, 10, 0, 0]
+morale = 1
+at = "@13.9,41.315"
+size = 1
+
+# --- US II Corps: Keyes. 36th Division: Walker. ---
+[unit.rapido.inf141]
+name = "141st Infantry"
+short = "141 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [19, 0, 1, 2, 0]
+morale = 1
+at = "@13.85,41.452"
+size = 3
+stage = 2
+aim = "santangelo"
+
+[unit.rapido.inf143]
+name = "143rd Infantry"
+short = "143 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [19, 0, 1, 2, 0]
+morale = 1
+at = "@13.852,41.44"
+size = 3
+stage = 2
+aim = "santangelo"
+
+[unit.rapido.inf142]
+name = "142nd Infantry"
+short = "142 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [20, 0, 1, 2, 0]
+morale = 2
+at = "santelia"
+size = 3
+stage = 10
+aim = "castellone"
+
+# 34th Division: Ryder.
+[unit.rapido.inf133]
+name = "133rd Infantry"
+short = "133 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [19, 0, 1, 2, 0]
+morale = 2
+at = "@13.852,41.507"
+size = 3
+stage = 5
+aim = "barracks"
+
+[unit.rapido.inf168]
+name = "168th Infantry"
+short = "168 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [20, 0, 1, 2, 0]
+morale = 3
+at = "@13.857,41.52"
+size = 3
+stage = 8
+aim = "caira"
+
+[unit.rapido.inf135]
+name = "135th Infantry"
+short = "135 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [20, 0, 1, 2, 0]
+morale = 3
+at = "@13.862,41.53"
+size = 3
+stage = 6
+aim = "snakeshead"
+
+[unit.rapido.tank756]
+name = "756th Tank Battalion"
+short = "756 Tk"
+side = 0
+nation = "american"
+kind = "armour"
+force = [1, 8, 0, 0, 0]
+morale = 2
+at = "@13.862,41.485"
+size = 1.5
+tank = "sherman"
+stage = 6
+aim = "caira"
+
+[unit.rapido.tank760]
+name = "760th Tank Battalion"
+short = "760 Tk"
+side = 0
+nation = "american"
+kind = "armour"
+force = [1, 8, 0, 0, 0]
+morale = 2
+at = "cervaro"
+size = 1.5
+tank = "sherman"
+stage = 9
+aim = "barracks"
+
+# It waited all winter to drive up the valley.
+[unit.rapido.ccb]
+name = "Combat Command B"
+short = "CCB"
+side = 0
+nation = "american"
+kind = "armour"
+force = [4, 10, 2, 1, 1]
+morale = 2
+at = "sanvittore"
+size = 3
+tank = "sherman"
+stage = 3
+posts = ["0 trocchio"]
+
+[unit.rapido.guns36]
+name = "36th Division artillery"
+short = "36 Arty"
+side = 0
+nation = "american"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "cervaro"
+size = 1
+posts = ["0 cervaro"]
+
+[unit.rapido.guns34]
+name = "34th Division artillery"
+short = "34 Arty"
+side = 0
+nation = "american"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "@13.875,41.515"
+size = 1
+
+# --- French Expeditionary Corps: Juin. 3rd Algerian Division: de Monsabert. ---
+[unit.rapido.rta3]
+name = "3rd Algerian Tirailleurs"
+short = "3 RTA"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 3
+at = "valvori"
+size = 3
+stage = 5
+aim = "belvedere"
+
+[unit.rapido.rtt4]
+name = "4th Tunisian Tirailleurs"
+short = "4 RTT"
+side = 0
+nation = "french"
+kind = "foot"
+force = [18, 0, 0, 1, 0]
+morale = 4
+at = "@13.857,41.55"
+size = 3
+stage = 6
+aim = "belvedere"
+
+[unit.rapido.rta7]
+name = "7th Algerian Tirailleurs"
+short = "7 RTA"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 3
+at = "vallerotonda"
+size = 3
+stage = 6
+aim = "abate"
+
+# 2nd Moroccan Division: Dody. Most of it stood further north, off the map.
+[unit.rapido.rtm8]
+name = "8th Moroccan Tirailleurs"
+short = "8 RTM"
+side = 0
+nation = "french"
+kind = "foot"
+force = [16, 0, 0, 1, 0]
+morale = 3
+at = "acquafondata"
+size = 3
+stage = 4
+posts = ["0 valleluce"]
+
+[unit.rapido.gunsf]
+name = "67th African Artillery"
+short = "67 RAA"
+side = 0
+nation = "french"
+kind = "motor"
+force = [2, 0, 8, 0, 0]
+morale = 1
+at = "santelia"
+size = 1
+
+# --- XIV Panzer Corps: von Senger und Etterlin. 94th Division: Steinmetz. ---
+[unit.rapido.gr276]
+name = "276th Grenadier Regiment"
+short = "GR 276"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 1
+at = "castelforte"
+size = 3
+posts = ["0 castelforte"]
+
+[unit.rapido.gr274]
+name = "274th Grenadier Regiment"
+short = "GR 274"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 1, 1, 0]
+morale = 0
+at = "@13.848,41.302"
+size = 3
+posts = ["0 suio"]
+
+# 15th Panzer Grenadier Division: Rodt. It holds the Gari.
+[unit.rapido.pg104]
+name = "104th Panzer Grenadier Regiment"
+short = "PGR 104"
+side = 1
+nation = "german"
+kind = "motor"
+force = [11, 0, 1, 1, 0]
+morale = 3
+at = "santangelo"
+size = 3
+posts = ["0 santangelo"]
+
+[unit.rapido.pg115]
+name = "115th Panzer Grenadier Regiment"
+short = "PGR 115"
+side = 1
+nation = "german"
+kind = "motor"
+force = [10, 0, 1, 1, 0]
+morale = 3
+at = "ambrogio"
+size = 3
+posts = ["0 ambrogio"]
+
+[unit.rapido.pz115]
+name = "115th Panzer Battalion"
+short = "Pz 115"
+side = 1
+nation = "german"
+kind = "armour"
+force = [1, 6, 0, 0, 0]
+morale = 3
+at = "pignataro"
+size = 1.5
+tank = "panzer4"
+posts = ["0 pignataro"]
+
+# From Rome: parts of the 29th and the 90th. The 71st Division came in behind them.
+[unit.rapido.pg15]
+name = "15th Panzer Grenadier Regiment"
+short = "PGR 15"
+side = 1
+nation = "german"
+kind = "motor"
+force = [12, 0, 1, 1, 0]
+morale = 3
+at = "ausonia"
+size = 3
+stage = 2
+waits = true
+aim = "castelforte"
+posts = ["0 castelforte"]
+
+[unit.rapido.pg71]
+name = "71st Panzer Grenadier Regiment"
+short = "PGR 71"
+side = 1
+nation = "german"
+kind = "motor"
+force = [12, 0, 1, 1, 0]
+morale = 3
+at = "ausonia"
+size = 3
+stage = 3
+waits = true
+aim = "faito"
+posts = ["0 faito"]
+
+# 44th Division: Franek. The flooded fields and the hills behind them.
+[unit.rapido.gr131]
+name = "131st Grenadier Regiment"
+short = "GR 131"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "caira"
+size = 3
+posts = ["0 caira"]
+
+[unit.rapido.fus44]
+name = "44th Fusilier Battalion"
+short = "Füs 44"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 2
+at = "centre"
+size = 1.5
+posts = ["0 centre"]
+
+[unit.rapido.mgbn]
+name = "Machine gunners at the river"
+short = "MG Btl"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4, 0, 0, 0.4, 0]
+morale = 2
+at = "north"
+size = 1.5
+posts = ["0 north"]
+
+[unit.rapido.gr132]
+name = "132nd Grenadier Regiment"
+short = "GR 132"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "barracks"
+size = 3
+posts = ["0 barracks"]
+
+[unit.rapido.gr134]
+name = "134th Grenadier Regiment"
+short = "GR 134"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "maiola"
+size = 3
+posts = ["0 maiola"]
+
+# 5th Mountain Division: Ringel.
+[unit.rapido.gj85]
+name = "85th Mountain Regiment"
+short = "GJR 85"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 1, 1, 0]
+morale = 3
+at = "belvedere"
+size = 3
+posts = ["0 belvedere"]
+
+[unit.rapido.gj100]
+name = "100th Mountain Regiment"
+short = "GJR 100"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 1, 1, 0]
+morale = 3
+at = "terelle"
+size = 3
+posts = ["0 terelle"]
+
+# From the 71st Division: into the town of Cassino at the end of January.
+[unit.rapido.gr211]
+name = "211th Grenadier Regiment"
+short = "GR 211"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 2
+at = "villasantalucia"
+size = 3
+stage = 8
+aim = "convent"
+posts = ["0 convent"]
+
+# 90th Panzer Grenadier Division: Baade.
+[unit.rapido.pg361]
+name = "361st Panzer Grenadier Regiment"
+short = "PGR 361"
+side = 1
+nation = "german"
+kind = "motor"
+force = [12, 0, 1, 1, 0]
+morale = 4
+at = "piedimonte"
+size = 3
+stage = 12
+aim = "p593"
+posts = ["0 p593"]
+
+[unit.rapido.pg200]
+name = "200th Panzer Grenadier Regiment"
+short = "PGR 200"
+side = 1
+nation = "german"
+kind = "motor"
+force = [11, 0, 1, 1, 0]
+morale = 4
+at = "piedimonte"
+size = 3
+stage = 14
+aim = "albaneta"
+posts = ["0 albaneta"]
+
+[unit.rapido.fjr1]
+name = "Parachute battalions"
+short = "FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 0, 1, 0]
+morale = 5
+at = "villasantalucia"
+size = 2
+stage = 16
+aim = "p445"
+posts = ["0 p445"]
+
+[unit.rapido.gebart]
+name = "95th Mountain Artillery"
+short = "Geb Art 95"
+side = 1
+nation = "german"
+kind = "foot"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "terelle"
+size = 1
+
+[unit.rapido.art96]
+name = "96th Artillery Regiment"
+short = "Art 96"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "villasantalucia"
+size = 1
+
+[unit.rapido.art33]
+name = "33rd Artillery Regiment"
+short = "Art 33"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 2
+at = "pignataro"
+size = 1
+
+[unit.rapido.werfer]
+name = "71st Werfer Regiment"
+short = "Werf 71"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 2
+at = "piumarola"
+size = 1
+
+[unit.rapido.art194]
+name = "194th Artillery Regiment"
+short = "Art 194"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 1
+at = "ausonia"
+size = 1
+
+# --- Second battle, 15 to 18 February 1944: the abbey. Short and small. ---
+[scenario.avenger]
+name = "Second Battle of Cassino"
+line = "The abbey is bombed, and the ridge behind it is still held."
+about = "The abbey is to be bombed, and the 4th Indian Division has to cross a kilometre of bare rock to reach it. At the station the Maori Battalion waits for a bridge."
+from = "1944-02-15"
+to = "1944-02-18"
+days = 0.25
+stages = 16
+goal = ["Take the station and the castle by the end", "Hold the station or the castle at the end"]
+axis = ["barracks", "north", "maiola", "snakeshead", "castellone", "caira", "santelia", "belmonte", "valvori", "valleluce", "vallerotonda", "acquafondata", "viticuso", "cervaro", "trocchio", "sanvittore", "sanpietro", "mignano", "porchia", "roccaevandro", "galluccio", "camino", "belvedere", "suio"]
+results = [["abbey"], ["station", "castle", "p593"], ["station", "castle"], ["1 of station p593 p445 convent baron centre p236 albaneta"], ["snakeshead", "north"]]
+endings = ["The Indians are in the ruins of the abbey.",
+  "The station, the castle and Point 593 are taken. The abbey is alone on its hill.",
+  "The town is open at both ends, by the station and under the castle. The abbey holds.",
+  "A little ground is gained on the rock and in the streets, and the attack is called off.",
+  "The attack ends where it began.",
+  "The Germans have thrown the Allies back from the ridge or out of the town."]
+towns = ["centre", "north", "convent", "continental", "baron", "station", "castle", "abbey", "hangman", "p236", "p593", "p445", "snakeshead", "albaneta", "santangelohill", "phantom", "maiola", "castellone", "barracks", "caira", "trocchio", "cervaro", "villa", "piedimonte", "villasantalucia"]
+weather = [0.6, 0, 0, 0.4]
+trucks = [110, 80]
+wings = [6, 1]
+sit = [3, 0]
+dug = [2, 6]
+
+# As far as is known there was no German soldier in the abbey before the bombs fell. They moved into its ruins afterwards.
+[event.avenger.abbey]
+when = ["stage 1.6"]
+does = ["ruin 0.85 abbey"]
+tell = "142 heavy bombers and 87 medium ones destroy the abbey of Monte Cassino. Some 230 Italian civilians who had taken shelter in it are killed."
+head = "Abbey of Monte Cassino destroyed"
+at = "abbey"
+good = 2
+[event.avenger.ruins]
+when = ["after abbey", "stage 1.8"]
+tell = "German paratroopers have moved into the ruins of the abbey."
+head = "Germans in the ruins of the abbey"
+at = "abbey"
+good = 1
+[event.avenger.bridges]
+when = ["stage 0"]
+does = ["break @13.8405,41.4895 99"]
+[event.avenger.maori]
+when = ["stage 11"]
+tell = "The Maori Battalion goes along the railway embankment to the station. Behind it engineers fill the gaps, so that tanks can follow before daylight."
+head = "Maoris at Cassino station"
+at = "station"
+good = 0
+
+[stock.avenger.mignano]
+side = 0
+base = "edge"
+at = "mignano"
+goods = [700, 3500, 1200, 700]
+[stock.avenger.cervaro]
+side = 0
+base = "field"
+at = "cervaro"
+goods = [300, 2200, 600, 400]
+[stock.avenger.porters]
+side = 0
+base = "field"
+at = "caira"
+goods = [100, 900, 400, 300]
+[stock.avenger.trocchio]
+side = 0
+base = "field"
+at = "@13.862,41.485"
+goods = [150, 1300, 300, 200]
+[stock.avenger.roccasecca]
+side = 1
+base = "edge"
+at = "roccasecca"
+goods = [500, 2300, 1000, 500]
+[stock.avenger.pontecorvo]
+side = 1
+base = "edge"
+at = "pontecorvo"
+goods = [300, 1200, 500, 300]
+[stock.avenger.piedimonte]
+side = 1
+base = "field"
+at = "piedimonte"
+goods = [150, 1500, 500, 300]
+[stock.avenger.villa]
+side = 1
+base = "field"
+at = "villasantalucia"
+goods = [60, 1300, 400, 300]
+
+# --- New Zealand Corps: Freyberg. 4th Indian Division: Dimoline for Tuker, who is ill. 7th Brigade: Lovett. ---
+[unit.avenger.sussex]
+name = "1st Royal Sussex"
+short = "1 R Sx"
+side = 0
+nation = "british"
+kind = "foot"
+force = [6.5, 0, 0, 0.6, 0]
+morale = 3
+at = "snakeshead"
+size = 1.5
+stage = 2
+aim = "p593"
+
+[unit.avenger.punjab]
+name = "4/16th Punjab"
+short = "4/16 Punj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [7, 0, 0, 0.6, 0]
+morale = 3
+at = "@13.809,41.506"
+size = 1.5
+posts = ["0 snakeshead"]
+
+[unit.avenger.gurkha2]
+name = "1/2nd Gurkha Rifles"
+short = "1/2 GR"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [7, 0, 0, 0.6, 0]
+morale = 4
+at = "maiola"
+size = 1.5
+stage = 8
+aim = "p445"
+
+# Lent by the 11th and 5th Brigades for the third night.
+[unit.avenger.raj4]
+name = "4/6th Rajputana Rifles"
+short = "4/6 Raj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [7, 0, 0, 0.6, 0]
+morale = 4
+at = "@13.808,41.51"
+size = 1.5
+stage = 10
+aim = "p593"
+
+[unit.avenger.gurkha9]
+name = "1/9th Gurkha Rifles"
+short = "1/9 GR"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [7, 0, 0, 0.6, 0]
+morale = 4
+at = "@13.812,41.511"
+size = 1.5
+stage = 10
+aim = "p445"
+
+[unit.avenger.raj1]
+name = "1/6th Rajputana Rifles"
+short = "1/6 Raj"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [6.5, 0, 0, 0.6, 0]
+morale = 2
+at = "castellone"
+size = 1.5
+stage = 9
+posts = ["0 castellone"]
+
+[unit.avenger.essex]
+name = "1/4th Essex"
+short = "1/4 Essex"
+side = 0
+nation = "british"
+kind = "foot"
+force = [6.5, 0, 0, 0.6, 0]
+morale = 2
+at = "barracks"
+size = 1.5
+stage = 12
+posts = ["0 barracks"]
+
+[unit.avenger.guns1]
+name = "1st Field Regiment"
+short = "1 Fd"
+side = 0
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "caira"
+size = 1
+
+[unit.avenger.guns11]
+name = "11th Field Regiment"
+short = "11 Fd"
+side = 0
+nation = "british"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.85,41.52"
+size = 1
+
+# --- 2nd New Zealand Division: Kippenberger. ---
+[unit.avenger.nz28]
+name = "28th (Maori) Battalion"
+short = "28 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [7.5, 0, 0, 0.7, 0]
+morale = 4
+at = "@13.855,41.4835"
+size = 1.5
+stage = 10
+aim = "station"
+
+[unit.avenger.nz21]
+name = "21st Battalion"
+short = "21 NZ"
+side = 0
+nation = "zealand"
+kind = "foot"
+force = [7, 0, 0, 0.7, 0]
+morale = 2
+at = "@13.8578,41.4674"
+size = 1.5
+stage = 12
+posts = ["0 trocchio"]
+
+[unit.avenger.tank19]
+name = "19th Armoured Regiment"
+short = "19 Arm"
+side = 0
+nation = "zealand"
+kind = "armour"
+force = [1, 9, 0, 0, 0]
+morale = 2
+at = "@13.862,41.485"
+size = 1.5
+tank = "sherman"
+stage = 12
+posts = ["0 trocchio"]
+
+[unit.avenger.guns5]
+name = "5th Field Regiment"
+short = "5 Fd"
+side = 0
+nation = "zealand"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.8578,41.4674"
+size = 1
+
+[unit.avenger.guns6]
+name = "6th Field Regiment"
+short = "6 Fd"
+side = 0
+nation = "zealand"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 1
+at = "@13.862,41.485"
+size = 1
+
+# --- The Americans who hold the corner of the town until the 22nd. ---
+[unit.avenger.inf133]
+name = "133rd Infantry"
+short = "133 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [10, 0, 0, 1, 0]
+morale = 1
+at = "north"
+size = 2
+posts = ["0 north"]
+
+[unit.avenger.corps1]
+name = "II Corps artillery"
+short = "II Arty"
+side = 0
+nation = "american"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "cervaro"
+size = 1
+
+# --- 90th Panzer Grenadier Division: Baade, with paratroopers under its orders. ---
+# Schulz, the commander of Cassino.
+[unit.avenger.fjr1a]
+name = "1st Battalion, 1st Parachute"
+short = "I/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5.6, 0, 0, 0.6, 0]
+morale = 5
+at = "p445"
+size = 1.5
+posts = ["0 p445"]
+
+[unit.avenger.fjr1b]
+name = "3rd Battalion, 1st Parachute"
+short = "III/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 5
+at = "@13.8075,41.4905"
+size = 1.5
+posts = ["0 p445", "ruins abbey"]
+
+[unit.avenger.fjr3]
+name = "3rd Battalion, 3rd Parachute"
+short = "III/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [7.5, 0, 0, 0.6, 0]
+morale = 5
+at = "p593"
+size = 1.5
+posts = ["0 p593"]
+
+[unit.avenger.fallmg]
+name = "Parachute Machine Gun Battalion"
+short = "Fsch MG 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.4, 0]
+morale = 4
+at = "albaneta"
+size = 1.5
+posts = ["0 albaneta"]
+
+[unit.avenger.pg361]
+name = "361st Panzer Grenadier Regiment"
+short = "PGR 361"
+side = 1
+nation = "german"
+kind = "motor"
+force = [8.8, 0, 1, 1, 0]
+morale = 3
+at = "@13.7949,41.5025"
+size = 2.5
+posts = ["0 santangelohill"]
+
+# In the town and at the station.
+[unit.avenger.gr211a]
+name = "211th Grenadier Regiment"
+short = "GR 211"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8.8, 0, 1, 1, 0]
+morale = 3
+at = "centre"
+size = 2
+posts = ["0 centre"]
+
+[unit.avenger.gr211b]
+name = "Station garrison"
+short = "Station"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 0, 0.6, 0]
+morale = 3
+at = "station"
+size = 1
+posts = ["0 station"]
+
+[unit.avenger.gr211c]
+name = "2nd Battalion, 211th Grenadier"
+short = "II/GR 211"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.6, 0]
+morale = 2
+at = "castle"
+size = 1.5
+posts = ["0 castle"]
+
+# Two of its tanks threw the Maoris out of the station in the afternoon of the 18th.
+[unit.avenger.stug]
+name = "Assault guns at Cassino"
+short = "StuG"
+side = 1
+nation = "german"
+kind = "armour"
+force = [0.5, 2.5, 0, 0, 0]
+morale = 4
+at = "baron"
+size = 1
+tank = "stug"
+posts = ["0 baron"]
+
+[unit.avenger.pg200]
+name = "200th Panzer Grenadier Regiment"
+short = "PGR 200"
+side = 1
+nation = "german"
+kind = "motor"
+force = [10, 0, 1, 1, 0]
+morale = 3
+at = "villa"
+size = 2.5
+posts = ["0 villa"]
+
+[unit.avenger.fallart]
+name = "Parachute Artillery Regiment"
+short = "Fsch Art 1"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 6, 0, 0]
+morale = 2
+at = "villasantalucia"
+size = 1
+
+[unit.avenger.werfer]
+name = "71st Werfer Regiment"
+short = "Werf 71"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 2
+at = "piedimonte"
+size = 1
+
+# --- Fourth battle, 12 to 18 May 1944: Operation Diadem. The guns had opened an hour before midnight on the 11th. ---
+[scenario.diadem]
+name = "Fourth Battle of Cassino"
+line = "An attack on every side at once: hills, abbey and valley."
+about = "Two armies attack at once. The Poles climb towards the abbey, the British and Indians cross the Gari, and the French go into mountains that no one thought an army could cross."
+from = "1944-05-12"
+to = "1944-05-18"
+days = 0.5
+stages = 14
+goal = ["Take the abbey, and break through beside it, by the end", "Hold the abbey, or the valley and the mountains beside it, at the end"]
+axis = ["centre", "north", "convent", "castle", "station", "barracks", "maiola", "snakeshead", "castellone", "caira", "santelia", "belmonte", "valvori", "valleluce", "vallerotonda", "acquafondata", "viticuso", "cervaro", "trocchio", "sanvittore", "sanpietro", "mignano", "porchia", "roccaevandro", "galluccio", "camino", "belvedere", "ornito", "suio"]
+results = [["abbey", "1 of piedimonte pontecorvo aquino"], ["abbey", "2 of pignataro ausonia sangiorgio esperia"], ["abbey", "1 of pignataro ausonia sangiorgio esperia"], ["3 of santangelo majo pignataro ausonia sangiorgio p593"], ["1 of santangelo majo pignataro ausonia sangiorgio p593"]]
+endings = ["Cassino has fallen and the Hitler Line is pierced behind it. The road to Rome is open.",
+  "A Polish patrol raises its flag over the ruins of the abbey, and the valley below is lost to the Germans.",
+  "The abbey is taken and the Gustav Line is broken. The Germans go back in the night.",
+  "Much ground is won, and the abbey still stands over the valley.",
+  "A few bridgeheads are all that two armies have won.",
+  "The Gustav Line has held for the fourth time."]
+weather = [0.82, 0, 0, 0.18]
+trucks = [260, 150]
+wings = [12, 1]
+dug = [0, 8]
+
+[event.diadem.start]
+when = ["stage 0"]
+does = ["ruin 0.9 centre north convent continental", "ruin 0.7 castle baron station", "ruin 0.9 abbey", "break santangelo 2"]
+tell = "Sixteen hundred guns have opened fire from Cassino to the sea."
+head = "Great attack on the Gustav Line"
+at = "santangelo"
+good = 0
+[event.diadem.poles]
+when = ["stage 2"]
+does = ["rest 0 1"]
+tell = "Half of the Poles who went up in the night are dead or wounded. Anders takes them back to where they began."
+head = "Polish attack beaten off"
+at = "p593"
+good = 1
+[event.diadem.majo]
+when = ["holds 0 majo"]
+tell = "The French are on Monte Majo, with a flag so large that both sides can see it. The Germans south of the Liri have no line left."
+head = "French on Monte Majo"
+at = "majo"
+good = 0
+[event.diadem.reserve]
+when = ["stage 4", "lost 1 majo santangelo or stage 7"]
+does = ["send pg200 pg361"]
+tell = "Kesselring sends the 90th Panzer Grenadier Division to the Liri."
+head = "German reserve on the way"
+at = "pontecorvo"
+good = 1
+[event.diadem.second]
+when = ["stage 10"]
+tell = "The Polish Corps attacks again, while the 78th Division cuts Highway 6 below."
+head = "Poles attack again"
+at = "p593"
+good = 0
+
+[stock.diadem.mignano]
+side = 0
+base = "edge"
+at = "mignano"
+goods = [3000, 9000, 4000, 2000]
+[stock.diadem.sanpietro]
+side = 0
+base = "edge"
+at = "sanpietro"
+goods = [1500, 5000, 2500, 1200]
+[stock.diadem.cervaro]
+side = 0
+base = "field"
+at = "cervaro"
+goods = [600, 3500, 900, 600]
+[stock.diadem.porters]
+side = 0
+base = "field"
+at = "caira"
+goods = [200, 2500, 700, 500]
+[stock.diadem.trocchio]
+side = 0
+base = "field"
+at = "@13.862,41.46"
+goods = [500, 3000, 700, 500]
+[stock.diadem.rocca]
+side = 0
+base = "field"
+at = "@13.89,41.345"
+goods = [400, 3000, 900, 600]
+[stock.diadem.suio]
+side = 0
+base = "field"
+at = "@13.88,41.298"
+goods = [150, 1800, 600, 400]
+[stock.diadem.roccasecca]
+side = 1
+base = "edge"
+at = "roccasecca"
+goods = [700, 3200, 1500, 700]
+[stock.diadem.pontecorvo]
+side = 1
+base = "edge"
+at = "pontecorvo"
+goods = [700, 2800, 1300, 600]
+[stock.diadem.piedimonte]
+side = 1
+base = "field"
+at = "piedimonte"
+goods = [150, 1700, 500, 300]
+[stock.diadem.villa]
+side = 1
+base = "field"
+at = "villasantalucia"
+goods = [60, 1300, 400, 300]
+[stock.diadem.ausonia]
+side = 1
+base = "field"
+at = "ausonia"
+goods = [150, 1200, 500, 300]
+[stock.diadem.pignataro]
+side = 1
+base = "field"
+at = "pignataro"
+goods = [100, 1000, 300, 200]
+
+# --- Polish II Corps: Anders. 3rd Carpathian Rifle Division: Duch. ---
+[unit.diadem.carp1]
+name = "1st Carpathian Brigade"
+short = "1 Carp"
+side = 0
+nation = "polish"
+kind = "foot"
+force = [15, 0, 0, 2, 0]
+morale = 5
+at = "snakeshead"
+size = 3
+aim = "p593"
+
+[unit.diadem.carp2]
+name = "2nd Carpathian Brigade"
+short = "2 Carp"
+side = 0
+nation = "polish"
+kind = "foot"
+force = [15, 0, 0, 2, 0]
+morale = 4
+at = "maiola"
+size = 3
+stage = 9
+aim = "p593"
+
+# 5th Kresowa Division: Sulik.
+[unit.diadem.kres5]
+name = "5th Wilno Brigade"
+short = "5 Wilno"
+side = 0
+nation = "polish"
+kind = "foot"
+force = [14, 0, 0, 2, 0]
+morale = 5
+at = "@13.8,41.513"
+size = 3
+aim = "phantom"
+
+[unit.diadem.kres6]
+name = "6th Lwow Brigade"
+short = "6 Lwow"
+side = 0
+nation = "polish"
+kind = "foot"
+force = [15, 0, 0, 2, 0]
+morale = 4
+at = "castellone"
+size = 3
+stage = 9
+aim = "santangelohill"
+
+[unit.diadem.ptank]
+name = "2nd Polish Armoured Brigade"
+short = "2 Pol Arm"
+side = 0
+nation = "polish"
+kind = "armour"
+force = [1.5, 9, 0, 0, 0]
+morale = 3
+at = "caira"
+size = 2
+tank = "sherman"
+aim = "albaneta"
+
+[unit.diadem.pguns]
+name = "Polish Corps artillery"
+short = "Pol Arty"
+side = 0
+nation = "polish"
+kind = "motor"
+force = [2, 0, 10, 0, 0]
+morale = 2
+at = "@13.822,41.518"
+size = 1
+
+# --- British XIII Corps: Kirkman. It holds the town with one brigade and crosses the river with two divisions. ---
+[unit.diadem.guards1]
+name = "1st Guards Brigade"
+short = "1 Gds"
+side = 0
+nation = "british"
+kind = "foot"
+force = [9, 0, 0, 2, 0]
+morale = 2
+at = "centre"
+size = 3
+posts = ["0 centre"]
+
+# 4th Division: Ward.
+[unit.diadem.bde10]
+name = "10th Infantry Brigade"
+short = "10 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 2
+at = "@13.849,41.468"
+size = 3
+aim = "villa"
+
+[unit.diadem.bde28]
+name = "28th Infantry Brigade"
+short = "28 Bde"
+side = 0
+nation = "british"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 2
+at = "@13.85,41.46"
+size = 3
+aim = "santangelo"
+
+[unit.diadem.bde12]
+name = "12th Infantry Brigade"
+short = "12 Bde"
+side = 0
+nation = "british"
+kind = "motor"
+force = [17, 0, 1, 2, 0]
+morale = 2
+at = "@13.8578,41.4674"
+size = 3
+stage = 2
+aim = "villa"
+
+# 8th Indian Division: Russell.
+[unit.diadem.ind17]
+name = "17th Indian Brigade"
+short = "17 Ind"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 3
+at = "@13.852,41.447"
+size = 3
+aim = "santangelo"
+
+[unit.diadem.ind19]
+name = "19th Indian Brigade"
+short = "19 Ind"
+side = 0
+nation = "indian"
+kind = "foot"
+force = [17, 0, 1, 2, 0]
+morale = 3
+at = "@13.853,41.433"
+size = 3
+aim = "apollinare"
+
+[unit.diadem.ind21]
+name = "21st Indian Brigade"
+short = "21 Ind"
+side = 0
+nation = "indian"
+kind = "motor"
+force = [17, 0, 1, 2, 0]
+morale = 3
+at = "porchia"
+size = 3
+stage = 3
+aim = "pignataro"
+
+[unit.diadem.ctank]
+name = "1st Canadian Armoured Brigade"
+short = "1 Cdn Arm"
+side = 0
+nation = "canadian"
+kind = "armour"
+force = [1.5, 14, 0, 0, 0]
+morale = 3
+at = "@13.862,41.448"
+size = 2.5
+tank = "sherman"
+aim = "pignataro"
+
+# 78th Division: Keightley.
+[unit.diadem.bde11]
+name = "11th Infantry Brigade"
+short = "11 Bde"
+side = 0
+nation = "british"
+kind = "motor"
+force = [18, 0, 1, 2, 0]
+morale = 2
+at = "@13.8578,41.4674"
+size = 3
+stage = 5
+aim = "piumarola"
+
+[unit.diadem.bde38]
+name = "38th (Irish) Brigade"
+short = "38 Bde"
+side = 0
+nation = "british"
+kind = "motor"
+force = [18, 0, 1, 2, 0]
+morale = 3
+at = "@13.8578,41.4674"
+size = 3
+stage = 6
+aim = "piumarola"
+
+[unit.diadem.barm]
+name = "26th Armoured Brigade"
+short = "26 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+force = [2, 12, 0, 0, 0]
+morale = 2
+at = "cervaro"
+size = 2.5
+tank = "sherman"
+stage = 5
+aim = "piumarola"
+
+[unit.diadem.guns13]
+name = "XIII Corps artillery"
+short = "XIII Arty"
+side = 0
+nation = "british"
+kind = "motor"
+force = [2.5, 0, 14, 0, 0]
+morale = 2
+at = "@13.8578,41.4674"
+size = 1
+
+[unit.diadem.gunsi]
+name = "8th Indian Division artillery"
+short = "8 Ind Arty"
+side = 0
+nation = "indian"
+kind = "motor"
+force = [2, 0, 9, 0, 0]
+morale = 1
+at = "@13.862,41.44"
+size = 1
+
+# --- French Expeditionary Corps: Juin. 2nd Moroccan Division: Dody. ---
+[unit.diadem.rtm8]
+name = "8th Moroccan Tirailleurs"
+short = "8 RTM"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 4
+at = "ornito"
+size = 3
+aim = "majo"
+
+[unit.diadem.rtm4]
+name = "4th Moroccan Tirailleurs"
+short = "4 RTM"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 4
+at = "@13.848,41.33"
+size = 3
+aim = "faito"
+
+[unit.diadem.rtm5]
+name = "5th Moroccan Tirailleurs"
+short = "5 RTM"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 4
+at = "@13.857,41.332"
+size = 3
+stage = 2
+aim = "vallemaio"
+
+# 4th Moroccan Mountain Division: Sevez. The Goums, under Guillaume, are mountain men with mules.
+[unit.diadem.rtm6]
+name = "6th Moroccan Tirailleurs"
+short = "6 RTM"
+side = 0
+nation = "french"
+kind = "foot"
+force = [16, 0, 0, 1, 0]
+morale = 4
+at = "@13.846,41.315"
+size = 3
+aim = "castelforte"
+
+[unit.diadem.goums]
+name = "Moroccan Goums"
+short = "Goums"
+side = 0
+nation = "french"
+kind = "foot"
+force = [15, 0, 0, 0, 0]
+morale = 5
+at = "@13.84,41.31"
+size = 3
+stage = 3
+aim = "petrella"
+
+# 3rd Algerian Division: de Monsabert.
+[unit.diadem.rta3]
+name = "3rd Algerian Tirailleurs"
+short = "3 RTA"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 3
+at = "suio"
+size = 3
+stage = 1
+aim = "castelforte"
+
+[unit.diadem.rtt4]
+name = "4th Tunisian Tirailleurs"
+short = "4 RTT"
+side = 0
+nation = "french"
+kind = "foot"
+force = [17, 0, 0, 1, 0]
+morale = 3
+at = "suio"
+size = 3
+stage = 4
+aim = "ausonia"
+
+# 1st Free French Division: Brosset.
+[unit.diadem.dfl]
+name = "1st Free French Division"
+short = "1 DFL"
+side = 0
+nation = "french"
+kind = "foot"
+force = [22, 0, 1, 2, 0]
+morale = 3
+at = "@13.88,41.37"
+size = 3
+stage = 2
+aim = "andrea"
+
+[unit.diadem.ftank]
+name = "Tanks of the French Corps"
+short = "French Tk"
+side = 0
+nation = "french"
+kind = "armour"
+force = [1, 7, 0, 0, 0]
+morale = 2
+at = "@13.88,41.298"
+size = 2
+tank = "stuart"
+stage = 3
+aim = "ausonia"
+
+[unit.diadem.gunsf]
+name = "French Corps artillery"
+short = "CEF Arty"
+side = 0
+nation = "french"
+kind = "motor"
+force = [2, 0, 12, 0, 0]
+morale = 2
+at = "@13.8818,41.3349"
+size = 1
+
+# --- 1st Parachute Division: Heidrich, under LI Mountain Corps: Feuerstein. ---
+[unit.diadem.fjr3a]
+name = "1st Battalion, 3rd Parachute"
+short = "I/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10.5, 0, 0, 0.6, 0]
+morale = 5
+at = "abbey"
+size = 1.5
+posts = ["0 abbey"]
+
+[unit.diadem.fjr3b]
+name = "2nd Battalion, 3rd Parachute"
+short = "II/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9.6, 0, 0, 0.6, 0]
+morale = 5
+at = "p593"
+size = 1.5
+posts = ["0 p593"]
+
+[unit.diadem.fjr4a]
+name = "1st Battalion, 4th Parachute"
+short = "I/FJR 4"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9.6, 0, 0, 0.6, 0]
+morale = 5
+at = "continental"
+size = 1.5
+posts = ["0 continental"]
+
+[unit.diadem.fjr4b]
+name = "2nd Battalion, 4th Parachute"
+short = "II/FJR 4"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9.6, 0, 0, 0.6, 0]
+morale = 5
+at = "baron"
+size = 1.5
+posts = ["0 baron"]
+
+[unit.diadem.fjr3c]
+name = "3rd Battalion, 3rd Parachute"
+short = "III/FJR 3"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9.6, 0, 0, 0.6, 0]
+morale = 5
+at = "albaneta"
+size = 1.5
+posts = ["0 albaneta"]
+
+[unit.diadem.fjr1a]
+name = "1st Battalion, 1st Parachute"
+short = "I/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9.6, 0, 0, 0.6, 0]
+morale = 5
+at = "santangelohill"
+size = 1.5
+posts = ["0 santangelohill"]
+
+[unit.diadem.fjr1b]
+name = "2nd Battalion, 1st Parachute"
+short = "II/FJR 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8.8, 0, 0, 0.6, 0]
+morale = 5
+at = "phantom"
+size = 1.5
+posts = ["0 phantom"]
+
+[unit.diadem.fallmg]
+name = "Parachute Machine Gun Battalion"
+short = "Fsch MG 1"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8.8, 0, 0, 0.4, 0]
+morale = 4
+at = "p445"
+size = 1.5
+posts = ["0 p445"]
+
+[unit.diadem.stug]
+name = "Assault guns in the valley"
+short = "StuG"
+side = 1
+nation = "german"
+kind = "armour"
+force = [1, 6, 0, 0, 0]
+morale = 3
+at = "villa"
+size = 1.5
+tank = "stug"
+posts = ["0 villa"]
+
+# --- The river. 44th Division: Ortner, and a battle group of the 15th Panzer Grenadier Division. ---
+[unit.diadem.gr132]
+name = "132nd Grenadier Regiment"
+short = "GR 132"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "villasantalucia"
+size = 3
+posts = ["0 villasantalucia"]
+
+[unit.diadem.pg115]
+name = "115th Panzer Grenadier Regiment"
+short = "PGR 115"
+side = 1
+nation = "german"
+kind = "motor"
+force = [11, 0, 1, 1, 0]
+morale = 3
+at = "santangelo"
+size = 3
+posts = ["0 santangelo"]
+
+[unit.diadem.gr576]
+name = "576th Grenadier Regiment"
+short = "GR 576"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 1, 1, 0]
+morale = 1
+at = "apollinare"
+size = 3
+posts = ["0 apollinare"]
+
+[unit.diadem.pg104]
+name = "104th Panzer Grenadier Regiment"
+short = "PGR 104"
+side = 1
+nation = "german"
+kind = "motor"
+force = [11, 0, 1, 1, 0]
+morale = 3
+at = "pignataro"
+size = 3
+posts = ["0 pignataro"]
+
+# --- XIV Panzer Corps, whose commander is on leave. 71st Division: Raapke. ---
+[unit.diadem.gr191]
+name = "191st Grenadier Regiment"
+short = "GR 191"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 1, 1, 0]
+morale = 2
+at = "majo"
+size = 3
+posts = ["0 majo"]
+
+[unit.diadem.gr194]
+name = "194th Grenadier Regiment"
+short = "GR 194"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "faito"
+size = 3
+posts = ["0 faito"]
+
+[unit.diadem.gr211]
+name = "211th Grenadier Regiment"
+short = "GR 211"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 1, 1, 0]
+morale = 2
+at = "castelforte"
+size = 3
+posts = ["0 castelforte"]
+
+[unit.diadem.gr44]
+name = "44th Field Replacement Battalion"
+short = "FEB 44"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.5, 0]
+morale = 0
+at = "ausonia"
+size = 2
+posts = ["0 ausonia"]
+
+# 90th Panzer Grenadier Division: Baade.
+[unit.diadem.pg200]
+name = "200th Panzer Grenadier Regiment"
+short = "PGR 200"
+side = 1
+nation = "german"
+kind = "motor"
+force = [12, 0, 1, 1, 0]
+morale = 3
+at = "pontecorvo"
+size = 3
+stage = 4
+waits = true
+aim = "pignataro"
+posts = ["0 pignataro"]
+
+[unit.diadem.pg361]
+name = "361st Panzer Grenadier Regiment"
+short = "PGR 361"
+side = 1
+nation = "german"
+kind = "motor"
+force = [12, 0, 1, 1, 0]
+morale = 3
+at = "pontecorvo"
+size = 3
+stage = 5
+waits = true
+aim = "sangiorgio"
+posts = ["0 sangiorgio"]
+
+[unit.diadem.fallart]
+name = "Parachute Artillery Regiment"
+short = "Fsch Art 1"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 7, 0, 0]
+morale = 2
+at = "villasantalucia"
+size = 1
+
+[unit.diadem.werfer]
+name = "71st Werfer Regiment"
+short = "Werf 71"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 2
+at = "piumarola"
+size = 1
+
+[unit.diadem.art171]
+name = "171st Artillery Regiment"
+short = "Art 171"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "castelnuovo"
+size = 1
+
+[unit.diadem.art51]
+name = "LI Corps artillery"
+short = "LI Art"
+side = 1
+nation = "german"
+kind = "motor"
+force = [1.5, 0, 8, 0, 0]
+morale = 1
+at = "piedimonte"
+size = 1
+

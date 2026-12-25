@@ -1,0 +1,106 @@
+# Monte Cassino, January to May 1944: four battles for one mountain. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Monte Cassino"
+sides = ["Allies", "Germany"]
+flags = ["american", "axis"]
+nations = ["american", "german"]
+# A beaten Allied unit goes back to Mignano or Cervaro, a German one up the valley towards Rome.
+ends = ["mignano sanpietro", "roccasecca pontecorvo"]
+# Each battle has its own, in campaign.toml.
+days = 0.5
+edge = "Road from the coast"
+fleet = false
+leader = ""
+regions = ["the Liri valley", "Cassino and its mountain", "the upper Rapido"]
+look = "stony"
+source = "Units, commanders and dates after the histories of the US Army (M. Blumenson, E. F. Fisher), The Tiger Triumphs (Government of India, 1946) and Wikipedia. Heights by SRTM. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+# A hex is 500 metres. Vehicles go nowhere on the mountain but by the few tracks.
+[terrain.clear]
+name = "Fields"
+foot = 2
+motor = 3
+wear = 2
+shift = 0.5
+[terrain.rough]
+name = "Stony slopes"
+foot = 3
+motor = 7
+wear = 6
+shift = 2
+[terrain.mountain]
+name = "Bare mountain"
+foot = 4
+motor = 0
+wear = 8
+shift = 3
+[terrain.wood]
+name = "Olives and oaks"
+foot = 2.5
+motor = 5
+wear = 3
+shift = 1
+hide = 1
+[terrain.marsh]
+name = "Flooded fields"
+foot = 4
+motor = 0
+wear = 4
+shift = 1.5
+# Fifteen metres of water, cold and fast, between steep banks. Men cross it in boats and on footbridges, tanks on a Bailey bridge.
+[terrain.river]
+foot = 5
+motor = 0
+wear = 2
+shift = 3
+
+[way]
+road_foot = 1.5
+road_motor = 1
+road_wear = 0.8
+track_foot = 2
+track_motor = 3
+# Mud. A track up the mountain is a stream in the rain.
+cliff_extra = 3
+
+[weather]
+# The rain comes in from the sea and covers all of the map.
+rain_reach = 255
+wide = true
+
+[time]
+week = 4
+
+[fight]
+sight = 3
+sight_recon = 4
+scale = 8
+
+[ships]
+# What the road brings to each side's edge of the map in a week of four stages.
+tripoli = 2600
+open = [true, true]
+
+[command]
+garrison = 40
+# Fifth Army attacked again and again at bad odds. The paratroopers went over to the attack whenever they lost a hill.
+nerve = [0.55, 0.75]
+
+[supply]
+stores = 0.25
+water = 0.03
+carry = [2, 9, 6, 8]
+haul = 60
+reach = 10
+# Mules and men with packs carried everything over the last kilometres, on both sides.
+sledges = [6, 6]
+capture = [0.3, 0.1, 0.5, 1]
+trains = [0, 0]
+dump_gap = 4
+refit = 0.006
+# Cut off or not, the paratroopers got food and shells through the ruins at night.
+ringed = 1
+
+[rail]
+ride = [0, 0]

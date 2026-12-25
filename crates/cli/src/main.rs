@@ -1,5 +1,5 @@
 //! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
-//! `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
+//! `cna quarters 48` tells how the quarters of a city fell, `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
 use cna_sim::data::{load, rules, theatres};
 use cna_sim::{Command, Event, Game, What};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -33,6 +33,7 @@ fn main() {
         "sweep" => sweep(number(1, 16), scene),
         "front" => front(number(1, 8), scene),
         "pace" => pace(number(1, 48), scene),
+        "quarters" => quarters(number(1, 48), scene),
         "herds" => herds(number(1, 48), scene),
         "digest" => digests(number(1, 4), scene),
         _ => sweep(number(0, 16), scene),
@@ -289,7 +290,7 @@ fn pace(n: u32, scene: Scene) {
     let who = if var("SIDE") == "1" { 1.0 } else { 0.0 };
     let runs = many(n, |seed| {
         let mut g = both(seed, scene);
-        let day = cna_sim::data::campaign(scene.0, scene.1).0.place.days;
+        let day = g.days();
         let mut first = vec![f32::NAN; g.owner.len()];
         let mut back = 0;
         let mut weeks: Vec<[f32; 4]> = vec![];
@@ -369,11 +370,103 @@ fn pace(n: u32, scene: Scene) {
     );
 }
 
+/// The fights for the quarters of a city: the rounds for each, how often it fell, whether all its defenders were cut off then,
+/// and how long it had been fought for.
+fn quarters(n: u32, scene: Scene) {
+    /// The town, the side that took it or 2 while it still held at the end, the stages since the first round, and
+    /// whether it was cut off.
+    type Fall = (usize, usize, f32, bool);
+    let runs = many(n, |seed| {
+        let mut g = both(seed, scene);
+        let towns = g.owner.len();
+        let (mut rounds, mut since, mut shut) =
+            (vec![0u32; towns], vec![None; towns], vec![false; towns]);
+        let mut falls: Vec<Fall> = vec![];
+        while g.over.is_none() {
+            for (t, shut) in shut.iter_mut().enumerate() {
+                let hex = g.map.towns[t].hex;
+                if g.quarter(hex).is_some() {
+                    let mut there = g
+                        .units
+                        .iter()
+                        .filter(|u| !u.gone && u.hex == hex)
+                        .peekable();
+                    // On the tick when it falls nobody may be left there, and what was true before still counts.
+                    if there.peek().is_some() {
+                        *shut = there.all(|u| u.ringed);
+                    }
+                }
+            }
+            g.step();
+            let now = g.stage() as f32 + g.stage_part();
+            for e in &g.events {
+                if e.what == What::Round {
+                    if let Some(t) = g.quarter(e.hex) {
+                        rounds[t] += 1;
+                        since[t].get_or_insert(now);
+                    }
+                } else if e.what == What::TownTaken {
+                    let t = e.a as usize;
+                    if let Some(from) = since[t].take() {
+                        falls.push((t, e.b as usize, now - from, shut[t]));
+                    }
+                }
+            }
+        }
+        let end = g.stage() as f32 + g.stage_part();
+        let open = (0..towns).filter_map(|t| since[t].map(|from| (t, 2, end - from, shut[t])));
+        falls.extend(open);
+        (rounds, falls)
+    });
+    let g = both(1, scene);
+    let day = g.days();
+    let half = |mut all: Vec<f32>| {
+        all.sort_by(f32::total_cmp);
+        all.get(all.len() / 2).copied().unwrap_or(0.0) * day
+    };
+    println!("days are from the first round, the one in the middle of all. A war in which it held is one more fight");
+    let mut all = 0;
+    for t in (0..g.owner.len()).filter(|&t| g.quarter(g.map.towns[t].hex).is_some()) {
+        let rounds: u32 = runs.iter().map(|r| r.0[t]).sum();
+        all += rounds;
+        let mine = || runs.iter().flat_map(|r| &r.1).filter(move |f| f.0 == t);
+        let fell = |side: usize| mine().filter(move |f| f.1 == side);
+        let days = |cut: bool| {
+            half(
+                mine()
+                    .filter(|f| f.1 < 2 && f.3 == cut)
+                    .map(|f| f.2)
+                    .collect(),
+            )
+        };
+        let cut = mine().filter(|f| f.1 < 2 && f.3).count();
+        println!(
+            "{:14} streets {}  rounds {:5.1} a war  fell to the first side {:3}, to the second {:3}, held {:3}  cut off {cut:3} of {:3}  days open {:4.1}, cut off {:4.1}",
+            rules().towns[t].0,
+            g.map.towns[t].streets,
+            rounds as f32 / runs.len() as f32,
+            fell(0).count(),
+            fell(1).count(),
+            fell(2).count(),
+            mine().filter(|f| f.1 < 2).count(),
+            days(false),
+            days(true),
+        );
+    }
+    println!(
+        "{}: {:.1} rounds for quarters in a war",
+        keys(scene.0),
+        all as f32 / runs.len() as f32
+    );
+}
+
 /// What one war came to.
 struct Run {
     over: i32,
     stage: u32,
     rounds: u32,
+    /// Those of them that were fought for a quarter of a city.
+    streets: u32,
     lost: u32,
     gave: u32,
     dry: u32,
@@ -388,6 +481,7 @@ fn var(name: &str) -> String {
 }
 fn war(seed: u32, scene: Scene) -> Run {
     let mut g = both(seed, scene);
+    let mut streets = 0;
     let (mut rounds, mut lost, mut gave, mut dry, mut taken, mut last) = (0, 0, 0, 0, 0, 0.0);
     // GENERAL=side:sort,... with the numbers of `General::decode`.
     for (side, sort) in var("GENERAL").split(',').filter_map(|s| s.split_once(':')) {
@@ -398,7 +492,10 @@ fn war(seed: u32, scene: Scene) -> Run {
         g.step();
         for e in &g.events {
             match e.what {
-                What::Round => rounds += 1,
+                What::Round => {
+                    rounds += 1;
+                    streets += g.quarter(e.hex).is_some() as u32;
+                }
                 What::Destroyed => lost += 1,
                 What::Surrendered => gave += 1,
                 What::NoFuel | What::NoAmmo | What::NoWater | What::NoFood | What::NoPasta => {
@@ -417,6 +514,7 @@ fn war(seed: u32, scene: Scene) -> Run {
         over: g.over.unwrap_or(0),
         stage: g.stage(),
         rounds,
+        streets,
         lost,
         gave,
         dry,
@@ -475,8 +573,8 @@ fn sweep(n: u32, scene: Scene) {
     let runs = many(n, |seed| war(seed, scene));
     for (seed, r) in (1..).zip(&runs) {
         println!(
-            "seed {seed:3} result {:+} at {:2}  rounds {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}",
-            r.over, r.stage, r.rounds, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" ")
+            "seed {seed:3} result {:+} at {:2}  rounds {:4} streets {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}",
+            r.over, r.stage, r.rounds, r.streets, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" ")
         );
     }
     let count = |v: i32| runs.iter().filter(|r| r.over == v).count();

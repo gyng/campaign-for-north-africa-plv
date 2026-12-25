@@ -1,0 +1,137 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+centre = "The middle of the town, on Highway 6. Every other quarter leads to it."
+north = "The way into the town from the barracks."
+convent = "It stands where Highway 6 comes over the river."
+continental = "The last strongpoint in the town, at the bend where Highway 6 turns up the valley."
+baron = "Beside the road south of the town. Without it the station stands alone."
+station = "South of the town, on the only dry bank. Tanks can go round the town from here."
+castle = "It looks down into every street, and the path to the abbey begins here."
+abbey = "It sees all of the valley."
+hangman = "A shelf of rock under the abbey. It can be reached from the castle, and hardly supplied."
+p593 = "The highest ground behind the abbey. Nobody holds the abbey for long without it."
+p445 = "The last knob before the abbey."
+santangelo = "A village on a bluff over the river. Bridges can be built only under it."
+barracks = "The first dry ground beyond the flooded fields."
+caira = "It lies at the foot of the mountains. The mule tracks begin here."
+belvedere = "It stands behind the German line, 700 metres up."
+castelforte = "The key to the hills over the Garigliano."
+ambrogio = "It watches the place where the Liri and the Gari meet."
+majo = "It looks down on the whole valley from the south."
+pignataro = "The middle of the Liri valley."
+ausonia = "The road through the Aurunci Mountains runs by it."
+esperia = "Behind the Hitler Line, if you come from the south."
+sangiorgio = "The last bridge over the Liri before Pontecorvo."
+
+# Third battle.
+[[plan.cassino]]
+key = "continental"
+first = ["take", "castle"]
+hurry = "The bombs have stunned them. Every hour gives them time to dig themselves out, and tomorrow there will be rain."
+calm = "Do not spread out over the ruins. Take one quarter, shut the next one in from two sides, and keep the castle."
+[plan.cassino.advance]
+title = "Through the town"
+why = "Highway 6 runs past the Continental Hotel"
+towns = ["north", "castle", "centre", "station", "convent", "baron", "continental"]
+[plan.cassino.hold]
+title = "Hold the castle"
+why = "The men on Hangman's Hill live by it"
+watch = "castle"
+
+[[plan.cassino]]
+key = "castle"
+hurry = "They are strongest today. Hold the middle of the town and the hotel until the rain comes."
+calm = "Each house that falls is a new shelter. Give up a street before you give up a battalion, and take the castle back when they are tired."
+[plan.cassino.advance]
+title = "Take back the castle"
+why = "It cuts off all who are above it"
+towns = ["castle", "hangman", "station"]
+[plan.cassino.hold]
+title = "Hold the hotel and the abbey"
+why = "Between them they shut the road"
+watch = "continental"
+
+# First battle.
+[[plan.rapido]]
+key = "centre"
+first = ["take", "suio"]
+hurry = "Tie down their reserves while the landing at Anzio goes in."
+calm = "Three rivers, and all of them in flood. Cross where they are weak, and do not send a second regiment where the first one failed."
+[plan.rapido.advance]
+title = "Break into the line"
+why = "Three strong places open the valley"
+towns = ["suio", "castelforte", "santangelo", "barracks", "caira", "belvedere", "p593", "p445", "centre"]
+[plan.rapido.hold]
+title = "Hold the bridgeheads"
+why = "A bridgehead lost has to be paid for twice"
+watch = "suio"
+
+[[plan.rapido]]
+key = "suio"
+hurry = "They are only half over the river. Throw them back before they have a bridge."
+calm = "The line is long and your battalions are small. Let the water and the mountains do their part, and keep a reserve behind Cassino."
+[plan.rapido.advance]
+title = "Throw them back over the rivers"
+why = "They cannot bring tanks over yet"
+towns = ["suio", "belvedere", "barracks"]
+[plan.rapido.hold]
+title = "Hold the Gustav Line"
+why = "Behind it there is only open valley"
+watch = "castelforte"
+
+# Second battle.
+[[plan.avenger]]
+key = "castle"
+first = ["take", "castle"]
+hurry = "Four days, and one battalion at a time on the ridge. Choose where to put it."
+calm = "Go for the station and the castle by night. On the ridge the ground is bare rock, and nobody can dig."
+[plan.avenger.advance]
+title = "Open both ends of the town"
+why = "Then tanks can pass, and the abbey is alone"
+towns = ["castle", "station", "p593", "p445", "abbey"]
+[plan.avenger.hold]
+title = "Hold Snakeshead Ridge"
+why = "The next attack has to start from it"
+watch = "snakeshead"
+
+[[plan.avenger]]
+key = "station"
+calm = "They come in small numbers and on few paths. Keep something with tracks near the station, and hit back by day."
+[plan.avenger.advance]
+title = "Push them off the ridge"
+why = "They hang on to it by a few hundred men"
+towns = ["snakeshead", "north", "barracks"]
+[plan.avenger.hold]
+title = "Hold the castle and the station"
+why = "Either one is enough to shut the town"
+watch = "castle"
+
+# Fourth battle.
+[[plan.diadem]]
+key = "abbey"
+first = ["take", "santangelo"]
+hurry = "Attack everywhere at once. They have few reserves, and will send them to the wrong place first."
+calm = "The mountain will not fall by itself. When the French are past Ausonia and the valley is yours, the abbey hangs in the air."
+[plan.diadem.advance]
+title = "Turn the mountain on both sides"
+why = "The abbey falls when the valley does"
+towns = ["santangelo", "majo", "castelforte", "pignataro", "ausonia", "p593", "abbey", "esperia", "piedimonte"]
+[plan.diadem.hold]
+title = "Keep the bridges over the Gari"
+why = "All tanks and all shells come over them"
+watch = "santangelo"
+
+[[plan.diadem]]
+key = "santangelo"
+hurry = "They are weakest while their bridges are being built."
+calm = "You cannot hold everything. Hold the abbey, and one of the valley and the mountains beside it."
+[plan.diadem.advance]
+title = "Destroy the bridgeheads"
+why = "Without bridges they have no tanks"
+towns = ["santangelo", "castelforte", "majo"]
+[plan.diadem.hold]
+title = "Hold the abbey and the valley"
+why = "Lose both, and the line is gone"
+watch = "abbey"

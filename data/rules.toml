@@ -182,8 +182,18 @@ posts = []
 # It comes only once an event has sent for it, however late that is, and not before its stage. new
 waits = false
 
+# Real heights, for a map of mountains. They are only for the eye: the rules know hills by their kind of ground. One letter for
+# each hex, row by row, 0 to 9, then a to z, then A to Z. `step` is the metres from one letter to the next, and `stands` how high they stand
+# against their width, where 1 is as in nature. new
+[heights]
+step = 0
+stands = 0
+rows = []
+
 # For wars that go on for a long time. A campaign that says nothing about these has none of them. new
 [scenario]
+# Days in a stage, where one campaign of a theatre runs faster or slower than the others. 0 is what the theatre says.
+days = 0
 # Stages until a unit that was lost is formed again behind its own lines, for each side, and the share of its strength
 # that it has then. 0 stages is never.
 rebuild = [0, 0]
@@ -482,6 +492,13 @@ decoys = 3
 # How dense the houses of a town are, for street fighting. The maps give the rest of a town.
 [town]
 streets = 0
+# A hill, a pass or a farm that armies fight for and that is no place to live in: the hex keeps its ground, and has no houses. new
+bare = false
+# No soldiers are in it at first, though it lies behind the line of the second side: it shows no flag until half of its houses are
+# down, or the first side takes it. The rules do not ask. new
+empty = false
+# Steps that its cellars add to `fort` by rules that know no street fighting, where they would else count for nothing. new
+cellars = 0
 # How much wheat was sown there. Units that are `wild` eat it. new
 wheat = 0
 
@@ -594,7 +611,7 @@ battery = 0.15
 #   of the men of that side there and next to it are lost, "hit SQUADRON 0.5" half of what a squadron can take, "port TOWN 0 3"
 #   a port works at level 0 from now on, and can be mended up to 3, "ease 0 delta 1" attacks of that side over that kind of
 #   ground lose one column less, "dry TOWN..." the wells and taps of these towns give nothing any more, and dumps there get no
-#   new water.
+#   new water, "ruin 0.9 TOWN..." at least nine tenths of the houses there lie in ruins.
 # `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
 # hear it, or 2.
 [event]

@@ -1,0 +1,32 @@
+# Photographs of people, all free to use, with who took them and under which licence. The files are in
+# web/public/people, cut to size.
+
+[photo."Mark Clark"]
+file = "markclark.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:General_Mark_W._Clark_(cropped).jpg"
+
+[photo."Frederic Butler"]
+file = "fbutler.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Frederic_B._Butler.png"
+
+[photo."Augustin Guillaume"]
+file = "guillaume.webp"
+credit = "Unknown photographer / Anefo"
+licence = "CC BY-SA 3.0 NL"
+source = "https://commons.wikimedia.org/wiki/File:Augustin_Guillaume.jpg"
+
+[photo."Richard Heidrich"]
+file = "heidrich.webp"
+credit = "Bundesarchiv, Bild 183-L19501 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-L19501,_Richard_Heidrich.jpg"
+
+[photo."Karl-Lothar Schulz"]
+file = "klschulz.webp"
+credit = "Bundesarchiv, Bild 146-1984-072-07 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1984-072-07,_Karl-Lothar_Schulz.jpg"

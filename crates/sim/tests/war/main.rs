@@ -2,6 +2,7 @@
 //! tests of one program at once.
 mod bombing;
 mod campaigns;
+mod cassino;
 mod cheat;
 mod events;
 mod fight;

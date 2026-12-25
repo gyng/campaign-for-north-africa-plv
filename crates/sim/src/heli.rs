@@ -255,7 +255,7 @@ impl Game {
             return;
         }
         let men = self.scene().men;
-        let days = secs / rules().time.stage_secs * rules().place.days;
+        let days = secs / rules().time.stage_secs * self.days();
         for side in 0..2 {
             let c = &mut self.course;
             let can = c.helis[side] * r.beds / men * days;

@@ -1,0 +1,33 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `field` is who led the army for them.
+# Photographs are in photos.toml.
+
+# After Martin Blumenson, Salerno to Cassino (1969), Ernest F. Fisher, Cassino to the Alps (1977), The Tiger Triumphs (1946) and
+# the articles of the people in Wikipedia. Most units here are battalions, whose commanders are seldom named. They are left out.
+[people.rapido]
+axis = { name = "Mark Clark", rank = "Lieutenant General", field = "Geoffrey Keyes, II Corps, and Alphonse Juin" }
+inf141 = { name = "Aaron Wyatt", rank = "Lieutenant Colonel" }
+inf143 = { name = "William Martin", rank = "Colonel" }
+inf142 = { name = "Frederic Butler", rank = "Brigadier General" }
+ccb = { name = "Frank Allen", rank = "Brigadier General" }
+
+commonwealth = { name = "Heinrich von Vietinghoff", rank = "Colonel General", field = "Fridolin von Senger und Etterlin, XIV Panzer Corps" }
+fjr1 = { name = "Karl-Lothar Schulz", rank = "Colonel" }
+
+[people.avenger]
+axis = { name = "Bernard Freyberg", rank = "Lieutenant General", field = "Harry Dimoline, 4th Indian Division" }
+gurkha9 = { name = "G. S. Nangle", rank = "Lieutenant Colonel" }
+
+commonwealth = { name = "Ernst-Günther Baade", rank = "Major General", field = "Karl-Lothar Schulz, 1st Parachute Regiment" }
+
+[people.cassino]
+axis = { name = "Bernard Freyberg", rank = "Lieutenant General", field = "Graham Parkinson, 2nd New Zealand Division" }
+gurkha9 = { name = "G. S. Nangle", rank = "Lieutenant Colonel" }
+
+commonwealth = { name = "Richard Heidrich", rank = "Major General", field = "Ludwig Heilmann, 3rd Parachute Regiment" }
+
+[people.diadem]
+axis = { name = "Harold Alexander", rank = "General", field = "Oliver Leese, Eighth Army, and Mark Clark, Fifth Army" }
+goums = { name = "Augustin Guillaume", rank = "Brigadier General" }
+dfl = { name = "Diego Brosset", rank = "Major General" }
+
+commonwealth = { name = "Heinrich von Vietinghoff", rank = "Colonel General", field = "Richard Heidrich, 1st Parachute Division" }

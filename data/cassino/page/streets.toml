@@ -1,0 +1,14 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts. Sketches from general knowledge.
+
+# Cassino before the bombs. Highway 6 comes in from the east, the road from Sant'Elia from the north, and they meet under the
+# castle. The old town climbs the foot of the hill, and the newer streets lie in a grid on the flat.
+[town.centre]
+streets = [
+  "0,-1 0.02,-0.4 0,0 -0.08,0.5 -0.2,1",
+  "0,0 0.5,0.1 1,0.2",
+  "0.02,-0.4 0.5,-0.35 0.95,-0.25",
+]
+quarters = [
+  { area = "0.05,-0.7 0.9,-0.6 0.9,0.6 0,0.6", turn = 8, gaps = [0.17, 0.2], crooked = 0.15 },
+  { area = "-0.55,-0.7 -0.05,-0.8 -0.1,0.7 -0.5,0.6", turn = 82, gaps = [0.15, 0.18], crooked = 0.6 },
+]

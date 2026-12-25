@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 18] = [
+const THEATRES: [(&str, &str); 19] = [
     (
         "africa",
         files!(
@@ -175,6 +175,15 @@ const THEATRES: [(&str, &str); 18] = [
         "emu",
         files!("emu/theatre", "emu/map", "emu/units", "emu/campaign"),
     ),
+    (
+        "cassino",
+        files!(
+            "cassino/theatre",
+            "cassino/map",
+            "cassino/units",
+            "cassino/campaign"
+        ),
+    ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
 const MARK: &str = "#### ";
@@ -231,6 +240,11 @@ row!(MapSize {
     km_lat: f32,
     hex_km: f32
 });
+row!(Heights {
+    step: f32,
+    stands: f32,
+    rows: Vec<String>
+});
 row!(Shape { points: Vec<[f32; 2]> });
 row!(Ground { kind: String, points: Vec<[f32; 2]> });
 row!(TownRow {
@@ -243,6 +257,9 @@ row!(TownRow {
     fort: f32,
     wheat: f32,
     oasis: bool,
+    bare: bool,
+    empty: bool,
+    cellars: f32,
     worth: f32,
 });
 row!(WayRow { kind: String, stops: Vec<String> });
@@ -625,6 +642,7 @@ row!(SceneRow {
     from: String,
     to: String,
     stages: u32,
+    days: f32,
     goal: [String; 2],
     axis: Vec<String>,
     results: Vec<Vec<String>>,
@@ -830,6 +848,7 @@ pub struct Rules {
     pub ruleset: usize,
     pub rulesets: Vec<RulesetRow>,
     pub map: MapSize,
+    pub heights: Heights,
     pub land: Shape,
     pub ground: Vec<Ground>,
     pub cliffs: Vec<Shape>,
@@ -883,14 +902,31 @@ pub const TERRAINS: [&str; 14] = [
 ];
 
 impl Rules {
+    /// Days in a stage of a campaign, a row of `scenarios`.
+    pub fn days(&self, scenario: usize) -> f32 {
+        let own = self.scenarios[scenario].row.days;
+        if own > 0.0 {
+            own
+        } else {
+            self.place.days
+        }
+    }
     fn read(doc: &Doc) -> Result<Rules, String> {
         let one = |name: &str| doc.table(&[name]);
         let all = |group: &str| doc.group(group);
         let tanks = all("tank");
         let scenes = all("scenario");
+        let streets = Streets::read(&one("streets")?)?;
+        let town = |(key, table): (String, String)| {
+            let mut row = TownRow::read(&doc.table(&["town", &table])?)?;
+            if !streets.on {
+                row.fort += row.cellars;
+            }
+            Ok((key, row))
+        };
         let towns: Vec<(String, TownRow)> = all("town")
             .into_iter()
-            .map(|(k, t)| Ok((k, TownRow::read(&doc.table(&["town", &t])?)?)))
+            .map(town)
             .collect::<Result<_, String>>()?;
         let row = |table: &str, town: &str| {
             let at = towns.iter().position(|(k, _)| k == town);
@@ -1075,6 +1111,7 @@ impl Rules {
                 .map(|(_, t)| RulesetRow::read(&one(t)?))
                 .collect::<Result<_, _>>()?,
             map: MapSize::read(&one("map")?)?,
+            heights: Heights::read(&one("heights")?)?,
             land: Shape::read(&one("shape.land")?)?,
             ground: all("ground")
                 .iter()
@@ -1131,7 +1168,7 @@ impl Rules {
             squadrons,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
             bombing: Bombing::read(&one("bombing")?)?,
-            streets: Streets::read(&one("streets")?)?,
+            streets,
             wild: WildRow::read(&one("wild")?)?,
             heli: Heli::read(&one("heli")?)?,
             bands,

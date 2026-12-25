@@ -1,0 +1,121 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Germans have the blue counters.
+[side]
+blue = 1
+
+# Battledress and field grey, dark with rain, and paint that had left the desert behind.
+[dress.paint]
+german = "#a3966a"
+commonwealth = "#6d6c48"
+american = "#62643f"
+
+[dress.uniform]
+german = "#7d8473"
+commonwealth = "#8c7650"
+american = "#80795a"
+
+# Southern Lazio: a flat valley of small fields and wet meadows between bare limestone mountains, with olives on the lower slopes
+# and scrub oak above them. Snow lies on the tops until spring.
+[land.stony]
+water = { shallow = "#7f9a86", deep = "#3c5f5a", foam = "#e2dfcc" }
+ground = [
+  "#4a7486",
+  "#a4a067",
+  "#aaa184",
+  "#94906c",
+  "#a19b86",
+  "#d9cda8",
+  "#7d8c6c",
+  "#8a9a5c",
+  "#a49c86",
+  "#8d9c84",
+  "#55663d",
+  "#6d7a4c",
+  "#9aa364",
+  "#6f8f86",
+]
+bounce = "#7d7a5c"
+[land.stony.land]
+plainA = "#a5a566"
+plainB = "#8b9358"
+stonyA = "#bcb295"
+stonyB = "#9b9176"
+hillA = "#9a9670"
+hillB = "#87856a"
+duneA = "#dccfa8"
+duneB = "#c4b58c"
+saltA = "#8a9468"
+saltB = "#6a7650"
+fieldA = "#8a9f58"
+fieldB = "#a99d66"
+fieldC = "#7b9150"
+rockA = "#c6c0ad"
+rockB = "#8d8675"
+beachA = "#cfc29e"
+scrubA = "#6f7850"
+greenA = "#66783f"
+roadA = "#6a655b"
+trackA = "#a2916d"
+streetA = "#c2b79a"
+[land.stony.flora]
+palm = "#7a8a55"
+palmDry = "#a08a4c"
+trunk = "#6b5b49"
+juniper = "#52663c"
+olive = "#8a966c"
+thorn = "#7a7c54"
+stone = "#b4ad9b"
+[land.stony.town]
+walls = ["#d9cdb0", "#cbbd9c", "#d8c3a0", "#c3b79e", "#e0d8c4"]
+roof = "#a87553"
+tile = "#ad7452"
+shade = "#4c4a44"
+mole = "#a8a392"
+green = "#5f7466"
+iron = "#4b4f50"
+# The mountains have their real heights, so there is little lie of its own.
+[land.stony.green]
+lie = [0.4, 0.35]
+rock = 1.05
+wooded = [0.22, 0.12]
+firs = 0
+thick = 0.7
+bamboo = 0
+tilled = 0.9
+flooded = 0.35
+ripe = 0
+crops = [0.42, 0.62, 0.84]
+edges = 0.008
+groves = { rows = false, share = 0.16 }
+broad = 0.7
+spring = 120
+avenues = 0.35
+farms = 0.45
+snowline = 0.85
+seasons = false
+[land.stony.green.colours]
+jungleA = "#5a6a3a"
+jungleB = "#7f8a50"
+woodA = "#5b6a40"
+woodB = "#8a8558"
+gloom = "#2b3324"
+groveA = "#7c8a60"
+groveB = "#9aa37c"
+riceA = "#8da459"
+riceB = "#c9b968"
+riceC = "#8fa6a0"
+bund = "#6c7c4a"
+ploughed = "#94775a"
+ditch = "#5d7a62"
+riverA = "#8a9c82"
+riverB = "#4f6f66"
+bank = "#8c8560"
+brook = "#66897c"
+[land.stony.green.plots]
+wide = 8
+blocks = 6
+across = 5
+along = 3
+turned = 0.5
+bent = 0.2

@@ -310,6 +310,10 @@ impl Game {
     pub fn scene(&self) -> &'static SceneRow {
         &rules().scenarios[self.scenario].row
     }
+    /// Days in a stage of this campaign.
+    pub fn days(&self) -> f32 {
+        rules().days(self.scenario)
+    }
     pub fn stage(&self) -> u32 {
         (self.tick as f32 * DT / rules().time.stage_secs) as u32
     }
