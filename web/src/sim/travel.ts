@@ -11,6 +11,7 @@ export type Trip = {
     strict: boolean;
     scenario: number;
     ruleset?: number;
+    help?: number;
     seed?: number;
     skill?: Skill;
     temper?: Temper | "any";

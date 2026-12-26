@@ -1,14 +1,15 @@
-// The menu page that starts a war against the computer: which campaign, and which side. The clock and the rules are
-// behind one line, because most players never change them.
-import { SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+// The menu page that starts a war against the computer: which campaign, which side, and how good the computer is. All else
+// is on a page of its own behind one line, because most players never change it.
+import { ChevronRight, Eye, Info } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
+import { countries } from "../data/flags.ts";
 import { shelve } from "../data/shelves.ts";
 import { WAR_PAGES } from "../data/wiki.ts";
 import type { Catalog } from "../sim/core.ts";
 import { type Skill, type Temper, WATCHER } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
 import { Errata } from "./Errata.tsx";
-import { Choice, Switch, Steady } from "./kit.tsx";
+import { Choice, Steady, Switch, Tip } from "./kit.tsx";
 import { linkTo } from "./link.ts";
 import { savedWar } from "./resume.ts";
 import { Parties } from "./Parties.tsx";
@@ -21,6 +22,7 @@ export type Start = (o: {
   strict: boolean;
   scenario: number;
   ruleset?: number;
+  help?: number;
   seed?: number;
   /** The computer's general. Without these it is the one in the settings. */
   skill?: Skill;
@@ -107,15 +109,15 @@ export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (
     left = i;
     setTab(i);
   };
-  const countries = (wars: (typeof shelves)[number]["wars"]) => [...new Set(wars.map((w) => w.s.theatre))];
-  const shown = countries(shelves.flatMap((shelf) => shelf.wars));
+  const theatresOf = (wars: (typeof shelves)[number]["wars"]) => [...new Set(wars.map((w) => w.s.theatre))];
+  const shown = theatresOf(shelves.flatMap((shelf) => shelf.wars));
   return (
     <div className="campaigns">
       {shown.length > 1 && (
         <WorldMap
           catalog={catalog}
           shown={shown}
-          open={countries(shelves[tab].wars)}
+          open={theatresOf(shelves[tab].wars)}
           value={here}
           onHover={(t) => point(t, true)}
           onPick={(t) => {
@@ -166,21 +168,27 @@ export function Campaigns({ kinds, onPick }: { kinds: readonly Kind[]; onPick: (
 export function Briefing({ scenario }: { scenario: number }) {
   const { scenarios, theatres } = useDesk().session.catalog;
   const { key, name, about, from, to, theatre, origin } = scenarios[scenario];
+  const source = `${origin || theatres[theatre].source}.`;
   return (
-    <p>
-      {about}
-      {"\u00a0"}
-      <Wiki page={WAR_PAGES[key]} /> <Errata of={name} />
+    <p className="briefing">
       <small>
         {theatres[theatre].name}, {day(from)}
-        {day(to) !== day(from) && ` to ${day(to)}`}. {origin || theatres[theatre].source}.
+        {day(to) !== day(from) && ` to ${day(to)}`}
+        <Wiki page={WAR_PAGES[key]} />
+        <Tip text={source}>
+          <span className="origin" tabIndex={0} role="note" aria-label={source}>
+            <Info size={13} />
+          </span>
+        </Tip>
+        <Errata of={name} />
       </small>
+      {about}
     </p>
   );
 }
 
 const WATCH = "The computer plays both sides, and the camera follows the story.";
-/** Whose side to take: a flag, a name, and below them what that side has to do. */
+/** Whose side to take: a flag, a name, the countries on it, and what it has to do. */
 export function Sides({
   scenario,
   watch = false,
@@ -193,25 +201,31 @@ export function Sides({
   onPick: (side: number) => void;
 }) {
   const { scenarios, theatres } = useDesk().session.catalog;
-  const { goal, theatre } = scenarios[scenario];
-  const { sides, flags } = theatres[theatre];
-  const told = goal.map((g) => `${g}.`);
+  const { goal, theatre, parties } = scenarios[scenario];
+  const { sides, flags, key } = theatres[theatre];
+  const allies = parties.map((party) => countries(party, key).map((c) => c.name));
   return (
-    <div className="sides">
-      <div role="radiogroup" aria-label="Side">
-        {sides.map((name, i) => (
-          <button key={name} role="radio" aria-checked={value === i} onClick={() => onPick(i)}>
-            <img src={`./flags/${flags[i]}.webp`} alt="" />
-            {name}
+    <div className="sides" role="radiogroup" aria-label="Side">
+      {sides.map((name, i) => (
+        <button key={name} role="radio" aria-checked={value === i} onClick={() => onPick(i)}>
+          <img src={`./flags/${flags[i]}.webp`} alt="" />
+          <b>{name}</b>
+          <span>{goal[i]}.</span>
+          {allies[i].join() !== name && flags[i] !== "emu" && <small>{allies[i].join(", ")}</small>}
+        </button>
+      ))}
+      {watch && (
+        <Tip text={WATCH}>
+          <button
+            className="watch"
+            role="radio"
+            aria-checked={value === WATCHER}
+            onClick={() => onPick(WATCHER)}
+          >
+            <Eye size={15} /> Watch the computer play both
           </button>
-        ))}
-        {watch && (
-          <button role="radio" aria-checked={value === WATCHER} onClick={() => onPick(WATCHER)}>
-            Watch
-          </button>
-        )}
-      </div>
-      <Steady texts={watch ? [...told, WATCH] : told} now={value} />
+        </Tip>
+      )}
     </div>
   );
 }
@@ -221,58 +235,113 @@ const WHY_THESE = [
   "This campaign was made and balanced for these rules.",
   "This campaign comes from the board game, and these are its rules.",
 ];
-/** The clock and the rules, as one line that opens. What was chosen last stays. */
-export function Terms({ scenario, rival = false }: { scenario: number; rival?: boolean }) {
+/** What was chosen, as one line. It opens the page where each of these can be changed. */
+export function Terms({ scenario, onOpen }: { scenario: number; onOpen: () => void }) {
   const desk = useDesk();
-  const { clock, ruleset, temper } = desk.terms(scenario);
-  const sort = SORTS.findIndex((s) => s.temper === temper);
-  const { rulesets, scenarios } = desk.session.catalog;
-  const usual = scenarios[scenario].rules;
-  const [open, setOpen] = useState(false);
-  const why = ruleset === usual && WHY_THESE[usual];
-  if (!open)
-    return (
-      <div className="agreed">
-        <button className="terms" onClick={() => setOpen(true)}>
-          <SlidersHorizontal size={14} />
-          {CLOCKS[clock].name}, {rulesets[ruleset].name.toLowerCase()} rules
-        </button>
-        <small>
-          {why ? `Recommended. ${why}` : `Recommended: ${rulesets[usual].name.toLowerCase()} rules.`}
-        </small>
-      </div>
-    );
+  const { clock, ruleset, help } = desk.terms(scenario);
+  const { rulesets, scenarios, theatres } = desk.session.catalog;
+  const { rules, theatre } = scenarios[scenario];
   return (
-    <div className="terms">
-      {rival && (
-        <>
-          <Choice
-            name="Enemy general"
-            options={SORTS}
-            value={sort}
-            onPick={(i) => desk.agree(scenario, { temper: SORTS[i].temper })}
-          />
-          <Steady texts={SORTS.map((s) => s.about)} now={sort} />
-        </>
-      )}
-      <Choice
-        name="Clock"
-        options={CLOCKS}
-        value={clock}
-        onPick={(i) => desk.agree(scenario, { clock: i ? 1 : 0 })}
-      />
-      <Steady texts={CLOCKS.map((c) => c.about)} now={clock} />
-      <Choice
+    <button className="agreed" onClick={onOpen}>
+      <span>
+        {CLOCKS[clock].name}, {rulesets[ruleset].name.toLowerCase()} rules
+        <small>
+          {ruleset === rules
+            ? "Recommended rules"
+            : `Recommended: ${rulesets[rules].name.toLowerCase()} rules`}
+          {help > 0 && `. Handicap for ${theatres[theatre].sides[help - 1]}`}
+        </small>
+      </span>
+      <ChevronRight size={18} />
+    </button>
+  );
+}
+
+/** One thing to choose, with its name above it and what is chosen below. */
+function Term({
+  name,
+  options,
+  texts,
+  value,
+  usual,
+  onPick,
+}: {
+  name: string;
+  options: readonly { name: string }[];
+  texts: string[];
+  value: number;
+  usual?: number;
+  onPick: (i: number) => void;
+}) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Choice name={name} options={options} value={value} usual={usual} onPick={onPick} />
+      <Steady texts={texts} now={value} />
+    </section>
+  );
+}
+/** The page where the clock, the rules and the rest are chosen. What was chosen last stays. */
+export function Options({
+  scenario,
+  rival = false,
+  onDone,
+  children,
+}: {
+  scenario: number;
+  rival?: boolean;
+  onDone: () => void;
+  children?: ReactNode;
+}) {
+  const desk = useDesk();
+  const { clock, ruleset, help, temper } = desk.terms(scenario);
+  const { rulesets, scenarios, theatres, units } = desk.session.catalog;
+  const usual = scenarios[scenario].rules;
+  const { sides } = theatres[scenarios[scenario].theatre];
+  // Animals do not fight in rounds, so a handicap would change nothing there.
+  const even = units.every((u) => u.scenario !== scenario || !u.wild);
+  return (
+    <div className="options">
+      <Term
         name="Rules"
         options={rulesets}
+        texts={rulesets.map((r, i) => (i === usual ? `${r.about} Recommended: ${WHY_THESE[i]}` : r.about))}
         value={ruleset}
         usual={usual}
         onPick={(ruleset) => desk.agree(scenario, { ruleset })}
       />
-      <Steady
-        texts={rulesets.map((r, i) => (i === usual ? `${r.about} Recommended: ${WHY_THESE[i]}` : r.about))}
-        now={ruleset}
+      <Term
+        name="Clock"
+        options={CLOCKS}
+        texts={CLOCKS.map((c) => c.about)}
+        value={clock}
+        onPick={(i) => desk.agree(scenario, { clock: i ? 1 : 0 })}
       />
+      {rival && (
+        <Term
+          name="Enemy general"
+          options={SORTS}
+          texts={SORTS.map((s) => s.about)}
+          value={SORTS.findIndex((s) => s.temper === temper)}
+          onPick={(i) => desk.agree(scenario, { temper: SORTS[i].temper })}
+        />
+      )}
+      {even && (
+        <Term
+          name="Handicap"
+          options={["None", ...sides].map((name) => ({ name }))}
+          texts={[
+            "Both sides as they were.",
+            ...sides.map((s) => `${s} loses less in fights and recovers faster.`),
+          ]}
+          value={help}
+          onPick={(help) => desk.agree(scenario, { help })}
+        />
+      )}
+      {children}
+      <button className="big main" onClick={onDone}>
+        Done
+      </button>
     </div>
   );
 }
@@ -282,11 +351,10 @@ function Level({ scenario }: { scenario: number }) {
   const desk = useDesk();
   const { skill } = desk.terms(scenario);
   return (
-    <div className="terms ranks">
-      <div role="radiogroup" aria-label="Difficulty">
-        {LEVELS.map((l) => (
+    <div className="ranks" role="radiogroup" aria-label="Difficulty">
+      {LEVELS.map((l) => (
+        <Tip key={l.skill} text={l.about}>
           <button
-            key={l.skill}
             role="radio"
             aria-checked={skill === l.skill}
             onClick={() => desk.agree(scenario, { skill: l.skill })}
@@ -294,12 +362,13 @@ function Level({ scenario }: { scenario: number }) {
             <svg viewBox="0 0 40 32" aria-hidden="true">
               {l.badge}
             </svg>
-            {l.name}
-            <small>{l.level}</small>
+            <span>
+              {l.name}
+              <small>{l.level}</small>
+            </span>
           </button>
-        ))}
-      </div>
-      <Steady texts={LEVELS.map((l) => l.about)} now={LEVELS.findIndex((l) => l.skill === skill)} />
+        </Tip>
+      ))}
     </div>
   );
 }
@@ -308,40 +377,49 @@ function Level({ scenario }: { scenario: number }) {
 export type Steps = { picked: number | null; pick: (scenario: number) => void };
 
 export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; kind: Kind }) {
+  if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
+  return <SetUp key={picked} scenario={picked} start={start} />;
+}
+/** The second step, for one campaign. */
+function SetUp({ scenario, start }: { scenario: number; start: Start }) {
   const desk = useDesk();
-  const { session, offer } = desk;
+  const { session } = desk;
+  const offer = desk.offer?.scenario === scenario ? desk.offer : null;
   const [side, setSide] = useState(offer?.side ?? 0);
   const [same, setSame] = useState(offer?.seed !== undefined);
   const [number] = useState(offer?.seed ?? Math.floor(Math.random() * 1e9));
-  const { demo } = session;
+  const [options, setOptions] = useState(false);
+  const { catalog, demo } = session;
   const saved = useMemo(() => demo && !!savedWar(session), [demo, session]);
-  if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
-  const lost = !session.demo && !session.over;
-  const seed = same ? number : undefined;
-  const terms = desk.terms(picked);
-  const { clock, ...others } = terms;
-  const war = { side, strict: clock === 1, scenario: picked, seed, ...others };
-  const { catalog } = session;
-  return (
-    <>
-      <Briefing scenario={picked} />
-      <Parties scenario={picked} named />
-      <Sides scenario={picked} watch value={side} onPick={setSide} />
-      <Level scenario={picked} />
-      <Terms scenario={picked} rival />
-      <button className="big main" onClick={() => start(war)}>
-        Start
-      </button>
-      <div className="share">
-        <Share
-          title={catalog.scenarios[picked].name}
-          link={linkTo({ scenario: picked, side, terms, seed }, catalog, location.href)}
-        />
+  if (options)
+    return (
+      <Options scenario={scenario} rival onDone={() => setOptions(false)}>
         <Switch
           name="Same war for everybody"
           tip="Puts the seed in the link. The same seed and the same orders give the same war."
           on={same}
           onChange={setSame}
+        />
+      </Options>
+    );
+  const lost = !demo && !session.over;
+  const seed = same ? number : undefined;
+  const terms = desk.terms(scenario);
+  const { clock, ...others } = terms;
+  const war = { side, strict: clock === 1, scenario, seed, ...others };
+  return (
+    <>
+      <Briefing scenario={scenario} />
+      <Sides scenario={scenario} watch value={side} onPick={setSide} />
+      <Level scenario={scenario} />
+      <Terms scenario={scenario} onOpen={() => setOptions(true)} />
+      <div className="go">
+        <button className="big main" onClick={() => start(war)}>
+          Start
+        </button>
+        <Share
+          title={catalog.scenarios[scenario].name}
+          link={linkTo({ scenario, side, terms, seed }, catalog, location.href)}
         />
       </div>
       {(lost || saved) && <p className="dim">This replaces the campaign you have now.</p>}

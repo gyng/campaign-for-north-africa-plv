@@ -376,11 +376,9 @@
   text-decoration-thickness: 1px;
 }
 .newspaper .wiki {
+  --icon: 10px;
   color: inherit;
   opacity: 0.5;
-}
-.newspaper .wiki svg {
-  width: 10px;
 }
 .newspaper h1,
 .newspaper h2,

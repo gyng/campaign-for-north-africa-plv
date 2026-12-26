@@ -426,16 +426,20 @@ export class Desk {
   terms(scenario: number): Terms {
     const { scenarios, rulesets } = this.session.catalog;
     if (this.offer?.scenario === scenario) return this.offer.terms;
-    const { clock, rules, skill, temper } = this.settings;
+    const { clock, rules, help, skill, temper } = this.settings;
     const { key, rules: usual } = scenarios[scenario];
-    return { clock, ruleset: rulesets[rules[key]] ? rules[key] : usual, skill, temper };
+    return { clock, ruleset: rulesets[rules[key]] ? rules[key] : usual, help: help[key] ?? 0, skill, temper };
   }
   /** The player's own choice is remembered, also over a link. The rest of the link is not. */
-  agree(scenario: number, { ruleset, ...rest }: Partial<Terms>) {
+  agree(scenario: number, { ruleset, help, ...rest }: Partial<Terms>) {
     if (this.offer) this.offer = { ...this.offer, terms: { ...this.offer.terms, ...rest } };
+    const { key, rules: usual } = this.session.catalog.scenarios[scenario];
+    if (help !== undefined) {
+      if (this.offer?.scenario === scenario) this.offer.terms.help = help;
+      return this.choose({ help: { ...this.settings.help, [key]: help } });
+    }
     if (ruleset === undefined) return this.choose(rest);
     if (this.offer?.scenario === scenario) this.offer.terms.ruleset = ruleset;
-    const { key, rules: usual } = this.session.catalog.scenarios[scenario];
     const { [key]: _, ...others } = this.settings.rules;
     this.choose({ rules: ruleset === usual ? others : { ...others, [key]: ruleset } });
   }

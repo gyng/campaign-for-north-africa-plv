@@ -104,6 +104,8 @@ export type Save = {
   key?: string;
   /** A row of `catalog.rulesets`. */
   ruleset?: number;
+  /** The side with a handicap in its favour, from 1. 0 or nothing is nobody. */
+  help?: number;
   seed: number;
   side: number;
   tick: number;
@@ -362,6 +364,8 @@ export class Session {
   /** Which campaign, as a row of `catalog.scenarios`. */
   scenario = 0;
   ruleset = 0;
+  /** The side with a handicap in its favour, from 1. */
+  help = 0;
   /** Another person plays the other side, over the network. */
   /** Begun by two people. Their orders are in the room and not in `log`, so it cannot be saved, even when one is left. */
   shared = false;
@@ -543,12 +547,17 @@ export class Session {
     if (op === OPS.computer) this.cheats.led[a] = b > 0;
   }
 
-  begin(seed: number, side: number, { strict = false, demo = false, scenario = 0, ruleset = 0 } = {}) {
+  begin(
+    seed: number,
+    side: number,
+    { strict = false, demo = false, scenario = 0, ruleset = 0, help = 0 } = {},
+  ) {
     Object.assign(this, {
       seed: seed >>> 0,
       side,
       scenario,
       ruleset,
+      help,
       strict,
       demo,
       log: [],
@@ -572,7 +581,7 @@ export class Session {
     this.territory.clear();
     this.fled.clear();
     this.lost = [];
-    this.core.start(this.seed, side, scenario, ruleset);
+    this.core.start(this.seed, side, scenario, ruleset, help);
     if (demo) {
       // The menu opens on a war that is under way.
       this.core.computer(side, true);
@@ -584,8 +593,8 @@ export class Session {
   }
 
   /** Begins a war between two people. It stands still until one of them starts the clock. */
-  meet({ strict, scenario, ruleset }: Setup, seed: number, side: number) {
-    this.begin(seed, side, { strict, scenario, ruleset });
+  meet({ strict, scenario, ruleset, help }: Setup, seed: number, side: number) {
+    this.begin(seed, side, { strict, scenario, ruleset, help });
     this.shared = true;
     for (const s of [0, 1]) this.core.computer(s, false);
     this.cheats.led = [false, false];
@@ -760,8 +769,8 @@ export class Session {
   }
 
   get save(): Save {
-    const { seed, side, strict, log, scenario, ruleset } = this;
-    return { scenario, key: this.scene.key, ruleset, seed, side, strict, log, tick: this.hud.tick };
+    const { seed, side, strict, log, scenario, ruleset, help } = this;
+    return { scenario, key: this.scene.key, ruleset, help, seed, side, strict, log, tick: this.hud.tick };
   }
   /** Rebuilds a war from its save. */
   load(save: Save) {
@@ -784,9 +793,9 @@ export class Session {
   }
   /** Plays a save again, and stops now and then to say how far it is. */
   private *replay(save: Save) {
-    const { ruleset = 0, seed, side, strict, log, tick } = save;
+    const { ruleset = 0, help = 0, seed, side, strict, log, tick } = save;
     const scenario = placeOf(save, this.catalog);
-    this.begin(seed, side, { strict, scenario, ruleset });
+    this.begin(seed, side, { strict, scenario, ruleset, help });
     this.log = log;
     let next = 0;
     for (let now = 0; now <= tick; now++) {

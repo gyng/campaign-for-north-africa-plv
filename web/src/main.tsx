@@ -171,11 +171,11 @@ const enter = () => {
 };
 const start: Start = (war) => {
   desk.duel.leave();
-  const { side, strict, scenario, ruleset, skill, temper } = war;
+  const { side, strict, scenario, ruleset, help, skill, temper } = war;
   if (!session.core.here(scenario)) return travel({ scenario, start: war });
   // A lesson does not touch the campaign that is saved.
   part();
-  session.begin(war.seed ?? (Math.random() * 1e9) | 0, side, { strict, scenario, ruleset });
+  session.begin(war.seed ?? (Math.random() * 1e9) | 0, side, { strict, scenario, ruleset, help });
   if (!session.lesson) session.appoint(skill ?? desk.settings.skill, temper ?? desk.settings.temper);
   enter();
 };

@@ -62,12 +62,20 @@ function readSetup(text: string): Setup | null {
     const fine =
       whole(s.scenario, 0, 50) &&
       whole(s.ruleset, 0, 20) &&
+      whole(s.help ?? 0, 0, 2) &&
       whole(s.side, 0, 1) &&
       typeof s.strict === "boolean" &&
       typeof s.build === "string" &&
       s.build.length <= 40;
     return fine
-      ? { scenario: s.scenario, ruleset: s.ruleset, side: s.side, strict: s.strict, build: s.build }
+      ? {
+          scenario: s.scenario,
+          ruleset: s.ruleset,
+          help: s.help ?? 0,
+          side: s.side,
+          strict: s.strict,
+          build: s.build,
+        }
       : null;
   } catch {
     return null;

@@ -241,6 +241,7 @@ export type Catalog = {
 type Exports = {
   memory: WebAssembly.Memory;
   start(seed: number, side: number, scenario: number, ruleset: number): void;
+  handicap(side: number): void;
   digest(): number;
   computer(side: number, on: number): void;
   step(): void;
@@ -358,9 +359,10 @@ export class Core {
     this.ruleset = 0;
     this.catalog = this.read();
   }
-  start(seed: number, side: number, scenario = 0, ruleset = 0) {
+  start(seed: number, side: number, scenario = 0, ruleset = 0, help = 0) {
     if (!this.here(scenario)) throw new Error(`Campaign ${scenario} is on another map.`);
     this.x.start(seed, side, scenario, ruleset);
+    this.x.handicap(help);
     if (ruleset === this.ruleset) return;
     this.ruleset = ruleset;
     this.catalog = this.read();

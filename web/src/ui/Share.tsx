@@ -55,7 +55,7 @@ export function Share({ title, link }: { title: string; link: string }) {
       }}
     >
       {done ? <Check size={16} /> : <Share2 size={16} />}
-      <span aria-live="polite">{t(done ? "Link copied" : "Share")}</span>
+      <span aria-live="polite">{t(done ? "Copied" : "Share")}</span>
     </button>
   );
 }

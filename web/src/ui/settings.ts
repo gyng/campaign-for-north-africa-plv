@@ -24,6 +24,8 @@ export type Settings = {
   clock: 0 | 1;
   /** Rows of the rulesets by the key of a campaign, where the player wants others than are recommended. */
   rules: Record<string, number>;
+  /** The side with a handicap in its favour, from 1, by the key of a campaign. */
+  help: Record<string, number>;
   /** The signs on counters: those that each army used in the war, or one kind for all. */
   signs: Signs;
   /** Which first choices this browser has seen. */
@@ -71,6 +73,7 @@ const FIRST: Settings = {
   pieces: "both",
   clock: 0,
   rules: {},
+  help: {},
   signs: "period",
   since: 62,
   volume: 0.8,

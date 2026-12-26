@@ -8,7 +8,7 @@ import { core, session } from "./war.mjs";
 
 const { catalog } = await core();
 const row = (key) => catalog.scenarios.findIndex((s) => s.key === key);
-const usual = { clock: 0, ruleset: 0, skill: "normal", temper: "any" };
+const usual = { clock: 0, ruleset: 0, help: 0, skill: "normal", temper: "any" };
 const PAGE = "https://gyng.github.io/campaign-for-the-world/";
 const read = (query) => readLink(query, catalog);
 
@@ -21,7 +21,7 @@ test("a link says what was chosen, and nothing that is usual", () => {
     "https://a.example/?campaign=singapore",
   );
   assert.equal(
-    link({ side: 1, seed: 42, terms: { clock: 1, ruleset: 1, skill: "hard", temper: "bold" } }),
+    link({ side: 1, seed: 42, terms: { clock: 1, ruleset: 1, help: 0, skill: "hard", temper: "bold" } }),
     `${PAGE}?campaign=singapore&side=commonwealth&clock=strict&rules=book&skill=hard&temper=bold&seed=42`,
   );
 });
@@ -29,8 +29,8 @@ test("a link says what was chosen, and nothing that is usual", () => {
 test("every campaign and side comes back from its link", () => {
   const terms = [
     usual,
-    { clock: 1, ruleset: 2, skill: "easy", temper: "careful" },
-    { clock: 0, ruleset: 1, skill: "hard", temper: "steady" },
+    { clock: 1, ruleset: 2, help: 2, skill: "easy", temper: "careful" },
+    { clock: 0, ruleset: 1, help: 1, skill: "hard", temper: "steady" },
   ];
   const open = catalog.scenarios.flatMap((s, i) => (["campaign", "skirmish"].includes(s.kind) ? [i] : []));
   assert.ok(open.length > 10);

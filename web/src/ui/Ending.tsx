@@ -81,10 +81,10 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
     (best, e) => ((e.fight?.rounds ?? 0) > (best?.fight?.rounds ?? 2) ? e : best),
     null,
   );
-  const { side, strict, scenario, ruleset, scene } = session;
+  const { side, strict, scenario, ruleset, help, scene } = session;
   // After a war that is not saved, such as one of two players, a campaign of before may still be there.
   const saved = useMemo(() => !!savedWar(session), [session]);
-  const replayAs = (as: number) => start({ side: as, strict, scenario, ruleset });
+  const replayAs = (as: number) => start({ side: as, strict, scenario, ruleset, help });
   const tabs = (
     <footer>
       <nav role="tablist" aria-label="The end of the war">

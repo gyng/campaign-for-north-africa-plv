@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
-import { Briefing, CLOCKS, Campaigns, Sides, type Steps, Terms } from "./NewWar.tsx";
+import { Briefing, CLOCKS, Campaigns, Options, Sides, type Steps, Terms } from "./NewWar.tsx";
 
 const BOTH = ["campaign", "skirmish"] as const;
 const CODE = /[A-HJKMNP-Z2-9]{6}$/;
@@ -15,27 +15,31 @@ export function DuelPage({ picked, pick }: Steps) {
   const [code, setCode] = useState(invited);
   const [wrong, setWrong] = useState("");
   const [busy, setBusy] = useState(false);
+  /** The campaign whose options are open. */
+  const [options, setOptions] = useState<number | null>(null);
 
   if (duel.playing) return <AtWar />;
   if (duel.room) return <Lobby />;
   const open = async (scenario: number) => {
     setBusy(true);
     setWrong("");
-    const { clock, ruleset } = desk.terms(scenario);
+    const { clock, ruleset, help } = desk.terms(scenario);
     try {
-      await duel.open({ scenario, ruleset, side, strict: clock === 1, build: __BUILD__ });
+      await duel.open({ scenario, ruleset, help, side, strict: clock === 1, build: __BUILD__ });
     } catch (e) {
       setWrong(e instanceof TypeError ? "The room server does not answer." : (e as Error).message);
     }
     setBusy(false);
   };
   const problem = wrong || duel.over;
+  if (picked !== null && options === picked)
+    return <Options scenario={picked} onDone={() => setOptions(null)} />;
   if (picked !== null)
     return (
       <>
         <Briefing scenario={picked} />
         <Sides scenario={picked} value={side} onPick={setSide} />
-        <Terms scenario={picked} />
+        <Terms scenario={picked} onOpen={() => setOptions(picked)} />
         <Tip text="Either of you can stop the clock in a pausable war">
           <button className="big main" disabled={busy} onClick={() => void open(picked)}>
             Open a room
@@ -125,6 +129,7 @@ function Lobby() {
       </ul>
       <p className="dim">
         {CLOCKS[setup.strict ? 1 : 0].name}, {rulesets[setup.ruleset].name.toLowerCase()} rules
+        {setup.help > 0 && `, handicap for ${sides[setup.help - 1]}`}
       </p>
       {!here && (
         <div className="invite">

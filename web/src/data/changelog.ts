@@ -14,6 +14,24 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.68",
+    date: "2026-12-26",
+    title: "A calmer new game page, and a handicap",
+    summary:
+      "The new game page shows the two sides, the difficulty and Start. All else is behind one line. One side can have a handicap in its favour.",
+    kinds: {
+      New: [
+        "Handicap: the side that has it loses less in fights and recovers faster. It works against the computer and between two players, and goes into links and saves.",
+      ],
+      Art: [
+        "The new game page is laid out again: a card for each side with its goal and its countries, one row for the difficulty, and a page of its own for the rules, the clock, the enemy general and the handicap.",
+        "Where a campaign comes from is in the (i) beside its dates.",
+        "The small book and (i) icons stand level with the text beside them.",
+      ],
+      Balance: ["Campaigns need no longer come out even. Where the real one was lopsided, it may lean."],
+    },
+  },
+  {
     version: "0.67",
     date: "2026-12-26",
     title: "Commanders with more than one side to them",

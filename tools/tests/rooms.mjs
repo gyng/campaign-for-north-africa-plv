@@ -258,4 +258,4 @@ export async function page({ storage = new Map(), trip = () => 20 } = {}) {
   };
   return p;
 }
-export const SETUP = { scenario: 0, ruleset: 0, side: 1, strict: false, build: __BUILD__ };
+export const SETUP = { scenario: 0, ruleset: 0, help: 0, side: 1, strict: false, build: __BUILD__ };

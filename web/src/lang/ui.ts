@@ -17,13 +17,7 @@ export const UI: Record<string, Row> = {
   About: ["Informazioni", "Über das Spiel", "Об игре", "このゲームについて", "關於"],
   "More games": ["Altri giochi", "Weitere Spiele", "Другие игры", "ほかのゲーム", "更多遊戲"],
   Share: ["Condividi", "Teilen", "Поделиться", "共有", "分享"],
-  "Link copied": [
-    "Link copiato",
-    "Link kopiert",
-    "Ссылка скопирована",
-    "リンクをコピーしました",
-    "已複製連結",
-  ],
+  Copied: ["Copiato", "Kopiert", "Скопировано", "コピーしました", "已複製"],
   "Link to copy": [
     "Link da copiare",
     "Link zum Kopieren",

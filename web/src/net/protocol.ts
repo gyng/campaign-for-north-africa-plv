@@ -22,6 +22,8 @@ export const [PING, PONG] = ["ping", "pong"];
 export type Setup = {
   scenario: number;
   ruleset: number;
+  /** The side with a handicap in its favour, from 1. 0 is nobody. */
+  help: number;
   /** Full real time: no pause and one speed. */
   strict: boolean;
   /** The side of the player who opened the room. */
