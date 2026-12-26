@@ -1,0 +1,29 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `field` is who led the army for them.
+# Photographs are in photos.toml.
+
+# After the order of battle in Wikipedia and its articles on the people, and The German Campaigns in the Balkans (1953). Ranks are
+# those of May 1941. Where we found no first name or no rank, a unit has nobody here.
+[people.crete]
+axis = { name = "Kurt Student", rank = "General", field = "Julius Ringel, 5th Mountain Division, from 22 May" }
+sturm1 = { name = "Walter Koch", rank = "Major" }
+sturm2 = { name = "Edgar Stentzler", rank = "Major" }
+sturm3 = { name = "Otto Scherber", rank = "Major" }
+sturm4 = { name = "Walter Gericke", rank = "Captain" }
+fjr3i = { name = "Friedrich von der Heydte", rank = "Captain" }
+fjr3iii = { name = "Ludwig Heilmann", rank = "Major" }
+fjr2i = { name = "Hans Kroh", rank = "Major" }
+fjr2hq = { name = "Alfred Sturm", rank = "Colonel" }
+fjr1i = { name = "Erich Walther", rank = "Major" }
+fjr1iii = { name = "Karl-Lothar Schulz", rank = "Major" }
+ramcke = { name = "Bernhard Ramcke", rank = "Colonel" }
+
+commonwealth = { name = "Bernard Freyberg", rank = "Major General", field = "Edward Puttick, 2nd New Zealand Division" }
+nz22 = { name = "Leslie Andrew", rank = "Lieutenant Colonel" }
+nz23 = { name = "Douglas Leckie", rank = "Lieutenant Colonel" }
+nz21 = { name = "John Allen", rank = "Lieutenant Colonel" }
+nz28 = { name = "George Dittmer", rank = "Lieutenant Colonel" }
+nz18 = { name = "John Gray", rank = "Lieutenant Colonel" }
+nzcomp = { name = "Howard Kippenberger", rank = "Colonel" }
+aus21 = { name = "Ian Campbell", rank = "Lieutenant Colonel" }
+aus24 = { name = "Ivan Dougherty", rank = "Lieutenant Colonel" }
+layforce = { name = "Robert Laycock", rank = "Colonel" }

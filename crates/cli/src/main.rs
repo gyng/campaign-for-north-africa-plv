@@ -50,6 +50,13 @@ fn both(seed: u32, scene: Scene) -> Game {
     let mut g = Game::of(seed, scene.0, scene.1);
     g.help = scene.2;
     g.computer = [true, true];
+    // With `IDLE=0` or `IDLE=1` before the command that side gives no orders. Who does nothing should seldom win.
+    let idle = std::env::var("IDLE")
+        .ok()
+        .and_then(|s| s.parse::<usize>().ok());
+    if let Some(on) = idle.and_then(|side| g.computer.get_mut(side)) {
+        *on = false;
+    }
     g
 }
 
@@ -472,6 +479,8 @@ struct Run {
     /// Those of them that were fought for a quarter of a city.
     streets: u32,
     lost: u32,
+    /// Points of men that ships took away.
+    away: f32,
     gave: u32,
     dry: u32,
     /// When a town last changed hands, and how many times one did.
@@ -520,6 +529,7 @@ fn war(seed: u32, scene: Scene) -> Run {
         rounds,
         streets,
         lost,
+        away: g.away().iter().sum(),
         gave,
         dry,
         last,
@@ -577,8 +587,9 @@ fn sweep(n: u32, scene: Scene) {
     let runs = many(n, |seed| war(seed, scene));
     for (seed, r) in (1..).zip(&runs) {
         println!(
-            "seed {seed:3} result {:+} at {:2}  rounds {:4} streets {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}",
-            r.over, r.stage, r.rounds, r.streets, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" ")
+            "seed {seed:3} result {:+} at {:2}  rounds {:4} streets {:4} destroyed {:2} surrendered {:2} shortages {:3} towns {:2} last {:4.1}  Axis holds {}{}",
+            r.over, r.stage, r.rounds, r.streets, r.lost, r.gave, r.dry, r.taken, r.last, r.held.join(" "),
+            if r.away > 0.0 { format!(". Away {:.0}", r.away) } else { String::new() }
         );
     }
     let count = |v: i32| runs.iter().filter(|r| r.over == v).count();

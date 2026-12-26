@@ -1,0 +1,58 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"Matilda" = "matilda"
+"Light Tank Mk VI" = "mk6"
+"Panzer II" = "panzer2"
+
+# Parachutists first. They came with folding carts, and took lorries on the island.
+# The ships of each squadron, the first one ahead. The destroyers are drawn as the ones we have, which are Japanese.
+[squadron]
+forced = ["danae", "danae", "destroyer"]
+forcec = ["danae", "danae", "destroyer"]
+escort = ["destroyer"]
+
+[[force]]
+nation = "german"
+truck = "mules"
+gun = "mountain75"
+at = "pak36"
+car = "beiwagen"
+man = "para"
+supply = "mules"
+fighter = "bf109"
+bomber = "stuka"
+
+drop = "ju52"
+
+[[force]]
+nation = "german"
+named = "Mountain|100th|85th|141st"
+man = "jaeger"
+
+[[force]]
+nation = "german"
+named = "Motorcycle|Tanks"
+truck = "opel"
+man = "axis"
+
+# Creforce had left its lorries and most of its guns in Greece. Many of the guns here were Italian ones from the desert.
+[[force]]
+nation = "commonwealth"
+truck = "cmp"
+gun = ["french75", "bofors"]
+at = "pounder2"
+car = "carrier"
+man = "tommy"
+supply = ["cmp", "mules"]
+fighter = "hurricane"
+bomber = "blenheim"
+
+[[force]]
+nation = "commonwealth"
+people = "greek"
+truck = "mules"
+gun = "mountain75"
+man = "tommy"

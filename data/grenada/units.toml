@@ -1,0 +1,22 @@
+# What had tracks, rated to fit beside the tanks of the other theatres. The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 2
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Five of them came ashore at Grand Mal with thirteen amphibious tractors. The guns and the armour are rated as in the Gulf.
+[tank.m60a1]
+name = "M60A1"
+gun = 11
+armour = 9
+attack = 8
+defence = 7
+fuel = 1.5
+wear = 0.6

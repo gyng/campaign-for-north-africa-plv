@@ -1,0 +1,14 @@
+# The photographs of these people, all free to use. The files are in web/public/people. We found no free photograph of the
+# others on Commons.
+
+[photo."Joseph Metcalf III"]
+file = "metcalf.webp"
+credit = "US Navy"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Joseph_Metcalf_III.JPEG"
+
+[photo."George A. Crocker"]
+file = "crocker.webp"
+credit = "US Army / National Archives"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Brigadier_General_George_Crocker,_US_Army.jpg"

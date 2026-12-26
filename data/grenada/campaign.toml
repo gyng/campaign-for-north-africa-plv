@@ -1,0 +1,730 @@
+# From the landings at dawn on 25 October 1983 to the evening of the 29th, when the head of the military council was caught. All of it is new.
+# Read: Richard W. Stewart, Operation Urgent Fury: The Invasion of Grenada (US Army Center of Military History, 2008); C. Hanson, Grenada, 1983
+# (Marine Corps Association); the articles in Wikipedia on the invasion, on the People's Revolutionary Army and on the Caribbean Peace Force; an
+# article in Air & Space Forces Magazine (November 2012); and Fidel Castro's statement of 26 October 1983.
+# A point is about twenty men, two light guns or mortars, or two vehicles. What we read gives the whole strength of the People's
+# Revolutionary Army on that morning, 463 men with 257 of the militia and 58 members of the party, but not where each company was. How they are
+# divided here is our guess, and so are all morale and tons.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [0, 0]
+# The end of the rains: sun, and showers that pass.
+weather = [0.78, 0, 0, 0.22]
+seasons = []
+dug = [0, 0]
+sit = [0, 20]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = true
+men = 20
+
+[scenario.grenada]
+name = "Grenada 1983"
+line = "Reach the students and the Governor-General in time."
+about = "American and Caribbean troops land at both ends of the island. Nobody doubts who is stronger. What counts is how soon, and at what price."
+from = "1983-10-25"
+to = "1983-10-29"
+stages = 20
+goal = ["Reach the students by noon on the 28th and the Governor-General by the 27th, and take St George's", "Delay them, make them pay, and still hold the forts at the end"]
+axis = ["govhouse"]
+results = [
+  ["salines", "stgeorges", "frederick", "calivigny", "pearls", "after students", "after scoon", "without price", "without hospital"],
+  ["salines", "stgeorges", "frederick", "after students", "after scoon", "without price"],
+  ["salines", "stgeorges", "frederick", "trueblue", "grandanse", "after students", "after scoon", "without heavy"],
+  ["salines", "frederick", "trueblue", "grandanse"],
+  ["salines"]]
+endings = ["The students and the Governor-General were reached in time, the forts have fallen, and few were lost on the way.",
+  "The students and the Governor-General were reached in time, and St George's is taken.",
+  "St George's is taken, and the students and the Governor-General were reached in time, but at a high price.",
+  "The Coalition holds the airfield and Fort Frederick, but not all that it came for.",
+  "The Coalition holds the airfield. The council still sits in its forts.",
+  "The landing has failed."]
+trucks = [16, 6]
+wings = [4, 0]
+helis = [18, 0]
+heli_trucks = 0.5
+# ZU-23s, quadruple machine guns and heavy machine guns. How many is not certain.
+flak = [0, 14]
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# The 82nd Airborne came as soon as an aircraft could land. If the runway is not taken, they have to jump.
+[event.grenada.runway]
+when = ["stage 0.6", "holds 0 salines"]
+does = ["send caribbean jamaica bn2 bn3 guns319 bn505 bn508 crangers"]
+tell = "The runway at Point Salines is clear, and the first transport aircraft lands."
+head = "First transports land at Point Salines"
+at = "salines"
+good = 0
+[event.grenada.jump]
+when = ["stage 4.5", "without runway"]
+does = ["send caribbean jamaica bn2 bn3 guns319 bn505 bn508 crangers"]
+tell = "The runway at Point Salines is still under fire. The 82nd Airborne will jump."
+head = "Paratroopers to jump at Point Salines"
+at = "salines"
+good = 1
+# Nobody who made the plan knew that the school had more than one place.
+[event.grenada.trueblue]
+when = ["holds 0 trueblue"]
+tell = "138 students are safe at True Blue. They say that more of them are at Grand Anse."
+head = "138 students reached at True Blue"
+at = "trueblue"
+good = 0
+[event.grenada.grandanse]
+when = ["holds 0 grandanse"]
+tell = "More than 200 students are safe at Grand Anse. They tell of a third place, at Lance aux Épines."
+head = "Students at Grand Anse reached"
+at = "grandanse"
+good = 0
+[event.grenada.students]
+when = ["holds 0 trueblue grandanse lanceauxepines", "without late"]
+tell = "All three places where students live have been reached."
+head = "All students reached"
+at = "lanceauxepines"
+good = 0
+[event.grenada.late]
+when = ["stage 14", "without students"]
+tell = "It is noon on the 28th, and some of the students have still not been reached."
+head = "Students still cut off"
+at = "grandanse"
+good = 1
+# The radio transmitter, the prison and Fort Rupert were raided on the first morning. All three raids failed in the end.
+[event.grenada.raids]
+when = ["stage 0.3"]
+does = ["helis 0 -4"]
+tell = "Helicopters with special forces are shot at over Richmond Hill and turn back. One has crashed, and a pilot is dead."
+head = "Raid on Richmond Hill Prison fails"
+at = "richmond"
+good = 1
+[event.grenada.cobras]
+when = ["stage 1.6", "without forts"]
+does = ["helis 0 -2"]
+tell = "Two Marine Cobras are shot down near Fort Frederick. Three of the four men in them die."
+head = "Two Cobras shot down"
+at = "frederick"
+good = 1
+# On 25 October. Whoever sends few aircraft on strikes over the forts does not have it happen.
+[event.grenada.hospital]
+when = ["stage 1.8", "without forts", "wings 0 strikes 1.9"]
+tell = "Aircraft sent against Fort Frederick have hit the mental hospital beside it. Eighteen patients are dead."
+head = "Hospital bombed by mistake"
+at = "frederick"
+good = 2
+[event.grenada.forts]
+when = ["holds 0 frederick"]
+tell = "Fort Frederick, the headquarters of the army, is taken."
+head = "Fort Frederick taken"
+at = "frederick"
+good = 0
+[event.grenada.scoon]
+when = ["stage 4.5", "holds 0 govhouse queenspark or holds 0 govhouse stgeorges", "without scoonlate"]
+does = ["recall seals"]
+tell = "Sir Paul Scoon, the Governor-General, his wife and nine others are flown out to the Guam."
+head = "Governor-General is safe"
+at = "govhouse"
+good = 0
+[event.grenada.taken]
+when = ["lost 0 govhouse", "without scoon"]
+tell = "Government House is in the hands of the army again, and the Governor-General with it."
+head = "Government House retaken"
+at = "govhouse"
+good = 1
+[event.grenada.scoonlate]
+when = ["stage 8", "without scoon"]
+tell = "Nobody has got through to the Governor-General for two days."
+head = "Governor-General still cut off"
+at = "govhouse"
+good = 1
+# "The few remaining senior officers agreed to pass the word to lay down their arms and return home", a captured major said of the
+# night when the tanks came ashore north of the capital. By the 27th most of the army was gone.
+[event.grenada.home]
+when = ["stage 5", "holds 0 queenspark"]
+does = ["harm 1 stgeorges 0.6", "harm 1 frederick 0.4", "harm 1 calivigny 0.6", "recall grenvillemil westmil"]
+tell = "Tanks are north of the capital. Officers tell their men to go home, and many take off their uniforms."
+head = "Many Grenadian soldiers go home"
+at = "stgeorges"
+good = 0
+# By the 27th most who had not been taken had gone home. The Marines walked into the last forts without a fight.
+[event.grenada.melt]
+when = ["stage 8", "after home"]
+does = ["harm 1 stgeorges 0.6", "harm 1 frederick 0.4", "harm 1 calivigny 0.5", "harm 1 govhouse 0.3", "recall northmil davidmil park"]
+tell = "More of the army goes home in the night. Weapons and uniforms lie beside the roads."
+head = "Army melts away"
+at = "frederick"
+good = 0
+# The Cubans in the camp gave up at half past eight on the 26th.
+[event.grenada.cubans]
+when = ["stage 4.5", "holds 0 camp"]
+does = ["recall cubans1 cubans2"]
+tell = "The Cubans at the airfield lay down their weapons. Most of them are builders."
+head = "Cubans at the airfield give up"
+at = "camp"
+good = 0
+# What it cost. The real losses were 19 dead and 116 wounded, of some 6,000 on the ground.
+[event.grenada.price]
+when = ["beaten 0 0.045"]
+tell = "The losses are much higher than Washington had expected."
+head = "Losses higher than expected"
+good = 1
+[event.grenada.heavy]
+when = ["beaten 0 0.06"]
+tell = "Congress wants to know why so many have died on so small an island."
+head = "Questions in Congress over losses"
+good = 1
+# The militia was called up by radio. Of more than a thousand, 257 came.
+[event.grenada.militia]
+when = ["stage 1"]
+tell = "The radio calls the militia to arms. Few of them come."
+head = "Militia called up"
+at = "beausejour"
+good = 0
+
+# Ships that lay off the island. The numbers are our estimates.
+[squadron.grenada.guam]
+name = "Amphibious group"
+short = "Guam"
+side = 0
+guns = 4
+flak = 2
+hull = 60
+speed = 60
+home = "@-61.575,12.15"
+[squadron.grenada.gunline]
+name = "Destroyers"
+short = "DD"
+side = 0
+guns = 8
+flak = 2
+hull = 40
+speed = 60
+home = "@-61.8,11.975"
+[squadron.grenada.independence]
+name = "Carrier group"
+short = "CV"
+side = 0
+guns = 4
+flak = 4
+hull = 90
+speed = 60
+home = "@-61.835,12.21"
+
+# --- Supplies: fuel, ammunition, stores, water. Places and tons are our guesses. ---
+[stock.grenada.salines]
+side = 0
+base = "air"
+at = "@-61.798,12.0035"
+goods = [10, 40, 20, 20]
+[stock.grenada.pearls]
+side = 0
+base = "air"
+at = "@-61.6075,12.139"
+goods = [10, 30, 15, 15]
+[stock.grenada.grandmal]
+side = 0
+base = "beach"
+at = "@-61.7555,12.0745"
+goods = [10, 25, 10, 10]
+[stock.grenada.rupert]
+side = 1
+base = "field"
+at = "rupert"
+goods = [5, 20, 15, 20]
+[stock.grenada.frederick]
+side = 1
+base = "field"
+at = "frederick"
+goods = [10, 50, 20, 20]
+# Behind a fence at Frequente lay arms and ammunition for six battalions.
+[stock.grenada.frequente]
+side = 1
+base = "field"
+at = "frequente"
+goods = [10, 80, 20, 20]
+[stock.grenada.camp]
+side = 1
+base = "field"
+at = "camp"
+goods = [10, 15, 15, 20]
+[stock.grenada.calivigny]
+side = 1
+base = "field"
+at = "calivigny"
+goods = [8, 30, 12, 15]
+[stock.grenada.grenville]
+side = 1
+base = "field"
+at = "grenville"
+goods = [4, 10, 8, 10]
+[stock.grenada.etang]
+side = 1
+base = "field"
+at = "etang"
+goods = [4, 15, 8, 10]
+
+# --- From the air at Point Salines: the Rangers, then the 82nd Airborne Division, Trobaugh. ---
+
+# Taylor. They jumped from about 150 metres at 05:30, with vehicles on the runway below them.
+[unit.grenada.rangers1]
+name = "1st Battalion, 75th Rangers"
+short = "1/75"
+side = 0
+nation = "american"
+kind = "foot"
+force = [12, 0, 0.5, 0.5, 0]
+morale = 4
+at = "@-61.7975,12.0035"
+lift = true
+aim = "calliste"
+
+# Hagler. On the 26th Marine helicopters took it to Grand Anse, and on the 27th the Army took it to Calivigny.
+[unit.grenada.rangers2]
+name = "2nd Battalion, 75th Rangers"
+short = "2/75"
+side = 0
+nation = "american"
+kind = "foot"
+force = [12, 0, 0.5, 0.5, 0]
+morale = 4
+at = "@-61.7975,12.0035"
+lift = true
+aim = "grandanse"
+
+# It had flown to Richmond Hill with the special forces.
+[unit.grenada.crangers]
+name = "C Company, 1st Rangers"
+short = "C/75"
+side = 0
+nation = "american"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = 4
+size = 1
+at = "salines"
+lift = true
+waits = true
+stage = 4
+
+# Hamilton. The first of them landed at 14:05 on the 25th.
+[unit.grenada.bn2]
+name = "2nd Battalion, 325th Infantry"
+short = "2/325"
+side = 0
+nation = "american"
+kind = "foot"
+force = [26, 0, 1, 1, 0]
+morale = 3
+at = "salines"
+size = 3
+lift = true
+waits = true
+stage = 3
+aim = "frequente"
+
+# Raines. It was there early on the 26th.
+[unit.grenada.bn3]
+name = "3rd Battalion, 325th Infantry"
+short = "3/325"
+side = 0
+nation = "american"
+kind = "foot"
+force = [24, 0, 1, 1, 0]
+morale = 3
+at = "salines"
+size = 3
+lift = true
+waits = true
+stage = 5
+aim = "belmont"
+
+# Howitzers of 105 mm, and some of the 320th with them.
+[unit.grenada.guns319]
+name = "319th Field Artillery"
+short = "319 FA"
+side = 0
+nation = "american"
+kind = "foot"
+force = [2, 0, 6, 0, 0]
+morale = 2
+size = 1
+at = "salines"
+lift = true
+waits = true
+stage = 5
+
+# Crocker. On the 28th it found the students at Lance aux Épines.
+[unit.grenada.bn505]
+name = "1st Battalion, 505th Infantry"
+short = "1/505"
+side = 0
+nation = "american"
+kind = "foot"
+force = [24, 0, 1, 1, 0]
+morale = 3
+at = "salines"
+size = 3
+lift = true
+waits = true
+stage = 9
+aim = "lanceauxepines"
+
+# Four battalions of the 3rd Brigade came between the 26th and the 28th. Two stand for them here.
+[unit.grenada.bn508]
+name = "1st Battalion, 508th Infantry"
+short = "1/508"
+side = 0
+nation = "american"
+kind = "foot"
+force = [24, 0, 1, 1, 0]
+morale = 3
+at = "salines"
+size = 3
+lift = true
+waits = true
+stage = 11
+aim = "calivigny"
+
+# --- The Caribbean Peace Force: Lewis, of Barbados. They were to guard, not to attack. ---
+
+# About 150 men.
+[unit.grenada.jamaica]
+name = "Jamaica Defence Force company"
+short = "JDF"
+side = 0
+nation = "jamaican"
+kind = "foot"
+force = [7, 0, 0, 0, 0]
+morale = 1
+size = 1
+at = "salines"
+lift = true
+waits = true
+stage = 2
+posts = ["0 salines"]
+
+# A platoon of Barbados, a squad of Antigua, and police of Dominica, St Lucia, St Vincent, St Kitts and Barbados.
+[unit.grenada.caribbean]
+name = "Barbados and Eastern Caribbean contingent"
+short = "CPF"
+side = 0
+nation = "barbadian"
+kind = "foot"
+force = [6, 0, 0, 0, 0]
+morale = 0
+size = 1
+at = "salines"
+lift = true
+waits = true
+stage = 2
+posts = ["0 salines", "3 trueblue"]
+
+# --- 22nd Marine Amphibious Unit: Faulkner. Battalion Landing Team 2/8: Smith. ---
+
+# It landed south of Pearls by helicopter at 05:20.
+[unit.grenada.echo]
+name = "E Company, 8th Marines"
+short = "E/8"
+side = 0
+nation = "american"
+kind = "foot"
+force = [9, 0, 0.5, 0.5, 0]
+morale = 4
+at = "@-61.615,12.134"
+lift = true
+aim = "pearls"
+
+# Grenville by half past six, and in the night by helicopter to Grand Mal.
+[unit.grenada.fox]
+name = "F Company, 8th Marines"
+short = "F/8"
+side = 0
+nation = "american"
+kind = "foot"
+force = [9, 0, 0.5, 0.5, 0]
+morale = 4
+at = "@-61.6275,12.1285"
+lift = true
+aim = "grenville"
+
+# Dobson. It came ashore at Grand Mal at 19:00, with five tanks and thirteen amphibious tractors.
+[unit.grenada.golf]
+name = "G Company, 8th Marines"
+short = "G/8"
+side = 0
+nation = "american"
+kind = "armour"
+force = [10, 2.5, 0.5, 0.5, 0]
+morale = 4
+at = "@-61.7555,12.0745"
+tank = "m60a1"
+lift = true
+stage = 3
+aim = "queenspark"
+
+# The gunners of the landing team, who went ashore as riflemen.
+[unit.grenada.battery]
+name = "H Battery, 10th Marines"
+short = "H/10"
+side = 0
+nation = "american"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = 2
+size = 1
+at = "@-61.7555,12.0745"
+lift = true
+stage = 9
+posts = ["0 grandmal"]
+
+# Twenty-two men. They had no weapon against armour, and called for aircraft.
+[unit.grenada.seals]
+name = "Navy SEALs at Government House"
+short = "SEAL"
+side = 0
+nation = "american"
+kind = "foot"
+force = [1.1, 0, 0, 0, 0]
+morale = 5
+size = 1
+at = "govhouse"
+posts = ["0 govhouse"]
+
+# --- The People's Revolutionary Army: Austin. ---
+
+# BTR-60s. They had shut in Government House by the middle of the morning.
+[unit.grenada.motor]
+name = "Motorized Company"
+short = "Mot"
+side = 1
+nation = "grenadian"
+kind = "recon"
+force = [2, 0, 0, 0, 3]
+morale = 1
+at = "@-61.7385,12.0635"
+aim = "govhouse"
+
+# Three BTR-60s drove at the airfield at 15:30 on the first day.
+[unit.grenada.section]
+name = "Motorized Company, southern section"
+short = "Mot 2"
+side = 1
+nation = "grenadian"
+kind = "recon"
+force = [1, 0, 0, 0, 1.5]
+morale = 1
+size = 1
+at = "frequente"
+aim = "trueblue"
+
+# Layne. The headquarters since the 19th.
+[unit.grenada.frederick]
+name = "Fort Frederick garrison"
+short = "Fred"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [5, 0, 1, 0.5, 0]
+morale = 1
+at = "frederick"
+posts = ["0 frederick"]
+
+# ZU-23s and heavy machine guns beside the fort and the prison.
+[unit.grenada.flakhill]
+name = "Anti-aircraft guns on Richmond Hill"
+short = "AA"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [1.5, 0, 1, 1.5, 0]
+morale = 2
+size = 1
+at = "richmond"
+posts = ["0 richmond"]
+
+[unit.grenada.rupert]
+name = "Fort Rupert garrison"
+short = "Rup"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [3, 0, 0.5, 0.5, 0]
+morale = 0
+at = "rupert"
+posts = ["0 rupert"]
+
+[unit.grenada.capital]
+name = "St George's company"
+short = "St G"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [5, 0, 0.5, 0.5, 0]
+morale = 0
+at = "stgeorges"
+posts = ["0 stgeorges"]
+
+[unit.grenada.park]
+name = "Queen's Park platoon"
+short = "QP"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [2, 0, 0, 0.3, 0]
+morale = 0
+size = 1
+at = "queenspark"
+posts = ["0 queenspark"]
+
+[unit.grenada.salinesguns]
+name = "Anti-aircraft guns at Point Salines"
+short = "AA S"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [1.5, 0, 1, 1.5, 0]
+morale = 1
+size = 1
+at = "@-61.781,12.0105"
+posts = ["0 camp"]
+
+# It stood by the road behind the beach, not in the buildings of the school.
+[unit.grenada.south]
+name = "Grand Anse platoon"
+short = "GA"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [2.5, 0, 0, 0.3, 0]
+morale = -1
+size = 1
+at = "belmont"
+posts = ["0 belmont"]
+
+# The barracks were thought to be full. When the Rangers came on the 27th they were nearly empty.
+[unit.grenada.calivigny]
+name = "Calivigny company"
+short = "Cal"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [6, 0, 0.5, 0.5, 0]
+morale = 0
+at = "calivigny"
+posts = ["0 calivigny"]
+
+# Two heavy machine guns on the hills, and a guard who ran when the Marines came through the fence.
+[unit.grenada.pearls]
+name = "Pearls airport guard"
+short = "Prl"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [1.5, 0, 0, 0.5, 0]
+morale = -1
+size = 1
+at = "pearls"
+posts = ["0 pearls"]
+
+# --- The People's Revolutionary Militia. ---
+
+[unit.grenada.grenvillemil]
+name = "Grenville militia"
+short = "Mil G"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [1.5, 0, 0, 0, 0]
+morale = -3
+size = 1
+at = "grenville"
+posts = ["0 grenville"]
+
+[unit.grenada.westmil]
+name = "Gouyave militia"
+short = "Mil W"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = -3
+size = 1
+at = "gouyave"
+posts = ["0 gouyave", "4 grandmal"]
+
+[unit.grenada.northmil]
+name = "Sauteurs militia"
+short = "Mil N"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [2, 0, 0, 0, 0]
+morale = -3
+size = 1
+at = "sauteurs"
+posts = ["0 sauteurs"]
+
+[unit.grenada.davidmil]
+name = "St David's militia"
+short = "Mil D"
+side = 1
+nation = "grenadian"
+kind = "foot"
+force = [2.5, 0, 0, 0, 0]
+morale = -3
+size = 1
+at = "stdavids"
+posts = ["0 stdavids", "3 etang"]
+
+# --- The Cubans: Tortoló. Their orders were to defend their camps if they were attacked, and not to stop the students from leaving. ---
+
+# Builders, nearly all of them reservists. Colonel Tortoló had come by air on the 24th.
+[unit.grenada.cubans1]
+name = "Cuban workers at the airfield"
+short = "Cu 1"
+side = 1
+nation = "cuban"
+kind = "foot"
+force = [7, 0, 0.5, 0.5, 0]
+morale = -1
+at = "@-61.7795,12.0065"
+posts = ["0 camp"]
+
+[unit.grenada.cubans2]
+name = "Cuban workers at the camp"
+short = "Cu 2"
+side = 1
+nation = "cuban"
+kind = "foot"
+force = [9, 0, 0.5, 0.5, 0]
+morale = -1
+at = "camp"
+posts = ["0 camp"]
+
+[unit.grenada.cubans3]
+name = "Cuban workers at Frequente"
+short = "Cu 3"
+side = 1
+nation = "cuban"
+kind = "foot"
+force = [5, 0, 0.3, 0.3, 0]
+morale = -1
+at = "calliste"
+posts = ["0 calliste", "4 frequente"]
+
+# About forty instructors.
+[unit.grenada.advisers]
+name = "Cuban military advisers"
+short = "Cu Adv"
+side = 1
+nation = "cuban"
+kind = "foot"
+force = [2, 0, 0, 0.3, 0]
+morale = 2
+size = 1
+at = "frequente"
+posts = ["0 frequente"]

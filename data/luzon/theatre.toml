@@ -81,6 +81,8 @@ open = [true, false]
 # The Philippine Army was ten weeks old, and many of its officers could not speak the language of their men.
 delay = [2.5, 5]
 nerve = [0.15, 0.8]
+# He left little to guard what he had taken.
+guard = [0.55, 1]
 # Homma sent all he had to the front and left a few companies behind it.
 garrison = 20
 

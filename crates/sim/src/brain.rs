@@ -506,8 +506,11 @@ impl Game {
                 let need = 1.0 + self.fresh(t);
                 (
                     t,
-                    need * ((threat * 1.1 + 45.0 * near) * bent.need * (worth / 10.0).max(0.4))
-                        .max(least),
+                    need * ((threat * 1.1 + 45.0 * near)
+                        * bent.need
+                        * rules().command.guard[side]
+                        * (worth / 10.0).max(0.4))
+                    .max(least),
                 )
             })
             .filter(|&(_, need)| need > 8.0)

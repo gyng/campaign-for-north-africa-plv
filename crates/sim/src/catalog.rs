@@ -21,11 +21,14 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" | "finnish" | "argentine" | "iraqi" | "emu" => nation,
+        | "northvietnamese" | "finnish" | "argentine" | "iraqi" | "emu" | "grenadian" => nation,
         // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
         // The Arab armies of 1991 fought beside the Americans, each with arms of its own: see the forces of that country.
         "egyptian" | "syrian" | "saudi" | "kuwaiti" => "american",
+        // The Caribbean Peace Force of 1983 came on American aircraft.
+        "jamaican" | "barbadian" => "american",
+        "cuban" => "grenadian",
         "nlf" => "northvietnamese",
         // The two German armies of the Cold War, each with the arms of its camp or of its own.
         "westgerman" => "german",

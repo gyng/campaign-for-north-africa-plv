@@ -1,5 +1,6 @@
 //! Sea battles: squadrons that meet, and what depends on who holds the water.
 use super::*;
+use cna_sim::data::SquadronRow;
 use cna_sim::squadron::Task;
 
 /// Luzon, where nobody moves unless told to, with the admirals quiet too.
@@ -37,7 +38,8 @@ fn sail(squadron: usize, task: Task, hex: usize) -> Command {
 fn only_a_campaign_that_lists_squadrons_has_them() {
     let with: Vec<(usize, bool)> = at_once(0..campaigns().count(), |i| {
         let g = Game::of(1, i, 0);
-        let listed = (rules().squadrons.iter()).any(|s| s.scenario == g.scenario);
+        let first = |s: &SquadronRow| s.scenario == g.scenario && s.stage == 0;
+        let listed = rules().squadrons.iter().any(first);
         (i, g.squadrons.is_empty() != listed)
     });
     assert!(with.iter().all(|w| w.1), "{with:?}");

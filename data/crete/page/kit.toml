@@ -1,0 +1,14 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia.
+
+[[kit]]
+nation = "german"
+guns = ["7.5 cm GebG 36", "7.5 cm Gebirgsgeschütz 36"]
+at = ["3.7 cm Pak 36", "3.7 cm Pak 36"]
+cars = ["BMW R75 with sidecar", "BMW R75"]
+
+[[kit]]
+nation = "commonwealth"
+guns = ["Italian and French 75 mm guns, and Bofors", "Bofors 40 mm L/60 gun"]
+at = ["2-pounder", "Ordnance QF 2-pounder"]
+cars = ["Bren carriers", "Universal Carrier"]

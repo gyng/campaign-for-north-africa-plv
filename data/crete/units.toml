@@ -1,0 +1,40 @@
+# Who fought on Crete. Strength is in points: about a hundred men, five tanks, or a battery of four guns. The units themselves
+# are in campaign.toml.
+[unit]
+tank = "none"
+size = 2
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Ratings are our estimates, set beside the desert ones. Those on Crete were worn out, and one could turn its turret only one way.
+[tank.matilda]
+name = "Matilda"
+gun = 6
+armour = 7
+attack = 4
+defence = 5
+fuel = 2.5
+wear = 2.5
+# Ten and more on Crete, with machine guns only.
+[tank.vickers]
+name = "Light Tank Mk VI"
+gun = 1
+armour = 2
+attack = 3
+defence = 2.5
+fuel = 1.5
+wear = 1.6
+[tank.panzer2]
+name = "Panzer II"
+gun = 3
+armour = 3
+attack = 3.5
+defence = 3
+fuel = 1.8
+wear = 1.1

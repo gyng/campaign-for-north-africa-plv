@@ -162,7 +162,7 @@ pub const ROUND: [&str; 9] = [
 pub const TOWN: [&str; 9] = [
     "hex", "x", "z", "side", "level", "ships", "grip", "rubble", "wheat",
 ];
-pub const HUD: [&str; 62] = [
+pub const HUD: [&str; 65] = [
     "tick",
     "stage",
     "part",
@@ -232,6 +232,10 @@ pub const HUD: [&str; 62] = [
     "mending",
     "flak",
     "foeFlak",
+    // Points of men of each side that ships have taken away, and whether ships lie off a town for them now.
+    "away0",
+    "away1",
+    "embarking",
 ];
 
 /// A unit in the film.
@@ -502,6 +506,8 @@ impl Views {
             flak(s),
             flak(1 - s),
         ]);
+        self.hud.extend(g.course.away_by_sea);
+        self.hud.push(!g.course.takes.is_empty() as u8 as f32);
         self.lay_out(g, side);
         self.at_sea(g, side);
         self.events.clear();

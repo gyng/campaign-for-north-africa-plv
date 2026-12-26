@@ -1,0 +1,116 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Olive clothes on both sides, so the vehicles of the People's Revolutionary Army are a little greyer.
+[dress.paint]
+american = "#5d6141"
+grenadian = "#66705a"
+
+# Fifty stars since 4 July 1960.
+[dress.flags]
+american = "fifty"
+
+[dress.uniform]
+american = "#6f7650"
+grenadian = "#7b7a55"
+
+# Grenada at the end of the rains: dark forest on steep hills, nutmeg and cocoa in groves, bananas and pasture on the lower
+# land, black rock, white beaches in the south-west, and a clear blue sea over sand.
+[land.volcano]
+water = { shallow = "#4fc0bd", deep = "#12557d", foam = "#f4f3ea" }
+ground = [
+  "#2f86a0",
+  "#8f9a55",
+  "#b9a271",
+  "#56713d",
+  "#3f5c36",
+  "#e0d2a8",
+  "#66804c",
+  "#86a350",
+  "#7f7462",
+  "#5f8f96",
+  "#33552d",
+  "#62803f",
+  "#8fae55",
+  "#5c8f98",
+]
+bounce = "#6a7446"
+[land.volcano.land]
+plainA = "#8fa552"
+plainB = "#769244"
+stonyA = "#b7a582"
+stonyB = "#8d7c5a"
+hillA = "#567a3c"
+hillB = "#6f8c46"
+duneA = "#ece0bd"
+duneB = "#d3c193"
+saltA = "#6f8257"
+saltB = "#566a42"
+fieldA = "#7f9f4b"
+fieldB = "#b9b25a"
+fieldC = "#5c7f42"
+rockA = "#8a8276"
+rockB = "#544c43"
+beachA = "#f1e6cb"
+scrubA = "#5f733c"
+greenA = "#4d6c38"
+roadA = "#77706a"
+trackA = "#93694a"
+streetA = "#c9a57c"
+[land.volcano.flora]
+palm = "#789a45"
+palmDry = "#a08a4c"
+trunk = "#75604a"
+juniper = "#46643a"
+olive = "#7a914c"
+thorn = "#8d8c51"
+stone = "#958a78"
+[land.volcano.town]
+walls = ["#f1ead8", "#e9c98a", "#a9cdd0", "#e6a893", "#f3eee2", "#b9d3a6", "#ddd6c4"]
+roof = "#a8553c"
+tile = "#b5432f"
+shade = "#4a3f35"
+mole = "#b5ab97"
+green = "#5b8571"
+iron = "#4d4e4c"
+[land.volcano.green]
+lie = [0.45, 0.45]
+rock = 1.05
+wooded = [0.95, 1.3]
+firs = 0
+bamboo = 0.12
+tilled = 0.34
+flooded = 0
+ripe = 0.1
+crops = [0.4, 0.62, 0.84]
+edges = 0.009
+groves = { rows = false, share = 0.2 }
+broad = 0.5
+spring = 13
+avenues = 0
+farms = 0.8
+seasons = false
+[land.volcano.green.colours]
+jungleA = "#2f5630"
+jungleB = "#6d8c42"
+woodA = "#48693a"
+woodB = "#8a9a4c"
+gloom = "#142618"
+groveA = "#567a3c"
+groveB = "#7f9a4a"
+riceA = "#7da649"
+riceB = "#a7ac58"
+riceC = "#7f9f45"
+bund = "#74804a"
+ploughed = "#8a6242"
+ditch = "#637a48"
+riverA = "#6f9a8c"
+riverB = "#3c6f6c"
+bank = "#948a5f"
+brook = "#5c8a80"
+[land.volcano.green.plots]
+wide = 6
+blocks = 8
+across = 7
+along = 4
+turned = 0.7
+bent = 0.3

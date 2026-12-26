@@ -1,0 +1,22 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+# The papers that were printed on the island then had other names.
+
+# These two report, and make no jokes: people of the villages died in this battle and were shot after it.
+[[paper]]
+side = 0
+style = "german"
+name = "Der Inselbericht"
+english = "The Island Report"
+motto = ["Nachrichten für die Truppe auf Kreta", "News for the troops on Crete"]
+price = ["Kostenlos an die Truppe", "Free to the troops"]
+over = ["Das Oberkommando gibt bekannt", "The High Command announces"]
+sober = true
+
+[[paper]]
+side = 1
+style = "british"
+name = "The Olive Grove Bulletin"
+motto = "For all ranks of Creforce"
+price = "One sheet, free. Please pass it on"
+over = "From headquarters"
+sober = true

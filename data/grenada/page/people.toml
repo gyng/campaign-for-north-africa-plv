@@ -1,0 +1,19 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `under` is whose orders they followed.
+# Photographs are in photos.toml.
+
+# After R. W. Stewart, Operation Urgent Fury (US Army, 2008), the article of the Marine Corps Association on Grenada, and the
+# articles in Wikipedia on the invasion, the People's Revolutionary Army and the Caribbean Peace Force. Units whose commander
+# they do not name are left out.
+[people.grenada]
+axis = { name = "Joseph Metcalf III", rank = "Vice Admiral" }
+rangers1 = { name = "Wesley B. Taylor Jr", rank = "Lieutenant Colonel" }
+rangers2 = { name = "Ralph L. Hagler Jr", rank = "Lieutenant Colonel" }
+bn2 = { name = "Jack L. Hamilton", rank = "Lieutenant Colonel", under = "Stephen Silvasy Jr, 2nd Brigade, 82nd Airborne Division" }
+bn3 = { name = "John W. Raines", rank = "Lieutenant Colonel", under = "Stephen Silvasy Jr, 2nd Brigade, 82nd Airborne Division" }
+bn505 = { name = "George A. Crocker", rank = "Lieutenant Colonel", under = "James T. Scott, 3rd Brigade, 82nd Airborne Division" }
+caribbean = { name = "Rudyard Lewis", rank = "Brigadier" }
+golf = { name = "Robert K. Dobson Jr", rank = "Captain", under = "Ray L. Smith, Battalion Landing Team 2/8" }
+commonwealth = { name = "Hudson Austin", rank = "General" }
+frederick = { name = "Ewart Layne", rank = "Lieutenant Colonel" }
+cubans1 = { name = "Pedro Tortoló Comas", rank = "Colonel" }
+cubans2 = { name = "Pedro Tortoló Comas", rank = "Colonel" }

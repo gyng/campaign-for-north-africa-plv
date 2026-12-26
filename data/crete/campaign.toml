@@ -1,0 +1,1220 @@
+# Crete, from the first gliders on 20 May 1941 to the last ships from Sfakia. All of it is new.
+# Who was there, who led it, when and where it came down: The German Campaigns in the Balkans, Spring 1941, part four (US Army, 1953),
+# and Wikipedia on the battle, on its order of battle, on Maleme, Rethymno, Heraklion and 42nd Street. Strengths of the battalions of Creforce
+# are the counts in that order of battle. Those of the Germans, all guns, all morale and all tons are our estimates.
+# A point is a hundred men, five tanks, or a battery of four guns. Stages go from midnight to noon and from noon to midnight.
+[scenario]
+origin = ""
+trucks_new = [0, 0]
+weather = [0.85, 0.15, 0, 0]
+seasons = []
+dug = [0, 6]
+sit = [0, 0]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = false
+men = 100
+[scenario.crete]
+kind = "campaign"
+name = "Crete"
+line = "Three airfields, and an army that came by air."
+about = "German parachutists drop on four places at once, and need one airfield before they run out of men. Hold the airfields, or get the garrison over the mountains to the ships."
+from = "1941-05-20"
+to = "1941-06-01"
+stages = 25
+# Freyberg's gift was for the battle that is planned beforehand: https://en.wikipedia.org/wiki/Bernard_Freyberg,_1st_Baron_Freyberg
+leads = [[], ["methodical", "caring"]]
+goal = ["Take the airfields and Suda, and let fewer than 10,000 men get away by sea", "Keep one airfield or Suda, or get 10,000 men away by sea"]
+axis = ["antikythera"]
+results = [["maleme", "suda", "2 of rethymno strip heraklion field", "not away 1 80"],
+  ["maleme", "suda", "1 of rethymno strip heraklion field", "not away 1 100"],
+  ["maleme", "suda", "not away 1 100"],
+  ["maleme", "1 of suda chania"],
+  ["1 of maleme strip field"]]
+endings = ["The whole island is taken, and few of its defenders got away.",
+  "The airfields and Suda are taken, and most of the garrison with them.",
+  "Suda and two of the airfields are taken. What is left of the garrison is cut off from its ships.",
+  "The Germans hold Maleme and Suda, but too many of the garrison got away, or still hold out in the east.",
+  "The Germans have an airfield, but not the harbour. Creforce holds.",
+  "No airfield fell. The landing has failed."]
+trucks = [6, 50]
+wings = [10, 0]
+
+# --- Day and night. The Luftwaffe had the days, and the Royal Navy the nights. It gets light at noon less six hours, and dark at midnight
+# less six. From the end of May the VIII Air Corps left for the east. ---
+[event.crete.night0]
+when = ["stage 1.5"]
+does = ["wings 0 1"]
+[event.crete.day1]
+when = ["stage 2.5"]
+does = ["wings 0 10"]
+[event.crete.night1]
+when = ["stage 3.5"]
+does = ["wings 0 1"]
+[event.crete.day2]
+when = ["stage 4.5"]
+does = ["wings 0 10"]
+[event.crete.night2]
+when = ["stage 5.5"]
+does = ["wings 0 1"]
+[event.crete.day3]
+when = ["stage 6.5"]
+does = ["wings 0 10"]
+[event.crete.night3]
+when = ["stage 7.5"]
+does = ["wings 0 1"]
+[event.crete.day4]
+when = ["stage 8.5"]
+does = ["wings 0 10"]
+[event.crete.night4]
+when = ["stage 9.5"]
+does = ["wings 0 1"]
+[event.crete.day5]
+when = ["stage 10.5"]
+does = ["wings 0 10"]
+[event.crete.night5]
+when = ["stage 11.5"]
+does = ["wings 0 1"]
+[event.crete.day6]
+when = ["stage 12.5"]
+does = ["wings 0 10"]
+[event.crete.night6]
+when = ["stage 13.5"]
+does = ["wings 0 1"]
+[event.crete.day7]
+when = ["stage 14.5"]
+does = ["wings 0 10"]
+[event.crete.night7]
+when = ["stage 15.5"]
+does = ["wings 0 1"]
+[event.crete.day8]
+when = ["stage 16.5"]
+does = ["wings 0 7"]
+[event.crete.night8]
+when = ["stage 17.5"]
+does = ["wings 0 1"]
+[event.crete.day9]
+when = ["stage 18.5"]
+does = ["wings 0 7"]
+[event.crete.night9]
+when = ["stage 19.5"]
+does = ["wings 0 1"]
+[event.crete.day10]
+when = ["stage 20.5"]
+does = ["wings 0 7"]
+[event.crete.night10]
+when = ["stage 21.5"]
+does = ["wings 0 1"]
+[event.crete.day11]
+when = ["stage 22.5"]
+does = ["wings 0 7"]
+[event.crete.night11]
+when = ["stage 23.5"]
+does = ["wings 0 1"]
+
+# --- What happens. ---
+[event.crete.second]
+when = ["stage 1"]
+tell = "A second wave of parachutists comes down at Rethymno and Heraklion, hours late and without its bombers."
+head = "Parachutists at Rethymno and Heraklion"
+at = "strip"
+good = 0
+[event.crete.maleme]
+when = ["holds 0 maleme", "stage 1"]
+does = ["trucks_new 0 4"]
+tell = "German troops hold the airfield at Maleme. Transport aircraft can land there now, under fire if they must."
+head = "Maleme airfield falls"
+at = "maleme"
+good = 0
+# The motor sailers of the 2nd flotilla were called back to Milos on the 22nd. Their battalion came by air.
+[event.crete.caiques]
+when = ["stage 3"]
+tell = "Fishing boats full of mountain troops are on their way from Milos to Maleme. British cruisers are looking for them."
+head = "Fishing boats sail for Crete"
+at = "antikythera"
+good = 2
+[event.crete.fleet]
+when = ["stage 5.5"]
+tell = "German aircraft attack the British fleet all day long. The cruisers Gloucester and Fiji and the destroyer Greyhound are sunk."
+head = "Two British cruisers sunk off Crete"
+good = 0
+# Kissamos, called Kastelli then, where the 1st Greek Regiment and people of the town held out until the 24th and in places the 26th.
+[event.crete.heraklion]
+when = ["stage 8.5", "holds 1 heraklion"]
+does = ["ruin 0.5 heraklion"]
+tell = "German bombers have laid much of Heraklion in ruins."
+head = "Heraklion bombed"
+at = "heraklion"
+good = 2
+[event.crete.chania]
+when = ["stage 9.5"]
+does = ["ruin 0.5 chania"]
+tell = "German bombers have set Chania on fire. Its people flee to the hills."
+head = "Chania burns"
+at = "chania"
+good = 2
+# Wavell gave the order on 27 May. Ships would come to Sfakia for four nights, and to Heraklion for one.
+[event.crete.ordered]
+when = ["stage 14.5", "lost 1 maleme"]
+tell = "Cairo orders the island given up. Ships will come by night, to Sfakia and once to Heraklion. The road there goes over the White Mountains."
+head = "Creforce told to leave Crete"
+at = "sfakia"
+good = 0
+[event.crete.ships8]
+when = ["stage 17.5", "after ordered"]
+does = ["take 1 sfakia 11", "take 1 heraklion 41"]
+tell = "The first ships are off Sfakia, and cruisers lie in the harbour of Heraklion."
+head = "Navy comes for the garrison"
+at = "sfakia"
+good = 1
+[event.crete.gone8]
+when = ["stage 18.5", "after ordered"]
+does = ["take 1 sfakia 0", "take 1 heraklion 0"]
+[event.crete.ships9]
+when = ["stage 19.5", "after ordered"]
+does = ["take 1 sfakia 60"]
+tell = "Cruisers and the landing ship Glengyle are off Sfakia. This is the largest night."
+head = "Large ships off Sfakia"
+at = "sfakia"
+good = 1
+[event.crete.gone9]
+when = ["stage 20.5", "after ordered"]
+does = ["take 1 sfakia 0"]
+[event.crete.ships10]
+when = ["stage 21.5", "after ordered"]
+does = ["take 1 sfakia 15"]
+tell = "Only two destroyers have reached Sfakia."
+head = "Two destroyers at Sfakia"
+at = "sfakia"
+good = 1
+[event.crete.gone10]
+when = ["stage 22.5", "after ordered"]
+does = ["take 1 sfakia 0"]
+[event.crete.ships11]
+when = ["stage 23.5", "after ordered"]
+does = ["take 1 sfakia 38"]
+tell = "The last ships are off Sfakia. Whoever is not on board by morning is left behind."
+head = "Last night at Sfakia"
+at = "sfakia"
+good = 1
+[event.crete.gone11]
+when = ["stage 24.5", "after ordered"]
+does = ["take 1 sfakia 0"]
+
+# --- Cretans with old rifles, captured ones, or none. How many there were is not known. ---
+[band.crete.kissamos]
+name = "People of Kissamos and Selino"
+side = 1
+at = "@23.73,35.42"
+stage = 1
+keen = 2.5
+[band.crete.chania]
+name = "People of the hills south of Chania"
+side = 1
+at = "@23.97,35.42"
+stage = 1
+keen = 2
+[band.crete.rethymno]
+name = "People of Rethymno"
+side = 1
+at = "@24.55,35.33"
+stage = 1
+keen = 2
+[band.crete.heraklion]
+name = "People of the Heraklion hills"
+side = 1
+at = "@25.08,35.27"
+stage = 1
+keen = 2.5
+
+# --- Ships. A light cruiser is about four points of guns, a destroyer one. Numbers are our estimates. ---
+# Glennie: the cruisers Dido, Orion and Ajax and four destroyers, in from the west by the Kythira Strait.
+[squadron.crete.forced]
+name = "Force D"
+short = "D"
+side = 1
+guns = 16
+flak = 1.2
+hull = 44
+speed = 55
+home = "@23.27,35.6"
+stage = 2
+leaves = 9
+# King: Naiad, Perth and Calcutta, then Carlisle, and four destroyers, in from the east by the Kasos Strait.
+[squadron.crete.forcec]
+name = "Force C"
+short = "C"
+side = 1
+guns = 14
+flak = 1.2
+hull = 40
+speed = 55
+home = "@25.42,35.62"
+stage = 1
+leaves = 8
+# The Italian torpedo boat Lupo, under Francesco Mimbelli.
+[squadron.crete.escort]
+name = "Convoy escort"
+short = "Lup"
+side = 0
+guns = 2
+flak = 0.3
+hull = 8
+speed = 36
+home = "antikythera"
+stage = 3
+leaves = 9
+
+# --- Supplies: fuel, ammunition, stores, water. ---
+[stock.crete.tavronitis]
+side = 0
+base = "air"
+at = "tavronitis"
+goods = [10, 140, 40, 20]
+[stock.crete.prison]
+side = 0
+base = "air"
+at = "@23.925,35.468"
+goods = [0, 110, 30, 20]
+[stock.crete.perivolia]
+side = 0
+base = "air"
+at = "@24.5,35.345"
+goods = [0, 60, 20, 10]
+[stock.crete.stavromenos]
+side = 0
+base = "air"
+at = "@24.65,35.375"
+goods = [0, 60, 20, 10]
+[stock.crete.gazi]
+side = 0
+base = "air"
+at = "@25.05,35.31"
+goods = [0, 70, 20, 10]
+[stock.crete.gournes]
+side = 0
+base = "air"
+at = "gournes"
+goods = [0, 90, 20, 10]
+[stock.crete.suda]
+side = 1
+base = "port"
+at = "suda"
+goods = [600, 1400, 900, 400]
+[stock.crete.chania]
+side = 1
+base = "field"
+at = "chania"
+goods = [150, 500, 300, 200]
+[stock.crete.dhaskaliana]
+side = 1
+base = "field"
+at = "@23.88,35.505"
+goods = [40, 260, 80, 60]
+[stock.crete.kissamos]
+side = 1
+base = "field"
+at = "kissamos"
+goods = [10, 60, 40, 40]
+[stock.crete.alikianos]
+side = 1
+base = "field"
+at = "alikianos"
+goods = [10, 70, 40, 40]
+[stock.crete.georgioupoli]
+side = 1
+base = "field"
+at = "georgioupoli"
+goods = [60, 150, 80, 60]
+[stock.crete.rethymno]
+side = 1
+base = "field"
+at = "rethymno"
+goods = [30, 180, 90, 60]
+[stock.crete.strip]
+side = 1
+base = "field"
+at = "@24.585,35.365"
+goods = [40, 260, 90, 60]
+[stock.crete.heraklion]
+side = 1
+base = "port"
+at = "heraklion"
+goods = [250, 900, 500, 300]
+[stock.crete.field]
+side = 1
+base = "field"
+at = "knossos"
+goods = [40, 260, 100, 80]
+[stock.crete.sfakia]
+side = 1
+base = "field"
+at = "sfakia"
+goods = [20, 80, 120, 60]
+[stock.crete.askifou]
+side = 1
+base = "field"
+at = "askifou"
+goods = [20, 80, 60, 40]
+[stock.crete.tymbaki]
+side = 1
+base = "field"
+at = "tymbaki"
+goods = [40, 120, 60, 40]
+
+# --- Creforce first, so that it is there when the first parachutists come down. 2nd New Zealand Division: Puttick. 5th Brigade: Hargest. ---
+# Andrew. On and round Hill 107, with the airfield under it.
+[unit.crete.nz22]
+name = "22nd Battalion"
+short = "22 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [6.4, 0, 0, 0.8, 0]
+morale = 2
+at = "hill107"
+posts = ["0 hill107", "maleme platanias", "ordered sfakia"]
+# Its C Company with some men of the airfield.
+[unit.crete.nz22c]
+name = "Maleme airfield guard"
+short = "Mal"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [2.6, 0, 0.3, 1, 0]
+morale = 1
+at = "maleme"
+size = 1
+posts = ["0 maleme", "maleme platanias", "ordered sfakia"]
+# Leckie, by the coast road at Dhaskaliana.
+[unit.crete.nz23]
+name = "23rd Battalion"
+short = "23 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [5.7, 0, 0, 0.5, 0]
+morale = 2
+at = "@23.885,35.505"
+posts = ["ordered askifou", "ships11 sfakia"]
+# Allen, on the ridge behind them.
+[unit.crete.nz21]
+name = "21st Battalion"
+short = "21 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [3.8, 0, 0, 0.3, 0]
+morale = 2
+at = "@23.87,35.49"
+posts = ["ordered askifou", "ships11 sfakia"]
+# Dittmer.
+[unit.crete.nz28]
+name = "28th (Maori) Battalion"
+short = "28 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [6.2, 0, 0, 0.5, 0]
+morale = 3
+at = "platanias"
+posts = ["ordered askifou", "ships11 sfakia"]
+# The 7th Field Company and the 19th Army Troops Company fought as infantry.
+[unit.crete.nzeng]
+name = "New Zealand Engineers"
+short = "NZE"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [3.6, 0, 0, 0, 0]
+morale = 1
+at = "@23.9,35.5"
+posts = ["ordered sfakia"]
+# 27th Battery, with French and Italian guns, some without sights.
+[unit.crete.nzguns]
+name = "27th Battery"
+short = "27 Bty"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [1, 0, 2.3, 0, 0]
+morale = 1
+at = "@23.89,35.49"
+posts = ["ordered sfakia"]
+# --- 10th New Zealand Brigade, put together a week before: Kippenberger. ---
+# Gunners without guns, drivers and clerks.
+[unit.crete.nzcomp]
+name = "New Zealand Composite Battalion"
+short = "Comp"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [10, 0, 0.5, 0.5, 0]
+morale = 0
+at = "galatas"
+posts = ["0 galatas", "ordered sfakia"]
+# Russell, without its vehicles.
+[unit.crete.nzcav]
+name = "Divisional Cavalry"
+short = "Cav"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [1.9, 0, 0, 0.2, 0]
+morale = 2
+at = "@23.94,35.49"
+size = 1
+posts = ["ordered sfakia"]
+# 1,485 men. Many had three rounds each.
+[unit.crete.greek6]
+name = "6th Greek Regiment"
+short = "6 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [7, 0, 0, 0, 0]
+morale = -2
+at = "@23.96,35.485"
+posts = ["0 galatas"]
+# Recruits from the island. With people of the villages they held Alikianos for a week.
+[unit.crete.greek8]
+name = "8th Greek Regiment"
+short = "8 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [7, 0, 0, 0, 0]
+morale = 0
+at = "alikianos"
+posts = ["0 alikianos"]
+# Kissamos, called Kastelli then. 600 rifles for a thousand men.
+[unit.crete.greek1]
+name = "1st Greek Regiment"
+short = "1 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [6, 0, 0, 0, 0]
+morale = -1
+at = "kissamos"
+posts = ["0 kissamos"]
+# --- 4th New Zealand Brigade: Inglis. ---
+# Gray.
+[unit.crete.nz18]
+name = "18th Battalion"
+short = "18 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [6.8, 0, 0, 0.5, 0]
+morale = 2
+at = "@23.985,35.505"
+posts = ["ordered sfakia"]
+[unit.crete.nz19]
+name = "19th Battalion"
+short = "19 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [5.7, 0, 0, 0.5, 0]
+morale = 2
+at = "@23.99,35.485"
+posts = ["ordered sfakia"]
+# It was kept back for a blow at Maleme, and came to it late.
+[unit.crete.nz20]
+name = "20th Battalion"
+short = "20 NZ"
+side = 1
+nation = "zealand"
+kind = "foot"
+force = [6.4, 0, 0, 0.5, 0]
+morale = 2
+at = "@24,35.51"
+posts = ["ordered sfakia"]
+# --- Chania and Suda. ---
+# Duncan. The reserve of the whole force.
+[unit.crete.welch1]
+name = "1st Welch Regiment"
+short = "1 W"
+side = 1
+nation = "british"
+kind = "foot"
+force = [8.5, 0, 0, 1, 0]
+morale = 2
+at = "chania"
+posts = ["ordered sfakia"]
+# C Squadron, with ten light tanks and machine guns.
+[unit.crete.hussars]
+name = "3rd King's Own Hussars"
+short = "3 H"
+side = 1
+nation = "british"
+kind = "armour"
+force = [0.5, 2, 0, 0, 0]
+morale = 1
+at = "@23.995,35.5"
+tank = "vickers"
+size = 1
+posts = ["ordered sfakia"]
+# Weston: Royal Marines, gunners and base troops.
+[unit.crete.marines]
+name = "Suda Bay garrison"
+short = "Suda"
+side = 1
+nation = "british"
+kind = "foot"
+force = [9, 0, 1.5, 4, 0]
+morale = 0
+at = "suda"
+size = 3
+posts = ["0 suda", "ordered sfakia"]
+# The Rangers and the Northumberland Hussars, who had lost their guns in Greece.
+[unit.crete.rangers]
+name = "1st Rangers"
+short = "Ran"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6, 0, 0, 0.5, 0]
+morale = 1
+at = "akrotiri"
+posts = ["ordered sfakia"]
+# Men of four battalions who had got away from Greece.
+[unit.crete.aus16]
+name = "16th and 17th Brigade Composite"
+short = "16/17"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [6.2, 0, 0, 0.3, 0]
+morale = 0
+at = "@24.09,35.475"
+posts = ["ordered sfakia"]
+[unit.crete.greek2]
+name = "2nd Greek Regiment"
+short = "2 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = -2
+at = "@24.04,35.48"
+posts = ["0 suda"]
+# --- 19th Australian Brigade: Vasey. ---
+# Walker. It came to Chania by night on the 21st, late, on lorries.
+[unit.crete.aus27]
+name = "2/7th Battalion"
+short = "2/7"
+side = 1
+nation = "australian"
+kind = "motor"
+force = [5.6, 0, 0, 0.4, 0]
+morale = 2
+at = "georgioupoli"
+posts = ["ordered askifou", "ships11 sfakia"]
+[unit.crete.aus28]
+name = "2/8th Battalion"
+short = "2/8"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [3.8, 0, 0, 0.3, 0]
+morale = 1
+at = "@24.24,35.37"
+posts = ["ordered sfakia"]
+# --- Rethymno: Campbell. He never got the order to leave. ---
+# Campbell's own battalion, on Hill A over the airstrip.
+[unit.crete.aus21]
+name = "2/1st Battalion"
+short = "2/1"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [6.2, 0, 1, 0.4, 0]
+morale = 3
+at = "strip"
+posts = ["0 strip"]
+# On Hill B.
+[unit.crete.aus211]
+name = "2/11th Battalion"
+short = "2/11"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [6.5, 0, 0.5, 0.4, 0]
+morale = 3
+at = "@24.545,35.37"
+posts = ["0 rethymno"]
+[unit.crete.greek4]
+name = "4th Greek Regiment"
+short = "4 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5.5, 0, 0, 0, 0]
+morale = -2
+at = "@24.57,35.37"
+posts = ["0 strip"]
+[unit.crete.greek5]
+name = "5th Greek Regiment"
+short = "5 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5.5, 0, 0, 0, 0]
+morale = -1
+at = "@24.57,35.345"
+posts = ["0 strip"]
+# 800 cadets of the gendarmerie, well armed.
+[unit.crete.greekpol]
+name = "Gendarmerie School"
+short = "Gend"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [8, 0, 0, 0.2, 0]
+morale = 1
+at = "rethymno"
+posts = ["0 rethymno"]
+# Two Matildas west of the airstrip. Here with their crews and drivers.
+[unit.crete.mat7]
+name = "Matildas at Rethymno"
+short = "7 RTR"
+side = 1
+nation = "british"
+kind = "armour"
+force = [0.2, 0.6, 0, 0, 0]
+morale = 1
+at = "@24.585,35.38"
+tank = "matilda"
+size = 1
+posts = ["0 strip"]
+# --- Heraklion, 14th Infantry Brigade: Chappel. ---
+# Cox.
+[unit.crete.leics]
+name = "2nd Leicestershire Regiment"
+short = "2 Lei"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6.4, 0, 0, 0.8, 0]
+morale = 2
+at = "@25.155,35.325"
+posts = ["0 heraklion", "ordered heraklion"]
+# Gilroy.
+[unit.crete.yorks]
+name = "2nd York and Lancaster Regiment"
+short = "2 Y&L"
+side = 1
+nation = "british"
+kind = "foot"
+force = [7.4, 0, 0, 0.8, 0]
+morale = 2
+at = "knossos"
+posts = ["0 field", "ordered heraklion"]
+# Pitcairn, on East Hill and by the airfield.
+[unit.crete.watch]
+name = "2nd Black Watch"
+short = "2 BW"
+side = 1
+nation = "british"
+kind = "foot"
+force = [8.7, 0, 0.5, 1.5, 0]
+morale = 3
+at = "field"
+posts = ["0 field", "ordered heraklion"]
+# Dougherty, on two hills that they called the Charlies.
+[unit.crete.aus24]
+name = "2/4th Battalion"
+short = "2/4"
+side = 1
+nation = "australian"
+kind = "foot"
+force = [5.5, 0, 0, 0.4, 0]
+morale = 2
+at = "@25.18,35.315"
+posts = ["0 field", "ordered heraklion"]
+# 450 gunners who fought as infantry, and thirteen captured Italian guns.
+[unit.crete.medium7]
+name = "7th Medium Regiment"
+short = "7 Med"
+side = 1
+nation = "british"
+kind = "foot"
+force = [4.5, 0, 3.2, 0.8, 0]
+morale = 1
+at = "@25.15,35.335"
+posts = ["0 field", "ordered heraklion"]
+# Five Matildas and six light tanks. Not all of them ran.
+[unit.crete.mat7h]
+name = "Tanks at Heraklion"
+short = "7/3"
+side = 1
+nation = "british"
+kind = "armour"
+force = [0.5, 2, 0, 0, 0]
+morale = 1
+at = "@25.165,35.33"
+tank = "matilda"
+size = 1
+posts = ["0 field", "ordered heraklion"]
+[unit.crete.greek3]
+name = "3rd Greek Regiment"
+short = "3 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = -1
+at = "heraklion"
+posts = ["0 heraklion"]
+[unit.crete.greek7]
+name = "7th Greek Regiment"
+short = "7 Gr"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5.5, 0, 0, 0, 0]
+morale = -2
+at = "@25.11,35.32"
+posts = ["0 heraklion"]
+# From the depot of the Crete Division, which had been lost on the mainland.
+[unit.crete.greekgar]
+name = "Greek Garrison Battalion"
+short = "Gar"
+side = 1
+nation = "greek"
+kind = "foot"
+force = [5, 0, 0, 0, 0]
+morale = -1
+at = "@25.12,35.33"
+posts = ["0 heraklion"]
+# Anderson. They had landed at Tymbaki the night before, and about half of them got to Heraklion.
+[unit.crete.argylls]
+name = "1st Argyll and Sutherland Highlanders"
+short = "1 A&S"
+side = 1
+nation = "british"
+kind = "foot"
+force = [6.5, 0, 0, 0.6, 0]
+morale = 2
+at = "tymbaki"
+posts = ["0 knossos", "ordered heraklion"]
+# Laycock: two battalions of commandos, landed at Suda by night to cover the retreat.
+[unit.crete.layforce]
+name = "Layforce"
+short = "Lay"
+side = 1
+nation = "british"
+kind = "foot"
+force = [8, 0, 0, 0, 0]
+morale = 2
+at = "suda"
+stage = 13
+posts = ["ordered askifou", "ships11 sfakia"]
+
+# --- Germany. Four drops, in two waves. The Assault Regiment: Meindl, wounded within an hour, then Stentzler, then Ramcke. ---
+# Koch. Gliders in the dry river and on Hill 107.
+[unit.crete.sturm1]
+name = "I Battalion, Assault Regiment"
+short = "I/St"
+side = 0
+nation = "german"
+kind = "foot"
+force = [4.8, 0, 0, 0.5, 0]
+morale = 3
+at = "@23.822,35.52"
+lift = true
+aim = "maleme"
+# Stentzler.
+[unit.crete.sturm2]
+name = "II Battalion, Assault Regiment"
+short = "II/St"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6, 0, 0.3, 0.5, 0]
+morale = 3
+at = "@23.8,35.515"
+lift = true
+aim = "hill107"
+# Scherber. It came down among the New Zealanders east of the airfield, and lost two men in three that day.
+[unit.crete.sturm3]
+name = "III Battalion, Assault Regiment"
+short = "III/St"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6, 0, 0, 0.3, 0]
+morale = 3
+at = "@23.86,35.515"
+lift = true
+aim = "maleme"
+# Gericke, with the heavy weapons.
+[unit.crete.sturm4]
+name = "IV Battalion, Assault Regiment"
+short = "IV/St"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5.5, 0, 1, 1, 0]
+morale = 3
+at = "tavronitis"
+lift = true
+aim = "maleme"
+# 3rd Parachute Regiment: Heidrich. Süssmann, who led the division, was killed when his glider broke up on the way.
+# Heydte.
+[unit.crete.fjr3i]
+name = "I Battalion, 3rd Parachute Regiment"
+short = "I/3"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6.2, 0, 0.3, 0.5, 0]
+morale = 3
+at = "@23.945,35.48"
+lift = true
+aim = "galatas"
+# Derpa.
+[unit.crete.fjr3ii]
+name = "II Battalion, 3rd Parachute Regiment"
+short = "II/3"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5.8, 0, 0.3, 0.5, 0]
+morale = 3
+at = "@23.925,35.475"
+lift = true
+aim = "galatas"
+# Heilmann. It was scattered from Galatas to the hills of Chania.
+[unit.crete.fjr3iii]
+name = "III Battalion, 3rd Parachute Regiment"
+short = "III/3"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5.8, 0, 0, 0.3, 0]
+morale = 3
+at = "@23.965,35.51"
+lift = true
+aim = "galatas"
+# Liebach.
+[unit.crete.fjeng]
+name = "7th Parachute Engineers"
+short = "Pi 7"
+side = 0
+nation = "german"
+kind = "foot"
+force = [4.8, 0, 0, 0.4, 0]
+morale = 2
+at = "@23.915,35.46"
+lift = true
+aim = "alikianos"
+# The afternoon. 2nd Parachute Regiment: Sturm, taken prisoner on the second day.
+# Kroh.
+[unit.crete.fjr2i]
+name = "I Battalion, 2nd Parachute Regiment"
+short = "I/2"
+side = 0
+nation = "german"
+kind = "foot"
+force = [7.4, 0, 0.3, 0.6, 0]
+morale = 3
+at = "@24.625,35.38"
+lift = true
+stage = 1
+aim = "strip"
+[unit.crete.fjr2iii]
+name = "III Battalion, 2nd Parachute Regiment"
+short = "III/2"
+side = 0
+nation = "german"
+kind = "foot"
+force = [7.8, 0, 0.5, 0.5, 0]
+morale = 3
+at = "perivolia"
+lift = true
+stage = 1
+aim = "rethymno"
+# Sturm with his staff and a company. They fell into the middle of the Australians.
+[unit.crete.fjr2hq]
+name = "Staff, 2nd Parachute Regiment"
+short = "St/2"
+side = 0
+nation = "german"
+kind = "foot"
+force = [2, 0, 0, 0.2, 0]
+morale = 2
+at = "@24.57,35.385"
+lift = true
+stage = 1
+size = 1
+aim = "strip"
+# 1st Parachute Regiment: Bräuer.
+# Walther. It came down in the dark, away from everybody.
+[unit.crete.fjr1i]
+name = "I Battalion, 1st Parachute Regiment"
+short = "I/1"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6.6, 0, 0.3, 0.5, 0]
+morale = 3
+at = "gournes"
+lift = true
+stage = 1
+aim = "field"
+# Burckhardt. Half an hour cost it four hundred men.
+[unit.crete.fjr1ii]
+name = "II Battalion, 1st Parachute Regiment"
+short = "II/1"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6.8, 0, 0.3, 0.5, 0]
+morale = 3
+at = "@25.2,35.325"
+lift = true
+stage = 1
+aim = "field"
+# Schulz. Some of it got as far as the harbour.
+[unit.crete.fjr1iii]
+name = "III Battalion, 1st Parachute Regiment"
+short = "III/1"
+side = 0
+nation = "german"
+kind = "foot"
+force = [6.6, 0, 0.3, 0.5, 0]
+morale = 3
+at = "@25.09,35.32"
+lift = true
+stage = 1
+aim = "heraklion"
+# Schirmer. Half of it was left behind on the airfields.
+[unit.crete.fjr2ii]
+name = "II Battalion, 2nd Parachute Regiment"
+short = "II/2"
+side = 0
+nation = "german"
+kind = "foot"
+force = [3.3, 0, 0, 0.3, 0]
+morale = 2
+at = "gazi"
+lift = true
+stage = 1
+size = 1
+aim = "heraklion"
+# What had been left behind, 550 men, and with them a new commander.
+# Ramcke.
+[unit.crete.ramcke]
+name = "Battalion Ramcke"
+short = "Ram"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5.5, 0, 0.3, 0.6, 0]
+morale = 3
+at = "tavronitis"
+lift = true
+stage = 3
+# Four companies put together at Maleme. The American study has them drop west of Heraklion on the 28th, Wikipedia on the 24th.
+[unit.crete.fjlate]
+name = "Late parachute companies"
+short = "Late"
+side = 0
+nation = "german"
+kind = "foot"
+force = [4.8, 0, 0.2, 0.3, 0]
+morale = 2
+at = "@25.06,35.32"
+lift = true
+stage = 16
+aim = "heraklion"
+# --- 5th Mountain Division: Ringel, with a regiment of the 6th. They land where an airfield is open, as fast as the transports can bring them. ---
+# 100th Regiment: Utz. This one landed under fire on the evening of the 21st.
+[unit.crete.gjr100ii]
+name = "II Battalion, 100th Mountain Regiment"
+short = "II/100"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 3
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+[unit.crete.gjr100i]
+name = "I Battalion, 100th Mountain Regiment"
+short = "I/100"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 4
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+# 85th Regiment.
+[unit.crete.gjr85i]
+name = "I Battalion, 85th Mountain Regiment"
+short = "I/85"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 5
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+# They went west, to Kissamos.
+[unit.crete.mtneng]
+name = "95th Mountain Engineers"
+short = "Pi 95"
+side = 0
+nation = "german"
+kind = "foot"
+force = [5, 0, 0, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 5
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+aim = "kissamos"
+[unit.crete.gjr85iii]
+name = "III Battalion, 85th Mountain Regiment"
+short = "III/85"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 6
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+[unit.crete.mtnat]
+name = "95th Anti-Tank Battalion"
+short = "Pz 95"
+side = 0
+nation = "german"
+kind = "foot"
+force = [1.5, 0, 0, 5, 0]
+morale = 2
+at = "maleme"
+stage = 6
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+size = 1
+# It was to come by sea to Heraklion, and came by air to Maleme.
+[unit.crete.gjr85ii]
+name = "II Battalion, 85th Mountain Regiment"
+short = "II/85"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 7
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+# Wittmann.
+[unit.crete.mtnart]
+name = "95th Mountain Artillery"
+short = "AR 95"
+side = 0
+nation = "german"
+kind = "foot"
+force = [1.5, 0, 5, 0, 0]
+morale = 2
+at = "maleme"
+stage = 7
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+size = 1
+# 141st Regiment, from the 6th Mountain Division.
+[unit.crete.gjr141i]
+name = "I Battalion, 141st Mountain Regiment"
+short = "I/141"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 8
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+[unit.crete.gjr141iii]
+name = "III Battalion, 141st Mountain Regiment"
+short = "III/141"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 9
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+[unit.crete.gjr141ii]
+name = "II Battalion, 141st Mountain Regiment"
+short = "II/141"
+side = 0
+nation = "german"
+kind = "foot"
+force = [8, 0, 0.3, 0.5, 0]
+morale = 2
+at = "maleme"
+stage = 10
+lands = ["maleme", "field", "strip"]
+traits = ["mountain"]
+# Motorcycles and scouts, with whom Wittmann drove east on the 28th.
+[unit.crete.cycles]
+name = "55th Motorcycle Battalion"
+short = "K 55"
+side = 0
+nation = "german"
+kind = "recon"
+force = [5, 0, 0.5, 1, 3]
+morale = 2
+at = "maleme"
+stage = 10
+lands = ["maleme", "field", "strip"]
+# By sea from Milos, some 2,000 men in fishing boats, with the Lupo ahead of them. Here they start from Antikythera.
+[unit.crete.gjr100iii]
+name = "III Battalion, 100th Mountain Regiment"
+short = "III/100"
+side = 0
+nation = "german"
+kind = "foot"
+force = [9, 0, 0.5, 1, 0]
+morale = 2
+at = "antikythera"
+stage = 3
+traits = ["mountain"]
+aim = "maleme"
+# Two tanks on a lighter, beached at Kissamos on the 28th. Here with the men who landed them.
+[unit.crete.pz31]
+name = "Tanks of the 31st Regiment"
+short = "Pz 31"
+side = 0
+nation = "german"
+kind = "armour"
+force = [0.3, 0.5, 0, 0, 0]
+morale = 1
+at = "kissamos"
+tank = "panzer2"
+stage = 16
+size = 1

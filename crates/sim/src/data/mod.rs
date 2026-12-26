@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 19] = [
+const THEATRES: [(&str, &str); 21] = [
     (
         "africa",
         files!(
@@ -182,6 +182,24 @@ const THEATRES: [(&str, &str); 19] = [
             "cassino/map",
             "cassino/units",
             "cassino/campaign"
+        ),
+    ),
+    (
+        "crete",
+        files!(
+            "crete/theatre",
+            "crete/map",
+            "crete/units",
+            "crete/campaign"
+        ),
+    ),
+    (
+        "grenada",
+        files!(
+            "grenada/theatre",
+            "grenada/map",
+            "grenada/units",
+            "grenada/campaign"
         ),
     ),
 ];
@@ -361,7 +379,8 @@ row!(CommandRow {
     groups: usize,
     think_secs: f32,
     garrison: f32,
-    nerve: [f32; 2]
+    nerve: [f32; 2],
+    guard: [f32; 2]
 });
 row!(Fight {
     round_secs: f32,
@@ -487,6 +506,15 @@ row!(Seas {
     sinks: f32,
     dares: f32,
     big: f32,
+});
+row!(Jump {
+    scatter: i32,
+    reach: i32,
+    harm: f32,
+    most: f32,
+    arms: f32,
+    daze: f32,
+    room: f32,
 });
 row!(Guerrillas {
     on: bool,
@@ -775,6 +803,8 @@ pub struct UnitRow {
     pub stage: u32,
     /// It comes by air, and waits for the weather.
     pub lift: bool,
+    /// Airfields, rows of `towns`: it comes in transport aircraft that land on one that its side holds.
+    pub lands: Vec<usize>,
     /// Animals: they need no supplies, hold no ground, and eat wheat. See `wild.rs`.
     pub wild: bool,
     /// The stage in which it is sent to another front, or 0.
@@ -916,6 +946,7 @@ pub struct Rules {
     pub fleet: FleetRow,
     pub seas: Seas,
     pub squadrons: Vec<SquadronRow>,
+    pub jump: Jump,
     pub guerrillas: Guerrillas,
     pub bombing: Bombing,
     pub streets: Streets,
@@ -1046,6 +1077,12 @@ impl Rules {
                 skis: t.get("skis")?,
                 stage: t.get("stage")?,
                 lift: t.get("lift")?,
+                lands: {
+                    let towns = t.get::<Vec<String>>("lands")?.into_iter();
+                    towns
+                        .map(|town| row(&table, &town))
+                        .collect::<Result<_, String>>()?
+                },
                 wild: t.get("wild")?,
                 leaves: t.get("leaves")?,
                 green: t.get("green")?,
@@ -1238,6 +1275,7 @@ impl Rules {
             fleet: FleetRow::read(&one("fleet")?)?,
             seas: Seas::read(&one("seas")?)?,
             squadrons,
+            jump: Jump::read(&one("jump")?)?,
             guerrillas: Guerrillas::read(&one("guerrillas")?)?,
             bombing: Bombing::read(&one("bombing")?)?,
             streets,

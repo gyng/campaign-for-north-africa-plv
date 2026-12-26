@@ -32,7 +32,8 @@ fn named(g: &Game, key: &str) -> usize {
 #[test]
 fn only_later_wars_have_helicopters() {
     for (i, s) in theatres().flat_map(|t| &t.scenarios).enumerate() {
-        if !["falklands", "gulf", "fulda", "korea", "vietnam"].contains(&s.key.as_str()) {
+        if !["falklands", "gulf", "fulda", "korea", "vietnam", "grenada"].contains(&s.key.as_str())
+        {
             assert_eq!(s.row.helis, [0.0, 0.0], "{}", s.key);
             continue;
         }

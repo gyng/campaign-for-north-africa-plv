@@ -8,6 +8,9 @@ use crate::supply::{Column, Dump};
 use crate::unit::*;
 use crate::weather::Sky;
 
+/// Hexes round an airfield whose troops count when transport aircraft choose where to land.
+const AIRHEAD: i32 = 4;
+
 /// How it ended. Above zero the Axis won, below zero the Commonwealth, and 1 to 3 say by how much. [61.8]
 pub type Outcome = i32;
 
@@ -369,6 +372,7 @@ impl Game {
             self.sneak(1.0);
             self.resist(1.0);
             self.happen(1.0);
+            self.take_away(1.0);
             self.hover(1.0);
             self.nurse(1.0);
             self.slip(1.0);
@@ -451,14 +455,30 @@ impl Game {
     }
 
     fn reinforce(&mut self, stage: u32) {
+        // Points that have landed on airfields in this stage.
+        let mut flown = 0.0;
         for (row, r) in rules().units.iter().enumerate() {
             if r.scenario != self.scenario || !self.due(row, stage) {
                 continue;
             }
             let mut hex = self.map.place(&r.at);
             // A port that has fallen sends them to the safe end instead. Paratroops come to take the place.
-            if r.lift {
-                hex = self.clear_of_enemies(hex, r.side);
+            if !r.lands.is_empty() {
+                let points = r.force.iter().sum::<f32>();
+                let most = rules().jump.room;
+                let field = self.airfield(row).filter(|_| {
+                    // The first one always finds room, or a large unit would never come.
+                    flown == 0.0 || most <= 0.0 || flown + points <= most
+                });
+                // It tries again in the next stage.
+                let Some(field) = field else {
+                    continue;
+                };
+                flown += points;
+                hex = field;
+            } else if r.lift {
+                let over = self.blown(hex);
+                hex = self.clear_of_enemies(over, r.side);
             } else if self.enemy_on(hex, r.side)
                 || self
                     .map
@@ -475,6 +495,9 @@ impl Game {
                 continue;
             }
             self.units.push(Unit::new(row, hex));
+            if r.lift || !r.lands.is_empty() {
+                self.come_down(self.units.len() - 1);
+            }
             self.bring_leader(self.units.len() - 1);
             self.arrived[r.side] += r.force.iter().sum::<f32>();
             if r.lift {
@@ -510,6 +533,10 @@ impl Game {
                 && self.course.sent.contains(&row)
                 && !self.units.iter().any(|u| u.row == row);
         }
+        if !r.lands.is_empty() {
+            let comes = stage >= r.stage && (stage == 0 || self.flying());
+            return comes && !self.units.iter().any(|u| u.row == row);
+        }
         if !r.lift {
             return r.stage == stage;
         }
@@ -517,6 +544,57 @@ impl Game {
             && (stage - r.stage).is_multiple_of(rules().supply.lift_wait.max(1))
             && (stage == 0 || self.flying());
         tries && !self.units.iter().any(|u| u.row == row)
+    }
+    /// Where transport aircraft can land a unit: the airfield of those in its `lands` that its side holds, whatever fire
+    /// it is under. Of several it is the one with most of their own troops near, as that is where they are winning.
+    fn airfield(&self, row: usize) -> Option<usize> {
+        let r = &rules().units[row];
+        let hexes = r.lands.iter().filter(|&&t| self.owner[t] == r.side);
+        let hexes = hexes.map(|&t| self.map.towns[t].hex);
+        let open = hexes.filter(|&h| !self.enemy_on(h, r.side));
+        let friends = |h: usize| -> f32 {
+            let near = |u: &&Unit| {
+                !u.gone && u.side == r.side && self.map.grid.distance(u.hex, h) <= AIRHEAD
+            };
+            self.units.iter().filter(near).map(Unit::points).sum()
+        };
+        // The first of equals.
+        open.fold(None, |best: Option<(usize, f32)>, h| {
+            let here = friends(h);
+            best.filter(|b| b.1 >= here).or(Some((h, here)))
+        })
+        .map(|b| b.0)
+    }
+    /// Where paratroops come down who were to jump over a hex. See `[jump]`.
+    fn blown(&mut self, hex: usize) -> usize {
+        let far = rules().jump.scatter;
+        if far <= 0 {
+            return hex;
+        }
+        let disc = self.map.grid.disc(hex, far).flatten();
+        let good: Vec<usize> = disc.filter(|&h| self.map.is_land(h)).collect();
+        good.get(self.rng.below(good.len())).copied().unwrap_or(hex)
+    }
+    /// What the enemy's fire costs a unit that comes by air, and what it lacks until it has found its containers.
+    fn come_down(&mut self, u: usize) {
+        let j = &rules().jump;
+        if j.harm <= 0.0 && j.arms >= 1.0 && j.daze <= 0.0 {
+            return;
+        }
+        let (hex, side) = (self.units[u].hex, self.units[u].side);
+        let jumps = rules().units[self.units[u].row].lift;
+        let near =
+            |o: &&Unit| !o.gone && o.side != side && self.map.grid.distance(o.hex, hex) <= j.reach;
+        let fire: f32 = self.units.iter().filter(near).map(Unit::points).sum();
+        let lost = (fire * j.harm).min(j.most) * self.rng.range(0.6, 1.4);
+        let unit = &mut self.units[u];
+        for v in &mut unit.force {
+            *v *= 1.0 - lost;
+        }
+        if jumps {
+            unit.stock[AMMO] *= j.arms;
+            unit.effort = unit.allowance() * j.daze;
+        }
     }
     /// The nearest hex to a drop zone with no enemy on it.
     fn clear_of_enemies(&self, hex: usize, side: usize) -> usize {

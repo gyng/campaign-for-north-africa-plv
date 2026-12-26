@@ -224,6 +224,15 @@ impl Game {
             h.num(e.1);
             h.all(&[e.2]);
         }
+        // Only then, so that every other war keeps its number.
+        if !c.takes.is_empty() || c.away_by_sea != [0.0; 2] {
+            for t in &c.takes {
+                h.num(t.0);
+                h.num(t.1);
+                h.all(&[t.2]);
+            }
+            h.all(&c.away_by_sea);
+        }
         for b in &self.bands {
             h.num(b.row);
             h.maybe(b.cut.map(|c| c.0));

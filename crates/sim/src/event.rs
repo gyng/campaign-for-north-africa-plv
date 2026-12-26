@@ -32,6 +32,10 @@ pub enum Term {
     Down(usize, Vec<usize>),
     /// At least this share of all the wheat is left. See `wild.rs`.
     Wheat(f32),
+    /// Ships have taken at least so many points of a side's men away. See `take_away`.
+    Away(usize, f32),
+    /// The opposite of another condition.
+    Not(Box<Term>),
 }
 
 /// One thing that it does.
@@ -68,6 +72,8 @@ pub enum Act {
     Dry(Vec<usize>),
     /// At least this share of the houses in these towns lies in ruins.
     Ruin(f32, Vec<usize>),
+    /// From now on ships take so many points of a side's men away from a town in a stage. 0 ends it.
+    Take(usize, usize, f32),
 }
 
 #[derive(Clone, Debug)]
@@ -117,6 +123,9 @@ impl Term {
         line.split(" or ").map(one).collect()
     }
     fn read(text: &str, names: &Names) -> Option<Term> {
+        if let Some(other) = text.strip_prefix("not ") {
+            return Term::read(other, names).map(|t| Term::Not(Box::new(t)));
+        }
         let words: Vec<&str> = text.split_whitespace().collect();
         let (&what, rest) = words.split_first()?;
         let many = rest.get(1..).unwrap_or_default();
@@ -149,6 +158,7 @@ impl Term {
                     3,
                 )
             }
+            "away" => (Term::Away(side(rest.first())?, number(rest.get(1))?), 2),
             "wheat" => (Term::Wheat(number(rest.first())?), 1),
             "down" => (
                 Term::Down(number(rest.first())?, all(many, &names.unit)?),
@@ -191,6 +201,10 @@ impl Act {
             "ruin" => {
                 let share = number(rest.first()).filter(|s| (0.0..=1.0).contains(s))?;
                 (Act::Ruin(share, all(&rest[1..], &names.town)?), rest.len())
+            }
+            "take" => {
+                let town = (names.town)(much?)?;
+                (Act::Take(of?, town, number(rest.get(2))?), 3)
             }
             _ => return None,
         };
@@ -263,6 +277,10 @@ pub struct Course {
     pub ease: Vec<(usize, usize, f32)>,
     /// Towns without water.
     pub dry: Vec<usize>,
+    /// Where ships take a side's men away: the side, the town, and the points in a stage.
+    pub takes: Vec<(usize, usize, f32)>,
+    /// Points of men of each side that ships have taken away in all.
+    pub away_by_sea: [f32; 2],
 }
 impl Course {
     pub fn new(scene: &SceneRow) -> Self {
@@ -282,6 +300,8 @@ impl Course {
             most: vec![],
             ease: vec![],
             dry: vec![],
+            takes: vec![],
+            away_by_sea: [0.0; 2],
         }
     }
     /// How far a port can be mended, of the `levels` that it has.
@@ -364,6 +384,8 @@ impl Game {
             Term::After(event) => self.course.done[*event],
             Term::Without(event) => !self.course.done[*event],
             Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
+            Term::Away(side, least) => self.course.away_by_sea[*side] >= *least,
+            Term::Not(other) => !self.holds_true(other),
             Term::Wheat(least) => self.harvest() >= *least,
             Term::Down(many, rows) => {
                 let down = |row: &&usize| {
@@ -413,6 +435,12 @@ impl Game {
             Act::Ease(side, ground, steps) => {
                 c.ease.retain(|e| (e.0, e.1) != (*side, *ground));
                 c.ease.push((*side, *ground, *steps));
+            }
+            Act::Take(side, town, points) => {
+                c.takes.retain(|t| (t.0, t.1) != (*side, *town));
+                if *points > 0.0 {
+                    c.takes.push((*side, *town, *points));
+                }
             }
             Act::Dry(towns) => c.dry.extend(towns),
             Act::Ruin(share, towns) => {
@@ -464,6 +492,48 @@ impl Game {
             }
         }
         false
+    }
+    /// Points of men of each side that ships have taken away.
+    pub fn away(&self) -> [f32; 2] {
+        self.course.away_by_sea
+    }
+    /// Ships take men off, from a town and the hexes next to it, those of the smallest unit first. They leave guns and tanks
+    /// behind. Nobody embarks while the enemy stands beside the town, and few under his aircraft and past his warships.
+    pub(crate) fn take_away(&mut self, secs: f32) {
+        for i in 0..self.course.takes.len() {
+            let (side, town, points) = self.course.takes[i];
+            let hex = self.map.towns[town].hex;
+            if self.owner[town] != side || self.enemy_near(hex, side) {
+                continue;
+            }
+            let raids = self.wings(1 - side, Mission::Sea) - self.wings(side, Mission::Sea);
+            let open = 1.0 - (raids * rules().air.ships).clamp(0.0, 0.8);
+            let water = self.map.water(&rules().towns[town].0);
+            let mut room = points * open * self.water(side, water) * secs / rules().time.stage_secs;
+            let near = |u: &Unit| {
+                let there = self.map.grid.distance(u.hex, hex) <= 1;
+                !u.gone && !u.fake && u.side == side && there
+            };
+            let mut there: Vec<usize> = (0..self.units.len())
+                .filter(|&u| near(&self.units[u]) && !self.enemy_near(self.units[u].hex, side))
+                .collect();
+            there.sort_by(|&a, &b| {
+                let men = |u: usize| self.units[u].force[MEN];
+                men(a).total_cmp(&men(b)).then(a.cmp(&b))
+            });
+            for u in there {
+                let went = self.units[u].force[MEN].min(room);
+                room -= went;
+                self.units[u].force[MEN] -= went;
+                self.course.away_by_sea[side] += went;
+                if self.units[u].force[MEN] < 0.05 {
+                    let at = self.units[u].hex;
+                    self.units[u].gone = true;
+                    self.units[u].halt();
+                    self.tell(What::Left, side, at, u as f32, 0.0);
+                }
+            }
+        }
     }
     /// A unit that was recalled comes again, as strong as it went, and draws what it needs from the dump there.
     fn send_again(&mut self, row: usize) {

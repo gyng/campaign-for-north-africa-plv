@@ -1,0 +1,160 @@
+# Grenada, 25 to 30 October 1983. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Grenada"
+sides = ["Coalition", "Grenada"]
+flags = ["american", "grenadian"]
+nations = ["american", "grenadian"]
+# A beaten American unit goes back to one of the two airfields, a Grenadian one to the capital or into the hills.
+ends = ["salines pearls grandmal", "frederick stgeorges etang calivigny"]
+# A quarter of a day. The clock of the war begins at midnight, and the landings came at about half past five.
+days = 0.25
+edge = "Airfield"
+fleet = false
+leader = ""
+regions = ["the south", "St George's and the west coast", "the north and the east"]
+look = "volcano"
+source = "Units, commanders and dates after R. W. Stewart, Operation Urgent Fury (US Army, 2008), the Marine Corps Association and Wikipedia. Heights by SRTM. How the defenders were divided, strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. A hex is 400 metres, and a stage is six hours. ---
+[terrain.clear]
+name = "Fields and pasture"
+foot = 1.5
+motor = 2
+wear = 2
+[terrain.wood]
+name = "Nutmeg and cocoa groves"
+foot = 2.5
+motor = 6
+shift = 0.5
+hide = 1
+[terrain.rough]
+name = "Steep hills"
+foot = 3
+motor = 0
+shift = 1
+[terrain.jungle]
+name = "Rain forest"
+foot = 4.5
+motor = 0
+shift = 2
+hide = 1
+[terrain.mountain]
+name = "Mountain forest"
+foot = 6
+motor = 0
+shift = 3
+hide = 1
+[terrain.marsh]
+name = "Mangroves"
+foot = 4
+motor = 0
+
+[way]
+road_foot = 1
+road_motor = 0.6
+track_foot = 1.2
+track_motor = 1.5
+
+# The troops had been awake for two days, carried far too much, and it was hot. They went slowly and by bounds.
+[effort]
+foot = 14
+motor = 28
+armour = 24
+recon = 24
+rest = 8
+attack = 2
+engaged = 2
+break_off = 1
+
+[weather]
+# Showers cover all of so small an island.
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+
+[time]
+week = 4
+
+[fight]
+# Small units and short fights: a small edge counts, and most lose heart before they lose many men.
+pace = 0.35
+scale = 6
+sight = 3
+sight_recon = 5
+retreat_cost = 2
+# Most of the defenders went home rather than fight to the end, so a unit that has lost two thirds is no unit any more.
+shell = 0.33
+
+[command]
+# Orders went by satellite to North Carolina and back, because the radios of the services did not fit together.
+delay = [5, 3]
+nerve = [0.9, 0.7]
+garrison = 4
+
+[supply]
+stores = 0.03
+water = 0.02
+ammo = 0.12
+carry = [4, 14, 12, 12]
+lift = 4
+column = 2
+reach = 24
+haul = 90
+capture = [0.5, 0.2, 0.5, 1]
+trains = [0, 0]
+dumps = 12
+dump_gap = 5
+dump_town = 600
+dump_open = 300
+# Tons that aircraft bring to an airfield, and landing craft over a beach, in six hours.
+drop = 60
+drop_bad = 0.7
+beach = 40
+beach_bad = 0.6
+refit = 0.002
+lift_wait = 1
+
+[ships]
+open = [true, false]
+
+[air]
+strike = 0.5
+interdict = 0.04
+
+[bombing]
+near = 8
+far = 80
+most = 12
+
+[fleet]
+harm = 0.002
+
+[seas]
+reach = 6
+sight = 4
+
+# Helicopters of the Marines and the Army. The numbers are for six hours and hexes of 400 metres.
+[heli]
+lift = 1
+pace = 500
+load = 0.1
+range = 95
+fuel = 0.0004
+keep = [4, 20, 10]
+wear = 0.01
+flak = 0.001
+weight = 2
+size = 3
+least = 10
+off = 3
+beds = 20
+
+[works]
+decoys = 0
+men = 2
+dig = 2
+fort_stores = 2
+
+[rear]
+walk = 8
+feed = 0.02

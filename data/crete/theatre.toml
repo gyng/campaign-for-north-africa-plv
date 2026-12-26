@@ -1,0 +1,120 @@
+# Crete, 20 May to 1 June 1941. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Crete"
+sides = ["Germany", "Creforce"]
+flags = ["axis", "commonwealth"]
+nations = ["german", "commonwealth"]
+# A beaten German unit goes back to the dry river west of Maleme, one of Creforce to Suda Bay or over the mountains.
+ends = ["tavronitis", "sfakia suda"]
+# Half a day: from midnight to noon, and from noon to midnight.
+days = 0.5
+edge = "Ships from Egypt"
+fleet = false
+leader = ""
+regions = ["Chania and Maleme", "the White Mountains", "Heraklion"]
+look = "aegean"
+source = "Units, commanders and dates after The German Campaigns in the Balkans (US Army, 1953) and Wikipedia. Heights and coasts by SRTM. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+# A hex is two kilometres.
+[terrain.clear]
+name = "Fields and scrub"
+motor = 4
+[terrain.rough]
+name = "Stony hills"
+foot = 3
+motor = 8
+shift = 1.5
+[terrain.mountain]
+name = "Mountain"
+foot = 5
+motor = 0
+shift = 3
+[terrain.wood]
+name = "Olive groves"
+foot = 2
+motor = 4
+shift = 1
+hide = 2
+
+[way]
+road_foot = 1
+track_foot = 1.5
+track_motor = 3
+
+[weather]
+rain_reach = 255
+wide = true
+
+[time]
+week = 4
+
+[fight]
+sight = 3
+sight_recon = 5
+scale = 8
+
+# Parachutists jumped with a pistol. Everything else came down beside them in containers, and flak and wind scattered both.
+[jump]
+scatter = 1
+reach = 1
+harm = 0.016
+most = 0.45
+arms = 0.45
+daze = 0.6
+# About 1,800 men landed at Maleme in half a day.
+room = 18
+
+[ships]
+# Ships from Egypt reached Suda by night, and landed little.
+tripoli = 500
+open = [true, true]
+
+# What the caiques from Milos carry. They take most of a night to come down from Antikythera.
+[sealift]
+pace = [36, 0]
+room = 8
+least = 6
+islands = true
+beaches = ["maleme", "tavronitis", "kissamos"]
+
+[seas]
+reach = 5
+sight = 4
+transports = 0.09
+
+[command]
+garrison = 6
+# Student had to go on or lose what was already there. Creforce feared for the coast, and struck late with few.
+nerve = [0.35, 1]
+# He sent every battalion on as it landed, and left few to guard the airfield.
+guard = [0.15, 1]
+delay = [2.5, 4]
+
+# A stage is half a day, and men on foot crossed the hills by night. With less they are worn out before they fight,
+# and a Creforce that does nothing always wins.
+[effort]
+foot = 18
+
+# The Luftwaffe had the sky to itself.
+[air]
+strike = 1.4
+
+[supply]
+stores = 0.3
+water = 0.05
+carry = [2, 10, 5, 6]
+haul = 100
+reach = 15
+# Men and mules.
+sledges = [4, 4]
+capture = [0.5, 0.5, 0.6, 1]
+trains = [0, 0]
+dump_gap = 4
+refit = 0.004
+ringed = 0
+# To each place where aircraft bring supplies.
+drop = 150
+
+[rail]
+ride = [0, 0]

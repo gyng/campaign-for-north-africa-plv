@@ -1,0 +1,116 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Paratroopers had grey-green jump smocks. The Commonwealth had come from Greece in battledress, or got khaki drill from Egypt.
+[dress.paint]
+german = "#78806f"
+commonwealth = "#a8986a"
+
+[dress.uniform]
+german = "#7c8a73"
+commonwealth = "#b39c6c"
+
+# Crete in May: silver olives, dry hills with thyme, pale limestone, and snow that still lies on the White Mountains.
+[land.aegean]
+water = { shallow = "#5fa3a8", deep = "#1f5a80", foam = "#eef0e4" }
+ground = [
+  "#4a7486",
+  "#a4a067",
+  "#aaa184",
+  "#94906c",
+  "#a19b86",
+  "#d9cda8",
+  "#7d8c6c",
+  "#8a9a5c",
+  "#a49c86",
+  "#8d9c84",
+  "#55663d",
+  "#6d7a4c",
+  "#9aa364",
+  "#6f8f86",
+]
+bounce = "#7d7a5c"
+[land.aegean.land]
+plainA = "#c2b377"
+plainB = "#a6985f"
+stonyA = "#cdbd98"
+stonyB = "#b09a75"
+hillA = "#b3a377"
+hillB = "#96895f"
+duneA = "#dccfa8"
+duneB = "#c4b58c"
+saltA = "#8a9468"
+saltB = "#6a7650"
+fieldA = "#a2a45f"
+fieldB = "#c9b26c"
+fieldC = "#8b9a56"
+rockA = "#d2c9b4"
+rockB = "#9c9180"
+beachA = "#dccda6"
+scrubA = "#8a8456"
+greenA = "#74804a"
+roadA = "#6a655b"
+trackA = "#bca681"
+streetA = "#c2b79a"
+[land.aegean.flora]
+palm = "#7a8a55"
+palmDry = "#a08a4c"
+trunk = "#6b5b49"
+juniper = "#4f623f"
+olive = "#93a07c"
+thorn = "#7a7c54"
+stone = "#b4ad9b"
+[land.aegean.town]
+walls = ["#efe9da", "#e8dfc9", "#e2d2b2", "#f0ece2", "#dcc7a0"]
+roof = "#c9b592"
+tile = "#ad7452"
+shade = "#4c4a44"
+mole = "#a8a392"
+green = "#4f7480"
+iron = "#4b4f50"
+# The mountains have their real heights, so there is little lie of its own.
+[land.aegean.green]
+lie = [0.4, 0.35]
+rock = 1.05
+wooded = [0.22, 0.12]
+firs = 0
+thick = 0.55
+bamboo = 0
+tilled = 0.7
+flooded = 0
+ripe = 0
+crops = [0.42, 0.62, 0.84]
+edges = 0.008
+groves = { rows = true, share = 0.42 }
+broad = 0.7
+spring = 120
+avenues = 0.15
+farms = 0.45
+snowline = 0.62
+thaw = [125, 175]
+palms = 0.06
+seasons = false
+[land.aegean.green.colours]
+jungleA = "#7f8c66"
+jungleB = "#a0a880"
+woodA = "#7a8763"
+woodB = "#98a078"
+gloom = "#4a5038"
+groveA = "#8a9873"
+groveB = "#a9b28c"
+riceA = "#a9a25c"
+riceB = "#d3bd72"
+riceC = "#8fa6a0"
+bund = "#6c7c4a"
+ploughed = "#ad8a63"
+ditch = "#9a9268"
+riverA = "#c0b38f"
+riverB = "#a69a7c"
+bank = "#a89a72"
+brook = "#b3a888"
+[land.aegean.green.plots]
+wide = 8
+blocks = 6
+across = 5
+along = 3
+turned = 0.5
+bent = 0.2

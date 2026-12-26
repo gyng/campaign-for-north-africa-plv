@@ -1,0 +1,50 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+maleme = "Whoever holds it lets the transport aircraft land."
+hill107 = "It looks down on the whole airfield."
+tavronitis = "A long bridge over a dry river, west of the airfield."
+platanias = "A village on a rock over the coast road."
+galatas = "The heights before Chania. The road and the valley both pass under them."
+prison = "White walls in the valley south-west of Chania."
+alikianos = "The road round the south of Chania begins here."
+chania = "The capital of the island, with narrow streets inside its old walls."
+suda = "The only good harbour. Everything from Egypt comes in here."
+stylos = "The road to the south coast leaves the coast road beyond it."
+vrysses = "The road to Sfakia begins here."
+askifou = "A plain high in the mountains, with one road in and one out."
+sfakia = "A fishing village under the cliffs. Ships can come at night."
+rethymno = "An old town by the sea, held by Greek gendarmes."
+strip = "One runway beside the coast road, under two low hills."
+heraklion = "The largest town of the island, inside high Venetian walls."
+field = "The best airfield of the three, on a bare plain by the sea."
+kissamos = "A small harbour in the west. Lighters can land there."
+paleochora = "The nearest landing place on the south coast."
+
+[[plan.crete]]
+key = "maleme"
+first = ["take", "hill107"]
+hurry = "Your men have the ammunition that they landed with. Join up with the others, and take an airfield before tomorrow evening."
+calm = "Send the mountain troops round the south, over the hills. The coast road is where they expect you."
+[plan.crete.advance]
+title = "From the airfield to the harbour"
+why = "One open airfield brings a battalion every few hours"
+towns = ["hill107", "maleme", "platanias", "galatas", "alikianos", "chania", "suda", "strip", "field"]
+[plan.crete.hold]
+title = "Keep the airfield"
+why = "Nothing else can feed the landing"
+watch = "maleme"
+
+[[plan.crete]]
+key = "suda"
+hurry = "They are few and scattered now. Hit them before dark, and do not leave Hill 107 without an order."
+calm = "Once they can land aircraft, time is on their side. Hold the heights by Galatas, and keep the road to Sfakia open."
+[plan.crete.advance]
+title = "Take back the airfield"
+why = "Aircraft can land there as long as they hold it"
+towns = ["maleme", "hill107", "tavronitis"]
+[plan.crete.hold]
+title = "Hold the airfields and Suda"
+why = "After 27 May the ships come only to Sfakia and Heraklion, and only at night"
+watch = "maleme"

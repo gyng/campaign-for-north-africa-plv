@@ -289,3 +289,18 @@ fn bombs_and_mines_cut_what_comes_in_from_outside() {
     let other = quiet("korea");
     assert_eq!([other.inflow(AXIS), other.inflow(CW)], [1.0, 1.0]);
 }
+
+/// Two towns on one hex: whoever takes it takes only one of them, and nobody can ever have the other.
+#[test]
+fn every_town_has_a_hex_of_its_own() {
+    let mut bad = vec![];
+    for (scene, s) in campaigns() {
+        let map = Game::of(1, scene, 0).map;
+        for (t, town) in map.towns.iter().enumerate() {
+            if map.town(town.hex) != Some(t) {
+                bad.push(format!("{} {}", s.key, rules().towns[t].0));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}

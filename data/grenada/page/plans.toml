@@ -1,0 +1,42 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+trueblue = "The first campus of the medical school, beside the end of the runway."
+grandanse = "The second campus, behind the beach. Nobody knew of it until the students at True Blue spoke of it."
+lanceauxepines = "Some two hundred Americans live on this peninsula, students among them."
+govhouse = "The Governor-General is shut in here with twenty-two SEALs."
+frederick = "The headquarters of the army, on the ridge behind the capital."
+richmond = "Nothing hides those who climb up to it, and there are anti-aircraft guns on top. The mental hospital is close by."
+calivigny = "Barracks and a training camp of the army, on a bare neck of land."
+pearls = "The only airport in use, with one short runway."
+salines = "The new airport. Aircraft can land once the runway is clear."
+queenspark = "Sports ground north of the capital, on the way from the beach at Grand Mal to Government House."
+stgeorges = "The capital. The council has its men in the forts over it."
+
+[[plan.grenada]]
+key = "stgeorges"
+first = ["take", "trueblue"]
+hurry = "Students are at more than one place. Reach them all before noon on the 28th."
+calm = "Few strikes near the forts: the mental hospital stands beside Fort Frederick, and dead patients cost you the best result."
+[plan.grenada.advance]
+title = "Students first, then the forts"
+why = "How soon and at what price decides how well it ends"
+towns = ["trueblue", "calliste", "queenspark", "grandanse", "govhouse", "frederick", "stgeorges", "lanceauxepines", "calivigny"]
+[plan.grenada.hold]
+title = "Keep Government House"
+why = "If the army takes it back first, nobody flies the Governor-General out"
+watch = "govhouse"
+
+[[plan.grenada]]
+key = "stgeorges"
+hurry = "Every day that Government House or St George's holds counts for you."
+calm = "You cannot throw them into the sea. Delay them on the road from the airfield, and make them pay for each hill."
+[plan.grenada.hold]
+title = "Hold the forts and St George's"
+why = "Whoever still has them on the evening of the 29th has not lost"
+watch = "frederick"
+[plan.grenada.advance]
+title = "Government House"
+why = "Only a few men guard the Governor-General"
+towns = ["govhouse", "queenspark"]

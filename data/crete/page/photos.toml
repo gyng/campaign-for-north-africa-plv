@@ -1,0 +1,56 @@
+# Photographs of people, all free to use, with who took them and under which licence. The files are in
+# web/public/people, cut to size.
+
+[photo."Kurt Student"]
+file = "student.webp"
+credit = "Bundesarchiv, Bild 146-1979-128-26 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1979-128-26,_Bernhard-Hermann_Ramcke,_Kurt_Student_crop.jpg"
+
+[photo."Walter Koch"]
+file = "wkoch.webp"
+credit = "Bundesarchiv, Bild 183-L04232 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-L04232,_Walter_Koch.jpg"
+
+[photo."Walter Gericke"]
+file = "gericke.webp"
+credit = "Bundesarchiv, Bild 183-2005-0808-506 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-2005-0808-506,_Walter_Gericke.jpg"
+
+[photo."Ludwig Heilmann"]
+file = "heilmann.webp"
+credit = "Bundesarchiv, Bild 146-1973-005-06 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1973-005-06,_Ludwig-Sebastian_Heilmann.jpg"
+
+[photo."Hans Kroh"]
+file = "kroh.webp"
+credit = "Bundesarchiv, Bild 146-1979-128-32 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1979-128-32,_Hans_Kroh.jpg"
+
+[photo."Alfred Sturm"]
+file = "sturm.webp"
+credit = "Bundesarchiv, Bild 146-2006-0090 / CC-BY-SA 3.0"
+licence = "CC BY-SA 3.0 DE"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-2006-0090,_Alfred_Sturm.jpg"
+
+[photo."Leslie Andrew"]
+file = "andrew.webp"
+credit = "F. A. Swaine, War Office"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Sergeant_Leslie_Wilton_Andrew_VC.jpg"
+
+[photo."Howard Kippenberger"]
+file = "kippenberger.webp"
+credit = "Unknown photographer / National Library of New Zealand"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Howard_Karl_Kippenberger,_1952.jpg"
+
+[photo."Robert Laycock"]
+file = "laycock.webp"
+credit = "War Office official photographer"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Combined_Operations_in_England,_1943_TR1425_(cropped).jpg"

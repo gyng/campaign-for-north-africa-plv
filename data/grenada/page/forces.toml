@@ -1,0 +1,69 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# Five tanks and thirteen amphibious tractors came ashore at Grand Mal.
+[tank]
+M60A1 = ["m60", "lvtp7", "m60", "lvtp7", "lvtp7"]
+
+# The ships of each squadron, the first one ahead. The Hermes stands for the Guam and for the Independence.
+[squadron]
+guam = ["hermes", "frigate"]
+gunline = ["frigate", "frigate"]
+independence = ["hermes", "frigate", "frigate"]
+
+# The A-7s of the carrier did nearly all of the bombing, and AC-130s circled over Point Salines.
+[[force]]
+nation = "american"
+truck = "jeep"
+trucks = 1
+gun = "lightgun"
+at = "recoilless"
+car = "jeep"
+man = "kevlar"
+rifles = "automatic"
+supply = ["jeep", "m35"]
+fighter = "corsair2"
+bomber = "corsair2"
+heavy = "hercules"
+drop = "hercules"
+fleet = "frigate"
+cargo = ["knight", "ship"]
+lander = "knight"
+trooper = "assault"
+helis = ["blackHawk", "seaknight", "blackHawk", "seaknight", "cobra", "seaknight", "blackHawk", "huey"]
+
+# The Marines still had the helmet and the green clothes of the war before.
+[[force]]
+nation = "american"
+named = "Marines"
+man = "arvn"
+
+[[force]]
+nation = "american"
+people = "jamaican"
+man = "soldado"
+
+[[force]]
+nation = "american"
+people = "barbadian"
+man = "soldado"
+
+[[force]]
+nation = "grenadian"
+truck = "ural"
+trucks = 1
+gun = "zu23"
+at = "recoilless"
+car = "btr70"
+man = "soldado"
+supply = "ural"
+fighter = "mig21"
+bomber = "mig21"
+fleet = "patrol"
+cargo = "ship"
+
+[[force]]
+nation = "grenadian"
+named = "militia|workers"
+man = "bush"
