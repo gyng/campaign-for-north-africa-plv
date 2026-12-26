@@ -21,6 +21,7 @@ import type { Unit } from "../sim/session.ts";
 import { Delegate } from "./Delegate.tsx";
 import { FightBrief } from "./FightBrief.tsx";
 import { flagOf } from "../data/flags.ts";
+import { personIn } from "../data/people.ts";
 import { Drape } from "./Flag.tsx";
 import { GroupCard } from "./GroupCard.tsx";
 import { AtWork, Orders } from "./Orders.tsx";
@@ -140,7 +141,7 @@ function Worth({ u }: { u: Unit }) {
     [
       "Morale",
       signed(u.spirit),
-      `Its own is ${signed(u.morale)}. Cohesion moves it${leader}. In a fight the difference between the two sides counts.`,
+      `Its own is ${signed(u.morale + u.learned)}. Cohesion moves it${leader}. In a fight the difference between the two sides counts.`,
     ],
   ];
   return (
@@ -332,6 +333,45 @@ function Recent({ id }: { id: number }) {
   );
 }
 
+/** From which morale of its own a unit has been called what. */
+const GRADES = [
+  [2.5, "Veteran"],
+  [1.5, "Seasoned"],
+  [-0.5, "Trained"],
+  [-9, "Inexperienced"],
+] as const;
+/** What it is known for, and what the commander of its side is. */
+function Known({ kind, u }: { kind: UnitKind; u: Unit }) {
+  const { session } = useDesk();
+  const { catalog, scene } = session;
+  if (kind.wild) return null;
+  const own = u.morale + u.learned;
+  const grade = GRADES.find(([from]) => own >= from)![1];
+  const gained =
+    u.learned >= 0.05 ? ` ${u.learned.toFixed(1)} of it was gained in fights. New men thin that out.` : "";
+  const chief = personIn(scene.key, u.side ? "commonwealth" : "axis", today(session));
+  return (
+    <p className="known">
+      <Tip text={`Morale of its own: ${own.toFixed(1)}.${gained}`}>
+        <span tabIndex={0}>{grade}</span>
+      </Tip>
+      {kind.traits.map((i) => (
+        <Tip key={i} text={catalog.traits[i].about}>
+          <span tabIndex={0}>{catalog.traits[i].name}</span>
+        </Tip>
+      ))}
+      {catalog.leads[u.side].map((i) => (
+        <Tip key={`lead${i}`} text={catalog.traits[i].about}>
+          <span tabIndex={0} className="chief">
+            {chief ? `${chief.name}: ` : ""}
+            {catalog.traits[i].name.toLowerCase()}
+          </span>
+        </Tip>
+      ))}
+    </p>
+  );
+}
+
 /** Who leads it, beside its name. A battlegroup has only an officer nobody wrote down. */
 function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: ReactNode }) {
   const { session } = useDesk();
@@ -343,6 +383,7 @@ function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: Reac
       <Portrait of={who} size="small" bird={kind.wild} />
       <div>
         {children}
+        <Known kind={kind} u={u} />
         {who && (
           <p className="dim who">
             <span>

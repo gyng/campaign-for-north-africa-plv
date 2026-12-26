@@ -183,6 +183,7 @@ export type Unit = Row<
   | "lift"
   | "lifted"
   | "jam"
+  | "learned"
 >;
 /** Mines, wells, prisoners and more. `kind` is a row of `catalog.things`; see `THINGS` in the sim. */
 export type Thing = Row<"kind" | "hex" | "x" | "z" | "side" | "a" | "b">;

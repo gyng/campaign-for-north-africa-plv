@@ -12,7 +12,6 @@ export function DuelPage({ picked, pick }: Steps) {
   const desk = useDesk();
   const { duel } = desk;
   const [side, setSide] = useState(0);
-  const { clock, ruleset } = desk.settings;
   const [code, setCode] = useState(invited);
   const [wrong, setWrong] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,6 +21,7 @@ export function DuelPage({ picked, pick }: Steps) {
   const open = async (scenario: number) => {
     setBusy(true);
     setWrong("");
+    const { clock, ruleset } = desk.terms(scenario);
     try {
       await duel.open({ scenario, ruleset, side, strict: clock === 1, build: __BUILD__ });
     } catch (e) {
@@ -35,7 +35,7 @@ export function DuelPage({ picked, pick }: Steps) {
       <>
         <Briefing scenario={picked} />
         <Sides scenario={picked} value={side} onPick={setSide} />
-        <Terms />
+        <Terms scenario={picked} />
         <Tip text="Either of you can stop the clock in a pausable war">
           <button className="big main" disabled={busy} onClick={() => void open(picked)}>
             Open a room

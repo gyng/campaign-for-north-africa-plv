@@ -24,6 +24,8 @@ export type UnitKind = {
   rearm: [stage: number, tank: number][];
   /** It comes only while the enemy holds one of these towns. Empty for one that comes in any case. */
   roused: string[];
+  /** What it is known for: rows of `Catalog.traits`. */
+  traits: number[];
 };
 export type TownKind = {
   key: string;
@@ -93,6 +95,9 @@ export type SheetRow = {
   km: number;
 };
 export type Catalog = {
+  /** What units and commanders are known for, and rows of it for the commander of each side. */
+  traits: { key: string; name: string; about: string }[];
+  leads: [number[], number[]];
   /** The units, the towns and most numbers here are those of one theatre: a row of `theatres`. */
   theatre: number;
   theatres: Theatre[];
@@ -179,6 +184,8 @@ export type Catalog = {
     endings: string[];
     /** Where its numbers are from, if not where those of the whole theatre are. */
     origin: string;
+    /** The ruleset that it is best played by, a row of `rulesets`. */
+    rules: number;
     /** Whether the leader is there. */
     rommel: boolean;
     /** The stage in which he comes. */

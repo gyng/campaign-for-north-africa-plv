@@ -216,19 +216,31 @@ export function Sides({
   );
 }
 
+/** Why a campaign recommends its rules, a row of the rulesets. */
+const WHY_THESE = [
+  "This campaign was made and balanced for these rules.",
+  "This campaign comes from the board game, and these are its rules.",
+];
 /** The clock and the rules, as one line that opens. What was chosen last stays. */
-export function Terms({ rival = false }: { rival?: boolean }) {
+export function Terms({ scenario, rival = false }: { scenario: number; rival?: boolean }) {
   const desk = useDesk();
-  const { clock, ruleset, temper } = desk.terms;
+  const { clock, ruleset, temper } = desk.terms(scenario);
   const sort = SORTS.findIndex((s) => s.temper === temper);
-  const { rulesets } = desk.session.catalog;
+  const { rulesets, scenarios } = desk.session.catalog;
+  const usual = scenarios[scenario].rules;
   const [open, setOpen] = useState(false);
+  const why = ruleset === usual && WHY_THESE[usual];
   if (!open)
     return (
-      <button className="terms" onClick={() => setOpen(true)}>
-        <SlidersHorizontal size={14} />
-        {CLOCKS[clock].name}, {rulesets[ruleset].name.toLowerCase()} rules
-      </button>
+      <div className="agreed">
+        <button className="terms" onClick={() => setOpen(true)}>
+          <SlidersHorizontal size={14} />
+          {CLOCKS[clock].name}, {rulesets[ruleset].name.toLowerCase()} rules
+        </button>
+        <small>
+          {why ? `Recommended. ${why}` : `Recommended: ${rulesets[usual].name.toLowerCase()} rules.`}
+        </small>
+      </div>
     );
   return (
     <div className="terms">
@@ -238,23 +250,37 @@ export function Terms({ rival = false }: { rival?: boolean }) {
             name="Enemy general"
             options={SORTS}
             value={sort}
-            onPick={(i) => desk.agree({ temper: SORTS[i].temper })}
+            onPick={(i) => desk.agree(scenario, { temper: SORTS[i].temper })}
           />
           <Steady texts={SORTS.map((s) => s.about)} now={sort} />
         </>
       )}
-      <Choice name="Clock" options={CLOCKS} value={clock} onPick={(i) => desk.agree({ clock: i ? 1 : 0 })} />
+      <Choice
+        name="Clock"
+        options={CLOCKS}
+        value={clock}
+        onPick={(i) => desk.agree(scenario, { clock: i ? 1 : 0 })}
+      />
       <Steady texts={CLOCKS.map((c) => c.about)} now={clock} />
-      <Choice name="Rules" options={rulesets} value={ruleset} onPick={(ruleset) => desk.agree({ ruleset })} />
-      <Steady texts={rulesets.map((r) => r.about)} now={ruleset} />
+      <Choice
+        name="Rules"
+        options={rulesets}
+        value={ruleset}
+        usual={usual}
+        onPick={(ruleset) => desk.agree(scenario, { ruleset })}
+      />
+      <Steady
+        texts={rulesets.map((r, i) => (i === usual ? `${r.about} Recommended: ${WHY_THESE[i]}` : r.about))}
+        now={ruleset}
+      />
     </div>
   );
 }
 
 /** How good the computer is. */
-function Level() {
+function Level({ scenario }: { scenario: number }) {
   const desk = useDesk();
-  const { skill } = desk.terms;
+  const { skill } = desk.terms(scenario);
   return (
     <div className="terms ranks">
       <div role="radiogroup" aria-label="Difficulty">
@@ -263,7 +289,7 @@ function Level() {
             key={l.skill}
             role="radio"
             aria-checked={skill === l.skill}
-            onClick={() => desk.agree({ skill: l.skill })}
+            onClick={() => desk.agree(scenario, { skill: l.skill })}
           >
             <svg viewBox="0 0 40 32" aria-hidden="true">
               {l.badge}
@@ -282,7 +308,8 @@ function Level() {
 export type Steps = { picked: number | null; pick: (scenario: number) => void };
 
 export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; kind: Kind }) {
-  const { session, terms, offer } = useDesk();
+  const desk = useDesk();
+  const { session, offer } = desk;
   const [side, setSide] = useState(offer?.side ?? 0);
   const [same, setSame] = useState(offer?.seed !== undefined);
   const [number] = useState(offer?.seed ?? Math.floor(Math.random() * 1e9));
@@ -291,6 +318,7 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
   if (picked === null) return <Campaigns kinds={[kind]} onPick={pick} />;
   const lost = !session.demo && !session.over;
   const seed = same ? number : undefined;
+  const terms = desk.terms(picked);
   const { clock, ...others } = terms;
   const war = { side, strict: clock === 1, scenario: picked, seed, ...others };
   const { catalog } = session;
@@ -299,8 +327,8 @@ export function NewWar({ start, kind, picked, pick }: Steps & { start: Start; ki
       <Briefing scenario={picked} />
       <Parties scenario={picked} named />
       <Sides scenario={picked} watch value={side} onPick={setSide} />
-      <Level />
-      <Terms rival />
+      <Level scenario={picked} />
+      <Terms scenario={picked} rival />
       <button className="big main" onClick={() => start(war)}>
         Start
       </button>

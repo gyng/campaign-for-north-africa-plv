@@ -421,15 +421,23 @@ export class Desk {
     writeSettings(this.settings);
     this.touch();
   }
-  /** How the next war is played: as the link says, or else as last time. */
-  get terms(): Terms {
-    const { clock, ruleset, skill, temper } = this.offer?.terms ?? this.settings;
-    return { clock, ruleset, skill, temper };
+  /** How a war is played next: as the link says, or else as last time, by the rules that the campaign recommends unless
+   * the player wanted others for it. */
+  terms(scenario: number): Terms {
+    const { scenarios, rulesets } = this.session.catalog;
+    if (this.offer?.scenario === scenario) return this.offer.terms;
+    const { clock, rules, skill, temper } = this.settings;
+    const { key, rules: usual } = scenarios[scenario];
+    return { clock, ruleset: rulesets[rules[key]] ? rules[key] : usual, skill, temper };
   }
   /** The player's own choice is remembered, also over a link. The rest of the link is not. */
-  agree(change: Partial<Terms>) {
-    if (this.offer) this.offer = { ...this.offer, terms: { ...this.offer.terms, ...change } };
-    this.choose(change);
+  agree(scenario: number, { ruleset, ...rest }: Partial<Terms>) {
+    if (this.offer) this.offer = { ...this.offer, terms: { ...this.offer.terms, ...rest } };
+    if (ruleset === undefined) return this.choose(rest);
+    if (this.offer?.scenario === scenario) this.offer.terms.ruleset = ruleset;
+    const { key, rules: usual } = this.session.catalog.scenarios[scenario];
+    const { [key]: _, ...others } = this.settings.rules;
+    this.choose({ rules: ruleset === usual ? others : { ...others, [key]: ruleset } });
   }
   mute = () => {
     this.muted = !this.muted;

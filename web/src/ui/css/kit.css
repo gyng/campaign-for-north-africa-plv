@@ -85,6 +85,20 @@
 }
 /* --- Marks of rank: brass on cloth, silver on gold for the Germans --- */
 /* The rank on one line, the name on the next. */
+.known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin: 1px 0;
+  font-size: 12px;
+}
+.known span {
+  text-decoration: underline dotted #ffffff55;
+  text-underline-offset: 3px;
+}
+.known .chief {
+  color: var(--dim);
+}
 .who {
   display: grid;
   line-height: 1.3;

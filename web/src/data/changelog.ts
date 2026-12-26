@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.66",
+    date: "2026-12-26",
+    title: "Veterans, traits and recommended rules",
+    summary:
+      "Units learn in fights, and some units and commanders are known for something. Each campaign recommends the rules that it is best played by, and says why.",
+    kinds: {
+      New: [
+        "Units gain morale in fights and when they take a place. New men thin that out. A unit's card says whether it is inexperienced, trained, seasoned or veteran.",
+        "Traits for units: jungle training, mountain troops, and men who know street fighting.",
+        "Traits for commanders, which hold for their whole side. Yamashita keeps driving, Percival is cautious, Slim is methodical, Model is quick to improvise.",
+        "The new game page recommends rules for each campaign and says why: By the book for five that come from the board game, ours for all others. You can still pick any.",
+        "By the book has neither experience nor traits.",
+      ],
+      Balance: [
+        "All campaigns were measured again. Between two computers the first side wins between 35 and 57 in a hundred of our own.",
+      ],
+    },
+  },
+  {
     version: "0.65",
     date: "2026-12-26",
     title: "Monte Cassino, 1944",

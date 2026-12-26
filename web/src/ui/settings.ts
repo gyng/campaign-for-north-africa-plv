@@ -20,9 +20,10 @@ export type Settings = {
   temper: Temper | "any";
   /** What stands for a unit on the map. */
   pieces: Pieces;
-  /** How the last war was started: 0 can be paused and 1 cannot, and a row of the rulesets. */
+  /** How the last war was started: 0 can be paused and 1 cannot. */
   clock: 0 | 1;
-  ruleset: number;
+  /** Rows of the rulesets by the key of a campaign, where the player wants others than are recommended. */
+  rules: Record<string, number>;
   /** The signs on counters: those that each army used in the war, or one kind for all. */
   signs: Signs;
   /** Which first choices this browser has seen. */
@@ -69,7 +70,7 @@ const FIRST: Settings = {
   temper: "any",
   pieces: "both",
   clock: 0,
-  ruleset: 0,
+  rules: {},
   signs: "period",
   since: 62,
   volume: 0.8,

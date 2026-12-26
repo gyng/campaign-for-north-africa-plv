@@ -376,6 +376,16 @@ body.duel #news {
 .share input:focus-visible {
   outline: 2px solid var(--amber);
 }
+.agreed {
+  display: grid;
+  margin-bottom: 8px;
+}
+.agreed small {
+  color: var(--dim);
+}
+.agreed button.terms {
+  margin-bottom: 0;
+}
 button.terms {
   display: flex;
   align-items: center;

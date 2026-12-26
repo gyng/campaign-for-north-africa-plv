@@ -39,7 +39,8 @@ export function FightSums({ b }: { b: Battle }) {
     {
       name: "Morale",
       value: b.spirit,
-      about: "Attackers' morale less the defenders'. Cohesion is most of it.",
+      about:
+        "Attackers' morale less the defenders'. Cohesion is most of it, and what units are known for counts here.",
     },
     {
       name: "Numbers",

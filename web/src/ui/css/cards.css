@@ -68,6 +68,13 @@
   text-shadow: none;
   transition: background 0.4s;
 }
+.choice button small {
+  color: inherit;
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.75;
+}
 .choice > :first-child button {
   border-radius: 4px 0 0 4px;
 }

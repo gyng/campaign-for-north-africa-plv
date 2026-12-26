@@ -83,6 +83,7 @@ export function Choice({
   keys,
   options,
   value,
+  usual,
   onPick,
   mark,
 }: {
@@ -90,6 +91,8 @@ export function Choice({
   keys?: string;
   options: readonly { name: string; about?: string }[];
   value: number;
+  /** The one that is recommended. */
+  usual?: number;
   onPick: (i: number) => void;
   mark?: string;
 }) {
@@ -105,7 +108,10 @@ export function Choice({
       {options.map((o, i) => (
         <Tip key={o.name} text={o.about ? t(o.about) : `${t(name)}: ${t(o.name)}`} keys={keys}>
           <span>
-            <ToggleGroup.Item value={String(i)}>{t(o.name)}</ToggleGroup.Item>
+            <ToggleGroup.Item value={String(i)}>
+              {t(o.name)}
+              {i === usual && <small>Recommended</small>}
+            </ToggleGroup.Item>
           </span>
         </Tip>
       ))}
