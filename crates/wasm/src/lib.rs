@@ -35,6 +35,11 @@ pub extern "C" fn start(seed: u32, side: i32, scenario: i32, ruleset: i32) {
         h.game = Some(g);
     });
 }
+/// Gives a side a handicap in its favour, counted from 1. Call it right after `start`, for it is part of the war.
+#[no_mangle]
+pub extern "C" fn handicap(side: i32) {
+    with(|g| g.help = side.clamp(0, 2) as usize);
+}
 /// Hands a side to the computer, or takes it back.
 #[no_mangle]
 pub extern "C" fn computer(side: i32, on: i32) {

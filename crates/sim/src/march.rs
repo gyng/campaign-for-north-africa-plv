@@ -149,6 +149,11 @@ impl Game {
     pub(crate) fn march(&mut self, u: usize) {
         let r = rules();
         let stage = r.time.stage_secs;
+        let ease = if self.helped(self.units[u].side) {
+            r.handicap.rest
+        } else {
+            0.0
+        };
         let unit = &mut self.units[u];
         unit.effort = (unit.effort - unit.allowance() * DT / stage).max(0.0);
         unit.still += DT;
@@ -161,7 +166,7 @@ impl Game {
         }
         if unit.still > 4.0 && unit.cohesion < 0.0 && unit.fed {
             unit.cohesion = (unit.cohesion
-                + r.effort.rest * (1.0 + unit.gift(|t| t.rest)) * DT / stage)
+                + r.effort.rest * (1.0 + unit.gift(|t| t.rest) + ease) * DT / stage)
                 .min(0.0);
         }
         if unit.state == State::Broken {

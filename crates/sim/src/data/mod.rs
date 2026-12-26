@@ -338,6 +338,10 @@ row!(Grit {
     most: f32,
     least: f32
 });
+row!(Handicap {
+    losses: f32,
+    rest: f32
+});
 row!(TraitRow {
     name: String,
     about: String,
@@ -897,6 +901,7 @@ pub struct Rules {
     pub effort: Effort,
     pub command: CommandRow,
     pub grit: Grit,
+    pub handicap: Handicap,
     pub traits: Vec<(String, TraitRow)>,
     pub fight: Fight,
     pub supply: Supply,
@@ -1218,6 +1223,7 @@ impl Rules {
             effort: Effort::read(&one("effort")?)?,
             command: CommandRow::read(&one("command")?)?,
             grit,
+            handicap: Handicap::read(&one("handicap")?)?,
             traits,
             fight: Fight::read(&one("fight")?)?,
             supply: Supply::read(&one("supply")?)?,

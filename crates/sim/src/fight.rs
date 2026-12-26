@@ -328,7 +328,7 @@ impl Game {
         };
         let hold = foe.iter().any(|&u| self.units[u].stance == Stance::Hold);
         let (theirs, luck_a) = luck(self);
-        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a * harm;
+        let hurt_a = curve(&f.steps, &f.attacker, odds.total) * luck_a * harm * self.eased(side);
         let (ours, luck_d) = luck(self);
         // Who was told to hold pays for it.
         let dear = if hold && odds.total > 0.0 {
@@ -336,7 +336,8 @@ impl Game {
         } else {
             1.0
         };
-        let hurt_d = curve(&f.steps, &f.defender, odds.total) * luck_d * dear * harm;
+        let hurt_d =
+            curve(&f.steps, &f.defender, odds.total) * luck_d * dear * harm * self.eased(1 - side);
         let stay = self.rng.unit();
         let need = match quarter {
             Some(t) => self.push(t, side, odds.total, stay, hold) as u8 as f32,
@@ -405,6 +406,15 @@ impl Game {
             unit.force[TANKS] -= lost;
             // Some can be towed away and mended.
             unit.broken += lost * 0.4;
+        }
+    }
+
+    /// The share of its losses in a round that a side has with its handicap.
+    fn eased(&self, side: usize) -> f32 {
+        if self.helped(side) {
+            1.0 - rules().handicap.losses
+        } else {
+            1.0
         }
     }
 

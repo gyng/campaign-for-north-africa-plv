@@ -37,6 +37,8 @@ pub struct Game {
     pub(crate) rules: &'static Rules,
     /// A row of `rules().scenarios`.
     pub scenario: usize,
+    /// The side with a handicap in its favour, counted from 1. 0 is nobody.
+    pub help: usize,
     pub map: Map,
     pub tick: u32,
     pub units: Vec<Unit>,
@@ -159,6 +161,10 @@ impl Game {
         by < 2 && self.wild[by] && u.side != by && overlooked(u, near, 1 << by)
     }
     /// The first scenario.
+    /// Whether this side has the handicap in its favour.
+    pub(crate) fn helped(&self, side: usize) -> bool {
+        self.help == side + 1
+    }
     pub fn new(seed: u32) -> Game {
         Game::of(seed, 0, 0)
     }
@@ -197,6 +203,7 @@ impl Game {
         let mut g = Game {
             rules: r,
             scenario,
+            help: 0,
             tick: 0,
             units: vec![],
             dumps: vec![],

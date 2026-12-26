@@ -8,9 +8,11 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (changes, words): (Vec<String>, Vec<String>) =
         args.into_iter().partition(|a| a.contains('='));
-    let (scenes, changes): (Vec<String>, Vec<String>) = changes
-        .into_iter()
-        .partition(|c| c.starts_with("scenario=") || c.starts_with("ruleset="));
+    let (scenes, changes): (Vec<String>, Vec<String>) = changes.into_iter().partition(|c| {
+        ["scenario=", "ruleset=", "help="]
+            .iter()
+            .any(|n| c.starts_with(n))
+    });
     if let Err(e) = load(None, &changes) {
         eprintln!("{e}");
         std::process::exit(1);
@@ -25,7 +27,8 @@ fn main() {
         std::process::exit(1);
     };
     let ruleset = named("ruleset=").and_then(|n| n.parse().ok()).unwrap_or(0);
-    let scene = (scene, ruleset);
+    let help = named("help=").and_then(|n| n.parse().ok()).unwrap_or(0);
+    let scene = (scene, ruleset, help);
     let number = |i: usize, or: u32| words.get(i).and_then(|w| w.parse().ok()).unwrap_or(or);
     match words.first().map_or("sweep", String::as_str) {
         "map" => draw(scene),
@@ -40,11 +43,12 @@ fn main() {
     }
 }
 
-/// A campaign and a ruleset.
-type Scene = (usize, usize);
+/// A campaign, a ruleset and the side with a handicap in its favour, from 1.
+type Scene = (usize, usize, usize);
 
 fn both(seed: u32, scene: Scene) -> Game {
     let mut g = Game::of(seed, scene.0, scene.1);
+    g.help = scene.2;
     g.computer = [true, true];
     g
 }

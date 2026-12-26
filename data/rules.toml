@@ -558,6 +558,12 @@ most = 1.5
 # However quick its commanders are, this share of the time until a unit acts on an order is left.
 least = 0.25
 
+# A handicap in favour of one side, chosen when a war begins: the share of its losses in a round that it is spared, and the share
+# that its units recover faster. new
+[handicap]
+losses = 0.35
+rest = 0.5
+
 # What units and commanders are known for: small changes to numbers that exist. A unit names its own in `traits`, and a campaign
 # those of its two commanders in `leads`. Only for what a source says of that unit or that person, never of a people. new
 [trait]
