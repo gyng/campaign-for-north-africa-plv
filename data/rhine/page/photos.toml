@@ -1,0 +1,140 @@
+# Photographs of people, all free to use, with who took them and under which licence. The files are in
+# web/public/people, cut to size and without colour. There are none of men of the SS.
+
+[photo."Albert Smith"]
+file = "albertsmith.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Albert_C._Smith.jpg"
+
+[photo."Eric Bols"]
+file = "bols.webp"
+credit = "British Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:MajgenELBols_(cropped)_(cropped).jpg"
+
+[photo."J. Lawton Collins"]
+file = "collins.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:J-lawton-collins-1948.jpg"
+
+[photo."Holmes Dager"]
+file = "dager.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Holmes_E._Dager_(U.S._Army_major_general)_2.jpg"
+
+[photo."John Devine"]
+file = "devine.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Gen_Devine.jpg"
+
+[photo."Heinz Fiebig"]
+file = "fiebig.webp"
+credit = "Bundesarchiv, unknown author"
+licence = "CC BY-SA 3.0 de"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1968-015-48,_Heinz_Fiebig.jpg"
+
+[photo."Hugh Gaffey"]
+file = "gaffey.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Hugh_Joseph_Gaffey.jpg"
+
+[photo."Alvan Gillem"]
+file = "gillem.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Alvan_C._Gillem_Jr._-_3rd_Armored_Division.jpg"
+
+[photo."Wade Haislip"]
+file = "haislip.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Wade_Haislip.jpg"
+
+[photo."Robert Hasbrouck"]
+file = "hasbrouck.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Robert_W._Hasbrouck_(US_Army_major_general).jpg"
+
+[photo."William Hoge"]
+file = "hoge.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:William_M._Hoge_Alaska_Highway_1942_cropped.jpg"
+
+[photo."Brian Horrocks"]
+file = "horrocks.webp"
+credit = "Geoffrey Keating, War Office"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:British_Generals_1939-1945_E16462.jpg"
+
+[photo."Isaac D. White"]
+file = "idwhite.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Isaac_D._White.JPG"
+
+[photo."Charles Kilburn"]
+file = "kilburn.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Charles_Solomon_Kilburn_(US_Army_brigadier_general).jpg"
+
+[photo."John Leonard"]
+file = "leonard.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:John_W._Leonard2.jpg"
+
+[photo."Frank Milburn"]
+file = "milburn.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Frank_W_Milburn.jpg"
+
+[photo."John Millikin"]
+file = "millikin.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:John_Millikin_(U.S._Army_major_general).jpg"
+
+[photo."Roderick Allen"]
+file = "rallen.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Roderick_R._Allen_-_Official_Portrait.jpg"
+
+[photo."Neil Ritchie"]
+file = "ritchie.webp"
+credit = "Sgt J. Mapham, No. 5 Army Film and Photographic Unit"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Neil_Ritchie.jpg"
+
+[photo."Guy Simonds"]
+file = "simonds.webp"
+credit = "Library and Archives Canada"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Guy_Simonds_e010786106-v8_(cropped).jpg"
+
+[photo."James Van Fleet"]
+file = "vanfleet.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:James_A._Van_Fleet.jpg"
+
+[photo."Siegfried von Waldenburg"]
+file = "waldenburg.webp"
+credit = "Bundesarchiv, unknown author"
+licence = "CC BY-SA 3.0 de"
+source = "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1983-123-28A,_Siegfried_von_Waldenburg.jpg"
+
+[photo."William Morris"]
+file = "whmorris.webp"
+credit = "US Army"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:William_H._H._Morris_Jr.jpg"

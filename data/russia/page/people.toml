@@ -149,3 +149,19 @@ commonwealth = [
   { from = "1941-09-12", name = "Ivan Konev", rank = "Colonel General" },
   { from = "1941-10-10", name = "Georgy Zhukov", rank = "Army General" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "often impatient and caustic in his relations with subordinates".
+"Georgy Zhukov" = { voice = "blunt", after = "Roger Reese, HistoryNet", link = "https://www.historynet.com/zhukov-made-great" }
+# "great energy and driving power", and "his thoughts would race ahead". He has no advice to give yet.
+"Heinz Guderian" = { voice = "driving", after = "HistoryNet, a review of his memoirs", link = "https://historynet.com/?p=13677333" }
+# Told of for one refrain about a soldier's death, which we do not copy.
+"Fedor von Bock" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Dmitry Pavlov" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Andrey Yeremenko" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Ivan Konev" = { voice = "staff" }

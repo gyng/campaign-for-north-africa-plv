@@ -30,3 +30,11 @@ jp216 = { name = "Ryoji Nakano", rank = "Lieutenant General" }
 jp57 = { name = "Masao Yano", rank = "Lieutenant General" }
 jp154 = { name = "Akisaburo Futami", rank = "Major General" }
 jp212 = { name = "Tokutaro Sakurai", rank = "Major General" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "Methodical, plodding Krueger", and his "directness".
+"Walter Krueger" = { voice = "methodical", after = "Time, 1945", link = "https://time.com/archive/6867067/world-battlefronts-old-soldier" }
+# Nothing found on how he spoke.
+"Isamu Yokoyama" = { voice = "staff" }

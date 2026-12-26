@@ -31,3 +31,17 @@ goums = { name = "Augustin Guillaume", rank = "Brigadier General" }
 dfl = { name = "Diego Brosset", rank = "Major General" }
 
 commonwealth = { name = "Heinrich von Vietinghoff", rank = "Colonel General", field = "Richard Heidrich, 1st Parachute Division" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "He was peremptory with his subordinates."
+"Mark Clark" = { voice = "blunt", after = "HistoryNet, a reappraisal", link = "https://historynet.com/mark-w-clark-a-general-reappraisal/" }
+# A staff officer: "kind, considerate, gentle, compassionate, always ready to listen".
+"Bernard Freyberg" = { voice = "warm", after = "the Dictionary of New Zealand Biography", link = "https://teara.govt.nz/en/biographies/5f14/freyberg-bernard-cyril" }
+# He called the British by radio to say he was on his way back and they could stop firing. An anecdote, from one source.
+"Ernst-Günther Baade" = { voice = "dry", after = "El Debate, 2022", link = "https://www.eldebate.com/historia/20220717/ernst-gunther-baade-general-excentrico.html" }
+# Nothing found on how he spoke.
+"Heinrich von Vietinghoff" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Richard Heidrich" = { voice = "staff" }

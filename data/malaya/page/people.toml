@@ -38,3 +38,11 @@ indian44 = { name = "George Ballentine", rank = "Brigadier" }
 british18 = { name = "Merton Beckwith-Smith", rank = "Major General" }
 axis = { name = "Tomoyuki Yamashita", rank = "Lieutenant General" }
 commonwealth = { name = "Arthur Percival", rank = "Lieutenant General" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# At his trial he "gave answers in a clear voice" and stayed calm (HistoryNet). Plain words fit that.
+"Tomoyuki Yamashita" = { voice = "staff" }
+# Called colourless by his critics, bold by others. Nothing found on how he spoke.
+"Arthur Percival" = { voice = "staff" }

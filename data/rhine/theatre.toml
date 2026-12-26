@@ -1,0 +1,152 @@
+# From the Meuse to the Elbe, 8 February to 4 May 1945. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Rhine"
+sides = ["Allies", "Germany"]
+flags = ["american", "axis"]
+nations = ["american", "german"]
+# A beaten Allied unit goes back over the Maas or the Moselle, a German one towards the Elbe.
+ends = ["nijmegen_r eindhoven_r maastricht liege luxembourg metz", "magdeburg leipzig nuremberg"]
+# 34 stages are 85 days, to the surrender on Lüneburg Heath.
+days = 2.5
+edge = "Reich railway"
+fleet = false
+leader = ""
+regions = ["the north", "the Ruhr", "the south"]
+look = "rhineland"
+source = "Units, commanders and dates after Charles B. MacDonald, The Last Offensive (1973), and Wikipedia. Rivers and borders by Natural Earth. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Fields"
+foot = 2
+motor = 2.4
+wear = 2
+[terrain.sand]
+name = "Heath"
+foot = 2
+motor = 2.6
+wear = 3
+[terrain.rough]
+name = "Wooded hills"
+foot = 3
+motor = 5
+wear = 4
+shift = 1
+[terrain.mountain]
+name = "High hills"
+foot = 4
+motor = 8
+wear = 6
+shift = 2
+hide = 1
+[terrain.wood]
+name = "Forest"
+foot = 3
+motor = 6
+wear = 4
+shift = 1
+hide = 1
+[terrain.marsh]
+name = "Flooded meadows and bog"
+foot = 4
+motor = 0
+shift = 1
+[terrain.wadi]
+name = "Small river"
+foot = 2.5
+motor = 4
+wear = 3
+shift = 1
+# No vehicle crosses one without a bridge. An event brings up assault boats, amphibious tractors and bridging trains.
+[terrain.river]
+name = "River"
+foot = 7
+motor = 0
+wear = 2
+shift = 2
+
+[way]
+road_motor = 0.5
+road_wear = 0.3
+
+# In two and a half days. American armour made more than 100 km in one on 29 March.
+[effort]
+foot = 9
+motor = 15
+armour = 17
+recon = 24
+dump = 1.5
+
+[weather]
+# There is no sea on this map, and it rains everywhere.
+rain_reach = 255
+wide = true
+storm_cost = 1.5
+rain_cost = 0.6
+
+[supply]
+# Nobody runs dry here who keeps moving.
+water = 0.02
+carry = [3.2, 9, 5, 40]
+stores = 0.5
+ammo = 0.9
+# The hydrogenation works that made Germany's petrol had been bombed since May 1944, and nearly nothing was left.
+fuel_in = [1, 0.15]
+capture = [0.5, 0.2, 0.6, 1]
+trains = [0, 0]
+lift = 12
+convoy_effort = 40
+haul = 110
+dumps = 26
+dump_gap = 4
+stock = 2.5
+refit = 0.01
+fuel = 0.02
+# New men still came every week on one side, and boys and old men on the other.
+drafts = [1.2, 0.15]
+# Men who are shut in lose heart quickly.
+ringed = 8
+
+[rail]
+# Engineers relaid the lines behind the armies, and trains crossed the Rhine from 8 April.
+relay = [2.5, 3]
+trains = [5200, 2200]
+ride = [0, 14]
+station = 2
+
+[ships]
+# What the railways from outside the map bring to each end in a week.
+tripoli = 9000
+open = [false, false]
+[time]
+week = 3
+
+[air]
+# Fighter-bombers ruled the roads by day.
+interdict = 0.05
+strike = 0.4
+
+[command]
+delay = [2.5, 3.5]
+nerve = [0.6, 1]
+garrison = 25
+# What the Allies had taken, a few battalions kept quiet.
+guard = [0.15, 1]
+
+[fight]
+scale = 12
+pace = 0.7
+
+# The drop beyond Wesel came down in daylight among batteries, and almost on its own artillery.
+[jump]
+scatter = 1
+reach = 1
+harm = 0.006
+most = 0.3
+arms = 0.7
+daze = 0.3
+
+# Most cities fell in one to four days in 1945: their garrisons were old men, boys and gun crews.
+[streets]
+harm = 0.9
+good = -2

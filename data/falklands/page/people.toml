@@ -50,3 +50,13 @@ from = "1982-06-02"
 name = "David Chaundler"
 rank = "Lieutenant Colonel"
 under = "Tony Wilson, 5 Infantry Brigade"
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# Plain, and quick to own a mistake: "I was wrong not to have done so and regret it to this day."
+"Julian Thompson" = { voice = "straight", after = "his interview with the Canadian Army, 2021", link = "https://www.canada.ca/en/army/services/line-sight/articles/2021/10/oral-interview-mgen-julian-thompson.html" }
+# He apologised to the islanders for "taking rather longer than intended to get here". Thin: a remark or two.
+"Jeremy Moore" = { voice = "dry", after = "MercoPress, 2007", link = "https://en.mercopress.com/2007/09/18/falklands-war-general-jeremy-moore-dies-aged-79" }
+# Nothing found on how he spoke.
+"Mario Benjamín Menéndez" = { voice = "staff" }

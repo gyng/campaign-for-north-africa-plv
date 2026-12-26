@@ -27,3 +27,9 @@ nzcomp = { name = "Howard Kippenberger", rank = "Colonel" }
 aus21 = { name = "Ian Campbell", rank = "Lieutenant Colonel" }
 aus24 = { name = "Ivan Dougherty", rank = "Lieutenant Colonel" }
 layforce = { name = "Robert Laycock", rank = "Colonel" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# A head wound left him with an impediment. That is no manner, and we leave it out.
+"Kurt Student" = { voice = "staff" }

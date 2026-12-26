@@ -349,3 +349,23 @@ south1 = [
 south2 = [
   { from = "1942-05-14", name = "Hendrik Klopper", rank = "Major General" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "taciturn, restrained, never eloquent and sometimes inarticulate"
+"Archibald Wavell" = { voice = "wavell", after = "Philip Ziegler in The Spectator, 2006", link = "https://spectator.com/?p=212689" }
+# A "straightforward character". Thin: it is about the man more than his talk.
+"Claude Auchinleck" = { voice = "straight", after = "C. M. Woodhouse in The Spectator, 1981", link = "https://archive.spectator.co.uk/article/28th-november-1981/29/gentle-knight" }
+# Its page has his "directness", and Eisenhower calling him "a good talker". His plan for D-Day was one page.
+"Bernard Montgomery" = { voice = "montgomery", after = "the National Army Museum, London", link = "https://www.nam.ac.uk/explore/bernard-montgomery" }
+# "a quiet, unflurried man". Thin: that he would rather suggest than order is often told, but we found no page for it.
+"Harold Alexander" = { voice = "quiet", after = "The Press, Christchurch, 1943", link = "https://paperspast.natlib.govt.nz/newspapers/CHP19430227.2.37" }
+# "a terse message" was his order of 14 May 1940: pursuit with all weapons.
+"Erwin Rommel" = { voice = "rommel", after = "Robert Citino, HistoryNet", link = "https://historynet.com/typo/" }
+# Nothing found on how he spoke.
+"Rodolfo Graziani" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Italo Gariboldi" = { voice = "staff" }
+# Only that some Germans found him "difficult, autocratic", which says little of his words.
+"Ettore Bastico" = { voice = "staff" }

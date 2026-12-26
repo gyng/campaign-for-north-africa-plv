@@ -1,0 +1,119 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The Germans have the blue counters.
+[side]
+blue = 1
+
+# Coats and cloth of 1945: German vehicles in dark yellow under green and brown, and field grey cloth.
+[dress.paint]
+german = "#97896a"
+commonwealth = "#5f6345"
+american = "#5c5f3f"
+
+[dress.uniform]
+german = "#70786a"
+commonwealth = "#85714d"
+american = "#746f52"
+
+# From the Meuse to the Elbe, from February to May: winter corn just above the ground, ploughed land, wet meadows under water along
+# the lower Rhine, bare beech woods and dark spruce on the hills. The trees come into leaf in April.
+[land.rhineland]
+water = { shallow = "#82968a", deep = "#3a5558", foam = "#e2e2d4" }
+ground = [
+  "#4b7682",
+  "#9ea468",
+  "#a0977a",
+  "#74805a",
+  "#65705a",
+  "#cfc095",
+  "#74876a",
+  "#8b9c60",
+  "#8b8062",
+  "#74998f",
+  "#46573f",
+  "#5a6a45",
+  "#97a56a",
+  "#5a8690",
+]
+bounce = "#6c7252"
+[land.rhineland.land]
+plainA = "#9da465"
+plainB = "#828f55"
+stonyA = "#a69d7c"
+stonyB = "#877f61"
+hillA = "#7f8658"
+hillB = "#6a7250"
+duneA = "#d3c49a"
+duneB = "#b9a87c"
+saltA = "#78886a"
+saltB = "#5f7055"
+fieldA = "#7f9a52"
+fieldB = "#a59a63"
+fieldC = "#6d8f4a"
+rockA = "#a29b87"
+rockB = "#6f695b"
+beachA = "#cdbf98"
+scrubA = "#6b7248"
+greenA = "#566840"
+roadA = "#55534f"
+trackA = "#8b7852"
+streetA = "#aca38f"
+[land.rhineland.flora]
+palm = "#6f8646"
+palmDry = "#94845a"
+trunk = "#5f5144"
+juniper = "#40573a"
+olive = "#768053"
+thorn = "#7d7756"
+stone = "#98917f"
+[land.rhineland.town]
+walls = ["#d9cfba", "#cdbd9f", "#c7a88c", "#bfb5a4", "#d6c3a2"]
+roof = "#7c6f60"
+tile = "#8f4f3b"
+shade = "#454c50"
+mole = "#a09a8b"
+green = "#5f7466"
+iron = "#4b4f50"
+[land.rhineland.green]
+lie = [0.35, 0.6]
+rock = 1.6
+wooded = [0.5, 0.75]
+firs = 0.4
+bamboo = 0
+tilled = 1
+flooded = 0.1
+ripe = 0
+crops = [0.4, 0.62, 0.8]
+edges = 0.005
+groves = { rows = false, share = 0.08 }
+broad = 1.25
+spring = 150
+avenues = 0.4
+farms = 0.5
+leaves = [88, 120]
+seasons = false
+[land.rhineland.green.colours]
+jungleA = "#3f5c36"
+jungleB = "#6c8346"
+woodA = "#3b5338"
+woodB = "#6b7d45"
+gloom = "#1f2a20"
+groveA = "#5f7447"
+groveB = "#86905a"
+riceA = "#8b9a62"
+riceB = "#a89c66"
+riceC = "#93a59d"
+bund = "#6f7f4e"
+ploughed = "#8b6f4f"
+ditch = "#5b7663"
+riverA = "#84988a"
+riverB = "#44625f"
+bank = "#80855a"
+brook = "#5f8580"
+[land.rhineland.green.plots]
+wide = 9
+blocks = 6
+across = 7
+along = 2
+turned = 0.7
+bent = 0.25

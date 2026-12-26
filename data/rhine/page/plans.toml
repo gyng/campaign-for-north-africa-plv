@@ -1,0 +1,46 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+goch_r = "The hinge of the German line between the Maas and the Rhine."
+xanten = "Behind it are the last bridges at Wesel, and in front of it a line of trenches."
+juelich = "It lies on the Roer, which is in flood until the third week of February."
+cologne = "The biggest city on the river. Its last bridge will not wait for you."
+remagen = "A small town with a railway bridge. Come early in March, and it may still stand."
+koblenz_r = "Where the Moselle meets the Rhine."
+mainz_r = "Below it the banks are low, and a boat gets over quickly."
+wesel = "Boats, bridges and an air drop are meant for this place."
+lippstadt = "Where the two arms round the Ruhr can meet."
+paderborn = "Tank schools and training grounds. With Lippstadt it shuts the Ruhr in."
+essen = "The middle of the Ruhr. Take it once nothing more can reach it."
+dortmund = "The eastern end of the Ruhr, and its yards."
+kassel_r = "Tigers were built here, and the road to Thuringia goes through it."
+magdeburg = "It lies on the Elbe, where the way to the east ends."
+leipzig = "The last great city on this side of the Elbe and the Mulde."
+
+[[plan.rhine]]
+key = "lippstadt"
+first = ["take", "goch_r"]
+hurry = "The Roer is in flood, so only the north can move at first. Clear the west bank by the third week of March, for your boats come then."
+calm = "Attack with one army while the next one fills up. Send tanks through a gap and not at a town, and let the infantry have the streets."
+[plan.rhine.advance]
+title = "Over the Rhine"
+why = "Shut in the Ruhr by 1 April and reach the Elbe by 12 April"
+towns = ["goch_r", "juelich", "xanten", "cologne", "remagen", "koblenz_r", "mainz_r", "wesel", "paderborn", "lippstadt", "kassel_r", "essen", "dortmund", "magdeburg", "leipzig"]
+[plan.rhine.hold]
+title = "Hold the west bank"
+why = "Everything that crosses the river comes over it"
+watch = "xanten"
+
+[[plan.rhine]]
+key = "lippstadt"
+hurry = "You have petrol for one more counterattack. Use it where a spearhead has run ahead of its infantry."
+calm = "Every day counts for you. Hold towns and rivers, fall back in time, and keep the way out of the Ruhr open past 1 April."
+[plan.rhine.advance]
+title = "Win time"
+why = "A town taken back costs them days"
+towns = ["goch_r", "xanten", "remagen", "wesel", "lippstadt"]
+[plan.rhine.hold]
+title = "Hold the Rhine and the Ruhr"
+why = "They must be on the Elbe by 12 April"
+watch = "lippstadt"

@@ -51,3 +51,11 @@ arm1 = [
 arvn23 = [
   { from = "1972-05-10", name = "Ly Tong Ba", rank = "Colonel", under = "Nguyen Van Toan, II Corps" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# He wrote a memoir, but we found nobody who describes how he wrote or spoke.
+"Van Tien Dung" = { voice = "staff" }
+# One page calls him "colorless", which says little of his words.
+"Cao Van Vien" = { voice = "staff" }

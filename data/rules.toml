@@ -708,6 +708,8 @@ battery = 0.15
 #   within two hexes, "gone UNIT", "beaten 1 0.4" two fifths of all that came, "after EVENT", "without EVENT",
 #   "wings 1 sea 1.5" at least so many wings at work there, after enemy cover and weather, "down 2 UNIT..." two of them or
 #   more are lost, broken, shut in by the enemy or below half of their strength, "wheat 0.6" at least that share of all wheat is left.
+#   "after EVENT 4" at least four stages ago, "chance NAME 0.6" in that share of all wars: it is settled when a war begins, and
+#   the same name has the same luck everywhere in it.
 #   "away 1 60" ships have taken at least 60 points of that side's men away.
 #   " or " joins two of these, and "not " before one turns it round.
 #   A line of `results` can ask for the same things, beside towns, as they are at the end.
@@ -716,7 +718,8 @@ battery = 0.15
 #   railway there for four stages, "mend PLACE", "helis 0 -4" four helicopters fewer, "harm 0 PLACE 0.2" a fifth
 #   of the men of that side there and next to it are lost, "hit SQUADRON 0.5" half of what a squadron can take, "port TOWN 0 3"
 #   a port works at level 0 from now on, and can be mended up to 3, "ease 0 delta 1" attacks of that side over that kind of
-#   ground lose one column less, "dry TOWN..." the wells and taps of these towns give nothing any more, and dumps there get no
+#   ground lose one column less, "going river 8" vehicles of both sides cross that kind of ground off the roads for eight effort from
+#   now on, for mud or for boats, "aim UNIT TOWN..." a computer sends that unit for the first of these towns that its side does not hold, then for the next, "dry TOWN..." the wells and taps of these towns give nothing any more, and dumps there get no
 #   new water, "take 1 TOWN 12" ships take up to 12 points of that side's men away from there in a stage, and 0 ends it, "ruin 0.9 TOWN..." at least nine tenths of the houses there lie in ruins.
 # `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
 # hear it, or 2.

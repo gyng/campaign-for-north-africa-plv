@@ -4,3 +4,9 @@
 axis = { name = "G. P. W. Meredith", rank = "Major", under = "Sir George Pearce, Minister for Defence" }
 gun1 = { name = "S. McMurray", rank = "Sergeant", under = "G. P. W. Meredith, Seventh Heavy Battery" }
 gun2 = { name = "J. O'Halloran", rank = "Gunner", under = "G. P. W. Meredith, Seventh Heavy Battery" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# His campaign has words of its own, in web/src/ui/wild.ts.
+"G. P. W. Meredith" = { voice = "staff" }

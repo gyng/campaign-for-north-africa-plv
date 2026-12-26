@@ -1,0 +1,1761 @@
+# From the attack in the Reichswald on 8 February 1945 to the surrender on Lüneburg Heath on 4 May. All of it is new.
+# The front, the days and the American corps: Charles B. MacDonald, The Last Offensive (US Army Center of Military History, 1973),
+# which is in the public domain: https://www.ibiblio.org/hyperwar/USA/USA-E-Last/index.html. The British and Canadian side:
+# https://en.wikipedia.org/wiki/Operation_Veritable, https://en.wikipedia.org/wiki/Operation_Plunder and
+# https://en.wikipedia.org/wiki/Western_Allied_invasion_of_Germany. German divisions: their own articles.
+# Infantry goes by corps, with three divisions or so in each, and armour by divisions, so that a front of 500 km has room for both.
+# A point is two companies of men, ten tanks or two batteries of guns. All strengths, morale and tons are our estimates, and so is
+# the place of most German units after the middle of March, when their own staffs no longer knew them.
+[scenario]
+origin = ""
+kind = "campaign"
+trucks_new = [30, 0]
+# A thaw and rain in February, a dry and mild spring from the first week of March.
+weather = [0.75, 0, 0, 0.25]
+seasons = [[0, 0.5, 0, 0, 0.5], [9, 0.76, 0, 0, 0.24]]
+dug = [0, 2]
+# Hitler forbade any retreat behind the Rhine, and there was no fuel for anything else.
+sit = [0, 34]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+men = 400
+takes_rest = true
+gives_up = 3
+# The West Wall, two lines of it between the Maas and the Rhine, and what was dug on the Roer.
+forts = [["@6.08,51.67", "goch_r", "juelich", "dueren", "@6.4,50.3", "@6.42,49.9"], ["@6.05,51.76", "@6.55,49.6", "saarlautern", "@6.45,50.42"], ["saarbruecken", "@7.25,49.18", "@7.6,49.12", "landau"]]
+
+[scenario.rhine]
+# Eisenhower let his army group commanders see to the plans, and kept them in step: the board has no trait for it. Model was known
+# for making a front again out of what he had: https://en.wikipedia.org/wiki/Walter_Model
+leads = [[], ["nimble"]]
+name = "Across the Rhine"
+line = "One river to cross, and 300 kilometres to the Elbe."
+about = "Seven Allied armies stand on the German border. Clear the west bank, find a way over the Rhine, shut in the Ruhr and reach the Elbe in time."
+from = "1945-02-08"
+to = "1945-05-04"
+stages = 34
+goal = ["Shut in the Ruhr by 1 April, reach the Elbe by 12 April, and take Leipzig", "Hold the Rhine, the Ruhr and the Elbe for as long as you can"]
+axis = ["nijmegen_r", "eindhoven_r", "maastricht", "liege", "aachen", "luxembourg", "metz", "sarreguemines", "sittard", "geilenkirchen", "eschweiler", "monschau_r", "stvith", "echternach", "heinsberg", "stolberg", "roetgen", "clervaux", "remich", "saintavold", "niederbronn", "venray_r", "weert_r"]
+results = [["essen", "dortmund", "leipzig", "magdeburg", "after ring", "after elbe"],
+  ["essen", "dortmund", "leipzig", "magdeburg", "after ring or after elbe"],
+  ["essen", "dortmund", "1 of magdeburg stendal dessau", "after elbe or after elbe_late 6.8"],
+  ["4 of wesel duesseldorf frankfurt_r mannheim kassel_r giessen_r essen dortmund paderborn"],
+  ["cologne", "krefeld", "koblenz_r", "mainz_r"]]
+endings = ["The Ruhr was shut in by 1 April and the Elbe reached by 12 April. The west of Germany is in Allied hands as early as in 1945, or earlier.",
+  "The Ruhr and Leipzig are Allied, but either the ring round the Ruhr or the way to the Elbe took longer than in 1945.",
+  "The Allies took the Ruhr and stand on the Elbe, but both took them longer than in 1945.",
+  "The Allies are over the Rhine. They came to the Elbe too late, or not at all, and the war goes on into the summer.",
+  "The Allies cleared the west bank. The Rhine has held.",
+  "The Allies did not even clear the west bank of the Rhine."]
+trucks = [800, 170]
+wings = [18, 3]
+
+# Antwerp fed all three army groups from the end of November 1944, Marseille the south. The railways ended on the Maas and in Lorraine.
+[stock.rhine.nijmegen]
+side = 0
+base = "edge"
+at = "nijmegen_r"
+goods = [3500, 5000, 4000, 300]
+[stock.rhine.eindhoven]
+side = 0
+base = "edge"
+at = "eindhoven_r"
+goods = [3000, 4000, 3500, 300]
+[stock.rhine.maastricht]
+side = 0
+base = "edge"
+at = "maastricht"
+goods = [4000, 6000, 5000, 300]
+[stock.rhine.liege]
+side = 0
+base = "edge"
+at = "liege"
+goods = [4500, 6000, 5000, 300]
+[stock.rhine.luxembourg]
+side = 0
+base = "edge"
+at = "luxembourg"
+goods = [3500, 4500, 4000, 300]
+[stock.rhine.metz]
+side = 0
+base = "edge"
+at = "metz"
+goods = [4000, 5500, 4500, 300]
+[stock.rhine.aachen]
+side = 0
+base = "field"
+at = "aachen"
+goods = [2000, 3000, 2000, 300]
+[stock.rhine.sarreguemines]
+side = 0
+base = "field"
+at = "sarreguemines"
+goods = [1200, 1800, 1500, 300]
+# What was left of the German railways. Fuel was handed out by the canister.
+[stock.rhine.magdeburg]
+side = 1
+base = "edge"
+at = "magdeburg"
+goods = [106, 2500, 3000, 300]
+[stock.rhine.leipzig]
+side = 1
+base = "edge"
+at = "leipzig"
+goods = [106, 2500, 3000, 300]
+[stock.rhine.nuremberg]
+side = 1
+base = "edge"
+at = "nuremberg"
+goods = [80, 2000, 2500, 300]
+[stock.rhine.bremen]
+side = 1
+base = "edge"
+at = "bremen"
+goods = [70, 1500, 2000, 300]
+# Depots of the armies and of the towns. How they were shared out is a guess.
+[stock.rhine.kleve_r_d]
+side = 1
+base = "field"
+at = "kleve_r"
+goods = [16, 900, 600, 200]
+[stock.rhine.wesel_d]
+side = 1
+base = "field"
+at = "wesel"
+goods = [30, 1500, 1200, 200]
+[stock.rhine.krefeld_d]
+side = 1
+base = "field"
+at = "krefeld"
+goods = [30, 1300, 1000, 200]
+[stock.rhine.gladbach_d]
+side = 1
+base = "field"
+at = "gladbach"
+goods = [30, 1300, 1000, 200]
+[stock.rhine.cologne_d]
+side = 1
+base = "field"
+at = "cologne"
+goods = [40, 1800, 1500, 200]
+[stock.rhine.euskirchen_d]
+side = 1
+base = "field"
+at = "euskirchen"
+goods = [30, 1300, 1000, 200]
+[stock.rhine.pruem_d]
+side = 1
+base = "field"
+at = "pruem"
+goods = [13, 700, 500, 200]
+[stock.rhine.mayen_d]
+side = 1
+base = "field"
+at = "mayen"
+goods = [23, 1200, 1000, 200]
+[stock.rhine.trier_d]
+side = 1
+base = "field"
+at = "trier"
+goods = [13, 800, 600, 200]
+[stock.rhine.erkelenz_d]
+side = 1
+base = "field"
+at = "@6.27,51.04"
+goods = [10, 500, 400, 200]
+[stock.rhine.bitburg_d]
+side = 1
+base = "field"
+at = "bitburg"
+goods = [13, 700, 500, 200]
+[stock.rhine.kreuznach_r_d]
+side = 1
+base = "field"
+at = "kreuznach_r"
+goods = [23, 1200, 1000, 200]
+[stock.rhine.lautern_d]
+side = 1
+base = "field"
+at = "lautern"
+goods = [30, 1300, 1000, 200]
+[stock.rhine.pirmasens_d]
+side = 1
+base = "field"
+at = "@7.6,49.13"
+goods = [13, 700, 500, 200]
+[stock.rhine.zweibruecken_d]
+side = 1
+base = "field"
+at = "@7.33,49.15"
+goods = [13, 700, 500, 200]
+[stock.rhine.dahn_d]
+side = 1
+base = "field"
+at = "@7.87,49.08"
+goods = [13, 700, 500, 200]
+[stock.rhine.landau_d]
+side = 1
+base = "field"
+at = "landau"
+goods = [23, 1000, 900, 200]
+[stock.rhine.essen_d]
+side = 1
+base = "field"
+at = "essen"
+goods = [33, 2500, 3000, 200]
+[stock.rhine.dortmund_d]
+side = 1
+base = "field"
+at = "dortmund"
+goods = [33, 2500, 3000, 200]
+[stock.rhine.arnhem_r_d]
+side = 1
+base = "field"
+at = "arnhem_r"
+goods = [13, 1000, 900, 200]
+[stock.rhine.osnabrueck_d]
+side = 1
+base = "field"
+at = "osnabrueck"
+goods = [16, 900, 900, 200]
+[stock.rhine.frankfurt_r_d]
+side = 1
+base = "field"
+at = "frankfurt_r"
+goods = [33, 1300, 1300, 200]
+[stock.rhine.kassel_r_d]
+side = 1
+base = "field"
+at = "kassel_r"
+goods = [30, 1500, 1500, 200]
+[stock.rhine.hannover_d]
+side = 1
+base = "field"
+at = "hannover"
+goods = [30, 1200, 1500, 200]
+[stock.rhine.erfurt_d]
+side = 1
+base = "field"
+at = "erfurt"
+goods = [23, 1000, 1200, 200]
+[stock.rhine.giessen_r_d]
+side = 1
+base = "field"
+at = "giessen_r"
+goods = [16, 800, 900, 200]
+
+# Allied posts: until that stage a computer keeps the unit there, for each army attacked in its turn. After it the post is a town that is still
+# German, which frees the unit.
+# --- 21st Army Group: the First Canadian and Second British Armies, and until 4 April the Ninth US Army. ---
+# It had five divisions in the first line on 8 February, and more than a thousand guns.
+[unit.rhine.xxx]
+name = "XXX Corps"
+short = "XXX"
+side = 0
+nation = "british"
+kind = "motor"
+tank = "churchill"
+force = [44, 20, 24, 12, 4]
+morale = 1
+at = "@5.9,51.79"
+aim = "goch_r"
+posts = ["0 goch_r", "8 leipzig"]
+# It took over the northern half of the front on 15 February.
+[unit.rhine.can2]
+name = "II Canadian Corps"
+short = "II Can"
+side = 0
+nation = "canadian"
+kind = "motor"
+tank = "sherman"
+force = [36, 10, 16, 9, 3]
+morale = 1
+stage = 2
+at = "nijmegen_r"
+posts = ["0 kleve_r", "8 leipzig"]
+[unit.rhine.can4]
+name = "4th Canadian Armoured Division"
+short = "4 Can"
+side = 0
+nation = "canadian"
+kind = "armour"
+tank = "firefly"
+force = [10, 20, 5, 3, 3]
+morale = 1
+size = 3
+stage = 7
+at = "nijmegen_r"
+[unit.rhine.guards]
+name = "Guards Armoured Division"
+short = "Gds"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "firefly"
+force = [10, 20, 5, 3, 3]
+morale = 1
+size = 3
+stage = 6
+at = "nijmegen_r"
+posts = ["0 xanten"]
+# One brigade changed from Shermans to the Comet in the winter.
+[unit.rhine.armd11]
+name = "11th Armoured Division"
+short = "11 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "comet"
+force = [10, 22, 5, 3, 3]
+morale = 1
+size = 3
+stage = 8
+at = "nijmegen_r"
+# It held the lower Maas until April.
+[unit.rhine.pol1]
+name = "1st Polish Armoured Division"
+short = "1 Pol"
+side = 0
+nation = "polish"
+kind = "armour"
+tank = "firefly"
+force = [10, 20, 5, 3, 3]
+morale = 1
+size = 3
+stage = 22
+at = "nijmegen_r"
+aim = "lingen_r"
+# From Italy in February and March. It took over the Waal at Nijmegen on 15 March.
+[unit.rhine.can1]
+name = "I Canadian Corps"
+short = "I Can"
+side = 0
+nation = "canadian"
+kind = "motor"
+tank = "sherman"
+force = [26, 10, 12, 7, 3]
+morale = 1
+stage = 15
+at = "nijmegen_r"
+aim = "arnhem_r"
+[unit.rhine.xii]
+name = "British XII Corps"
+short = "XII Br"
+side = 0
+nation = "british"
+kind = "motor"
+tank = "firefly"
+force = [38, 16, 18, 10, 3]
+morale = 1
+at = "weert_r"
+posts = ["0 weert_r", "9 hannover"]
+[unit.rhine.viii_br]
+name = "British VIII Corps"
+short = "VIII Br"
+side = 0
+nation = "british"
+kind = "motor"
+tank = "churchill"
+force = [30, 14, 14, 8, 3]
+morale = 1
+at = "venray_r"
+posts = ["0 venray_r", "8 hannover"]
+[unit.rhine.armd7]
+name = "7th Armoured Division"
+short = "7 Arm"
+side = 0
+nation = "british"
+kind = "armour"
+tank = "cromwell"
+force = [10, 20, 5, 3, 3]
+morale = 1
+size = 3
+at = "eindhoven_r"
+posts = ["0 eindhoven_r", "9 hannover"]
+# Dropped and landed by glider north of Wesel on 24 March, with the 1st Canadian Parachute Battalion.
+[unit.rhine.ab6]
+name = "6th Airborne Division"
+short = "6 AB"
+side = 0
+nation = "british"
+kind = "foot"
+force = [26, 1, 3, 5, 1]
+morale = 3
+size = 3
+stage = 17
+waits = true
+lift = true
+at = "@6.63,51.75"
+aim = "wesel"
+[unit.rhine.xvi]
+name = "XVI Corps"
+short = "XVI"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [28, 10, 18, 8, 3]
+morale = 1
+at = "sittard"
+posts = ["0 sittard", "6 leipzig"]
+[unit.rhine.xiii]
+name = "XIII Corps"
+short = "XIII"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "geilenkirchen"
+posts = ["0 geilenkirchen", "6 leipzig"]
+[unit.rhine.xix]
+name = "XIX Corps"
+short = "XIX"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "aachen"
+posts = ["0 aachen", "6 leipzig"]
+# One of two divisions that kept the large organisation of 1942.
+[unit.rhine.arm2]
+name = "2nd Armored Division"
+short = "2 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "easy8"
+force = [11, 30, 6, 3, 4]
+morale = 2
+size = 3
+at = "aachen"
+posts = ["0 aachen", "7 leipzig"]
+[unit.rhine.arm5]
+name = "5th Armored Division"
+short = "5 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+at = "aachen"
+posts = ["0 aachen", "7 leipzig"]
+[unit.rhine.arm8]
+name = "8th Armored Division"
+short = "8 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 0
+size = 3
+at = "heinsberg"
+posts = ["0 heinsberg", "6 leipzig"]
+
+# --- 12th Army Group: the First and Third US Armies. ---
+[unit.rhine.vii]
+name = "VII Corps"
+short = "VII"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 2
+at = "eschweiler"
+posts = ["0 eschweiler", "6 leipzig"]
+# Ten of the first twenty M26 Pershings went to it. It took Cologne.
+[unit.rhine.arm3]
+name = "3rd Armored Division"
+short = "3 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "pershing"
+force = [11, 30, 6, 3, 4]
+morale = 2
+size = 3
+at = "stolberg"
+aim = "cologne"
+posts = ["0 stolberg", "7 leipzig"]
+[unit.rhine.iii]
+name = "III Corps"
+short = "III"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "roetgen"
+posts = ["0 roetgen", "8 leipzig"]
+# It had the other ten, and found the bridge at Remagen standing.
+[unit.rhine.arm9]
+name = "9th Armored Division"
+short = "9 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "pershing"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+at = "stolberg"
+aim = "remagen"
+posts = ["0 stolberg", "8 leipzig"]
+[unit.rhine.v]
+name = "V Corps"
+short = "V"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 2
+at = "monschau_r"
+posts = ["0 monschau_r", "8 leipzig"]
+[unit.rhine.arm7]
+name = "7th Armored Division"
+short = "7 Arm US"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+stage = 8
+at = "liege"
+posts = ["0 liege", "9 leipzig"]
+# Ridgway's headquarters led the drop at Wesel, and then four divisions on the south side of the Ruhr.
+[unit.rhine.xviii]
+name = "XVIII Airborne Corps"
+short = "XVIII"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [34, 8, 14, 8, 3]
+morale = 2
+stage = 19
+at = "aachen"
+aim = "wuppertal"
+[unit.rhine.viii]
+name = "VIII Corps"
+short = "VIII"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "stvith"
+posts = ["0 stvith", "1 pruem", "10 leipzig"]
+[unit.rhine.arm6]
+name = "6th Armored Division"
+short = "6 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 2
+size = 3
+at = "clervaux"
+posts = ["0 clervaux", "8 leipzig"]
+[unit.rhine.arm11]
+name = "11th Armored Division"
+short = "11 Arm US"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 0
+size = 3
+at = "clervaux"
+posts = ["0 clervaux", "8 leipzig"]
+[unit.rhine.xii_us]
+name = "XII Corps"
+short = "XII"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 2
+at = "echternach"
+posts = ["0 echternach", "8 leipzig"]
+[unit.rhine.arm4]
+name = "4th Armored Division"
+short = "4 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "easy8"
+force = [9, 24, 5, 3, 3]
+morale = 3
+size = 3
+at = "luxembourg"
+posts = ["0 luxembourg", "9 leipzig"]
+[unit.rhine.xx]
+name = "XX Corps"
+short = "XX"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "remich"
+aim = "trier"
+posts = ["0 remich", "8 leipzig"]
+[unit.rhine.arm10]
+name = "10th Armored Division"
+short = "10 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+stage = 3
+at = "metz"
+aim = "trier"
+posts = ["0 metz", "8 leipzig"]
+
+# --- 6th Army Group: the Seventh US Army and part of the First French Army, whose sector was mostly south of this map. ---
+[unit.rhine.xxi]
+name = "XXI Corps"
+short = "XXI"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [30, 10, 16, 8, 3]
+morale = 1
+at = "saintavold"
+posts = ["0 saintavold", "14 leipzig"]
+[unit.rhine.xv]
+name = "XV Corps"
+short = "XV"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "sarreguemines"
+posts = ["0 sarreguemines", "14 leipzig"]
+[unit.rhine.vi]
+name = "VI Corps"
+short = "VI"
+side = 0
+nation = "american"
+kind = "motor"
+tank = "sherman"
+force = [40, 14, 18, 10, 3]
+morale = 1
+at = "niederbronn"
+posts = ["0 niederbronn", "14 leipzig"]
+[unit.rhine.arm12]
+name = "12th Armored Division"
+short = "12 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+stage = 5
+at = "metz"
+posts = ["0 metz", "14 leipzig"]
+[unit.rhine.arm14]
+name = "14th Armored Division"
+short = "14 Arm"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "sherman"
+force = [9, 24, 5, 3, 3]
+morale = 1
+size = 3
+at = "metz"
+posts = ["0 metz", "14 leipzig"]
+# It crossed at Speyer and Germersheim on 31 March, some of it in rubber boats.
+[unit.rhine.fr2]
+name = "French II Corps"
+short = "II Fr"
+side = 0
+nation = "french"
+kind = "motor"
+tank = "sherman"
+force = [24, 8, 9, 6, 3]
+morale = 1
+stage = 18
+at = "@7.75,48.95"
+aim = "karlsruhe"
+# Dropped and landed by glider north-west of Wesel on 24 March, on its first jump.
+[unit.rhine.ab17]
+name = "17th Airborne Division"
+short = "17 AB"
+side = 0
+nation = "american"
+kind = "foot"
+force = [26, 0, 4, 5, 0]
+morale = 2
+size = 3
+stage = 17
+waits = true
+lift = true
+at = "@6.65,51.72"
+aim = "wesel"
+
+# --- Army Group H: the Twenty-Fifth and First Parachute Armies. From here the infantry goes by divisions, for none of them was more than a
+# third of an Allied corps. Posts are where a computer falls back to, and from which stage. ---
+# It held the Dutch bank for the rest of the war.
+[unit.rhine.lxxxviii]
+name = "LXXXVIII Corps"
+short = "LXXXVIII"
+side = 1
+nation = "german"
+kind = "foot"
+force = [16, 0, 5, 3, 0]
+morale = 0
+at = "arnhem_r"
+posts = ["0 arnhem_r"]
+# Alone in the Reichswald on the first day. It lost most of its men in two.
+[unit.rhine.d84]
+name = "84th Division"
+short = "84"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 1, 4, 3, 0]
+morale = -1
+size = 3
+at = "@6.05,51.76"
+posts = ["7 xanten", "10 wesel", "19 dorsten"]
+[unit.rhine.p7]
+name = "7th Parachute Division"
+short = "7 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 1, 4, 3, 0]
+morale = 2
+size = 3
+at = "goch_r"
+posts = ["0 goch_r", "6 geldern", "9 xanten", "11 wesel", "19 rheine", "24 bremen"]
+[unit.rhine.p6]
+name = "6th Parachute Division"
+short = "6 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 1, 4, 3, 0]
+morale = 2
+size = 3
+at = "kleve_r"
+posts = ["0 kleve_r", "5 xanten", "11 emmerich", "19 enschede", "22 lingen_r"]
+# The Windhund, or Greyhound. It went from the Roer to the Reichswald once the opened dams had made the Roer safe.
+[unit.rhine.pz116]
+name = "116th Panzer Division"
+short = "116"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [8, 6, 4, 2, 2]
+morale = 2
+size = 3
+stage = 1
+at = "@6.27,51.72"
+posts = ["6 xanten", "11 wesel", "18 dorsten", "20 dortmund"]
+[unit.rhine.pg15]
+name = "15th Panzergrenadier Division"
+short = "15"
+side = 1
+nation = "german"
+kind = "motor"
+tank = "stug"
+force = [9, 4, 4, 2, 2]
+morale = 2
+size = 3
+stage = 1
+at = "@6.27,51.66"
+posts = ["6 geldern", "9 xanten", "11 bocholt", "19 rheine", "22 osnabrueck"]
+[unit.rhine.d180]
+name = "180th Division"
+short = "180"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 4, 3, 0]
+morale = 0
+size = 3
+at = "@6.17,51.57"
+posts = ["7 geldern", "10 duisburg", "19 essen"]
+[unit.rhine.d190]
+name = "190th Division"
+short = "190"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 4, 3, 0]
+morale = 0
+size = 3
+at = "venlo_r"
+posts = ["7 geldern", "9 krefeld", "10 duisburg", "19 dortmund"]
+[unit.rhine.p8]
+name = "8th Parachute Division"
+short = "8 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [12, 1, 4, 3, 0]
+morale = 2
+size = 3
+at = "roermond_r"
+posts = ["0 roermond_r", "7 geldern", "8 xanten", "11 bocholt", "19 lingen_r", "24 cloppenburg"]
+[unit.rhine.p2]
+name = "2nd Parachute Division"
+short = "2 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 3, 2, 0]
+morale = 2
+size = 3
+stage = 4
+at = "krefeld"
+posts = ["4 krefeld", "10 duesseldorf", "19 essen"]
+# Down to a few hundred riflemen and some twenty tanks at the end of February.
+[unit.rhine.lehr]
+name = "Panzer Lehr Division"
+short = "Lehr"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [6, 4, 3, 2, 2]
+morale = 2
+size = 3
+stage = 4
+at = "gladbach"
+posts = ["4 gladbach", "9 krefeld", "11 altenkirchen", "18 siegen_r"]
+
+# --- Army Group B, under Model: the Fifteenth, Fifth Panzer and Seventh Armies. ---
+[unit.rhine.d176]
+name = "176th Division"
+short = "176"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "@6.2,51.12"
+posts = ["8 gladbach", "10 duesseldorf"]
+[unit.rhine.d183]
+name = "183rd Volksgrenadier Division"
+short = "183"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "@6.27,51.04"
+posts = ["8 gladbach", "9 neuss", "10 duesseldorf"]
+[unit.rhine.d59]
+name = "59th Division"
+short = "59"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "@6.38,50.99"
+posts = ["8 neuss", "10 wuppertal"]
+[unit.rhine.d363]
+name = "363rd Volksgrenadier Division"
+short = "363"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "juelich"
+posts = ["0 juelich", "8 cologne", "11 duesseldorf", "20 wuppertal"]
+[unit.rhine.d12]
+name = "12th Volksgrenadier Division"
+short = "12"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 1
+size = 3
+at = "dueren"
+posts = ["0 dueren", "8 euskirchen", "10 wuppertal", "19 dortmund"]
+[unit.rhine.d353]
+name = "353rd Division"
+short = "353"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "@6.47,50.73"
+posts = ["8 euskirchen", "10 cologne", "11 wuppertal"]
+# In reserve behind the Roer, with 29 tanks and 16 assault guns.
+[unit.rhine.pz9]
+name = "9th Panzer Division"
+short = "9"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "jagdpanther"
+force = [7, 5, 4, 2, 2]
+morale = 2
+size = 3
+at = "@6.62,50.93"
+posts = ["5 juelich", "7 cologne", "11 altenkirchen", "18 siegen_r"]
+# The Ghost Division. It went from the Saar to the Roer at the end of February, and south again in March.
+[unit.rhine.pz11]
+name = "11th Panzer Division"
+short = "11"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [8, 6, 4, 2, 2]
+morale = 2
+size = 3
+at = "@6.6,49.62"
+posts = ["5 juelich", "8 cologne", "11 altenkirchen", "14 mainz_r", "17 darmstadt_r", "20 fulda_r", "23 jena"]
+[unit.rhine.pg3]
+name = "3rd Panzergrenadier Division"
+short = "3"
+side = 1
+nation = "german"
+kind = "motor"
+tank = "stug"
+force = [8, 3, 4, 2, 1]
+morale = 1
+size = 3
+at = "euskirchen"
+posts = ["0 euskirchen", "8 bonn_r", "11 altenkirchen", "19 siegen_r"]
+# About 6,000 men at the dams on the Roer.
+[unit.rhine.d272]
+name = "272nd Volksgrenadier Division"
+short = "272"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 1
+size = 3
+at = "@6.45,50.62"
+posts = ["8 bonn_r", "11 altenkirchen", "19 siegen_r"]
+[unit.rhine.p3]
+name = "3rd Parachute Division"
+short = "3 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 1
+size = 3
+at = "@6.42,50.52"
+posts = ["8 euskirchen", "9 remagen", "11 altenkirchen"]
+[unit.rhine.d277]
+name = "277th Volksgrenadier Division"
+short = "277"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = 0
+size = 3
+at = "@6.42,50.42"
+posts = ["8 euskirchen", "9 remagen", "11 altenkirchen", "18 marburg_r", "20 kassel_r"]
+[unit.rhine.d89]
+name = "89th Division"
+short = "89"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = 0
+size = 3
+at = "@6.42,50.35"
+posts = ["8 mayen", "11 limburg_r", "18 giessen_r", "20 kassel_r"]
+[unit.rhine.d326]
+name = "326th Volksgrenadier Division"
+short = "326"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = -1
+size = 3
+at = "pruem"
+posts = ["0 pruem", "8 mayen", "11 limburg_r", "18 giessen_r", "20 goettingen"]
+# A battle group was left of it after the Ardennes.
+[unit.rhine.p5]
+name = "5th Parachute Division"
+short = "5 FJ"
+side = 1
+nation = "german"
+kind = "foot"
+force = [7, 0, 2, 2, 0]
+morale = 0
+size = 3
+at = "@6.38,50.13"
+posts = ["8 mayen", "11 koblenz_r", "17 limburg_r", "20 nordhausen"]
+[unit.rhine.d276]
+name = "276th Volksgrenadier Division"
+short = "276"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = -1
+size = 3
+at = "@6.4,50.05"
+posts = ["7 mayen", "11 koblenz_r", "17 frankfurt_r", "20 fulda_r"]
+# With a few tanks left, and the only reserve of the Seventh Army.
+[unit.rhine.pz2]
+name = "2nd Panzer Division"
+short = "2"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [5, 3, 3, 2, 2]
+morale = 2
+size = 3
+at = "bitburg"
+posts = ["0 bitburg", "9 simmern", "14 kreuznach_r", "17 frankfurt_r", "20 eisenach_r"]
+[unit.rhine.d352]
+name = "352nd Volksgrenadier Division"
+short = "352"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = -1
+size = 3
+at = "@6.42,49.97"
+posts = ["8 simmern", "13 kreuznach_r", "17 darmstadt_r", "20 wuerzburg_r"]
+[unit.rhine.d212]
+name = "212th Volksgrenadier Division"
+short = "212"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = 0
+size = 3
+at = "@6.48,49.87"
+posts = ["8 trier", "10 simmern", "14 kreuznach_r", "17 darmstadt_r", "20 schweinfurt_r"]
+
+# --- Army Group G: the First Army, in the Saar and the Palatinate. ---
+# In the triangle between the Saar and the Moselle since November.
+[unit.rhine.d416]
+name = "416th Division"
+short = "416"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "@6.62,49.55"
+posts = ["6 trier", "10 kreuznach_r", "15 worms", "17 aschaffenburg_r", "21 schweinfurt_r"]
+[unit.rhine.d256]
+name = "256th Volksgrenadier Division"
+short = "256"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 2, 0]
+morale = 0
+size = 3
+at = "@6.68,49.47"
+posts = ["8 trier", "14 kreuznach_r", "16 mainz_r", "18 aschaffenburg_r", "21 bamberg"]
+[unit.rhine.lxxxv]
+name = "LXXXV Corps"
+short = "LXXXV"
+side = 1
+nation = "german"
+kind = "foot"
+force = [12, 0, 4, 3, 0]
+morale = 0
+size = 4
+at = "saarlautern"
+posts = ["0 saarlautern", "14 lautern", "16 worms", "17 darmstadt_r", "20 gotha_r", "23 erfurt"]
+[unit.rhine.d559]
+name = "559th Volksgrenadier Division"
+short = "559"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 0, 3, 2, 0]
+morale = 0
+size = 3
+at = "saarbruecken"
+posts = ["0 saarbruecken", "15 kreuznach_r", "17 mainz_r", "18 aschaffenburg_r"]
+[unit.rhine.xiii_ss]
+name = "XIII SS Corps"
+short = "XIII SS"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 1, 5, 3, 0]
+morale = 1
+size = 4
+at = "@7.2,49.2"
+posts = ["14 landau", "16 karlsruhe", "20 heilbronn", "23 nuremberg"]
+[unit.rhine.ss17]
+name = "17th SS Panzergrenadier Division"
+short = "17 SS"
+side = 1
+nation = "german"
+kind = "motor"
+tank = "stug"
+force = [9, 4, 4, 2, 2]
+morale = 1
+size = 3
+at = "@7.33,49.15"
+posts = ["14 lautern", "16 mannheim", "20 wuerzburg_r", "23 nuremberg"]
+# It was called from the Vosges to Trier early in March.
+[unit.rhine.mtn6]
+name = "6th SS Mountain Division"
+short = "6 SS"
+side = 1
+nation = "german"
+kind = "foot"
+force = [12, 0, 4, 2, 1]
+morale = 3
+size = 3
+at = "@7.47,49.15"
+posts = ["8 trier", "11 simmern", "14 koblenz_r", "17 limburg_r", "20 giessen_r"]
+[unit.rhine.lxxxix]
+name = "LXXXIX Corps"
+short = "LXXXIX"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 0, 5, 3, 0]
+morale = 0
+size = 4
+at = "@7.6,49.13"
+posts = ["14 lautern", "16 mannheim", "20 wuerzburg_r", "22 bamberg"]
+[unit.rhine.xc]
+name = "XC Corps"
+short = "XC"
+side = 1
+nation = "german"
+kind = "foot"
+force = [13, 0, 5, 3, 0]
+morale = 0
+size = 4
+at = "@7.87,49.08"
+posts = ["14 landau", "16 karlsruhe", "20 heilbronn"]
+# It came to the Saar at the end of February.
+[unit.rhine.mtn2]
+name = "2nd Mountain Division"
+short = "2 Mtn"
+side = 1
+nation = "german"
+kind = "foot"
+force = [10, 0, 4, 2, 0]
+morale = 1
+size = 3
+stage = 6
+at = "trier"
+posts = ["6 trier", "10 kreuznach_r", "16 mannheim", "20 heilbronn"]
+
+# --- Garrisons: depot troops, flak and the Volkssturm. Their numbers are guesses. ---
+[unit.rhine.cologne_g]
+name = "Cologne Garrison"
+short = "Köln"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 1, 4, 0]
+morale = -3
+size = 3
+at = "cologne"
+aim = "cologne"
+# The heavy guns of the 4th Flak Division stood round the works of the Ruhr.
+[unit.rhine.ruhr_g]
+name = "Ruhr Flak and Volkssturm"
+short = "Ruhr"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 0, 5, 8, 0]
+morale = -3
+size = 4
+at = "essen"
+aim = "essen"
+[unit.rhine.frankfurt_g]
+name = "Frankfurt Garrison"
+short = "Ffm"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 2, 4, 0]
+morale = -3
+size = 3
+at = "frankfurt_r"
+aim = "frankfurt_r"
+[unit.rhine.wesel_g]
+name = "Wesel Garrison"
+short = "Wesel"
+side = 1
+nation = "german"
+kind = "foot"
+force = [4, 0, 2, 4, 0]
+morale = -2
+size = 2
+at = "wesel"
+aim = "wesel"
+# Schools and depots of Wiesbaden, called up in March.
+[unit.rhine.mainz_g]
+name = "Wehrkreis XII"
+short = "WK XII"
+side = 1
+nation = "german"
+kind = "foot"
+force = [7, 0, 2, 2, 0]
+morale = -3
+size = 3
+stage = 11
+at = "mainz_r"
+aim = "mainz_r"
+[unit.rhine.nuremberg_g]
+name = "Nuremberg Garrison"
+short = "Nbg"
+side = 1
+nation = "german"
+kind = "foot"
+force = [9, 1, 3, 7, 0]
+morale = -1
+size = 4
+stage = 18
+at = "nuremberg"
+aim = "nuremberg"
+# The 14th Flak Division had more than 300 guns round Leipzig and the works at Merseburg.
+[unit.rhine.leipzig_g]
+name = "Leipzig Flak and Garrison"
+short = "Lpz"
+side = 1
+nation = "german"
+kind = "foot"
+force = [7, 0, 3, 12, 0]
+morale = -2
+size = 4
+stage = 18
+at = "leipzig"
+aim = "leipzig"
+[unit.rhine.halle_g]
+name = "Halle Garrison"
+short = "Halle"
+side = 1
+nation = "german"
+kind = "foot"
+force = [7, 0, 2, 6, 0]
+morale = -2
+size = 3
+stage = 18
+at = "halle"
+aim = "halle"
+[unit.rhine.magdeburg_g]
+name = "Magdeburg Garrison"
+short = "Mgdb"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 4, 0]
+morale = -2
+size = 3
+stage = 18
+at = "magdeburg"
+aim = "magdeburg"
+[unit.rhine.hannover_g]
+name = "Hannover Garrison"
+short = "Hann"
+side = 1
+nation = "german"
+kind = "foot"
+force = [5, 0, 2, 4, 0]
+morale = -3
+size = 3
+stage = 18
+at = "hannover"
+aim = "hannover"
+[unit.rhine.bremen_g]
+name = "Bremen Garrison"
+short = "Brem"
+side = 1
+nation = "german"
+kind = "foot"
+force = [8, 0, 2, 6, 0]
+morale = -1
+size = 4
+stage = 18
+at = "bremen"
+aim = "bremen"
+# Sailors without ships, on the Weser and the Aller in April.
+[unit.rhine.mar2]
+name = "2nd Marine Infantry Division"
+short = "2 Mar"
+side = 1
+nation = "german"
+kind = "foot"
+force = [12, 0, 2, 2, 0]
+morale = 1
+size = 3
+stage = 21
+at = "bremen"
+posts = ["0 bremen"]
+
+# --- What the replacement army and the schools still sent. ---
+# It got thirteen Tiger IIs straight from the Henschel works in the town.
+[unit.rhine.kassel_g]
+name = "Kassel Garrison"
+short = "Kass"
+side = 1
+nation = "german"
+kind = "foot"
+tank = "tiger"
+force = [8, 2, 2, 4, 0]
+morale = 0
+size = 3
+stage = 18
+at = "kassel_r"
+aim = "kassel_r"
+# From the tank schools at Sennelager, with about sixty tanks and guns.
+[unit.rhine.westfalen]
+name = "SS Brigade Westfalen"
+short = "Westf"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "tiger"
+force = [7, 3, 1, 2, 2]
+morale = 3
+size = 3
+stage = 19
+at = "paderborn"
+aim = "paderborn"
+# The last German armoured attack in the west: from Uelzen to the south, into the Ninth Army's rear.
+[unit.rhine.clausewitz]
+name = "Panzer Division Clausewitz"
+short = "Clau"
+side = 1
+nation = "german"
+kind = "armour"
+tank = "panther"
+force = [6, 6, 1, 2, 2]
+morale = 2
+size = 3
+stage = 25
+at = "uelzen"
+aim = "braunschweig"
+# Cadets and instructors. It was sent to the Harz and lost there.
+[unit.rhine.potsdam]
+name = "Division Potsdam"
+short = "Pots"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 1, 3, 2, 0]
+morale = 1
+size = 3
+stage = 23
+at = "halberstadt"
+posts = ["0 halberstadt"]
+# With the Twelfth Army on the Elbe, where the 2nd Armored Division lost its bridgehead on 14 April.
+[unit.rhine.scharnhorst]
+name = "Division Scharnhorst"
+short = "Scharn"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 2, 3, 2, 0]
+morale = 2
+size = 3
+stage = 24
+at = "dessau"
+posts = ["0 dessau"]
+[unit.rhine.hutten]
+name = "Division Ulrich von Hutten"
+short = "Hutt"
+side = 1
+nation = "german"
+kind = "foot"
+force = [11, 2, 3, 2, 0]
+morale = 2
+size = 3
+stage = 25
+at = "wittenberg"
+posts = ["0 wittenberg"]
+
+# --- What happens. A day is 0.4 stages: 23 February is stage 6, 23 March stage 17.2, 1 April stage 20.8. The words are explained at
+# `[event]` in rules.toml. ---
+# Bridges that were down before it began, and the cities that bombers had laid in ruins. How much of each lay in ruins is rounded
+# from the articles of the towns, and is a guess for the small ones.
+[event.rhine.before]
+when = ["stage 0"]
+does = ["break @5.899,51.951 99", "break @8.296,49.879 99", "break @8.396,49.879 99", "break @6.049,51.569 4", "break @6.199,51.405 99", "break @5.949,51.242 99", "break @5.999,51.187 6", "break @6.149,51.133 6", "break @6.299,50.969 6", "break @6.449,50.806 6",
+  "ruin 0.8 cologne dueren juelich kleve_r wesel emmerich", "ruin 0.6 essen dortmund duisburg duesseldorf aachen koblenz_r hannover kassel_r osnabrueck muenster paderborn hamm mainz_r braunschweig magdeburg bremen",
+  "ruin 0.4 krefeld gladbach wuppertal frankfurt_r mannheim ludwigshafen nuremberg darmstadt_r giessen_r saarbruecken bielefeld arnhem_r heilbronn"]
+# Rain and thaw turned the fields to mud and broke up the roads of the Eifel. An attack over them loses columns until it dries.
+[event.rhine.mud]
+when = ["stage 0"]
+does = ["ease 0 clear -6", "ease 0 rough -6", "ease 0 wood -3", "ease 0 marsh -3", "going clear 5", "going rough 8", "going wood 9"]
+[event.rhine.dry]
+when = ["stage 6"]
+does = ["ease 0 clear -4", "ease 0 rough -5", "ease 0 wood -3.5", "ease 0 marsh -2", "going clear 4", "going rough 7", "going wood 8"]
+[event.rhine.drier]
+when = ["stage 10"]
+does = ["ease 0 clear -2", "ease 0 rough -3", "ease 0 wood -2", "ease 0 marsh -1", "going clear 3"]
+[event.rhine.spring]
+when = ["stage 14"]
+does = ["ease 0 clear 0", "ease 0 rough 0", "ease 0 wood 0", "ease 0 marsh 0", "going clear 2.4", "going rough 5", "going wood 6"]
+[event.rhine.veritable]
+when = ["stage 0.15"]
+tell = "After hours of fire from more than a thousand guns, British and Canadian divisions attack into the Reichswald. The low ground beside it stands under water."
+head = "Attack in the Reichswald"
+at = "@6.05,51.76"
+good = 0
+# On the evening of 9 February, before the Americans could reach the dam. The flood lasted until the 23rd.
+[event.rhine.dams]
+when = ["stage 0.7"]
+tell = "German engineers have wrecked the valves of the largest dam on the Roer. The river rises over its banks, and nobody can cross it for two weeks."
+head = "Dams on the Roer opened"
+at = "dueren"
+good = 1
+[event.rhine.dresden]
+when = ["stage 2.5"]
+tell = "British and American bombers have burned out the middle of Dresden, which was full of refugees from the east. Up to 25,000 people are dead."
+head = "Dresden bombed"
+at = "@13.15,51.1"
+good = 2
+[event.rhine.grenade]
+when = ["stage 6"]
+tell = "The Roer has fallen again. The Ninth and First US Armies cross it in boats between Linnich and Düren before dawn, and their engineers lay bridges behind them."
+head = "Americans cross the Roer"
+at = "juelich"
+good = 0
+[event.rhine.pforzheim]
+when = ["stage 6.2"]
+tell = "British bombers have destroyed Pforzheim, east of Karlsruhe, in 22 minutes. More than 17,000 people are dead."
+head = "Pforzheim destroyed"
+at = "karlsruhe"
+good = 2
+[event.rhine.maas]
+when = ["holds 0 venlo_r"]
+does = ["mend @6.199,51.405"]
+tell = "Venlo is free, and engineers lay a bridge over the Maas."
+head = "Venlo free"
+at = "venlo_r"
+good = 0
+[event.rhine.maas_s]
+when = ["holds 0 roermond_r"]
+does = ["mend @5.949,51.242"]
+
+# --- The Rhine bridges. Each was ready to be blown up, and all went up in time but one. ---
+[event.rhine.blow_wesel]
+when = ["near 0 xanten 1 or near 0 wesel 1"]
+does = ["break @6.549,51.678 99"]
+tell = "The bridges at Wesel are blown up, behind the last of the First Parachute Army."
+head = "Bridges at Wesel blown up"
+at = "wesel"
+good = 1
+[event.rhine.blow_duisburg]
+when = ["near 0 krefeld 1 or near 0 duisburg 1"]
+does = ["break @6.698,51.405 99"]
+tell = "The bridges between Krefeld and Duisburg are blown up as American tanks come near."
+head = "Bridges at Duisburg blown up"
+at = "duisburg"
+good = 1
+[event.rhine.blow_duesseldorf]
+when = ["near 0 neuss 1 or near 0 duesseldorf 1"]
+does = ["break @6.748,51.242 99"]
+[event.rhine.blow_cologne]
+when = ["near 0 cologne 1"]
+does = ["break @6.998,50.969 99"]
+tell = "The Hohenzollern Bridge at Cologne lies in the Rhine. It was the last one there."
+head = "Last bridge at Cologne blown up"
+at = "cologne"
+good = 1
+[event.rhine.blow_bonn]
+when = ["near 0 bonn_r 1"]
+does = ["break @7.098,50.751 99"]
+[event.rhine.blow_koblenz]
+when = ["near 0 koblenz_r 1 or near 0 limburg_r 2"]
+does = ["break @7.597,50.424 99", "break @7.647,50.370 99"]
+[event.rhine.blow_mainz]
+when = ["near 0 mainz_r 1 or near 0 frankfurt_r 1"]
+does = ["break @8.246,50.043 99"]
+tell = "The bridges at Mainz are blown up."
+head = "Bridges at Mainz blown up"
+at = "mainz_r"
+good = 1
+[event.rhine.blow_worms]
+when = ["near 0 worms 1 or near 0 ludwigshafen 1 or near 0 mannheim 1"]
+does = ["break @8.396,49.661 99", "break @8.446,49.497 99"]
+[event.rhine.blow_karlsruhe]
+when = ["near 0 landau 1 or near 0 karlsruhe 1"]
+does = ["break @8.346,49.061 99"]
+
+# On 7 March the charges under the railway bridge at Remagen went off, and it stayed up. That it did was luck, so here it does in
+# six wars of ten, and only in the weeks when the German staffs on the west bank were in disorder. The share is a guess.
+[event.rhine.bridge]
+when = ["near 0 remagen 1", "stage 8", "not stage 14", "chance ludendorff 0.6"]
+tell = "The charges under the Ludendorff Bridge at Remagen have gone off, and it still stands. American infantry runs across under fire."
+head = "Rhine bridge taken at Remagen"
+at = "remagen"
+good = 0
+[event.rhine.blow_remagen]
+when = ["near 0 remagen 1", "without bridge", "stage 14 or not stage 8 or not chance ludendorff 0.6"]
+does = ["break @7.248,50.588 99"]
+tell = "The Ludendorff Bridge at Remagen is blown up in time."
+head = "Bridge at Remagen blown up"
+at = "remagen"
+good = 1
+# It fell on 17 March and took 28 engineers with it. By then two other bridges stood beside it, so the way stays open.
+[event.rhine.collapse]
+when = ["after bridge 4", "holds 0 remagen"]
+tell = "The bridge at Remagen has fallen into the Rhine, and 28 American engineers are dead. Two military bridges beside it carry the traffic."
+head = "Remagen bridge collapses"
+at = "remagen"
+good = 2
+[event.rhine.kesselring]
+when = ["stage 12.2"]
+tell = "Hitler has dismissed Rundstedt. Field Marshal Kesselring comes from Italy to command in the west."
+head = "Kesselring replaces Rundstedt"
+at = "giessen_r"
+good = 2
+
+# Boats, amphibious tractors and bridging trains had been gathered behind the lower Rhine for weeks, and Patton had brought his own.
+# They are ready on 22 March, or a week after the whole west bank is clear. From then on vehicles cross a river anywhere.
+[event.rhine.boats]
+when = ["stage 16.6 or after west_bank 3"]
+does = ["going river 7"]
+tell = "Assault boats, amphibious tractors and pontoon bridges are up behind the front. The Allies can cross the Rhine wherever they stand on it, and every river after it."
+head = "Boats and bridges come up to the Rhine"
+at = "xanten"
+good = 0
+[event.rhine.west_bank]
+when = ["holds 0 xanten krefeld neuss cologne bonn_r koblenz_r mainz_r worms ludwigshafen"]
+tell = "The whole west bank of the Rhine is Allied, from Kleve to the Palatinate. The armies wait for their boats."
+head = "West bank of the Rhine clear"
+at = "cologne"
+good = 0
+[event.rhine.over]
+when = ["holds 0 wesel or holds 0 emmerich or holds 0 duisburg or holds 0 duesseldorf or holds 0 darmstadt_r or holds 0 mannheim or holds 0 altenkirchen or holds 0 limburg_r"]
+tell = "Allied troops hold a town beyond the Rhine."
+head = "Allies over the Rhine"
+good = 0
+# 24 March. More than 16,000 parachutists and glider troops in one lift, the largest on one day in one place.
+[event.rhine.varsity]
+when = ["stage 17.3", "holds 0 xanten", "holds 1 wesel or near 1 wesel 2"]
+does = ["send ab6 ab17"]
+tell = "Two airborne divisions, more than 16,000 men, come down near Wesel in one morning, into the fire of flak and field guns."
+head = "Airborne landing near Wesel"
+at = "wesel"
+good = 0
+
+# Engineers bridged the river again wherever both banks were Allied. The first railway bridge stood at Wesel on 8 April.
+[event.rhine.mend_wesel]
+when = ["after boats", "holds 0 xanten wesel"]
+does = ["mend @6.549,51.678"]
+tell = "Bridges cross the Rhine at Wesel again, and lorries roll over them day and night."
+head = "New bridges at Wesel"
+at = "wesel"
+good = 0
+[event.rhine.mend_duisburg]
+when = ["after boats", "holds 0 krefeld duisburg"]
+does = ["mend @6.698,51.405"]
+[event.rhine.mend_duesseldorf]
+when = ["after boats", "holds 0 neuss duesseldorf"]
+does = ["mend @6.748,51.242"]
+[event.rhine.mend_cologne]
+when = ["after boats 1", "holds 0 cologne", "after over"]
+does = ["mend @6.998,50.969", "mend @7.098,50.751"]
+[event.rhine.mend_remagen]
+when = ["after boats", "holds 0 remagen"]
+does = ["mend @7.248,50.588"]
+[event.rhine.mend_koblenz]
+when = ["after boats", "holds 0 koblenz_r limburg_r"]
+does = ["mend @7.597,50.424", "mend @7.647,50.370"]
+[event.rhine.mend_mainz]
+when = ["after boats", "holds 0 mainz_r", "holds 0 frankfurt_r or holds 0 darmstadt_r"]
+does = ["mend @8.246,50.043", "mend @8.296,49.879", "mend @8.396,49.879"]
+tell = "Bridges cross the Rhine again at Mainz and Oppenheim."
+head = "New bridges at Mainz"
+at = "mainz_r"
+good = 0
+[event.rhine.mend_worms]
+when = ["after boats", "holds 0 worms ludwigshafen mannheim"]
+does = ["mend @8.396,49.661", "mend @8.446,49.497"]
+[event.rhine.mend_karlsruhe]
+when = ["after boats", "holds 0 landau karlsruhe"]
+does = ["mend @8.346,49.061"]
+[event.rhine.mend_arnhem]
+when = ["after boats", "holds 0 arnhem_r"]
+does = ["mend @5.899,51.951"]
+tell = "Arnhem is free. Its people were driven out in September, and the streets are empty."
+head = "Arnhem free"
+at = "arnhem_r"
+good = 0
+
+# Where the computer sends each Allied corps and division, after what it did in 1945. A player gives his own orders.
+[event.rhine.plan_west]
+when = ["stage 5.8"]
+does = ["aim xxx goch_r geldern", "aim can2 kleve_r xanten", "aim can4 xanten", "aim guards geldern xanten", "aim armd11 xanten", "aim viii_br venlo_r", "aim xii roermond_r venlo_r krefeld", "aim armd7 roermond_r venlo_r",
+  "aim xvi roermond_r gladbach krefeld", "aim arm8 krefeld", "aim xiii juelich gladbach krefeld", "aim arm5 gladbach krefeld", "aim xix juelich neuss", "aim arm2 neuss krefeld",
+  "aim vii dueren cologne", "aim arm3 cologne", "aim iii euskirchen bonn_r", "aim arm9 euskirchen remagen", "aim arm7 euskirchen bonn_r", "aim v pruem mayen", "aim viii pruem mayen koblenz_r", "aim arm6 pruem mayen", "aim arm11 mayen",
+  "aim xii_us bitburg koblenz_r simmern", "aim arm4 bitburg koblenz_r kreuznach_r worms", "aim xx trier simmern mainz_r", "aim arm10 trier lautern",
+  "aim xxi saarbruecken lautern", "aim xv saarbruecken lautern worms", "aim vi landau", "aim arm14 landau", "aim arm12 lautern ludwigshafen"]
+[event.rhine.plan_over]
+when = ["after boats"]
+does = ["aim xxx emmerich bocholt enschede lingen_r cloppenburg bremen", "aim guards bocholt enschede lingen_r cloppenburg bremen", "aim can2 emmerich zutphen zwolle", "aim can4 bocholt lingen_r cloppenburg", "aim pol1 lingen_r",
+  "aim xii bocholt rheine osnabrueck minden celle uelzen", "aim armd7 bocholt rheine osnabrueck bremen", "aim viii_br wesel muenster osnabrueck minden hannover celle uelzen", "aim armd11 wesel muenster osnabrueck minden celle uelzen", "aim ab6 wesel osnabrueck minden celle uelzen",
+  "aim xvi wesel duisburg essen dortmund", "aim arm8 wesel dorsten lippstadt paderborn halberstadt dessau", "aim xix wesel dorsten hamm lippstadt hameln halberstadt magdeburg", "aim arm2 wesel dorsten lippstadt hameln halberstadt magdeburg", "aim ab17 wesel dorsten essen duisburg",
+  "aim xiii wesel muenster bielefeld minden hannover stendal", "aim arm5 wesel muenster minden celle stendal", 
+  "aim vii altenkirchen giessen_r marburg_r paderborn lippstadt nordhausen dessau", "aim arm3 altenkirchen giessen_r marburg_r paderborn lippstadt nordhausen dessau", "aim iii altenkirchen siegen_r dortmund", "aim arm7 altenkirchen marburg_r paderborn lippstadt dortmund", "aim xviii altenkirchen siegen_r wuppertal duesseldorf",
+  "aim v limburg_r giessen_r kassel_r goettingen halle leipzig torgau", "aim arm9 altenkirchen marburg_r paderborn kassel_r leipzig torgau",
+  "aim viii limburg_r fulda_r gotha_r erfurt jena", "aim arm6 darmstadt_r frankfurt_r kassel_r eisenach_r gotha_r weimar jena", "aim arm4 darmstadt_r frankfurt_r fulda_r eisenach_r gotha_r erfurt jena chemnitz", "aim xii_us darmstadt_r frankfurt_r fulda_r coburg bayreuth hof_r", "aim arm11 frankfurt_r fulda_r coburg bayreuth hof_r", "aim xx frankfurt_r giessen_r kassel_r erfurt weimar gera chemnitz",
+  "aim xv mannheim darmstadt_r aschaffenburg_r schweinfurt_r bamberg nuremberg", "aim arm12 mannheim wuerzburg_r schweinfurt_r", "aim arm14 mannheim aschaffenburg_r bamberg bayreuth", "aim xxi mannheim wuerzburg_r schweinfurt_r", "aim vi mannheim heilbronn", "aim arm10 mannheim heilbronn", "aim fr2 karlsruhe"]
+
+# --- Towns. ---
+[event.rhine.cologne]
+when = ["holds 0 cologne"]
+tell = "Cologne has fallen. The cathedral stands, and most of the old town around it does not."
+head = "Cologne falls"
+at = "cologne"
+good = 0
+[event.rhine.frankfurt]
+when = ["holds 0 frankfurt_r"]
+tell = "Frankfurt is in American hands."
+head = "Frankfurt falls"
+at = "frankfurt_r"
+good = 0
+[event.rhine.kassel]
+when = ["holds 0 kassel_r"]
+tell = "Kassel has fallen, after days of fighting among ruins. Tiger tanks had come out of the factory straight into the streets."
+head = "Kassel falls"
+at = "kassel_r"
+good = 0
+[event.rhine.leipzig]
+when = ["holds 0 leipzig"]
+tell = "Leipzig has fallen. The last of its garrison had held the Monument to the Battle of the Nations."
+head = "Leipzig falls"
+at = "leipzig"
+good = 0
+
+# --- The two dates. The ring round the Ruhr closed at Lippstadt on 1 April, and the 2nd Armored Division stood on the Elbe near
+# Magdeburg on the evening of the 11th. ---
+[event.rhine.ring]
+when = ["holds 0 lippstadt paderborn", "not stage 21.2"]
+tell = "Two American armies have met at Lippstadt. The Ruhr is shut in, with all of Army Group B, and it was done by 1 April."
+head = "The Ruhr is encircled"
+at = "lippstadt"
+good = 0
+[event.rhine.ring_late]
+when = ["stage 21.2", "without ring", "holds 0 lippstadt paderborn"]
+tell = "The Ruhr is shut in, later than the Allies had hoped. Some of Army Group B has got away to the east."
+head = "The Ruhr is encircled"
+at = "lippstadt"
+good = 0
+[event.rhine.ring_open]
+when = ["stage 21.2", "without ring"]
+tell = "It is April, and the way into the Ruhr from the east is still open. Coal and shells still come out of it."
+head = "Ruhr still open"
+at = "lippstadt"
+good = 1
+[event.rhine.elbe]
+when = ["holds 0 stendal or holds 0 magdeburg or holds 0 dessau", "not stage 25.6"]
+tell = "American tanks are on the Elbe, before 13 April."
+head = "Americans reach the Elbe"
+at = "magdeburg"
+good = 0
+[event.rhine.elbe_late]
+when = ["stage 25.6", "without elbe", "holds 0 stendal or holds 0 magdeburg or holds 0 dessau"]
+tell = "American tanks are on the Elbe at last."
+head = "Americans reach the Elbe"
+at = "magdeburg"
+good = 0
+[event.rhine.elbe_open]
+when = ["stage 25.6", "without elbe"]
+tell = "Middle April, and no Allied army has reached the Elbe yet."
+head = "Elbe not reached"
+at = "magdeburg"
+good = 1
+[event.rhine.ruhr]
+when = ["holds 0 essen dortmund duisburg"]
+tell = "The Ruhr is in Allied hands. White sheets hang from the windows, and columns of prisoners walk to the west without guards."
+head = "The Ruhr falls"
+at = "essen"
+good = 0
+# 25 April, near Torgau and Strehla.
+[event.rhine.torgau]
+when = ["stage 30.4", "holds 0 torgau"]
+tell = "American patrols have met Soviet troops on the Elbe at Torgau. Germany is cut in two."
+head = "Handshake on the Elbe"
+at = "torgau"
+good = 0
+
+# --- What Germany still had. ---
+# Speer did what he could so that it was not carried out.
+[event.rhine.nero]
+when = ["stage 15.8"]
+does = ["inflow 1 0.8"]
+tell = "Hitler orders all works, bridges and stores destroyed that the enemy could use. Many officials do not obey."
+head = "Order to destroy all works"
+good = 2
+# From the last week of March the sky was clear, and four air forces flew over what was left of the German army.
+[event.rhine.air]
+when = ["stage 17"]
+does = ["wings 1 1", "wings 0 22", "ease 0 clear 1.5", "ease 0 rough 1", "ease 0 wood 1"]
+[event.rhine.april]
+when = ["stage 21"]
+does = ["inflow 1 0.5", "ease 0 clear 3", "ease 0 rough 2", "ease 0 wood 2"]
+tell = "Hardly a train runs in Germany by day. Petrol is handed out by the canister."
+head = "German railways at a standstill"
+at = "hannover"
+good = 0
+[event.rhine.twelfth]
+when = ["stage 24.4"]
+does = ["inflow 1 0.35"]
+tell = "A new Twelfth Army under General Wenck gathers on the Elbe. Its divisions are cadets, instructors and labour service boys."
+head = "New German army on the Elbe"
+at = "dessau"
+good = 1

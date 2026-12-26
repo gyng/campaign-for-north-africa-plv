@@ -278,7 +278,11 @@ impl Game {
 
     /// The town that a unit's orders name, if it has any.
     fn aim(&self, u: usize) -> Option<usize> {
-        rules().units[self.units[u].row].aim
+        let unit = &self.units[u];
+        match self.course.aims.iter().find(|a| a.0 == unit.row) {
+            Some((_, towns)) => towns.iter().copied().find(|&t| self.owner[t] != unit.side),
+            None => rules().units[unit.row].aim,
+        }
     }
 
     /// In a long war a side builds up, goes forward until it is worn out or out of breath, and builds up again.

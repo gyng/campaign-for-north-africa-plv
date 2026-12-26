@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 22] = [
+const THEATRES: [(&str, &str); 23] = [
     (
         "africa",
         files!(
@@ -205,6 +205,15 @@ const THEATRES: [(&str, &str); 22] = [
     (
         "iwo",
         files!("iwo/theatre", "iwo/map", "iwo/units", "iwo/campaign"),
+    ),
+    (
+        "rhine",
+        files!(
+            "rhine/theatre",
+            "rhine/map",
+            "rhine/units",
+            "rhine/campaign"
+        ),
     ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.

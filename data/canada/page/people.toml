@@ -18,3 +18,11 @@ uk3 = { name = "Harry Knox", rank = "Major General" }
 uk4 = { name = "Charles Bonham-Carter", rank = "Major General" }
 mech = { name = "Daniel Van Voorhis", rank = "Colonel" }
 rcd = { name = "James Sutherland Brown", rank = "Brigadier" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "His orations often seemed florid", yet "he could be succinct and moving".
+"Douglas MacArthur" = { voice = "macarthur", after = "Time, 1964", link = "https://time.com/archive/6813445/heroes-macarthur/" }
+# Historians disagree on his temper, and we found nothing on how he spoke.
+"Andrew McNaughton" = { voice = "staff" }

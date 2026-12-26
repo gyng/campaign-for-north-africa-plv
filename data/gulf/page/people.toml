@@ -29,3 +29,11 @@ commonwealth = { name = "Hussein Rashid Mohammed", rank = "Lieutenant General" }
 mech1 = { name = "Iyad Khalil Zaki", rank = "Major General" }
 arm3iq = { name = "Salah Aboud Mahmoud", rank = "Major General" }
 hammurabi = { name = "Iyad Futayyih al-Rawi", rank = "Lieutenant General" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "by turns folksy, technical, and volcanic".
+"Norman Schwarzkopf" = { voice = "schwarzkopf", after = "19FortyFive, on his briefings", link = "https://www.19fortyfive.com/?p=173094" }
+# Nothing found on how he spoke.
+"Hussein Rashid Mohammed" = { voice = "staff" }

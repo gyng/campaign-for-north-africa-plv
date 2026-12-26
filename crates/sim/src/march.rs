@@ -56,7 +56,7 @@ pub fn step_cost(g: &Game, gait: Gait, a: usize, b: usize) -> Option<(f32, f32)>
     } else {
         // A wadi in flood lets nobody over without a road. [29.55]
         let cost = match (wheels, ice) {
-            (true, false) => row.motor,
+            (true, false) => g.course.ford(t as usize).unwrap_or(row.motor),
             (false, false) => row.foot,
             (true, true) => r.ice.motor,
             (false, true) => r.ice.foot,

@@ -4,6 +4,7 @@ use crate::air::{Mission, JOBS, MISSIONS};
 use crate::data::*;
 use crate::events::What;
 use crate::game::Game;
+use crate::rng::Rng;
 use crate::unit::{State, Unit, MEN};
 
 /// One condition.
@@ -21,8 +22,8 @@ pub enum Term {
     Gone(usize),
     /// A side has lost this share of all that has come.
     Beaten(usize, f32),
-    /// Another event has happened. It is a row of `Rules::happenings`.
-    After(usize),
+    /// Another event has happened, at least so many stages ago. It is a row of `Rules::happenings`.
+    After(usize, f32),
     /// Another event has not happened.
     Without(usize),
     /// A side has so many wings on a job, after what the enemy's cover and the weather take off them.
@@ -34,6 +35,9 @@ pub enum Term {
     Wheat(f32),
     /// Ships have taken at least so many points of a side's men away. See `take_away`.
     Away(usize, f32),
+    /// True in this share of all wars, and settled when a war begins. The number stands for a name, and the same name always
+    /// has the same luck in one war.
+    Chance(u32, f32),
     /// The opposite of another condition.
     Not(Box<Term>),
 }
@@ -68,6 +72,11 @@ pub enum Act {
     Port(usize, f32, f32),
     /// Attacks of a side over one kind of ground lose so many columns less. The kind is a row of `Rules::terrain`.
     Ease(usize, usize, f32),
+    /// Vehicles of both sides cross one kind of ground off the roads for so much effort from now on, as with boats over a river.
+    /// The kind is a row of `Rules::terrain`.
+    Ford(usize, f32),
+    /// New orders for a unit that the computer leads: the first of these towns that its side does not hold, and then the next.
+    Aim(usize, Vec<usize>),
     /// Towns whose wells and taps give nothing any more, nor do dumps there get new water.
     Dry(Vec<usize>),
     /// At least this share of the houses in these towns lies in ruins.
@@ -148,7 +157,16 @@ impl Term {
             }
             "gone" => (Term::Gone((names.unit)(rest.first()?)?), 1),
             "beaten" => (Term::Beaten(side(rest.first())?, number(rest.get(1))?), 2),
-            "after" => (Term::After((names.event)(rest.first()?)?), 1),
+            "after" => {
+                let event = (names.event)(rest.first()?)?;
+                let ago = rest.get(1).map_or(Some(0.0), |n| n.parse().ok())?;
+                (Term::After(event, ago), rest.len().min(2))
+            }
+            "chance" => {
+                let name = rest.first()?.bytes();
+                let name = name.fold(7, |h: u32, b| h.wrapping_mul(31).wrapping_add(b.into()));
+                (Term::Chance(name, number(rest.get(1))?), 2)
+            }
             "without" => (Term::Without((names.event)(rest.first()?)?), 1),
             "wings" => {
                 let job = |n: &&str| MISSIONS.iter().position(|m| m.eq_ignore_ascii_case(n));
@@ -173,6 +191,7 @@ impl Act {
     fn read(text: &str, names: &Names) -> Option<Act> {
         let words: Vec<&str> = text.split_whitespace().collect();
         let (&what, rest) = words.split_first()?;
+        let many = rest.get(1..).unwrap_or_default();
         let place =
             |w: &&str| (w.starts_with('@') || (names.town)(w).is_some()).then(|| w.to_string());
         let (of, much) = (side(rest.first()), rest.get(1));
@@ -196,6 +215,14 @@ impl Act {
             "ease" => {
                 let ground = TERRAINS.iter().position(|t| Some(t) == much)?;
                 (Act::Ease(of?, ground, number(rest.get(2))?), 3)
+            }
+            "going" => {
+                let ground = TERRAINS.iter().position(|t| Some(t) == rest.first())?;
+                (Act::Ford(ground, number(much)?), 2)
+            }
+            "aim" => {
+                let towns = Some(all(many, &names.town)?).filter(|t| !t.is_empty())?;
+                (Act::Aim((names.unit)(rest.first()?)?, towns), rest.len())
             }
             "dry" => (Act::Dry(all(rest, &names.town)?), rest.len()),
             "ruin" => {
@@ -253,6 +280,10 @@ impl EventRow {
 pub struct Course {
     /// For each row of `Rules::happenings`, whether it has happened.
     pub done: Vec<bool>,
+    /// The stage in which each of them did, with its part.
+    pub since: Vec<f32>,
+    /// What this war was begun with, for `Term::Chance`.
+    pub luck: u32,
     pub wings: [usize; 2],
     pub trucks_new: [f32; 2],
     pub inflow: [f32; 2],
@@ -275,6 +306,10 @@ pub struct Course {
     pub most: Vec<(usize, f32)>,
     /// A side, a row of `Rules::terrain`, and the columns that its attacks over it no longer lose.
     pub ease: Vec<(usize, usize, f32)>,
+    /// A row of `Rules::terrain`, and the effort that a step into it costs vehicles now.
+    pub ford: Vec<(usize, f32)>,
+    /// Orders that events have given: a row of the order of battle, and the towns that it goes for in turn.
+    pub aims: Vec<(usize, Vec<usize>)>,
     /// Towns without water.
     pub dry: Vec<usize>,
     /// Where ships take a side's men away: the side, the town, and the points in a stage.
@@ -283,9 +318,11 @@ pub struct Course {
     pub away_by_sea: [f32; 2],
 }
 impl Course {
-    pub fn new(scene: &SceneRow) -> Self {
+    pub fn new(scene: &SceneRow, luck: u32) -> Self {
         Self {
             done: vec![false; rules().happenings.len()],
+            since: vec![0.0; rules().happenings.len()],
+            luck,
             wings: scene.wings,
             trucks_new: scene.trucks_new,
             inflow: [1.0; 2],
@@ -299,6 +336,8 @@ impl Course {
             breaks: 0,
             most: vec![],
             ease: vec![],
+            ford: vec![],
+            aims: vec![],
             dry: vec![],
             takes: vec![],
             away_by_sea: [0.0; 2],
@@ -308,6 +347,10 @@ impl Course {
     pub fn most(&self, town: usize, levels: f32) -> f32 {
         let set = self.most.iter().find(|m| m.0 == town);
         set.map_or(levels, |m| m.1.min(levels))
+    }
+    /// What a step into this ground costs vehicles off the roads, where an event has set it.
+    pub fn ford(&self, terrain: usize) -> Option<f32> {
+        self.ford.iter().find(|f| f.0 == terrain).map(|f| f.1)
     }
     /// What the ground takes off a side's attack, in columns.
     pub fn shift(&self, side: usize, terrain: usize) -> f32 {
@@ -338,6 +381,7 @@ impl Game {
                 continue;
             }
             self.course.done[i] = true;
+            self.course.since[i] = self.stage() as f32 + self.stage_part();
             for act in &e.acts {
                 changed |= self.act(act);
             }
@@ -381,7 +425,11 @@ impl Game {
                 let came = self.arrived[*side];
                 came > 0.0 && left <= came * (1.0 - share)
             }
-            Term::After(event) => self.course.done[*event],
+            Term::After(event, ago) => {
+                let now = self.stage() as f32 + self.stage_part();
+                self.course.done[*event] && now - self.course.since[*event] >= *ago
+            }
+            Term::Chance(name, share) => Rng::new(self.course.luck ^ name).unit() < *share,
             Term::Without(event) => !self.course.done[*event],
             Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
             Term::Away(side, least) => self.course.away_by_sea[*side] >= *least,
@@ -436,11 +484,20 @@ impl Game {
                 c.ease.retain(|e| (e.0, e.1) != (*side, *ground));
                 c.ease.push((*side, *ground, *steps));
             }
+            Act::Ford(ground, cost) => {
+                c.ford.retain(|f| f.0 != *ground);
+                c.ford.push((*ground, *cost));
+                return true;
+            }
             Act::Take(side, town, points) => {
                 c.takes.retain(|t| (t.0, t.1) != (*side, *town));
                 if *points > 0.0 {
                     c.takes.push((*side, *town, *points));
                 }
+            }
+            Act::Aim(row, towns) => {
+                c.aims.retain(|a| a.0 != *row);
+                c.aims.push((*row, towns.clone()));
             }
             Act::Dry(towns) => c.dry.extend(towns),
             Act::Ruin(share, towns) => {

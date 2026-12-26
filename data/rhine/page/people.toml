@@ -1,0 +1,93 @@
+# Who led each side and each unit, by campaign and by the key of the unit. `field` is who led the army for them.
+# Photographs are in photos.toml.
+
+# The American corps and divisions: Charles B. MacDonald, The Last Offensive (1973), and the articles of the divisions. The British,
+# Canadian and Polish ones, and the German divisions: their own articles in Wikipedia. Ranks of the SS are given as those of the
+# army. Units whose commander we could not find are left out.
+[people.rhine]
+axis = { name = "Dwight D. Eisenhower", rank = "General of the Army", field = "Bernard Montgomery, Omar Bradley and Jacob Devers, with an army group each" }
+commonwealth = { name = "Walter Model", rank = "Field Marshal", under = "Gerd von Rundstedt, then Albert Kesselring" }
+xxx = { name = "Brian Horrocks", rank = "Lieutenant General" }
+can2 = { name = "Guy Simonds", rank = "Lieutenant General" }
+can4 = { name = "Christopher Vokes", rank = "Major General" }
+guards = { name = "Allan Adair", rank = "Major General" }
+armd11 = { name = "Philip Roberts", rank = "Major General" }
+pol1 = { name = "Stanisław Maczek", rank = "Major General" }
+can1 = { name = "Charles Foulkes", rank = "Lieutenant General" }
+xii = { name = "Neil Ritchie", rank = "Lieutenant General" }
+viii_br = { name = "Evelyn Barker", rank = "Lieutenant General" }
+armd7 = { name = "Lewis Lyne", rank = "Major General" }
+ab6 = { name = "Eric Bols", rank = "Major General" }
+xvi = { name = "John B. Anderson", rank = "Major General" }
+xiii = { name = "Alvan Gillem", rank = "Major General" }
+xix = { name = "Raymond McLain", rank = "Major General" }
+arm2 = { name = "Isaac D. White", rank = "Brigadier General" }
+arm5 = { name = "Lunsford Oliver", rank = "Major General" }
+arm8 = { name = "John Devine", rank = "Brigadier General" }
+vii = { name = "J. Lawton Collins", rank = "Major General" }
+arm3 = { name = "Maurice Rose", rank = "Major General" }
+iii = { name = "John Millikin", rank = "Major General" }
+arm9 = { name = "John Leonard", rank = "Major General" }
+v = { name = "Clarence Huebner", rank = "Major General" }
+arm7 = { name = "Robert Hasbrouck", rank = "Major General" }
+xviii = { name = "Matthew Ridgway", rank = "Major General" }
+viii = { name = "Troy Middleton", rank = "Major General" }
+arm6 = { name = "Robert Grow", rank = "Major General" }
+arm11 = { name = "Charles Kilburn", rank = "Brigadier General" }
+xii_us = { name = "Manton Eddy", rank = "Major General" }
+arm4 = { name = "Hugh Gaffey", rank = "Major General" }
+xx = { name = "Walton Walker", rank = "Major General" }
+arm10 = { name = "William Morris", rank = "Major General" }
+xxi = { name = "Frank Milburn", rank = "Major General" }
+xv = { name = "Wade Haislip", rank = "Major General" }
+vi = { name = "Edward Brooks", rank = "Major General" }
+arm12 = { name = "Roderick Allen", rank = "Major General" }
+arm14 = { name = "Albert Smith", rank = "Major General" }
+fr2 = { name = "Joseph de Monsabert", rank = "Major General" }
+ab17 = { name = "William Miley", rank = "Major General" }
+lxxxviii = { name = "Felix Schwalbe", rank = "Lieutenant General" }
+d84 = { name = "Heinz Fiebig", rank = "Major General" }
+p7 = { name = "Wolfgang Erdmann", rank = "Lieutenant General" }
+p6 = { name = "Hermann Plocher", rank = "Lieutenant General" }
+pz116 = { name = "Siegfried von Waldenburg", rank = "Major General" }
+pg15 = { name = "Eberhard Rodt", rank = "Lieutenant General" }
+d180 = { name = "Bernhard Klosterkemper", rank = "Major General" }
+d190 = { name = "Ernst Hammer", rank = "Lieutenant General" }
+p8 = { name = "Walter Wadehn", rank = "Major General" }
+p2 = { name = "Walter Lackner", rank = "Lieutenant General" }
+lehr = { name = "Horst Niemack", rank = "Major General" }
+d176 = { name = "Christian-Johannes Landau", rank = "Major General" }
+d183 = { name = "Wolfgang Lange", rank = "Lieutenant General" }
+d59 = { name = "Walter Poppe", rank = "Lieutenant General" }
+d363 = { name = "August Dettling", rank = "Lieutenant General" }
+d353 = { name = "Kurt Hummel", rank = "Colonel" }
+pz9 = { name = "Harald von Elverfeldt", rank = "Lieutenant General" }
+pz11 = { name = "Wend von Wietersheim", rank = "Lieutenant General" }
+pg3 = { name = "Walter Denkert", rank = "Lieutenant General" }
+d272 = { name = "Eugen König", rank = "Major General" }
+p3 = { name = "Richard Schimpf", rank = "Lieutenant General" }
+p5 = { name = "Ludwig Heilmann", rank = "Major General" }
+d276 = { name = "Hugo Dempwolff", rank = "Colonel" }
+pz2 = { name = "Meinrad von Lauchert", rank = "Major General" }
+d212 = { name = "Franz Sensfuss", rank = "Lieutenant General" }
+d416 = { name = "Kurt Pflieger", rank = "Lieutenant General" }
+xiii_ss = { name = "Max Simon", rank = "Lieutenant General" }
+ss17 = { name = "Fritz Klingenberg", rank = "Colonel" }
+mtn6 = { name = "Karl-Heinrich Brenner", rank = "Lieutenant General" }
+lxxxix = { name = "Gustav Höhne", rank = "General" }
+xc = { name = "Erich Petersen", rank = "General" }
+mtn2 = { name = "Willibald Utz", rank = "Lieutenant General" }
+scharnhorst = { name = "Heinrich Götz", rank = "Major General" }
+hutten = { name = "Edmund Blaurock", rank = "Lieutenant General" }
+
+[after.rhine]
+arm3 = [{ from = "1945-03-31", name = "Doyle Hickey", rank = "Brigadier General" }]
+iii = [{ from = "1945-03-17", name = "James Van Fleet", rank = "Major General" }]
+arm4 = [{ from = "1945-03-21", name = "William Hoge", rank = "Brigadier General" }]
+arm11 = [{ from = "1945-03-21", name = "Holmes Dager", rank = "Brigadier General" }]
+xii_us = [{ from = "1945-04-20", name = "Stafford LeRoy Irwin", rank = "Major General" }]
+lxxxviii = [{ from = "1945-04-03", name = "Johann Wolpert", rank = "Lieutenant General" }]
+pz9 = [{ from = "1945-03-06", name = "Helmut Zollenkopf", rank = "Colonel" }]
+pz2 = [{ from = "1945-03-20", name = "Oskar Munzel", rank = "Major General" }, { from = "1945-04-04", name = "Karl Stollbrock", rank = "Colonel" }]
+pz11 = [{ from = "1945-04-10", name = "Horst Treusch von Buttlar-Brandenfels", rank = "Major General" }]
+hutten = [{ from = "1945-04-13", name = "Gerhard Engel", rank = "Lieutenant General" }]

@@ -44,3 +44,11 @@ chindit77 = { name = "Michael Calvert", rank = "Brigadier", under = "Orde Wingat
 chindit111 = { name = "Walter Lentaigne", rank = "Brigadier", under = "Orde Wingate, Special Force" }
 assam = { name = "William Brown", rank = "Lieutenant Colonel" }
 kohima = { name = "Hugh Richards", rank = "Colonel" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# His speeches "impressed by their cogency, dry humour and directness".
+"William Slim" = { voice = "slim", after = "the Australian Dictionary of Biography", link = "https://adb.anu.edu.au/biography/slim-william-joseph-11713" }
+# Called impulsive, but nothing found on how he spoke.
+"Renya Mutaguchi" = { voice = "staff" }

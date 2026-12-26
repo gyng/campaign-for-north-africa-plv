@@ -42,3 +42,11 @@ army51 = { name = "Yu Xuezhong", rank = "General" }
 sun2 = { name = "Sun Lianzhong", rank = "General" }
 suzuki = { name = "Harumatsu Suzuki", rank = "Major General" }
 army18 = { name = "Huang Wei", rank = "Major General" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# Nothing found on how he spoke.
+"Shunroku Hata" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Chen Cheng" = { voice = "staff" }

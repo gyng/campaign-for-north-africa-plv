@@ -67,3 +67,13 @@ rokcap = [
   { from = "1950-08-01", name = "Kim Suk-won", rank = "Brigadier General" },
   { from = "1950-09-01", name = "Song Yo-chan", rank = "Brigadier General" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "upright and outspoken", and "down-to-earth". From a friend.
+"Peng Dehuai" = { voice = "straight", after = "Yang Shangkun's preface to his memoirs, 1981", link = "https://www.marxists.org/archive/yang/1981/00001.htm" }
+# Nothing found on how he spoke.
+"Kim Chaek" = { voice = "staff" }
+# Nothing found on how he spoke.
+"Chae Byong-duk" = { voice = "staff" }

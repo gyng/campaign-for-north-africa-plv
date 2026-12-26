@@ -17,3 +17,11 @@ commonwealth = { name = "Hudson Austin", rank = "General" }
 frederick = { name = "Ewart Layne", rank = "Lieutenant Colonel" }
 cubans1 = { name = "Pedro Tortoló Comas", rank = "Colonel" }
 cubans2 = { name = "Pedro Tortoló Comas", rank = "Colonel" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# The obituary has a very rough answer he gave. Thin: one remark.
+"Joseph Metcalf III" = { voice = "blunt", after = "The New York Sun, 2007", link = "https://www.nysun.com/article/obituaries-joseph-metcalf-79-led-grenada-invasion-force" }
+# He read a statement on the radio, but nothing found on how he spoke.
+"Hudson Austin" = { voice = "staff" }

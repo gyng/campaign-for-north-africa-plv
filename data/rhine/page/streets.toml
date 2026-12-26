@@ -1,0 +1,82 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts. All are sketches from general knowledge of
+# the towns, as they were before the war.
+
+[town.cologne]
+# The old town is a half circle with its flat side to the river in the east. The Hohe Strasse runs from north to south through it,
+# and the Ring goes round where the walls had been.
+streets = [
+  "0.35,-1 0.3,-0.35 0.28,0.1 0.3,0.6 0.35,1",
+  "1,-0.05 0.3,-0.05 -0.35,-0.05 -1,-0.1",
+  "0.3,0.25 -0.3,0.4 -0.8,0.7",
+  "0.3,-0.35 -0.25,-0.5 -0.7,-0.85",
+]
+rings = [[0.62, 90, 270]]
+quarters = [
+  { area = "-0.3,-0.5 0.6,-0.5 0.6,0.6 -0.3,0.6", turn = 2, gaps = [0.14, 0.17], crooked = 0.5 },
+  { area = "-1,-0.7 -0.6,-0.6 -0.6,0.6 -1,0.7", turn = -14, gaps = [0.22, 0.26] },
+]
+
+[town.essen]
+# The old town lies between the station in the south and the Berliner Platz in the north. The works of Krupp fill the west.
+streets = [
+  "0,-1 0.02,-0.4 0,0.1 0.05,0.6 0,1",
+  "-1,0.1 -0.4,0 0,-0.1 0.5,-0.1 1,-0.25",
+  "0,0.1 0.5,0.4 0.9,0.8",
+]
+rings = [[0.34, 0, 360]]
+quarters = [
+  { area = "-0.3,-0.4 0.3,-0.4 0.3,0.35 -0.3,0.35", turn = 6, gaps = [0.14, 0.17], crooked = 0.5 },
+  { area = "0.35,-0.8 1,-0.8 1,0.3 0.35,0.3", turn = 12, gaps = [0.22, 0.26] },
+  { area = "-0.8,0.4 0.3,0.45 0.3,1 -0.7,1", turn = -8, gaps = [0.22, 0.27] },
+]
+
+[town.kassel_r]
+# The Königsstrasse runs straight along the edge of the old town, and the Wilhelmshöher Allee leaves for the hills in the west.
+streets = [
+  "-0.35,-0.8 -0.1,-0.2 0.15,0.35 0.3,1",
+  "-1,0.35 -0.4,0.2 0.05,0.1",
+  "-0.1,-0.2 0.4,-0.3 1,-0.45",
+]
+quarters = [
+  { area = "0,-0.45 0.6,-0.5 0.6,0.15 0.15,0.25", turn = -22, gaps = [0.14, 0.17], crooked = 0.6 },
+  { area = "-0.9,-0.5 -0.25,-0.6 0,0.15 -0.9,0.25", turn = 14, gaps = [0.22, 0.26] },
+]
+
+[town.leipzig]
+# The old town is small and round, inside a green ring. The great station closes it in the north-east.
+streets = [
+  "-1,-0.1 -0.35,-0.05 0.05,-0.02 0.4,0 1,0.1",
+  "0.05,-1 0.03,-0.35 0.05,0 0.02,0.4 -0.1,1",
+  "0.4,0.1 0.7,0.5 1,0.8",
+]
+rings = [[0.38, 0, 360]]
+quarters = [
+  { area = "-0.33,-0.33 0.35,-0.33 0.35,0.33 -0.33,0.33", turn = 4, gaps = [0.13, 0.16], crooked = 0.35 },
+  { area = "0.45,-0.7 1,-0.6 1,0.6 0.45,0.6", turn = 10, gaps = [0.2, 0.25] },
+  { area = "-0.9,0.35 0.3,0.45 0.2,1 -0.7,0.95", turn = -6, gaps = [0.2, 0.25] },
+]
+
+[town.aachen]
+# Two old rings of streets round the cathedral and the town hall.
+streets = [
+  "0,0 0.35,-0.3 0.9,-0.75",
+  "0,0 0.4,0.25 1,0.45",
+  "0,0 -0.05,0.5 -0.1,1",
+  "0,0 -0.45,-0.05 -1,0",
+  "0,0 -0.15,-0.45 -0.3,-1",
+]
+rings = [[0.3, 0, 360], [0.62, 0, 360]]
+quarters = [{ area = "-0.55,-0.55 0.55,-0.55 0.55,0.55 -0.55,0.55", turn = 20, gaps = [0.16, 0.2], crooked = 0.7 }]
+
+[town.frankfurt_r]
+# The old town lies north of the Main, and the Zeil and the walks where the walls had been go round it.
+streets = [
+  "-1,-0.15 -0.4,-0.2 0.1,-0.22 0.5,-0.22 1,-0.1",
+  "0.05,1 0.05,0.35 0.02,-0.2 -0.05,-1",
+  "-0.4,-0.2 -0.75,0.15 -1,0.3",
+]
+rings = [[0.52, 180, 360]]
+quarters = [
+  { area = "-0.4,-0.2 0.45,-0.2 0.45,0.3 -0.4,0.3", turn = 3, gaps = [0.13, 0.16], crooked = 0.6 },
+  { area = "-0.9,-0.8 0.9,-0.8 0.9,-0.5 -0.9,-0.5", turn = 0, gaps = [0.22, 0.26] },
+]

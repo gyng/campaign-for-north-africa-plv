@@ -52,3 +52,11 @@ inf9 = [
 scout57 = [
   { from = "1942-02-01", name = "Edmund Lilly", rank = "Lieutenant Colonel", under = "Maxon Lough, Philippine Division" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# Read his statement in "a soft, dignified voice".
+"Masaharu Homma" = { voice = "formal", after = "American Heritage, on his trial", link = "https://www.americanheritage.com/trial-general-homma" }
+# Known for his visits to the front line, but nothing found on how he spoke.
+"Jonathan Wainwright" = { voice = "staff" }

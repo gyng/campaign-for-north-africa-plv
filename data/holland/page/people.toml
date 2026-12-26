@@ -43,3 +43,9 @@ pz107 = { name = "Berndt-Joachim von Maltzahn", rank = "Major" }
 tiger506 = { name = "Eberhard Lange", rank = "Major" }
 recon9 = { name = "Viktor Gräbner", rank = "Captain" }
 polish = { name = "Stanisław Sosabowski", rank = "Brigadier General" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# An "abrasive personality"; others tell of "blunt outspokenness".
+"Walter Model" = { voice = "blunt", after = "Publishers Weekly, on Newton's biography", link = "https://www.publishersweekly.com/9780306813993" }

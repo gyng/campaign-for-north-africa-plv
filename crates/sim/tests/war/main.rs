@@ -15,6 +15,7 @@ mod handicap;
 mod heli;
 mod iwo;
 mod march;
+mod rhine;
 mod sky_and_sea;
 mod squadrons;
 mod streets;

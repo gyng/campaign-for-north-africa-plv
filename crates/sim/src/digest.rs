@@ -233,6 +233,14 @@ impl Game {
             }
             h.all(&c.away_by_sea);
         }
+        for f in &c.ford {
+            h.num(f.0);
+            h.all(&[f.1]);
+        }
+        for a in &c.aims {
+            h.num(a.0);
+            a.1.iter().for_each(|&t| h.num(t));
+        }
         for b in &self.bands {
             h.num(b.row);
             h.maybe(b.cut.map(|c| c.0));

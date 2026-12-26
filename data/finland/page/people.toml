@@ -62,3 +62,13 @@ fd10 = [
 fd12 = [
   { from = "1940-02-02", name = "Antero Svensson", rank = "Colonel" },
 ]
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# His corrections "gave the final form and rhythm to his texts", and his Swedish was "slightly out-moded". His museum calls his orders of the day concise.
+"Carl Gustaf Mannerheim" = { voice = "mannerheim", after = "mannerheim.fi, on his languages", link = "https://mannerheim.fi/01_elama/e_kieli.htm" }
+# Praised for humanity and firmness, but nothing found on how he spoke.
+"Kirill Meretskov" = { voice = "staff" }
+# Called a hard man, but nothing found on how he spoke.
+"Semyon Timoshenko" = { voice = "staff" }

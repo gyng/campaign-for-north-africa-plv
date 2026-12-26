@@ -274,7 +274,7 @@ impl Game {
             auto_fleet: [true; 2],
             squadrons: vec![],
             bands: vec![],
-            course: crate::event::Course::new(&rules().scenarios[scenario].row),
+            course: crate::event::Course::new(&rules().scenarios[scenario].row, seed),
             skies: crate::bombing::Skies {
                 flak: scene.flak,
                 ..Default::default()

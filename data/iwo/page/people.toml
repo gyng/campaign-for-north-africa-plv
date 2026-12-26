@@ -29,3 +29,11 @@ naval = { name = "Samaji Inoue", rank = "Captain" }
 air27 = { name = "Toshinosuke Ichimaru", rank = "Rear Admiral" }
 bn1 = { name = "Mitsuaki Hara", rank = "Major", under = "Masuo Ikeda, 145th Infantry Regiment" }
 works = { name = "Fujiro Iida", rank = "Lieutenant" }
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# His letters are full of practical detail, on rain water, flies and the children's spelling, with clear instructions.
+"Tadamichi Kuribayashi" = { voice = "kuribayashi", after = "his letters home, on HistoryNet", link = "https://www.historynet.com/?p=13677512" }
+# An article calls him "World War II's quiet Marine", for being little known. Nothing found on how he spoke.
+"Harry Schmidt" = { voice = "staff" }

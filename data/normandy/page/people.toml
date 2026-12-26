@@ -209,3 +209,13 @@ rank = "Major General"
 from = "1944-08-10"
 name = "Max Sperling"
 rank = "Colonel"
+
+# How they talk in the advice: a voice of data/page/voices.toml, and the source it is after. The words are ours. Where no source
+# tells how somebody spoke, the voice is `staff`.
+[voice]
+# "Eisenhower wrote well because he thought clearly." Also his "unflappability".
+"Dwight D. Eisenhower" = { voice = "eisenhower", after = "Columbia Magazine, on Smith's biography", link = "https://magazine.columbia.edu/article/book-review-eisenhower-war-and-peace" }
+# "stiff, cold, duty-obsessed", and Liddell Hart on his dignity and manners.
+"Gerd von Rundstedt" = { voice = "formal", after = "Time, on the last of the Prussians", link = "https://time.com/archive/6825526/historical-notes-last-of-the-great-prussians/" }
+# Called a polished staff officer, but nothing found on how he spoke.
+"Günther von Kluge" = { voice = "staff" }
