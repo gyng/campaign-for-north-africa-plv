@@ -1,5 +1,5 @@
 //! Plays wars with nobody watching: `cna play 3` tells one, `cna sweep 12 fight.pace=0.4` counts many,
-//! `cna quarters 48` tells how the quarters of a city fell, `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
+//! `cna skies 48` tells who had the sky and what it cost, `cna quarters 48` tells how the quarters of a city fell, `cna front 8` shows how far east the first side is over a long war, and `cna map` draws the ground. `scenario=compass` on any of them picks another campaign, and `ruleset=1` other rules.
 use cna_sim::data::{load, rules, theatres};
 use cna_sim::{Command, Event, Game, What};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -35,6 +35,7 @@ fn main() {
         "play" => tell(number(1, 1), scene),
         "sweep" => sweep(number(1, 16), scene),
         "front" => front(number(1, 8), scene),
+        "skies" => air(number(1, 48), scene),
         "pace" => pace(number(1, 48), scene),
         "quarters" => quarters(number(1, 48), scene),
         "herds" => herds(number(1, 48), scene),
@@ -167,6 +168,9 @@ fn tell(seed: u32, scene: Scene) {
                     s.flak, s.mending, g.air, s.target, g.bomb_harm(0), g.bomb_harm(1)
                 );
             }
+            if g.aloft.on {
+                skies(&g);
+            }
             for (i, u) in g.units.iter().enumerate().filter(|(_, u)| !u.gone) {
                 let near = (0..g.map.towns.len())
                     .min_by_key(|&t| g.map.grid.distance(g.map.towns[t].hex, u.hex));
@@ -219,6 +223,95 @@ fn tell(seed: u32, scene: Scene) {
         }
     }
     println!("over: {:?}", g.over);
+}
+
+/// The aircraft of both sides, their jobs and targets, and where they are.
+fn skies(g: &Game) {
+    for side in 0..2 {
+        let w = &g.aloft.sides[side];
+        let near = g.map.grid.at(g.aloft.front.0, g.aloft.front.1).unwrap_or(0);
+        let work: Vec<f32> = [1, 2, 3, 4, 5]
+            .map(|j| {
+                let job = [
+                    cna_sim::Mission::Strike,
+                    cna_sim::Mission::Roads,
+                    cna_sim::Mission::Ports,
+                    cna_sim::Mission::Sea,
+                    cna_sim::Mission::Recon,
+                ][j - 1];
+                g.wings_at(side, job, near)
+            })
+            .to_vec();
+        println!(
+            "     air {side}: {:.0?} of {:.0?}  lost {:.0?}  sky {:.2}  tenths {:?}  wings at the front {work:.1?}  targets {:?}  behind {:.0?}",
+            g.aloft.have(side),
+            w.full,
+            w.lost,
+            g.sky_over(side, near),
+            g.air[side],
+            w.tasks.iter().map(|t| (t.aim, t.at)).collect::<Vec<_>>(),
+            w.rear
+        );
+        let mine = g.aloft.fields.iter().filter(|f| f.side == side);
+        let there = mine.filter(|f| f.there.iter().sum::<f32>() >= 1.0);
+        let list: Vec<String> = there
+            .map(|f| {
+                let name = &rules().airfields[f.row].name;
+                format!("{name} {:.0?} fit {:.1}", f.there, f.fit)
+            })
+            .collect();
+        println!("       {}", list.join(", "));
+    }
+}
+
+/// What the air war comes to over many wars: the sky at the front, the aircraft of each side, the share of them lost in a day by
+/// cause (fights, guns, on the ground, wear), and the wings that help in fights.
+fn air(n: u32, scene: Scene) {
+    let runs = many(n, |seed| {
+        let mut g = both(seed, scene);
+        let (mut rows, mut stage) = (vec![], u32::MAX);
+        while g.over.is_none() {
+            if g.stage() != stage {
+                stage = g.stage();
+                let near = g.map.grid.at(g.aloft.front.0, g.aloft.front.1).unwrap_or(0);
+                let mut row = vec![g.sky_over(0, near)];
+                for side in 0..2 {
+                    row.extend(g.aloft.have(side));
+                    row.extend(g.aloft.sides[side].lost);
+                    row.push(g.wings_at(side, cna_sim::Mission::Strike, near));
+                }
+                rows.push(row);
+            }
+            g.step();
+        }
+        (rows, g.days())
+    });
+    let days = runs.first().map_or(1.0, |r| r.1);
+    println!("stage  sky | fighters bombers  lost a day: fights guns ground wear  strike | the same for the second side");
+    let long = runs.iter().map(|r| r.0.len()).max().unwrap_or(0);
+    let every = (long / 14).max(1);
+    let mean = |i: usize, k: usize| {
+        let there: Vec<f32> = runs
+            .iter()
+            .filter_map(|r| r.0.get(i))
+            .map(|r| r[k])
+            .collect();
+        there.iter().sum::<f32>() / there.len().max(1) as f32
+    };
+    for i in (0..long.saturating_sub(every)).step_by(every) {
+        let mut line = format!("{i:4}  {:.2}", mean(i, 0));
+        for side in 0..2 {
+            let k = 1 + side * 7;
+            let all = mean(i, k) + mean(i, k + 1);
+            line += &format!(" | {:4.0} {:4.0} ", mean(i, k), mean(i, k + 1));
+            for cause in 2..6 {
+                let lost = mean(i + every, k + cause) - mean(i, k + cause);
+                line += &format!(" {:4.2}%", lost / all / days / every as f32 * 100.0);
+            }
+            line += &format!("  {:4.1}", mean(i, k + 6));
+        }
+        println!("{line}");
+    }
 }
 
 /// The furthest forward town of worth that the first side holds, every tenth of the war, with both sides' strength.

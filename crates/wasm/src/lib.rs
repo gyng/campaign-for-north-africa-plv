@@ -172,8 +172,24 @@ fn view<T>(which: i32, f: impl FnOnce(&Vec<f32>) -> T) -> T {
     HOST.with_borrow(|h| {
         let v = &h.views;
         let all = [
-            &v.units, &v.dumps, &v.columns, &v.battles, &v.towns, &v.hud, &v.events, &h.route,
-            &h.odds, &v.history, &v.film, &v.mind, &h.advice, &v.things, &v.rounds, &v.ships,
+            &v.units,
+            &v.dumps,
+            &v.columns,
+            &v.battles,
+            &v.towns,
+            &v.hud,
+            &v.events,
+            &h.route,
+            &h.odds,
+            &v.history,
+            &v.film,
+            &v.mind,
+            &h.advice,
+            &v.things,
+            &v.rounds,
+            &v.ships,
+            &v.airfields,
+            &v.targets,
         ];
         f(all[which as usize])
     })
@@ -186,11 +202,17 @@ pub extern "C" fn view_ptr(which: i32) -> *const f32 {
 pub extern "C" fn view_len(which: i32) -> usize {
     view(which, Vec::len)
 }
-/// A byte for each hex: 0 terrain, 1 road, 2 track, 3 rail, 4 what this side sees, 5 what its dumps reach.
+/// A byte for each hex: 0 terrain, 1 road, 2 track, 3 rail, 4 what this side sees, 5 what its dumps reach, 8 who has the sky.
 #[no_mangle]
 pub extern "C" fn layer_ptr(which: i32) -> *const u8 {
-    HOST.with_borrow(|h| {
-        let Some(g) = &h.game else {
+    HOST.with_borrow_mut(|h| {
+        let Host {
+            game: Some(g),
+            views,
+            side,
+            ..
+        } = h
+        else {
             return std::ptr::null();
         };
         match which {
@@ -198,10 +220,14 @@ pub extern "C" fn layer_ptr(which: i32) -> *const u8 {
             1 => g.map.road.as_ptr(),
             2 => g.map.track.as_ptr(),
             3 => g.map.rail.as_ptr(),
-            5 => h.views.fed.as_ptr(),
+            5 => views.fed.as_ptr(),
             6 => g.map.from_sea.as_ptr(),
             7 => g.map.stream.as_ptr(),
-            _ => h.views.sight.as_ptr(),
+            8 => {
+                g.sky_layer(*side % 2, &mut views.sky);
+                views.sky.as_ptr()
+            }
+            _ => views.sight.as_ptr(),
         }
     })
 }

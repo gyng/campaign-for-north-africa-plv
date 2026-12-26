@@ -68,7 +68,12 @@ impl Game {
             Some(t) if !self.is_far(t) => s.risk[1],
             Some(_) => s.risk[2],
         };
-        let help = (self.wings(1, Mission::Sea) - self.wings(0, Mission::Sea)) * rules().air.ships;
+        // Ships for Tripoli are met on the open sea, the others on the way into port.
+        let wings = |side: usize| match town {
+            Some(t) => self.wings_at(side, Mission::Sea, self.map.towns[t].hex),
+            None => self.wings_over(side, Mission::Sea, self.lane()),
+        };
+        let help = (wings(1) - wings(0)) * rules().air.ships;
         (base * (1.0 + help)).clamp(0.01, 0.8)
     }
 
@@ -139,7 +144,8 @@ impl Game {
             Sky::Rain => r.supply.beach_bad,
             _ => 1.0,
         };
-        let raids = self.wings(1 - side, Mission::Sea) - self.wings(side, Mission::Sea);
+        let raids =
+            self.wings_at(1 - side, Mission::Sea, hex) - self.wings_at(side, Mission::Sea, hex);
         let ships = self.water(side, hex);
         r.supply.beach * sea * ships * (1.0 - (raids * r.air.ships).clamp(0.0, 0.8))
     }

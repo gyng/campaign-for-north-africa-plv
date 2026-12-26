@@ -1,0 +1,109 @@
+# The aircraft and the airfields of the battle of Normandy, for the standard rules. See [sky] and [airfield] in rules.toml. All of it is new.
+# Allies: the Second Tactical Air Force and the Ninth Air Force had some 2,600 aircraft, and 1,639 fighters, fighter-bombers and medium
+# bombers were lost by the end of August: https://en.wikipedia.org/wiki/Air_war_during_Operation_Overlord. The heavy bombers are not counted.
+# Germans: Luftflotte 3 had 481 aircraft on the 5th of June, was sent 998 fighters and 83 bombers in a month, and lost 826 aircraft until the
+# 1st of July and 524 in July: https://www.ibiblio.org/hyperwar/Germany/LW/GAF-Normandy/index.html.
+# Strips ashore: the first four were ready on the 10th of June, A-1 and B-2 on the 13th, A-2 between the 16th and the 19th, and there
+# were 25 after a month: the article above and https://en.wikipedia.org/wiki/Advanced_landing_ground. Some of these days we know only from
+# search results for https://www.dday-overlord.com/en/battle-of-normandy/alg/, a page that we could not open to check them.
+#
+# Estimates of ours: the split into fighters and bombers, what a fighter is worth, the room of each field, ranges, how many aircraft do the
+# work of a wing, which German field was in use, and the day of every strip not named above.
+[sky.normandy]
+fighters = [1600, 600]
+bombers = [1000, 250]
+start = [1, 0.55]
+fresh = [[14, 8], [28, 4]]
+worth = [1.2, 1]
+fire = [2, 1]
+reach = [[330, 800], [220, 600]]
+wing = [50, 55]
+
+[airfield.normandy.newforest]
+name = "New Forest"
+at = [-1.5, 50.8]
+room = 700
+[airfield.normandy.tangmere]
+name = "Tangmere"
+at = [-0.71, 50.85]
+room = 900
+[airfield.normandy.stansted]
+name = "Stansted"
+at = [0.24, 51.88]
+room = 1200
+[airfield.normandy.paris]
+name = "Le Bourget"
+side = 1
+at = [2.44, 48.97]
+room = 400
+[airfield.normandy.b3]
+name = "Sainte-Croix"
+town = "courseulles"
+room = 120
+stage = 3
+[airfield.normandy.b10]
+name = "Plumetot"
+town = "ouistreham"
+room = 60
+stage = 3
+[airfield.normandy.b2]
+name = "Bazenville"
+town = "arromanches"
+room = 120
+stage = 5
+[airfield.normandy.a1]
+name = "Saint-Pierre-du-Mont"
+town = "omaha"
+room = 120
+stage = 5
+[airfield.normandy.a2]
+name = "Cricqueville"
+town = "isigny"
+room = 120
+stage = 8
+[airfield.normandy.b7]
+name = "Martragny"
+town = "bayeux"
+room = 180
+stage = 12
+[airfield.normandy.a7]
+name = "Azeville"
+town = "montebourg"
+room = 120
+stage = 16
+[airfield.normandy.maupertus]
+name = "Maupertus"
+town = "cherbourg"
+room = 100
+[airfield.normandy.carpiquet]
+name = "Carpiquet"
+town = "caen"
+room = 60
+[airfield.normandy.rennes]
+name = "Rennes"
+town = "rennes"
+room = 80
+[airfield.normandy.laval]
+name = "Laval"
+town = "laval"
+room = 80
+[airfield.normandy.lemans]
+name = "Le Mans"
+town = "lemans"
+room = 80
+[airfield.normandy.beaumont]
+name = "Beaumont-le-Roger"
+town = "bernay"
+room = 100
+[airfield.normandy.evreux]
+name = "Évreux"
+town = "evreux"
+room = 150
+[airfield.normandy.dreux]
+name = "Dreux"
+town = "dreux"
+room = 120
+[airfield.normandy.chartres]
+name = "Chartres"
+town = "chartres"
+room = 150

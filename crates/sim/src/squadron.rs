@@ -152,7 +152,8 @@ impl Game {
         if self.out(side).any(|i| near(self.squadrons[i].hex, r.sight)) {
             return true;
         }
-        let wings = self.wings(side, Mission::Sea) + self.wings(side, Mission::Recon);
+        let wings =
+            self.wings_at(side, Mission::Sea, hex) + self.wings_at(side, Mission::Recon, hex);
         let far = (wings * r.patrol) as i32;
         far > 0
             && (0..self.owner.len()).any(|t| {
@@ -174,7 +175,7 @@ impl Game {
         if theirs <= 0.0 {
             return 1.0;
         }
-        let ours = guns(side) + self.wings(side, Mission::Sea) * r.wing;
+        let ours = guns(side) + self.wings_at(side, Mission::Sea, hex) * r.wing;
         ours / (ours + theirs)
     }
     /// What warships do to a unit on board, for each hex. It is called when the unit comes to one.
@@ -442,8 +443,7 @@ impl Game {
     /// Aircraft go for warships before anything else over the sea. Flak keeps some of them off.
     fn bomb_ships(&mut self, part: f32) {
         for side in 0..2 {
-            let wings = self.wings(side, Mission::Sea);
-            if wings <= 0.0 {
+            if !self.aloft.on && self.wings(side, Mission::Sea) <= 0.0 {
                 continue;
             }
             let seen = self
@@ -455,6 +455,7 @@ impl Game {
                 continue;
             };
             let flak = rules().squadrons[self.squadrons[i].row].flak;
+            let wings = self.wings_at(side, Mission::Sea, self.squadrons[i].hex);
             let hit = wings * rules().seas.bombs / (1.0 + flak) * part;
             self.hull_hit(i, hit);
         }

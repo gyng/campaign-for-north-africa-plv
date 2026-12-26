@@ -56,12 +56,8 @@ fn traits_count_only_where_they_are_meant_to() {
 fn a_campaign_recommends_rules_that_exist() {
     let all = theatres().flat_map(|t| t.scenarios.iter().map(move |s| (t, s)));
     for (t, s) in all {
-        let original = ["race", "compass", "crusader", "alamein", "full"].contains(&&*s.key);
-        assert_eq!(
-            t.rulesets[s.rules].name == "By the book",
-            original,
-            "{}",
-            s.key
-        );
+        let book = t.rulesets[s.rules].name == "By the book";
+        assert_eq!(book, s.key == "full", "{}", s.key);
+        assert!(!book || s.sky.is_none(), "{}: no airfields", s.key);
     }
 }

@@ -48,6 +48,10 @@ impl Game {
 
     /// Wings that have left are taken off the jobs of a side that shares them out by hand.
     fn count_wings(&mut self) {
+        // With airfields the shares are tenths of whatever there is.
+        if self.aloft.on {
+            return;
+        }
         for side in 0..2 {
             let have = self.wings_of(side);
             while self.air[side].iter().sum::<usize>() > have {

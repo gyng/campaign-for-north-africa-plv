@@ -229,7 +229,8 @@ impl Game {
             dug: -dug.max(fort) - quarter.map_or(0.0, |t| self.cover(t, &foe)),
             spirit: spirit(from, false, true) - spirit(&foe, guess, false),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
-            air: (self.helping(side) - self.helping(1 - side)) * rules().air.strike / fights,
+            air: (self.helping(side, hex) - self.helping(1 - side, hex)) * rules().air.strike
+                / fights,
             total: 0.0,
             raw,
         };
@@ -246,8 +247,8 @@ impl Game {
     }
 
     /// Wings that help in the fights.
-    fn helping(&self, side: usize) -> f32 {
-        self.wings(side, Mission::Strike) * (1.0 - self.hunting(side))
+    fn helping(&self, side: usize, hex: usize) -> f32 {
+        self.wings_at(side, Mission::Strike, hex) * (1.0 - self.hunting(side))
     }
 
     fn round(&mut self, b: usize) {
@@ -303,7 +304,7 @@ impl Game {
         let odds = self.odds(&from, hex, side);
         self.battles[b].edge = odds.total;
         self.battles[b].odds = odds;
-        let guns = self.barrage(&from, side, hex, false) + 60.0 * self.helping(side);
+        let guns = self.barrage(&from, side, hex, false) + 60.0 * self.helping(side, hex);
         self.batter(hex, guns);
         let quarter = self.quarter(hex);
         let streets = &rules().streets;

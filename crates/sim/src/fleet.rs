@@ -119,7 +119,7 @@ impl Game {
                 self.shell(side, hex, self.broadside(side, hex) * part);
             }
             // Bombers find ships close to the shore. [30.4]
-            let bombs = self.wings(1 - side, Mission::Sea) * r.fleet.bombed * part;
+            let bombs = self.wings_at(1 - side, Mission::Sea, at) * r.fleet.bombed * part;
             self.fleets[side].guns = (f.guns - bombs - self.battery(side, at) * part).max(0.0);
             if self.fleets[side].wait <= 0.0 {
                 self.fleets[side] = Fleet {

@@ -39,7 +39,7 @@ impl Game {
         }
     }
     /// How easy a unit is to hit: most of all on the move, and less when it is dug in, in a town or in a fortification.
-    fn exposed(&self, u: usize) -> f32 {
+    pub(crate) fn exposed(&self, u: usize) -> f32 {
         let r = &rules().bombing;
         let unit = &self.units[u];
         let cover = unit.dug().max(self.forts[unit.hex]);
@@ -96,7 +96,7 @@ impl Game {
     }
 
     /// What the air staff would bomb: what is strong, easy to hit, and close to the front.
-    fn staff_target(&self, side: usize) -> Option<usize> {
+    pub(crate) fn staff_target(&self, side: usize) -> Option<usize> {
         let worth = |u: usize| {
             let unit = &self.units[u];
             let near = self.units.iter().any(|o| {
@@ -106,7 +106,7 @@ impl Game {
             });
             // As it was seen last. Nobody knows what it has now.
             let points: f32 = unit.glimpse.iter().sum::<f32>().max(1.0);
-            let same = self.skies.target[side] == Some(u);
+            let same = self.skies.target[side] == Some(u) || self.tasked_with(side, u);
             points.min(rules().bombing.most)
                 * self.exposed(u)
                 * self.reached(u, side)
@@ -120,6 +120,9 @@ impl Game {
 
     /// A side picks what to bomb. Beyond the list the staff decide.
     pub(crate) fn pick_target(&mut self, side: usize, u: usize) -> Result<(), Refusal> {
+        if self.aloft.on {
+            return self.order_task(side, crate::skies::Aim::Unit as usize, u);
+        }
         if !self.air_war() || self.wings_of(side) == 0 {
             return Err(Refusal::NoWings);
         }
@@ -136,7 +139,8 @@ impl Game {
     }
 
     pub(crate) fn bomb(&mut self, secs: f32) {
-        if !self.air_war() {
+        // With airfields `skies.rs` does all of it.
+        if !self.air_war() || self.aloft.on {
             return;
         }
         let r = &rules().bombing;
@@ -172,17 +176,21 @@ impl Game {
             let Some(u) = self.skies.target[side].filter(|_| harm > 0.0) else {
                 continue;
             };
-            let unit = &mut self.units[u];
-            for v in &mut unit.force {
-                *v *= 1.0 - harm;
-            }
-            unit.cohesion -= harm * r.shake;
-            let before = unit.bombed;
-            unit.bombed += harm;
-            let (now, hex) = (unit.bombed, unit.hex);
-            if (now / NEWS) as u32 > (before / NEWS) as u32 {
-                self.tell(What::Bombed, 2, hex, u as f32, now);
-            }
+            self.blast(u, harm);
+        }
+    }
+    /// Bombs destroy a share of a unit.
+    pub(crate) fn blast(&mut self, u: usize, harm: f32) {
+        let unit = &mut self.units[u];
+        for v in &mut unit.force {
+            *v *= 1.0 - harm;
+        }
+        unit.cohesion -= harm * rules().bombing.shake;
+        let before = unit.bombed;
+        unit.bombed += harm;
+        let (now, hex) = (unit.bombed, unit.hex);
+        if (now / NEWS) as u32 > (before / NEWS) as u32 {
+            self.tell(What::Bombed, 2, hex, u as f32, now);
         }
     }
 }

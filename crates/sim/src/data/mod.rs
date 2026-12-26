@@ -29,7 +29,8 @@ const THEATRES: [(&str, &str); 24] = [
             "africa/gazala",
             "africa/alamein",
             "africa/skirmish",
-            "africa/full"
+            "africa/full",
+            "africa/airfields"
         ),
     ),
     (
@@ -146,7 +147,8 @@ const THEATRES: [(&str, &str); 24] = [
             "normandy/theatre",
             "normandy/map",
             "normandy/units",
-            "normandy/campaign"
+            "normandy/campaign",
+            "normandy/airfields"
         ),
     ),
     (
@@ -190,7 +192,8 @@ const THEATRES: [(&str, &str); 24] = [
             "crete/theatre",
             "crete/map",
             "crete/units",
-            "crete/campaign"
+            "crete/campaign",
+            "crete/airfields"
         ),
     ),
     (
@@ -640,6 +643,45 @@ row!(Bombing {
     mend: f32,
     seek: f32,
 });
+// The numbers of an air war with airfields. See `skies.rs`.
+row!(AirWar {
+    on: bool,
+    clash: f32,
+    maul: f32,
+    guard: f32,
+    press: f32,
+    spoil: f32,
+    floor: f32,
+    wear: f32,
+    fire: f32,
+    more: [f32; 2],
+    shift: f32,
+    near: i32,
+    flee: f32,
+    ready: f32,
+    mend: f32,
+    crater: f32,
+    grab: f32,
+    share: f32,
+    harm: f32,
+    hunt: f32,
+    port: f32,
+    burn: f32,
+    round: i32,
+});
+// The aircraft of both sides in a campaign that has airfields: `[sky.CAMPAIGN]`.
+row!(SkyRow {
+    fighters: [f32; 2],
+    bombers: [f32; 2],
+    start: [f32; 2],
+    fresh: [[f32; 2]; 2],
+    worth: [f32; 2],
+    reach: [[f32; 2]; 2],
+    wing: [f32; 2],
+    lane: [f32; 2],
+    fire: [f32; 2],
+    later: Vec<[f32; 4]>,
+});
 row!(Heli {
     on: bool,
     lift: f32,
@@ -806,6 +848,8 @@ pub struct Scenario {
     pub level: Vec<(usize, f32)>,
     /// What each line of `results` asks for, all of it together.
     pub needs: Vec<Vec<Need>>,
+    /// Its aircraft, if it has airfields.
+    pub sky: Option<SkyRow>,
     /// What the commander of each side is known for: rows of `traits`.
     pub leads: [Vec<usize>; 2],
     /// The ruleset that it is best played by, a row of `rulesets`.
@@ -984,6 +1028,49 @@ impl BandRow {
     }
 }
 
+/// A place that aircraft fly from. See `skies.rs`.
+#[derive(Clone, Debug)]
+pub struct FieldRow {
+    pub key: String,
+    /// A row of the theatre's own campaigns.
+    pub scenario: usize,
+    pub name: String,
+    /// Whoever holds this town has it: a row of `towns`. None is a field beyond the map, which nobody can take.
+    pub town: Option<usize>,
+    /// For a field beyond the map: whose it is, and where, as a longitude and a latitude.
+    pub side: usize,
+    pub at: [f32; 2],
+    /// Aircraft that it has room for.
+    pub room: f32,
+    /// The stage in which it is built.
+    pub stage: u32,
+}
+impl FieldRow {
+    fn read(
+        t: &Table,
+        scenario: usize,
+        key: String,
+        towns: &[(String, TownRow)],
+    ) -> Result<Self, String> {
+        let town: String = t.get("town")?;
+        let row = Self {
+            scenario,
+            name: t.get("name")?,
+            town: towns.iter().position(|(k, _)| *k == town),
+            side: t.get("side")?,
+            at: t.get("at")?,
+            room: t.get("room")?,
+            stage: t.get("stage")?,
+            key,
+        };
+        if row.town.is_none() && !town.is_empty() {
+            return Err(format!("[airfield] {}: there is no town `{town}`", row.key));
+        }
+        t.done()?;
+        Ok(row)
+    }
+}
+
 pub struct Rules {
     /// The theatre these are for, its place in the list, and the place of its first campaign among all of them.
     pub key: String,
@@ -1036,6 +1123,8 @@ pub struct Rules {
     pub streets: Streets,
     pub wild: WildRow,
     pub heli: Heli,
+    pub airwar: AirWar,
+    pub airfields: Vec<FieldRow>,
     pub bands: Vec<BandRow>,
     pub loyalty: Loyalty,
     pub patience: Patience,
@@ -1202,6 +1291,8 @@ impl Rules {
         let units = units.collect::<Result<Vec<_>, String>>()?;
         // What squadrons have in common. Most theatres have none that read it.
         one("squadron")?;
+        one("airfield")?;
+        one("sky")?;
         one("band")?;
         one("district")?;
         one("event")?;
@@ -1224,6 +1315,11 @@ impl Rules {
         let happenings = happenings.collect::<Result<Vec<_>, String>>()?;
         let bands = own("band")
             .map(|(i, key, table)| BandRow::read(&doc.table(&["band", &table])?, i, key))
+            .collect::<Result<Vec<_>, String>>()?;
+        let airfields = own("airfield")
+            .map(|(i, key, table)| {
+                FieldRow::read(&doc.table(&["airfield", &table])?, i, key, &towns)
+            })
             .collect::<Result<Vec<_>, String>>()?;
         let districts = own("district")
             .map(|(i, key, table)| DistrictRow::read(&doc.table(&["district", &table])?, i, key))
@@ -1292,6 +1388,11 @@ impl Rules {
                     .iter()
                     .map(|(_, t)| StockRow::read(&one(t)?))
                     .collect::<Result<_, _>>()?,
+                sky: {
+                    let table = format!("sky.{key}");
+                    let read = |t: &str| SkyRow::read(&doc.table(&["sky", t])?);
+                    doc.has(&table).then(|| read(&table)).transpose()?
+                },
                 worth: changes(format!("worth.{key}"))?,
                 level: changes(format!("level.{key}"))?,
                 needs,
@@ -1380,6 +1481,8 @@ impl Rules {
             streets,
             wild: WildRow::read(&one("wild")?)?,
             heli: Heli::read(&one("heli")?)?,
+            airwar: AirWar::read(&one("airwar")?)?,
+            airfields,
             bands,
             loyalty: Loyalty::read(&one("loyalty")?)?,
             patience: Patience::read(&one("patience")?)?,

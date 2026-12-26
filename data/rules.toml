@@ -201,8 +201,8 @@ rows = []
 [scenario]
 # What the commander of each side is known for: keys of [trait]. It holds for all units of the side. new
 leads = [[], []]
-# The ruleset that it is best played by, and that the page picks: ours for our own campaigns, and "book" for those that the board
-# game has. new
+# The ruleset that it is best played by, and that the page picks: "book" only for the whole war of the board game. The battles
+# of the desert have airfields, which only ours have. new
 rules = "standard"
 # Days in a stage, where one campaign of a theatre runs faster or slower than the others. 0 is what the theatre says.
 days = 0
@@ -872,6 +872,67 @@ half = 60
 mend = 0.8
 # Share of the enemy's guns that each wing on cover puts out of action in a stage.
 seek = 0.02
+
+# An air war with airfields, in a campaign that lists its aircraft: `[sky.CAMPAIGN]`. Fighters and bombers fly from the
+# fields that their side holds, all of them up to half of their range and a quarter at the end of it. The staff do everything
+# that nobody else orders. Losses are shares in a day, effects those of a wing in a stage. new
+[airwar]
+on = true
+# Fighters lost where as many meet as many, with all of the enemy's on cover, and bombers that meet far more fighters
+# than they are. Escorts take off up to so much of the second, one for each bomber.
+clash = 0.022
+maul = 0.045
+guard = 0.8
+# How hard fighters press that do not stand guard, against those that do.
+press = 0.7
+# What the enemy's cover takes off the work of bombers without escort under his sky, and what they get done with no sky at all.
+spoil = 0.5
+floor = 0.35
+# Lost by accident and wear, and to guns on the ground over the front.
+wear = 0.0025
+fire = 0.003
+# New aircraft come at so much of their usual rate when none are missing, and at so much more when all are.
+more = [0.5, 2]
+# Share of the way to another field that aircraft get in a day. The staff keep off fields with the enemy within so many hexes.
+shift = 1.5
+near = 2
+# A field that is overrun: the share of the aircraft there that are caught, and the days until the new owner can use it.
+flee = 0.25
+ready = 2
+# Craters filled in a day, and dug by a wing in a stage, and the share of the aircraft on a field that a wing destroys.
+mend = 0.4
+crater = 0.3
+grab = 0.03
+# Share of the bombers that each target takes.
+share = 0.23
+# What a wing does to its target in a stage: the share of a unit, the chance to hit a column on a road within so many
+# hexes, the levels of a port, and the share of the goods in a town.
+harm = 0.02
+hunt = 0.12
+port = 0.2
+burn = 0.03
+round = 2
+
+# The aircraft of a campaign, for each side: fighters and bombers that it should have, the share of them that is there at the
+# start, and how many of both arrive or come out of the workshops in a day. Then what a fighter is worth against others, the
+# range of fighters and of bombers in km with time to do something there, and how many aircraft do the work of a wing.
+# `lane` is where the ships of the first side are met on the open sea, `fire` how much more the guns on the ground shoot down than
+# elsewhere, and `later` changes what a side should have: the
+# stage, the side, fighters, bombers. new
+[sky]
+start = [1, 1]
+worth = [1, 1]
+lane = [0, 0]
+fire = [1, 1]
+later = []
+
+# [airfield.CAMPAIGN.KEY]: whoever holds `town` has it. Without one it lies beyond the map at a longitude and a latitude, belongs
+# to `side`, and nobody can take it. `room` is for aircraft, and `stage` when it is built. new
+[airfield]
+town = ""
+side = 0
+at = [0, 0]
+stage = 0
 
 # Helicopters, in a campaign that gives a side some: `helis` under [scenario], and events. They load where ships or aircraft
 # land goods, and fly them to dumps that lack something, or take one unit at a time over the hills. They never do both. The

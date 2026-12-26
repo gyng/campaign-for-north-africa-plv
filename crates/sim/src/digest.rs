@@ -270,6 +270,26 @@ impl Game {
                 h.all(&[u.bombed]);
             }
         }
+        if self.aloft.on {
+            for f in &self.aloft.fields {
+                h.num(f.side);
+                h.all(&[f.fit, f.wait]);
+                h.all(&f.there);
+                h.all(&f.plan);
+            }
+            for w in &self.aloft.sides {
+                h.all(&w.rear);
+                h.all(&w.full);
+                h.all(&w.lost);
+                h.num(w.tasks.len());
+                for t in &w.tasks {
+                    h.num(t.aim as usize);
+                    h.num(t.at);
+                    h.num(t.chosen as usize);
+                }
+            }
+            h.all(&[self.aloft.front.0, self.aloft.front.1]);
+        }
         for p in &self.parties {
             h.num(p.side);
             h.num(p.dump);

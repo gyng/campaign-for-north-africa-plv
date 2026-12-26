@@ -1,0 +1,634 @@
+# The aircraft and the airfields of five desert campaigns, for the standard rules. All of it is new; nothing here is from the
+# board game. See [sky] and [airfield] in rules.toml.
+#
+# Strengths, losses and most fields are from I. S. O. Playfair and others, The Mediterranean and Middle East, volumes I to IV:
+# https://www.generalstaff.org/WW2/Hist_UK/MedMiddleEastVol1.pdf, ...Vol2.pdf, ...Vol3.pdf and ...Vol4.pdf ("P" and the page).
+# Losses of the winter of 1941 and the wrecks found on the fields: D. Richards and H. St G. Saunders, Royal Air Force 1939 to 1945,
+# volume II, https://www.ibiblio.org/hyperwar/UN/UK/UK-RAF-II/UK-RAF-II-9.html.
+# Counts are of all aircraft there, not only of those fit to fly, which were six or seven in ten.
+#
+# Estimates of ours, all of them: the split into fighters and bombers where no source has it, new aircraft in a day, what a
+# fighter is worth, the room of each field, and how many aircraft do the work of a wing. Ranges come from one remark in P III:
+# from Sidi Barrani, 190 km away, the fighters could not reach Tobruk (page 259).
+
+# --- March to June 1941. P II 6 and 14: two squadrons of Hurricanes, one of Blenheims and one of Lysanders in Cyrenaica, against 50
+# dive bombers, 20 twin-engined fighters and what was left of the Italians. In June 116 and 128 against 232 and 128 (P II 166). ---
+[sky.race]
+fighters = [80, 45]
+bombers = [90, 45]
+later = [[12, 1, 70, 80], [12, 0, 150, 110], [26, 1, 116, 128], [26, 0, 232, 128]]
+fresh = [[3, 1.5], [2, 1.8]]
+worth = [0.9, 1]
+reach = [[210, 600], [200, 700]]
+wing = [15, 6]
+lane = [14.6, 33.6]
+
+# --- December 1940. P I 266: 191 fighters and 140 bombers against 46 and 116 (https://en.wikipedia.org/wiki/Operation_Compass). By the
+# 20th of January the Italians had 34 and 46 left that could fly (P I 352). The Hurricane was far better than the CR.42. ---
+[sky.compass]
+fighters = [191, 60]
+bombers = [140, 116]
+start = [1, 0.95]
+fresh = [[1.2, 0.8], [1, 1]]
+worth = [0.6, 2]
+reach = [[180, 500], [200, 800]]
+wing = [18, 10]
+lane = [14.6, 33.6]
+
+# --- November 1941. P III 15: 650 aircraft and 74 at Malta against 536. The Axis lost 332 at least until the 20th of January, and
+# the British about 300 (P III 99). ---
+[sky.crusader]
+fighters = [330, 380]
+bombers = [206, 344]
+fresh = [[3.5, 2], [4, 3]]
+worth = [1.15, 1]
+reach = [[210, 700], [200, 900]]
+wing = [17, 20]
+lane = [14.6, 33.6]
+
+# --- May 1942. P III 220: 312 German and 392 Italian aircraft against 320, and the Wellingtons behind them, of which we count
+# 60. By the 22nd of June 463 British aircraft could fly against 421 (P III 283). ---
+[sky.gazala]
+fighters = [420, 250]
+bombers = [284, 130]
+later = [[6, 1, 340, 170], [11, 1, 420, 240], [11, 0, 400, 260]]
+fresh = [[4, 2.5], [8, 4]]
+worth = [1.3, 1]
+reach = [[210, 700], [200, 900]]
+wing = [11, 12]
+lane = [14.6, 33.6]
+
+# --- October 1942. P IV 3: 750 aircraft against 275 German and 400 Italian ones, and in the battle 97 lost against 84 (P IV 78). The Axis
+# flew 3,120 sorties to 11,600, for want of fuel, so a fighter of theirs is worth half as much here. ---
+[sky.alamein]
+fighters = [480, 500]
+bombers = [195, 250]
+fresh = [[4, 1.5], [7, 3.5]]
+worth = [0.55, 1]
+reach = [[210, 700], [220, 900]]
+wing = [11, 17]
+lane = [14.6, 33.6]
+
+# Where each is from:
+# Nofilia: P IV 222: the Germans fell back on Marble Arch and Tamet.
+# Agedabia: P II 6.
+# Antelat: P III 140.
+# Msus: P III 140.
+# El Magrun: P I 353.
+# Benina: P II 6; 64 wrecks there and 71 at Berka in 1941.
+# Barce: P I 353.
+# Martuba: RAF II: 37 wrecks there and 75 at Derna.
+# Mechili: RAF II.
+# Tmimi: P I 266.
+# Gazala: P I 353; RAF II: 71 wrecks.
+# El Adem: P I 266; RAF II: 78 wrecks.
+# Tobruk: P II: inside the perimeter, and exposed.
+# Gambut: P III 420: 12 squadrons there and at El Adem in May 1942.
+# Fort Maddalena: RAF II: landing grounds 122 to 128 in November 1941.
+# Sidi Barrani: P III 417.
+# Sidi Haneish: P III 417: with Matruh, Qasaba and Maaten Baggush.
+# Fuka: P III 418: with El Daba and Qotafiya.
+# Amiriya: P III 422: 17 squadrons in September 1942.
+# Heliopolis: P III 415.
+# Castel Benito: P III 15: the main airfield of Tripoli.
+# Comiso: Sicily, P II.
+# Heraklion: Crete, after June 1941: P II 298.
+# Luqa: Malta: P II 45, about five squadrons.
+# Kabrit: the Wellingtons, P III 415.
+
+# --- The fields. A field lies in its town here, though most were some kilometres off. ---
+[airfield.race.nofilia]
+name = "Nofilia"
+town = "nofilia"
+room = 90
+[airfield.race.agheila]
+name = "El Agheila"
+town = "agheila"
+room = 60
+[airfield.race.agedabia]
+name = "Agedabia"
+town = "agedabia"
+room = 120
+[airfield.race.antelat]
+name = "Antelat"
+town = "antelat"
+room = 100
+[airfield.race.msus]
+name = "Msus"
+town = "msus"
+room = 80
+[airfield.race.magrun]
+name = "El Magrun"
+town = "magrun"
+room = 60
+[airfield.race.benina]
+name = "Benina"
+town = "benghazi"
+room = 240
+[airfield.race.barce]
+name = "Barce"
+town = "barce"
+room = 90
+[airfield.race.martuba]
+name = "Martuba"
+town = "derna"
+room = 240
+[airfield.race.mechili]
+name = "Mechili"
+town = "mechili"
+room = 60
+[airfield.race.tmimi]
+name = "Tmimi"
+town = "timimi"
+room = 120
+[airfield.race.gazala]
+name = "Gazala"
+town = "gazala"
+room = 150
+[airfield.race.adem]
+name = "El Adem"
+town = "adem"
+room = 150
+[airfield.race.tobruk]
+name = "Tobruk"
+town = "tobruk"
+room = 40
+[airfield.race.gambut]
+name = "Gambut"
+town = "gambut"
+room = 250
+[airfield.race.maddalena]
+name = "Fort Maddalena"
+town = "maddalena"
+room = 250
+[airfield.race.barrani]
+name = "Sidi Barrani"
+town = "barrani"
+room = 150
+[airfield.race.haneish]
+name = "Sidi Haneish"
+town = "matruh"
+room = 300
+[airfield.race.fuka]
+name = "Fuka"
+town = "fuka"
+room = 240
+[airfield.race.amiriya]
+name = "Amiriya"
+town = "alexandria"
+room = 400
+[airfield.race.heliopolis]
+name = "Heliopolis"
+town = "cairo"
+room = 400
+[airfield.race.castel]
+name = "Castel Benito"
+side = 0
+at = [13.16, 32.66]
+room = 200
+[airfield.race.comiso]
+name = "Comiso"
+side = 0
+at = [14.61, 36.99]
+room = 200
+[airfield.race.malta]
+name = "Luqa"
+side = 1
+at = [14.48, 35.85]
+room = 90
+[airfield.race.kabrit]
+name = "Kabrit"
+side = 1
+at = [32.49, 30.25]
+room = 200
+[airfield.compass.nofilia]
+name = "Nofilia"
+town = "nofilia"
+room = 90
+[airfield.compass.agheila]
+name = "El Agheila"
+town = "agheila"
+room = 60
+[airfield.compass.agedabia]
+name = "Agedabia"
+town = "agedabia"
+room = 120
+[airfield.compass.antelat]
+name = "Antelat"
+town = "antelat"
+room = 100
+[airfield.compass.msus]
+name = "Msus"
+town = "msus"
+room = 80
+[airfield.compass.magrun]
+name = "El Magrun"
+town = "magrun"
+room = 60
+[airfield.compass.benina]
+name = "Benina"
+town = "benghazi"
+room = 240
+[airfield.compass.barce]
+name = "Barce"
+town = "barce"
+room = 90
+[airfield.compass.martuba]
+name = "Martuba"
+town = "derna"
+room = 240
+[airfield.compass.mechili]
+name = "Mechili"
+town = "mechili"
+room = 60
+[airfield.compass.tmimi]
+name = "Tmimi"
+town = "timimi"
+room = 120
+[airfield.compass.gazala]
+name = "Gazala"
+town = "gazala"
+room = 150
+[airfield.compass.adem]
+name = "El Adem"
+town = "adem"
+room = 150
+[airfield.compass.tobruk]
+name = "Tobruk"
+town = "tobruk"
+room = 40
+[airfield.compass.gambut]
+name = "Gambut"
+town = "gambut"
+room = 250
+[airfield.compass.maddalena]
+name = "Fort Maddalena"
+town = "maddalena"
+room = 250
+[airfield.compass.barrani]
+name = "Sidi Barrani"
+town = "barrani"
+room = 150
+[airfield.compass.haneish]
+name = "Sidi Haneish"
+town = "matruh"
+room = 300
+[airfield.compass.fuka]
+name = "Fuka"
+town = "fuka"
+room = 240
+[airfield.compass.amiriya]
+name = "Amiriya"
+town = "alexandria"
+room = 400
+[airfield.compass.heliopolis]
+name = "Heliopolis"
+town = "cairo"
+room = 400
+[airfield.compass.castel]
+name = "Castel Benito"
+side = 0
+at = [13.16, 32.66]
+room = 200
+[airfield.compass.comiso]
+name = "Comiso"
+side = 0
+at = [14.61, 36.99]
+room = 200
+[airfield.compass.malta]
+name = "Luqa"
+side = 1
+at = [14.48, 35.85]
+room = 90
+[airfield.compass.kabrit]
+name = "Kabrit"
+side = 1
+at = [32.49, 30.25]
+room = 200
+[airfield.crusader.nofilia]
+name = "Nofilia"
+town = "nofilia"
+room = 90
+[airfield.crusader.agheila]
+name = "El Agheila"
+town = "agheila"
+room = 60
+[airfield.crusader.agedabia]
+name = "Agedabia"
+town = "agedabia"
+room = 120
+[airfield.crusader.antelat]
+name = "Antelat"
+town = "antelat"
+room = 100
+[airfield.crusader.msus]
+name = "Msus"
+town = "msus"
+room = 80
+[airfield.crusader.magrun]
+name = "El Magrun"
+town = "magrun"
+room = 60
+[airfield.crusader.benina]
+name = "Benina"
+town = "benghazi"
+room = 240
+[airfield.crusader.barce]
+name = "Barce"
+town = "barce"
+room = 90
+[airfield.crusader.martuba]
+name = "Martuba"
+town = "derna"
+room = 240
+[airfield.crusader.mechili]
+name = "Mechili"
+town = "mechili"
+room = 60
+[airfield.crusader.tmimi]
+name = "Tmimi"
+town = "timimi"
+room = 120
+[airfield.crusader.gazala]
+name = "Gazala"
+town = "gazala"
+room = 150
+[airfield.crusader.adem]
+name = "El Adem"
+town = "adem"
+room = 150
+[airfield.crusader.tobruk]
+name = "Tobruk"
+town = "tobruk"
+room = 40
+[airfield.crusader.gambut]
+name = "Gambut"
+town = "gambut"
+room = 250
+[airfield.crusader.maddalena]
+name = "Fort Maddalena"
+town = "maddalena"
+room = 250
+[airfield.crusader.barrani]
+name = "Sidi Barrani"
+town = "barrani"
+room = 150
+[airfield.crusader.haneish]
+name = "Sidi Haneish"
+town = "matruh"
+room = 300
+[airfield.crusader.fuka]
+name = "Fuka"
+town = "fuka"
+room = 240
+[airfield.crusader.amiriya]
+name = "Amiriya"
+town = "alexandria"
+room = 400
+[airfield.crusader.heliopolis]
+name = "Heliopolis"
+town = "cairo"
+room = 400
+[airfield.crusader.castel]
+name = "Castel Benito"
+side = 0
+at = [13.16, 32.66]
+room = 200
+[airfield.crusader.comiso]
+name = "Comiso"
+side = 0
+at = [14.61, 36.99]
+room = 200
+[airfield.crusader.kastelli]
+name = "Heraklion"
+side = 0
+at = [25.18, 35.34]
+room = 100
+[airfield.crusader.malta]
+name = "Luqa"
+side = 1
+at = [14.48, 35.85]
+room = 90
+[airfield.crusader.kabrit]
+name = "Kabrit"
+side = 1
+at = [32.49, 30.25]
+room = 200
+[airfield.gazala.nofilia]
+name = "Nofilia"
+town = "nofilia"
+room = 90
+[airfield.gazala.agheila]
+name = "El Agheila"
+town = "agheila"
+room = 60
+[airfield.gazala.agedabia]
+name = "Agedabia"
+town = "agedabia"
+room = 120
+[airfield.gazala.antelat]
+name = "Antelat"
+town = "antelat"
+room = 100
+[airfield.gazala.msus]
+name = "Msus"
+town = "msus"
+room = 80
+[airfield.gazala.magrun]
+name = "El Magrun"
+town = "magrun"
+room = 60
+[airfield.gazala.benina]
+name = "Benina"
+town = "benghazi"
+room = 240
+[airfield.gazala.barce]
+name = "Barce"
+town = "barce"
+room = 90
+[airfield.gazala.martuba]
+name = "Martuba"
+town = "derna"
+room = 240
+[airfield.gazala.mechili]
+name = "Mechili"
+town = "mechili"
+room = 60
+[airfield.gazala.tmimi]
+name = "Tmimi"
+town = "timimi"
+room = 120
+[airfield.gazala.gazala]
+name = "Gazala"
+town = "gazala"
+room = 150
+[airfield.gazala.adem]
+name = "El Adem"
+town = "adem"
+room = 150
+[airfield.gazala.tobruk]
+name = "Tobruk"
+town = "tobruk"
+room = 40
+[airfield.gazala.gambut]
+name = "Gambut"
+town = "gambut"
+room = 250
+[airfield.gazala.maddalena]
+name = "Fort Maddalena"
+town = "maddalena"
+room = 250
+[airfield.gazala.barrani]
+name = "Sidi Barrani"
+town = "barrani"
+room = 150
+[airfield.gazala.haneish]
+name = "Sidi Haneish"
+town = "matruh"
+room = 300
+[airfield.gazala.fuka]
+name = "Fuka"
+town = "fuka"
+room = 240
+[airfield.gazala.amiriya]
+name = "Amiriya"
+town = "alexandria"
+room = 400
+[airfield.gazala.heliopolis]
+name = "Heliopolis"
+town = "cairo"
+room = 400
+[airfield.gazala.castel]
+name = "Castel Benito"
+side = 0
+at = [13.16, 32.66]
+room = 200
+[airfield.gazala.comiso]
+name = "Comiso"
+side = 0
+at = [14.61, 36.99]
+room = 200
+[airfield.gazala.kastelli]
+name = "Heraklion"
+side = 0
+at = [25.18, 35.34]
+room = 100
+[airfield.gazala.malta]
+name = "Luqa"
+side = 1
+at = [14.48, 35.85]
+room = 90
+[airfield.gazala.kabrit]
+name = "Kabrit"
+side = 1
+at = [32.49, 30.25]
+room = 200
+[airfield.alamein.nofilia]
+name = "Nofilia"
+town = "nofilia"
+room = 90
+[airfield.alamein.agheila]
+name = "El Agheila"
+town = "agheila"
+room = 60
+[airfield.alamein.agedabia]
+name = "Agedabia"
+town = "agedabia"
+room = 120
+[airfield.alamein.antelat]
+name = "Antelat"
+town = "antelat"
+room = 100
+[airfield.alamein.msus]
+name = "Msus"
+town = "msus"
+room = 80
+[airfield.alamein.magrun]
+name = "El Magrun"
+town = "magrun"
+room = 60
+[airfield.alamein.benina]
+name = "Benina"
+town = "benghazi"
+room = 240
+[airfield.alamein.barce]
+name = "Barce"
+town = "barce"
+room = 90
+[airfield.alamein.martuba]
+name = "Martuba"
+town = "derna"
+room = 240
+[airfield.alamein.mechili]
+name = "Mechili"
+town = "mechili"
+room = 60
+[airfield.alamein.tmimi]
+name = "Tmimi"
+town = "timimi"
+room = 120
+[airfield.alamein.gazala]
+name = "Gazala"
+town = "gazala"
+room = 150
+[airfield.alamein.adem]
+name = "El Adem"
+town = "adem"
+room = 150
+[airfield.alamein.tobruk]
+name = "Tobruk"
+town = "tobruk"
+room = 40
+[airfield.alamein.gambut]
+name = "Gambut"
+town = "gambut"
+room = 250
+[airfield.alamein.maddalena]
+name = "Fort Maddalena"
+town = "maddalena"
+room = 250
+[airfield.alamein.barrani]
+name = "Sidi Barrani"
+town = "barrani"
+room = 150
+[airfield.alamein.haneish]
+name = "Sidi Haneish"
+town = "matruh"
+room = 300
+[airfield.alamein.fuka]
+name = "Fuka"
+town = "fuka"
+room = 240
+[airfield.alamein.amiriya]
+name = "Amiriya"
+town = "alexandria"
+room = 400
+[airfield.alamein.heliopolis]
+name = "Heliopolis"
+town = "cairo"
+room = 400
+[airfield.alamein.castel]
+name = "Castel Benito"
+side = 0
+at = [13.16, 32.66]
+room = 200
+[airfield.alamein.comiso]
+name = "Comiso"
+side = 0
+at = [14.61, 36.99]
+room = 200
+[airfield.alamein.kastelli]
+name = "Heraklion"
+side = 0
+at = [25.18, 35.34]
+room = 100
+[airfield.alamein.malta]
+name = "Luqa"
+side = 1
+at = [14.48, 35.85]
+room = 90
+[airfield.alamein.kabrit]
+name = "Kabrit"
+side = 1
+at = [32.49, 30.25]
+room = 200

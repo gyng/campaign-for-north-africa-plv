@@ -24,7 +24,7 @@ fn only_a_campaign_with_air_defences_has_targets() {
         );
         assert!(!Game::of(1, i, 1).air_war(), "{}", s.key);
     }
-    let mut g = quiet("crusader");
+    let mut g = quiet("full");
     let sent = g.command(0, Command::Bomb { unit: 0 });
     assert_eq!(sent, Err(Refusal::NoWings));
 }

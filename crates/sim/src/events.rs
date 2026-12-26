@@ -76,8 +76,12 @@ pub enum What {
     Jammed,
     /// `a` is a mob of animals that has left the district, `b` its side.
     Quit,
+    /// Bombs have cratered an airfield. `a` is a row of `Aloft::fields`, `b` the side that has it.
+    FieldHit,
+    /// An airfield was overrun with aircraft on it. `a` is how many, `b` the side that lost them.
+    FieldLost,
 }
-pub const EVENTS: [&str; 42] = [
+pub const EVENTS: [&str; 44] = [
     "town",
     "arrived",
     "round",
@@ -120,6 +124,8 @@ pub const EVENTS: [&str; 42] = [
     "bombed",
     "jammed",
     "quit",
+    "fieldHit",
+    "fieldLost",
 ];
 
 /// A round of a fight with its dice. There is one for each `What::Round`, in the same order.

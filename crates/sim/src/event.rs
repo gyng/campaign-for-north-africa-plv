@@ -585,7 +585,8 @@ impl Game {
             if self.owner[town] != side || self.enemy_near(hex, side) {
                 continue;
             }
-            let raids = self.wings(1 - side, Mission::Sea) - self.wings(side, Mission::Sea);
+            let raids =
+                self.wings_at(1 - side, Mission::Sea, hex) - self.wings_at(side, Mission::Sea, hex);
             let open = 1.0 - (raids * rules().air.ships).clamp(0.0, 0.8);
             let water = self.map.water(&rules().towns[town].0);
             let mut room = points * open * self.water(side, water) * secs / rules().time.stage_secs;

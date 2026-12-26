@@ -93,6 +93,14 @@ pub const SHIP: [&str; 14] = [
     "id", "row", "side", "hex", "x", "z", "next", "task", "goal", "hull", "wait", "port", "own",
     "fights",
 ];
+/// An airfield. `row` is one of the `airfields` in the catalogue, `hex` is -1 beyond the map, `open` is 1 when it can be used, 0 while its
+/// new owner clears it and -1 before it is built. Of the enemy's aircraft only the tens are known.
+pub const AIRFIELD: [&str; 9] = [
+    "row", "hex", "x", "z", "side", "fighters", "bombers", "fit", "open",
+];
+/// What the bombers of this side go for. `aim` is a row of `AIMS`, `at` depends on it, `chosen` is 1 when the player named it, and
+/// `does` is what they do in a stage: see `Game::task_does`.
+pub const TARGET: [&str; 7] = ["aim", "at", "hex", "x", "z", "chosen", "does"];
 pub const DUMP: [&str; 23] = [
     "id",
     "hex",
@@ -164,7 +172,7 @@ pub const ROUND: [&str; 9] = [
 pub const TOWN: [&str; 9] = [
     "hex", "x", "z", "side", "level", "ships", "grip", "rubble", "wheat",
 ];
-pub const HUD: [&str; 68] = [
+pub const HUD: [&str; 90] = [
     "tick",
     "stage",
     "part",
@@ -243,6 +251,32 @@ pub const HUD: [&str; 68] = [
     "mood",
     "patience",
     "menLost",
+    // A war with airfields: whether this is one, the fighters and bombers of this side, what it should have, and those without a
+    // field. Then those lost in fights, to guns, on the ground and by wear. Of the enemy what is known, in tens. Then how much
+    // of the sky over the front this side has, and where that is.
+    "airfields",
+    "fighters",
+    "bombers",
+    "fightersFull",
+    "bombersFull",
+    "stranded",
+    "lostFights",
+    "lostGuns",
+    "lostGround",
+    "lostWear",
+    "foeFighters",
+    "foeBombers",
+    "foeLost",
+    "skyShare",
+    "frontX",
+    "frontZ",
+    // What the aircraft on each job are worth over the front, in wings, or for the ships over the sea.
+    "fly0",
+    "fly1",
+    "fly2",
+    "fly3",
+    "fly4",
+    "fly5",
 ];
 
 /// A unit in the film.
@@ -275,6 +309,11 @@ pub struct Views {
     pub rounds: Vec<f32>,
     /// Rows of `SHIP`.
     pub ships: Vec<f32>,
+    /// Rows of `AIRFIELD`, and of `TARGET`.
+    pub airfields: Vec<f32>,
+    pub targets: Vec<f32>,
+    /// Who has the sky. Only filled when somebody asks. See `Game::sky_layer`.
+    pub sky: Vec<u8>,
     /// Rows of `THING`.
     pub things: Vec<f32>,
     /// One for each hex this side can see.
@@ -520,6 +559,7 @@ impl Views {
         } else {
             [-1.0; 3]
         });
+        self.aloft(g, s, all);
         self.lay_out(g, side);
         self.at_sea(g, side);
         self.events.clear();
@@ -542,6 +582,69 @@ impl Views {
                 .extend([r.hex as f32, r.side as f32, r.edge, r.hurt[0], r.hurt[1]]);
             self.rounds.extend(r.dice);
             self.rounds.push(need);
+        }
+    }
+
+    fn aloft(&mut self, g: &Game, side: usize, all: bool) {
+        self.airfields.clear();
+        self.targets.clear();
+        let foe = 1 - side;
+        let tens = |n: f32| if all { n } else { (n / 10.0).round() * 10.0 };
+        let (w, have, theirs) = (&g.aloft.sides[side], g.aloft.have(side), g.aloft.have(foe));
+        self.hud.push(g.aloft.on as u8 as f32);
+        self.hud.extend(have);
+        self.hud.extend(w.full);
+        self.hud.push(w.rear.iter().sum());
+        self.hud.extend(w.lost);
+        self.hud.extend(theirs.map(tens));
+        self.hud
+            .push(tens(g.aloft.sides[foe].lost.iter().sum::<f32>()));
+        self.hud.push(g.sky_share(side, g.aloft.front));
+        self.hud.extend([g.aloft.front.0, g.aloft.front.1]);
+        for job in crate::air::JOBS {
+            let at = if job == crate::air::Mission::Sea {
+                g.lane()
+            } else {
+                g.aloft.front
+            };
+            let on = g.aloft.on;
+            self.hud
+                .push(if on { g.wings_over(side, job, at) } else { 0.0 });
+        }
+        for (i, f) in g.aloft.fields.iter().enumerate() {
+            let mine = f.side == side;
+            let know = |n: f32| if mine { n } else { tens(n) };
+            let open = if g.stage() < rules().airfields[f.row].stage {
+                -1.0
+            } else {
+                g.usable(i) as u8 as f32
+            };
+            self.airfields.extend([
+                f.row as f32,
+                g.field_hex(i).map_or(-1.0, |h| h as f32),
+                f.spot.0,
+                f.spot.1,
+                f.side as f32,
+                know(f.there[0]),
+                know(f.there[1] + f.there[2]),
+                f.fit,
+                open,
+            ]);
+        }
+        for &task in &w.tasks {
+            let Some(hex) = g.aimed(side, task) else {
+                continue;
+            };
+            let (x, z) = g.map.grid.centre(hex);
+            self.targets.extend([
+                task.aim as u8 as f32,
+                task.at as f32,
+                hex as f32,
+                x,
+                z,
+                task.chosen as u8 as f32,
+                g.task_does(side, task),
+            ]);
         }
     }
 
@@ -644,7 +747,11 @@ impl Views {
             ShipsLost if g.squadrons[e.a as usize].side == side => true,
             Freed if e.b as usize == side => true,
             Unmasked if e.a as usize == side => true,
-            ColumnLost | DumpTaken | Destroyed | Surrendered if e.b as usize == side => true,
+            ColumnLost | DumpTaken | Destroyed | Surrendered | FieldLost | FieldHit
+                if e.b as usize == side =>
+            {
+                true
+            }
             _ => g.sight[side][e.hex],
         }
     }

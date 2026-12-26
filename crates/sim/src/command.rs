@@ -36,6 +36,9 @@ pub enum Refusal {
     NoSea,
     NoHelis,
     NoLift,
+    NoTarget,
+    TooFar,
+    TooManyTargets,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -144,6 +147,12 @@ pub enum Command {
     Bomb {
         unit: usize,
     },
+    /// Aircraft go for a target, a row of `AIMS`, until it is called off. The number after the last row calls one off, by its
+    /// place in the list. Beyond the list, all of them. Only a war with airfields has it. See `skies.rs`.
+    Target {
+        aim: usize,
+        at: usize,
+    },
     /// From the dev menu.
     Cheat(Cheat),
 }
@@ -197,6 +206,7 @@ impl Command {
             },
             22 => Command::Fly { unit: x, to: y },
             23 => Command::Bomb { unit: x },
+            24 => Command::Target { aim: x, at: y },
             _ => return Cheat::decode(op, a, b).map(Command::Cheat),
         })
     }
@@ -312,6 +322,9 @@ impl Game {
                 if job >= 6 {
                     return Err(Refusal::NoWings);
                 }
+                if self.aloft.on {
+                    return self.order_share(side, job, wings);
+                }
                 let others: usize = (0..6)
                     .filter(|&j| j != job)
                     .map(|j| self.air[side][j])
@@ -324,6 +337,7 @@ impl Game {
                 self.auto_air[side] = false;
             }
             Bomb { unit } => self.pick_target(side, unit)?,
+            Target { aim, at } => self.order_task(side, aim, at)?,
             Mix { .. } | Ship { .. } if side != 0 => return Err(Refusal::NotYours),
             Mix { fuel, ammo } => {
                 self.auto_mix = fuel < 0;

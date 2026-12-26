@@ -312,6 +312,26 @@ pub fn catalog(g: &Game) -> String {
     );
     put("groups", words(GROUPS.map(|g| g.0)));
     put("missions", words(MISSIONS));
+    let airfields = r.airfields.iter().map(|f| {
+        format!(
+            r#"{{"key":"{}","name":"{}","town":{},"room":{},"stage":{},"scenario":{}}}"#,
+            f.key,
+            f.name,
+            f.town.map_or(-1, |t| t as i32),
+            f.room,
+            f.stage,
+            first + f.scenario
+        )
+    });
+    put("airfields", list(airfields));
+    put("aims", words(crate::skies::AIMS));
+    // The range of the fighters and the bombers of each side, in hexes.
+    let sky = r.scenarios[g.scenario].sky.as_ref();
+    let far = |k: [f32; 2]| list(k.iter().map(|km| (km / r.map.hex_km).to_string()));
+    put(
+        "airReach",
+        list(sky.into_iter().flat_map(|s| s.reach).map(far)),
+    );
     put("works", words(crate::works::WORKS));
     // Stages, tons of ammunition and tons of stores for each.
     put(
@@ -336,6 +356,8 @@ pub fn catalog(g: &Game) -> String {
     put("round", words(ROUND));
     put("town", words(TOWN));
     put("ship", words(SHIP));
+    put("airfield", words(AIRFIELD));
+    put("target", words(TARGET));
     put("tasks", words(crate::squadron::TASKS));
     put("hud", words(HUD));
     put("mark", words(MARK));

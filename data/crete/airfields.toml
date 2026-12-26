@@ -1,0 +1,59 @@
+# The aircraft and the airfields of the battle of Crete, for the standard rules. See [sky] and [airfield] in rules.toml. All of it is new.
+# I. S. O. Playfair and others, The Mediterranean and Middle East, volume II, https://www.generalstaff.org/WW2/Hist_UK/MedMiddleEastVol2.pdf,
+# pages 129 and 147: 228 bombers and 205 dive bombers, 114 twin-engined and 119 single-engined fighters; dive bombers and single-engined
+# fighters at Milos, Molaoi and Scarpanto, with Corinth and Argos behind them, and the others round Athens. 147 were lost to the enemy
+# and 73 by accident, transports with them. The last British fighters left the island on the 19th of May; from Egypt only bombers
+# and a few Hurricanes with extra tanks reached it, and 23 fighters and 23 bombers were lost.
+#
+# Estimates of ours: new aircraft in a day, the room of each field, ranges (those of British fighters
+# with the extra tanks), and how many aircraft do the work of a wing.
+[sky.crete]
+fighters = [233, 20]
+bombers = [433, 35]
+fresh = [[4, 6], [0.5, 1]]
+worth = [1.2, 1]
+fire = [9, 1]
+reach = [[240, 700], [450, 700]]
+wing = [34, 20]
+
+[airfield.crete.molaoi]
+name = "Molaoi"
+at = [22.85, 36.8]
+room = 130
+[airfield.crete.milos]
+name = "Milos"
+at = [24.47, 36.7]
+room = 60
+[airfield.crete.scarpanto]
+name = "Scarpanto"
+at = [27.15, 35.42]
+room = 100
+[airfield.crete.argos]
+name = "Argos"
+at = [22.73, 37.62]
+room = 150
+[airfield.crete.corinth]
+name = "Corinth"
+at = [22.95, 37.9]
+room = 100
+[airfield.crete.eleusis]
+name = "Eleusis"
+at = [23.55, 38.06]
+room = 250
+[airfield.crete.barrani]
+name = "Sidi Barrani"
+side = 1
+at = [25.9, 31.6]
+room = 100
+[airfield.crete.maleme]
+name = "Maleme"
+town = "maleme"
+room = 20
+[airfield.crete.rethymno]
+name = "Rethymno"
+town = "strip"
+room = 5
+[airfield.crete.heraklion]
+name = "Heraklion"
+town = "field"
+room = 10

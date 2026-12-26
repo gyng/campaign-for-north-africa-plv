@@ -149,7 +149,8 @@ impl Game {
                         && self.map.grid.distance(u.hex, hex) <= 1
                 });
                 let heavy: f32 = there.map(|u| u.force[GUNS] + u.force[TANKS] * 0.5).sum();
-                let wings = self.wings(side, Mission::Strike) * (1.0 - self.hunting(side)) / fights;
+                let wings =
+                    self.wings_at(side, Mission::Strike, hex) * (1.0 - self.hunting(side)) / fights;
                 let harm = heavy + wings * rules().loyalty.wing;
                 self.hearts.hurt(side, hex, harm);
             }

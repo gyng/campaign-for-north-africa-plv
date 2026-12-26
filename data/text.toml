@@ -28,4 +28,7 @@ lines = [
   "Ships cannot go there",
   "You have no helicopters for it",
   "Helicopters cannot take it there",
+  "There is nothing to bomb there",
+  "Too far from your airfields",
+  "You have three targets already",
 ]

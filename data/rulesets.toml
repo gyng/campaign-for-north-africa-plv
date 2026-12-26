@@ -9,9 +9,9 @@ changes = []
 [ruleset.book]
 name = "By the book"
 about = "Supply as the board game prints it: armies eat a third more and fire four times as much. Slow, dry and hungry."
-changes = ["supply.stores=1.35", "supply.ammo=3.6", "fight.barrage_most=0", "seas.on=false", "guerrillas.on=false", "heli.on=false", "bombing.on=false", "streets.on=false", "grit.on=false"]
+changes = ["supply.stores=1.35", "supply.ammo=3.6", "fight.barrage_most=0", "seas.on=false", "guerrillas.on=false", "heli.on=false", "bombing.on=false", "airwar.on=false", "streets.on=false", "grit.on=false"]
 
 [ruleset.quick]
 name = "Loose reins"
 about = "Orders arrive at once, columns carry more and tired units recover faster. For a first war."
-changes = ["command.delay=[0.5, 0.5]", "supply.lift=14", "effort.rest=8"]
+changes = ["command.delay=[0.5, 0.5]", "supply.lift=14", "effort.rest=8", "airwar.on=false"]

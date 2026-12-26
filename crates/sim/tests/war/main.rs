@@ -17,6 +17,7 @@ mod heli;
 mod iwo;
 mod march;
 mod rhine;
+mod skies;
 mod sky_and_sea;
 mod squadrons;
 mod streets;

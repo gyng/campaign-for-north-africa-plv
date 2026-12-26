@@ -142,6 +142,8 @@ pub struct Game {
     pub bands: Vec<crate::guerrilla::Band>,
     pub course: crate::event::Course,
     pub skies: crate::bombing::Skies,
+    /// Aircraft and their airfields. See `skies.rs`.
+    pub aloft: crate::skies::Aloft,
     /// How much of each side's helicopters the dumps would need now. Above 1 they lack more than can be flown.
     pub heli_need: [f32; 2],
     pub parties: Vec<crate::fleet::Party>,
@@ -282,6 +284,7 @@ impl Game {
                 flak: scene.flak,
                 ..Default::default()
             },
+            aloft: crate::skies::Aloft::new(scenario),
             heli_need: [0.0; 2],
             parties: vec![],
             lost_parties: vec![],
@@ -314,6 +317,7 @@ impl Game {
         g.lay_rails();
         g.staff(0);
         g.staff(1);
+        g.open_skies();
         g.eat(0.0);
         // What was there from the start is no news.
         g.events.clear();
@@ -385,6 +389,7 @@ impl Game {
             self.unload(1.0);
             self.raid();
             self.bomb(1.0);
+            self.soar(1.0);
             self.open_fire(1.0);
         }
         // One side at a time, so no tick is much longer than the others.
@@ -782,7 +787,11 @@ impl Game {
         let f = &rules().fight;
         let hides = rules().terrain.iter().any(|t| t.hide > 0);
         for side in 0..2 {
-            let more = self.lookout(side);
+            let more = if self.aloft.on {
+                0
+            } else {
+                self.lookout(side, 0)
+            };
             let mut sight = std::mem::take(&mut self.sight[side]);
             sight.fill(self.bare[side]);
             let eyes = self
@@ -795,7 +804,12 @@ impl Game {
                     } else {
                         f.sight
                     };
-                    (u.hex, far + more)
+                    let here = if self.aloft.on {
+                        self.lookout(side, u.hex)
+                    } else {
+                        more
+                    };
+                    (u.hex, far + here)
                 });
             let watch = self
                 .map

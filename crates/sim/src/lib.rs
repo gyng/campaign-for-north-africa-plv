@@ -30,6 +30,7 @@ pub mod rear;
 mod rng;
 mod sealift;
 mod ships;
+pub mod skies;
 pub mod squadron;
 mod staff;
 pub mod streets;
