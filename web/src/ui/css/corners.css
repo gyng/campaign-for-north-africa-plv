@@ -290,6 +290,12 @@
 #news .news kbd {
   margin-left: 7px;
 }
+/* A telephone on its side has no room for both: the list makes way while there is news. */
+@media (max-height: 480px) {
+  body:has(#news .news) #todo ul {
+    display: none;
+  }
+}
 /* The frame is clear: the map draws the small view behind it. */
 .pip.live {
   width: 264px;

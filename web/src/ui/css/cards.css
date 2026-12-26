@@ -456,3 +456,10 @@ h3.aim {
   gap: 16px;
   justify-content: space-between;
 }
+
+/* Where the panel covers the map, only the button stays while somebody picks a target there. */
+@media (max-width: 950px) {
+  .airwar.picking > :not(.pick) {
+    display: none;
+  }
+}

@@ -48,7 +48,7 @@ export function AirPanel() {
   const { hud, catalog } = desk.session;
   if (hud.airfields)
     return (
-      <section className="card airwar">
+      <section className={`card airwar ${desk.bombing ? "picking" : ""}`}>
         <Delegate />
         <AirWar />
         <Raiders />

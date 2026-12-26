@@ -2,6 +2,7 @@
 // See skies.rs in the sim.
 import { Bomb, Crosshair, Info, Minus, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { TOUCH } from "../data/touch.ts";
 import { MISSIONS, days, mention, percent } from "../data/words.ts";
 import type { Airfield, Session, Target } from "../sim/session.ts";
 import { JOBS, effect } from "./air.ts";
@@ -95,8 +96,9 @@ function Targets() {
       </ul>
       {!targets.length && <p className="dim">None</p>}
       {!watching && (
-        <button className="big" aria-pressed={desk.bombing} onClick={() => desk.bomber()}>
-          <Crosshair size={15} /> {desk.bombing ? "Click a target on the map" : "Pick a target"}
+        <button className="big pick" aria-pressed={desk.bombing} onClick={() => desk.bomber()}>
+          <Crosshair size={15} />{" "}
+          {desk.bombing ? `${TOUCH ? "Tap" : "Click"} a target on the map` : "Pick a target"}
         </button>
       )}
     </>

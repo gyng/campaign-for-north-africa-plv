@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.74.1",
+    date: "2026-12-26",
+    title: "Airfields on telephones",
+    summary: "Picking a target for the bombers works on a small screen.",
+    kinds: {
+      Fixed: [
+        "While you pick a target on a small screen, the air panel makes way for the map.",
+        "On a telephone held sideways, news no longer lies over the to-do list.",
+      ],
+    },
+  },
+  {
     version: "0.74",
     date: "2026-12-26",
     title: "Airfields",
