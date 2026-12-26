@@ -542,6 +542,7 @@ impl Game {
         unit.broken -= mended;
         unit.force[TANKS] += mended;
         if near && unit.still > 10.0 && unit.fed && !unit.ringed {
+            let before = unit.points();
             for i in 0..5 {
                 let room =
                     (unit.full[i] - unit.force[i] - if i == TANKS { unit.broken } else { 0.0 })
@@ -553,6 +554,8 @@ impl Game {
                 };
                 unit.force[i] += more.min(room);
             }
+            // New men have not seen what the others have.
+            unit.learned *= (before / unit.points().max(0.1)).min(1.0);
         }
         let gives_up = r.scenarios[self.scenario].row.gives_up;
         if unit.state == State::Broken && (hungry || dry) {

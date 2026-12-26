@@ -39,6 +39,7 @@ computer = true
 turns = [0]
 
 [scenario.race]
+rules = "book"
 # Trucks bring stores up from Benghazi to the small ports. Ships alone leave Derna empty. new
 small_port = 1000
 origin = "From the board game's set-up"
@@ -69,6 +70,7 @@ roll = [2000, 2500, 2000, 3000]
 turns = [0, 1, 5, 9]
 
 [scenario.compass]
+rules = "book"
 # The camps of the Tenth Army.
 forts = [["barrani", "@25.9,31.45", "@25.75,31.38"], ["bardia"], []]
 small_port = 1000
@@ -102,6 +104,7 @@ dug = [3, 0]
 sit = [27, 0]
 
 [scenario.crusader]
+rules = "book"
 # The frontier posts from Halfaya to Bardia, and mines on both sides of the ring round Tobruk.
 mines = [["@24.98,31.5", "@24.9,31.52"], ["@23.95,31.98", "@24.08,31.99"]]
 forts = [["sollum", "capuzzo"], ["bardia"], []]
@@ -167,6 +170,7 @@ dug = [1, 3]
 sit = [0, 16]
 
 [scenario.alamein]
+rules = "book"
 # The Germans had a party of their own by now. [27.4]
 raiders = [1, 2]
 # Both lines between the sea and the Qattara Depression.

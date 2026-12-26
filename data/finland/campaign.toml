@@ -31,6 +31,8 @@ beaten = [["leningrad"], ["helsinki"]]
 forts = [["@29.18,60.53", "@29.32,60.56", "@29.65,60.6", "@29.85,60.68", "@30.3,60.68", "viipuri", "tali"], ["muolaa", "kiviniemi", "taipale"], ["summa"]]
 
 [scenario.winter]
+# Mannerheim held the Isthmus for two months.
+leads = [[], ["stubborn"]]
 name = "The Winter War, 1939"
 line = "Four armies against forests, skis and one line of bunkers."
 about = "The Red Army crosses the frontier with four armies and expects to be in Helsinki in three weeks. Finland has skis, forests and one line of bunkers, and has to hold until there is a peace."

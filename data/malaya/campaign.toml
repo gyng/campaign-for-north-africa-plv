@@ -28,6 +28,8 @@ wings = [8, 2]
 rommel = ""
 
 [scenario.singapore]
+# Yamashita wanted no pause that would let them stand again. Percival was careful with his reserves; historians argue whether he had a choice.
+leads = [["driver"], ["cautious"]]
 name = "Fall of Singapore"
 line = "One main road, 1,000 km long, with Singapore at its end."
 about = "Yamashita's army lands in the monsoon, more than 1,000 km by road from Singapore. One main road leads there, and the British mean to hold it until help comes."
@@ -369,6 +371,7 @@ nation = "indian"
 kind = "motor"
 force = [8, 0, 2, 1, 1]
 morale = 2
+traits = ["jungle"]
 at = "dickson"
 aim = "kangsar"
 [unit.singapore.volunteers]

@@ -131,6 +131,8 @@ pub struct Unit {
     pub gone: bool,
     /// Points of morale that it can still gain by training. [17.3]
     pub green: f32,
+    /// Points of morale that it has gained in fights.
+    pub learned: f32,
     /// Canvas and wood on old lorries, which look like tanks from far off. [16.4]
     pub fake: bool,
     /// The tick up to which the other side knows exactly what it has, after a patrol. [16.1]
@@ -192,6 +194,7 @@ impl Unit {
             glimpse: r.force,
             gone: false,
             green: r.green,
+            learned: 0.0,
             fake: false,
             scouted: 0,
             ringed: false,
@@ -213,7 +216,7 @@ impl Unit {
             Arm::Armour => e.armour,
             Arm::Recon => e.recon,
         };
-        arm * rules().units[self.row].stride
+        arm * rules().units[self.row].stride * (1.0 + self.gift(|t| t.stride))
     }
     pub fn wheels(&self) -> bool {
         self.arm != Arm::Foot
@@ -353,7 +356,34 @@ impl Unit {
         } else {
             0.0
         };
-        (self.morale + lost + led).clamp(-4.0, 4.0)
+        (self.morale + self.learned + lost + led).clamp(-4.0, 4.0)
+    }
+    /// Its campaign, a row of `scenarios` of its theatre.
+    pub fn scenario(&self) -> usize {
+        rules().units[self.row].scenario
+    }
+    /// What its own traits and those of its commander add up to. `of` picks a number from a trait.
+    pub fn gift(&self, of: impl Fn(&TraitRow) -> f32) -> f32 {
+        let r = rules();
+        let row = &r.units[self.row];
+        let led = &r.scenarios[self.scenario()].leads[self.side];
+        let all = row.traits.iter().chain(led);
+        all.map(|&t| of(&r.traits[t].1)).sum()
+    }
+    /// Steps that its traits are worth in a fight for this kind of ground.
+    pub fn craft(&self, ground: usize, streets: bool, attacks: bool) -> f32 {
+        self.gift(|t| {
+            let here = t.ground.iter().any(|g| *g == TERRAINS[ground]);
+            let there = if streets { t.streets } else { 0.0 };
+            there + here as u8 as f32 * t.there + if attacks { t.attack } else { t.hold }
+        })
+    }
+    /// It has fought, and takes a share of what is still to be learned.
+    pub fn learn(&mut self, share: f32) {
+        let r = &rules().grit;
+        if r.on && !self.wild() {
+            self.learned += share * (1.0 - self.learned / r.most).max(0.0);
+        }
     }
     /// How well it has dug in, in steps. It takes one stage of staying put, then three.
     pub fn dug(&self) -> f32 {

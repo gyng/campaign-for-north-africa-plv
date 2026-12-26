@@ -331,6 +331,24 @@ row!(Effort {
     broken: f32,
     floor: f32,
 });
+row!(Grit {
+    on: bool,
+    round: f32,
+    win: f32,
+    most: f32
+});
+row!(TraitRow {
+    name: String,
+    about: String,
+    ground: Vec<String>,
+    there: f32,
+    streets: f32,
+    attack: f32,
+    hold: f32,
+    stride: f32,
+    rest: f32,
+    delay: f32
+});
 row!(CommandRow {
     delay: [f32; 2],
     rommel_morale: f32,
@@ -649,6 +667,8 @@ row!(SceneRow {
     endings: Vec<String>,
     origin: String,
     rommel: String,
+    leads: [Vec<String>; 2],
+    rules: String,
     trucks: [f32; 2],
     trucks_new: [f32; 2],
     wings: [usize; 2],
@@ -701,6 +721,10 @@ pub struct Scenario {
     pub level: Vec<(usize, f32)>,
     /// What each line of `results` asks for, all of it together.
     pub needs: Vec<Vec<Need>>,
+    /// What the commander of each side is known for: rows of `traits`.
+    pub leads: [Vec<usize>; 2],
+    /// The ruleset that it is best played by, a row of `rulesets`.
+    pub rules: usize,
 }
 /// One thing that a result asks for.
 #[derive(Clone, Debug)]
@@ -734,6 +758,8 @@ pub struct UnitRow {
     /// Men, tanks, guns, anti-tank guns, armoured cars.
     pub force: [f32; 5],
     pub morale: f32,
+    /// Rows of `traits`.
+    pub traits: Vec<usize>,
     pub size: f32,
     /// Its effort in a stage against others of its kind. More than 1 is men on bicycles.
     pub stride: f32,
@@ -867,6 +893,8 @@ pub struct Rules {
     pub ice: Ice,
     pub effort: Effort,
     pub command: CommandRow,
+    pub grit: Grit,
+    pub traits: Vec<(String, TraitRow)>,
     pub fight: Fight,
     pub supply: Supply,
     pub rail: RailRow,
@@ -923,6 +951,27 @@ impl Rules {
                 row.fort += row.cellars;
             }
             Ok((key, row))
+        };
+        let grit = Grit::read(&one("grit")?)?;
+        let traits: Vec<(String, TraitRow)> = all("trait")
+            .into_iter()
+            .map(|(k, t)| Ok((k, TraitRow::read(&doc.table(&["trait", &t])?)?)))
+            .collect::<Result<_, String>>()?;
+        if let Some(g) = traits
+            .iter()
+            .flat_map(|(_, t)| &t.ground)
+            .find(|g| !TERRAINS.contains(&&***g))
+        {
+            return Err(format!("[trait] there is no ground `{g}`"));
+        }
+        // By rules without them nobody has any.
+        let trait_rows = |keys: Vec<String>, table: &str| -> Result<Vec<usize>, String> {
+            let row = |key: &String| {
+                let at = traits.iter().position(|(k, _)| k == key);
+                at.ok_or(format!("[{table}] there is no trait `{key}`"))
+            };
+            let rows = keys.iter().map(row).collect::<Result<Vec<_>, _>>()?;
+            Ok(if grit.on { rows } else { vec![] })
         };
         let towns: Vec<(String, TownRow)> = all("town")
             .into_iter()
@@ -982,6 +1031,7 @@ impl Rules {
                 tank: tank_row(&tank)?,
                 force: t.get("force")?,
                 morale: t.get("morale")?,
+                traits: trait_rows(t.get("traits")?, &table)?,
                 size: t.get("size")?,
                 stride: t.get("stride")?,
                 skis: t.get("skis")?,
@@ -1087,7 +1137,17 @@ impl Rules {
             };
             let needs = s.results.iter().map(|line| line.iter().map(need).collect());
             let needs = needs.collect::<Result<Vec<Vec<Need>>, String>>()?;
+            let leads = [&s.leads[0], &s.leads[1]].map(|l| trait_rows(l.clone(), key));
+            let [first, second] = leads;
             Ok(Scenario {
+                leads: [first?, second?],
+                rules: all("ruleset")
+                    .iter()
+                    .position(|(k, _)| *k == s.rules)
+                    .ok_or(format!(
+                        "[scenario.{key}] there is no ruleset `{}`",
+                        s.rules
+                    ))?,
                 key: key.clone(),
                 row: s,
                 stock: all(&format!("stock.{key}"))
@@ -1153,6 +1213,8 @@ impl Rules {
             ice: Ice::read(&one("ice")?)?,
             effort: Effort::read(&one("effort")?)?,
             command: CommandRow::read(&one("command")?)?,
+            grit,
+            traits,
             fight: Fight::read(&one("fight")?)?,
             supply: Supply::read(&one("supply")?)?,
             rail: RailRow::read(&one("rail")?)?,

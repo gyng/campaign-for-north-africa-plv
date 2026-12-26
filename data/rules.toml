@@ -181,6 +181,8 @@ aim = ""
 posts = []
 # It comes only once an event has sent for it, however late that is, and not before its stage. new
 waits = false
+# What it is known for: keys of [trait]. new
+traits = []
 
 # Real heights, for a map of mountains. They are only for the eye: the rules know hills by their kind of ground. One letter for
 # each hex, row by row, 0 to 9, then a to z, then A to Z. `step` is the metres from one letter to the next, and `stands` how high they stand
@@ -192,6 +194,11 @@ rows = []
 
 # For wars that go on for a long time. A campaign that says nothing about these has none of them. new
 [scenario]
+# What the commander of each side is known for: keys of [trait]. It holds for all units of the side. new
+leads = [[], []]
+# The ruleset that it is best played by, and that the page picks: ours for our own campaigns, and "book" for those that the board
+# game has. new
+rules = "standard"
 # Days in a stage, where one campaign of a theatre runs faster or slower than the others. 0 is what the theatre says.
 days = 0
 # Stages until a unit that was lost is formed again behind its own lines, for each side, and the share of its strength
@@ -538,6 +545,68 @@ jam = 0.14
 jam_secs = 18
 # For the computer: how far from home those without a gun go.
 beat = 9
+
+# Men who have been in fights are better at the next. A unit gains `round` points of morale in each round and `win` when it takes a
+# place, less the more it has gained, and never more than `most`. New men thin that out. new
+[grit]
+on = true
+round = 0.03
+win = 0.15
+most = 1.5
+
+# What units and commanders are known for: small changes to numbers that exist. A unit names its own in `traits`, and a campaign
+# those of its two commanders in `leads`. Only for what a source says of that unit or that person, never of a people. new
+[trait]
+# Kinds of ground, and the steps that it is better in a fight there. The same in the streets of a city.
+ground = []
+there = 0
+streets = 0
+# Steps when it attacks, and when it is attacked.
+attack = 0
+hold = 0
+# Shares added to its effort in a stage, to the cohesion that rest gives back, and to the time until it acts on an order.
+stride = 0
+rest = 0
+delay = 0
+
+[trait.jungle]
+name = "Jungle trained"
+about = "One step better in a fight for jungle."
+ground = ["jungle"]
+there = 1
+[trait.mountain]
+name = "Mountain troops"
+about = "One step better in a fight for rough ground or mountains."
+ground = ["rough", "mountain"]
+there = 1
+[trait.streets]
+name = "Knows street fighting"
+about = "One and a half steps better in a fight for a quarter of a city."
+streets = 1.5
+[trait.driver]
+name = "Keeps driving"
+about = "Units act on orders a third sooner and march a little farther, and recover a tenth slower."
+delay = -0.33
+stride = 0.05
+rest = -0.1
+[trait.cautious]
+name = "Cautious"
+about = "Units act on orders half as late again. Half a step better when attacked."
+delay = 0.5
+hold = 0.5
+[trait.methodical]
+name = "Methodical"
+about = "Units act on orders a quarter later and recover a quarter faster."
+delay = 0.25
+rest = 0.25
+[trait.nimble]
+name = "Quick to improvise"
+about = "Units act on orders in half the time."
+delay = -0.5
+[trait.stubborn]
+name = "Gives no ground"
+about = "Half a step better when attacked."
+hold = 0.5
 
 # Fights for the quarters of a city: towns with `streets`, from 1 for a village to 3 for factories and old walls. The attackers
 # get a foothold that grows and shrinks, and stay next door until they have all of it. new

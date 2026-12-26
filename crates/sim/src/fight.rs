@@ -193,14 +193,15 @@ impl Game {
         let (a, d) = (attack * held(theirs, attack), defence * held(ours, defence));
         (attack, defence) = (a, d);
         let big = |list: &[usize]| list.iter().map(|&u| self.units[u].size).fold(0.0, f32::max);
-        let spirit = |list: &[usize], guess: bool| {
+        let ground = self.map.terrain[hex] as usize;
+        let spirit = |list: &[usize], guess: bool, attacks: bool| {
             let all: f32 = list.iter().map(|&u| self.units[u].size).sum();
             let led = |u: usize| self.rommel == Some(u);
             list.iter()
                 .map(|&u| {
                     let v = &self.units[u];
                     let own = if guess { v.morale } else { v.spirit(led(u)) };
-                    own * v.size
+                    (own + v.craft(ground, quarter.is_some(), attacks)) * v.size
                 })
                 .sum::<f32>()
                 / all.max(0.1)
@@ -226,7 +227,7 @@ impl Game {
             defence: defence / f.scale,
             ground: -self.course.shift(side, self.map.terrain[hex] as usize) - mines,
             dug: -dug.max(fort) - quarter.map_or(0.0, |t| self.cover(t, &foe)),
-            spirit: spirit(from, false) - spirit(&foe, guess),
+            spirit: spirit(from, false, true) - spirit(&foe, guess, false),
             size: ((big(from) - big(&foe)) * 0.5).clamp(-2.0, 2.0),
             air: (self.helping(side) - self.helping(1 - side)) * rules().air.strike / fights,
             total: 0.0,
@@ -364,6 +365,7 @@ impl Game {
             need,
         });
         for &u in from.iter().chain(&foe) {
+            self.units[u].learn(rules().grit.round);
             let (full, now) = (self.units[u].full_points(), self.units[u].points());
             if !self.units[u].gone && now < full * f.shell {
                 self.lose(u, What::Destroyed);
@@ -384,6 +386,7 @@ impl Game {
             for u in from {
                 let unit = &mut self.units[u];
                 unit.cohesion = (unit.cohesion + rules().effort.win).min(rules().effort.best);
+                unit.learn(rules().grit.win);
             }
         }
     }

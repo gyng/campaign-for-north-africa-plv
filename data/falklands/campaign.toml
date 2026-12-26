@@ -262,6 +262,7 @@ nation = "british"
 kind = "foot"
 force = [14, 0, 0.5, 1, 0]
 morale = 4
+traits = ["mountain"]
 at = "portsancarlos"
 aim = "harriet"
 
@@ -274,6 +275,7 @@ nation = "british"
 kind = "foot"
 force = [14, 0, 0.5, 1, 0]
 morale = 4
+traits = ["mountain"]
 at = "ajax"
 aim = "twosisters"
 
@@ -361,6 +363,7 @@ nation = "british"
 kind = "foot"
 force = [1.2, 0, 0, 0, 0]
 morale = 5
+traits = ["mountain"]
 at = "ajax"
 size = 1
 aim = "estancia"

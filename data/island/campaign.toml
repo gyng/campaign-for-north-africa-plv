@@ -31,6 +31,8 @@ men = 100
 beaten = [[], ["bukittimah", "peirce", "macritchie", "woodleigh"]]
 
 [scenario.island]
+# Yamashita wanted no pause that would let them stand again. Percival was careful with his reserves; historians argue whether he had a choice.
+leads = [["driver"], ["cautious"]]
 name = "Battle of Singapore"
 line = "A kilometre of water, and shells for about a week."
 about = "Three Japanese divisions stand across a kilometre of water from an island with a million people on it. The coast is too long to hold everywhere, and their shells will last about a week."
@@ -688,6 +690,7 @@ nation = "indian"
 kind = "motor"
 force = [8, 0, 0, 1, 0.5]
 morale = 1
+traits = ["jungle"]
 at = "racecourse"
 size = 2
 posts = ["0 racecourse", "beachhead bulim", "middle bukittimah", "ring racecourse"]

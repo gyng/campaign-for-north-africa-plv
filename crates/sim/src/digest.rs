@@ -63,6 +63,9 @@ impl Hash {
         self.all(&[u.adrift, u.order.map_or(0.0, |o| o.wait)]);
         self.add(u.scouted);
         self.all(&[u.green, u.morale]);
+        if u.learned > 0.0 {
+            self.all(&[u.learned]);
+        }
         self.all(&[u.work.map_or(0.0, |w| w.1)]);
         self.all(&[
             u.broken,

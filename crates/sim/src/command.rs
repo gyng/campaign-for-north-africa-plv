@@ -239,7 +239,7 @@ impl Game {
                 let wait = if led {
                     0.0
                 } else {
-                    rules().command.delay[side]
+                    rules().command.delay[side] * (1.0 + self.units[unit].gift(|t| t.delay))
                 };
                 self.units[unit].joining = false;
                 self.units[unit].lift = None;
@@ -573,6 +573,7 @@ impl Game {
         let whole = &mut self.units[p];
         let share = g.points() / (whole.points() + g.points()).max(0.1);
         whole.cohesion += (g.cohesion - whole.cohesion) * share;
+        whole.learned += (g.learned - whole.learned) * share;
         whole.broken += g.broken;
         for i in 0..5 {
             whole.force[i] += g.force[i];

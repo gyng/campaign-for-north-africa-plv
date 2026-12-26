@@ -160,7 +160,9 @@ impl Game {
             // It comes back from this only by resting.
         }
         if unit.still > 4.0 && unit.cohesion < 0.0 && unit.fed {
-            unit.cohesion = (unit.cohesion + r.effort.rest * DT / stage).min(0.0);
+            unit.cohesion = (unit.cohesion
+                + r.effort.rest * (1.0 + unit.gift(|t| t.rest)) * DT / stage)
+                .min(0.0);
         }
         if unit.state == State::Broken {
             if unit.cohesion > r.effort.broken + 4.0 {

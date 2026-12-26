@@ -21,6 +21,8 @@ roll = [0]
 rommel = ""
 
 [scenario.imphal]
+# Mutaguchi gave his divisions three weeks of food and one order. Slim trained, rested and supplied his first.
+leads = [["driver"], ["methodical"]]
 name = "Imphal and Kohima"
 line = "Cut off in the hills, and fed from the air."
 about = "Three Japanese divisions cross the hills into India with food for three weeks. Imphal is cut off, and lives on what aircraft bring."
@@ -643,6 +645,7 @@ kind = "foot"
 stride = 1.3
 force = [11, 0, 0, 0, 0]
 morale = 2
+traits = ["jungle"]
 stage = 11
 at = "golaghat"
 aim = "jessami"
@@ -695,6 +698,7 @@ kind = "foot"
 stride = 1.2
 force = [14, 0, 1, 1, 0]
 morale = 3
+traits = ["jungle"]
 size = 3
 at = "@96.75,24.75"
 aim = "mawlu"
@@ -707,6 +711,7 @@ kind = "foot"
 stride = 1.2
 force = [11, 0, 0, 0, 0]
 morale = 2
+traits = ["jungle"]
 size = 3
 stage = 2
 lift = true

@@ -4,7 +4,7 @@ use crate::game::Game;
 use crate::supply::Leg;
 use crate::unit::*;
 
-pub const UNIT: [&str; 63] = [
+pub const UNIT: [&str; 64] = [
     "id",
     "row",
     "group",
@@ -71,6 +71,8 @@ pub const UNIT: [&str; 63] = [
     "lifted",
     // Seconds until its gun works again.
     "jam",
+    // Points of morale that it has gained in fights.
+    "learned",
 ];
 /// What else lies on the map. See `MARKS` for `kind`; what `a` and `b` are depends on it.
 pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
@@ -761,6 +763,7 @@ impl Views {
             u.lift.filter(|_| mine).map_or(-1.0, |l| l.0 as f32),
             u.lift.filter(|_| mine).map_or(0.0, |l| l.1),
             if mine { g.jammed(id) } else { 0.0 },
+            if mine { u.learned } else { 0.0 },
         ]);
     }
 

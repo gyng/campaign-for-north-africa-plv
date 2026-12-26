@@ -360,7 +360,7 @@ side = 0
 nation = "japanese"
 kind = "foot"
 force = [12, 0, 2, 2, 0]
-morale = 2
+morale = 3
 at = "bauang"
 aim = "balanga"
 
@@ -372,7 +372,7 @@ side = 0
 nation = "japanese"
 kind = "foot"
 force = [12, 0, 3, 2, 0]
-morale = 2
+morale = 3
 at = "@121.97,13.98"
 stage = 1
 aim = "bagac"

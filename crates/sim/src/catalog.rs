@@ -79,7 +79,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"wild":{},"force":[{}],"leaves":{},"rearm":{},"roused":{}}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"wild":{},"force":[{}],"leaves":{},"rearm":{},"traits":{},"roused":{}}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -93,6 +93,7 @@ pub fn catalog(g: &Game) -> String {
             u.force.map(|f| f.to_string()).join(","),
             u.leaves,
             list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]"))),
+            list(u.traits.iter().map(usize::to_string)),
             words(calls(r, u).iter().map(|&t| r.towns[t].1.name.as_str()))
         )
     });
@@ -103,7 +104,7 @@ pub fn catalog(g: &Game) -> String {
         // The stage in which the leader comes.
         let leader = t.units.iter().find(|u| u.scenario == i && u.key == s.rommel);
         format!(
-            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","line":"{}","about":"{}","from":"{}","to":"{}","stages":{},"days":{},"men":{},"goal":{},"endings":{},"parties":[{},{}],"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{}}}"#,
+            r#"{{"key":"{key}","theatre":{theatre},"kind":"{}","name":"{}","line":"{}","about":"{}","from":"{}","to":"{}","stages":{},"days":{},"men":{},"goal":{},"endings":{},"parties":[{},{}],"origin":"{}","rommel":{},"leaderFrom":{},"weather":{},"seasons":{},"rules":{}}}"#,
             s.kind,
             s.name,
             s.line,
@@ -125,7 +126,8 @@ pub fn catalog(g: &Game) -> String {
                 s.seasons
                     .iter()
                     .map(|s| list(s.iter().map(f32::to_string)))
-            )
+            ),
+            t.scenarios[i].rules
         )
     });
     let towns = r.towns.iter().zip(&g.map.towns).map(|((key, t), m)| {
@@ -143,6 +145,18 @@ pub fn catalog(g: &Game) -> String {
     };
     put("units", list(units));
     put("scenarios", list(scenarios));
+    let known = r.traits.iter().map(|(key, t)| {
+        format!(
+            r#"{{"key":"{key}","name":"{}","about":"{}"}}"#,
+            t.name, t.about
+        )
+    });
+    put("traits", list(known));
+    let leads = &r.scenarios[g.scenario].leads;
+    put(
+        "leads",
+        list(leads.iter().map(|l| list(l.iter().map(usize::to_string)))),
+    );
     let theatres = theatres().map(|t| {
         let (p, m) = (&t.place, &t.map);
         format!(
