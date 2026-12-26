@@ -112,4 +112,5 @@ To add one:
 - No clock, no `Math.random` and no hash-map order in `crates/sim`.
 - The page never changes the war except by a command.
 - Colours on the map live in `web/src/data/look.ts`, those of the panels in `web/src/ui/tokens.css`.
+- What one country has that others do not: its towns in `web/src/data/towns.ts`, and the rest in `web/src/data/quirks.ts`.
 - Words the player reads live in `web/src/data`.

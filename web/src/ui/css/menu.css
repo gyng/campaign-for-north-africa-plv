@@ -290,6 +290,21 @@ a.link {
 .end > :not(.colours) {
   position: relative;
 }
+/* The way out is always in sight, over whatever is still below. */
+.end:not(.watching) > footer:last-child {
+  position: sticky;
+  bottom: -26px;
+  z-index: 1;
+  padding-block: 10px;
+  background: linear-gradient(#14110a00, #14110a 12px);
+}
+/* On a low screen the flags give up some of theirs. */
+@media (max-height: 820px) and (min-width: 901px) {
+  .veil.end:not(.watching) {
+    row-gap: 14px;
+    padding-top: 14vh;
+  }
+}
 .end .stats {
   grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));

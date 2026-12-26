@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.74.3",
+    date: "2026-12-26",
+    title: "Aircraft, counted right",
+    summary: "The air panel no longer shows more aircraft than there should be.",
+    kinds: {
+      Fixed: [
+        'When aircraft are posted to another front, the air panel no longer says "404 of 400".',
+        "The buttons under the result of a war stay in sight on small screens.",
+      ],
+    },
+  },
+  {
     version: "0.74.2",
     date: "2026-12-26",
     title: "Aircraft off the road",

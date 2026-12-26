@@ -194,10 +194,10 @@ export function AirWar() {
           <tr>
             <th scope="row">{watching ? session.theatre.sides[0] : "Ours"}</th>
             <td>
-              {n(hud.fighters)} <small>of {n(hud.fightersFull)}</small>
+              {n(hud.fighters)} {hud.fighters < hud.fightersFull && <small>of {n(hud.fightersFull)}</small>}
             </td>
             <td>
-              {n(hud.bombers)} <small>of {n(hud.bombersFull)}</small>
+              {n(hud.bombers)} {hud.bombers < hud.bombersFull && <small>of {n(hud.bombersFull)}</small>}
             </td>
             <td>
               <Tip
