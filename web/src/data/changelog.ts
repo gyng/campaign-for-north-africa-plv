@@ -14,6 +14,22 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.72",
+    date: "2026-12-26",
+    title: "Units by their own names",
+    summary: "Units can go by the names that their own armies used, in their own language.",
+    kinds: {
+      New: [
+        "Settings, Unit names, Native: 步兵第二百十四聯隊, 21. Panzer-Division, Jalkaväkirykmentti 64. The English name stands under it on the card, and shows elsewhere when you point at it. More than 600 names in 15 languages.",
+      ],
+      Fixed: [
+        "German papers write the names of divisions as the army did.",
+        "Long names of units no longer run out of the brief before a fight, or push the advice into the list below it.",
+        "The Chinese 4th Army no longer links to an article about the Soviet one.",
+      ],
+    },
+  },
+  {
     version: "0.71",
     date: "2026-12-26",
     title: "Across the Rhine, 1945",

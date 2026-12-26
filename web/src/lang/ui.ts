@@ -69,6 +69,8 @@ export const UI: Record<string, Row> = {
   ],
   Models: ["Modellini", "Modelle", "Модели", "模型", "模型"],
   Counters: ["Pedine", "Marken", "Фишки", "駒", "棋子"],
+  "Unit names": ["Nomi delle unità", "Namen der Einheiten", "Названия частей", "部隊名", "部隊名稱"],
+  Native: ["Originali", "Original", "Родные", "原語", "原文"],
   Both: ["Entrambi", "Beides", "Всё", "両方", "兩者"],
   Map: ["Mappa", "Karte", "Карта", "地図", "地圖"],
   Result: ["Risultato", "Ergebnis", "Итог", "結果", "結果"],

@@ -1,6 +1,9 @@
-import { type Press, from, units } from "./press.ts";
+import RUSSIAN from "../units/ru.ts";
+import { units } from "../units/names.ts";
+import { type Press, from } from "./press.ts";
 
 // Places stand after "город" or "в районе", where the communiqués of the time also left the name unbent.
+const OWN = RUSSIAN.books.soviet;
 const PRESS: Press = {
   heads: {
     town: {
@@ -143,23 +146,17 @@ const PRESS: Press = {
   }),
   unit: units(
     {
-      "Yartsevo Group": "Ярцевская группа",
-      "10th Army, second formation": "10-я армия второго формирования",
-      "An enemy unit": "часть противника",
-      "Dummy tanks": "макеты танков",
+      whole: {
+        ...OWN.whole,
+        "An enemy unit": "часть противника",
+      },
+      kinds: {
+        ...OWN.kinds,
+        Corps: "немецкий #-й армейский корпус",
+        "Panzer Corps": "немецкий #-й танковый корпус",
+      },
     },
-    {
-      Corps: "немецкий #-й армейский корпус",
-      "Panzer Corps": "немецкий #-й танковый корпус",
-      Army: "#-я армия",
-      "Shock Army": "#-я ударная армия",
-      "Mechanized Corps": "#-й механизированный корпус",
-      "Rifle Corps": "#-й стрелковый корпус",
-      "Guards Rifle Corps": "#-й гвардейский стрелковый корпус",
-      "Rifle Division": "#-я стрелковая дивизия",
-    },
-    (n) => String(n),
-    (g, name) => `${name}, группа ${g}`,
+    RUSSIAN,
   ),
   crew: (names, more) => (more ? `${names.join(", ")} и ещё ${more}` : names.join(" и ")),
   battle: (a, b, [x, y], long) =>

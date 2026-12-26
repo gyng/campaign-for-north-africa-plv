@@ -49,35 +49,4 @@ export type Press = {
 /** Headline and text of a piece of real news, or only the text of a note, by its day and its English words. */
 export type Abroad = Record<string, [head: string, text: string] | [note: string]>;
 
-type Names = Record<string, string>;
-const DIGITS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
-const roman = (t: string) =>
-  [...t].reduce((n, c, i) => n + (DIGITS[c] < (DIGITS[t[i + 1]] ?? 0) ? -DIGITS[c] : DIGITS[c]), 0);
-/**
- * Names of units, from a list of whole names and a list of what follows a number: "Panzer Division" with "#." for the
- * number. `write` writes the number.
- */
-export function units(
-  whole: Names,
-  kinds: Names,
-  write: (n: number, own: string) => string,
-  group: (letter: string, name: string) => string,
-) {
-  const unit = (name: string): string => {
-    if (whole[name]) return whole[name];
-    const part = /^(.+) group, (.+)$/.exec(name);
-    if (part) return group(part[1], unit(part[2]));
-    const [, digits, latin, kind] = /^(?:(\d+)(?:st|nd|rd|th)|([IVXL]+)) (.+)$/.exec(name) ?? [];
-    if (!kind || !kinds[kind]) return name;
-    return kinds[kind].replace("#", write(digits ? Number(digits) : roman(latin), latin ?? digits));
-  };
-  return unit;
-}
-export const from = (names: Names) => (name: string) => names[name] ?? name;
-/** Chinese and Japanese: 第六, 第二十六, 第一〇一. */
-const NUMERALS = "〇一二三四五六七八九";
-export function numeral(n: number) {
-  if (n > 99) return [...String(n)].map((d) => NUMERALS[Number(d)]).join("");
-  const [tens, ones] = [Math.floor(n / 10), n % 10];
-  return `${tens > 1 ? NUMERALS[tens] : ""}${tens ? "十" : ""}${ones || !tens ? NUMERALS[ones] : ""}`;
-}
+export const from = (names: Record<string, string>) => (name: string) => names[name] ?? name;

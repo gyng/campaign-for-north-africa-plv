@@ -5,6 +5,7 @@ import { seenBy } from "../data/log.ts";
 import { Grid } from "../sim/hex.ts";
 import type { UnitKind } from "../sim/core.ts";
 import { Portrait, leaderOf } from "./Portrait.tsx";
+import { native } from "../data/native.ts";
 import {
   STATES,
   dayName,
@@ -27,6 +28,7 @@ import { GroupCard } from "./GroupCard.tsx";
 import { AtWork, Orders } from "./Orders.tsx";
 import { PERSON_PAGES, TANK_PAGES, kitOf, unitPage } from "../data/wiki.ts";
 import { useDesk } from "./desk.ts";
+import { InEnglish, UnitName } from "./UnitName.tsx";
 import { Way } from "./hood/Way.tsx";
 import { given, task, thought } from "./thought.ts";
 import { Rank } from "./Rank.tsx";
@@ -438,15 +440,20 @@ function Live({ u }: { u: Unit }) {
 /** Its name. The last word stays on one line with the marks behind it. */
 function Title({ kind, u }: { kind: UnitKind; u: Unit }) {
   const { session } = useDesk();
-  const words = fullName(session, u.id).split(" ");
+  const own = native(session, u.id);
+  const english = fullName(session, u.id);
+  // Arabic runs the other way, and stays in one piece.
+  const words = own?.lang === "ar" ? [own.text, ""] : (own?.text ?? english).split(" ");
   const last = words.pop();
   return (
     <h2>
-      {words.join(" ")}{" "}
+      <bdi lang={own?.lang}>{words.join(" ")}</bdi>{" "}
       <span className="nowrap">
-        {last} {!u.group && <Wiki page={unitPage(session.theatre.key, kind.name)} />}{" "}
+        <bdi lang={own?.lang}>{last}</bdi>{" "}
+        {!u.group && <Wiki page={unitPage(session.theatre.key, kind.name)} />}{" "}
         {!u.group && <Errata of={kind.name} at={session.theatre.key} />}
       </span>
+      <InEnglish id={u.id} />
     </h2>
   );
 }
@@ -480,7 +487,10 @@ export function UnitCard() {
   if (u.fake)
     return (
       <section className={`card ${kind.nation}`}>
-        <h2>Dummy tanks</h2>
+        <h2>
+          <UnitName id={u.id} />
+          <InEnglish id={u.id} />
+        </h2>
         <p className="dim">
           Canvas and wood. The enemy sees a tank battalion here, until a patrol or an attack comes close.
         </p>

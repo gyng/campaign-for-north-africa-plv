@@ -4,6 +4,7 @@ import { STATES, fullName, percent } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 import { picture } from "./faces.ts";
 import { Gear, Tip } from "./kit.tsx";
+import { TipName } from "./UnitName.tsx";
 import { worry } from "./worry.ts";
 
 export function Strip() {
@@ -42,8 +43,7 @@ export function Strip() {
             key={u.id}
             text={
               <>
-                <b>{fullName(session, u.id)}</b>
-                <br />
+                <TipName id={u.id} />
                 {bad?.text ?? STATES[catalog.states[u.state]]}, {percent(u.strength)} strong
                 {u.delegated ? ", led by its commander" : ""}
               </>

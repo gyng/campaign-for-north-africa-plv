@@ -1,10 +1,11 @@
+import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { percent } from "../data/words.ts";
 import { LANGUAGES, t } from "../lang/index.ts";
 import { graphicsOf, QUALITIES, SCALES, SHADES, SMOKE, TREES } from "../render/quality.ts";
 import { useDesk } from "./desk.ts";
 import { Choice, Slider, Switch, Tip } from "./kit.tsx";
-import { PIECES, SIGNS, RATES, type Settings, type Signs } from "./settings.ts";
+import { NAMES, PIECES, SIGNS, RATES, type Settings, type Signs } from "./settings.ts";
 import { icon } from "./sign.ts";
 
 const SHOWN = [
@@ -155,10 +156,19 @@ function SignPicker() {
 }
 
 /** A choice with its name before it. */
-function Pick(props: Parameters<typeof Choice>[0]) {
+function Pick({ more, ...props }: Parameters<typeof Choice>[0] & { more?: string }) {
   return (
     <div className="pick">
-      <span>{t(props.name)}</span>
+      <span>
+        {t(props.name)}
+        {more && (
+          <Tip text={t(more)}>
+            <span className="origin" tabIndex={0} role="note" aria-label={t(more)}>
+              <Info size={13} />
+            </span>
+          </Tip>
+        )}
+      </span>
       <Choice {...props} />
     </div>
   );
@@ -199,6 +209,13 @@ export function SettingsList() {
           onPick={(i) => desk.choose({ pieces: PIECES[i] })}
         />
         {settings.pieces !== "models" && <SignPicker />}
+        <Pick
+          name="Unit names"
+          more="Native: the name that each unit had in its own army, in its own language. The English name stands under it, or shows when you point at it."
+          options={[{ name: "English" }, { name: "Native" }]}
+          value={NAMES.indexOf(settings.names)}
+          onPick={(i) => desk.choose({ names: NAMES[i] })}
+        />
       </Part>
       <Part name="Map">{flips(MAP)}</Part>
       <Part name="Sound">

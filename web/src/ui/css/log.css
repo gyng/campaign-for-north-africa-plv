@@ -68,6 +68,17 @@
 .unit-name {
   white-space: nowrap;
 }
+/* A long name may wrap. The counter stays with the first word. */
+.unit-name bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.english {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+}
 
 /* --- The log --- */
 .card.log {

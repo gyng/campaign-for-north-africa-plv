@@ -1,5 +1,6 @@
 // What your staff would tell you now: one thing, the most useful first, with a button that helps. The words are those of the
 // side's commander, in data/page/voices.toml.
+import { nameWidth } from "../data/native.ts";
 import { personIn } from "../data/people.ts";
 import { line, type Kind } from "../data/voices.ts";
 import { isWild } from "../data/wild.ts";
@@ -17,6 +18,8 @@ export type Advice = {
   urgent?: boolean;
   act?: { label: string; run: () => void };
 };
+/** Letters of units' names in one piece of advice, so that it ends above the to-do list. */
+const NAMES = 125;
 /** Units needed at a fortress before an attack has a chance. */
 const ENOUGH = 3;
 const STORM = 2;
@@ -114,9 +117,14 @@ export function advice(desk: Desk): Advice {
   if (staff && chance !== undefined) {
     const party = staff.notes.filter((n) => n.why === "strikes" && n.post === chance);
     const foe = [...session.units.values()].find((u) => u.side !== session.side && u.hex === chance);
-    // There is room for three names. The button picks them all.
-    const names = party.slice(0, party.length > 3 ? 2 : 3).map((n) => mention(n.id));
-    if (party.length > 3) names.push(`${party.length - 2} others`);
+    // There is room for three names, or fewer long ones. The button picks them all.
+    let count = party.length > 3 ? 2 : party.length;
+    const long = () =>
+      [...party.slice(0, count), ...(foe ? [foe] : [])].reduce((sum, n) => sum + nameWidth(session, n.id), 0);
+    while (count > 1 && long() > NAMES) count--;
+    const names = party.slice(0, count).map((n) => mention(n.id));
+    const rest = party.length - count;
+    if (rest) names.push(`${rest} other${rest > 1 ? "s" : ""}`);
     const last = names.pop();
     const who = names.length ? `${names.join(", ")} and ${last}` : last;
     if (foe && who)

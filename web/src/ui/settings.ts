@@ -12,6 +12,8 @@ export const RATES = [30, 60, 144, 0] as const;
 export type Signs = (typeof SIGNS)[number];
 /** How much of a foreign newspaper is in its own language: all of it, only what is not news, or nothing. */
 export const PRESSED = ["own", "part", "english"] as const;
+/** Whether units go by their English names, or by those that their own armies used. */
+export const NAMES = ["english", "native"] as const;
 export type Settings = {
   language: Language;
   pressed: (typeof PRESSED)[number];
@@ -28,6 +30,7 @@ export type Settings = {
   help: Record<string, number>;
   /** The signs on counters: those that each army used in the war, or one kind for all. */
   signs: Signs;
+  names: (typeof NAMES)[number];
   /** Which first choices this browser has seen. */
   since: number;
   /** 0 to 1. */
@@ -75,6 +78,7 @@ const FIRST: Settings = {
   rules: {},
   help: {},
   signs: "period",
+  names: "english",
   since: 62,
   volume: 0.8,
   voices: true,

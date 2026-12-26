@@ -7,7 +7,8 @@ import { type Factor, NAMES, SIGNS, foothold, CHASED, helps, outcome, verdict } 
 import { worry } from "../ui/worry.ts";
 import type { Counters } from "./counters.ts";
 import { isThin } from "../data/stock.ts";
-import { SIDES, WHY, days, fullName, percent, shortName, sideName, tons } from "../data/words.ts";
+import { labelHtml, nameHtml } from "../data/native.ts";
+import { SIDES, WHY, days, percent, shortName, sideName, tons } from "../data/words.ts";
 import type { Desk } from "../ui/desk.ts";
 import type { Army } from "./army.ts";
 import { type Flights, JOBS } from "./flights.ts";
@@ -330,7 +331,7 @@ export class Labels {
         const u = session.units.get(id);
         if (!u) continue;
         const { nation } = catalog.units[u.row];
-        this.put(`name:${id}`, `name ${nation}`, shortName(session, u), at.x, at.z, 0.3 + far * 0.012);
+        this.put(`name:${id}`, `name ${nation}`, labelHtml(session, u), at.x, at.z, 0.3 + far * 0.012);
       }
     this.plans();
     this.dumps(far);
@@ -393,7 +394,7 @@ export class Labels {
     const { session } = this.desk;
     for (const l of session.graves) {
       const gaveUp = l.how === "surrendered";
-      const html = `${gaveUp ? WHITE : CROSS}<span>${fullName(session, l.id)} ${gaveUp ? "surrendered" : "destroyed"}</span>`;
+      const html = `${gaveUp ? WHITE : CROSS}<span>${nameHtml(session, l.id)} ${gaveUp ? "surrendered" : "destroyed"}</span>`;
       this.put(`grave:${l.id}`, "grave", html, l.x, l.z, 0, 0);
     }
   }

@@ -269,7 +269,6 @@ export const UNIT_PAGES: Record<string, string> = {
   "116th Division": "116th Division (Imperial Japanese Army)",
   "Suzuki Detachment": "17th Division (Imperial Japanese Army)",
   "200th Division": "200th Division (National Revolutionary Army)",
-  "4th Army": "4th Army (Soviet Union)",
   "22nd Battalion": "22nd Battalion (New Zealand)",
   "Maleme airfield guard": "22nd Battalion (New Zealand)",
   "crete: 23rd Battalion": "23rd Battalion (New Zealand)",

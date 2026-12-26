@@ -1,7 +1,7 @@
 // Text that names units: each name comes with a small counter.
-import { fullName } from "../data/words.ts";
 import { useDesk } from "./desk.ts";
 import { sign } from "./sign.ts";
+import { UnitName } from "./UnitName.tsx";
 
 /** Writes out every `{id}` that `mention` left in a text. */
 export function Rich({ text }: { text: string }) {
@@ -15,7 +15,7 @@ export function Rich({ text }: { text: string }) {
       <span key={i} className="unit-name">
         {/* Our own drawing, with nothing in it that anybody typed. */}
         <span dangerouslySetInnerHTML={{ __html: sign(session, Number(id), settings.signs) }} />
-        {fullName(session, Number(id))}
+        <UnitName id={Number(id)} />
       </span>
     );
   });

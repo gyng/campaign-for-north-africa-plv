@@ -7,6 +7,7 @@ import { type Film, type Print, Album, DULL, detail, develop } from "./album.ts"
 import { Story } from "../data/story.ts";
 import { latest, mapWeek, perIssue, fetchNews } from "../data/paper.ts";
 import type { Shot, View } from "../render/photo.ts";
+import { speakNative } from "../data/native.ts";
 import { fullName, nearest, shelling, sideName } from "../data/words.ts";
 import type { Reel } from "./reel.ts";
 import type { Spoken } from "../audio/barks.ts";
@@ -326,6 +327,7 @@ export class Desk {
   constructor(session: Session) {
     this.session = session;
     this.duel = new Duel(session, this.touch);
+    this.nameUnits();
     session.onCheat = (side, [op]) => {
       const who = side === this.duel.side ? "You" : sideName(side).replace("the", "The");
       const text = `${who} used the dev menu: ${CHEATS[opName(op) ?? "refit"]}.`;
@@ -420,7 +422,18 @@ export class Desk {
   choose(change: Partial<Settings>) {
     this.settings = { ...this.settings, ...change };
     writeSettings(this.settings);
+    if (change.names) this.nameUnits();
     this.touch();
+  }
+  /** The names show as soon as their languages are here. Without them they stay English. */
+  private nameUnits() {
+    const { units } = this.session.catalog;
+    void speakNative(
+      this.settings.names === "native",
+      units.map((u) => u.people),
+    )
+      .catch(() => {})
+      .then(this.touch);
   }
   /** How a war is played next: as the link says, or else as last time, by the rules that the campaign recommends unless
    * the player wanted others for it. */

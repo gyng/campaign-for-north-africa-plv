@@ -8,6 +8,7 @@ import { useDesk } from "./desk.ts";
 import { Gear, Tip } from "./kit.tsx";
 import { Orders } from "./Orders.tsx";
 import { sign } from "./sign.ts";
+import { TipName } from "./UnitName.tsx";
 import { worry } from "./worry.ts";
 
 const GOODS = ["fuel", "ammo", "stores", "water"] as const;
@@ -27,7 +28,14 @@ function Row({ u }: { u: Unit }) {
   const drop = () => desk.pickAll(desk.picked.filter((id) => id !== u.id));
   return (
     <li>
-      <Tip text="Click to pick only this one. Shift-click to leave it out.">
+      <Tip
+        text={
+          <>
+            <TipName id={u.id} />
+            Click to pick only this one. Shift-click to leave it out.
+          </>
+        }
+      >
         <button className="one" onClick={(e) => (e.shiftKey ? drop() : desk.pick(u.id))}>
           <span className="unit-name">
             {/* Our own drawing, with nothing in it that anybody typed. */}

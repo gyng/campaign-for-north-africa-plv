@@ -1,4 +1,5 @@
 import { Minus, Plus } from "lucide-react";
+import { bothNames } from "../data/native.ts";
 import { MISSIONS, shortName } from "../data/words.ts";
 import { JOBS, effect } from "./air.ts";
 import { Delegate } from "./Delegate.tsx";
@@ -20,7 +21,7 @@ function Helicopters() {
       <h3>Helicopters</h3>
       <p>
         {Math.floor(helis)} fit to fly{lifted && ", and all of them move "}
-        {lifted && shortName(session, lifted)}
+        {lifted && <span title={bothNames(session, lifted.id)}>{shortName(session, lifted)}</span>}
       </p>
       {sky && <p className="bad">{sky}</p>}
       {!lifted && heliSky > 0 && (

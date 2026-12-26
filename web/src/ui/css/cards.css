@@ -193,6 +193,9 @@
   align-items: center;
   gap: 8px;
 }
+.pick .origin {
+  margin-left: 5px;
+}
 .pick .choice button {
   padding-inline: 4px;
 }

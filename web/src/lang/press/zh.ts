@@ -1,6 +1,9 @@
 import { CHINA } from "./china.ts";
-import { type Press, from, numeral, units } from "./press.ts";
+import CHINESE from "../units/zh.ts";
+import { numeral, units } from "../units/names.ts";
+import { type Press, from } from "./press.ts";
 
+const OWN = CHINESE.books.chinese;
 const PRESS: Press = {
   heads: {
     town: {
@@ -66,23 +69,20 @@ const PRESS: Press = {
   town: from(CHINA),
   unit: units(
     {
-      "Hada Detachment": "敵波田支隊",
-      "Suzuki Detachment": "敵鈴木支隊",
-      "26th Division": "第二十六師",
-      "200th Division": "第二〇〇師",
-      "Matang Garrison": "馬當要塞守軍",
-      "An enemy unit": "敵軍一部",
-      "Dummy tanks": "假戰車",
+      whole: {
+        ...OWN.whole,
+        "Hada Detachment": "敵波田支隊",
+        "Suzuki Detachment": "敵鈴木支隊",
+        "An enemy unit": "敵軍一部",
+      },
+      kinds: {
+        ...OWN.kinds,
+        Division: "敵第#師團",
+        "Tank Battalion": "敵戰車第#大隊",
+        "Field Heavy Artillery Brigade": "敵野戰重砲兵第#旅團",
+      },
     },
-    {
-      Army: "第#軍",
-      "Army Group": "第#集團軍",
-      Division: "敵第#師團",
-      "Tank Battalion": "敵戰車第#大隊",
-      "Field Heavy Artillery Brigade": "敵野戰重砲兵第#旅團",
-    },
-    numeral,
-    (g, name) => `${name}（${g}）`,
+    CHINESE,
   ),
   crew: (names, more) => (more ? `${names.join("、")}及其他${numeral(more)}部` : names.join("及")),
   battle: (a, b, [x, y], long) =>
