@@ -56,6 +56,10 @@ export function CalendarPanel() {
     void here.current?.scrollIntoView({ block: "center" });
   }, []);
 
+  /** Of what kinds the things are that happen in a cell. */
+  const tones = (from: number, to: number) => [
+    ...new Set([...marks].filter(([day]) => day >= from && day < to).flatMap(([, of]) => [...of])),
+  ];
   const history = past(session.theatre.key, scene);
   const coming = plans(session, last);
   const entries = desk.log.entries.filter((e) => e.type && LASTING.has(e.type));
@@ -66,9 +70,12 @@ export function CalendarPanel() {
   for (const c of coming) mark(c.day, "plan");
   for (const e of entries) mark(dayOfEntry(e), e.tone);
 
-  const inWeek = (day: number) => day >= week.day && day < week.day + 7;
+  const inWeek = (day: number) => day >= week.day && day < week.end;
+  /** A cell is a month here, and not a day. */
+  const months = week.cells.length < 7;
+  const year = months ? ({ year: "numeric" } as const) : {};
   const name = (day: number, how: Intl.DateTimeFormatOptions) => dayName(scene.from, day, how);
-  const short = (day: number) => name(day, { day: "numeric", month: "short" });
+  const short = (day: number) => name(day, { day: "numeric", month: "short", ...year });
   const lines = (of: Line[]) =>
     of.map((l) => (
       <li key={l.day + l.text} className={l.tone}>
@@ -87,26 +94,32 @@ export function CalendarPanel() {
     <section className="card log">
       <h2>Calendar</h2>
       <p className="dim">Weather: {sky.map(([s, v]) => `${s.toLowerCase()} ${percent(v)}`).join(", ")}</p>
-      <div className="weeks">
+      <div className={months ? "weeks months" : "weeks"}>
         {list.map((w, i) => (
           <button
             key={w.day}
             ref={i === now ? here : undefined}
             aria-pressed={i === at}
-            aria-label={`${w.turn ? `Week ${w.turn}, ` : ""}${name(w.day, { day: "numeric", month: "long" })}`}
+            aria-label={`${w.turn ? `Week ${w.turn}, ` : ""}${name(w.day, { day: "numeric", month: "long", ...year })}`}
             onClick={() => pick(i)}
           >
-            <span className="dim">{w.turn}</span>
-            {Array.from({ length: 7 }, (_, k) => {
-              const day = w.day + k;
-              const number = name(day, { day: "numeric" });
+            <span className="dim">{months ? name(w.day, { year: "numeric" }) : w.turn}</span>
+            {w.cells.map((day, k) => {
+              const next = w.cells[k + 1] ?? w.end;
+              const number = months ? name(day, { month: "short" }) : name(day, { day: "numeric" });
               const kind =
-                day < 0 || day > last ? "none" : day === today ? "today" : day < today ? "past" : undefined;
+                next <= 0 || day > last
+                  ? "none"
+                  : day <= today && today < next
+                    ? "today"
+                    : day < today
+                      ? "past"
+                      : undefined;
               return (
                 <span key={day} className={kind}>
                   {number === "1" ? <b>{name(day, { month: "short" })}</b> : number}
                   <i>
-                    {[...(marks.get(day) ?? [])].map((tone) => (
+                    {tones(day, next).map((tone) => (
                       <u key={tone} className={tone} />
                     ))}
                   </i>
@@ -125,7 +138,7 @@ export function CalendarPanel() {
               </span>
             </Tip>
           ) : (
-            `${short(week.day)} to ${short(week.day + 6)}`
+            `${short(week.day)} to ${short(week.end - 1)}`
           )}
         </h3>
         {!due.length && !done.length && !real.length && <p className="dim">Nothing known.</p>}

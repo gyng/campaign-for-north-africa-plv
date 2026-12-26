@@ -43,7 +43,8 @@ export type Place =
   | "rhineland"
   | "wheatbelt"
   | "stony"
-  | "aegean";
+  | "aegean"
+  | "hindukush";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the two deserts. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
@@ -54,6 +55,7 @@ export const fits = ([text, , where]: Line, place: Place) =>
   !(place === "taiga" && /Колодцы/.test(text)) &&
   !(place === "peat" && FALKLANDS.test(text)) &&
   !(place === "gravel" && GULF.test(text)) &&
+  !(place === "hindukush" && AFGHAN.test(text)) &&
   !(place === "ash" && IWO.test(text)) &&
   !(place === "upland" && FULDA.test(text)) &&
   !(place === "wheatbelt" && WHEAT.test(text));
@@ -65,6 +67,8 @@ const GULF =
 /** What nobody could say in Germany in 1985, in any of the three languages: nor are there jokes in a war at home. */
 const FULDA =
   /K rations|Christmas|filling station|dropped us|chute|apple|Germans|thirty cal|bazooka|Jeep|canal|clips|flags|Führerwagen|Tommy|Kameraden|Pak links|schneit|Dosen|Bett|махорка|Шагом|Ни шагу|Колодцы/i;
+/** What a Soviet soldier would not have said in Afghanistan: words of 1941. */
+const AFGHAN = /махорка|Шагом|Ни шагу|Фриц|немц|танки горят|снег|За Родину|Ура/i;
 /** What nobody could say on Iwo Jima, where there were no streets, no canals and no jokes. */
 const IWO =
   /K rations|Christmas|filling station|dropped us|chute|apple|Germans|Jeep|canal|bridge|flags|ditch|Off the road|windows|last step|minds|county|自転車|よく眠れる|橋|突撃する|飯にしよう/i;
@@ -118,6 +122,9 @@ const VOICES = {
   northvietnamese: ["none"],
   nlf: ["none"],
   southvietnamese: ["none"],
+  // Nor a voice in Pashto or Dari.
+  mujahideen: ["none"],
+  afghan: ["none"],
   // They drum and they grunt, but not when asked.
   emu: ["none"],
 };

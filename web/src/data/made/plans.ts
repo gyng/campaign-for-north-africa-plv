@@ -2,6 +2,7 @@
 import type { Plan, Phase } from "../todo.ts";
 
 export const GOALS: Record<string, readonly [Plan, Plan]> = {
+  "afghan": [{"key":"kabul","hurry":"Every man lost and every season costs patience in Moscow. Take what stops you from holding the roads, and leave the rest.","calm":"Shells and bombs near villages turn people against you. A garrison that stays and a road that is open win them back, slowly.","hold":{"title":"Hold the towns and the ring road","why":"Six of eight big towns count at the end, and trust grows where your troops stay","watch":"salang"},"advance":{"title":"Clear the bases beside the roads","why":"Convoys are shot at from there","towns":["rukha","jaji","arghandab","marmul","zhawar","panjwai","taloqan"]}},{"key":"kabul","hurry":"The army goes home in 1988, or sooner if you wear out its patience. Then the towns are open.","calm":"Keep your men in their own hills. A band that is beaten forms again there, if no enemy has stayed. Rockets into towns cost you friends.","hold":{"title":"Keep the valleys","why":"People stay with whoever is there and does them no harm","watch":"rukha"},"advance":{"title":"Take the small garrisons, then the towns","why":"At the end it counts how many of eight big towns the government still has","towns":["urgun","asadabad","khost","taloqan","fayzabad","gardez","kunduz","ghazni","jalalabad","kandahar"]}}],
   "race": [{"key":"tobruk","first":["take","brega"],"hurry":"The enemy is weakest now, before fresh brigades arrive.","calm":"Keep units in pairs. Two that attack together do far more than one after the other.","advance":{"title":"Advance on Tobruk","why":"Port by port along the coast","towns":["agedabia","benghazi","mechili","tobruk","bardia"]}},{"key":"tobruk","first":["back","tobruk"],"calm":"Trade ground for time. Each week the ships bring you more than they bring the enemy.","hold":{"title":"Hold Tobruk","why":"Its forts are worth a division","watch":"sollum"}}],
   "compass": [{"key":"tobruk","first":["back","bardia"],"calm":"Most of your divisions walk. Pull them back early, before tanks get behind them.","hold":{"title":"Hold Tobruk","why":"Its forts are worth a division","watch":"sollum"}},{"key":"tobruk","first":["take","barrani"],"hurry":"The camps are too far apart to help each other. Take them one at a time.","calm":"You are few. Put everyone on one camp or town, then rest and refill before the next.","advance":{"title":"Drive on Tobruk","why":"Camp by camp, then port by port","towns":["barrani","capuzzo","bardia","tobruk","derna","benghazi"]}}],
   "crusader": [{"key":"tobruk","calm":"The enemy comes in separate brigades. Meet each one with both panzer divisions.","advance":{"title":"Take Tobruk","why":"Before the enemy tanks reach it","towns":["tobruk"]}},{"key":"tobruk","first":["take","gubi"],"hurry":"Tobruk cannot wait. Move while the enemy tanks are still spread out.","calm":"Keep your armoured brigades together. One at a time, they lose.","advance":{"title":"Relieve Tobruk","why":"Meet the garrison at El Adem","towns":["gubi","gambut","adem","capuzzo","bardia"]},"hold":{"title":"Hold Tobruk","why":"Its forts are worth a division","watch":"sollum"}}],
@@ -42,6 +43,23 @@ export const STAGES: Record<string, readonly [Phase[], Phase[]]> = {
 };
 
 export const HINTS: Record<string, string> = {
+  "rukha": "The valley looks down on the road over the Salang. Whoever goes in finds it empty, and is shot at on the way out.",
+  "khost": "A small plain behind a pass. The only road to it goes through hills that are not yours.",
+  "zhawar": "Caves close to the frontier, full of arms from abroad.",
+  "arghandab": "Orchards, walls and ditches just outside Kandahar. Tanks are no help there.",
+  "panjwai": "Vineyards south-west of Kandahar.",
+  "asadabad": "The first town on the road down the Kunar, close under the frontier.",
+  "gardez": "Whoever has it can open or shut the road to Khost.",
+  "jalalabad": "The largest town on the road from the Khyber to Kabul.",
+  "kunduz": "The first large town south of the river, among cotton fields.",
+  "taloqan": "The way into the north-east.",
+  "ghazni": "Halfway on the road from Kabul to Kandahar.",
+  "jaji": "The first bases inside the frontier, on the shortest way to Kabul.",
+  "marmul": "A gorge in the hills just south of Mazar-i-Sharif.",
+  "torabora": "Caves in the Safed Koh, above the road to Jalalabad.",
+  "herat": "The great town of the west.",
+  "kandahar": "The great town of the south.",
+  "urgun": "A garrison alone in the hills near the frontier.",
   "brega": "Right-click the town with several units. Together they hit harder.",
   "agedabia": "Follow the coast road, where trucks can keep up.",
   "benghazi": "Its port brings supplies nearer the front.",

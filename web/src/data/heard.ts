@@ -18,9 +18,9 @@ export const GUNS = table<Cue[]>([
     [cue("rifles", -9, 3), mg],
     "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum jaeger leatherneck",
   ],
-  [[cue("autos", -10, 3), mg], "automatic soldado kevlar pith bush arvn"],
+  [[cue("autos", -10, 3), mg], "automatic mujahid soldado kevlar pith bush arvn"],
   [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63 mk6 beiwagen carrier lvtp7 lvt4"],
-  [[at(0.8, mg)], "btr70"],
+  [[at(0.8, mg)], "btr70 dshk"],
   [[at(0.9, mg)], "lewis lewisLorry"],
   // From 20 mm to 30 mm.
   [[cannon], "sdkfz222 ab41 bradley warrior marder bmp2 panzer2 bofors zu23"],
@@ -30,7 +30,7 @@ export const GUNS = table<Cue[]>([
   // Tanks by the size of their guns.
   [
     [at(1.15, tank)],
-    "m13 a13 a10 crusader matilda valentine stuart hago type89 m1917 medium t26 bt7 ba10 panzer38 bmp1",
+    "m13 a13 a10 crusader matilda valentine stuart hago type89 m1917 medium t26 bt7 ba10 panzer38 bmp1 bmd1",
   ],
   [
     [tank],
@@ -45,7 +45,7 @@ export const GUNS = table<Cue[]>([
   [[cue("rockets", -7)], "m270 grad"],
   [[at(0.8, cue("rockets", -7))], "nebelwerfer"],
   // They do not shoot.
-  [[], "emu"],
+  [[], "emu mules ural"],
 ]);
 
 /** By aircraft: one that comes past. All helicopters are the loop `heli`. */
@@ -75,7 +75,7 @@ export const DRIVES = table<Bed>([
   ["turbine", "abrams t80"],
   [
     "modern",
-    "m48 m60 m41 leopard1 leopard2 challenger t54 t62 t64 t72 pt76 amx10 bradley warrior marder bmp1 bmp2 m113 k63 lvtp7",
+    "m48 m60 m41 leopard1 leopard2 challenger t54 t62 t64 t72 pt76 amx10 bradley warrior marder bmp1 bmp2 bmd1 m113 k63 lvtp7",
   ],
   // Its petrol engine came from a car.
   ["tanks", "scorpion"],

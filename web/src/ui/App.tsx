@@ -17,6 +17,7 @@ import type { Start } from "./NewWar.tsx";
 import { Box, Forecast, Toast } from "./Forecast.tsx";
 import { Hood } from "./hood/Hood.tsx";
 import { KeysPanel } from "./KeysPanel.tsx";
+import { Hearts } from "./Hearts.tsx";
 import { Wheat } from "./Wheat.tsx";
 import { LogPanel } from "./LogPanel.tsx";
 import { LookCard } from "./LookCard.tsx";
@@ -87,6 +88,7 @@ export function App({ start, demo }: { start: Start; demo: () => void }) {
       )}
       <When />
       <Wheat />
+      <Hearts />
       <Banner />
       <Line />
       {desk.session.watching && desk.settings.story ? <StoryList /> : <News />}

@@ -51,8 +51,9 @@ async function sheet() {
     const gulf91 =
       /^(abrams|challenger|bradley|warrior|m270|m109|m198|amx10|humvee|hemtt|warthog|strikeEagle|greyFortress|apache|blackHawk|kevlar)/;
     const iraqi = /^(t72|t62|bmp1|ural)/;
-    const pact85 = /^(t80|t64|bmp2|btr70|akatsiya|grad|hind|hip8|frogfoot)/;
+    const pact85 = /^(t80|t64|bmp2|bmd1|btr70|akatsiya|grad|hind|hip8|frogfoot)/;
     const american85 = /^(m60|cobra|seaknight|corsair2|hercules|lvtp7|lvt4|flamer|leatherneck)/;
+    const afghan = /^(mujahid|dshk)/;
     const british82 =
       /^(harrier|seaking|wessex|chinook|rotor[345]|sling|scorpion|bv202|lightgun|milan|marine)/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
@@ -62,8 +63,9 @@ async function sheet() {
     const o = new Group();
     const top = new Group();
     names.forEach((name, i) => {
-      const nation =
-        gulf91.test(name) || american85.test(name)
+      const nation = afghan.test(name)
+        ? "mujahideen"
+        : gulf91.test(name) || american85.test(name)
           ? "american"
           : pact85.test(name)
             ? "soviet"

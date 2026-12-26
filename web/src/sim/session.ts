@@ -1,5 +1,7 @@
 // One war. Everything the player does goes through `send`, which logs it, so the seed and the log
 // rebuild the war after a hot swap or from a save.
+import { FLAGS } from "../data/look.ts";
+import { DRESS } from "../data/made/look.ts";
 import { settle } from "../data/words.ts";
 import { Grid } from "./hex.ts";
 import { Territory } from "./territory.ts";
@@ -318,6 +320,9 @@ export type Hud = Row<
   | "away0"
   | "away1"
   | "embarking"
+  | "mood"
+  | "patience"
+  | "menLost"
 >;
 /** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
 export type Rolled = Row<
@@ -440,9 +445,10 @@ export class Session {
   /** The flag of each side today. Until the first Germans landed at Tripoli, the war in the desert was Italy's, and the
    * South Koreans fought under their own flag until there was a United Nations Command on 7 July 1950. */
   get flags(): [string, string] {
-    const { flags, look } = this.theatre;
+    const { flags, look, key } = this.theatre;
     const today = Date.parse(this.scene.from) + this.hud.stage * this.scene.days * 86400000;
     if (look === "ridges" && today < Date.parse("1950-07-07")) return [flags[0], "southkorean"];
+    if (DRESS[key]?.dated) return flags.map((f) => FLAGS[f] ?? f) as [string, string];
     return look === "desert" && today < Date.parse("1941-02-14") ? ["italian", flags[1]] : flags;
   }
   /** The tutorial, which is not kept. */

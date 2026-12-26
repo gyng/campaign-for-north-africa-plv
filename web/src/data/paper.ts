@@ -4,7 +4,7 @@ import type { Abroad, NewsKind, Press, Tone } from "../lang/press/press.ts";
 import type { Session } from "../sim/session.ts";
 import { past } from "./calendar.ts";
 import type { Entry } from "./log.ts";
-import { DAYS, SKIES, dayOf, fullName, nearest, periodDays, sideName } from "./words.ts";
+import { DAYS, SKIES, dayOf, fullName, nearest, periodDays, seasonal, sideName } from "./words.ts";
 import type { Words } from "./tongues.ts";
 import type { World } from "./world.ts";
 import { WILD_ADDS, WILD_HEADS, WILD_MAP, WILD_SUMS, harvest, interrupted, isWild } from "./wild.ts";
@@ -456,8 +456,13 @@ function ranking(s: Session, entries: Entry[], number: number, press: Press) {
 /** What an issue prints from abroad. Four items always have their place. The rest only fills the page. */
 function foreign(s: Session, entries: Entry[], number: number, press: Press, own: number) {
   const printed = new Set<string>();
-  const take = (n: number, stories: number) =>
-    abroad(s, press, daysOf(n), printed).slice(0, Math.max(FULL + 4 - stories, 4));
+  const take = (n: number, stories: number) => {
+    const all = abroad(s, press, daysOf(n), printed);
+    const room = Math.max(FULL + 4 - stories, 4);
+    // A season has more news than room for it, so that of its first days would push out the rest.
+    if (!seasonal() || all.length <= room) return all.slice(0, room);
+    return Array.from({ length: room }, (_, i) => all[Math.floor((i * all.length) / room)]);
+  };
   for (let n = 0; n < number; n++) {
     const { ranked } = ranking(s, entries, n, press);
     for (const { key } of take(n, Math.min(ranked.length, FULL - 1))) printed.add(key);

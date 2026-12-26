@@ -239,15 +239,37 @@
   margin-left: -1px;
   background: #f4ead2;
 }
+/* Whom the people are for, and the patience at home. */
+#hearts {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+}
+#hearts > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#hearts b {
+  width: 90px;
+  height: 7px;
+  border-radius: 4px;
+}
 @media (max-width: 1180px) {
-  #wheat {
+  #wheat,
+  #hearts {
     left: auto;
     right: 468px;
     transform: none;
   }
 }
 @media (max-width: 950px) {
-  #wheat {
+  #wheat,
+  #hearts {
     top: 84px;
     right: var(--edge);
   }

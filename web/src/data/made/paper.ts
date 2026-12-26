@@ -2,6 +2,7 @@
 import type { Paper } from "../paper.ts";
 
 export const OWN_PAPERS: Record<string, Paper[]> = {
+  "afghan": [{"side":0,"style":"british","name":"The Salang Bulletin","motto":"News of the war","price":"Free to the troops","over":"Report from the garrisons","sober":true},{"side":1,"style":"american","name":"The Frontier Letter","motto":"News of the war","price":"Pass it on","over":"Report from the valleys","sober":true}],
   "africa": [{"side":0,"style":"italian","name":"Il Corriere della Pasta","english":"The Pasta Courier","motto":["Tutte le notizie, al dente","All the news, al dente"],"price":["Centesimi 30","Thirty centesimi"],"over":["Il Quartier Generale delle Forze Armate comunica","The Headquarters of the Armed Forces announces"]}],
   "canada": [{"side":0,"style":"american","name":"The Yankee Lantern","motto":"Fair and warmer in all editions","price":"Two cents","over":"Bulletin"},{"side":1,"style":"british","name":"The Dominion Beaver","motto":"Busy since 1867","price":"Two cents","over":"From the Department of National Defence"}],
   "cassino": [{"side":0,"style":"british","name":"The Line Dispatch","motto":"For the Allied armies in Italy","price":"Free to the troops","over":"From headquarters","sober":true},{"side":1,"style":"german","name":"Bericht von der Südfront","english":"Report from the Southern Front","motto":["Nachrichten aus Italien","News from Italy"],"price":["Kostenlos an die Truppe","Free to the troops"],"over":["Das Oberkommando gibt bekannt","The High Command announces"],"sober":true}],

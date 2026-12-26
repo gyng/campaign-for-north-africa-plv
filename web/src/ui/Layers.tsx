@@ -1,7 +1,7 @@
 // Buttons above the small map that paint the whole map, with the key to the colours.
 import { Camera, EyeOff, Flag, Fuel, Map as Sheet, Mountain, Swords, Truck } from "lucide-react";
 import { LAYERS, type Layer, ORDER, soils } from "../data/layers.ts";
-import { isDesert } from "../data/look.ts";
+import { isDesert, sided } from "../data/look.ts";
 import { SIDES } from "../data/words.ts";
 import type { Session } from "../sim/session.ts";
 import { useDesk } from "./desk.ts";
@@ -27,7 +27,13 @@ function keyOf(session: Session, layer: Layer): [colour: string, name: string][]
   }
   const own = (name: string) =>
     name.replace(/(the )?Axis/, SIDES[0]).replace(/(the )?Commonwealth/, SIDES[1]);
-  return LAYERS[layer].key.map(([colour, name]) => [colour, own(name)]);
+  const { key } = LAYERS[layer];
+  // Lines that speak of the sides come in pairs, and the colours of a pair may change places.
+  const pairs = layer === "held" ? 4 : layer === "plan" ? 2 : 0;
+  return key.map(([colour, name], i) => {
+    const pair = key.slice(i - (i % 2), i - (i % 2) + 2).map(([c]) => c);
+    return [i < pairs ? sided(pair, i % 2) : colour, own(name)];
+  });
 }
 
 export function Layers() {
@@ -35,9 +41,9 @@ export function Layers() {
   const { map } = desk.settings;
   const { theatre } = desk.session;
   const blue = isDesert(theatre.look) ? "Dashed blue is a dry river bed." : "Blue is water.";
-  // What changed hands in the last week, to the nearest hundred.
-  const area = (side: number) =>
-    `${(Math.round(desk.session.territory.area(side) / 100) * 100).toLocaleString("en")} km²`;
+  // What changed hands in the last week, roughly.
+  const rough = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 });
+  const area = (side: number) => `${rough.format(desk.session.territory.area(side))} km²`;
   const bare = (
     <Icon
       name="Only the land"

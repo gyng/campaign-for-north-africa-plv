@@ -1,6 +1,7 @@
 // Colours each hex for the layer in view: red, green, blue and strength, with the colour already multiplied by it.
 // The big map and the small one both draw from this.
 import { FED, GOING, HELD, KINDS, TAKEN, type Layer } from "../data/layers.ts";
+import { sided } from "../data/look.ts";
 import type { Grid } from "./hex.ts";
 import type { Session } from "./session.ts";
 import { type Holders, Territory } from "./territory.ts";
@@ -102,7 +103,7 @@ export class Paint {
         return n >= 0 && terrain[n] > 0 && side[n] !== side[h];
       });
       const taken = fresh(h);
-      this.dab(h, (taken ? TAKES : HOLDS)[side[h]], taken ? FRESH : border ? BORDER : INSIDE);
+      this.dab(h, sided(taken ? TAKES : HOLDS, side[h]), taken ? FRESH : border ? BORDER : INSIDE);
     }
   }
 }

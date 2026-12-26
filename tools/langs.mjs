@@ -33,6 +33,8 @@ const PAPERS = {
   grenada: [],
   iwo: ["ja"],
   rhine: ["de"],
+  // Papers in English only: see its paper.toml.
+  afghan: [],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

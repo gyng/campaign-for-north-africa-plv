@@ -14,6 +14,23 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.73",
+    date: "2026-12-26",
+    title: "Afghanistan, 1979 to 1989",
+    summary: "Nine years of war for a country, in which every district takes a side.",
+    kinds: {
+      New: [
+        "Campaign: Afghanistan, 1979 to 1989. Lead the Soviet and government forces, or the resistance. Towns are only half of it: every district leans to one side, and Moscow loses patience. Harm to civilians costs whoever does it.",
+        "With native unit names, pointing at a name shows the English one at once. Whoever plays in that language sees no English.",
+      ],
+      Fixed: [
+        "Who holds what: ground has the colour of its owner's counters in every campaign, and its size is right on every map.",
+        "News of guerrillas names the right band.",
+        "The Korean flags and others that changed with the years are right on units, too.",
+      ],
+    },
+  },
+  {
     version: "0.72",
     date: "2026-12-26",
     title: "Units by their own names",

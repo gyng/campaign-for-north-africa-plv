@@ -308,6 +308,22 @@ kbd {
   background: #b3106de6;
   color: #fff;
 }
+/* Whom the people of a district are for, as a bar in the colours of both sides. */
+.people {
+  display: grid;
+  gap: 2px;
+  padding: 1px 5px 3px;
+  border-radius: 3px;
+  background: #1a140cb0;
+  color: #f4ead2;
+  font: 600 10.5px/13px var(--sans);
+  white-space: nowrap;
+  text-align: center;
+}
+.people i {
+  height: 4px;
+  border-radius: 2px;
+}
 /* A road that guerrillas have cut. */
 .cut {
   display: grid;

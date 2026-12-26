@@ -19,6 +19,7 @@ import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
 import { IWO_MONUMENTS } from "./iwo.ts";
+import { HINDUKUSH_HOUSES, HINDUKUSH_MONUMENTS } from "./hindukush.ts";
 import { GRENADA_HOUSES, GRENADA_MONUMENTS } from "./grenada.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { ISLAND_MONUMENTS } from "./singapore.ts";
@@ -58,6 +59,8 @@ export const SHAPES = {
   ...GRENADA_HOUSES,
   ...GRENADA_MONUMENTS,
   ...IWO_MONUMENTS,
+  ...HINDUKUSH_HOUSES,
+  ...HINDUKUSH_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -440,6 +443,28 @@ const STYLES: Record<Look, Style> = {
       ["fachwerk", 1],
     ],
   },
+  // Walled yards of rammed earth in the plains, a bazaar in the middle, and a few concrete blocks of the 1960s in the cities.
+  hindukush: {
+    plans: ["ribbon", "lanes", "lanes"],
+    core: [
+      ["dukan", 0.5],
+      ["flats", 0.7],
+      ["terraced", 1],
+    ],
+    inner: [
+      ["qala", 0.45],
+      ["terraced", 0.75],
+      ["dukan", 1],
+    ],
+    outer: [
+      ["qala", 0.8],
+      ["terraced", 1],
+    ],
+    holy: "masjidak",
+    from: 1,
+    also: [["mosque", 3]],
+    farms: [["qala", 1]],
+  },
   // Southern Lazio: limestone under low roofs of round tiles, in tight villages on the hills.
   stony: {
     plans: ["ribbon", "lanes", "lanes"],
@@ -683,6 +708,9 @@ const STRIPS: Record<string, [size: number, turn: number]> = {
   airfieldthree: [0.2, 0.2],
 };
 const VILLAGES = /^(nishi|motoyama|kita|minami|higashi)$/;
+/** The bases of the resistance, and the two great Soviet airfields. */
+const CAVES = /^(zhawar|torabora|jaji|marmul|sharafat|kamdesh)$/;
+const RUNWAYS = /^(bagramfield|shindand)$/;
 /** Places in the desert of 1991 where nobody lived: airfields, oil fields, and names that soldiers gave to empty ground. */
 const AIRFIELDS = /^(jaber|salem|airport|jalibah|tallil)$/;
 const OILFIELDS = /^(burgan|gudair|manaqish|rawdatayn|rumaila|wafra)$/;
@@ -812,6 +840,8 @@ const STATIONS: Record<Look, Building> = {
   upland: "stopPolder",
   rhineland: "stopPolder",
   stony: "stopDesert",
+  // There were no railways, but for the ends of two Soviet lines.
+  hindukush: "stopSteppe",
   // There were no railways.
   aegean: "stopDesert",
   wheatbelt: "stopTaiga",
@@ -958,6 +988,11 @@ export class Planner {
     if (site) {
       this.site(site[0], x, z, site[1], site[2]);
       if (site[3]) return null;
+    }
+    if (land.look === "hindukush") {
+      if (CAVES.test(t.key)) this.site("caves", x, z, 0.24, roll() * 3);
+      else if (RUNWAYS.test(t.key)) this.site("afghanfield", x + 0.32, z + 0.24, 0.13, 1.3);
+      else if (t.fort > 0) this.site("zastava", x - 0.42, z - 0.3, 0.16, roll() * 3);
     }
     // On a bare hill there are rocks, if nothing else was built on it.
     if (t.bare)

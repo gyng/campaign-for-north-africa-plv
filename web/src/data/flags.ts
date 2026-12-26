@@ -40,6 +40,8 @@ const OWN: Record<string, string> = {
   jamaican: "jamaican",
   barbadian: "barbadian",
   cuban: "cuban",
+  // The government in Kabul, whose flag changed twice in the war.
+  afghan: "afghan",
 };
 /** Armies whose units say who they are, where the key does not. Moroccans, Algerians and Tunisians served in the army of
  * France, and Gurkhas in that of British India. */
@@ -67,6 +69,7 @@ const plainFlag = ({ key, nation, people }: Fighter) =>
             "argentine",
             "grenadian",
             "iraqi",
+            "mujahideen",
             "emu",
           ].includes(nation)
         ? nation
@@ -76,6 +79,7 @@ const plainFlag = ({ key, nation, people }: Fighter) =>
 
 /** Whose flag it is. */
 const NAMES: Record<string, string> = {
+  afghan: "Government in Kabul",
   american: "United States",
   argentine: "Argentina",
   australian: "Australia",
@@ -103,6 +107,7 @@ const NAMES: Record<string, string> = {
   jamaican: "Jamaica",
   japanese: "Japan",
   kuwaiti: "Kuwait",
+  mujahideen: "Afghan resistance",
   nlf: "National Liberation Front",
   northkorean: "North Korea",
   northvietnamese: "North Vietnam",

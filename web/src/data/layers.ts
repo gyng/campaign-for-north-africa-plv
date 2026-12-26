@@ -62,7 +62,7 @@ export const LAYERS: Record<
   held: {
     name: "Who holds what",
     about:
-      "Each side's ground, from its towns, dumps and units, and what changed hands in the last seven days. Only the enemies you know of count.",
+      "Each side's ground, from its towns, dumps and units, and what changed hands lately. Only the enemies you know of count.",
     key: [
       [HELD[0], "Axis"],
       [HELD[1], "Commonwealth"],

@@ -22,8 +22,8 @@ import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 
 export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as const;
-/** A side that had no aircraft over the land. Nothing flew from Iwo Jima. */
-const NO_WINGS: Partial<Record<string, number>> = { iwo: 1 };
+/** A side that had no aircraft over the land. Nothing flew from Iwo Jima, and the Afghan resistance had none. */
+const NO_WINGS: Partial<Record<string, number>> = { iwo: 1, afghan: 1 };
 /** Transports with supplies for a drop zone are no job of the player's wings. */
 type Job = (typeof JOBS)[number] | "drop";
 /** Seconds between two points of a trail, and how many it has. */

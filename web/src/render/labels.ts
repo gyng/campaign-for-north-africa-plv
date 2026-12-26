@@ -1,4 +1,5 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
+import { shares } from "../data/look.ts";
 import { isWild, wildWhy } from "../data/wild.ts";
 import { BLAZE, heat } from "../ui/blaze.ts";
 import { housed, rope } from "../ui/pull.ts";
@@ -337,7 +338,20 @@ export class Labels {
     this.dumps(far);
     this.graves();
     this.cuts(far);
+    this.districts(far);
     this.sweep();
+  }
+  /** Whom the people of each district are for, on the map of who holds what. */
+  private districts(far: number) {
+    const { session, layer } = this.desk;
+    if (layer !== "held" || far < 14) return;
+    const { catalog, things } = session;
+    for (const t of things) {
+      if (catalog.things[t.kind] !== "district") continue;
+      const name = catalog.districts[t.b].name;
+      const html = `<b>${name}</b><i style="background:${shares(session.theatre.nations, Math.round(t.a * 100))}"></i>`;
+      this.put(`people:${t.b}`, "people", html, t.x, t.z, 0, -34);
+    }
   }
   /** Where guerrillas or engineers have cut a road or a railway, and for how long. A sign from far off, or in a crowd. */
   private cuts(far: number) {

@@ -24,16 +24,40 @@ export type Week = {
   day: number;
   /** Its turn in the whole war, or null without numbers. */
   turn: number | null;
+  /** The days in it, or the first days of the months in it. */
+  cells: number[];
+  /** The first day that is no longer in it. */
+  end: number;
 };
-/** Every week of a campaign, and how many turns the whole war has. */
+/** From this many days on, a calendar has a row for a quarter and a cell for a month. */
+const LONG = 2000;
+/** Every week of a campaign, or every quarter of a very long one, and how many turns the whole war has. */
 export function weeks(theatre: string, { from, to }: Span) {
+  if (between(from, to) > LONG) {
+    const quarters: Week[] = [];
+    const [y, m] = from.split("-").map(Number);
+    const month = (n: number) => Math.round((Date.UTC(y, m - 1 + n, 1) - Date.parse(from)) / DAY);
+    for (let n = -((m - 1) % 3); month(n) <= between(from, to); n += 3)
+      quarters.push({
+        day: month(n),
+        turn: null,
+        cells: [month(n), month(n + 1), month(n + 2)],
+        end: month(n + 3),
+      });
+    return { list: quarters, turns: 0, last: between(from, to) };
+  }
   const numbers = NUMBERINGS[theatre];
   const since = numbers ? between(numbers.first, from) : 0;
   const start = numbers ? -(((since % 7) + 7) % 7) : 0;
   const list: Week[] = [];
   for (let day = start; day <= between(from, to); day += 7) {
     const turn = numbers ? (since + day) / 7 + 1 : 0;
-    list.push({ day, turn: numbers && turn > 0 && turn <= numbers.turns ? turn : null });
+    list.push({
+      day,
+      turn: numbers && turn > 0 && turn <= numbers.turns ? turn : null,
+      cells: Array.from({ length: 7 }, (_, k) => day + k),
+      end: day + 7,
+    });
   }
   return { list, turns: numbers?.turns ?? 0, last: between(from, to) };
 }

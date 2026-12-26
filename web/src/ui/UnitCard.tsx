@@ -398,7 +398,17 @@ function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: Reac
         {who && (
           <p className="dim who">
             <span>
-              <Rank rank={who.rank} nation={u.led > 0 ? "german" : kind.nation} flag={flagOf(kind)} />{" "}
+              <Rank
+                rank={who.rank}
+                nation={
+                  u.led > 0
+                    ? "german"
+                    : kind.nation === "soviet" && scene.from > "1946"
+                      ? "sovietlate"
+                      : kind.nation
+                }
+                flag={flagOf(kind)}
+              />{" "}
               {who.rank}
             </span>
             <span>

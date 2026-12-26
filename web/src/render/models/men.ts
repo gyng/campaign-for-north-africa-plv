@@ -8,7 +8,8 @@ import { horse } from "./soviet.ts";
  * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
  * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
  * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines, and `turban` that of the
- * Moroccan Goums. `cover` is the American helmet under the spotted cloth of the Marines. `berg` is the cap of the German mountain troops. */
+ * Moroccan Goums. `cover` is the American helmet under the spotted cloth of the Marines. `berg` is the cap of the German mountain troops, and
+ * `pakol` the round woollen hat of the Hindu Kush with its rolled rim, worn with a long shirt. */
 type Helmet =
   | "steel"
   | "bowl"
@@ -26,6 +27,7 @@ type Helmet =
   | "beret"
   | "turban"
   | "berg"
+  | "pakol"
   | "cover";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
@@ -135,6 +137,20 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       [x, z],
     );
     k.box(0.04, 0.2, 0.08, x - 0.13, y + 0.02, z, "#6f5a40");
+  } else if (helmet === "pakol") {
+    k.loft(
+      circle(0.13, 10),
+      [
+        [y + 0.15, 1],
+        [y + 0.175, 1.24],
+        [y + 0.215, 1.22],
+        [y + 0.235, 0.98],
+        [y + 0.25, 0.5],
+      ],
+      "#7a6247",
+      [x, z],
+    );
+    k.box(0.07, 0.09, 0.13, x + 0.075, y + 0.02, z, "#2c241d");
   } else if (helmet === "berg") {
     // Low and soft, with a short peak.
     k.loft(
@@ -281,6 +297,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
     );
   }
 }
+/** The long shirt over wide trousers, and a blanket on one shoulder. */
+function kameez(k: Kit, x: number, y: number, dx: number, low: number) {
+  k.loft(
+    circle(0.2, 7),
+    [
+      [y - low, 1.12, -0.02],
+      [y + 0.2, 0.95, dx * 0.4],
+    ],
+    0.97,
+    [x, 0],
+  );
+  k.rod([x - 0.06, y + 0.55, -0.2], [x + 0.02, y + 0.02, 0.2], 0.075, 0.06, 5, "#6d5a45");
+}
 /** A body from the hips up to the neck, leaning by `dx`. */
 function trunk(k: Kit, x: number, y: number, z: number, dx: number, high = 0.56) {
   k.loft(
@@ -342,6 +371,7 @@ function blanket(k: Kit, x: number, y: number, z: number) {
 function walker(helmet: Helmet, bare: boolean, roll = false) {
   const k = new Kit(PLAIN);
   if (roll) blanket(k, 0.03, 0.9, 0);
+  if (helmet === "pakol") kameez(k, 0, 0.84, 0.06, 0.32);
   leg(k, [0, 0.88, 0.1], [0.2, 0.52, 0.11], [0.24, 0.06, 0.11], bare);
   leg(k, [0, 0.88, -0.1], [-0.04, 0.48, -0.11], [-0.3, 0.1, -0.11], bare);
   trunk(k, 0, 0.84, 0, 0.06);
@@ -362,6 +392,7 @@ function walker(helmet: Helmet, bare: boolean, roll = false) {
 function kneeler(helmet: Helmet, bare: boolean, roll = false) {
   const k = new Kit(PLAIN);
   if (roll) blanket(k, -0.05, 0.5, 0);
+  if (helmet === "pakol") kameez(k, -0.1, 0.44, 0.1, 0.2);
   leg(k, [-0.1, 0.5, -0.1], [0.3, 0.5, -0.12], [0.3, 0.06, -0.12], bare);
   leg(k, [-0.1, 0.5, 0.1], [0.02, 0.08, 0.14], [-0.4, 0.07, 0.14], bare);
   trunk(k, -0.1, 0.44, 0, 0.1);

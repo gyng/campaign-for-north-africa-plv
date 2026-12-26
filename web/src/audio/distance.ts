@@ -32,6 +32,8 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   peat: [2.5, 0.5, 0.24],
   // Bare mountains on both sides of a valley.
   stony: [2.3, 0.55, 0.28],
+  // Bare mountains, higher still.
+  hindukush: [2.5, 0.55, 0.3],
   // Bare mountains, and olives by the sea.
   aegean: [2.2, 0.5, 0.26],
   // Every bank and hedge takes some of it.

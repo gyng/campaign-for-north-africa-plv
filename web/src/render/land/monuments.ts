@@ -8,6 +8,7 @@ import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { GRENADA_MONUMENTS } from "./grenada.ts";
 import type { IWO_MONUMENTS } from "./iwo.ts";
+import type { HINDUKUSH_MONUMENTS } from "./hindukush.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { ISLAND_MONUMENTS } from "./singapore.ts";
 import type { RHINELAND_MONUMENTS } from "./rhineland.ts";
@@ -1038,6 +1039,7 @@ type Landmark = {
     | keyof typeof GULF_MONUMENTS
     | keyof typeof GRENADA_MONUMENTS
     | keyof typeof IWO_MONUMENTS
+    | keyof typeof HINDUKUSH_MONUMENTS
     | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
     | keyof typeof RHINELAND_MONUMENTS
@@ -1068,6 +1070,13 @@ export const LANDMARKS: Record<string, Landmark> = {
   "Frankfurt towers": { shape: "banken", size: 0.2, town: "Frankfurt", off: [-0.16, 0.02] },
   Marienberg: { shape: "marienberg", size: 0.17, town: "Würzburg", off: [-0.42, 0.12] },
   "Deutsches Eck": { shape: "eck", size: 0.13, town: "Koblenz", off: [0.16, -0.12] },
+  "Bala Hissar": { shape: "balahissar", size: 0.17, town: "Kabul", off: [0.16, 0.16], turn: 0.3 },
+  "Tajbeg Palace": { shape: "tajbeg", size: 0.12, town: "Kabul", off: [-0.42, 0.42] },
+  "Citadel of Herat": { shape: "ikhtiyar", size: 0.16, town: "Herat", off: [-0.06, -0.14] },
+  "Musalla of Herat": { shape: "musalla", size: 0.15, town: "Herat", off: [-0.12, -0.5] },
+  "Blue Mosque": { shape: "blueshrine", size: 0.17, town: "Mazar-i-Sharif", off: [0.02, 0.02] },
+  "Salang Tunnel": { shape: "tunnel", size: 0.24, apart: 0.04 },
+  "Buddhas of Bamyan": { shape: "bamyancliff", size: 0.2, apart: 0.05 },
   "Kuwait Towers": { shape: "towers", size: 0.2, apart: 0.06 },
   "Telecom tower": { shape: "shaft", size: 0.17 },
   "Ziggurat of Ur": { shape: "ziggurat", size: 0.24, turn: 0.7 },

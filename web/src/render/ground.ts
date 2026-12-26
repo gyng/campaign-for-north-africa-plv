@@ -150,7 +150,14 @@ export class Ground {
       const { smoothstep } = THREE.MathUtils;
       // It melts from below.
       const line = green.snowline + 0.75 * smoothstep(day, 30, 90);
-      this.uniforms.caps.value.set(line, 1 - smoothstep(day, ...(green.thaw ?? [95, 120])));
+      const lies = Math.max(
+        1 - smoothstep(day, ...(green.thaw ?? [95, 120])),
+        green.falls ? smoothstep(day, ...green.falls) : 0,
+      );
+      // On the highest mountains some never goes.
+      if (green.firn)
+        this.uniforms.caps.value.set(THREE.MathUtils.lerp(green.firn, Math.min(line, green.firn), lies), 1);
+      else this.uniforms.caps.value.set(line, lies);
     }
     if (green?.leaves) {
       const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;

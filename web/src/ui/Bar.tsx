@@ -23,7 +23,7 @@ import {
   VolumeX,
   Wind,
 } from "lucide-react";
-import { DAYS, SKIES, SKY_ABOUT, clock, date, days, period, weatherNow } from "../data/words.ts";
+import { DAYS, SKIES, SKY_ABOUT, clock, date, days, period, seasonal, weatherNow } from "../data/words.ts";
 import { isWild } from "../data/wild.ts";
 import { frosty } from "../data/look.ts";
 import { FULL, PACES } from "../sim/session.ts";
@@ -61,6 +61,9 @@ export function When() {
   );
 }
 
+/** How long a day takes, or a season in a war of many years. */
+const takes = (stageSecs: number) =>
+  `${seasonal() ? "A season" : "One day"} takes about ${Math.max(1, Math.round((stageSecs * (seasonal() ? 90 : 1)) / DAYS))} seconds`;
 const paceName = (n: number) => (n === FULL ? "Max" : `${n}×`);
 
 export function Tools() {
@@ -82,10 +85,7 @@ export function Tools() {
           >
             {paused ? <Play /> : <Pause />}
           </Icon>
-          <Tip
-            text={`Speed. One day takes about ${Math.round(session.catalog.stageSecs / DAYS)} seconds at 1×.`}
-            keys="− +"
-          >
+          <Tip text={`Speed. ${takes(session.catalog.stageSecs)} at 1×.`} keys="− +">
             <button
               className="icon speed"
               aria-label={`Speed ${speed} times`}
@@ -100,9 +100,7 @@ export function Tools() {
                 key={n}
                 keys="− +"
                 text={
-                  n === FULL
-                    ? "As fast as this computer can."
-                    : `One day takes about ${Math.max(1, Math.round(session.catalog.stageSecs / DAYS / n))} seconds.`
+                  n === FULL ? "As fast as this computer can." : `${takes(session.catalog.stageSecs / n)}.`
                 }
               >
                 <button role="radio" aria-checked={speed === n} onClick={() => session.setSpeed(n)}>

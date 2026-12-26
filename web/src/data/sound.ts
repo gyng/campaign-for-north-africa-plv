@@ -175,6 +175,8 @@ export const LAND: Record<
   peat: { day: { wind: 0.9 }, night: { wind: 0.8 }, rain: "rain" },
   bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain", bell: true },
   stony: { day: { river: 0.25, wind: 0.4 }, night: { night: 0.4, river: 0.25 }, rain: "rain", bell: true },
+  // Wind, and the streams that come down from the snow.
+  hindukush: { day: { wind: 0.6, river: 0.2 }, night: { wind: 0.5, night: 0.3 }, rain: "rain" },
   aegean: { day: { river: 0.3, wind: 0.5 }, night: { night: 0.7, river: 0.3 }, rain: "rain", bell: true },
   wheatbelt: { day: { wind: 0.7 }, night: { wind: 0.3, night: 0.9 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },

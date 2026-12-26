@@ -130,6 +130,9 @@
   font-size: 13px;
   text-align: center;
 }
+.weeks.months button {
+  grid-template-columns: 44px repeat(3, 1fr);
+}
 .weeks button:hover {
   background: #fff4dc14;
 }

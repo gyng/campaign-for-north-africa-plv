@@ -15,6 +15,7 @@ export const NATION = {
   argentine: "#6fa3cf",
   grenadian: "#c98a3c",
   iraqi: "#a8874e",
+  mujahideen: "#7a9a72",
   emu: "#8b7355",
 } as const;
 /** Those with a look, tools and counters of their own. */
@@ -34,8 +35,12 @@ export const COUNTER = {
   argentine: { base: "#93bfe0", box: "#eef5fa", wood: "#33608a" },
   grenadian: { base: "#dfa65a", box: "#f7e8cb", wood: "#7a4a1a" },
   iraqi: { base: "#c8a86c", box: "#f3e8cc", wood: "#5f4a22" },
+  mujahideen: { base: "#a9bf95", box: "#e9f0dd", wood: "#445a38" },
   emu: { base: "#b39a78", box: "#ece2d0", wood: "#4a3a28" },
 } as const;
+/** A bar in the colours of the counters of both sides, so many per cent of it in those of the first. */
+export const shares = ([a, b]: readonly [Nation, Nation], percent: number) =>
+  `linear-gradient(90deg, ${COUNTER[a].base} ${percent}%, ${COUNTER[b].base} 0)`;
 /** Grease pencil for arrows on the map. */
 export const PENCIL = { move: ["#1f4e79", "#a32a18"], attack: "#c8200f", plan: "#fff4dc" };
 /** Inks of the paper map, after the War Office sheets of 1938 to 1943. */
@@ -72,6 +77,7 @@ export const PAINT: Record<Nation, string> = {
   argentine: "#5b6244",
   grenadian: "#5f6b45",
   iraqi: "#b9a06b",
+  mujahideen: "#7d7a62",
   emu: "#5b4a3a",
 };
 export const UNIFORM: Record<Nation, string> = {
@@ -88,6 +94,7 @@ export const UNIFORM: Record<Nation, string> = {
   argentine: "#6e7650",
   grenadian: "#747a50",
   iraqi: "#85805a",
+  mujahideen: "#a3937a",
   emu: "#5b4a3a",
 };
 export const CAMO = {
@@ -108,6 +115,8 @@ export type Dress = Clothes & {
   later?: Clothes & { from: string };
   /** Peoples whose flag had another form by then. */
   flags?: Record<string, string>;
+  /** Flags that changed while the war went on, the first change first. */
+  dated?: { from: string; flags: Record<string, string> }[];
 };
 export const FLAGS: Record<string, string> = {};
 const wear = ({ paint, uniform, camo }: Clothes) => {
@@ -130,8 +139,16 @@ export function dress(look: string, key: string) {
   Object.assign(FLAGS, DRESS[key]?.flags);
   first = { paint: { ...PAINT }, uniform: { ...UNIFORM }, camo: { ...CAMO } };
 }
-/** Coats that a day of the war changes. */
+/** The flags of a war on a day of it. */
+export const flagsOn = (key: string, day: string): Record<string, string> =>
+  Object.assign(
+    {},
+    DRESS[key]?.flags,
+    ...(DRESS[key]?.dated ?? []).filter((d) => day >= d.from).map((d) => d.flags),
+  );
+/** Coats and flags that a day of the war changes. */
 export function season(key: string, day: string) {
+  if (DRESS[key]?.dated) Object.assign(FLAGS, flagsOn(key, day));
   const later = DRESS[key]?.later;
   const now = !!later && day >= later.from;
   if (now !== worn) wear(now ? later : first);
@@ -154,6 +171,9 @@ export function tell(key: string) {
   globalThis.document?.documentElement?.classList.toggle("swapped", swap);
 }
 
+/** The colour of a side, out of a pair where the blue one comes first. */
+export const sided = <T>(pair: readonly T[], side: number) => pair[swapped ? 1 - side : side];
+
 /** What a country looks like, and which sounds fit there. A theatre says which it is. */
 export type Look =
   | "desert"
@@ -175,7 +195,8 @@ export type Look =
   | "rhineland"
   | "wheatbelt"
   | "stony"
-  | "aegean";
+  | "aegean"
+  | "hindukush";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -280,6 +301,9 @@ export type Green = {
   snowline?: number;
   /** The days of the year in which that snow begins to go and is gone, if not in April. */
   thaw?: [from: number, to: number];
+  /** The days in which it falls again, where a war sees more than one winter, and the height above which it never goes. */
+  falls?: [from: number, to: number];
+  firn?: number;
   /** The share of the usual palms by the sea and in the towns. */
   palms?: number;
   /** The days of the year in which the trees come into leaf, in a war that begins in winter. Until then twigs are bare. */
@@ -307,7 +331,7 @@ export const landOf = ({ key, look }: { key: string; look: Look }): Country =>
 /** Whether a country is a desert, with rivers or without. */
 export const isDesert = (look: Look) => look === "desert" || look === "gravel";
 /** Whether a storm there is hard frost, and not sand. */
-export const frosty = (look: Look) => !!COUNTRY[look].green?.seasons;
+export const frosty = (look: Look) => !!COUNTRY[look].green?.seasons || look === "hindukush";
 /** Snow, leaves that have turned, stubble, and twigs in winter. */
 export const SEASON = { snow: "#e8eef2", turned: "#d9a03c", stubble: "#c9b27a", bare: "#75695a" } as const;
 export const SKY = {

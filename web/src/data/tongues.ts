@@ -2,6 +2,7 @@
 // Each has its English beside it, for the reader who asks. The slogans marked "real" hung on walls in those years.
 import type { Style } from "./paper.ts";
 import { NOTICES_1931 } from "./thirties.ts";
+import { seasonal } from "./words.ts";
 
 /** Text in the paper's language and in English, or only in English. */
 export type Words = string | readonly [own: string, english: string];
@@ -37,7 +38,7 @@ const ENGLISH: Fixed = {
   censor: "Passed by the censor.",
   withheld: "Photograph withheld by the censor.",
   small: "Small advertisements",
-  number: (n) => `Year 1, No. ${n}`,
+  number: (n) => (seasonal() ? `No. ${n}` : `Year 1, No. ${n}`),
 };
 const NUMERALS = "〇一二三四五六七八九";
 /** A number under 100 as it was written in upright text. */

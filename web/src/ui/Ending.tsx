@@ -71,7 +71,7 @@ function fought(session: Session, { fight, x, z }: Entry) {
 }
 
 /** Campaigns where the result also asks how many were lost. */
-const LOSSES_COUNT = ["grenada", "iwo"];
+const LOSSES_COUNT = ["grenada", "iwo", "afghan"];
 
 export function Ending({ start, leave }: { start: Start; leave: () => void }) {
   const { session, log, apm, duel } = useDesk();
@@ -142,6 +142,13 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
             : "None of your units are left."}
           {apm.orders > 0 && ` You gave ${apm.orders} orders, ${apm.mean} actions a minute.`}
         </p>
+        {hud.mood >= 0 && (
+          <p>
+            {percent(hud.mood)} of the people are for {sideName(0)}, and {percent(hud.patience)} of the
+            patience at home is left. The army from abroad lost about{" "}
+            {(Math.round((hud.menLost * scene.men) / 100) * 100).toLocaleString("en-GB")} men.
+          </p>
+        )}
         {session.cheats.used && <p className="dim">The dev menu was used in this war.</p>}
         {longest && <p className="dim">{fought(session, longest)}</p>}
       </div>

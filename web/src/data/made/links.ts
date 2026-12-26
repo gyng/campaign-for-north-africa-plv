@@ -1,6 +1,13 @@
 // Made by tools/pages.mjs from data/*/page/links.toml. Change that file, not this one.
 
 export const UNIT_PAGES: Record<string, string> = {
+  "108th Motor Rifle Division": "108th Motor Rifle Division",
+  "5th Guards Motor Rifle Division": "5th Guards Motor Rifle Division",
+  "201st Motor Rifle Division": "201st Guards Military Base",
+  "103rd Guards Airborne Division": "103rd Guards Airborne Division",
+  "345th Guards Parachute Regiment": "345th Guards Air Assault Regiment",
+  "56th Guards Air Assault Brigade": "56th Guards Air Assault Regiment",
+  "22nd Special Forces Brigade": "22nd Guards Spetsnaz Brigade",
   "5th Light Division": "21st Panzer Division",
   "21st Panzer Division": "21st Panzer Division",
   "15th Panzer Division": "15th Panzer Division",
@@ -939,6 +946,20 @@ export const UNIT_PAGES: Record<string, string> = {
 };
 
 export const PERSON_PAGES: Record<string, string> = {
+  "Boris Gromov": "Boris Gromov",
+  "Igor Rodionov": "Igor Rodionov",
+  "Viktor Dubynin": "Viktor Dubynin",
+  "Pavel Grachev": "Pavel Grachev",
+  "Lev Rokhlin": "Lev Rokhlin",
+  "Abdul Rashid Dostum": "Abdul Rashid Dostum",
+  "Ahmad Shah Massoud": "Ahmad Shah Massoud",
+  "Ismail Khan": "Ismail Khan",
+  "Mullah Naqibullah": "Mullah Naqibullah",
+  "Sayyid Ali Beheshti": "Sayyid Ali Beheshti",
+  "Amin Wardak": "Amin Wardak",
+  "Jalaluddin Haqqani": "Jalaluddin Haqqani",
+  "Abdul Qadeer": "Haji Abdul Qadeer",
+  "Abdul Haq": "Haji Abdul Haq",
   "Erwin Rommel": "Erwin Rommel",
   "Johannes Streich": "Johannes Streich",
   "Ettore Baldassarre": "Ettore Baldassarre",
@@ -1489,6 +1510,10 @@ export const PERSON_PAGES: Record<string, string> = {
 };
 
 export const TANK_PAGES: Record<string, string> = {
+  "BMP-1 and T-62": "BMP-1",
+  "BMP-2 and T-62M": "BMP-2",
+  "BMD-1": "BMD-1",
+  "T-54, T-55 and T-62": "T-54/T-55",
   "Panzer III and IV": "Panzer III",
   "Long Panzer III and IV": "Panzer IV",
   "M13/40": "Fiat M13/40",
@@ -1566,6 +1591,7 @@ export const TANK_PAGES: Record<string, string> = {
 };
 
 export const WAR_PAGES: Record<string, string> = {
+  "afghan": "Soviet–Afghan War",
   "race": "Operation Sonnenblume",
   "compass": "Operation Compass",
   "crusader": "Operation Crusader",
@@ -1603,6 +1629,10 @@ export const WAR_PAGES: Record<string, string> = {
 };
 
 export const TOWN_PAGES: Record<string, string> = {
+  "Salang Pass": "Salang Pass",
+  "Bagram": "Bagram Airfield",
+  "Zhawar": "Battles of Zhawar",
+  "Sharafat Koh": "Lor Koh",
   "Nofilia": "Nofaliya",
   "El Agheila": "El Agheila",
   "Mersa Brega": "Brega",

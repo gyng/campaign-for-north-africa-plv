@@ -31,8 +31,11 @@ const ALONE = [
   "syrian",
   "saudi",
   "kuwaiti",
+  "afghan",
+  "afghan1980",
+  "afghan1987",
 ] as const;
-type Army = Nation | (typeof ALONE)[number];
+type Army = Nation | (typeof ALONE)[number] | "sovietlate";
 /** What lies behind the marks: the German braid, and the zigzag of an Italian or a Polish general. */
 const GROUND: Partial<Record<Army, "braid" | "zigzag" | "tab">> = {
   german: "braid",
@@ -86,6 +89,14 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
     "Army General": stars(5),
     "Marshal of the Soviet Union": ["marshal"],
   },
+  // From 1943 on the shoulder, and here as in the 1980s.
+  sovietlate: {
+    "Lieutenant Colonel": stars(2),
+    Colonel: stars(3),
+    "Major General": stars(1),
+    "Lieutenant General": stars(2),
+    "Colonel General": stars(3),
+  },
   commonwealth: {
     "Lieutenant Colonel": ["crown", ...pips(1)],
     Brigadier: ["crown", ...pips(3)],
@@ -128,6 +139,12 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   grenadian: {},
   // Eagles, stars and crossed swords, which we have not drawn.
   iraqi: {},
+  // The fronts of the resistance had leaders and no ranks. The badges of the army in Kabul changed with its flag, and we have
+  // not drawn them.
+  mujahideen: {},
+  afghan: {},
+  afghan1980: {},
+  afghan1987: {},
   // The leader of a mob has black plumes. It needs no other mark.
   emu: {},
   // Nobody in the war of 1985 has a name, and so nobody has a rank.

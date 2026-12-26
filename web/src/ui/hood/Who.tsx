@@ -5,7 +5,7 @@ import { useDesk } from "../desk.ts";
 import { signFor } from "../sign.ts";
 
 export function Pennant({ side }: { side: number }) {
-  const { flags } = useDesk().session.theatre;
+  const { flags } = useDesk().session;
   return <img className="pennant" src={`./flags/${flags[side]}.webp`} alt={SIDES[side]} />;
 }
 

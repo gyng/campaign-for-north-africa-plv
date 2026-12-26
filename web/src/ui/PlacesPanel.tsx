@@ -1,6 +1,6 @@
 // Places worth a look: fights, what your general wants, towns, and sights. A click goes there.
 import { useState } from "react";
-import { days, nearest, percent } from "../data/words.ts";
+import { days, nearest, percent, sideName } from "../data/words.ts";
 import { townPage } from "../data/wiki.ts";
 import { type Desk, useDesk } from "./desk.ts";
 import { Pennant } from "./hood/Who.tsx";
@@ -111,6 +111,20 @@ function towns(desk: Desk): Row[] {
     })
     .toSorted((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
 }
+/** Whom the people of each district are for, those who are most against the first side at the top. */
+function people(desk: Desk): Row[] {
+  const { catalog, things } = desk.session;
+  return things
+    .filter((t) => catalog.things[t.kind] === "district")
+    .toSorted((a, b) => a.a - b.a)
+    .map((t) => ({
+      key: `p${t.b}`,
+      name: catalog.districts[t.b].name,
+      about: `${percent(t.a)} for ${sideName(0)}`,
+      side: t.a >= 0.5 ? 0 : 1,
+      go: () => desk.goTo(t.x, t.z, 30),
+    }));
+}
 /** Regions, seas and hills that the map names, and what lies on the table beside it. */
 function sights(desk: Desk): Row[] {
   const { names } = desk.session.catalog;
@@ -155,6 +169,7 @@ export function PlacesPanel() {
       {kind === 1 && !going.length && <p className="dim">Nothing is going on that you can see.</p>}
       {show(2) && <List title="Towns" rows={towns(desk)} />}
       {show(3) && <List title="Works" rows={works(desk)} />}
+      {show(2) && <List title="People" rows={people(desk)} />}
       {show(4) && <List title="Sights" rows={sights(desk)} />}
     </section>
   );

@@ -341,6 +341,10 @@ export function toolsFor(host: Host): Tool[] {
         ? "You are watching both sides."
         : `You are ${sideName(side)}. Goal: ${scene.goal[side]}.`,
     ];
+    if (hud.mood >= 0)
+      out.push(
+        `${Math.round(hud.mood * 100)}% of the people are for ${sideName(0)}. ${Math.round(hud.patience * 100)}% of the patience at home is left.`,
+      );
     if (session.over) {
       const { title, about } = ending(session);
       out.push(`THE WAR IS OVER. ${title}: ${about}`);
@@ -395,6 +399,11 @@ export function toolsFor(host: Host): Tool[] {
         ...session.things
           .filter((t) => kind(t) === "broken")
           .map((t) => `- the bridge ${where(t.hex)} is blown up`),
+        ...session.things
+          .filter((t) => kind(t) === "district")
+          .map(
+            (t) => `- people of ${catalog.districts[t.b].name}: ${Math.round(t.a * 100)}% for ${sideName(0)}`,
+          ),
         ...[...session.squadrons.values()].map(
           (s) =>
             `- ${s.side === side ? "your" : "enemy"} squadron ${catalog.squadrons[s.row].name} ${where(s.hex)}, ${Math.round(s.hull * 100)}% afloat`,

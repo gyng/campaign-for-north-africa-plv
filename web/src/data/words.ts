@@ -92,6 +92,14 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "Little lands on the beaches, and new units wait at sea. Roads are slow. Two in five aircraft stay down.",
     ],
   },
+  hindukush: {
+    names: ["Clear", "Hot", "Snow", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "The passes are deep in snow. Movement is slow, and two in five aircraft stay down.",
+      "Roads are slow, and two in five aircraft stay down.",
+    ],
+  },
   maple: {
     names: ["Clear", "Heat wave", "Gale", "Rain"],
     about: [
@@ -246,9 +254,11 @@ export function dayName(from: string, day: number, how: Intl.DateTimeFormatOptio
   const at = new Date(Date.parse(from) + day * 86400000);
   return at.toLocaleDateString("en-GB", { ...how, timeZone: "UTC" });
 }
-/** What a newspaper tells of, and what is called the latest: a week, or a day in a war that is over in one. */
-export const period = () => (DAYS < 1 ? "day" : "week");
-export const periodDays = () => (DAYS < 1 ? 1 : 7);
+/** Whether a stage is a season, in a war of many years. */
+export const seasonal = () => DAYS > 60;
+/** What a newspaper tells of, and what is called the latest: a week, a day in a war that is over in one, or a season in one of years. */
+export const period = () => (seasonal() ? "season" : DAYS < 1 ? "day" : "week");
+export const periodDays = () => (seasonal() ? DAYS : DAYS < 1 ? 1 : 7);
 export const tons = (v: number) =>
   v >= 9950 ? `${Math.round(v / 1000)}k t` : `${(Math.round(v / 10) * 10).toLocaleString("en-GB")} t`;
 export const percent = (v: number) => `${Math.round(v * 100)}%`;

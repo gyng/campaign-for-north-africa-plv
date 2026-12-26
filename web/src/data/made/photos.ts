@@ -2,6 +2,13 @@
 import type { Photo } from "../people.ts";
 
 export const PHOTOS: Record<string, Photo> = {
+  "Boris Gromov": {"file":"gromov.webp","credit":"Mikhail Evstafiev, 1989 or later","licence":"CC BY-SA 2.5","source":"https://commons.wikimedia.org/wiki/File:Evstafiev-general-gromov.jpg"},
+  "Pavel Grachev": {"file":"grachev.webp","credit":"Mikhail Evstafiev, 1994","licence":"CC BY-SA 3.0","source":"https://commons.wikimedia.org/wiki/File:Evstafiev-pavel-grachev-1994w.jpg"},
+  "Lev Rokhlin": {"file":"rokhlin.webp","credit":"Press office of the State Duma, 1996","licence":"CC BY 4.0","source":"https://commons.wikimedia.org/wiki/File:Lev_Rokhlin_in_1996.jpg"},
+  "Abdul Rashid Dostum": {"file":"dostum.webp","credit":"U.S. State Department, 2014","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Abdul_Rashid_Dostum_in_September_2014.jpg"},
+  "Ismail Khan": {"file":"ismailkhan.webp","credit":"Linda D. Kozaryn, U.S. Department of Defense","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Ismail_Khan_01.jpg"},
+  "Abdul Haq": {"file":"abdulhaq.webp","credit":"Afghan27, Wikimedia Commons","licence":"CC0","source":"https://commons.wikimedia.org/wiki/File:AbdulhaqAmin1.jpg"},
+  "Amin Wardak": {"file":"aminwardak.webp","credit":"Afghan27, Wikimedia Commons","licence":"CC0","source":"https://commons.wikimedia.org/wiki/File:AbdulhaqAmin1.jpg"},
   "Bernard Montgomery": {"file":"montgomery.webp","credit":"Edward Malindine (attributed) / Imperial War Museums, TR 1036","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:General_Sir_Bernard_Montgomery_in_England,_1943_TR1036_(cropped).jpg"},
   "Claude Auchinleck": {"file":"auchinleck.webp","credit":"Cecil Beaton / Imperial War Museums","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Claude_Auchinleck_Cecil_Beaton_photo.jpg"},
   "Harold Alexander": {"file":"alexander.webp","credit":"Trievnor, Royal Air Force / Imperial War Museums, CNA 1074","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:General_Alexander,_Deputy_Commander-in-Chief_Allied_Forces_in_North_Africa,_discussing_future_operations_with_the_Supreme_Commander,_General_Eisenhower,_in_Tunisia,_26_July_1943._CNA1074.jpg"},

@@ -122,6 +122,10 @@ export type Catalog = {
   happenings: { tell: string; head: string; scenario: number; good: number; placed: boolean }[];
   /** Guerrillas. `stage` is when they begin. */
   bands: { key: string; name: string; side: number; stage: number; scenario: number }[];
+  /** Parts of the country whose people take a side. `people` is how many live there, by share. */
+  districts: { key: string; name: string; people: number; scenario: number }[];
+  /** The side whose country at home grows tired of the war, or -1. */
+  patience: number;
   squadrons: {
     key: string;
     name: string;

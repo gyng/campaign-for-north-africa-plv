@@ -356,7 +356,7 @@ export function Paper() {
   const head = masthead(session);
   const { style } = head;
   const [previous, following] =
-    period() === "day" ? ["The day before", "The day after"] : ["Last week", "Next week"];
+    period() === "day" ? ["The day before", "The day after"] : [`Last ${period()}`, `Next ${period()}`];
   const { pressed } = desk.settings;
   const english = pressed === "english";
   const foreign = !LANG[style].startsWith("en");
@@ -597,7 +597,7 @@ export function Paper() {
       : []),
     <article key="sums" data-face={0} data-plain={plain?.sums.map(([what, n]) => `${what}: ${n}`).join(". ")}>
       <h3>
-        <Say>{period() === "day" ? "The day in figures" : own.figures}</Say>
+        <Say>{period() === "week" ? own.figures : `The ${period()} in figures`}</Say>
       </h3>
       <dl>
         {page.sums.map(([what, n]) => (

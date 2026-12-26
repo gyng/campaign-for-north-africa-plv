@@ -1,13 +1,12 @@
 // Whose ground each hex is, as far as you know, and what has changed hands in the last week.
+import { seasonal } from "../data/words.ts";
 import { Grid } from "./hex.ts";
 import type { Session } from "./session.ts";
 
 /** Hexes from a town, dump or unit at which its side no longer holds the ground. */
 const HOLD = { town: 9, dump: 5, unit: 7 };
-/** Looks in a stage, and stages that a change is remembered: seven days. */
+/** Looks in a stage, and stages that a change is remembered: seven days, or one season where a stage is a season. */
 const [LOOKS, STAGES] = [2, 3];
-/** Square kilometres in a hex: they lie 8 km apart. */
-const AREA = 8 * 8 * Math.sqrt(0.75);
 
 type Spot = { x: number; z: number; side: number };
 /** Whoever and whatever holds ground. */
@@ -45,7 +44,7 @@ export class Territory {
   keep() {
     this.look();
     this.past.push(this.side.slice());
-    if (this.past.length > LOOKS * STAGES + 1) this.past.shift();
+    if (this.past.length > LOOKS * (seasonal() ? 1 : STAGES) + 1) this.past.shift();
   }
   /** Every hex goes to the side with the nearest hold on it, now or in a film of the war. */
   look(now: Holders = this.session) {
@@ -66,7 +65,7 @@ export class Territory {
   area(side: number) {
     let n = 0;
     for (let h = 0; h < this.side.length; h++) if (this.side[h] === side && this.taken(h)) n++;
-    return n * AREA;
+    return n * this.session.catalog.hexKm ** 2 * Math.sqrt(0.75);
   }
   private spread(x: number, z: number, whose: number, reach: number) {
     const { grid, side, best } = this;
