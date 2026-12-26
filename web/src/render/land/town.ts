@@ -12,6 +12,7 @@ import { EAST } from "./east.ts";
 import { COARSE, EDGE, type Point } from "./frame.ts";
 import { LANDMARKS, MONUMENTS } from "./monuments.ts";
 import { SKETCHES } from "../../data/streets.ts";
+import { type Camps, type StyleName, TOWNSCAPES, type Townscape, within } from "../../data/towns.ts";
 import { type Pattern, Plan, type Street, type Crossing } from "./plan.ts";
 import { along, type Yard } from "./rails.ts";
 import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
@@ -681,121 +682,6 @@ const PLAIN: Style = {
     ["brick", 1],
   ],
 };
-/** Whether a place on the map of the Rhine lies there: north of the Sieg and west of the Harz. */
-const bricks = (x: number, z: number) => z < 38 && x < 45;
-const PITS = /^(essen|dortmund|duisburg|dorsten|hamm)$/;
-const TIMBER = /^(lisieux|vimoutiers|pontleveque|bernay|troarn|laigle|mortagne)$/;
-/** The beaches of 6 June 1944, where nobody had a harbour. The two that got one were towed over: see render/mulberry.ts. */
-export const BEACHES = /^(utah|omaha|arromanches|courseulles|ouistreham)$/;
-/** Places on the Falklands where nobody lived. The hills among them have only rocks on top. */
-const HILLS = /^(sapper|wireless|tumbledown|william|longdon|twosisters|harriet|kent|challenger|fanning)$/;
-const EMPTY = /^(airport|camilla|swan)$/;
-/** What stands at places on Grenada that were not towns: how big, which way it faces, and whether it stands alone. */
-const SITES: Record<string, [what: Building, size: number, turn: number, alone: boolean]> = {
-  salines: ["salines", 0.3, 0.12, true],
-  rupert: ["fortrupert", 0.2, 0.4, true],
-  frederick: ["fortfrederick", 0.2, 1.2, true],
-  govhouse: ["governor", 0.17, -0.5, true],
-  trueblue: ["campus", 0.19, 0.2, true],
-  grandanse: ["campus", 0.19, -0.6, true],
-  calivigny: ["wards", 0.2, 0.3, false],
-  richmond: ["wards", 0.17, 1.4, true],
-};
-/** The airfields of Iwo Jima: how big a strip is and which way it runs. */
-const STRIPS: Record<string, [size: number, turn: number]> = {
-  chidori: [0.26, 0.85],
-  airfieldtwo: [0.26, 0.85],
-  airfieldthree: [0.2, 0.2],
-};
-const VILLAGES = /^(nishi|motoyama|kita|minami|higashi)$/;
-/** The bases of the resistance, and the two great Soviet airfields. */
-const CAVES = /^(zhawar|torabora|jaji|marmul|sharafat|kamdesh)$/;
-const RUNWAYS = /^(bagramfield|shindand)$/;
-/** Places in the desert of 1991 where nobody lived: airfields, oil fields, and names that soldiers gave to empty ground. */
-const AIRFIELDS = /^(jaber|salem|airport|jalibah|tallil)$/;
-const OILFIELDS = /^(burgan|gudair|manaqish|rawdatayn|rumaila|wafra)$/;
-const BARREN = /^(easting|ridge|mutla|cobra|causeway|echo|khanjar|abraq|ruqi|salmi|abdali)$/;
-/** Soviet towns by their keys, in the winter of 1939. The great cities among them keep the look of the rest of Russia. */
-const EASTERN =
-  /^(leningrad|kronstadt|beloostrov|vaskelovo|volkhovstroy|lodeynoye|olonets|vidlitsa|vedlozero|petrozavodsk|medgora|porosozero|reboly|rugozero|kochkoma|soroka|kem|ukhta|voknavolok|kontokki)$/;
-/**
- * How much of the middle of a city had burnt down by November 1945, about. Kagoshima lost 44 percent in one night of June and 93
- * by August, Nobeoka and Oita most of the town, Kumamoto and Fukuoka a fifth but in the middle. The others are estimates.
- */
-const BURNT: Record<string, number> = {
-  Kagoshima: 0.9,
-  Nobeoka: 0.75,
-  Oita: 0.7,
-  Fukuoka: 0.6,
-  Sasebo: 0.6,
-  Kumamoto: 0.55,
-  Miyakonojo: 0.5,
-  Miyazaki: 0.5,
-  Omuta: 0.5,
-  Nagasaki: 0.5,
-  Kurume: 0.4,
-};
-/**
- * How much of the middle of a German town lay in ruins by February 1945, about: nine tenths of the old town of Cologne, nearly all
- * of Jülich and Düren. After the articles of the towns, and an estimate for many. What was bombed later is not in it, and neither are
- * the towns that came through: see the calendar.
- */
-const RUINED: Record<string, number> = {
-  juelich: 0.95,
-  dueren: 0.95,
-  kleve_r: 0.85,
-  emmerich: 0.9,
-  goch_r: 0.7,
-  geldern: 0.5,
-  xanten: 0.3,
-  wesel: 0.6,
-  aachen: 0.6,
-  geilenkirchen: 0.4,
-  heinsberg: 0.5,
-  eschweiler: 0.4,
-  cologne: 0.85,
-  bonn_r: 0.35,
-  koblenz_r: 0.75,
-  mainz_r: 0.65,
-  bitburg: 0.7,
-  pruem: 0.7,
-  trier: 0.4,
-  saarbruecken: 0.6,
-  saarlautern: 0.7,
-  euskirchen: 0.4,
-  krefeld: 0.5,
-  gladbach: 0.55,
-  neuss: 0.35,
-  duesseldorf: 0.55,
-  duisburg: 0.7,
-  essen: 0.75,
-  dortmund: 0.75,
-  wuppertal: 0.55,
-  hamm: 0.6,
-  muenster: 0.7,
-  osnabrueck: 0.6,
-  siegen_r: 0.7,
-  giessen_r: 0.7,
-  frankfurt_r: 0.65,
-  darmstadt_r: 0.8,
-  mannheim: 0.6,
-  ludwigshafen: 0.65,
-  karlsruhe: 0.4,
-  heilbronn: 0.8,
-  aschaffenburg_r: 0.4,
-  nuremberg: 0.7,
-  schweinfurt_r: 0.5,
-  kassel_r: 0.85,
-  hannover: 0.75,
-  braunschweig: 0.75,
-  bremen: 0.6,
-  bielefeld: 0.4,
-  magdeburg: 0.7,
-  leipzig: 0.35,
-  arnhem_r: 0.35,
-  nijmegen_r: 0.3,
-  venlo_r: 0.3,
-};
 /** Houses with walls in colours of their own, which are only a little lighter or darker. */
 const OWN: Building[] = ["machiya", "yashiki", "minka", "kura", "ashes"];
 /** Beside a house. */
@@ -860,8 +746,13 @@ type Size = { w: number; d: number };
 /** A landmark that stands: its size is that of one unit of its model, in hexes. */
 export type Built = { shape: string; x: number; y: number; z: number; turn: number; size: number };
 
-/** Countries with a style of their own on land that they share. */
-const HOME: Partial<Record<string, Style>> = { malaya: MALAYA, island: MALAYA, luzon: LUZON };
+const HOUSES_OF: Record<StyleName, Style> = {
+  malaya: MALAYA,
+  luzon: LUZON,
+  karelia: KARELIA,
+  auge: AUGE,
+  plain: PLAIN,
+};
 export class Planner {
   readonly laid: Laid = new Map();
   /** The side streets of all towns. */
@@ -870,7 +761,10 @@ export class Planner {
   private white = new THREE.Color("#ffffff");
   private style: Style;
   private holy: Building;
-  private theatre: string;
+  /** What the towns of this country have that others do not. */
+  private own: Townscape;
+  /** How most of its towns are built. */
+  private usual: Style;
   /** Where each landmark stands, by its name, and how wide it is from its middle. */
   readonly marks: Marks = new Map();
   /** Where each shape of a landmark stands. */
@@ -882,9 +776,11 @@ export class Planner {
   private sizes = new Map<Building, Size>();
 
   constructor(ground: Ground, theatre: string) {
-    [this.ground, this.theatre] = [ground, theatre];
-    this.style = HOME[theatre] ?? STYLES[ground.land.look];
-    this.holy = theatre === "burma" ? "zedi" : this.style.holy;
+    [this.ground, this.own] = [ground, TOWNSCAPES[theatre] ?? {}];
+    const { style, holy } = this.own;
+    this.usual = style ? HOUSES_OF[style] : STYLES[ground.land.look];
+    this.style = this.usual;
+    this.holy = holy ?? this.style.holy;
   }
   private dry(x: number, z: number) {
     return this.ground.height(x, z) > DRY && this.ground.land.bank(x, z, true) > 0.03;
@@ -969,44 +865,35 @@ export class Planner {
 
   /** Builds one town, and gives back where its ships lie. */
   town(t: TownKind, x: number, z: number, seed: number): Point | null {
-    if (this.theatre === "finland") {
-      this.style = EASTERN.test(t.key) ? KARELIA : STYLES.taiga;
-      this.holy = t.size > 2 && EASTERN.test(t.key) ? "domes" : this.style.holy;
-    }
-    if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
-    if (this.theatre === "rhine") {
-      this.style = bricks(x, z) ? PLAIN : STYLES.rhineland;
-      this.holy = this.style.holy;
-    }
+    const { own } = this;
+    const other = own.others?.find((o) => (o.towns ? o.towns.includes(t.key) : within(o.box, x, z)));
+    this.style = other ? HOUSES_OF[other.style] : this.usual;
+    this.holy = (t.size > 2 && other?.holy) || own.holy || this.style.holy;
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
-    if (this.theatre === "iwo") {
+    if (own.ashen) {
       this.ashen(t, x, z, roll);
       return null;
     }
-    const site = this.theatre === "grenada" ? SITES[t.key] : undefined;
+    const site = own.sites?.[t.key];
     if (site) {
       this.site(site[0], x, z, site[1], site[2]);
       if (site[3]) return null;
     }
-    if (land.look === "hindukush") {
-      if (CAVES.test(t.key)) this.site("caves", x, z, 0.24, roll() * 3);
-      else if (RUNWAYS.test(t.key)) this.site("afghanfield", x + 0.32, z + 0.24, 0.13, 1.3);
-      else if (t.fort > 0) this.site("zastava", x - 0.42, z - 0.3, 0.16, roll() * 3);
-    }
+    if (own.caves?.includes(t.key)) this.site("caves", x, z, 0.24, roll() * 3);
+    else if (own.runways?.includes(t.key)) this.site("afghanfield", x + 0.32, z + 0.24, 0.13, 1.3);
+    else if (own.outposts && t.fort > 0) this.site("zastava", x - 0.42, z - 0.3, 0.16, roll() * 3);
     // On a bare hill there are rocks, if nothing else was built on it.
     if (t.bare)
       return this.kept.some((o) => Math.hypot(o.x - x, o.z - z) < 0.5) ? null : this.summit(x, z, roll);
-    if (land.look === "stony" && t.key === "abbey") return null;
-    if (land.look === "peat" && HILLS.test(t.key)) return this.summit(x, z, roll);
-    if (land.look === "peat" && EMPTY.test(t.key)) return null;
+    if (own.hills?.includes(t.key)) return this.summit(x, z, roll);
+    if (own.empty?.includes(t.key)) return null;
     // The farms and the dams there are drawn by wheat.ts.
     if (land.look === "wheatbelt" && (t.wheat > 0 || t.oasis)) return null;
-    if (land.look === "gravel" && this.camped(t.key, x, z, roll)) return null;
-    const beach = this.theatre === "normandy" && BEACHES.test(t.key);
+    if (own.camps && this.camped(own.camps, t.key, x, z, roll)) return null;
+    const beach = own.beaches?.[t.key];
     if (beach) this.surf(x, z, roll);
-    // Nobody lived behind Utah Beach.
-    if (beach && t.key === "utah") return null;
+    if (beach === "empty") return null;
     // Streets follow the road.
     let street = 0.3 + roll();
     let least = 9;
@@ -1037,16 +924,14 @@ export class Planner {
       this.put(what, px, pz, -street, size);
       plan.fill(px, pz, (Math.max(w, d) / 2) * size + 0.012);
     };
-    // Fort Stotsenburg on Luzon had barracks and a parade ground, and no walls.
-    if (t.name.startsWith("Fort") && this.theatre !== "luzon") middle("fort", 0.17, 0.13);
+    if (t.name.startsWith("Fort") && !own.openForts) middle("fort", 0.17, 0.13);
     if (watered) middle("well", 0.1, 0.11);
     if (t.size >= this.style.from || watered) middle(this.holy, 0.13, 0.1);
     if (t.size > 1 && land.look !== "peat") middle("market", 0.12, 0.13);
-    // The Mannerheim Line had villages in it, and its bunkers stood round them.
-    if (this.theatre === "finland" && t.fort > 0)
+    if (own.bunkers && t.fort > 0)
       for (let k = 0; k < Math.min(t.fort, 3) + 1; k++) middle("bunker", 0.24 + 0.1 * k, 0.13);
     for (const [what, least] of this.style.also ?? []) if (t.size >= least) middle(what, 0.13, 0.095);
-    if (this.theatre === "rhine" && PITS.test(t.key))
+    if (own.pits?.includes(t.key))
       for (let k = 0; k < Math.min(t.size, 3); k++) middle("zeche", 0.3 + 0.12 * k, 0.12);
 
     const free = (px: number, pz: number) => this.dry(px, pz) && land.wayOff(px, pz) > 0.045;
@@ -1076,16 +961,7 @@ export class Planner {
       this.channels.push({ ...c, points: c.points.slice(0, end + 3) });
     }
     if (bay && size > 1) this.sheds(x, z, bay, plan, size);
-    const homes = this.rows(
-      plan,
-      x,
-      z,
-      size,
-      reach,
-      roll,
-      land.look === "island" ? (BURNT[t.name] ?? 0) : this.theatre === "rhine" ? (RUINED[t.key] ?? 0) : 0,
-      sketch?.dense,
-    );
+    const homes = this.rows(plan, x, z, size, reach, roll, own.ruins?.[t.key] ?? 0, sketch?.dense);
     // A street ends at its last house.
     const lived = ([px, pz]: Point) => homes.some(([hx, hz]) => Math.hypot(hx - px, hz - pz) < 0.13);
     for (const s of plan.streets) {
@@ -1102,7 +978,7 @@ export class Planner {
   }
 
   /** What stood where nobody lived, or nothing for a real town. */
-  private camped(key: string, x: number, z: number, roll: () => number) {
+  private camped(camps: Camps, key: string, x: number, z: number, roll: () => number) {
     const free = (px: number, pz: number, r: number) =>
       [0, 1, 2, 3, 4, 5].every((k) => {
         const [qx, qz] = [px + Math.cos(k * 1.047) * r, pz + Math.sin(k * 1.047) * r];
@@ -1118,22 +994,22 @@ export class Planner {
         return;
       }
     };
-    if (AIRFIELDS.test(key)) {
+    if (camps.airfields.includes(key)) {
       const turn = key === "airport" ? 1.1 : 0.4 + roll();
       near("runway", 0.13, 0.36, turn);
       for (let k = 0; k < 7; k++) near("shelter", 0.055, 0.045, turn + (k % 2 ? 0 : Math.PI));
       return true;
     }
-    if (OILFIELDS.test(key)) {
+    if (camps.oilfields.includes(key)) {
       near("tankfarm", 0.15, 0.15);
       for (let k = 0; k < 3; k++) near("gathering", 0.1, 0.08);
       return key !== "wafra";
     }
-    return BARREN.test(key);
+    return camps.barren.includes(key);
   }
   /** What stood on Iwo Jima: strips, bunkers, caves in the hills, and the remains of villages. */
   private ashen(t: TownKind, x: number, z: number, roll: () => number) {
-    const strip = STRIPS[t.key];
+    const strip = this.own.ashen?.strips[t.key];
     if (strip) this.site("ashstrip", x, z, ...strip);
     if (t.key === "sulphur") this.site("sulphurmine", x, z, 0.2, 0.4);
     const near = (what: Building, size: number, out: number, turn: number) => {
@@ -1149,7 +1025,7 @@ export class Planner {
         return;
       }
     };
-    const village = VILLAGES.test(t.key);
+    const village = this.own.ashen?.villages.includes(t.key);
     if (village) for (let k = 0; k < 7; k++) near("levelled", 0.1 + roll() * 0.04, 0.12, roll() * 3);
     // Slits looked down to the beaches in the south, and in the north to the hill next to them.
     for (let k = 0; k < Math.round(t.fort * 2); k++)
@@ -1256,8 +1132,7 @@ export class Planner {
       const shares = size > 2 && edge < 0.36 ? core : size > 1 && edge < 0.66 ? inner : outer;
       // Fire took the middle first, and jumped over some streets.
       const lost = burnt > 0 && edge < 0.35 + burnt * 0.6 && roll() < burnt;
-      // Storehouses were left standing, because they had been built for that.
-      const stump = () => (land.look !== "island" ? "truemmer" : roll() < 0.1 ? "kura" : "ashes");
+      const stump = () => (this.own.stood ? (roll() < 0.1 ? this.own.stood : "ashes") : "truemmer");
       const what = lost ? stump() : pick(shares, roll());
       const scale = HOUSE * (0.86 + roll() * 0.24) * (SIZES[what] ?? 1);
       const { w, d } = this.size(what);
@@ -1386,9 +1261,6 @@ export class Planner {
 
   /** Farms and hamlets on the open land and between the fields. */
   farms() {
-    if (this.theatre === "finland") this.style = STYLES.taiga;
-    if (this.theatre === "normandy") this.style = STYLES.bocage;
-    if (this.theatre === "rhine") this.style = STYLES.rhineland;
     const { land } = this.ground;
     const { green } = land.country;
     if (!green) return;
@@ -1408,9 +1280,8 @@ export class Planner {
       for (let k = 0; k < houses; k++) {
         const [px, pz] = [x + Math.cos(turn + k * 2.2) * 0.12 * k, z + Math.sin(turn + k * 2.2) * 0.12 * k];
         if (!this.dry(px, pz) || !this.dry(px, pz + 0.05) || land.wayOff(px, pz) < 0.1) continue;
-        const timber = this.theatre === "normandy" && x > 36 && z < 32;
-        const flat = this.theatre === "rhine" && bricks(x, z);
-        const what = pick((timber ? AUGE : flat ? PLAIN : this.style).farms, roll());
+        const other = this.own.others?.find((o) => within(o.box, x, z));
+        const what = pick((other ? HOUSES_OF[other.style] : this.usual).farms, roll());
         const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
         this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll(), what));
       }
@@ -1418,7 +1289,7 @@ export class Planner {
   }
   /** Malaya's tin came from ponds in the valleys, with a dredge on each. */
   dredges() {
-    if (this.theatre !== "malaya") return;
+    if (!this.own.dredges) return;
     const { land } = this.ground;
     const roll = dice(1938);
     const { nx, nz, kindB } = land.coarse;

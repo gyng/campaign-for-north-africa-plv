@@ -14,6 +14,18 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.74.2",
+    date: "2026-12-26",
+    title: "Aircraft off the road",
+    summary: "Parked aircraft stand past the last houses, on level ground.",
+    kinds: {
+      Fixed: ["Parked aircraft no longer stand on roads or between houses."],
+      "Under the hood": [
+        "What is special about the towns of each country is now in one table, web/src/data/towns.ts, and other exceptions are in quirks.ts. All maps look as before.",
+      ],
+    },
+  },
+  {
     version: "0.74.1",
     date: "2026-12-26",
     title: "Airfields on telephones",

@@ -1,6 +1,7 @@
 // The border between the two German states as it was in 1985: a ploughed strip ten metres wide, a fence of steel mesh along it, a
 // track for patrols behind that, a second fence further inland, and round watch towers of concrete. All of it is drawn too wide, or
 // nobody would see it. After "Inner German border" in Wikipedia. The page builds it once and does nothing for it in a frame.
+import { quirksOf } from "../data/quirks.ts";
 import * as THREE from "three";
 import type { Session } from "../sim/session.ts";
 import type { Ground } from "./ground.ts";
@@ -18,7 +19,7 @@ export class Fence {
   readonly group = new THREE.Group();
 
   constructor(session: Session, ground: Ground) {
-    if (session.theatre.key !== "fulda") return;
+    if (!quirksOf(session).fence) return;
     const at: number[] = [];
     const tint: number[] = [];
     const c = new THREE.Color();

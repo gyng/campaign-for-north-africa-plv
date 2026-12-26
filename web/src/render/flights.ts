@@ -2,6 +2,7 @@
 // In most campaigns the sim only counts wings, so these are for the eye. In one with airfields they fly from those that the sim has
 // them on, go for the targets that the bombers have, and stand beside the town of their field. Aircraft over a battle seen
 // close up are in raid.ts.
+import { quirksOf } from "../data/quirks.ts";
 import { isWild } from "../data/wild.ts";
 import * as THREE from "three";
 import type { Heard } from "../audio/sound.ts";
@@ -15,17 +16,16 @@ import { Grid } from "../sim/hex.ts";
 import { forceOf } from "../data/forces.ts";
 import { PAINT } from "../data/look.ts";
 import { today } from "../data/words.ts";
-import { WATCHER, type Session } from "../sim/session.ts";
+import { type Airfield, WATCHER, type Session } from "../sim/session.ts";
 import type { Convoys } from "./convoys.ts";
 import { Crowd } from "./crowd.ts";
 import { Dogfight, type Plane, type Pose, type Spot, glide, wrap } from "./dogfight.ts";
 import { airOf } from "./forces.ts";
 import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
+import { townReach } from "./land/bake.ts";
 
 export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as const;
-/** A side that had no aircraft over the land. Nothing flew from Iwo Jima, and the Afghan resistance had none. */
-const NO_WINGS: Partial<Record<string, number>> = { iwo: 1, afghan: 1 };
 /** Transports with supplies for a drop zone are no job of the player's wings. */
 type Job = (typeof JOBS)[number] | "drop";
 /** Seconds between two points of a trail, and how many it has. */
@@ -140,6 +140,8 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
+  /** Where aircraft stand, by the rows of the airfields. */
+  private stands = new Map<number, [number, number] | null>();
   private crowd = new Crowd(90, [
     ...(Object.keys(TIP) as ModelName[]),
     "dakota",
@@ -221,7 +223,7 @@ export class Flights {
     this.fight = null;
     for (const job of JOBS) this.flights.push(grounded(own, job));
     // How the enemy uses their wings is hidden, so only their strikes on what we hold show.
-    if (NO_WINGS[this.session.theatre.key] !== 1 - own) this.flights.push(grounded(1 - own, "strike"));
+    if (quirksOf(this.session).grounded !== 1 - own) this.flights.push(grounded(1 - own, "strike"));
     this.chutes = [];
     for (const side of [0, 1])
       if (side === own || this.session.watching) this.flights.push(grounded(side, "drop"));
@@ -330,21 +332,49 @@ export class Flights {
     const wings = hud[`fly${JOBS.indexOf(job)}` as "fly0"];
     return wings < 0.15 ? 0 : Math.ceil(wings);
   }
+  /** Where aircraft stand beside a town: the nearest dry and level place past its houses that no road crosses, or else a slope. */
+  private apron({ x, z, hex }: Airfield, scale: number): [number, number] | null {
+    const { ground, session } = this;
+    const town = session.towns.findIndex((t) => t.hex === hex);
+    const past = townReach(Math.min(session.catalog.towns[town].size, 4)) * 1.2 + scale * 14;
+    /** How uneven the ground is for all six, or nothing where they cannot stand. */
+    const slope = (px: number, pz: number) => {
+      const spots = [0, 1, 2, 3, 4, 5].map((i) => [
+        px + ((i % 3) - 1) * scale * 16,
+        pz + (i > 2 ? scale * 15 : 0),
+      ]);
+      const high = spots.map(([a, b]) => ground.height(a, b));
+      const free = spots.every(([a, b]) => ground.land.wayOff(a, b) > scale * 9);
+      return free && Math.min(...high) > 0.001 ? Math.max(...high) - Math.min(...high) : Infinity;
+    };
+    let [best, least]: [[number, number] | null, number] = [null, 9];
+    for (let k = 0; k < 48; k++) {
+      // Round the town from the south-east on, and then further out.
+      const [turn, off] = [0.9 + (k % 16) * 0.393, past + Math.floor(k / 16) * 0.18];
+      const at: [number, number] = [x + Math.cos(turn) * off, z + Math.sin(turn) * off];
+      const steep = slope(...at);
+      if (steep < least) [best, least] = [at, steep];
+      if (steep < scale * 4) break;
+    }
+    return best && [best[0] - scale * 16, best[1]];
+  }
   /** Some of those on each field, in two rows beside its town. */
   private park(scale: number) {
     const { session, ground, at, crowd } = this;
     const { theatre } = session;
     for (const f of session.airfields) {
       if (f.hex < 0) continue;
+      let stand = this.stands.get(f.row);
+      if (stand === undefined) this.stands.set(f.row, (stand = this.apron(f, scale)));
+      if (!stand) continue;
       const kinds = airOf(theatre.nations[f.side], theatre, today(session));
       const row = [
         ...Array<ModelName>(Math.min(Math.ceil(f.fighters / EACH), PARKED / 2)).fill(kinds.fighter),
         ...Array<ModelName>(Math.min(Math.ceil(f.bombers / EACH), PARKED / 2)).fill(kinds.bomber),
       ];
       row.forEach((model, i) => {
-        const [x, z] = [f.x + 0.42 + (i % 3) * scale * 16, f.z + 0.52 + (i > 2 ? scale * 15 : 0)];
+        const [x, z] = [stand[0] + (i % 3) * scale * 16, stand[1] + (i > 2 ? scale * 15 : 0)];
         const y = ground.height(x, z);
-        if (y <= 0.001) return;
         at.position.set(x, y + scale * 1.2, z);
         at.rotation.set(0, 1.2, 0);
         at.scale.setScalar(scale);

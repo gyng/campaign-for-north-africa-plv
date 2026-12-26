@@ -1,4 +1,5 @@
 // Cards for what is neither a unit nor a dump: towns, fights and truck columns.
+import { quirksOf } from "../data/quirks.ts";
 import { SIDES, mention, percent, sideName, tons } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { townPage } from "../data/wiki.ts";
@@ -48,8 +49,7 @@ function Town({ id }: { id: number }) {
   const linked = tunnels.pairs
     .filter((p) => p.includes(id))
     .map(([a, b]) => session.catalog.towns[a === id ? b : a].name);
-  // Iwo Jima has no wells. The garrison lived on rain.
-  const store = session.theatre.key === "iwo" ? "Cistern" : "Well";
+  const store = quirksOf(session).water ?? "Well";
   const seen = session.watching || t.side === session.side || session.sight[t.hex] > 0;
   return (
     <section className="card">

@@ -1,5 +1,6 @@
 // Trains. Supply trains go between the place where a side's goods come in and each railhead that they feed, and a unit
 // that the sim has put on a train rides on one of its own. Only what the player may see is here: `session` has no more.
+import { quirksOf } from "../data/quirks.ts";
 import * as THREE from "three";
 import type { Noise } from "../data/sound.ts";
 import { isDesert } from "../data/look.ts";
@@ -26,8 +27,6 @@ const REACH = 34;
 const IRON = new Set<Car>(["engine", "tender", "tanker", "panzer"]);
 /** The most of any one kind of wagon. */
 const MOST = 260;
-/** Steam engines arrived in Egypt from Britain by then. */
-const EIGHTS = Date.UTC(1941, 11, 1);
 const SUPPLY: Car[] = ["stores", "van", "tanker", "van", "stores", "coal", "van"];
 const EMPTY: Car[] = ["flat", "van", "tanker", "van", "flat", "open", "van"];
 
@@ -97,7 +96,7 @@ export class Trains {
 
   /** The engines and wagons of a side, made when its first train runs. */
   private fleet(side: number): Fleet {
-    const early = this.key === "africa" && side === 1 && this.today() < EIGHTS;
+    const early = side === 1 && this.today() < (quirksOf(this.session).steam ?? 0);
     const name = `${side}${early}`;
     let fleet = this.fleets.get(name);
     if (!fleet) {

@@ -1,4 +1,5 @@
 // The scene: puts the map, the armies and the light together, and draws them.
+import { quirksOf } from "../data/quirks.ts";
 import type { Layer } from "../data/layers.ts";
 import { Paint } from "../sim/paint.ts";
 import * as THREE from "three";
@@ -247,10 +248,10 @@ export class World {
 
   /** The sky as it is drawn. A storm by the sea is rain, not dust. */
   private get now() {
-    const { hud, theatre } = this.desk.session;
+    const { hud } = this.desk.session;
     // The weather of the last day has nothing to say about the days before it.
     if (this.desk.reel) return 0;
-    return theatre.look === "island" && hud.sky === STORM ? RAIN : hud.sky;
+    return quirksOf(this.desk.session).wet && hud.sky === STORM ? RAIN : hud.sky;
   }
   private light(dt: number) {
     const { theatre } = this.desk.session;

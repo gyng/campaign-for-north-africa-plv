@@ -1,5 +1,6 @@
 // One war. Everything the player does goes through `send`, which logs it, so the seed and the log
 // rebuild the war after a hot swap or from a save.
+import { quirksOf } from "../data/quirks.ts";
 import { FLAGS } from "../data/look.ts";
 import { DRESS } from "../data/made/look.ts";
 import { settle } from "../data/words.ts";
@@ -956,8 +957,7 @@ export class Session {
     let next = 0;
     for (let i = 0; i < e.length; i += 6) {
       let type = catalog.events[e[i]];
-      // On Iwo Jima about one man in a hundred was taken prisoner, and no Japanese unit gave up as a whole.
-      if (type === "surrendered" && this.theatre.key === "iwo" && e[i + 4] === 1) type = "destroyed";
+      if (type === "surrendered" && e[i + 4] === 1 && quirksOf(this).last) type = "destroyed";
       this.onEvent({
         type,
         x: e[i + 1],

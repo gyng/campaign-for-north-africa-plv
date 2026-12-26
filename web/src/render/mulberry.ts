@@ -1,11 +1,10 @@
 // Harbours that were towed over the sea in pieces, off beaches where nobody had one. See `mulberry` in land/bocage.ts.
+import { quirksOf } from "../data/quirks.ts";
 import * as THREE from "three";
 import type { Session } from "../sim/session.ts";
 import type { Ground } from "./ground.ts";
 import { mulberry } from "./land/bocage.ts";
 
-/** The beaches that got one, by theatre and by the key of the town. */
-const BEACHES: Partial<Record<string, string[]>> = { normandy: ["omaha", "arromanches"] };
 /** Hexes from its breakwater to the ends of its roads. */
 const WIDE = 1.15;
 
@@ -18,8 +17,8 @@ export class Mulberries {
 
   constructor(session: Session, ground: Ground) {
     this.session = session;
-    const { towns, theatres, theatre } = session.catalog;
-    const keys = BEACHES[theatres[theatre].key];
+    const { towns } = session.catalog;
+    const keys = quirksOf(session).mulberries;
     if (!keys) return;
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
     const shapes = [mulberry(false), mulberry(true)];

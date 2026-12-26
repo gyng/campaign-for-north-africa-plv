@@ -1,5 +1,6 @@
 // Freighters that sail between the edge of the map and each port that works, with foam behind them.
 // The sim only counts tons, so these are for the eye: more tons mean more ships. And landing ships off open beaches.
+import { quirksOf } from "../data/quirks.ts";
 import * as THREE from "three";
 import { magnify } from "./magnify.ts";
 import { SHIPS } from "./models/ships.ts";
@@ -85,8 +86,7 @@ export class Convoys {
     this.clock += dt;
     wakes.material.uniforms.time.value += dt;
     const scale = 0.24 * magnify(far);
-    const { look } = this.session.theatre;
-    const shut = look === "island";
+    const { shut } = quirksOf(this.session);
     const has = this.sides();
     let used = 0;
     // Ships roll about their own length, whichever way they point.

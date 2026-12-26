@@ -1,4 +1,5 @@
 // Names on the map, as HTML so they stay sharp. The map moves them every frame.
+import { quirksOf } from "../data/quirks.ts";
 import { shares } from "../data/look.ts";
 import { isWild, wildWhy } from "../data/wild.ts";
 import { BLAZE, heat } from "../ui/blaze.ts";
@@ -368,7 +369,7 @@ export class Labels {
       const [head, more] =
         kind === "cut"
           ? ["Cut by guerrillas", `${catalog.bands[t.b].name}, ${left}`]
-          : catalog.theatres[catalog.theatre].key === "island" && t.a > 60 * catalog.stageSecs
+          : quirksOf(this.desk.session).gap && t.a > 60 * catalog.stageSecs
             ? ["No way over yet", "For tanks, guns and lorries"]
             : ["Bridge blown up", `Mended in ${left}`];
       const [x, y, front] = this.camera.screen(t.x, this.ground.height(t.x, t.z), t.z);
