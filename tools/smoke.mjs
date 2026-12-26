@@ -137,12 +137,12 @@ async function opening(at) {
   await page.getByRole("radio", { name: "First", exact: true }).click();
   check("a dump takes a priority", await run(() => cna.session.dumps.get(cna.desk.dump).priority === 2));
   await button("Aircraft").click();
-  await page.getByRole("button", { name: "Fewer: Cover" }).click();
-  // Until this click the staff share out the wings, and may do so again at any second.
+  await page.getByRole("button", { name: "Fewer: Strikes" }).click();
+  // Until this click the staff share out the aircraft, and may do so again at any second.
   await soon(() => cna.session.hud.autoAir === 0);
   const roads = await run(() => cna.session.hud.roads);
   await page.getByRole("button", { name: "More: Roads" }).click();
-  check("a wing changes its job", await soon((n) => cna.session.hud.roads === n, roads + 1));
+  check("bombers change their job", await soon((n) => cna.session.hud.roads === n, roads + 1));
   const auto = () => run(() => cna.session.hud.autoAir);
   const by = await auto();
   await page.keyboard.press("t");
