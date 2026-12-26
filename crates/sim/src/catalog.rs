@@ -79,7 +79,7 @@ pub fn catalog(g: &Game) -> String {
     let r = rules();
     let units = r.units.iter().map(|u| {
         format!(
-            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"wild":{},"force":[{}],"leaves":{},"rearm":{},"traits":{},"roused":{}}}"#,
+            r#"{{"key":"{}","scenario":{},"name":"{}","short":"{}","side":{},"nation":"{}","people":"{}","stage":{},"stride":{},"wild":{},"force":[{}],"leaves":{},"rearm":{},"traits":{},"chief":{},"roused":{}}}"#,
             u.key,
             r.first + u.scenario,
             u.name,
@@ -94,6 +94,7 @@ pub fn catalog(g: &Game) -> String {
             u.leaves,
             list(u.rearm.iter().map(|(stage, tank, _)| format!("[{stage},{tank}]"))),
             list(u.traits.iter().map(usize::to_string)),
+            list(u.chief.iter().map(usize::to_string)),
             words(calls(r, u).iter().map(|&t| r.towns[t].1.name.as_str()))
         )
     });

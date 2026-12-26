@@ -239,7 +239,8 @@ impl Game {
                 let wait = if led {
                     0.0
                 } else {
-                    rules().command.delay[side] * (1.0 + self.units[unit].gift(|t| t.delay))
+                    rules().command.delay[side]
+                        * (1.0 + self.units[unit].gift(|t| t.delay)).max(rules().grit.least)
                 };
                 self.units[unit].joining = false;
                 self.units[unit].lift = None;

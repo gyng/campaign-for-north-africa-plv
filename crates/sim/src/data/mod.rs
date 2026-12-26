@@ -335,7 +335,8 @@ row!(Grit {
     on: bool,
     round: f32,
     win: f32,
-    most: f32
+    most: f32,
+    least: f32
 });
 row!(TraitRow {
     name: String,
@@ -760,6 +761,8 @@ pub struct UnitRow {
     pub morale: f32,
     /// Rows of `traits`.
     pub traits: Vec<usize>,
+    /// Those of the officer who leads it, which count for this unit alone.
+    pub chief: Vec<usize>,
     pub size: f32,
     /// Its effort in a stage against others of its kind. More than 1 is men on bicycles.
     pub stride: f32,
@@ -1032,6 +1035,7 @@ impl Rules {
                 force: t.get("force")?,
                 morale: t.get("morale")?,
                 traits: trait_rows(t.get("traits")?, &table)?,
+                chief: trait_rows(t.get("chief")?, &table)?,
                 size: t.get("size")?,
                 stride: t.get("stride")?,
                 skis: t.get("skis")?,

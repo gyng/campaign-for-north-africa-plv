@@ -362,12 +362,12 @@ impl Unit {
     pub fn scenario(&self) -> usize {
         rules().units[self.row].scenario
     }
-    /// What its own traits and those of its commander add up to. `of` picks a number from a trait.
+    /// What its own traits and those of its commanders add up to. `of` picks a number from a trait.
     pub fn gift(&self, of: impl Fn(&TraitRow) -> f32) -> f32 {
         let r = rules();
         let row = &r.units[self.row];
         let led = &r.scenarios[self.scenario()].leads[self.side];
-        let all = row.traits.iter().chain(led);
+        let all = row.traits.iter().chain(&row.chief).chain(led);
         all.map(|&t| of(&r.traits[t].1)).sum()
     }
     /// Steps that its traits are worth in a fight for this kind of ground.

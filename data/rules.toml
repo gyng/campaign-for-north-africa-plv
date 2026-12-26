@@ -183,6 +183,8 @@ posts = []
 waits = false
 # What it is known for: keys of [trait]. new
 traits = []
+# What the officer who leads it is known for, for this unit alone. Name him in people.toml. new
+chief = []
 
 # Real heights, for a map of mountains. They are only for the eye: the rules know hills by their kind of ground. One letter for
 # each hex, row by row, 0 to 9, then a to z, then A to Z. `step` is the metres from one letter to the next, and `stands` how high they stand
@@ -553,6 +555,8 @@ on = true
 round = 0.03
 win = 0.15
 most = 1.5
+# However quick its commanders are, this share of the time until a unit acts on an order is left.
+least = 0.25
 
 # What units and commanders are known for: small changes to numbers that exist. A unit names its own in `traits`, and a campaign
 # those of its two commanders in `leads`. Only for what a source says of that unit or that person, never of a people. new
@@ -607,6 +611,19 @@ delay = -0.5
 name = "Gives no ground"
 about = "Half a step better when attacked."
 hold = 0.5
+[trait.bold]
+name = "Bold"
+about = "A quarter of a step better in an attack, and a quarter of a step worse when attacked."
+attack = 0.25
+hold = -0.25
+[trait.caring]
+name = "Looks after the men"
+about = "Units recover a fifth faster."
+rest = 0.2
+[trait.stretched]
+name = "Outruns supply"
+about = "Units recover a fifth slower."
+rest = -0.2
 
 # Fights for the quarters of a city: towns with `streets`, from 1 for a village to 3 for factories and old walls. The attackers
 # get a foothold that grows and shrinks, and stay next door until they have all of it. new

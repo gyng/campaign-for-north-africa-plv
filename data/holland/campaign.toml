@@ -19,7 +19,7 @@ roll = [0]
 rommel = ""
 [scenario.garden]
 # Montgomery prepared his battles with care. Model made battle groups out of whoever was there.
-leads = [["methodical"], ["nimble"]]
+leads = [["nimble", "stubborn"], ["methodical"]]
 kind = "campaign"
 name = "Market Garden"
 line = "One road, a row of bridges, and Arnhem at the end."
@@ -156,6 +156,8 @@ morale = 0
 at = "@5.6,51.262"
 # Kampfgruppe Chill, remains of three divisions.
 [unit.garden.chill]
+# Chill made his battle group from stragglers of many units.
+chief = ["nimble"]
 name = "85th Division"
 short = "85"
 side = 0

@@ -22,7 +22,7 @@ rommel = ""
 
 [scenario.imphal]
 # Mutaguchi gave his divisions three weeks of food and one order. Slim trained, rested and supplied his first.
-leads = [["driver"], ["methodical"]]
+leads = [["driver", "stretched"], ["methodical", "caring"]]
 name = "Imphal and Kohima"
 line = "Cut off in the hills, and fed from the air."
 about = "Three Japanese divisions cross the hills into India with food for three weeks. Imphal is cut off, and lives on what aircraft bring."

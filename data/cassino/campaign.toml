@@ -25,6 +25,8 @@ men = 100
 
 # --- Third battle, 15 to 23 March 1944: the town. It is the first in this file, and the one that a new player sees first. ---
 [scenario.cassino]
+# Freyberg was known for the care he took of his men.
+leads = [["caring"], []]
 name = "Third Battle of Cassino"
 line = "One small town, in ruins, fought for house by house."
 about = "Bombers have turned the town of Cassino into rubble, and the New Zealanders go in behind them. The paratroopers come out of their cellars."
@@ -1356,6 +1358,8 @@ size = 1
 
 # --- Second battle, 15 to 18 February 1944: the abbey. Short and small. ---
 [scenario.avenger]
+# Freyberg was known for the care he took of his men.
+leads = [["caring"], []]
 name = "Second Battle of Cassino"
 line = "The abbey is bombed, and the ridge behind it is still held."
 about = "The abbey is to be bombed, and the 4th Indian Division has to cross a kilometre of bare rock to reach it. At the station the Maori Battalion waits for a bridge."
