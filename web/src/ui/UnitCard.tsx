@@ -340,34 +340,43 @@ const GRADES = [
   [-0.5, "Trained"],
   [-9, "Inexperienced"],
 ] as const;
-/** What it is known for, and what the commander of its side is. */
+/** Traits by name, each with what it does. */
+function Traits({ rows }: { rows: number[] }) {
+  const { traits } = useDesk().session.catalog;
+  return rows.map((i) => (
+    <Tip key={i} text={traits[i].about}>
+      <span tabIndex={0}>{traits[i].name}</span>
+    </Tip>
+  ));
+}
+/** What it is known for. */
 function Known({ kind, u }: { kind: UnitKind; u: Unit }) {
-  const { session } = useDesk();
-  const { catalog, scene } = session;
   if (kind.wild) return null;
   const own = u.morale + u.learned;
   const grade = GRADES.find(([from]) => own >= from)![1];
   const gained =
     u.learned >= 0.05 ? ` ${u.learned.toFixed(1)} of it was gained in fights. New men thin that out.` : "";
-  const chief = personIn(scene.key, u.side ? "commonwealth" : "axis", today(session));
   return (
     <p className="known">
       <Tip text={`Morale of its own: ${own.toFixed(1)}.${gained}`}>
         <span tabIndex={0}>{grade}</span>
       </Tip>
-      {kind.traits.map((i) => (
-        <Tip key={i} text={catalog.traits[i].about}>
-          <span tabIndex={0}>{catalog.traits[i].name}</span>
-        </Tip>
-      ))}
-      {catalog.leads[u.side].map((i) => (
-        <Tip key={`lead${i}`} text={catalog.traits[i].about}>
-          <span tabIndex={0} className="chief">
-            {chief ? `${chief.name}: ` : ""}
-            {catalog.traits[i].name.toLowerCase()}
-          </span>
-        </Tip>
-      ))}
+      <Traits rows={kind.traits} />
+    </p>
+  );
+}
+/** The commander of its whole side, and what holds for every unit under that command. */
+function Chief({ u }: { u: Unit }) {
+  const { session } = useDesk();
+  const rows = session.catalog.leads[u.side];
+  const chief = personIn(session.scene.key, u.side ? "commonwealth" : "axis", today(session));
+  if (!rows.length || !chief) return null;
+  return (
+    <p className="known chief">
+      <Tip text="Commands the whole side. This holds for all its units.">
+        <span tabIndex={0}>{chief.name}</span>
+      </Tip>
+      <Traits rows={rows} />
     </p>
   );
 }
@@ -393,6 +402,11 @@ function Leader({ kind, u, children }: { kind: UnitKind; u: Unit; children: Reac
             <span>
               {who.name} <Wiki page={PERSON_PAGES[who.name]} /> <Errata of={who.name} />
             </span>
+          </p>
+        )}
+        {who && !u.group && kind.chief.length > 0 && (
+          <p className="known">
+            <Traits rows={kind.chief} />
           </p>
         )}
         {u.led > 0 && <p className="good">Morale +{catalog.rommel}, acts on orders at once</p>}
@@ -483,6 +497,7 @@ export function UnitCard() {
       <Leader kind={kind} u={u}>
         <Title kind={kind} u={u} />
       </Leader>
+      <Chief u={u} />
       <Status u={u} />
       <AtWork u={u} />
       {u.train > 0 && (

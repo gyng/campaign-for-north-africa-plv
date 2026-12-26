@@ -14,6 +14,21 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.67",
+    date: "2026-12-26",
+    title: "Commanders with more than one side to them",
+    summary:
+      "The commander of a side can be known for several things, and all units under that command have them. Officers can have traits of their own, for their unit alone.",
+    kinds: {
+      New: [
+        "Commanders can have several traits. Yamashita keeps driving and is bold, Model improvises and gives no ground, Slim is methodical and looks after the men, Mutaguchi keeps driving and outruns supply.",
+        "A unit's card shows the commander of the whole side with those traits, apart from what the unit and its own officer are known for.",
+        "Kurt Chill in Holland is the first officer with a trait of his own.",
+      ],
+      Fixed: ["Montgomery and Model had each other's traits in Market Garden."],
+    },
+  },
+  {
     version: "0.66",
     date: "2026-12-26",
     title: "Veterans, traits and recommended rules",

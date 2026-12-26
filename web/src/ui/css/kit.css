@@ -96,7 +96,7 @@
   text-decoration: underline dotted #ffffff55;
   text-underline-offset: 3px;
 }
-.known .chief {
+.known.chief {
   color: var(--dim);
 }
 .who {

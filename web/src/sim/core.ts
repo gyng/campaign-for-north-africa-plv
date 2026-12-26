@@ -26,6 +26,8 @@ export type UnitKind = {
   roused: string[];
   /** What it is known for: rows of `Catalog.traits`. */
   traits: number[];
+  /** What the officer who leads it is known for. */
+  chief: number[];
 };
 export type TownKind = {
   key: string;
