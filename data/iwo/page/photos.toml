@@ -1,0 +1,49 @@
+# The photographs of these people, all free to use. The files are in web/public/people.
+
+[photo."Harry Schmidt"]
+file = "hschmidt.webp"
+credit = "U.S. War Department"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Harry_Schmidt.jpg"
+
+[photo."Tadamichi Kuribayashi"]
+file = "kuribayashi.webp"
+credit = "Photographer unknown, 1943, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Tadamichi_Kuribayashi_(cropped).jpg"
+
+[photo."Harry B. Liversedge"]
+file = "liversedge.webp"
+credit = "U.S. Marine Corps"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Liversedge_HB.jpg"
+
+[photo."Thomas A. Wornham"]
+file = "wornham.webp"
+credit = "USMC Military History Division"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Thomas_A._Wornham.jpg"
+
+[photo."Walter W. Wensinger"]
+file = "wensinger.webp"
+credit = "James L. Thomas, U.S. Marine Corps, A49068, 1952"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Walter_William_Wensinger.jpg"
+
+[photo."John R. Lanigan"]
+file = "lanigan.webp"
+credit = "U.S. Marine Corps, A400554, 1955"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:John_R._Lanigan.jpg"
+
+[photo."Takeichi Nishi"]
+file = "nishi.webp"
+credit = "Sekai Gaho, May 1936, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Baron_Nishi_cropped.jpg"
+
+[photo."Sadasue Senda"]
+file = "senda.webp"
+credit = "Photographer unknown, about 1944, by way of Wikimedia Commons"
+licence = "Public domain"
+source = "https://commons.wikimedia.org/wiki/File:Sadasue_Senda_(cropped).jpg"

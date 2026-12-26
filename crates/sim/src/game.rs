@@ -826,7 +826,7 @@ impl Game {
                     }
                     continue;
                 }
-                if sight[u.hex] {
+                if sight[u.hex] && !u.under() {
                     u.seen = Some((u.hex, self.tick));
                     u.glimpse = if u.fake { crate::works::DUMMY } else { u.force };
                     known[u.hex] = true;

@@ -85,6 +85,9 @@ pub extern "C" fn plan(unit: i32, to: i32) {
         if let Some((way, stages)) = g.sailing(unit as usize, to) {
             h.route.extend(way.iter().map(|&x| x as f32));
             h.route.push(-stages);
+        } else if let Some((way, stages)) = g.below(unit as usize, to) {
+            h.route.extend(way.iter().map(|&x| x as f32));
+            h.route.push(-stages);
         } else if let Some(way) = g.route(unit as usize, u.hex, to) {
             let effort: f32 = way
                 .windows(2)

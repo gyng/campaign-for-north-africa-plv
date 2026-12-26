@@ -1,0 +1,42 @@
+# Articles in Wikipedia on what the game names: units, people, tanks, towns by name, and campaigns by key.
+# `node tools/wiki.mjs` asks Wikipedia whether each one is still there.
+
+[unit]
+"9th Marines" = "9th Marine Regiment"
+"12th Marines" = "12th Marine Regiment"
+"iwo: 13th Marines" = "13th Marine Regiment"
+"14th Marines" = "14th Marine Regiment"
+"21st Marines" = "21st Marine Regiment"
+"23rd Marines" = "23rd Marine Regiment"
+"24th Marines" = "24th Marine Regiment"
+"25th Marines" = "25th Marine Regiment"
+"26th Marines" = "26th Marine Regiment"
+"27th Marines" = "27th Marine Regiment"
+"28th Marines" = "28th Marine Regiment"
+"3rd Tank Battalion" = "3rd Tank Battalion"
+"147th Infantry" = "147th Infantry Regiment (United States)"
+"Division Headquarters" = "109th Division (Imperial Japanese Army)"
+
+[person]
+"Harry Schmidt" = "Harry Schmidt (USMC)"
+"Tadamichi Kuribayashi" = "Tadamichi Kuribayashi"
+"Harry B. Liversedge" = "Harry B. Liversedge"
+"Thomas A. Wornham" = "Thomas A. Wornham"
+"William R. Collins" = "William R. Collins"
+"Walter W. Wensinger" = "Walter W. Wensinger"
+"John R. Lanigan" = "John R. Lanigan"
+"Sadasue Senda" = "Sadasue Senda"
+"Takeichi Nishi" = "Takeichi Nishi"
+"Toshinosuke Ichimaru" = "Rinosuke Ichimaru"
+
+[tank]
+"M4A3 Sherman, some with flame throwers" = "M4 Sherman"
+"Type 97 Chi-Ha and Type 95 Ha-Go" = "Type 97 Chi-Ha medium tank"
+
+[war]
+iwo = "Battle of Iwo Jima"
+
+[town]
+"Mount Suribachi" = "Mount Suribachi"
+"Airfield No. 1" = "South Field (Iwo Jima)"
+"Airfield No. 2" = "Central Field (Iwo Jima)"

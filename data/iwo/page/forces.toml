@@ -1,0 +1,60 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+# Eight tanks of the two divisions had a flame thrower in the turret. The last one stands for the tank with a bulldozer blade.
+[tank]
+"M4A3 Sherman, some with flame throwers" = ["easy8", "flamer", "easy8"]
+"Type 97 Chi-Ha and Type 95 Ha-Go" = ["chiha", "hago"]
+
+# The ships of each squadron, the first one ahead. The Hermes stands for an escort carrier, and Japanese destroyers for the gunboats: we have no others.
+[squadron]
+battleships = ["wyoming", "wyoming", "carolina"]
+gunboats = ["destroyer", "destroyer"]
+carriers = ["hermes", "destroyer"]
+
+[[force]]
+nation = "american"
+truck = "lvt4"
+gun = "howitzer"
+at = "gun37"
+car = "lvt4"
+man = "leatherneck"
+supply = ["lvt4", "dukw", "lvt4"]
+fighter = "corsair"
+bomber = "corsair"
+fleet = "wyoming"
+cargo = "liberty"
+lander = "lvt4"
+
+# The infantry of the army had no covers over the helmet.
+[[force]]
+nation = "american"
+named = "147th"
+man = "para"
+
+# From 6 March the fighters of the army flew from the first airfield.
+[[force]]
+nation = "american"
+from = "1945-03-06"
+fighter = "mustang"
+bomber = "corsair"
+
+[[force]]
+nation = "japanese"
+truck = "type94"
+trucks = 1
+gun = "type38"
+at = "type94Gun"
+car = "tankette"
+man = "japanese"
+supply = "type94"
+fighter = "ki84"
+bomber = "ki67"
+fleet = "carolina"
+cargo = "liberty"
+
+[[force]]
+nation = "japanese"
+named = "20th Mortar"
+gun = "spigot"

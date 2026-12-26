@@ -1,0 +1,31 @@
+# Who led each side and each unit, by the key of the unit. `under` is whose orders they followed. Photographs are in photos.toml.
+
+# After W. S. Bartley, Iwo Jima: Amphibious Epic (US Marine Corps, 1954), its appendix VI for the Japanese. Ranks are those of February 1945.
+# Where we found no first name, a unit has nobody here: its commander is in doubts.toml.
+[people.iwo]
+axis = { name = "Harry Schmidt", rank = "Major General" }
+mar28 = { name = "Harry B. Liversedge", rank = "Colonel", under = "Keller Rockey, 5th Marine Division" }
+mar27 = { name = "Thomas A. Wornham", rank = "Colonel", under = "Keller Rockey, 5th Marine Division" }
+mar26 = { name = "Chester B. Graham", rank = "Colonel", under = "Keller Rockey, 5th Marine Division" }
+art13 = { name = "James D. Waller", rank = "Colonel", under = "Keller Rockey, 5th Marine Division" }
+tanks5 = { name = "William R. Collins", rank = "Lieutenant Colonel", under = "Keller Rockey, 5th Marine Division" }
+eng5 = { name = "Clifford H. Shuey", rank = "Lieutenant Colonel", under = "Keller Rockey, 5th Marine Division" }
+mar23 = { name = "Walter W. Wensinger", rank = "Colonel", under = "Clifton Cates, 4th Marine Division" }
+mar25 = { name = "John R. Lanigan", rank = "Colonel", under = "Clifton Cates, 4th Marine Division" }
+mar24 = { name = "Walter I. Jordan", rank = "Colonel", under = "Clifton Cates, 4th Marine Division" }
+art14 = { name = "Louis G. DeHaven", rank = "Colonel", under = "Clifton Cates, 4th Marine Division" }
+tanks4 = { name = "Richard K. Schmidt", rank = "Lieutenant Colonel", under = "Clifton Cates, 4th Marine Division" }
+eng4 = { name = "Nelson K. Brown", rank = "Lieutenant Colonel", under = "Clifton Cates, 4th Marine Division" }
+mar21 = { name = "Hartnoll J. Withers", rank = "Colonel", under = "Graves Erskine, 3rd Marine Division" }
+mar9 = { name = "Howard N. Kenyon", rank = "Colonel", under = "Graves Erskine, 3rd Marine Division" }
+art12 = { name = "Raymond F. Crist Jr", rank = "Lieutenant Colonel", under = "Graves Erskine, 3rd Marine Division" }
+tanks3 = { name = "Holly H. Evans", rank = "Major", under = "Graves Erskine, 3rd Marine Division" }
+
+commonwealth = { name = "Tadamichi Kuribayashi", rank = "Lieutenant General" }
+staff = { name = "Tadamichi Kuribayashi", rank = "Lieutenant General" }
+engineers = { name = "Sadasue Senda", rank = "Major General" }
+tanks26 = { name = "Takeichi Nishi", rank = "Lieutenant Colonel" }
+naval = { name = "Samaji Inoue", rank = "Captain" }
+air27 = { name = "Toshinosuke Ichimaru", rank = "Rear Admiral" }
+bn1 = { name = "Mitsuaki Hara", rank = "Major", under = "Masuo Ikeda, 145th Infantry Regiment" }
+works = { name = "Fujiro Iida", rank = "Lieutenant" }

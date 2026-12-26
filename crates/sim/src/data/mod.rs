@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 21] = [
+const THEATRES: [(&str, &str); 22] = [
     (
         "africa",
         files!(
@@ -201,6 +201,10 @@ const THEATRES: [(&str, &str); 21] = [
             "grenada/units",
             "grenada/campaign"
         ),
+    ),
+    (
+        "iwo",
+        files!("iwo/theatre", "iwo/map", "iwo/units", "iwo/campaign"),
     ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
@@ -471,6 +475,11 @@ row!(Sealift {
     beaches: Vec<String>,
     from: [u32; 2],
     islands: bool,
+});
+// See `tunnel.rs`.
+row!(Tunnels {
+    pace: [f32; 2],
+    lines: Vec<String>,
 });
 row!(Rear {
     well: f32,
@@ -937,6 +946,7 @@ pub struct Rules {
     pub supply: Supply,
     pub rail: RailRow,
     pub sealift: Sealift,
+    pub tunnels: Tunnels,
     pub ships: Ships,
     pub air: Air,
     pub weather: WeatherRow,
@@ -1206,6 +1216,12 @@ impl Rules {
             })
         });
         let scenarios = scenarios.collect::<Result<_, String>>()?;
+        let tunnels = Tunnels::read(&one("tunnels")?)?;
+        for key in tunnels.lines.iter().flat_map(|l| l.split(' ')) {
+            if !towns.iter().any(|(k, _)| k == key) {
+                return Err(format!("[tunnels] there is no town `{key}`"));
+            }
+        }
         let rules = Rules {
             key: String::new(),
             theatre: 0,
@@ -1266,6 +1282,7 @@ impl Rules {
             supply: Supply::read(&one("supply")?)?,
             rail: RailRow::read(&one("rail")?)?,
             sealift: Sealift::read(&one("sealift")?)?,
+            tunnels,
             ships: Ships::read(&one("ships")?)?,
             air: Air::read(&one("air")?)?,
             weather: WeatherRow::read(&one("weather")?)?,

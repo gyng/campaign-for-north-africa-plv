@@ -636,7 +636,7 @@ impl Views {
 
     fn unit(&mut self, g: &Game, side: usize, id: usize, u: &Unit) {
         let mine = u.side == side || side == WATCHER;
-        let now = mine || (g.sight[side][u.hex] && !g.unnoticed(u, side));
+        let now = mine || (g.sight[side][u.hex] && !g.unnoticed(u, side) && !u.under());
         let Some(hex) = (if now {
             Some(u.hex)
         } else {
@@ -653,6 +653,8 @@ impl Views {
                 u.slide / 2.0,
             );
             (bx + (ax - bx) * t, bz + (az - bz) * t)
+        } else if u.under() && u.step > 0.0 {
+            between(g, u.from, Some(u.hex), u.step)
         } else {
             between(g, u.hex, u.train.last().or(u.way.last()).copied(), u.step)
         };

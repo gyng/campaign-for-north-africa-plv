@@ -1,0 +1,122 @@
+# Iwo Jima, 19 February to 26 March 1945. Not in the 1979 board game: its map, units and numbers are ours. new
+[theatre]
+name = "Iwo Jima"
+sides = ["United States", "Japan"]
+flags = ["american", "japanese"]
+nations = ["american", "japanese"]
+# A beaten American unit goes back to the beaches, a Japanese one to the north.
+ends = ["redbeach yellowbeach", "kitanogorge"]
+# 18 stages are 36 days.
+days = 2
+edge = "Transports"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "ash"
+source = "Units, commanders and dates after W. S. Bartley, Iwo Jima: Amphibious Epic (US Marine Corps, 1954) and Wikipedia. Coast by the same book, heights by SRTM. Strengths and ratings are our estimates"
+
+# --- What is different here. All of it is new. ---
+# A hex is 250 metres, and men who were not shot at would cross the island in two hours. What costs time is the search of every hole.
+[terrain.clear]
+name = "Flat ground"
+foot = 3
+motor = 4
+# Men sank in to the ankles, and vehicles to the axles.
+[terrain.sand]
+name = "Black ash"
+foot = 4
+motor = 7
+shift = 0.5
+[terrain.gravel]
+name = "Sulphur ground"
+foot = 4
+motor = 6
+shift = 1
+[terrain.rough]
+name = "Ridges and gullies"
+foot = 5
+motor = 9
+shift = 1.5
+hide = 1
+[terrain.wadi]
+name = "Gorge"
+foot = 6
+motor = 0
+shift = 2
+hide = 1
+[terrain.mountain]
+name = "Volcano"
+foot = 6
+motor = 0
+shift = 2
+hide = 1
+
+[way]
+road_foot = 2
+road_motor = 2
+track_foot = 3
+track_motor = 3
+
+[weather]
+rain_reach = 255
+wide = true
+
+[time]
+# Stages in a week.
+week = 3
+
+[effort]
+foot = 18
+motor = 20
+armour = 22
+rest = 7
+
+[fight]
+# Nothing was over quickly here, and nothing was cheap.
+pace = 1.8
+# The next hole is 250 metres off, and men in rock lose little more by staying than by leaving. 1.6 elsewhere.
+hold_loss = 1.2
+sight = 3
+sight_recon = 4
+scale = 8
+
+# Most works in the north were joined under the ground. How much was finished is not agreed: the plan was for 27 kilometres, and 18 is the
+# figure most often given. The passage to Suribachi was never finished.
+[tunnels]
+pace = [0, 60]
+lines = ["hilla nishi hillnishi kita kitanogorge hillkitano", "hilla hillo hillpeter airfieldtwo hillradio amphitheater minami", "kita hillb hillseven hillc higashi tachiiwa", "hillradio motoyama hilleast hillc", "sulphur motoyama"]
+
+[supply]
+# There were no wells, only cisterns and drums. Both sides had prepared for that.
+water = 0.04
+carry = [2, 9, 5, 8]
+stores = 0.35
+beach = 1400
+beach_bad = 0.4
+reach = 45
+haul = 120
+capture = [0.5, 0, 0.3, 0.5]
+trains = [0, 0]
+dump_gap = 4
+lift_wait = 1
+# Replacement drafts went to the American regiments from the first week. Nobody came to the Japanese.
+refit = 0.015
+drafts = [1, 0]
+ringed = 0
+
+[ships]
+open = [true, false]
+
+[command]
+garrison = 6
+nerve = [0.3, 1]
+guard = [0.1, 1]
+# Kuribayashi's orders were known to all before the landing, so little had to be sent after it.
+delay = [2.5, 2]
+
+[seas]
+reach = 8
+sight = 6
+
+[air]
+strike = 0.6

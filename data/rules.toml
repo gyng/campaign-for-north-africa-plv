@@ -432,6 +432,14 @@ from = [0, 0]
 # is off where no town that matters is on an island.
 islands = false
 
+# Tunnels between towns. Men on foot of a side that has them go from one of its towns to another unseen, and break off no fight, while
+# it holds every town on the way. new
+[tunnels]
+# Hexes in a stage for each side. 0 is a side without any.
+pace = [0, 0]
+# Towns in a row, each joined to the next.
+lines = []
+
 [air]
 # Steps added to a battle for each wing on it. new
 strike = 0.7

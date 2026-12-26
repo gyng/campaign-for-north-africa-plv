@@ -1,0 +1,46 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+suribachi = "The volcano looks down on every beach. No tunnel joins it to the north, so nobody can come to help it."
+chidori = "The first airfield. Once you have it, your engineers can make it ready for fighters."
+airfieldtwo = "The second airfield lies open under the guns of Hill Peter and Hill 199-O."
+airfieldthree = "Begun and never finished. Beyond it the ground falls to the coast."
+hillradio = "The highest ground in the north, with a radar station on top. Tanks can only get at it from the south."
+amphitheater = "A concrete blockhouse on a knob above a hollow. Artillery stands behind it."
+minami = "A village before the war. Only the works under it are left."
+hilla = "It looks over the whole west side of the island. Its far side is a cliff full of caves."
+hillb = "It commands the third airfield from the north."
+hillc = "The last height before the north-east coast. The ground in front of it is bare."
+kitanogorge = "Kuribayashi's last headquarters, in a gorge with one way in."
+hillkitano = "The northern end of the island."
+tachiiwa = "The naval guard force has its works here, above the sea."
+bluebeach = "The cliffs of the Quarry look into the landing beaches from here."
+quarry = "Its guns fire along the whole beach."
+
+[[plan.iwo]]
+key = "chidori"
+first = ["take", "suribachi"]
+hurry = "Guns, tanks and engineers belong together. A strongpoint that men attack alone costs far more."
+calm = "Men come out of tunnels behind you. Leave somebody at each strongpoint until those round it are yours too."
+[plan.iwo.advance]
+title = "The volcano, the airfields, the hills"
+why = "Every hill that you leave to them fires on the next one"
+towns = ["suribachi", "chidori", "quarry", "airfieldtwo", "hilla", "hillradio", "amphitheater", "airfieldthree", "hillb", "hillc", "tachiiwa", "hillkitano", "kitanogorge"]
+[plan.iwo.hold]
+title = "Keep the beaches open"
+why = "All that you have comes over them"
+watch = "yellowbeach"
+
+[[plan.iwo]]
+key = "chidori"
+hurry = "Nobody will come to help. Every day and every company that the island costs them counts for you."
+calm = "Send men through the tunnels to the next strongpoint before theirs falls. Attacks in the open only cost you men."
+[plan.iwo.hold]
+title = "Hold the hills of the north"
+why = "Whoever still has some of them on 26 March has not lost"
+watch = "hillradio"
+[plan.iwo.advance]
+title = "Back into lost strongpoints"
+why = "A tunnel may lead behind their front"
+towns = ["hillradio", "hilla", "airfieldtwo"]

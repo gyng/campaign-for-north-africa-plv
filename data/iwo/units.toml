@@ -1,0 +1,32 @@
+# Tanks, rated to fit beside the African ones, whose ratings are from the 1979 charts. All of these are our estimates. new
+# The units themselves are in campaign.toml.
+[unit]
+tank = "none"
+size = 3
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+# Eight in each division had a flame thrower in place of the gun. They, and men who carried one, did what shells could not.
+[tank.flame]
+name = "M4A3 Sherman, some with flame throwers"
+gun = 6
+armour = 6
+attack = 6
+defence = 4
+fuel = 2.5
+wear = 0.6
+# The 26th Tank Regiment had about a dozen of each, and dug most of them in.
+[tank.chihakai]
+name = "Type 97 Chi-Ha and Type 95 Ha-Go"
+gun = 3.5
+armour = 2.5
+attack = 2.8
+defence = 4
+fuel = 1.6
+wear = 1

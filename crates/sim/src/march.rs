@@ -181,7 +181,9 @@ impl Game {
             return;
         }
         if !unit.train.is_empty() {
-            return if self.afloat(u) {
+            return if self.units[u].under() {
+                self.creep(u)
+            } else if self.afloat(u) {
                 self.voyage(u)
             } else {
                 self.ride(u)
@@ -195,7 +197,9 @@ impl Game {
             }
             if order.wait <= 0.0 {
                 let to = order.to;
-                if unit.step == 0.0 && (self.embark(u, to) || self.board(u, to)) {
+                if unit.step == 0.0
+                    && (self.embark(u, to) || self.board(u, to) || self.burrow(u, to))
+                {
                     return;
                 }
                 let unit = &mut self.units[u];

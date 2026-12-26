@@ -218,6 +218,17 @@ pub fn catalog(g: &Game) -> String {
     let borders =
         borders.map(|b| format!(r#"{{"kind":"{}","points":{}}}"#, b.kind, line(&b.points)));
     put("borders", list(borders));
+    // The side that has tunnels, or -1, and the towns at the two ends of each.
+    let digs = r.tunnels.pace.iter().position(|&p| p > 0.0);
+    let ends = crate::tunnel::pairs(r).into_iter();
+    put(
+        "tunnels",
+        format!(
+            r#"{{"side":{},"pairs":{}}}"#,
+            digs.map_or(-1, |s| s as i32),
+            list(ends.map(|[a, b]| format!("[{a},{b}]")))
+        ),
+    );
     // Only a country with heights has a letter for each hex.
     put(
         "heights",

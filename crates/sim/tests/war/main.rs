@@ -13,6 +13,7 @@ mod grit;
 mod guerrillas;
 mod handicap;
 mod heli;
+mod iwo;
 mod march;
 mod sky_and_sea;
 mod squadrons;

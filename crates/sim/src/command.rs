@@ -232,6 +232,7 @@ impl Game {
                 }
                 if self.route(unit, self.units[unit].hex, to).is_none()
                     && self.by_sea(unit, to).is_none()
+                    && self.by_tunnel(unit, to).is_none()
                 {
                     return Err(Refusal::NoWay);
                 }

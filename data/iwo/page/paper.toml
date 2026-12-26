@@ -1,0 +1,21 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# Families of those who died here on both sides are alive. Both papers only report.
+[[paper]]
+side = 0
+style = "american"
+name = "The Landing Bulletin"
+motto = "News of the operation"
+price = "Free to the troops"
+over = "From the flagship"
+sober = true
+
+[[paper]]
+side = 1
+style = "japanese"
+name = "小笠原新報"
+english = "Bonin News"
+motto = ["島々の消息", "News of the islands"]
+price = ["定價十錢", "Price ten sen"]
+over = ["父島發", "From Chichijima"]
+sober = true

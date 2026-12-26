@@ -1,0 +1,113 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# Olive on one side and brownish green on the other.
+[dress.paint]
+american = "#5f6544"
+japanese = "#7d7350"
+
+[dress.uniform]
+american = "#77805a"
+japanese = "#a08d5c"
+
+# Iwo Jima after months of bombs: black ash on the beaches, bare brown rock in the north, yellow ground where the steam comes out, hardly a
+# bush, and a cold blue sea.
+[land.ash]
+water = { shallow = "#4a8088", deep = "#143a50", foam = "#eceae2" }
+ground = [
+  "#2d5668",
+  "#726a5a",
+  "#a2966c",
+  "#6e6551",
+  "#5f574a",
+  "#35322f",
+  "#6a6248",
+  "#7f7a55",
+  "#5a5145",
+  "#777068",
+  "#5c5f40",
+  "#6d6a48",
+  "#7f7a55",
+  "#4f7480",
+]
+bounce = "#4c463c"
+[land.ash.land]
+plainA = "#777064"
+plainB = "#58534b"
+stonyA = "#a59a72"
+stonyB = "#7d7356"
+hillA = "#6e6555"
+hillB = "#524b41"
+duneA = "#34353a"
+duneB = "#1c1d21"
+saltA = "#8a8160"
+saltB = "#5f573f"
+fieldA = "#6d6955"
+fieldB = "#7a7260"
+fieldC = "#6d6a4a"
+rockA = "#736a5e"
+rockB = "#3f3932"
+beachA = "#2a2b30"
+scrubA = "#6a6644"
+greenA = "#6d6a4a"
+roadA = "#80766a"
+trackA = "#5a5046"
+streetA = "#7f776a"
+[land.ash.flora]
+palm = "#6f7446"
+palmDry = "#8a7a4a"
+trunk = "#5a4a3c"
+juniper = "#5f6440"
+olive = "#6d6c48"
+thorn = "#6d6848"
+stone = "#6b635a"
+[land.ash.town]
+walls = ["#8a8478", "#837d70", "#6b6052"]
+roof = "#6b6660"
+tile = "#7a5238"
+shade = "#2a2623"
+mole = "#8a8478"
+green = "#5f6b52"
+iron = "#5a4a40"
+[land.ash.green]
+lie = [0.4, 0.9]
+rock = 0.9
+wooded = [0, 0]
+firs = 0
+bamboo = 0
+tilled = 0
+flooded = 0
+ripe = 0
+crops = [0.9, 0.95, 0.98]
+edges = 0.004
+groves = { rows = false, share = 0 }
+broad = 0.4
+spring = 400
+avenues = 0
+farms = 0
+seasons = false
+runs = true
+[land.ash.green.colours]
+jungleA = "#565b38"
+jungleB = "#6f6e46"
+woodA = "#5a5e3c"
+woodB = "#77734c"
+gloom = "#2a281c"
+groveA = "#6a6842"
+groveB = "#7d7850"
+riceA = "#7f7a55"
+riceB = "#8f8560"
+riceC = "#7f7f70"
+bund = "#6d6748"
+ploughed = "#4a4036"
+ditch = "#514a38"
+riverA = "#5d6a66"
+riverB = "#2d3432"
+bank = "#5a5242"
+brook = "#5d6a66"
+[land.ash.green.plots]
+wide = 10
+blocks = 6
+across = 8
+along = 2
+turned = 0.4
+bent = 0.06

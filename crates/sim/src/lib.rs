@@ -34,6 +34,7 @@ mod staff;
 pub mod streets;
 mod supply;
 mod surround;
+pub mod tunnel;
 mod unit;
 pub mod view;
 mod weather;

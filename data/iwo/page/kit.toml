@@ -1,0 +1,13 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit: the name, and an article in Wikipedia.
+
+[[kit]]
+nation = "american"
+guns = ["105 mm and 75 mm howitzers", "M101 howitzer"]
+at = ["37 mm guns", "37 mm gun M3"]
+cars = ["LVT(4) and LVT(A)-4", "Landing Vehicle Tracked"]
+
+[[kit]]
+nation = "japanese"
+guns = ["Mortars and 75 mm guns", "Type 98 320 mm mortar"]
+at = ["47 mm and 37 mm guns", "Type 1 47 mm anti-tank gun"]
+cars = ["Type 95 Ha-Go", "Type 95 Ha-Go light tank"]

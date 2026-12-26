@@ -1,0 +1,725 @@
+# Iwo Jima, from the landing on 19 February 1945 to the last attack on 26 March. All of it is new.
+# Who was there, who led it and when it came: W. S. Bartley, Iwo Jima: Amphibious Epic (US Marine Corps, 1954), which is in the public
+# domain: https://www.ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/index.html, its appendix VI for the Japanese, and Wikipedia in English and Japanese.
+# A point is a hundred men, five tanks, or a battery of four guns or mortars. A stage is two days. Strengths of whole battalions are from appendix VI. How
+# guns are shared out among them, which battalion of the 2nd Mixed Brigade stood on which hill, all morale and all tons are our guesses.
+[scenario]
+origin = ""
+trucks_new = [2, 0]
+# The dry season: showers, and a few days of cold rain.
+weather = [0.8, 0, 0, 0.2]
+seasons = []
+dug = [0, 6]
+# Kuribayashi had forbidden attacks that only cost men. Each was to hold where he was.
+sit = [0, 18]
+build = [0, 0]
+drive = [0, 0]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+takes_rest = true
+men = 100
+# He had the works dug for eight months.
+forts = [["bluebeach", "suribachi", "southfield", "westshore", "crossroads", "hiraiwa", "hillseven", "hilleast", "eastcliffs", "southcliffs", "boatbasin"], ["chidori", "quarry", "airfieldtwo", "hillo", "nishi", "hillnishi", "motoyama", "airfieldthree", "kita", "higashi", "tachiiwa", "hillkitano"], ["hillpeter", "hilla", "hillb", "hillc", "hillradio", "amphitheater", "minami", "kitanogorge"]]
+
+[scenario.iwo]
+kind = "campaign"
+name = "Iwo Jima 1945"
+line = "Eight square miles, and an army that lives under them."
+about = "Three divisions of Marines land on black ash to take a volcano, three airfields and the hills behind them. The garrison cannot win or leave: it can only make the island cost as much as possible."
+from = "1945-02-19"
+to = "1945-03-26"
+stages = 18
+# He ordered that every post hold to the end, and wrote that each man was to kill ten: see page/doubts.toml.
+leads = [[], ["stubborn"]]
+goal = ["Take the airfields and the hills of the north, and keep three fifths of your strength", "Hold part of the north to the end, or bring the Americans down by two fifths"]
+axis = ["greenbeach", "redbeach", "yellowbeach"]
+results = [["suribachi", "chidori", "airfieldtwo", "airfieldthree", "hillradio", "hilla", "hillc", "tachiiwa", "hillkitano", "kitanogorge", "not beaten 0 0.3"],
+  ["suribachi", "chidori", "airfieldtwo", "airfieldthree", "hillradio", "hilla", "2 of hillc tachiiwa hillkitano kitanogorge", "not beaten 0 0.4"],
+  ["suribachi", "chidori", "airfieldtwo", "airfieldthree", "3 of hillradio hilla hillb hillc tachiiwa kita", "not beaten 0 0.4"],
+  ["suribachi", "chidori", "airfieldtwo"],
+  ["chidori"]]
+endings = ["The whole island is taken, at a lower price than in 1945.",
+  "Nearly all of the island is taken. The price was high.",
+  "The Americans have the three airfields, but part of the garrison still holds the hills.",
+  "The Americans have two airfields and the volcano. The north held out, or cost more than they could pay.",
+  "The Americans have one airfield, under fire from the hills.",
+  "The landing has failed."]
+trucks = [220, 6]
+wings = [8, 0]
+
+# The reserves of the first day. Tanks came in the first hour, and the guns from the afternoon.
+[event.iwo.ashore]
+when = ["stage 0.08"]
+does = ["send tanks4 tanks5"]
+[event.iwo.reserves]
+when = ["stage 0.2"]
+does = ["send mar26 mar24 eng5 eng4"]
+tell = "The 24th and 26th Marines land from the reserve. The beaches are full of wrecks."
+head = "Reserves land on Iwo Jima"
+at = "yellowbeach"
+good = 0
+[event.iwo.guns]
+when = ["stage 0.35"]
+does = ["send art13 art14"]
+# The evening of 21 February. Bartley, chapter 5, and Wikipedia.
+[event.iwo.kamikaze]
+when = ["stage 1.4"]
+does = ["hit carriers 0.45"]
+tell = "Japanese aircraft dive into the carriers off the island. The Bismarck Sea sinks with 318 men, and the Saratoga is badly damaged."
+head = "Carrier Bismarck Sea sunk off Iwo Jima"
+good = 1
+# On 23 February in the war. Two flags went up that day.
+[event.iwo.flag]
+when = ["holds 0 suribachi"]
+tell = "Marines are on the summit of Mount Suribachi, and a flag is up. The men on the beaches can see it."
+head = "Marines on top of Mount Suribachi"
+at = "suribachi"
+good = 0
+[event.iwo.third]
+when = ["stage 2.6"]
+does = ["send mar9 art12 tanks3"]
+tell = "The rest of the 3rd Marine Division lands, but for one regiment that stays on board."
+head = "3rd Marine Division lands"
+at = "redbeach"
+good = 0
+# Observation aircraft landed on 26 February.
+[event.iwo.works]
+when = ["stage 3.5", "holds 0 chidori"]
+does = ["inflow 0 1.3", "trucks_new 0 4"]
+tell = "Small aircraft use the first airfield, though it is still under fire."
+head = "First airfield in use"
+at = "chidori"
+good = 0
+# The Dinah Might, on 4 March.
+[event.iwo.superfort]
+when = ["stage 6.5", "holds 0 chidori"]
+tell = "A damaged B-29 comes down on the first airfield. It is the first to do so."
+head = "B-29 lands on Iwo Jima"
+at = "chidori"
+good = 0
+[event.iwo.mustangs]
+when = ["stage 7.5", "holds 0 chidori"]
+does = ["wings 0 10"]
+tell = "Army fighters land on the first airfield, and take over from the aircraft of the fleet."
+head = "Fighters based on Iwo Jima"
+at = "chidori"
+good = 0
+# A patrol of the 3rd Division did on 9 March.
+[event.iwo.across]
+when = ["lost 1 eastcliffs or lost 1 hillseven"]
+tell = "Marines have reached the north-east coast. The garrison is cut in two above the ground."
+head = "Marines reach the far coast"
+at = "eastcliffs"
+good = 0
+[event.iwo.price]
+when = ["beaten 0 0.2"]
+tell = "One in five of the Marines who landed is dead or wounded."
+head = "Heavy losses on Iwo Jima"
+good = 1
+# The San Francisco Examiner did on 27 February. See page/doubts.toml.
+[event.iwo.heavy]
+when = ["beaten 0 0.33"]
+tell = "Many companies are led by sergeants. American newspapers ask whether the island is worth it."
+head = "Is Iwo Jima worth it?"
+good = 1
+# At 18:00 on 16 March.
+[event.iwo.secured]
+when = ["stage 12.7", "holds 0 airfieldthree hillradio"]
+tell = "The island is declared secured. In the north the fighting goes on."
+head = "Iwo Jima declared secured"
+good = 0
+[event.iwo.army]
+when = ["stage 14.5"]
+does = ["send inf147"]
+tell = "The 147th Infantry of the army lands to relieve the Marines."
+head = "Army regiment lands on Iwo Jima"
+at = "yellowbeach"
+good = 0
+
+# --- The fleet. A battleship is about eight points of guns, a heavy cruiser four and a destroyer one. Our estimates. ---
+# Rodgers, with six old battleships, five cruisers and destroyers: https://en.wikipedia.org/wiki/Bertram_J._Rodgers
+[squadron.iwo.battleships]
+name = "Bombardment Force"
+short = "Bom"
+side = 0
+guns = 30
+flak = 1.5
+hull = 120
+speed = 60
+home = "@141.329,24.757"
+[squadron.iwo.gunboats]
+name = "Support craft"
+short = "Sup"
+side = 0
+guns = 8
+flak = 0.5
+hull = 30
+speed = 60
+home = "@141.288,24.79"
+# Durgin, with escort carriers, and the Saratoga for the nights.
+[squadron.iwo.carriers]
+name = "Escort carriers"
+short = "Car"
+side = 0
+guns = 2
+flak = 3
+hull = 60
+speed = 60
+home = "@141.36,24.74"
+
+# --- Supplies: fuel, ammunition, stores, water. ---
+[stock.iwo.redbeach]
+side = 0
+base = "beach"
+at = "redbeach"
+goods = [90, 420, 150, 90]
+[stock.iwo.yellowbeach]
+side = 0
+base = "beach"
+at = "yellowbeach"
+goods = [90, 420, 150, 90]
+# Shells for about six tenths of what a division should have for one battle, and food for two and a half months: Bartley, chapter 1.
+[stock.iwo.suribachi]
+side = 1
+base = "field"
+at = "suribachi"
+goods = [2, 130, 60, 20]
+[stock.iwo.chidori]
+side = 1
+base = "field"
+at = "chidori"
+goods = [2, 60, 30, 10]
+[stock.iwo.airfieldtwo]
+side = 1
+base = "field"
+at = "airfieldtwo"
+goods = [4, 130, 60, 20]
+[stock.iwo.hilla]
+side = 1
+base = "field"
+at = "hilla"
+goods = [4, 170, 90, 30]
+[stock.iwo.motoyama]
+side = 1
+base = "field"
+at = "motoyama"
+goods = [20, 190, 120, 40]
+[stock.iwo.minami]
+side = 1
+base = "field"
+at = "minami"
+goods = [6, 170, 90, 30]
+[stock.iwo.kita]
+side = 1
+base = "field"
+at = "kita"
+goods = [10, 150, 120, 40]
+[stock.iwo.hillb]
+side = 1
+base = "field"
+at = "hillb"
+goods = [4, 110, 60, 20]
+[stock.iwo.hillc]
+side = 1
+base = "field"
+at = "hillc"
+goods = [4, 150, 90, 30]
+[stock.iwo.kitanogorge]
+side = 1
+base = "field"
+at = "kitanogorge"
+goods = [4, 210, 160, 50]
+[stock.iwo.higashi]
+side = 1
+base = "field"
+at = "higashi"
+goods = [4, 130, 90, 30]
+[stock.iwo.nishi]
+side = 1
+base = "field"
+at = "nishi"
+goods = [2, 90, 60, 20]
+
+# --- 5th Marine Division: Rockey. Green Beach and the two red ones. ---
+# Liversedge. It turned left, for the volcano.
+[unit.iwo.mar28]
+name = "28th Marines"
+short = "28 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 3
+at = "greenbeach"
+aim = "suribachi"
+# Wornham.
+[unit.iwo.mar27]
+name = "27th Marines"
+short = "27 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "redbeach"
+# Graham. In reserve for the corps until the afternoon.
+[unit.iwo.mar26]
+name = "26th Marines"
+short = "26 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "redbeach"
+waits = true
+# Waller. The artillery.
+[unit.iwo.art13]
+name = "13th Marines"
+short = "13 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+force = [5, 0, 12, 0, 0]
+morale = 1
+at = "redbeach"
+size = 2
+waits = true
+# Collins.
+[unit.iwo.tanks5]
+name = "5th Tank Battalion"
+short = "5 Tk"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "flame"
+force = [3, 10, 0, 0, 0]
+morale = 2
+at = "redbeach"
+size = 1
+waits = true
+# Shuey. They went with the infantry, with charges and flame throwers.
+[unit.iwo.eng5]
+name = "5th Engineer Battalion"
+short = "5 Eng"
+side = 0
+nation = "american"
+kind = "foot"
+force = [8, 0, 0, 0, 0]
+morale = 2
+at = "redbeach"
+size = 1
+waits = true
+
+# --- 4th Marine Division: Cates. The yellow and blue beaches, under the Quarry. ---
+# Wensinger.
+[unit.iwo.mar23]
+name = "23rd Marines"
+short = "23 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "yellowbeach"
+# Lanigan. On the right. Its third battalion lost 22 officers and 500 men on the first day.
+[unit.iwo.mar25]
+name = "25th Marines"
+short = "25 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "yellowbeach"
+aim = "bluebeach"
+# Jordan.
+[unit.iwo.mar24]
+name = "24th Marines"
+short = "24 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "yellowbeach"
+waits = true
+# DeHaven. The artillery.
+[unit.iwo.art14]
+name = "14th Marines"
+short = "14 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+force = [5, 0, 12, 0, 0]
+morale = 1
+at = "yellowbeach"
+size = 2
+waits = true
+# R. K. Schmidt.
+[unit.iwo.tanks4]
+name = "4th Tank Battalion"
+short = "4 Tk"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "flame"
+force = [3, 10, 0, 0, 0]
+morale = 2
+at = "yellowbeach"
+size = 1
+waits = true
+# N. K. Brown.
+[unit.iwo.eng4]
+name = "4th Engineer Battalion"
+short = "4 Eng"
+side = 0
+nation = "american"
+kind = "foot"
+force = [8, 0, 0, 0, 0]
+morale = 2
+at = "yellowbeach"
+size = 1
+waits = true
+
+# --- 3rd Marine Division: Erskine. In reserve afloat. The 3rd Marines never landed. ---
+# Withers. Landed on 21 February.
+[unit.iwo.mar21]
+name = "21st Marines"
+short = "21 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "yellowbeach"
+stage = 1
+# Kenyon.
+[unit.iwo.mar9]
+name = "9th Marines"
+short = "9 Mar"
+side = 0
+nation = "american"
+kind = "foot"
+force = [30, 0, 1, 2, 0]
+morale = 2
+at = "redbeach"
+waits = true
+# Crist. The artillery.
+[unit.iwo.art12]
+name = "12th Marines"
+short = "12 Mar"
+side = 0
+nation = "american"
+kind = "motor"
+force = [5, 0, 12, 0, 0]
+morale = 1
+at = "redbeach"
+size = 2
+waits = true
+# Evans.
+[unit.iwo.tanks3]
+name = "3rd Tank Battalion"
+short = "3 Tk"
+side = 0
+nation = "american"
+kind = "armour"
+tank = "flame"
+force = [3, 10, 0, 0, 0]
+morale = 2
+at = "redbeach"
+size = 1
+waits = true
+
+# --- The army. ---
+# From Ohio. It relieved the Marines, and hunted for the last Japanese until June.
+[unit.iwo.inf147]
+name = "147th Infantry"
+short = "147 Inf"
+side = 0
+nation = "american"
+kind = "foot"
+force = [27, 0, 1, 2, 0]
+morale = 1
+at = "yellowbeach"
+waits = true
+
+# --- Mount Suribachi: Atsuchi, who died in the first days. About 1,700 men. ---
+# Osada.
+[unit.iwo.inf312]
+name = "312th Infantry Battalion"
+short = "312 Inf"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [9, 0, 1.5, 1, 0]
+morale = 2
+at = "suribachi"
+size = 2
+posts = ["0 suribachi"]
+# Naval gunners. Against orders their guns fired on small craft on 17 February, and most were found and hit.
+[unit.iwo.coast]
+name = "Suribachi Coast Guns"
+short = "SuCG"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [5, 0, 3, 0, 0]
+morale = 1
+at = "suribachi"
+size = 1
+posts = ["0 suribachi"]
+
+# --- 145th Infantry Regiment, from Kagoshima: Ikeda. The best infantry on the island. ---
+# Hara, who was taken prisoner.
+[unit.iwo.bn1]
+name = "1st Battalion, 145th Infantry"
+short = "I/145"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 0.5, 1.5, 0]
+morale = 3
+at = "chidori"
+size = 2
+posts = ["0 chidori"]
+# Yasutake.
+[unit.iwo.bn2]
+name = "2nd Battalion, 145th Infantry"
+short = "II/145"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 0.5, 1.5, 0]
+morale = 3
+at = "hillpeter"
+size = 2
+posts = ["0 hillpeter"]
+# Anso.
+[unit.iwo.bn3]
+name = "3rd Battalion, 145th Infantry"
+short = "III/145"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [8, 0, 0.5, 1.5, 0]
+morale = 3
+at = "motoyama"
+size = 2
+posts = ["0 motoyama"]
+
+# --- 2nd Mixed Brigade: Senda. ---
+# Awatsu.
+[unit.iwo.inf309]
+name = "309th Infantry Battalion"
+short = "309 Inf"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 0.5, 1.5, 0]
+morale = 1
+at = "airfieldtwo"
+size = 2
+posts = ["0 airfieldtwo"]
+# Iwatani.
+[unit.iwo.inf310]
+name = "310th Infantry Battalion"
+short = "310 Inf"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 0.5, 1, 0]
+morale = 1
+at = "quarry"
+size = 2
+posts = ["0 quarry"]
+# Tatsumi.
+[unit.iwo.inf311]
+name = "311th Infantry Battalion"
+short = "311 Inf"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 0.5, 1.5, 0]
+morale = 1
+at = "hilla"
+size = 2
+posts = ["0 hilla"]
+# Hakuda.
+[unit.iwo.inf314]
+name = "314th Infantry Battalion"
+short = "314 Inf"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 0.5, 1.5, 0]
+morale = 1
+at = "minami"
+size = 2
+posts = ["0 minami"]
+# Kaido, with the guns of the brigade and of the 145th.
+[unit.iwo.artillery]
+name = "Brigade Artillery Group"
+short = "BAG"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [5, 0, 8, 0, 0]
+morale = 2
+at = "amphitheater"
+size = 2
+posts = ["0 amphitheater"]
+# Maekawa.
+[unit.iwo.engineers]
+name = "Brigade Headquarters and Engineers"
+short = "2 MB"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [6, 0, 0, 0, 0]
+morale = 1
+at = "hillc"
+size = 1
+posts = ["0 hillc"]
+
+# --- Other troops of the 109th Division. ---
+# Shimotsuma. In the north.
+[unit.iwo.bn17]
+name = "3rd Battalion, 17th Mixed Regiment"
+short = "III/17"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [6, 0, 0.5, 1, 0]
+morale = 1
+at = "hillb"
+size = 2
+posts = ["0 hillb"]
+# Nishi, who had won an Olympic gold medal for riding in 1932. The first 28 tanks were lost at sea.
+[unit.iwo.tanks26]
+name = "26th Tank Regiment"
+short = "26 Tk"
+side = 1
+nation = "japanese"
+kind = "armour"
+tank = "chihakai"
+force = [5, 4.6, 0, 0, 0]
+morale = 3
+at = "hillradio"
+size = 2
+posts = ["0 hillradio"]
+# Mizuashi. Spigot mortars of 320 mm. A shell weighed 300 kilograms, and a barrel lasted for five or six.
+[unit.iwo.mortar20]
+name = "20th Mortar Battalion"
+short = "20 Mor"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 4, 0, 0]
+morale = 1
+at = "hillradio"
+size = 1
+posts = ["0 hillradio"]
+# Nakao.
+[unit.iwo.mortar2]
+name = "2nd Medium Mortar Battalion"
+short = "2 Mor"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [6, 0, 5, 0, 0]
+morale = 1
+at = "hillo"
+size = 1
+posts = ["0 hillo"]
+# Kobayashi.
+[unit.iwo.mortar3]
+name = "3rd Medium Mortar Battalion"
+short = "3 Mor"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [4, 0, 4, 0, 0]
+morale = 1
+at = "higashi"
+size = 1
+posts = ["0 higashi"]
+# The 1st and the 2nd: Kawana and Kawasaki.
+[unit.iwo.guns]
+name = "Machine Gun Battalions"
+short = "MG"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [6, 0, 0, 3, 0]
+morale = 2
+at = "kita"
+size = 1
+posts = ["0 kita"]
+# Kuribayashi, with the signals, the well drillers and rockets.
+[unit.iwo.staff]
+name = "Division Headquarters"
+short = "109 HQ"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [7, 0, 0, 1, 0]
+morale = 4
+at = "kitanogorge"
+size = 1
+posts = ["0 kitanogorge"]
+
+# --- The navy: Ichimaru, and Inoue for the guard force. ---
+# Inoue.
+[unit.iwo.naval]
+name = "Naval Guard Force"
+short = "NGF"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 5, 0, 0]
+morale = 1
+at = "tachiiwa"
+size = 2
+posts = ["0 tachiiwa"]
+# Guns that were to shoot at aircraft, and fired at men.
+[unit.iwo.flak]
+name = "Naval Anti-Aircraft Batteries"
+short = "NAA"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [9, 0, 5, 1, 0]
+morale = 1
+at = "airfieldthree"
+size = 2
+posts = ["0 airfieldthree"]
+# Iida. Labourers, some of them Koreans, and young men of the island who had been kept there when the others were sent away.
+[unit.iwo.works]
+name = "204th Naval Construction Battalion"
+short = "204 Con"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [12, 0, 0, 0, 0]
+morale = -3
+at = "nishi"
+size = 2
+posts = ["0 nishi"]
+# Ground crews without aircraft, under Ichimaru.
+[unit.iwo.air27]
+name = "Naval Air Ground Troops"
+short = "27 AF"
+side = 1
+nation = "japanese"
+kind = "foot"
+force = [13, 0, 1, 0, 0]
+morale = -1
+at = "hillkitano"
+size = 2
+posts = ["0 hillkitano"]
