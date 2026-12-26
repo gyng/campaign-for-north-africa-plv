@@ -348,6 +348,17 @@ const PRESS: Press = {
     fights: "Gefechte",
   },
   skies: ["Heiter, sagt, wer nicht laufen muß.", "Hitze und Staub.", "Strenger Frost.", "Regen und Schlamm."],
+  plainly: {
+    Clear: "Heiter.",
+    Hot: "Heiß.",
+    Rain: "Regen.",
+    Storm: "Sturm.",
+    Thunderstorm: "Gewitter.",
+    Sleet: "Schneeregen.",
+    "Hard frost": "Strenger Frost.",
+    Snow: "Schnee.",
+    Sandstorm: "Sturm.",
+  },
   map: (p) => `Die Front bei ${p}. Schraffiert: vom Feind besetzt.`,
   photo: (p, by, who) =>
     `${who ? `${who} bei` : "Bei"} ${p}. ${{ reader: "Aufnahme eines Lesers.", air: "Luftaufnahme.", map: "Die Karte im Hauptquartier.", ground: "Aufnahme unseres Berichterstatters." }[by]}`,

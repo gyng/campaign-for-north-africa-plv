@@ -502,9 +502,11 @@ export function UnitCard() {
       <AtWork u={u} />
       {u.train > 0 && (
         <p className="dim">
-          {territory.terrain[territory.grid.at(u.x, u.z)]
-            ? "On a train. It marches on from the station."
-            : "On board ship. It goes ashore where it lands."}
+          {catalog.tunnels.side === u.side
+            ? "In a tunnel. The enemy does not see it."
+            : territory.terrain[territory.grid.at(u.x, u.z)]
+              ? "On a train. It marches on from the station."
+              : "On board ship. It goes ashore where it lands."}
         </p>
       )}
       {u.green > 0 && (

@@ -115,6 +115,18 @@ const LOOKS = {
     glow: 0,
     fall: 0,
   },
+  // From hot ground.
+  vapour: {
+    colour: "#f0eee0",
+    to: "#e4e2d6",
+    size: 0.09,
+    grow: 3.6,
+    alpha: 0.42,
+    life: 3.2,
+    rise: 0.15,
+    glow: 0,
+    fall: 0,
+  },
   splash: {
     colour: "#dfeeea",
     to: "#f2f6ee",

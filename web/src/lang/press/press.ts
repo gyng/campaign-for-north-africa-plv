@@ -36,6 +36,8 @@ export type Press = {
   sums: Record<"taken" | "lost" | "theirs" | "ours" | "towns" | "units" | "fights", string>;
   /** Clear, hot, storm, rain. */
   skies: [string, string, string, string];
+  /** The same without a joke, for a sober paper, by the English name of the sky. */
+  plainly?: Record<string, string>;
   map: (place: string) => string;
   /** `who`: the unit in it. */
   photo: (place: string, by: "reader" | "air" | "ground" | "map", who?: string) => string;

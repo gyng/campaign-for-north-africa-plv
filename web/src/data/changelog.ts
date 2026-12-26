@@ -14,6 +14,25 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.70",
+    date: "2026-12-26",
+    title: "Iwo Jima 1945",
+    summary:
+      "Three divisions of Marines against a garrison that lives underground, and moves through tunnels that the other side cannot see.",
+    kinds: {
+      New: [
+        "Iwo Jima, February and March 1945. The Marines land on black ash to take a volcano, three airfields and the hills behind them, and have to keep three fifths of their strength. The garrison has to hold part of the north to the end, or make the island cost too much.",
+        "Tunnels on Iwo Jima. Japanese foot units move unseen between linked strongpoints, as long as Japan holds every one on the way. Only Japan sees the links.",
+      ],
+      Art: [
+        "Black beaches, bunkers, caves, bombed airstrips and steam. Amtracs, flame-throwing Shermans, spigot mortars and Marines.",
+      ],
+      Fixed: [
+        "German, Russian and Japanese newspapers of the more serious campaigns gave the weather in English.",
+      ],
+    },
+  },
+  {
     version: "0.69",
     date: "2026-12-26",
     title: "Crete 1941 and Grenada 1983",

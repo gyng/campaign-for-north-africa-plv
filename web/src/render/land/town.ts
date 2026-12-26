@@ -18,6 +18,7 @@ import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
+import { IWO_MONUMENTS } from "./iwo.ts";
 import { GRENADA_HOUSES, GRENADA_MONUMENTS } from "./grenada.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { ISLAND_MONUMENTS } from "./singapore.ts";
@@ -53,6 +54,7 @@ export const SHAPES = {
   ...AEGEAN_MONUMENTS,
   ...GRENADA_HOUSES,
   ...GRENADA_MONUMENTS,
+  ...IWO_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -448,6 +450,16 @@ const STYLES: Record<Look, Style> = {
     ],
   },
   // Grenada: painted boards on posts, and shops under red tiles by the harbour.
+  // Iwo Jima has no town that this draws: see `ashen`.
+  ash: {
+    plans: ["ribbon", "ribbon", "ribbon"],
+    core: [["ashes", 1]],
+    inner: [["ashes", 1]],
+    outer: [["ashes", 1]],
+    holy: "ashes",
+    from: 9,
+    farms: [["ashes", 1]],
+  },
   volcano: {
     plans: ["ribbon", "ribbon", "lanes"],
     core: [["carenage", 1]],
@@ -609,6 +621,13 @@ const SITES: Record<string, [what: Building, size: number, turn: number, alone: 
   calivigny: ["wards", 0.2, 0.3, false],
   richmond: ["wards", 0.17, 1.4, true],
 };
+/** The airfields of Iwo Jima: how big a strip is and which way it runs. */
+const STRIPS: Record<string, [size: number, turn: number]> = {
+  chidori: [0.26, 0.85],
+  airfieldtwo: [0.26, 0.85],
+  airfieldthree: [0.2, 0.2],
+};
+const VILLAGES = /^(nishi|motoyama|kita|minami|higashi)$/;
 /** Places in the desert of 1991 where nobody lived: airfields, oil fields, and names that soldiers gave to empty ground. */
 const AIRFIELDS = /^(jaber|salem|airport|jalibah|tallil)$/;
 const OILFIELDS = /^(burgan|gudair|manaqish|rawdatayn|rumaila|wafra)$/;
@@ -671,6 +690,7 @@ const STATIONS: Record<Look, Building> = {
   // There were no railways.
   peat: "stopTaiga",
   volcano: "stopTaiga",
+  ash: "stopTaiga",
   bocage: "stopPolder",
   upland: "stopPolder",
   stony: "stopDesert",
@@ -808,6 +828,10 @@ export class Planner {
     if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
+    if (this.theatre === "iwo") {
+      this.ashen(t, x, z, roll);
+      return null;
+    }
     const site = this.theatre === "grenada" ? SITES[t.key] : undefined;
     if (site) {
       this.site(site[0], x, z, site[1], site[2]);
@@ -947,6 +971,32 @@ export class Planner {
       return key !== "wafra";
     }
     return BARREN.test(key);
+  }
+  /** What stood on Iwo Jima: strips, bunkers, caves in the hills, and the remains of villages. */
+  private ashen(t: TownKind, x: number, z: number, roll: () => number) {
+    const strip = STRIPS[t.key];
+    if (strip) this.site("ashstrip", x, z, ...strip);
+    if (t.key === "sulphur") this.site("sulphurmine", x, z, 0.2, 0.4);
+    const near = (what: Building, size: number, out: number, turn: number) => {
+      const r = 0.7 * size;
+      for (let k = 0; k < 90; k++) {
+        const [a, off] = [k * 2.4 + roll(), out + 0.05 * Math.sqrt(k)];
+        const [px, pz] = [x + Math.cos(a) * off, z + Math.sin(a) * off];
+        const [ex, ez] = [px + r, pz + r];
+        if (!this.dry(px, pz) || !this.dry(ex, ez) || this.ground.land.wayOff(px, pz) < r + 0.02) continue;
+        if (this.kept.some((o) => Math.hypot(o.x - px, o.z - pz) < o.r + r)) continue;
+        this.kept.push({ x: px, z: pz, r });
+        this.put(what, px, pz, turn, size);
+        return;
+      }
+    };
+    const village = VILLAGES.test(t.key);
+    if (village) for (let k = 0; k < 7; k++) near("levelled", 0.1 + roll() * 0.04, 0.12, roll() * 3);
+    // Slits looked down to the beaches in the south, and in the north to the hill next to them.
+    for (let k = 0; k < Math.round(t.fort * 2); k++)
+      near("pillbox", 0.1, village ? 0.34 : 0.16, -0.4 + roll() * 0.8);
+    if (t.bare && t.fort >= 1)
+      for (let k = 0; k < 3; k++) near("cavemouth", 0.15 + roll() * 0.05, 0.1, roll() * 1.6 - 0.8);
   }
   /** One building with nothing on its plot, as near to its place as the roads and the sea let it. */
   private site(what: Building, x: number, z: number, size: number, turn: number) {

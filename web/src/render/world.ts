@@ -20,6 +20,7 @@ import { Pip } from "./pip.ts";
 import { Mulberries } from "./mulberry.ts";
 import { Farms } from "./wheat.ts";
 import { Fence } from "./fence.ts";
+import { Vents } from "./vents.ts";
 import { Wells } from "./wells.ts";
 import { Places } from "./places.ts";
 import { Plants } from "./plants.ts";
@@ -93,6 +94,7 @@ export class World {
   private places: Places;
   private mulberries: Mulberries;
   private wells: Wells;
+  private vents: Vents;
   private farms: Farms;
   readonly convoys: Convoys;
   readonly flights: Flights;
@@ -146,6 +148,7 @@ export class World {
     this.farms = new Farms(session, this.ground);
     this.mulberries = new Mulberries(session, this.ground);
     this.wells = new Wells(session, this.ground, this.places.built, this.places.marks);
+    this.vents = new Vents(session, this.ground, this.fx);
     this.convoys = new Convoys(session, this.ground, this.places.bay, this.fx, this.army.combat);
     this.flights = new Flights(session, this.ground, this.fx, this.convoys);
     this.helis = new Helis(session, this.ground);
@@ -728,6 +731,7 @@ export class World {
     this.clouds.update(dt, this.camera, this.renderer);
     this.front.update(this.camera, this.renderer);
     this.flags.update(dt, far, this.day.from, this.sun.color, this.sun.intensity, this.fill.color);
+    this.vents.update(running ? dt : 0, far);
     const wind = 0.12 + this.air.sand * 0.9;
     this.fx.update(running ? dt : 0, this.renderer.domElement.height, this.camera.lens, wind);
     const { hud } = this.desk.session;

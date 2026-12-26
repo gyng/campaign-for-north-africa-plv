@@ -36,6 +36,7 @@ export type Place =
   | "taiga"
   | "peat"
   | "volcano"
+  | "ash"
   | "bocage"
   | "gravel"
   | "upland"
@@ -52,6 +53,7 @@ export const fits = ([text, , where]: Line, place: Place) =>
   !(place === "taiga" && /Колодцы/.test(text)) &&
   !(place === "peat" && FALKLANDS.test(text)) &&
   !(place === "gravel" && GULF.test(text)) &&
+  !(place === "ash" && IWO.test(text)) &&
   !(place === "upland" && FULDA.test(text)) &&
   !(place === "wheatbelt" && WHEAT.test(text));
 /** What nobody could say on the Falklands, where there were no lorries. Nobody laughs at conscripts either. */
@@ -62,6 +64,9 @@ const GULF =
 /** What nobody could say in Germany in 1985, in any of the three languages: nor are there jokes in a war at home. */
 const FULDA =
   /K rations|Christmas|filling station|dropped us|chute|apple|Germans|thirty cal|bazooka|Jeep|canal|clips|flags|Führerwagen|Tommy|Kameraden|Pak links|schneit|Dosen|Bett|махорка|Шагом|Ни шагу|Колодцы/i;
+/** What nobody could say on Iwo Jima, where there were no streets, no canals and no jokes. */
+const IWO =
+  /K rations|Christmas|filling station|dropped us|chute|apple|Germans|Jeep|canal|bridge|flags|ditch|Off the road|windows|last step|minds|county|自転車|よく眠れる|橋|突撃する|飯にしよう/i;
 /** What nobody could say in Western Australia in 1932, to or of an emu. */
 const WHEAT = /stretcher|good mates|leave anyone|Town.s ours|Tank.s dry|No horses|holes|Bayonets|buggered/i;
 /** What nobody could say in 1931, or in Canada. */

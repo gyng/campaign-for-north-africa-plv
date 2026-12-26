@@ -34,6 +34,8 @@ function Units({ list }: { list: Unit[] }) {
   );
 }
 
+const AND = new Intl.ListFormat("en-GB");
+
 function Town({ id }: { id: number }) {
   const desk = useDesk();
   const { session } = desk;
@@ -41,6 +43,12 @@ function Town({ id }: { id: number }) {
   const here = [...session.units.values()].filter((u) => u.hex === t.hex);
   const dump = [...session.dumps.values()].find((d) => d.town === id);
   const well = session.things.find((w) => w.hex === t.hex && session.catalog.things[w.kind] === "well");
+  const { tunnels } = session.catalog;
+  const linked = tunnels.pairs
+    .filter((p) => p.includes(id))
+    .map(([a, b]) => session.catalog.towns[a === id ? b : a].name);
+  // Iwo Jima has no wells. The garrison lived on rain.
+  const store = session.theatre.key === "iwo" ? "Cistern" : "Well";
   const seen = session.watching || t.side === session.side || session.sight[t.hex] > 0;
   return (
     <section className="card">
@@ -63,6 +71,12 @@ function Town({ id }: { id: number }) {
       {kind.fort > 0 && (
         <p className="dim">Forts: {kind.fort}. Each step makes an attack here one step harder.</p>
       )}
+      {(session.watching || tunnels.side === session.side) && linked.length > 0 && (
+        <p className="dim">
+          Tunnels to {AND.format(linked)}. Men on foot go through unseen, as long as {sideName(tunnels.side)}{" "}
+          holds both ends.
+        </p>
+      )}
       {kind.streets > 0 && (
         <p className="dim">
           {["", "Some streets", "Dense streets", "Very dense streets"][kind.streets]}
@@ -70,10 +84,10 @@ function Town({ id }: { id: number }) {
         </p>
       )}
       {kind.oasis && <p className="dim">Its wells give water.</p>}
-      {well && well.b > 0 && <p className="bad">The well is spoiled</p>}
+      {well && well.b > 0 && <p className="bad">The {store.toLowerCase()} is spoiled</p>}
       {well && !well.b && (
         <Meter
-          name="Well"
+          name={store}
           value={well.a}
           text={percent(well.a)}
           tone="water"

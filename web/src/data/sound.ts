@@ -164,6 +164,8 @@ export const LAND: Record<
     night: { night: 0.5, river: 0.5, jungleNight: 0.3 },
     rain: "monsoon",
   },
+  // The surf, and wind over bare ground.
+  ash: { day: { river: 0.35, wind: 0.6 }, night: { river: 0.35, wind: 0.5 }, rain: "rain" },
   peat: { day: { wind: 0.9 }, night: { wind: 0.8 }, rain: "rain" },
   bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain", bell: true },
   stony: { day: { river: 0.25, wind: 0.4 }, night: { night: 0.4, river: 0.25 }, rain: "rain", bell: true },

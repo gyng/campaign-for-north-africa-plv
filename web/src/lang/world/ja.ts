@@ -1530,5 +1530,104 @@ const ABROAD: Abroad = {
     "ノルウェーの湖で連絡船沈沒",
     "ノルウェーのティン湖で鐵道連絡船ヒドロ號が爆發の後に沈み、乘客數名が溺れた。警察は破壞工作と見てゐる。貨車の積荷は明らかにされてゐない。",
   ],
+  // Iwo Jima, 1945.
+  "1945-02-03 Internees freed at Manila": [
+    "馬尼剌の抑留者解放さる",
+    "米騎兵部隊は夜間馬尼剌に入り、サント・トマス大學の收容所より三千餘名の民間人を解放した。大半は米英人である。市の他の地區は尙日本軍の手にある。",
+  ],
+  "1945-02-11 Three leaders end their talks at Yalta": [
+    "三首腦のヤルタ會談終る",
+    "ルーズヴェルト大統領、チャーチル首相、スターリン元帥は黑海沿岸ヤルタに於ける八日間の會談を終へた。獨逸は地區に分けて占領され、新國際機構設立の會議が四月桑港に開かれる。",
+  ],
+  "1945-02-13 Budapest falls after seven weeks": [
+    "ブダペスト七週間の包圍の後陷落",
+    "ブダペストの獨逸及びハンガリー軍は七週間に亙る包圍の末降伏した。ダニューブ河の橋は悉く落ち、市民は降誕祭以來地下室に暮してゐる。",
+  ],
+  "1945-02-14 Dresden bombed by night and by day": [
+    "ドレスデン晝夜の爆擊",
+    "英爆擊機が夜間、米爆擊機が翌日ドレスデンを襲つた。東方よりの避難民に溢れた市の中心部は燒失した。死者の數は判らない。",
+  ],
+  "1945-02-17 Song about rum is first in America": [
+    "ラムの歌、米國第一位",
+    "アンドルーズ姉妹の「ラム・アンド・コカ・コーラ」が米國で最も賣れるレコードとなつた。歌詞に酒が出るため放送しない局もある。節はトリニダッド島のものである。",
+  ],
+  "1945-02-23 Turkey declares war": [
+    "土耳其參戰",
+    "土耳其は獨逸及び日本に宣戰を布告した。桑港會議に招かれるのは三月一日までに參戰した國に限られる。土耳其軍が戰鬪に加はる見込みはない。",
+  ],
+  "1945-02-24 Egyptian premier shot in Parliament": [
+    "埃及首相議會で射殺さる",
+    "埃及首相アフマド・マーヒル・パシャは、カイロの議會で對獨日宣戰布告を讀上げた直後に射殺された。若い辯護士が捕へられた。",
+  ],
+  "1945-02-26 Lights out at midnight in America": [
+    "米國、夜半に消燈",
+    "石炭節約のため、米國の劇場、酒場、ナイトクラブは總て夜半十二時に閉店することとなつた。最も不平の多いのは紐育である。",
+  ],
+  "1945-02-28 Brooklyn story on the screen": [
+    "ブルックリン物語の映畫",
+    "ベティ・スミスの小說による「ブルックリン橫丁」が紐育で封切られた。舞臺演出家エリア・カザンの第一囘作品で、十三歲のペギー・アン・ガーナーが少女を演ずる。",
+  ],
+  "1945-03-01 Roosevelt speaks to Congress from a chair": [
+    "ル大統領、椅子にて議會演說",
+    "ルーズヴェルト大統領はヤルタ會談につき議會に報告した。兩脚に十封度の鋼を着けてゐるためとて、椅子に掛けたまま話す許しを請うた。議會でこの事に觸れたのは初めてである。",
+  ],
+  "1945-03-03 Fighting in Manila is over": [
+    "馬尼剌の戰鬪終る",
+    "一箇月に亙る市街戰の後、馬尼剌の日本軍は敗れた。城壁內の舊市は廢墟となつた。市民の死者は數萬に上り、その多くは日本軍に殺され、他は砲彈に斃れた。",
+  ],
+  "1945-03-07 Americans find a bridge over the Rhine": [
+    "米軍ライン河の橋を得",
+    "米第一軍の部隊はレマーゲンでライン河の鐵道橋が尙架かつてゐるのを見出した。爆藥は爆發したが橋は落ちず、部隊は數分の內に渡つた。",
+  ],
+  "1945-03-10 Great fire in Tokyo after night raid": [
+    "夜間空襲、東京に大火",
+    "三百機に近い米爆擊機は夜間東京に燒夷彈を投下した。木造家屋の多い約四十平方粁が燒失した。死者は極めて多く、約百萬人が家を失つた。",
+  ],
+  "1945-03-17 Bridge at Remagen falls into the Rhine": [
+    "レマーゲンの橋落つ",
+    "レマーゲンの鐵道橋は米軍の占領後十日にしてライン河に落ちた。工事中の工兵二十餘名が死んだ。傍には既に他の橋が架けられてゐる。",
+  ],
+  "1945-03-20 Mandalay is taken": [
+    "マンダレー陷つ",
+    "印度軍部隊はビルマの古都マンダレーを占領した。日本軍は夜間、ダファリン城塞を水路より脫出した。城內の王宮は大半燒失した。",
+  ],
+  "1945-03-22 Arab states found a league": [
+    "アラブ諸國聯盟成る",
+    "埃及、イラク、レバノン、サウヂアラビア、シリア、トランスヨルダンはカイロに於て聯盟を結成した。相互の協力と武力不行使を約してゐる。",
+  ],
+  "1945-03-24 Allies cross the Rhine on a wide front": [
+    "聯合軍ライン渡河",
+    "英、加、米軍はヴェーゼル附近でライン河を舟艇にて渡り、空挺二箇師團がその對岸に降下した。チャーチル首相は丘上より之を見た。",
+  ],
+  "1945-03-26 Lloyd George is dead": [
+    "ロイド・ジョージ氏逝く",
+    "前大戰の後半に英國を率ゐたデヴィッド・ロイド・ジョージ氏がウェールズで逝去した。八十二歲。一九〇八年に養老年金を設けた人である。",
+  ],
+  "1945-02-16 American warships begin three days of shelling before the landing on Iwo Jima. The Marines had asked for ten. Aircraft from carriers raid Tokyo.":
+    ["硫黃島上陸に先立つ三日間の艦砲射擊始まる。海兵隊は十日間を求めてゐた。空母機は東京を襲ふ。"],
+  "1945-02-19 At one minute to nine the first Marines land on Iwo Jima. About 30,000 are ashore by evening, and some 2,400 of them are dead or wounded.":
+    ["午前八時五十九分、最初の海兵隊硫黃島に上陸。夕刻までに約三萬名が上陸し、死傷約二千四百名。"],
+  "1945-02-21 Japanese aircraft sink the escort carrier Bismarck Sea off Iwo Jima. 318 men die. The Saratoga is badly damaged.":
+    ["日本機、硫黃島沖に護衞空母ビスマーク・シーを擊沈。死者三百十八名。サラトガ大破。"],
+  "1945-02-23 Marines reach the top of Mount Suribachi and raise a flag. A larger one takes its place two hours later.":
+    ["海兵隊、摺鉢山の頂上に達し旗を揭ぐ。二時間後、更に大なる旗と替へらる。"],
+  "1945-02-27 The second airfield on Iwo Jima and the two hills above it are in American hands.": [
+    "硫黃島第二飛行場及び其の北の二つの丘、米軍の手に落つ。",
+  ],
+  "1945-03-02 Marines take Hill 362A on Iwo Jima, and Hill 382 after four days of attacks.": [
+    "海兵隊、硫黃島の三六二A高地を占領。二段岩も四日間の攻擊の後陷つ。",
+  ],
+  "1945-03-04 The first damaged B-29 lands on Iwo Jima.": ["損傷せるB29、初めて硫黃島に着陸。"],
+  "1945-03-08 In the night some hundreds of Japanese attack the 4th Marine Division on Iwo Jima. About 800 dead are counted in the morning.":
+    ["夜、數百名の日本兵、硫黃島の米海兵第四師團を襲ふ。翌朝約八百の死體數へらる。"],
+  "1945-03-09 A patrol of the 3rd Marine Division reaches the north-east coast of Iwo Jima. The garrison is cut in two.":
+    ["米海兵第三師團の斥候、硫黃島の東北岸に達す。守備隊は二分さる。"],
+  "1945-03-16 Iwo Jima is declared secured at six in the evening. The fighting in the north goes on for ten days.":
+    ["午後六時、硫黃島の占領宣言さる。北部の戰鬪は尙十日續く。"],
+  "1945-03-17 Kuribayashi sends his last report to Tokyo, with three poems.": [
+    "栗林中將、訣別の電報と和歌三首を東京に送る。",
+  ],
+  "1945-03-26 Before dawn some 300 Japanese attack a camp of airmen and engineers near the second airfield on Iwo Jima. It is the last attack of the battle.":
+    ["夜明け前、約三百名の日本兵、硫黃島第二飛行場附近の航空隊及び工兵の幕舍を襲ふ。此の戰最後の攻擊なり。"],
 };
 export default ABROAD;

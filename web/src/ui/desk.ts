@@ -1,4 +1,5 @@
 // What the player has open and picked. Panels, the map and the controls all share it.
+import type { Core } from "../sim/core.ts";
 import type { Chart } from "./newsmap.ts";
 import type { Lamp } from "./flight.ts";
 import type { Layer } from "../data/layers.ts";
@@ -28,7 +29,7 @@ export type Hover = {
   z: number;
   px: number;
   py: number;
-  plan: { way: number[]; effort: number; sea?: number } | null;
+  plan: ReturnType<Core["plan"]>;
   odds: Odds | null;
 };
 /** Somewhere, and when something happened there. Without a time it is now. */

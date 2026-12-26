@@ -42,7 +42,7 @@ async function sheet() {
     const british =
       /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn|huey|sioux/;
     const japanese =
-      /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|ki21|ki67|a5m|chinu|ki84/;
+      /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|ki21|ki67|a5m|chinu|ki84|spigot/;
     const italian = /m13|lancia|gun47|Italian|ab41|cr42/;
     const chinese = /t26|gaz|i16|chinese|volunteer/;
     const northkorean = /^(korean|t3485|su76|yak9|il10)/;
@@ -52,7 +52,7 @@ async function sheet() {
       /^(abrams|challenger|bradley|warrior|m270|m109|m198|amx10|humvee|hemtt|warthog|strikeEagle|greyFortress|apache|blackHawk|kevlar)/;
     const iraqi = /^(t72|t62|bmp1|ural)/;
     const pact85 = /^(t80|t64|bmp2|btr70|akatsiya|grad|hind|hip8|frogfoot)/;
-    const american85 = /^(m60|cobra|seaknight|corsair2|hercules|lvtp7)/;
+    const american85 = /^(m60|cobra|seaknight|corsair2|hercules|lvtp7|lvt4|flamer|leatherneck)/;
     const british82 =
       /^(harrier|seaking|wessex|chinook|rotor[345]|sling|scorpion|bv202|lightgun|milan|marine)/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;

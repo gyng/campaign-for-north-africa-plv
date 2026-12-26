@@ -22,6 +22,8 @@ import type { Fx } from "./fx.ts";
 import type { Ground } from "./ground.ts";
 
 export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as const;
+/** A side that had no aircraft over the land. Nothing flew from Iwo Jima. */
+const NO_WINGS: Partial<Record<string, number>> = { iwo: 1 };
 /** Transports with supplies for a drop zone are no job of the player's wings. */
 type Job = (typeof JOBS)[number] | "drop";
 /** Seconds between two points of a trail, and how many it has. */
@@ -202,7 +204,7 @@ export class Flights {
     this.fight = null;
     for (const job of JOBS) this.flights.push(grounded(own, job));
     // How the enemy uses their wings is hidden, so only their strikes on what we hold show.
-    this.flights.push(grounded(1 - own, "strike"));
+    if (NO_WINGS[this.session.theatre.key] !== 1 - own) this.flights.push(grounded(1 - own, "strike"));
     this.chutes = [];
     for (const side of [0, 1])
       if (side === own || this.session.watching) this.flights.push(grounded(side, "drop"));

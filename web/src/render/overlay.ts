@@ -95,6 +95,7 @@ export class Overlay {
       if (desk.panel === "ships") this.lanes(time, w);
       this.counters.leaders(strokes, army.units);
       this.courses(w);
+      this.tunnels(w);
       // Where the to-do list says to go.
       const spot = desk.step?.where;
       if (spot) {
@@ -150,6 +151,29 @@ export class Overlay {
       if (long * t * neck < 0.9 * w) continue;
       const runs = b.rounds && b.edge >= 1 ? time * w * 0.9 : 0;
       this.strokes.chevrons([from, end], wide * 0.42, 0.45 * w, runs, PICK, 0.95);
+    }
+  }
+
+  /** Dashes along the tunnels, for the side that dug them, while it plans or has men on foot in hand. */
+  private tunnels(w: number) {
+    const { desk, strokes } = this;
+    const { session } = desk;
+    const { side, pairs } = session.catalog.tunnels;
+    if (side < 0 || !(session.watching || session.side === side)) return;
+    const asked = desk.layer === "plan" || desk.look?.what === "town";
+    if (!asked && !desk.units.some((u) => u.side === side && u.arm === 0)) return;
+    for (const [a, b] of pairs) {
+      const [p, q] = [session.towns[a], session.towns[b]];
+      const whole = p.side === side && q.side === side;
+      const count = Math.max(Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 0.5), 2);
+      const at = (t: number): Spot => [p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t];
+      for (let k = 0; k < count; k++)
+        strokes.line(
+          [at((k + 0.2) / count), at((k + 0.8) / count)],
+          0.09 * w,
+          whole ? FLOW : "#4a3a28",
+          whole ? 0.85 : 0.35,
+        );
     }
   }
 

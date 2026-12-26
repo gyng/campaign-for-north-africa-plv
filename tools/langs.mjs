@@ -31,6 +31,7 @@ const PAPERS = {
   cassino: ["de"],
   crete: ["de"],
   grenada: [],
+  iwo: ["ja"],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

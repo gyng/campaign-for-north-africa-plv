@@ -58,6 +58,14 @@ Batangas バタンガス,Lipa リパ,Calamba カランバ,Santa Cruz サンタ�
 Atimonan アチモナン,Mauban マウバン,Siain シアイン,Infanta インファンタ`),
 };
 
+const IWO =
+  list(`Mount Suribachi 摺鉢山,Green Beach 翁濱,Red Beach 二ツ根濱,Yellow Beach 二ツ根濱北方,Blue Beach 二ツ根濱東方,Hot Rocks 摺鉢山麓,
+Airfield No. 1 千鳥飛行場,South end of No. 1 千鳥飛行場南端,West shore 千鳥ヶ濱,Western beaches 西海岸,Crossroads 元山道十字路,The Quarry 石切場,
+East Boat Basin 東方船着場,Airfield No. 2 元山飛行場,Hill Peter 元山飛行場北方高地,Hill 199-O 屛風山附近,Hill 362A 大阪山,Hiraiwa Bay 平岩灣,Nishi 西部落,
+Hill 215 西部落東方高地,Sulphur mine 硫黃ヶ丘,Motoyama 元山部落,Airfield No. 3 北飛行場,Kita 北部落,Hill 362B 三六二B高地,Hill 357 三五七高地,
+Hill 331 三三一高地,Hill 362C 三六二C高地,The Gorge 北部壕陣地,Kitano Point 北ノ鼻,Hill 382 二段岩,Turkey Knob 玉名山北方,Minami 南部落,Higashi 東部落,
+Tachiiwa Point 立岩,East cliffs 東海岸,South cliffs 南海岸`);
+
 const PRESS: Press = {
   heads: {
     town: {
@@ -128,7 +136,7 @@ const PRESS: Press = {
       "餘は記者に於て省略を求められたり。",
     ],
   },
-  town: from({ ...CHINA, ...KYUSHU, ...MALAYA, ...BURMA, ...ISLAND, ...LUZON }),
+  town: from({ ...CHINA, ...KYUSHU, ...MALAYA, ...BURMA, ...ISLAND, ...LUZON, ...IWO }),
   unit: units(
     {
       "Hada Detachment": "波田支隊",
@@ -185,6 +193,26 @@ const PRESS: Press = {
       "1st Manchester Regiment": "英マンチェスター聯隊第一大隊",
       "Straits Settlements Volunteers": "海峽植民地義勇軍",
       "Fortress gunners": "敵要塞砲兵隊",
+      "2nd Battalion, 145th Infantry": "步兵第百四十五聯隊第二大隊",
+      "1st Battalion, 145th Infantry": "步兵第百四十五聯隊第一大隊",
+      "3rd Battalion, 145th Infantry": "步兵第百四十五聯隊第三大隊",
+      "3rd Battalion, 17th Mixed Regiment": "獨立混成第十七聯隊第三大隊",
+      "Suribachi Coast Guns": "摺鉢山海岸砲隊",
+      "Brigade Artillery Group": "混成旅團砲兵團",
+      "Brigade Headquarters and Engineers": "混成旅團司令部及び工兵隊",
+      "Machine Gun Battalions": "獨立機關銃大隊",
+      "Division Headquarters": "師團司令部",
+      "Naval Guard Force": "硫黃島海軍警備隊",
+      "Naval Anti-Aircraft Batteries": "海軍高角砲隊",
+      "Naval Air Ground Troops": "航空戰隊地上部隊",
+      "204th Naval Construction Battalion": "海軍第二百四設營隊",
+      "147th Infantry": "米步兵第百四十七聯隊",
+      "3rd Tank Battalion": "米海兵戰車第三大隊",
+      "4th Tank Battalion": "米海兵戰車第四大隊",
+      "5th Tank Battalion": "米海兵戰車第五大隊",
+      "12th Marines": "米海兵砲兵第十二聯隊",
+      "13th Marines": "米海兵砲兵第十三聯隊",
+      "14th Marines": "米海兵砲兵第十四聯隊",
       "An enemy unit": "敵の一部隊",
       "Dummy tanks": "僞戰車",
     },
@@ -213,6 +241,11 @@ const PRESS: Press = {
       "Infantry Brigade": "英步兵第#旅團",
       Carabiniers: "英龍騎兵第#聯隊",
       "Marine Division": "米海兵第#師團",
+      Marines: "米海兵第#聯隊",
+      "Engineer Battalion": "米海兵工兵第#大隊",
+      "Infantry Battalion": "獨立步兵第#大隊",
+      "Mortar Battalion": "迫擊砲第#大隊",
+      "Medium Mortar Battalion": "中迫擊砲第#大隊",
       "Cavalry Division": "米騎兵第#師團",
       "Infantry Division": "米步兵第#師團",
       "Airborne Division": "米空挺第#師團",
@@ -235,6 +268,7 @@ const PRESS: Press = {
     fights: "戰鬪",
   },
   skies: ["晴。步かぬ者の言。", "酷暑。", "暴風。", "雨。"],
+  plainly: { Clear: "晴。", Hot: "酷暑。", Rain: "雨。", Storm: "暴風。", Sandstorm: "暴風。" },
   map: (p) => `${p}附近の戰線。斜線は敵の占領地。`,
   photo: (p, by, who) =>
     `${p}附近${who ? `の${who}` : ""}。${{ reader: "讀者撮影。", air: "空中撮影。", map: "司令部の地圖。", ground: "本社特派員撮影。" }[by]}`,

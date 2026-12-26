@@ -313,7 +313,12 @@ export function toolsFor(host: Host): Tool[] {
       u.dug > 0 && "dug in",
       u.delegated > 0 && "led by its commander",
       u.work >= 0 && WORKS[u.work].now.toLowerCase(),
-      u.train > 0 && (session.core.layer("terrain")[u.hex] ? "on a train" : "on board ship"),
+      u.train > 0 &&
+        (session.catalog.tunnels.side === u.side
+          ? "in a tunnel, unseen"
+          : session.core.layer("terrain")[u.hex]
+            ? "on a train"
+            : "on board ship"),
       u.dump < 0 && "NO DUMP IN REACH",
     ].filter(Boolean);
     return `- ${fullName(session, u.id)}: ${state} ${whereabouts(session, u)}${to}. ${[...parts, ...more].join(", ")}`;
@@ -515,7 +520,7 @@ export function toolsFor(host: Host): Tool[] {
         if (!plan) return `${fullName(session, u.id)} has no way to ${to}.`;
         const speed = u.allowance * (u.pace ? session.catalog.push : 1);
         const out = [
-          `${fullName(session, u.id)} to ${where(hex).replace(/^at /, "")}: ${plan.sea ? `${days(plan.sea)} by sea` : days(plan.effort / speed)}.`,
+          `${fullName(session, u.id)} to ${where(hex).replace(/^at /, "")}: ${plan.sea ? `${days(plan.sea)} by sea` : plan.below ? `${days(plan.below)} by tunnel, unseen` : days(plan.effort / speed)}.`,
         ];
         if (plan.effort > u.allowance - u.effort)
           out.push("It is further than it can go fresh. With push it arrives worn out.");

@@ -25,6 +25,7 @@ import { LUZON } from "./models/luzon.ts";
 import { MALAYA, MALAYA_MOUNTS } from "./models/malaya.ts";
 import { NORTH, NORTH_MOUNTS } from "./models/north.ts";
 import { NORMANDY, NORMANDY_MOUNTS } from "./models/normandy.ts";
+import { IWO, IWO_MOUNTS } from "./models/iwo.ts";
 import { OLYMPIC, OLYMPIC_MOUNTS } from "./models/olympic.ts";
 import { ROTORCRAFT } from "./models/rotorcraft.ts";
 import { VIETNAM, VIETNAM_MOUNTS } from "./models/vietnam.ts";
@@ -61,6 +62,7 @@ const FIGHTERS = {
   ...CRETE,
   ...ROTORCRAFT,
   ...GRENADA,
+  ...IWO,
 };
 export type Fighter = keyof typeof FIGHTERS;
 export type ModelName = Fighter | keyof typeof PLACES | keyof typeof SHIPS;
@@ -95,6 +97,7 @@ export const MOUNTS: Partial<Record<ModelName, Mount>> = {
   ...NORMANDY_MOUNTS,
   ...GULF_MOUNTS,
   ...GRENADA_MOUNTS,
+  ...IWO_MOUNTS,
   ...FULDA_MOUNTS,
   ...EMU_MOUNTS,
   ...CASSINO_MOUNTS,

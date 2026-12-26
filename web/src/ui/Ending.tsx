@@ -71,7 +71,7 @@ function fought(session: Session, { fight, x, z }: Entry) {
 }
 
 /** Campaigns where the result also asks how many were lost. */
-const LOSSES_COUNT = ["grenada"];
+const LOSSES_COUNT = ["grenada", "iwo"];
 
 export function Ending({ start, leave }: { start: Start; leave: () => void }) {
   const { session, log, apm, duel } = useDesk();

@@ -417,7 +417,11 @@ const skyOf = (press: Pick<Press, "skies">, text: string) =>
   press.skies[SKIES.findIndex((name, i) => (i === 1 ? text === "A heatwave." : text.startsWith(name)))] ||
   text;
 
-const PLAIN_SKY: Pick<Press, "skies"> = { skies: ["Fair weather.", "", "", ""] };
+/** The sky in a sober paper: a hot one is "A heatwave." in the log. */
+function plainSky(press: Press, text: string) {
+  const name = text === "A heatwave." ? "Hot" : text.replace(/ in .*|\.$/g, "");
+  return press.plainly?.[name] ?? (name === "Clear" ? "Fair weather." : text);
+}
 
 /** Hexes round the main event. */
 const AROUND = 5;
@@ -500,6 +504,7 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
     [fired, week.reduce((sum, e) => sum + (e.fight?.rounds ?? 0), 0)],
   ];
   const sky = week.findLast((e) => e.type === "weather");
+  const now = sky ? told(s, sky.text) : SKIES[0];
   return {
     number,
     days,
@@ -520,7 +525,7 @@ export function issue(s: Session, entries: Entry[], number: number, press = ENGL
         const [own] = press.abroad?.[`${date} ${text}`] ?? [];
         return { day, page, text: own ?? text, plain: own && text };
       }),
-    weather: skyOf(masthead(s).sober ? PLAIN_SKY : press, sky ? told(s, sky.text) : SKIES[0]),
+    weather: masthead(s).sober ? plainSky(press, now) : skyOf(press, now),
   };
 }
 export const sidesOf = (s: Session) => (s.watching ? "both sides" : sideName(s.side));

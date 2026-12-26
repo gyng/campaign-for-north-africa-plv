@@ -16,10 +16,10 @@ export const GUNS = table<Cue[]>([
   // Men with bolt-action rifles, and with automatic ones.
   [
     [cue("rifles", -9, 3), mg],
-    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum jaeger",
+    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum jaeger leatherneck",
   ],
   [[cue("autos", -10, 3), mg], "automatic soldado kevlar pith bush arvn"],
-  [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63 mk6 beiwagen carrier lvtp7"],
+  [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63 mk6 beiwagen carrier lvtp7 lvt4"],
   [[at(0.8, mg)], "btr70"],
   [[at(0.9, mg)], "lewis lewisLorry"],
   // From 20 mm to 30 mm.
@@ -34,14 +34,14 @@ export const GUNS = table<Cue[]>([
   ],
   [
     [tank],
-    "panzer3 panzer4 panzer4Long panzer4Late stug grant sherman lee easy8 cromwell churchill chaffee m41 chiha chinu t28 t34 " +
+    "panzer3 panzer4 panzer4Long panzer4Late stug grant sherman lee easy8 flamer lvt4 cromwell churchill chaffee m41 chiha chinu t28 t34 " +
       "t3485 kv1 su76 pt76 scorpion aml",
   ],
   [[at(0.85, tank)], "firefly panther tiger tigerOne pershing centurion amx10"],
   [[at(0.72, tank)], "m48 m60 abrams leopard1 leopard2 challenger t54 t62 t64 t72 t80"],
   [[at(1.15, gun)], "mountain75 howitzer37 pack75 mod56 lightgun"],
   [[gun], "lefh18 gun75Italian pounder25 pounder18 type38 french75 f22 howitzer"],
-  [[at(0.78, gun)], "m46 m109 m198 akatsiya"],
+  [[at(0.78, gun)], "m46 m109 m198 akatsiya spigot"],
   [[cue("rockets", -7)], "m270 grad"],
   [[at(0.8, cue("rockets", -7))], "nebelwerfer"],
   // They do not shoot.

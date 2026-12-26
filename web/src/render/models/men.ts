@@ -8,7 +8,7 @@ import { horse } from "./soviet.ts";
  * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
  * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
  * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines, and `turban` that of the
- * Moroccan Goums. `berg` is the cap of the German mountain troops. */
+ * Moroccan Goums. `cover` is the American helmet under the spotted cloth of the Marines. `berg` is the cap of the German mountain troops. */
 type Helmet =
   | "steel"
   | "bowl"
@@ -25,7 +25,8 @@ type Helmet =
   | "point"
   | "beret"
   | "turban"
-  | "berg";
+  | "berg"
+  | "cover";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -99,6 +100,27 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       0.78,
       [x, z],
     );
+  } else if (helmet === "cover") {
+    // The same helmet, in green cloth with brown spots.
+    k.loft(
+      circle(0.162, 9),
+      [
+        [y + 0.13, 1.06],
+        [y + 0.22, 1],
+        [y + 0.31, 0.72],
+        [y + 0.35, 0.3],
+      ],
+      "#7d8155",
+      [x, z],
+    );
+    for (const [a, up, r] of [
+      [0.3, 0.2, 0.15],
+      [1.7, 0.24, 0.135],
+      [2.9, 0.18, 0.15],
+      [4.2, 0.25, 0.13],
+      [5.4, 0.19, 0.15],
+    ])
+      k.ball(x + Math.cos(a) * r, y + up, z + Math.sin(a) * r, 0.05, a > 3 ? "#5a4a30" : "#4c5a35", 0.7);
   } else if (helmet === "turban") {
     // Wool wound round the head in a thick ring, with an end that hangs down.
     k.loft(

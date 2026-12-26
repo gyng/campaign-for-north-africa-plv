@@ -19,6 +19,7 @@ export type World = {
     | "grenada"
     | "gulf"
     | "holland"
+    | "iwo"
     | "korea"
     | "luzon"
     | "malaya"
@@ -5368,6 +5369,114 @@ export const WORLD: World[] = [
     head: "Al Smith dies in New York",
     text: "Al Smith, four times Governor of New York, has died at the age of 70. He grew up in the poor streets by the East River. In 1928 he was the first Catholic to stand for President for a great party. Later he fell out with Mr Roosevelt.",
     page: "Al Smith",
+  },
+  {
+    date: "1945-02-03",
+    head: "Internees freed at Manila",
+    text: "American cavalry drove into Manila by night and freed more than three thousand civilians, most of them Americans and Britons, from the camp at the University of Santo Tomas. The Japanese hold on to the rest of the city.",
+    page: "Santo Tomas Internment Camp",
+  },
+  {
+    date: "1945-02-11",
+    head: "Three leaders end their talks at Yalta",
+    text: "President Roosevelt, Mr Churchill and Marshal Stalin have ended eight days of talks at Yalta on the Black Sea. Germany is to be occupied in zones. The nations are to meet at San Francisco in April to found a new league.",
+    page: "Yalta Conference",
+  },
+  {
+    date: "1945-02-13",
+    head: "Budapest falls after seven weeks",
+    text: "The last German and Hungarian troops in Budapest have given up after a siege of seven weeks. All the bridges over the Danube are down, and its people have lived in their cellars since Christmas.",
+    page: "Siege of Budapest",
+  },
+  {
+    date: "1945-02-14",
+    head: "Dresden bombed by night and by day",
+    text: "British bombers attacked Dresden in the night and American ones on the next day. Fire has destroyed the middle of the city, which was full of refugees from the east. How many are dead is not known.",
+    page: "Bombing of Dresden",
+  },
+  {
+    date: "1945-02-17",
+    head: "Song about rum is first in America",
+    text: "Rum and Coca-Cola by the Andrews Sisters is the best-selling record in the United States. Some stations will not play it, because the words speak of drink. The tune comes from Trinidad.",
+    page: "Rum and Coca-Cola",
+  },
+  {
+    date: "1945-02-23",
+    head: "Turkey declares war",
+    text: "Turkey has declared war on Germany and Japan. Only nations at war by the first of March will be asked to San Francisco. No Turkish troops are expected to fight.",
+    page: "February 1945",
+  },
+  {
+    date: "1945-02-24",
+    head: "Egyptian premier shot in Parliament",
+    text: "Ahmad Mahir Pasha, the Prime Minister of Egypt, was shot dead in the Parliament at Cairo, just after he had read out the declaration of war on Germany and Japan. A young lawyer has been arrested.",
+    page: "Ahmad Mahir Pasha",
+  },
+  {
+    date: "1945-02-26",
+    head: "Lights out at midnight in America",
+    text: "All theatres, bars and night clubs in the United States must now close at midnight, to save coal. New York complains most.",
+    page: "February 1945",
+  },
+  {
+    date: "1945-02-28",
+    head: "Brooklyn story on the screen",
+    text: "A Tree Grows in Brooklyn, from the novel by Betty Smith, has opened in New York. It is the first film of the stage director Elia Kazan. Peggy Ann Garner, who is thirteen, plays the girl.",
+    page: "A Tree Grows in Brooklyn (1945 film)",
+  },
+  {
+    date: "1945-03-01",
+    head: "Roosevelt speaks to Congress from a chair",
+    text: "President Roosevelt told Congress about the talks at Yalta. He stayed in his chair and asked to be forgiven for it, since he had ten pounds of steel on his legs. He had never spoken of that there before.",
+    page: "March 1945",
+  },
+  {
+    date: "1945-03-03",
+    head: "Fighting in Manila is over",
+    text: "The last Japanese in Manila have been overcome after a month of fighting from house to house. The old walled city is in ruins. Many thousands of the people of Manila are dead, a great part of them killed by Japanese troops, others by shells.",
+    page: "Battle of Manila (1945)",
+  },
+  {
+    date: "1945-03-07",
+    head: "Americans find a bridge over the Rhine",
+    text: "Troops of the American First Army came to Remagen and found the railway bridge over the Rhine still standing. The charges had gone off, but it did not fall. They were across in minutes.",
+    page: "Battle of Remagen",
+  },
+  {
+    date: "1945-03-10",
+    head: "Great fire in Tokyo after night raid",
+    text: "Nearly three hundred American bombers dropped fire bombs on Tokyo in the night. Some sixteen square miles of the city have burned, most of it homes of wood. Very many people are dead, and about a million have no home.",
+    page: "Bombing of Tokyo (10 March 1945)",
+  },
+  {
+    date: "1945-03-17",
+    head: "Bridge at Remagen falls into the Rhine",
+    text: "The railway bridge at Remagen has fallen into the Rhine, ten days after the Americans took it. More than twenty engineers who worked on it died. Other bridges now stand beside it.",
+    page: "Ludendorff Bridge",
+  },
+  {
+    date: "1945-03-20",
+    head: "Mandalay is taken",
+    text: "Indian troops have taken Mandalay, the old royal city of Burma. The Japanese left Fort Dufferin by its drains in the night. Much of the palace inside its walls has burned.",
+    page: "Battle of Meiktila and Mandalay",
+  },
+  {
+    date: "1945-03-22",
+    head: "Arab states found a league",
+    text: "Egypt, Iraq, Lebanon, Saudi Arabia, Syria and Transjordan have founded a league at Cairo. They promise to work together and not to use force against each other.",
+    page: "Arab League",
+  },
+  {
+    date: "1945-03-24",
+    head: "Allies cross the Rhine on a wide front",
+    text: "British, Canadian and American troops have crossed the Rhine by boat at Wesel, and two airborne divisions came down beyond it. Mr Churchill watched from a hill.",
+    page: "Operation Plunder",
+  },
+  {
+    date: "1945-03-26",
+    head: "Lloyd George is dead",
+    text: "David Lloyd George, who led Britain through the second half of the last war, has died in Wales at the age of 82. He brought in the old age pension in 1908.",
+    page: "David Lloyd George",
   },
   {
     date: "1945-11-01",

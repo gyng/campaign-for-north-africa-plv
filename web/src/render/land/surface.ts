@@ -665,7 +665,8 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
     growth: { value: small.growth },
   };
   const inks = Object.fromEntries(
-    Object.entries(PRINT).map(([name, c]) => [
+    // The sand of Iwo Jima was black.
+    Object.entries({ ...PRINT, ...(land.look === "ash" && { sand: "#6f6761" }) }).map(([name, c]) => [
       `print${name[0].toUpperCase()}${name.slice(1)}`,
       { value: new THREE.Color(c) },
     ]),

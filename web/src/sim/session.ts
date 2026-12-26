@@ -921,7 +921,9 @@ export class Session {
     this.listed("rounds", catalog.round, rounds);
     let next = 0;
     for (let i = 0; i < e.length; i += 6) {
-      const type = catalog.events[e[i]];
+      let type = catalog.events[e[i]];
+      // On Iwo Jima about one man in a hundred was taken prisoner, and no Japanese unit gave up as a whole.
+      if (type === "surrendered" && this.theatre.key === "iwo" && e[i + 4] === 1) type = "destroyed";
       this.onEvent({
         type,
         x: e[i + 1],

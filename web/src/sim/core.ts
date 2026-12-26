@@ -114,6 +114,8 @@ export type Catalog = {
   heights: { step: number; stands: number; rows: string };
   /** Lines that only the printed map has. */
   borders: { kind: "frontier" | "state" | "rail"; points: [x: number, z: number][] }[];
+  /** Tunnels between towns: whose they are, or -1 where there are none, and the towns at both ends of each. */
+  tunnels: { side: number; pairs: [a: number, b: number][] };
   sheet: SheetRow;
   /** Warships that move over the map. Most campaigns have none. */
   /** What the campaign has happen: the news of it, its headline, and the side that likes to hear it, or 2. */
@@ -374,13 +376,17 @@ export class Core {
   command = (side: number, op: number, a: number, b: number) => this.x.command(side, op, a, b);
   refresh = () => this.x.refresh();
 
-  /** The hexes a unit would take, and the effort. By sea it is none, and `sea` is how many stages. Null if there is no way. */
+  /** The hexes a unit would take, and the effort. By sea or by tunnel it is none, and `sea` or `below` is how many stages. Null if there is no way. */
   plan(unit: number, to: number) {
     this.x.plan(unit, to);
     const v = Array.from(this.view("route"));
     const effort = v.pop();
     if (effort === undefined) return null;
-    return effort < 0 ? { way: v, effort: 0, sea: -effort } : { way: v, effort };
+    if (effort >= 0) return { way: v, effort, sea: 0, below: 0 };
+    // No campaign has both.
+    return this.catalog.tunnels.side < 0
+      ? { way: v, effort: 0, sea: -effort, below: 0 }
+      : { way: v, effort: 0, sea: 0, below: -effort };
   }
   /** What the computer would do in the player's place. */
   advise() {

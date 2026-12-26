@@ -130,6 +130,10 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "Mud. Roads and tracks are slow, and two in five aircraft stay down.",
     ],
   },
+  ash: {
+    names: DRY.names,
+    about: [...DRY.about.slice(0, 3), `${WET} Little lands on the beaches.`],
+  },
   aegean: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {

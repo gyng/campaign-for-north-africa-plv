@@ -168,6 +168,7 @@ export type Look =
   | "taiga"
   | "peat"
   | "volcano"
+  | "ash"
   | "bocage"
   | "gravel"
   | "upland"

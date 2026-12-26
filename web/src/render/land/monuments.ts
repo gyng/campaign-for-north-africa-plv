@@ -7,6 +7,7 @@ import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
 import type { GRENADA_MONUMENTS } from "./grenada.ts";
+import type { IWO_MONUMENTS } from "./iwo.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { ISLAND_MONUMENTS } from "./singapore.ts";
 import type { UPLAND_MONUMENTS } from "./upland.ts";
@@ -1035,6 +1036,7 @@ type Landmark = {
     | keyof typeof BOCAGE_MONUMENTS
     | keyof typeof GULF_MONUMENTS
     | keyof typeof GRENADA_MONUMENTS
+    | keyof typeof IWO_MONUMENTS
     | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
     | keyof typeof STONY_MONUMENTS
