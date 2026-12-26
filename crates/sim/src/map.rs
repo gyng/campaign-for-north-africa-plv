@@ -57,6 +57,8 @@ pub struct Map {
     pub stream: Vec<u8>,
     /// Water that can freeze, and rivers. Empty in a country without ice. See `[ice]`.
     pub shallow: Vec<bool>,
+    /// Whose armies stay out of each hex, a bit for each side. Empty where no frontier is closed.
+    pub(crate) closed: Vec<u8>,
     /// Which island each hex of land is on. Empty where that does not matter. See `[sealift] islands`.
     isle: Vec<u16>,
     /// The town on each hex, plus one.
@@ -217,15 +219,22 @@ impl Map {
             from_sea: vec![255; grid.len()],
             stream: vec![255; grid.len()],
             shallow: vec![],
+            closed: vec![],
             isle: vec![],
             town_at: vec![0; grid.len()],
         };
+        if !r.closed.is_empty() {
+            map.closed = vec![0; grid.len()];
+        }
         for h in 0..grid.len() {
             let (x, z) = grid.centre(h);
             let (lon, lat) = (
                 r.map.west + x * r.map.hex_km / r.map.km_lon,
                 r.map.north - z * r.map.hex_km / r.map.km_lat,
             );
+            for c in r.closed.iter().filter(|c| inside(&c.points, lon, lat)) {
+                map.closed[h] |= 1 << c.side;
+            }
             if inside(&r.land.points, lon, lat) {
                 map.terrain[h] = Clear;
                 for g in &r.ground {

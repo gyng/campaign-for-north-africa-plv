@@ -130,7 +130,11 @@ impl Game {
             if r.leaves > 0 && r.leaves <= stage {
                 continue;
             }
-            let hex = self.safe_end(r.side);
+            let hex = if self.scene().home_again[r.side] {
+                self.hearth(row)
+            } else {
+                self.safe_end(r.side)
+            };
             if self.enemy_on(hex, r.side) {
                 self.forming.push((stage + 1, row, share));
                 continue;
@@ -142,10 +146,31 @@ impl Game {
             unit.stock = unit.carries();
             self.units.push(unit);
             let u = self.units.len() - 1;
+            if self.scene().home_again[r.side] {
+                // A town that nobody holds with troops is theirs again.
+                self.enter(u);
+            }
             self.rearm(u, stage, true);
             self.bring_leader(u);
             self.tell(What::Arrived, r.side, hex, u as f32, 0.0);
         }
+    }
+
+    /// Where men who fight near their homes gather again: in their own place while no enemy is within two hexes of it, and else
+    /// at the end of their side's roads that is closest to it.
+    fn hearth(&self, row: usize) -> usize {
+        let r = &rules().units[row];
+        let own = self.map.place(&r.at);
+        let far = |hex: usize| self.map.grid.distance(hex, own);
+        let mut foes = self.units.iter().filter(|u| !u.gone && u.side != r.side);
+        if foes.all(|u| far(u.hex) > 2) {
+            return own;
+        }
+        let ends = rules().place.ends[r.side]
+            .split(' ')
+            .map(|e| self.map.place(e));
+        let open = ends.filter(|&h| !self.enemy_on(h, r.side));
+        open.min_by_key(|&h| (far(h), h)).unwrap_or(own)
     }
 
     /// A side that has held nothing it needs for a week has lost, whatever the date.

@@ -20,6 +20,7 @@ mod heli;
 mod hex;
 mod lines;
 mod long;
+pub mod loyalty;
 mod map;
 mod march;
 mod path;

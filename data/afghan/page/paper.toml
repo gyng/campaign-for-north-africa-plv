@@ -1,0 +1,21 @@
+# Its newspapers, one for each side, where the one of that army in web/src/data/paper.ts will not do. All names are made up.
+
+# Many who lived through this war are alive, and it is argued over. These two only report. Both are in English: we are not sure
+# enough of our Russian, Pashto and Dari for news of this war.
+[[paper]]
+side = 0
+style = "british"
+name = "The Salang Bulletin"
+motto = "News of the war"
+price = "Free to the troops"
+over = "Report from the garrisons"
+sober = true
+
+[[paper]]
+side = 1
+style = "american"
+name = "The Frontier Letter"
+motto = "News of the war"
+price = "Pass it on"
+over = "Report from the valleys"
+sober = true

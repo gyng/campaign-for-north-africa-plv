@@ -455,6 +455,7 @@ impl Game {
                     n != start
                         && crate::march::step_cost(self, gait, at, n).is_some()
                         && !self.enemy_on(n, side)
+                        && !self.barred(n, side)
                 })
                 .map(|n| {
                     let foes = self

@@ -299,6 +299,11 @@ impl Game {
                 h.all(&[q.grip, q.rubble]);
             }
         }
+        if self.hearts.on() {
+            h.all(&self.hearts.support);
+            h.all(&self.hearts.harm);
+            h.all(&[self.hearts.patience, self.hearts.lost]);
+        }
         if self.has_wild() {
             h.all(&self.crops);
             for j in &self.jams {

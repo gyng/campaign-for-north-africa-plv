@@ -37,10 +37,17 @@ fn only_a_campaign_that_lists_bands_has_them() {
         let listed = rules().bands.iter().any(|b| b.scenario == g.scenario);
         assert_eq!(
             listed,
-            [number("luzon"), number("wuhan"), number("crete")].contains(&i)
+            [
+                number("luzon"),
+                number("wuhan"),
+                number("crete"),
+                number("afghan")
+            ]
+            .contains(&i)
         );
         run(&mut g, 1.0);
-        assert!(g.bands.is_empty());
+        // Round Herat they were there before the first day of that war.
+        assert!(g.bands.iter().all(|b| rules().bands[b.row].stage == 0));
     }
 }
 

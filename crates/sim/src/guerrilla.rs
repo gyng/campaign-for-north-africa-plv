@@ -62,7 +62,7 @@ impl Game {
                 // They have gone home, or joined the army.
                 -r.falls
             } else if guard < 1.0 {
-                r.grow * row.keen * (1.0 - guard)
+                r.grow * row.keen * (1.0 - guard) * self.shelter(hex, side)
             } else {
                 -r.falls
             };
@@ -98,6 +98,8 @@ impl Game {
     fn ambush(&mut self, i: usize, side: usize) {
         let r = &rules().guerrillas;
         let (home, foe) = (self.bands[i].hex, 1 - side);
+        // The news names them by their row in the catalogue.
+        let name = self.bands[i].row as f32;
         let near = |hex: usize| self.map.grid.distance(hex, home) <= r.near;
         let dump = (0..self.dumps.len()).find(|&d| {
             let x = &self.dumps[d];
@@ -108,7 +110,7 @@ impl Game {
         let watched = |h: usize| (self.held[h] | self.beside[h]) & (1 << foe) != 0;
         let ways: Vec<usize> = (0..self.map.grid.len())
             .filter(|&h| near(h) && self.map.road[h] | self.map.rail[h] != 0)
-            .filter(|&h| !watched(h) && self.map.town(h).is_none())
+            .filter(|&h| !watched(h) && self.map.town(h).is_none() && !self.barred(h, foe))
             .collect();
         let robs = self.rng.unit() < 0.5;
         if let Some(d) = dump.filter(|_| robs || ways.is_empty()) {
@@ -117,15 +119,33 @@ impl Game {
                 gone += *g * r.harm;
                 *g *= 1.0 - r.harm;
             }
-            self.tell(What::Robbed, 2, self.dumps[d].hex, i as f32, gone);
+            self.tell(What::Robbed, 2, self.dumps[d].hex, name, gone);
         } else if !ways.is_empty() {
             let hex = ways[(self.rng.unit() * ways.len() as f32) as usize % ways.len()];
             self.bands[i].cut = Some((hex, r.cut * rules().time.stage_secs));
             let rail = self.map.rail[hex] != 0;
-            self.tell(What::Cut, 2, hex, i as f32, rail as u8 as f32);
+            self.tell(What::Cut, 2, hex, name, rail as u8 as f32);
         } else {
             return;
         }
         self.bands[i].strength = (self.bands[i].strength - r.cost).max(0.0);
+        self.bite(home, foe);
+    }
+
+    /// Mines and shots along the road cost the closest unit of the enemy some men, in a country that has `bite`.
+    fn bite(&mut self, home: usize, foe: usize) {
+        let r = &rules().guerrillas;
+        if r.bite <= 0.0 {
+            return;
+        }
+        let far = |u: usize| self.map.grid.distance(self.units[u].hex, home);
+        let there = |u: &usize| !self.units[*u].gone && self.units[*u].side == foe;
+        let who = (0..self.units.len())
+            .filter(there)
+            .min_by_key(|&u| (far(u), u));
+        if let Some(u) = who.filter(|&u| far(u) <= 2 * r.near) {
+            let men = &mut self.units[u].force[crate::unit::MEN];
+            *men = (*men - r.bite).max(*men * 0.8);
+        }
     }
 }

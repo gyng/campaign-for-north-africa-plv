@@ -1,0 +1,129 @@
+# How it looks. The `look` in theatre.toml picks one of these lands, and two countries may share one.
+
+# The counters of the resistance are green, and those of the Soviet Union red, so blue lines are for the resistance.
+[side]
+blue = 1
+
+# Soviet vehicles stayed green. Uniforms were the sand-coloured ones for hot places.
+[dress.paint]
+soviet = "#5f6a47"
+
+[dress.uniform]
+soviet = "#a59a72"
+mujahideen = "#a3937a"
+
+# The Union had had this flag since 1955. That of the government in Kabul changed twice.
+[[dress.dated]]
+from = "1980-04-21"
+flags = { afghan = "afghan1980" }
+[[dress.dated]]
+from = "1987-11-30"
+flags = { afghan = "afghan1987" }
+
+# Afghanistan: bare brown mountains with snow on them, dun plains, sand in the south, and along every river a thin green strip of
+# orchards, poplars and walled fields.
+[land.hindukush]
+water = { shallow = "#7fa79c", deep = "#3f6f73", foam = "#eef0e8" }
+ground = [
+  "#5b8a90",
+  "#bfa983",
+  "#b8a07c",
+  "#a38a68",
+  "#8d7a66",
+  "#dcbf8c",
+  "#cfc6b0",
+  "#7f9450",
+  "#94836d",
+  "#a99a7c",
+  "#6f8a48",
+  "#7c8f4e",
+  "#8aa050",
+  "#6d9490",
+]
+bounce = "#7d6b52"
+[land.hindukush.land]
+plainA = "#c4ae86"
+plainB = "#a99369"
+stonyA = "#b9a486"
+stonyB = "#998466"
+hillA = "#a89070"
+hillB = "#8f785a"
+duneA = "#e2c594"
+duneB = "#cda56d"
+saltA = "#cfc7b2"
+saltB = "#a9a088"
+fieldA = "#8a9f50"
+fieldB = "#c2ad62"
+fieldC = "#6f8c45"
+rockA = "#b3a08a"
+rockB = "#75655a"
+beachA = "#d9caa6"
+scrubA = "#958a5e"
+greenA = "#7c8450"
+roadA = "#67625a"
+trackA = "#a98f6a"
+streetA = "#c9b48e"
+[land.hindukush.flora]
+palm = "#7a9150"
+palmDry = "#a0905a"
+trunk = "#6e5b45"
+juniper = "#5d6c42"
+olive = "#7f9650"
+thorn = "#90895a"
+stone = "#9a8a76"
+[land.hindukush.town]
+walls = ["#cdb48c", "#c2a67c", "#d6c19b", "#bfa582", "#dccbaa"]
+roof = "#b79f78"
+tile = "#a98a66"
+shade = "#463c33"
+mole = "#a89a82"
+green = "#4d8a92"
+iron = "#57534c"
+[land.hindukush.green]
+lie = [0.4, 0.8]
+rock = 0.8
+wooded = [0, 0.02]
+firs = 0.3
+thick = 0.6
+bamboo = 0
+tilled = 0.05
+flooded = 0.02
+ripe = 0.25
+crops = [0.42, 0.64, 0.86]
+edges = 0.012
+groves = { rows = false, share = 0.03 }
+broad = 0.8
+spring = 90
+avenues = 0.05
+farms = 0.12
+snowline = 0.3
+thaw = [65, 150]
+falls = [315, 350]
+firn = 1.9
+palms = 0
+seasons = false
+[land.hindukush.green.colours]
+jungleA = "#6f8a48"
+jungleB = "#8f9c58"
+woodA = "#6b8446"
+woodB = "#94a058"
+gloom = "#4b5a34"
+groveA = "#7a9150"
+groveB = "#a3a864"
+riceA = "#86a050"
+riceB = "#c4b064"
+riceC = "#93a894"
+bund = "#a58f69"
+ploughed = "#a88b64"
+ditch = "#7f9160"
+riverA = "#a7b0a0"
+riverB = "#6d8f90"
+bank = "#a3966f"
+brook = "#8ca79e"
+[land.hindukush.green.plots]
+wide = 5
+blocks = 9
+across = 5
+along = 3
+turned = 0.6
+bent = 0.35

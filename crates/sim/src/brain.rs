@@ -12,7 +12,7 @@ pub struct Plans {
     /// Whether each side is going forward now, and the stage in which it last changed its mind. See `build`.
     pub(crate) ahead: [bool; 2],
     pub(crate) since: [u32; 2],
-    pub(crate) minds: [Mind; 2],
+    pub minds: [Mind; 2],
     pub(crate) why: Vec<Reason>,
     pub(crate) general: [General; 2],
     pub(crate) purpose: [crate::purpose::Purpose; 2],
@@ -539,6 +539,7 @@ impl Game {
             order.retain(|&i| !self.map.apart(self.units[mine[i]].hex, hex));
             // Whoever has orders for another town is not called away from them.
             order.retain(|&i| self.aim(mine[i]).is_none_or(|a| a == t));
+            order.retain(|&i| self.roams(mine[i], hex));
             let sent = |i: usize| {
                 if self.aim(mine[i]) == Some(t) {
                     0.0
@@ -604,7 +605,7 @@ impl Game {
             };
             let target = wants
                 .iter()
-                .filter(|w| near(w.0))
+                .filter(|w| near(w.0) && self.roams(mine[i], self.map.towns[w.0].hex))
                 .map(|&(t, worth, guard)| {
                     let at = self.map.towns[t].hex;
                     let safe = if free > guard * GUARD { 1.0 } else { 0.25 };
@@ -638,7 +639,10 @@ impl Game {
             for (i, p) in post.iter_mut().enumerate() {
                 if self.map.town(*p).is_none_or(|t| self.owner[t] != side) {
                     let hex = self.units[mine[i]].hex;
-                    *p = line.filter(|&l| !self.map.apart(hex, l)).unwrap_or(hex);
+                    *p = match self.lair(mine[i]) {
+                        Some(lair) => lair,
+                        None => line.filter(|&l| !self.map.apart(hex, l)).unwrap_or(hex),
+                    };
                 }
             }
         }
@@ -649,6 +653,25 @@ impl Game {
         self.sail_orders(mine, &mut post);
         self.planned_posts(mine, &mut post);
         post
+    }
+    /// Whether a place is not too far from where a unit came from. Only men who fight near their homes ask. See `roam`.
+    fn roams(&self, u: usize, to: usize) -> bool {
+        let most = rules().command.roam[self.units[u].side];
+        let own = &rules().units[self.units[u].row].at;
+        most == 0 || self.map.grid.distance(self.map.place(own), to) <= most
+    }
+    /// Where such a unit waits when there is nothing to attack: its own place, if the enemy does not hold it.
+    fn lair(&self, u: usize) -> Option<usize> {
+        let unit = &self.units[u];
+        if rules().command.roam[unit.side] == 0 {
+            return None;
+        }
+        let own = self.map.place(&rules().units[unit.row].at);
+        let lost = self
+            .map
+            .town(own)
+            .is_some_and(|t| self.owner[t] != unit.side);
+        Some(if lost { unit.hex } else { own })
     }
     /// An army that falls back by a plan goes where that says, while the place is its own.
     fn planned_posts(&self, mine: &[usize], post: &mut [usize]) {

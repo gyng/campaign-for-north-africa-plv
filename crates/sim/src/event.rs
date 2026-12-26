@@ -38,6 +38,10 @@ pub enum Term {
     /// True in this share of all wars, and settled when a war begins. The number stands for a name, and the same name always
     /// has the same luck in one war.
     Chance(u32, f32),
+    /// So much of the people is for a side. See `loyalty.rs`.
+    Loyal(usize, f32),
+    /// So much is left of the patience at home.
+    Patience(f32),
     /// The opposite of another condition.
     Not(Box<Term>),
 }
@@ -81,6 +85,12 @@ pub enum Act {
     Dry(Vec<usize>),
     /// At least this share of the houses in these towns lies in ruins.
     Ruin(f32, Vec<usize>),
+    /// A share of the people in every district turns to the first side, or from it.
+    Sway(f32),
+    /// Patience at home that is won, or lost.
+    Patience(f32),
+    /// Points of air defence more. It counts only in an air war. See `bombing.rs`.
+    Flak(usize, f32),
     /// From now on ships take so many points of a side's men away from a town in a stage. 0 ends it.
     Take(usize, usize, f32),
 }
@@ -177,6 +187,8 @@ impl Term {
                 )
             }
             "away" => (Term::Away(side(rest.first())?, number(rest.get(1))?), 2),
+            "loyal" => (Term::Loyal(side(rest.first())?, number(rest.get(1))?), 2),
+            "patience" => (Term::Patience(number(rest.first())?), 1),
             "wheat" => (Term::Wheat(number(rest.first())?), 1),
             "down" => (
                 Term::Down(number(rest.first())?, all(many, &names.unit)?),
@@ -229,6 +241,9 @@ impl Act {
                 let share = number(rest.first()).filter(|s| (0.0..=1.0).contains(s))?;
                 (Act::Ruin(share, all(&rest[1..], &names.town)?), rest.len())
             }
+            "sway" => (Act::Sway(number(rest.first())?), 1),
+            "patience" => (Act::Patience(number(rest.first())?), 1),
+            "flak" => (Act::Flak(of?, number(much)?), 2),
             "take" => {
                 let town = (names.town)(much?)?;
                 (Act::Take(of?, town, number(rest.get(2))?), 3)
@@ -433,6 +448,8 @@ impl Game {
             Term::Without(event) => !self.course.done[*event],
             Term::Wings(side, job, least) => self.wings(*side, *job) >= *least,
             Term::Away(side, least) => self.course.away_by_sea[*side] >= *least,
+            Term::Loyal(side, least) => self.hearts.on() && self.hearts.mood(*side) >= *least,
+            Term::Patience(least) => self.hearts.on() && self.hearts.patience >= *least,
             Term::Not(other) => !self.holds_true(other),
             Term::Wheat(least) => self.harvest() >= *least,
             Term::Down(many, rows) => {
@@ -499,6 +516,11 @@ impl Game {
                 c.aims.retain(|a| a.0 != *row);
                 c.aims.push((*row, towns.clone()));
             }
+            Act::Sway(by) => self.hearts.sway(*by),
+            Act::Patience(by) => {
+                self.hearts.patience = (self.hearts.patience + by).clamp(0.0, 1.0);
+            }
+            Act::Flak(side, points) => self.skies.flak[*side] += points,
             Act::Dry(towns) => c.dry.extend(towns),
             Act::Ruin(share, towns) => {
                 for &t in towns {

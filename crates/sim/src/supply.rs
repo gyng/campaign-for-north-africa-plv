@@ -500,6 +500,7 @@ impl Game {
         let r = rules();
         let hex = self.units[u].hex;
         let near = self.units[u].dump.is_some();
+        let joins = self.welcome(u);
         let unit = &mut self.units[u];
         let (dry, hungry) = (unit.stock[WATER] <= 0.0, unit.stock[STORES] <= 0.0);
         // Pasta needs water. Without it they will not push on, and a shaken unit falls apart. [52.6]
@@ -550,7 +551,7 @@ impl Game {
                 let more = if unit.fake {
                     0.0
                 } else {
-                    unit.full[i] * r.supply.refit * r.supply.drafts[unit.side] * part
+                    unit.full[i] * r.supply.refit * r.supply.drafts[unit.side] * joins * part
                 };
                 unit.force[i] += more.min(room);
             }

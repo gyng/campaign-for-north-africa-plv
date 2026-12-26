@@ -81,9 +81,11 @@ pub const THING: [&str; 7] = ["kind", "hex", "x", "z", "side", "a", "b"];
 /// - band: guerrillas, `a` is how strong they are and `b` a row of the bands in the catalogue. - cut: a road or railway
 ///   that they have cut, `a` is the seconds left and `b` the same row. Both sides know of these.
 /// - broken: a place without its bridge, road or railway, `a` is the seconds left.
+/// - district: `a` is the share of it that is for the first side and `b` a row of the districts in the catalogue. Both know.
 /// - captives: `a` is points of men. - party: raiders on their way, `a` is the dump and `b` the seconds left.
-pub const THINGS: [&str; 10] = [
+pub const THINGS: [&str; 11] = [
     "mines", "dummy", "fort", "well", "captives", "party", "fleet", "band", "cut", "broken",
+    "district",
 ];
 /// A squadron. `task` is a row of `TASKS`, `goal` the hex it is about, `hull` a share, and `wait` the seconds left at sea or in
 /// port. What the enemy has is only shown while somebody sees it, and then not what it is about.
@@ -162,7 +164,7 @@ pub const ROUND: [&str; 9] = [
 pub const TOWN: [&str; 9] = [
     "hex", "x", "z", "side", "level", "ships", "grip", "rubble", "wheat",
 ];
-pub const HUD: [&str; 65] = [
+pub const HUD: [&str; 68] = [
     "tick",
     "stage",
     "part",
@@ -236,6 +238,11 @@ pub const HUD: [&str; 65] = [
     "away0",
     "away1",
     "embarking",
+    // The share of the people that is for the first side, what is left of the patience at home, and the points of men that the army
+    // from abroad has lost. All below zero in a campaign without districts.
+    "mood",
+    "patience",
+    "menLost",
 ];
 
 /// A unit in the film.
@@ -508,6 +515,11 @@ impl Views {
         ]);
         self.hud.extend(g.course.away_by_sea);
         self.hud.push(!g.course.takes.is_empty() as u8 as f32);
+        self.hud.extend(if g.hearts.on() {
+            [g.hearts.mood(0), g.hearts.patience, g.hearts.lost]
+        } else {
+            [-1.0; 3]
+        });
         self.lay_out(g, side);
         self.at_sea(g, side);
         self.events.clear();
@@ -607,6 +619,9 @@ impl Views {
         }
         for &(hex, left) in &g.course.broken {
             put(9, hex, 2, left, 0.0);
+        }
+        for (i, &row) in g.hearts.rows.iter().enumerate() {
+            put(10, g.hearts.at[i], 2, g.hearts.support[i], row as f32);
         }
         for b in &g.bands {
             let whose = rules().bands[b.row].side;

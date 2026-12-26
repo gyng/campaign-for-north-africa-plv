@@ -1,0 +1,157 @@
+# Afghanistan, December 1979 to February 1989. Not in the 1979 board game: its map, units and numbers are ours. new
+# The war is still argued over, and people who lived through it are alive. The numbers here say what a computer needs to know, and judge nobody.
+[theatre]
+name = "Afghanistan"
+sides = ["Soviet and government forces", "Resistance"]
+flags = ["afghan", "mujahideen"]
+nations = ["soviet", "mujahideen"]
+ends = ["termez kushka", "parachinar miranshah bajaur chaman taybad chitral"]
+# A stage is a season: 37 of them are the 3,340 days from 25 December 1979 to 15 February 1989.
+days = 90.27
+edge = "Supplies from abroad"
+fleet = false
+leader = ""
+regions = ["the west", "the middle", "the east"]
+look = "hindukush"
+source = "Units, commanders and dates after Wikipedia in English and Russian. Heights by SRTM, rivers and frontiers by Natural Earth. Strengths, ratings, and whom each district was for are our estimates"
+
+# --- What is different here. All of it is new. ---
+[terrain.clear]
+name = "Plain and steppe"
+foot = 2
+motor = 2.4
+[terrain.gravel]
+name = "Stony desert"
+[terrain.sand]
+name = "Sand desert"
+foot = 5
+motor = 6
+[terrain.rough]
+name = "Hills"
+foot = 3
+motor = 6
+wear = 6
+shift = 2
+[terrain.mountain]
+name = "High mountains"
+foot = 5
+motor = 0
+shift = 3
+# Orchards, vineyards and fields between ditches and mud walls, along every river.
+[terrain.wood]
+name = "Orchards and walled fields"
+foot = 2
+motor = 4
+wear = 4
+shift = 1.5
+[terrain.marsh]
+name = "Salt lake"
+foot = 5
+[terrain.river]
+name = "River"
+foot = 5
+motor = 7
+wear = 4
+shift = 1
+
+[way]
+road_motor = 0.6
+road_wear = 0.4
+track_motor = 1.2
+track_foot = 1
+
+[weather]
+# Snow in winter, rain in spring, and never over the whole country at once.
+rain_reach = 255
+storm_cost = 1.8
+rain_cost = 1.2
+
+[time]
+week = 1
+
+[effort]
+foot = 16
+motor = 30
+armour = 30
+recon = 40
+rest = 7
+# A season has room for many small fights.
+attack = 2.6
+defend = 1.6
+
+[supply]
+water = 0.02
+stores = 0.5
+ammo = 1.1
+carry = [2.5, 9, 6, 40]
+# Pack animals carried what the resistance used from the frontier, for weeks, and it lived off villages that gave it food.
+sledges = [0, 7]
+pack = [1, 1.8]
+trains = [0, 0]
+dumps = 26
+dump_gap = 4
+convoy_effort = 45
+refit = 0.045
+# Soviet units were filled up from home. The army in Kabul lost as many men to desertion as it called up.
+drafts = [1, 1.6]
+ringed = 2
+capture = [0.5, 0.4, 0.7, 1]
+parachute = [0.15, 0]
+drop = 500
+
+[ships]
+# Tons a season down each road from abroad. A guess.
+tripoli = 3200
+
+[air]
+strike = 0.5
+interdict = 0.05
+recon = 3
+
+[command]
+garrison = 14
+# The men of a front fought near their homes. An army went where it was sent.
+roam = [0, 7]
+nerve = [0.02, 0.1]
+guard = [0.35, 0.35]
+
+[fight]
+pace = 0.55
+sight = 2
+
+# A season has many flights in it, so that hexes and tons are not those of one day.
+[heli]
+lift = 0.5
+pace = 500
+range = 26
+rain = 0.6
+wear = 0.012
+flak = 0.0011
+size = 2
+least = 5
+
+[bombing]
+harm = 0.008
+half = 70
+
+# Bands that no army ever quite got rid of. They came back when it left.
+[guerrillas]
+grow = 0.22
+falls = 0.35
+often = 0.7
+cut = 0.3
+harm = 0.06
+# Most of the men that the 40th Army lost, it lost on the roads: about a hundred in a season for each band at work.
+bite = 0.5
+
+[loyalty]
+drift = 0.16
+town = 0.02
+here = 0.03
+harm = 0.009
+[patience]
+side = 0
+people = "soviet"
+loss = 0.007
+stage = 0.006
+harm = 0.00006

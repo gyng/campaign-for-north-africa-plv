@@ -1,0 +1,118 @@
+# Who led each side and each unit, by the key of the unit. `under` is whose orders they followed. Photographs are in photos.toml.
+
+# Soviet commanders after the lists in the Russian Wikipedia on each division, brigade and regiment, read in December 2026. Where a list gives only years we
+# let the change fall on 1 July, and where it gives no rank we write "Commander". The resistance had no commander over all, and
+# most of its fronts had several leaders: only those stand here whom Wikipedia names as the leader in that country.
+[people.afghan]
+axis = { name = "Yuri Tukharinov", rank = "Lieutenant General" }
+commonwealth = { name = "", rank = "" }
+msd108 = { name = "Valery Mironov", rank = "Commander", under = "40th Army" }
+gds5 = { name = "Yuri Shatalin", rank = "Major General", under = "40th Army" }
+msd201 = { name = "Valery Stepanov", rank = "Colonel", under = "40th Army" }
+vdv345 = { name = "Nikolai Serdyukov", rank = "Colonel", under = "40th Army" }
+dshb56 = { name = "Alexander Plokhikh", rank = "Commander", under = "40th Army" }
+mrr860 = { name = "Viktor Kudlai", rank = "Commander", under = "40th Army" }
+mrr191 = { name = "Vladimir Redka", rank = "Commander", under = "40th Army" }
+mrb66 = { name = "Oleg Smirnov", rank = "Commander", under = "40th Army" }
+spn15 = { name = "Vladimir Babushkin", rank = "Commander", under = "40th Army" }
+spn22 = { name = "Dmitry Gerasimov", rank = "Commander", under = "40th Army" }
+div53 = { name = "Abdul Rashid Dostum", rank = "Commander" }
+panjshir = { name = "Ahmad Shah Massoud", rank = "Commander", under = "Burhanuddin Rabbani, Jamiat-e Islami" }
+marmul = { name = "Mohammad Zabihullah", rank = "Commander", under = "Burhanuddin Rabbani, Jamiat-e Islami" }
+herat = { name = "Ismail Khan", rank = "Commander", under = "Burhanuddin Rabbani, Jamiat-e Islami" }
+kandahar = { name = "Mullah Naqibullah", rank = "Commander" }
+hazarajat = { name = "Sayyid Ali Beheshti", rank = "President of the council" }
+wardak = { name = "Amin Wardak", rank = "Commander" }
+zhawar = { name = "Jalaluddin Haqqani", rank = "Commander", under = "Mohammad Yunus Khalis, Hezb-e Islami Khalis" }
+nangarhar = { name = "Abdul Qadeer", rank = "Commander", under = "Mohammad Yunus Khalis, Hezb-e Islami Khalis" }
+kabul = { name = "Abdul Haq", rank = "Commander", under = "Mohammad Yunus Khalis, Hezb-e Islami Khalis" }
+
+[after.afghan]
+axis = [
+  { from = "1980-09-23", name = "Boris Tkach", rank = "Lieutenant General" },
+  { from = "1982-05-07", name = "Viktor Yermakov", rank = "Lieutenant General" },
+  { from = "1983-11-04", name = "Leonid Generalov", rank = "Lieutenant General" },
+  { from = "1985-04-19", name = "Igor Rodionov", rank = "Lieutenant General" },
+  { from = "1986-04-30", name = "Viktor Dubynin", rank = "Major General" },
+  { from = "1987-06-01", name = "Boris Gromov", rank = "Lieutenant General" },
+]
+msd108 = [
+  { from = "1982-07-01", name = "Grigory Ustavshchikov", rank = "Commander", under = "40th Army" },
+  { from = "1983-07-01", name = "Viktor Loginov", rank = "Commander", under = "40th Army" },
+  { from = "1984-06-01", name = "Valery Skoblov", rank = "Commander", under = "40th Army" },
+  { from = "1984-10-31", name = "Vasily Isayev", rank = "Commander", under = "40th Army" },
+  { from = "1986-07-01", name = "Viktor Barynkin", rank = "Commander", under = "40th Army" },
+  { from = "1988-07-01", name = "Yuri Klynkin", rank = "Commander", under = "40th Army" },
+]
+gds5 = [
+  { from = "1980-12-15", name = "Boris Gromov", rank = "Colonel", under = "40th Army" },
+  { from = "1981-02-15", name = "Boris Gromov", rank = "Major General", under = "40th Army" },
+  { from = "1982-08-15", name = "Gennady Anoshin", rank = "Major General", under = "40th Army" },
+  { from = "1984-08-15", name = "Grigory Kasperovich", rank = "Major General", under = "40th Army" },
+  { from = "1986-08-15", name = "Alexander Uchkin", rank = "Commander", under = "40th Army" },
+  { from = "1988-08-15", name = "Vladimir Andreyev", rank = "Commander", under = "40th Army" },
+]
+msd201 = [
+  { from = "1981-03-15", name = "Viktor Dryukov", rank = "Colonel", under = "40th Army" },
+  { from = "1982-01-15", name = "Mikhail Shatin", rank = "Colonel", under = "40th Army" },
+  { from = "1983-02-15", name = "Anatoly Shapovalov", rank = "Major General", under = "40th Army" },
+  { from = "1984-12-15", name = "Yevgeny Malakhov", rank = "Colonel", under = "40th Army" },
+  { from = "1986-02-15", name = "Vladimir Shekhovtsov", rank = "Colonel", under = "40th Army" },
+  { from = "1987-08-15", name = "Vladimir Ruzlyaev", rank = "Colonel", under = "40th Army" },
+]
+vdv345 = [
+  { from = "1981-03-15", name = "Yuri Kuznetsov", rank = "Lieutenant Colonel", under = "40th Army" },
+  { from = "1982-07-01", name = "Pavel Grachev", rank = "Lieutenant Colonel", under = "40th Army" },
+  { from = "1983-06-15", name = "Alexander Fedotov", rank = "Lieutenant Colonel", under = "40th Army" },
+  { from = "1984-09-15", name = "Sergei Didenko", rank = "Lieutenant Colonel", under = "40th Army" },
+  { from = "1985-08-15", name = "Vasily Dereglazov", rank = "Lieutenant Colonel", under = "40th Army" },
+  { from = "1986-09-15", name = "Valery Vostrotin", rank = "Lieutenant Colonel", under = "40th Army" },
+]
+dshb56 = [
+  { from = "1981-07-01", name = "Mikhail Karpushkin", rank = "Commander", under = "40th Army" },
+  { from = "1982-07-01", name = "Viktor Sukhin", rank = "Commander", under = "40th Army" },
+  { from = "1983-07-01", name = "Viktor Chizhikov", rank = "Commander", under = "40th Army" },
+  { from = "1985-07-01", name = "Vitaly Rayevsky", rank = "Commander", under = "40th Army" },
+  { from = "1987-07-01", name = "Valery Yevnevich", rank = "Commander", under = "40th Army" },
+]
+mrr860 = [
+  { from = "1980-12-29", name = "Artush Arutyunyan", rank = "Commander", under = "40th Army" },
+  { from = "1982-11-09", name = "Lev Rokhlin", rank = "Commander", under = "40th Army" },
+  { from = "1983-06-23", name = "Valery Sidorov", rank = "Commander", under = "40th Army" },
+  { from = "1984-12-30", name = "Alexander Shchebeda", rank = "Commander", under = "40th Army" },
+  { from = "1985-03-19", name = "Viktor Antonenko", rank = "Commander", under = "40th Army" },
+  { from = "1986-11-11", name = "Nikolai Matyash", rank = "Commander", under = "40th Army" },
+  { from = "1988-01-23", name = "Vladimir Bashkirov", rank = "Commander", under = "40th Army" },
+]
+mrr191 = [
+  { from = "1980-07-01", name = "Mikhail Kravchenko", rank = "Commander", under = "40th Army" },
+  { from = "1982-07-01", name = "Vladimir Borzykh", rank = "Commander", under = "40th Army" },
+  { from = "1983-07-01", name = "Vladimir Golunov", rank = "Commander", under = "40th Army" },
+  { from = "1984-01-15", name = "Lev Rokhlin", rank = "Commander", under = "40th Army" },
+  { from = "1984-11-15", name = "Valery Surinov", rank = "Commander", under = "40th Army" },
+  { from = "1986-07-01", name = "Valery Shcherbakov", rank = "Commander", under = "40th Army" },
+]
+mrb66 = [
+  { from = "1981-07-01", name = "Sulambek Ozdoyev", rank = "Commander", under = "40th Army" },
+  { from = "1983-03-01", name = "Nikolai Tomashov", rank = "Commander", under = "40th Army" },
+  { from = "1983-09-01", name = "Alexander Posokhov", rank = "Commander", under = "40th Army" },
+  { from = "1985-07-01", name = "Alexander Zharikov", rank = "Commander", under = "40th Army" },
+  { from = "1987-07-01", name = "Vladimir Avlasenko", rank = "Commander", under = "40th Army" },
+]
+spn15 = [{ from = "1986-07-01", name = "Yuri Starov", rank = "Commander", under = "40th Army" }]
+spn22 = [
+  { from = "1987-07-15", name = "Yuri Sapalov", rank = "Commander", under = "40th Army" },
+  { from = "1988-04-15", name = "Alexander Gordeyev", rank = "Commander", under = "40th Army" },
+]
+marmul = [{ from = "1984-12-14", name = "", rank = "" }]
+
+[voice]
+# Nothing found on how these six spoke.
+"Yuri Tukharinov" = { voice = "staff" }
+"Boris Tkach" = { voice = "staff" }
+"Viktor Yermakov" = { voice = "staff" }
+"Leonid Generalov" = { voice = "staff" }
+"Igor Rodionov" = { voice = "staff" }
+"Viktor Dubynin" = { voice = "staff" }
+# People who knew him call him very tactful, strict about discipline, and a man whose face hardly ever showed what he felt.
+"Boris Gromov" = { voice = "formal", after = "people who worked with him, in Argumenty i Fakty", link = "https://aif.ru/politics/russia/moy_general_vyvodivshemu_voyska_sssr_iz_afganistana_borisu_gromovu_80" }

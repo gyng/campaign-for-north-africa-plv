@@ -1,0 +1,42 @@
+# Articles in Wikipedia on what the game names: units, people, tanks, towns by name, and campaigns by key.
+# `node tools/wiki.mjs` asks Wikipedia whether each one is still there.
+
+[unit]
+"108th Motor Rifle Division" = "108th Motor Rifle Division"
+"5th Guards Motor Rifle Division" = "5th Guards Motor Rifle Division"
+"201st Motor Rifle Division" = "201st Guards Military Base"
+"103rd Guards Airborne Division" = "103rd Guards Airborne Division"
+"345th Guards Parachute Regiment" = "345th Guards Air Assault Regiment"
+"56th Guards Air Assault Brigade" = "56th Guards Air Assault Regiment"
+"22nd Special Forces Brigade" = "22nd Guards Spetsnaz Brigade"
+
+[person]
+"Boris Gromov" = "Boris Gromov"
+"Igor Rodionov" = "Igor Rodionov"
+"Viktor Dubynin" = "Viktor Dubynin"
+"Pavel Grachev" = "Pavel Grachev"
+"Lev Rokhlin" = "Lev Rokhlin"
+"Abdul Rashid Dostum" = "Abdul Rashid Dostum"
+"Ahmad Shah Massoud" = "Ahmad Shah Massoud"
+"Ismail Khan" = "Ismail Khan"
+"Mullah Naqibullah" = "Mullah Naqibullah"
+"Sayyid Ali Beheshti" = "Sayyid Ali Beheshti"
+"Amin Wardak" = "Amin Wardak"
+"Jalaluddin Haqqani" = "Jalaluddin Haqqani"
+"Abdul Qadeer" = "Haji Abdul Qadeer"
+"Abdul Haq" = "Haji Abdul Haq"
+
+[tank]
+"BMP-1 and T-62" = "BMP-1"
+"BMP-2 and T-62M" = "BMP-2"
+"BMD-1" = "BMD-1"
+"T-54, T-55 and T-62" = "T-54/T-55"
+
+[war]
+afghan = "Soviet–Afghan War"
+
+[town]
+"Salang Pass" = "Salang Pass"
+"Bagram" = "Bagram Airfield"
+"Zhawar" = "Battles of Zhawar"
+"Sharafat Koh" = "Lor Koh"

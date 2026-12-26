@@ -1,0 +1,1264 @@
+# The war in Afghanistan from the arrival of the 40th Army on 25 December 1979 to the day its last men went home over the bridge at Termez, 15 February 1989.
+# All of it is new. After https://en.wikipedia.org/wiki/Soviet%E2%80%93Afghan_War, https://en.wikipedia.org/wiki/Panjshir_offensives_(Soviet%E2%80%93Afghan_War),
+# https://en.wikipedia.org/wiki/Battles_of_Zhawar, https://en.wikipedia.org/wiki/Operation_Magistral and the articles on the units.
+# Strengths and morale are our estimates. So is whom each district was for: nobody could count that.
+[scenario]
+origin = ""
+kind = "campaign"
+warships = [0, 0]
+weather = [0.85, 0.05, 0.05, 0.05]
+# Every fourth season is a winter: 0, 4, 8 and so on.
+seasons = [[0, 0.35, 0, 0.65, 0], [1, 0.55, 0, 0.05, 0.4], [2, 0.6, 0.4, 0, 0], [3, 0.9, 0, 0.05, 0.05], [4, 0.35, 0, 0.65, 0], [5, 0.55, 0, 0.05, 0.4], [6, 0.6, 0.4, 0, 0], [7, 0.9, 0, 0.05, 0.05], [8, 0.35, 0, 0.65, 0], [9, 0.55, 0, 0.05, 0.4], [10, 0.6, 0.4, 0, 0], [11, 0.9, 0, 0.05, 0.05], [12, 0.35, 0, 0.65, 0], [13, 0.55, 0, 0.05, 0.4], [14, 0.6, 0.4, 0, 0], [15, 0.9, 0, 0.05, 0.05], [16, 0.35, 0, 0.65, 0], [17, 0.55, 0, 0.05, 0.4], [18, 0.6, 0.4, 0, 0], [19, 0.9, 0, 0.05, 0.05], [20, 0.35, 0, 0.65, 0], [21, 0.55, 0, 0.05, 0.4], [22, 0.6, 0.4, 0, 0], [23, 0.9, 0, 0.05, 0.05], [24, 0.35, 0, 0.65, 0], [25, 0.55, 0, 0.05, 0.4], [26, 0.6, 0.4, 0, 0], [27, 0.9, 0, 0.05, 0.05], [28, 0.35, 0, 0.65, 0], [29, 0.55, 0, 0.05, 0.4], [30, 0.6, 0.4, 0, 0], [31, 0.9, 0, 0.05, 0.05], [32, 0.35, 0, 0.65, 0], [33, 0.55, 0, 0.05, 0.4], [34, 0.6, 0.4, 0, 0], [35, 0.9, 0, 0.05, 0.05], [36, 0.35, 0, 0.65, 0]]
+dug = [0, 1]
+sit = [0, 0]
+build = [1, 2]
+drive = [3, 2]
+fit = [0.75, 0.55]
+towns = []
+rout = 0
+computer = true
+turns = [0]
+fixed = [0]
+roll = [0]
+rommel = ""
+men = 400
+# A front that was beaten came back in its own hills after a season or three, and the army in Kabul was filled up again and again.
+rebuild = [3, 1]
+rebuilt = 0.85
+home_again = [false, true]
+gives_up = 0
+beaten = [["kabul"], []]
+mines = [["bagramfield", "salang", "khost"], []]
+forts = [["urgun", "asadabad", "gardez", "khost"], ["jaji"], ["zhawar"]]
+
+[scenario.afghan]
+name = "Afghanistan, 1979"
+line = "Nine years of war for a country, not for a line."
+about = "The Soviet Union sends an army to keep a government in Kabul. Many resistance groups fight it from the hills, and most of the country has to decide whom it trusts."
+from = "1979-12-25"
+to = "1989-02-15"
+stages = 37
+goal = ["Hold Kabul and most of the big towns at the end, with the people on your side and Moscow still patient", "Keep the people, wear out the patience of Moscow, and take towns when the army goes home"]
+axis = ["termez", "kushka", "hairatan", "khulm", "mazar", "sheberghan", "andkhoy", "maymana", "pulikhumri", "doshi", "kunduz", "shirkhan", "taloqan", "fayzabad", "salang", "jabal", "bagramfield", "kabul", "sarobi", "jalalabad", "asadabad", "barikot", "gardez", "khost", "urgun", "maidanshar", "ghazni", "muqur", "qalat", "kandahar", "spinboldak", "panjwai", "girishk", "lashkargah", "dilaram", "farah", "zaranj", "shindand", "herat", "qalainaw", "balamurghab", "chaghcharan", "baraki", "bamyan", "tarinkot", "nahrin"]
+results = [["kabul", "6 of jalalabad kandahar herat mazar kunduz ghazni gardez khost", "loyal 0 0.47", "patience 0.3"],
+  ["kabul", "6 of jalalabad kandahar herat mazar kunduz ghazni gardez khost", "loyal 0 0.44", "patience 0.2"],
+  ["kabul", "5 of jalalabad kandahar herat mazar kunduz ghazni gardez khost", "loyal 0 0.41", "patience 0.05"],
+  ["kabul", "4 of jalalabad kandahar herat mazar kunduz ghazni gardez khost"],
+  ["kabul"]]
+endings = ["The army goes home from a country that is mostly at peace with its government. Few in Moscow or Kabul had still hoped for it.",
+  "The government holds the towns, and enough of the villages trust it. It can go on without the army that came to save it.",
+  "The government keeps Kabul and most towns when the army goes. Its friends are few, but enough for now.",
+  "The army goes home, and the government keeps Kabul and the big towns. Nearly all the rest of the country is against it. The war goes on.",
+  "The government holds Kabul and little else. Hardly anybody thinks that it will last the year.",
+  "Kabul is in the hands of the resistance. Its many parties now have to agree on who governs."]
+trucks = [420, 60]
+trucks_new = [10, 3]
+wings = [3, 0]
+# Machine guns at first. Stingers came in September 1986.
+flak = [0, 14]
+helis = [24, 0]
+
+# What happens in the course of it. The words are explained at `[event]` in rules.toml.
+# The passes are deep in snow, and many fighters go home to their families until spring.
+[event.afghan.winter4]
+when = ["stage 4"]
+does = ["rest 1 1"]
+[event.afghan.winter8]
+when = ["stage 8"]
+does = ["rest 1 1"]
+[event.afghan.winter12]
+when = ["stage 12"]
+does = ["rest 1 1"]
+[event.afghan.winter16]
+when = ["stage 16"]
+does = ["rest 1 1"]
+[event.afghan.winter20]
+when = ["stage 20"]
+does = ["rest 1 1"]
+[event.afghan.winter24]
+when = ["stage 24"]
+does = ["rest 1 1"]
+[event.afghan.winter28]
+when = ["stage 28"]
+does = ["rest 1 1"]
+[event.afghan.winter32]
+when = ["stage 32"]
+does = ["rest 1 1"]
+[event.afghan.winter36]
+when = ["stage 36"]
+does = ["rest 1 1"]
+# The storming of the Tajbeg Palace on 27 December 1979. Hafizullah Amin was killed. https://en.wikipedia.org/wiki/Operation_Storm-333
+[event.afghan.start]
+when = ["stage 0"]
+does = ["inflow 1 0.3"]
+tell = "Soviet troops storm the palace of President Hafizullah Amin, who is killed. Babrak Karmal takes his place."
+head = "Amin killed, Karmal in power"
+at = "kabul"
+# https://en.wikipedia.org/wiki/3_Hut_uprising
+[event.afghan.hut]
+when = ["stage 0.65"]
+does = ["sway -0.04"]
+tell = "Crowds in Kabul demonstrate against the Soviet troops. Soldiers open fire, and hundreds die. Counts differ."
+head = "Shots at crowds in Kabul"
+at = "kabul"
+[event.afghan.aid1]
+when = ["stage 2"]
+does = ["inflow 1 0.5", "helis 0 12", "wings 0 5"]
+tell = "Arms paid for by the United States and Saudi Arabia reach the resistance through Pakistan. China and Egypt send some, too."
+head = "Arms over the frontier"
+at = "parachinar"
+good = 1
+[event.afghan.stage8]
+when = ["stage 8"]
+does = ["helis 0 10", "wings 0 6"]
+[event.afghan.aid2]
+when = ["stage 13"]
+does = ["inflow 1 0.8", "trucks_new 1 5", "flak 1 10"]
+# The truce of January 1983 between the Soviet command and Massoud held for more than a year in the Panjshir. Here it only slows the computer down.
+[event.afghan.truce]
+when = ["stage 12.3"]
+does = ["rest 0 2"]
+tell = "The Soviet command and Ahmad Shah Massoud agree on a truce in the Panjshir."
+head = "Truce in the Panjshir"
+at = "rukha"
+[event.afghan.stage16]
+when = ["stage 16"]
+does = ["helis 0 12", "wings 0 8"]
+[event.afghan.gorbachev]
+when = ["stage 21.1"]
+does = ["patience -0.06", "inflow 1 1.1", "trucks_new 1 7", "helis 0 8"]
+tell = "Mikhail Gorbachev is the new man in Moscow. He gives his generals a year or two, and says that he wants the army home."
+head = "New man in Moscow"
+good = 1
+[event.afghan.karmal]
+when = ["stage 25.7"]
+does = ["sway 0.02"]
+tell = "Mohammad Najibullah takes over from Babrak Karmal. He led the secret police before."
+head = "Najibullah follows Karmal"
+at = "kabul"
+good = 2
+# 25 September 1986 near Jalalabad. How much they changed is argued over. https://en.wikipedia.org/wiki/FIM-92_Stinger#Soviet_War_in_Afghanistan
+[event.afghan.stinger]
+when = ["stage 27.33"]
+does = ["flak 1 60", "helis 0 -4"]
+tell = "The resistance shoots down helicopters near Jalalabad with American Stinger missiles. Pilots now fly high, or at night."
+head = "New missiles at Jalalabad"
+at = "jalalabad"
+good = 1
+[event.afghan.reconcile]
+when = ["stage 28.6"]
+does = ["sway 0.05"]
+tell = "Najibullah offers a truce and seats in the government to all who fight him. The parties in Peshawar refuse, but some local groups accept."
+head = "Kabul offers a truce"
+at = "kabul"
+good = 0
+[event.afghan.geneva]
+when = ["stage 33.6", "without tired"]
+does = ["patience -0.02"]
+tell = "Afghanistan and Pakistan sign accords in Geneva, and Moscow and Washington vouch for them. The Soviet army will go home within nine months."
+head = "Accords signed in Geneva"
+good = 2
+[event.afghan.home1]
+when = ["stage 34", "without tired"]
+does = ["recall mrb66 mrr191 mrr860 dshb56 spn15", "helis 0 -14", "wings 0 6", "trucks 0 80"]
+tell = "The first half of the Soviet army goes home, from Jalalabad, Ghazni, Gardez and Fayzabad. Afghan troops take over the posts."
+head = "First Soviet troops leave"
+at = "jalalabad"
+good = 1
+[event.afghan.home1b]
+when = ["stage 34.8", "without tired"]
+does = ["recall mrb70 spn22", "helis 0 -4"]
+tell = "The Soviet brigade in Kandahar goes home. Within days the resistance attacks towns in the north."
+head = "Soviet troops leave Kandahar"
+at = "kandahar"
+good = 1
+[event.afghan.home2]
+when = ["stage 35.7", "without tired"]
+does = ["recall gds5 msd201", "helis 0 -10", "wings 0 5"]
+tell = "The Soviet garrisons of Kunduz, Herat and Shindand are on their way to the frontier."
+head = "Soviet troops leave the west"
+at = "shindand"
+good = 1
+[event.afghan.home3]
+when = ["stage 36.6", "without tired"]
+does = ["recall msd108 vdv103 vdv345", "helis 0 -20", "wings 0 2"]
+tell = "The last Soviet columns drive north over the Salang."
+head = "Last Soviet columns go"
+at = "salang"
+good = 1
+# If Moscow has had enough before 1988, the army goes early, in two steps, the second when nothing at all is left.
+[event.afghan.tired]
+when = ["stage 8", "not patience 0.08"]
+does = ["recall mrb66 mrr191 mrr860 dshb56 spn15 mrb70 spn22", "helis 0 -30", "wings 0 3", "trucks 0 80", "rest 0 1"]
+tell = "Moscow has had enough of the war. The first half of the army goes home at once, and the rest will follow in half a year."
+head = "Moscow calls the army home"
+at = "kabul"
+good = 1
+[event.afghan.gone]
+when = ["after tired", "not patience 0.02 or stage 36.6"]
+does = ["recall gds5 msd201 msd108 vdv103 vdv345", "helis 0 -40", "wings 0 2"]
+tell = "The last Soviet troops have left. The government is on its own."
+head = "Last Soviet troops leave"
+at = "termez"
+good = 1
+
+# --- Districts: whom their people are for at the start (`start`), and by themselves (`lean`): 1 is all for the government, 0 is all for the resistance. ---
+[district.afghan.kabul]
+name = "Kabul"
+at = "kabul"
+start = 0.55
+lean = 0.55
+people = 3
+[district.afghan.parwan]
+name = "Parwan and Kapisa"
+at = "jabal"
+start = 0.35
+lean = 0.3
+people = 1
+[district.afghan.panjshir]
+name = "Panjshir"
+at = "rukha"
+start = 0.12
+lean = 0.08
+people = 0.3
+[district.afghan.baghlan]
+name = "Baghlan"
+at = "pulikhumri"
+start = 0.45
+lean = 0.42
+people = 1
+[district.afghan.kunduz]
+name = "Kunduz and Takhar"
+at = "kunduz"
+start = 0.42
+lean = 0.36
+people = 1.6
+[district.afghan.balkh]
+name = "Balkh and Samangan"
+at = "mazar"
+start = 0.52
+lean = 0.48
+people = 1.4
+[district.afghan.jowzjan]
+name = "Jowzjan"
+at = "sheberghan"
+start = 0.5
+lean = 0.52
+people = 1
+[district.afghan.faryab]
+name = "Faryab and Badghis"
+at = "maymana"
+start = 0.36
+lean = 0.32
+people = 1
+[district.afghan.badakhshan]
+name = "Badakhshan"
+at = "fayzabad"
+start = 0.3
+lean = 0.25
+people = 0.8
+[district.afghan.herat]
+name = "Herat"
+at = "herat"
+start = 0.3
+lean = 0.3
+people = 1.4
+[district.afghan.farah]
+name = "Farah and Nimruz"
+at = "farah"
+start = 0.25
+lean = 0.22
+people = 0.6
+[district.afghan.helmand]
+name = "Helmand"
+at = "lashkargah"
+start = 0.35
+lean = 0.28
+people = 0.9
+[district.afghan.kandahar]
+name = "Kandahar"
+at = "kandahar"
+start = 0.35
+lean = 0.32
+people = 1.2
+[district.afghan.zabul]
+name = "Zabul"
+at = "qalat"
+start = 0.25
+lean = 0.2
+people = 0.4
+[district.afghan.uruzgan]
+name = "Uruzgan"
+at = "tarinkot"
+start = 0.2
+lean = 0.15
+people = 0.6
+[district.afghan.ghazni]
+name = "Ghazni"
+at = "ghazni"
+start = 0.3
+lean = 0.24
+people = 1
+[district.afghan.hazarajat]
+name = "Hazarajat"
+at = "panjab"
+start = 0.12
+lean = 0.12
+people = 1
+[district.afghan.wardak]
+name = "Wardak and Logar"
+at = "maidanshar"
+start = 0.25
+lean = 0.18
+people = 1
+[district.afghan.paktia]
+name = "Paktia and Paktika"
+at = "gardez"
+start = 0.25
+lean = 0.22
+people = 1
+[district.afghan.khost]
+name = "Khost"
+at = "khost"
+start = 0.4
+lean = 0.35
+people = 0.4
+[district.afghan.nangarhar]
+name = "Nangarhar and Laghman"
+at = "jalalabad"
+start = 0.38
+lean = 0.35
+people = 1.6
+[district.afghan.kunar]
+name = "Kunar and Nuristan"
+at = "asadabad"
+start = 0.15
+lean = 0.12
+people = 0.5
+
+# --- Bands in the villages, beside the fronts below. ---
+[band.afghan.salang]
+name = "Fighters of the Salang road"
+side = 1
+at = "@68.95,35.45"
+stage = 1
+keen = 1.2
+[band.afghan.shomali]
+name = "Fighters of the Shomali plain"
+side = 1
+at = "@69.05,34.85"
+stage = 1
+keen = 1
+[band.afghan.khulm]
+name = "Fighters of Tashkurghan gorge"
+side = 1
+at = "@67.75,36.55"
+stage = 2
+keen = 0.8
+[band.afghan.baghlan]
+name = "Fighters of Baghlan"
+side = 1
+at = "@68.95,36.15"
+stage = 1
+keen = 1
+[band.afghan.kunduz]
+name = "Fighters of the Kunduz river"
+side = 1
+at = "@68.6,36.6"
+stage = 2
+keen = 0.9
+[band.afghan.jowzjan]
+name = "Fighters of Jowzjan"
+side = 1
+at = "@65.9,36.35"
+stage = 2
+keen = 0.6
+[band.afghan.herat]
+name = "Fighters of the Hari Rud"
+side = 1
+at = "@62.75,34.4"
+stage = 0
+keen = 1.1
+[band.afghan.farah]
+name = "Fighters of the Farah road"
+side = 1
+at = "@62.5,32.75"
+stage = 1
+keen = 1
+[band.afghan.girishk]
+name = "Fighters of the Girishk road"
+side = 1
+at = "@64.95,31.75"
+stage = 1
+keen = 1.1
+[band.afghan.qalat]
+name = "Fighters of Zabul"
+side = 1
+at = "@66.55,31.95"
+stage = 1
+keen = 1
+[band.afghan.ghazni]
+name = "Fighters of the Ghazni road"
+side = 1
+at = "@68.1,33.2"
+stage = 1
+keen = 1
+[band.afghan.wardak]
+name = "Fighters of Wardak"
+side = 1
+at = "@68.6,34.1"
+stage = 1
+keen = 1.2
+[band.afghan.logar]
+name = "Fighters of Logar"
+side = 1
+at = "@69.05,34.1"
+stage = 1
+keen = 1.1
+[band.afghan.laghman]
+name = "Fighters of Laghman"
+side = 1
+at = "@70.15,34.75"
+stage = 1
+keen = 1
+[band.afghan.surkhrod]
+name = "Fighters of the Khyber road"
+side = 1
+at = "@70.8,34.25"
+stage = 2
+keen = 0.8
+[band.afghan.khost]
+name = "Fighters of the Khost road"
+side = 1
+at = "@69.6,33.55"
+stage = 1
+keen = 1.1
+
+# What lay ready. How much is a guess.
+[stock.afghan.termez]
+side = 0
+base = "edge"
+at = "termez"
+goods = [5000, 6000, 5000, 400]
+[stock.afghan.kushka]
+side = 0
+base = "edge"
+at = "kushka"
+goods = [4000, 5000, 4000, 400]
+[stock.afghan.pulikhumri]
+side = 0
+base = "field"
+at = "pulikhumri"
+goods = [1200, 1800, 1500, 400]
+[stock.afghan.kabul]
+side = 0
+base = "field"
+at = "kabul"
+goods = [2400, 3600, 3000, 400]
+[stock.afghan.bagramfield]
+side = 0
+base = "field"
+at = "bagramfield"
+goods = [1200, 1800, 1500, 400]
+[stock.afghan.shindand]
+side = 0
+base = "field"
+at = "shindand"
+goods = [1200, 1800, 1500, 400]
+[stock.afghan.herat]
+side = 0
+base = "field"
+at = "herat"
+goods = [960, 1440, 1200, 400]
+[stock.afghan.kandahar]
+side = 0
+base = "field"
+at = "kandahar"
+goods = [1200, 1800, 1500, 400]
+[stock.afghan.jalalabad]
+side = 0
+base = "field"
+at = "jalalabad"
+goods = [960, 1440, 1200, 400]
+[stock.afghan.gardez]
+side = 0
+base = "field"
+at = "gardez"
+goods = [720, 1080, 900, 400]
+[stock.afghan.khost]
+side = 0
+base = "field"
+at = "khost"
+goods = [600, 900, 750, 400]
+[stock.afghan.ghazni]
+side = 0
+base = "field"
+at = "ghazni"
+goods = [720, 1080, 900, 400]
+[stock.afghan.mazar]
+side = 0
+base = "field"
+at = "mazar"
+goods = [960, 1440, 1200, 400]
+[stock.afghan.kunduz]
+side = 0
+base = "field"
+at = "kunduz"
+goods = [960, 1440, 1200, 400]
+[stock.afghan.asadabad]
+side = 0
+base = "field"
+at = "asadabad"
+goods = [480, 720, 600, 400]
+[stock.afghan.fayzabad]
+side = 0
+base = "field"
+at = "fayzabad"
+goods = [480, 720, 600, 400]
+[stock.afghan.urgun]
+side = 0
+base = "field"
+at = "urgun"
+goods = [300, 450, 375, 400]
+[stock.afghan.parachinar]
+side = 1
+base = "edge"
+at = "parachinar"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.miranshah]
+side = 1
+base = "edge"
+at = "miranshah"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.bajaur]
+side = 1
+base = "edge"
+at = "bajaur"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.chaman]
+side = 1
+base = "edge"
+at = "chaman"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.taybad]
+side = 1
+base = "edge"
+at = "taybad"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.chitral]
+side = 1
+base = "edge"
+at = "chitral"
+goods = [200, 2500, 2500, 400]
+[stock.afghan.zhawar]
+side = 1
+base = "field"
+at = "zhawar"
+goods = [50, 900, 900, 400]
+[stock.afghan.jaji]
+side = 1
+base = "field"
+at = "jaji"
+goods = [50, 900, 900, 400]
+[stock.afghan.khenj]
+side = 1
+base = "field"
+at = "khenj"
+goods = [50, 900, 900, 400]
+[stock.afghan.rukha]
+side = 1
+base = "field"
+at = "rukha"
+goods = [50, 900, 900, 400]
+[stock.afghan.arghandab]
+side = 1
+base = "field"
+at = "arghandab"
+goods = [50, 900, 900, 400]
+[stock.afghan.kamdesh]
+side = 1
+base = "field"
+at = "kamdesh"
+goods = [50, 900, 900, 400]
+[stock.afghan.torabora]
+side = 1
+base = "field"
+at = "torabora"
+goods = [50, 900, 900, 400]
+[stock.afghan.marmul]
+side = 1
+base = "field"
+at = "marmul"
+goods = [50, 900, 900, 400]
+[stock.afghan.musaqala]
+side = 1
+base = "field"
+at = "musaqala"
+goods = [50, 900, 900, 400]
+[stock.afghan.jaghori]
+side = 1
+base = "field"
+at = "jaghori"
+goods = [50, 900, 900, 400]
+[stock.afghan.panjab]
+side = 1
+base = "field"
+at = "panjab"
+goods = [50, 900, 900, 400]
+[stock.afghan.sharafat]
+side = 1
+base = "field"
+at = "sharafat"
+goods = [50, 900, 900, 400]
+[stock.afghan.andarab]
+side = 1
+base = "field"
+at = "andarab"
+goods = [50, 900, 900, 400]
+[stock.afghan.farkhar]
+side = 1
+base = "field"
+at = "farkhar"
+goods = [50, 900, 900, 400]
+[stock.afghan.obeh]
+side = 1
+base = "field"
+at = "obeh"
+goods = [50, 900, 900, 400]
+[stock.afghan.darzab]
+side = 1
+base = "field"
+at = "darzab"
+goods = [50, 900, 900, 400]
+[stock.afghan.jurm]
+side = 1
+base = "field"
+at = "jurm"
+goods = [50, 900, 900, 400]
+
+# --- The 40th Army. A division had 11,000 to 13,000 men on paper. ---
+[unit.afghan.msd108]
+name = "108th Motor Rifle Division"
+short = "108 MRD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [20, 9, 4, 2, 4]
+morale = 1
+size = 3
+aim = "bagramfield"
+rearm = ["14 bmp2 10"]
+at = "termez"
+[unit.afghan.gds5]
+name = "5th Guards Motor Rifle Division"
+short = "5 Gds MRD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [18, 9, 4, 2, 4]
+morale = 1
+size = 3
+aim = "shindand"
+rearm = ["14 bmp2 10"]
+at = "kushka"
+[unit.afghan.msd201]
+name = "201st Motor Rifle Division"
+short = "201 MRD"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [18, 7, 4, 2, 4]
+morale = 1
+size = 3
+stage = 1
+aim = "kunduz"
+rearm = ["16 bmp2 8"]
+at = "termez"
+[unit.afghan.vdv103]
+name = "103rd Guards Airborne Division"
+short = "103 Gds Abn"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmd1"
+force = [14, 4, 2, 1, 2]
+morale = 3
+size = 3
+at = "kabul"
+[unit.afghan.vdv345]
+name = "345th Guards Parachute Regiment"
+short = "345 Para"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmd1"
+force = [5, 2, 0.5, 0.5, 1]
+morale = 3
+size = 1
+at = "bagramfield"
+[unit.afghan.dshb56]
+name = "56th Guards Air Assault Brigade"
+short = "56 AAB"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [6, 2, 1, 0.5, 1]
+morale = 2
+size = 2
+posts = ["8 gardez"]
+at = "kunduz"
+[unit.afghan.mrr860]
+name = "860th Motor Rifle Regiment"
+short = "860 MRR"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [5, 2, 1, 0.5, 1]
+morale = 1
+size = 1
+aim = "fayzabad"
+at = "shirkhan"
+[unit.afghan.mrr191]
+name = "191st Motor Rifle Regiment"
+short = "191 MRR"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [5, 2, 1, 0.5, 1]
+morale = 1
+size = 1
+aim = "ghazni"
+at = "pulikhumri"
+[unit.afghan.mrb66]
+name = "66th Motor Rifle Brigade"
+short = "66 MRB"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [8, 3, 2, 1, 2]
+morale = 1
+size = 2
+stage = 1
+aim = "jalalabad"
+at = "kabul"
+[unit.afghan.mrb70]
+name = "70th Guards Motor Rifle Brigade"
+short = "70 MRB"
+side = 0
+nation = "soviet"
+kind = "motor"
+tank = "bmp1"
+force = [8, 3, 2, 1, 2]
+morale = 1
+size = 2
+stage = 1
+aim = "kandahar"
+at = "kushka"
+[unit.afghan.spn15]
+name = "15th Special Forces Brigade"
+short = "15 SpN"
+side = 0
+nation = "soviet"
+kind = "recon"
+force = [6, 0, 0, 0.5, 2]
+morale = 3
+size = 2
+stage = 21
+aim = "jalalabad"
+at = "kabul"
+[unit.afghan.spn22]
+name = "22nd Special Forces Brigade"
+short = "22 SpN"
+side = 0
+nation = "soviet"
+kind = "recon"
+force = [6, 0, 0, 0.5, 2]
+morale = 3
+size = 2
+stage = 21
+aim = "lashkargah"
+at = "kushka"
+
+# --- The army of the government in Kabul. A division had 2,000 to 5,000 men, and lost many to desertion. ---
+[unit.afghan.div7]
+name = "7th Division"
+short = "7 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0, 0]
+morale = -1
+size = 2
+at = "kabul"
+[unit.afghan.div8]
+name = "8th Division"
+short = "8 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0, 0]
+morale = -1
+size = 2
+at = "kabul"
+[unit.afghan.div9]
+name = "9th Division"
+short = "9 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [5, 0, 1, 0, 0]
+morale = -3
+size = 2
+aim = "asadabad"
+at = "asadabad"
+[unit.afghan.div11]
+name = "11th Division"
+short = "11 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "jalalabad"
+at = "jalalabad"
+[unit.afghan.div12]
+name = "12th Division"
+short = "12 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [6, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "gardez"
+at = "gardez"
+[unit.afghan.div14]
+name = "14th Division"
+short = "14 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [6, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "ghazni"
+at = "ghazni"
+[unit.afghan.div15]
+name = "15th Division"
+short = "15 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "kandahar"
+at = "kandahar"
+[unit.afghan.div17]
+name = "17th Division"
+short = "17 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [6, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "herat"
+at = "herat"
+[unit.afghan.div18]
+name = "18th Division"
+short = "18 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0, 0]
+morale = -1
+size = 2
+aim = "mazar"
+at = "mazar"
+[unit.afghan.div20]
+name = "20th Division"
+short = "20 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [6, 1, 1, 0, 0]
+morale = -2
+size = 2
+aim = "pulikhumri"
+at = "pulikhumri"
+[unit.afghan.div25]
+name = "25th Division"
+short = "25 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [7, 1, 1, 0.5, 0]
+morale = -1
+size = 2
+aim = "khost"
+at = "khost"
+[unit.afghan.tkb4]
+name = "4th Armoured Brigade"
+short = "4 Armd"
+side = 0
+nation = "afghan"
+kind = "armour"
+tank = "t55"
+force = [3, 5, 0, 0, 1]
+morale = -1
+size = 1
+at = "kabul"
+[unit.afghan.tkb15]
+name = "15th Armoured Brigade"
+short = "15 Armd"
+side = 0
+nation = "afghan"
+kind = "armour"
+tank = "t55"
+force = [3, 5, 0, 0, 1]
+morale = -1
+size = 1
+at = "kabul"
+[unit.afghan.tkb7]
+name = "7th Armoured Brigade"
+short = "7 Armd"
+side = 0
+nation = "afghan"
+kind = "armour"
+tank = "t55"
+force = [3, 4, 0, 0, 1]
+morale = -1
+size = 1
+aim = "kandahar"
+at = "kandahar"
+[unit.afghan.cdo37]
+name = "37th Commando Brigade"
+short = "37 Cdo"
+side = 0
+nation = "afghan"
+kind = "foot"
+force = [4, 0, 0, 0.5, 0]
+morale = 1
+size = 1
+at = "kabul"
+[unit.afghan.cdo38]
+name = "38th Commando Brigade"
+short = "38 Cdo"
+side = 0
+nation = "afghan"
+kind = "foot"
+force = [4, 0, 0, 0.5, 0]
+morale = 1
+size = 1
+at = "gardez"
+# The militia from Jowzjan under Abdul Rashid Dostum, which became a division in 1988. https://en.wikipedia.org/wiki/Abdul_Rashid_Dostum
+[unit.afghan.div53]
+name = "53rd Division"
+short = "53 Div"
+side = 0
+nation = "afghan"
+kind = "foot"
+tank = "t55"
+force = [9, 1, 1, 0, 0]
+morale = 1
+size = 2
+stage = 33
+aim = "kandahar"
+at = "sheberghan"
+
+# --- The resistance. It had many parties and no common command, and its men came and went with the seasons. A front here is all who
+# fought in one country of hills, under the best-known of their commanders. How many they were is a guess. ---
+[unit.afghan.panjshir]
+name = "Panjshir front"
+short = "Panjshir"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [11.7, 0, 0.5, 1.3, 0]
+morale = 5
+size = 2
+at = "rukha"
+[unit.afghan.andarab]
+name = "Andarab and Khost-o-Fereng"
+short = "Andarab"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 2
+size = 1
+stage = 1
+at = "andarab"
+[unit.afghan.takhar]
+name = "Takhar front"
+short = "Takhar"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7.8, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+stage = 1
+at = "farkhar"
+[unit.afghan.badakhshan]
+name = "Badakhshan front"
+short = "Badakhshan"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 2
+size = 1
+at = "jurm"
+[unit.afghan.marmul]
+name = "Balkh front"
+short = "Balkh"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7.8, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+stage = 1
+at = "marmul"
+[unit.afghan.faryab]
+name = "Faryab front"
+short = "Faryab"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 2
+size = 1
+stage = 1
+at = "darzab"
+[unit.afghan.herat]
+name = "Herat front"
+short = "Herat"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [11.7, 0, 0.5, 1.3, 0]
+morale = 3
+size = 2
+at = "obeh"
+[unit.afghan.farah]
+name = "Farah front"
+short = "Farah"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+at = "sharafat"
+[unit.afghan.helmand]
+name = "Helmand front"
+short = "Helmand"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [9.1, 0, 0, 0.7, 0]
+morale = 3
+size = 2
+at = "musaqala"
+[unit.afghan.kandahar]
+name = "Kandahar front"
+short = "Kandahar"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [13.0, 0, 0.5, 1.3, 0]
+morale = 4
+size = 2
+at = "arghandab"
+[unit.afghan.zabul]
+name = "Zabul front"
+short = "Zabul"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 2
+size = 1
+stage = 1
+at = "chaman"
+[unit.afghan.ghazni]
+name = "Ghazni front"
+short = "Ghazni"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [9.1, 0, 0, 0.7, 0]
+morale = 2
+size = 2
+at = "jaghori"
+[unit.afghan.hazarajat]
+name = "Hazarajat council"
+short = "Hazarajat"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [10.4, 0, 0, 0.7, 0]
+morale = 1
+size = 2
+at = "panjab"
+[unit.afghan.wardak]
+name = "Wardak front"
+short = "Wardak"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7.8, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+at = "@68.35,34.25"
+[unit.afghan.logar]
+name = "Logar front"
+short = "Logar"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7.8, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+stage = 1
+at = "@69.3,34.05"
+[unit.afghan.jaji]
+name = "Paktia front"
+short = "Paktia"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [10.4, 0, 0.5, 1.3, 0]
+morale = 3
+size = 2
+at = "jaji"
+[unit.afghan.zhawar]
+name = "Khost front"
+short = "Khost"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+tank = "t55"
+force = [13.0, 0.5, 1, 1.3, 0]
+morale = 4
+size = 2
+at = "zhawar"
+[unit.afghan.urgun]
+name = "Paktika front"
+short = "Paktika"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7.8, 0, 0, 0.7, 0]
+morale = 2
+size = 1
+stage = 1
+at = "miranshah"
+[unit.afghan.nangarhar]
+name = "Nangarhar front"
+short = "Nangarhar"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [11.7, 0, 0.5, 1.3, 0]
+morale = 3
+size = 2
+at = "torabora"
+[unit.afghan.kunar]
+name = "Kunar front"
+short = "Kunar"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [9.1, 0, 0, 0.7, 0]
+morale = 3
+size = 2
+at = "bajaur"
+[unit.afghan.nuristan]
+name = "Nuristan front"
+short = "Nuristan"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 0.7, 0]
+morale = 3
+size = 1
+at = "kamdesh"
+[unit.afghan.kabul]
+name = "Kabul front"
+short = "Kabul"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [6.5, 0, 0, 1.3, 0]
+morale = 3
+size = 1
+stage = 2
+at = "@69.6,34.8"
+# Men who had trained in Pakistan, with heavier weapons, from 1985.
+[unit.afghan.reg1]
+name = "Trained battalions from Peshawar"
+short = "Peshawar bns"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [8, 0, 1, 1.5, 0]
+morale = 2
+size = 2
+stage = 22
+at = "bajaur"
+[unit.afghan.reg2]
+name = "Trained battalions from Miranshah"
+short = "Miranshah bns"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [8, 0, 1, 1.5, 0]
+morale = 2
+size = 2
+stage = 22
+at = "miranshah"
+[unit.afghan.reg3]
+name = "Trained battalions from Parachinar"
+short = "Parachinar bns"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7, 0, 1, 1.5, 0]
+morale = 2
+size = 2
+stage = 26
+at = "parachinar"
+[unit.afghan.reg4]
+name = "Trained battalions from Quetta"
+short = "Quetta bns"
+side = 1
+nation = "mujahideen"
+kind = "foot"
+force = [7, 0, 1, 1.5, 0]
+morale = 2
+size = 2
+stage = 26
+at = "chaman"

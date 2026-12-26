@@ -1,5 +1,6 @@
 //! The rules, tested on real maps. One program for all of them, because cargo runs programs one after another and the
 //! tests of one program at once.
+mod afghan;
 mod bombing;
 mod campaigns;
 mod cassino;

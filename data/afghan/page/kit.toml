@@ -1,0 +1,21 @@
+# Guns, anti-tank guns and cars that stand in the panel of a unit, where they are not those in web/src/data/wiki.ts: the name,
+# and an article in Wikipedia. With `from`, only from that day on.
+
+[[kit]]
+nation = "soviet"
+guns = ["122 mm D-30 guns and BM-21 rockets", "122 mm howitzer 2A18 (D-30)"]
+at = ["ZU-23 guns and AGS-17 grenade launchers", "AGS-17"]
+cars = ["BTR-70 and BRDM-2", "BTR-70"]
+
+[[kit]]
+nation = "mujahideen"
+guns = ["Mortars, DShK machine guns and SA-7 missiles", "DShK"]
+at = ["RPG-7 and recoilless guns", "RPG-7"]
+cars = ["Horses, mules and a few pickups", "Mule"]
+
+[[kit]]
+nation = "mujahideen"
+from = "1986-09-25"
+guns = ["Mortars, 107 mm rockets and Stinger missiles", "FIM-92 Stinger"]
+at = ["RPG-7 and recoilless guns", "RPG-7"]
+cars = ["Horses, mules and pickups", "Mule"]

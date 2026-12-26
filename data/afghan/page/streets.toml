@@ -1,0 +1,26 @@
+# How the streets of its towns ran. How to write one is in web/src/data/streets.ts.
+
+[town.kabul]
+# The river comes in from the west through a gap in the hills and runs through the old town. Maiwand Avenue was cut through the bazaar
+# in 1949, and north of the river the streets of Shahr-e Naw lie in a grid as far as the airport.
+streets = [
+  "-0.95,0.2 -0.45,0.12 0,0.1 0.45,0.06 0.95,-0.05",
+  "-0.4,0.3 0,0.28 0.4,0.22",
+  "0.02,0.1 0,-0.35 0.12,-0.9",
+  "-0.45,0.12 -0.6,0.5 -0.75,0.95",
+]
+quarters = [
+  { area = "-0.6,-0.6 0.5,-0.6 0.5,-0.02 -0.5,0", turn = 4, gaps = [0.18, 0.2] },
+  { area = "-0.4,0.12 0.6,0.05 0.5,0.55 -0.3,0.5", turn = 12, gaps = [0.14, 0.16], crooked = 0.9 },
+  { area = "-1,0.2 -0.5,0.2 -0.55,0.95 -1,0.95", turn = -8, gaps = [0.2, 0.24] },
+]
+
+[town.herat]
+# The old town is a square inside its walls, with two streets that cross in the middle under the Chahar Suq.
+streets = ["-0.9,0 0.9,0", "0,-0.95 0,0.9", "0,-0.55 0.6,-0.6 0.95,-0.9"]
+quarters = [{ area = "-0.55,-0.5 0.55,-0.5 0.55,0.55 -0.55,0.55", turn = 0, gaps = [0.15, 0.16], crooked = 0.8 }]
+
+[town.kandahar]
+# Laid out in 1761 with four bazaars that meet at the Charsu, longer from north to south.
+streets = ["-0.95,-0.05 0.95,-0.02", "0,-0.9 0,0.9", "-0.95,-0.05 -0.6,0.5"]
+quarters = [{ area = "-0.45,-0.65 0.45,-0.65 0.45,0.65 -0.45,0.65", turn = 2, gaps = [0.15, 0.17], crooked = 0.6 }]

@@ -1,0 +1,47 @@
+# What each side is asked to do. The first side comes first. Towns are keys of the map.
+
+# Said of a town that is to be taken.
+[hint]
+rukha = "The valley looks down on the road over the Salang. Whoever goes in finds it empty, and is shot at on the way out."
+khost = "A small plain behind a pass. The only road to it goes through hills that are not yours."
+zhawar = "Caves close to the frontier, full of arms from abroad."
+arghandab = "Orchards, walls and ditches just outside Kandahar. Tanks are no help there."
+panjwai = "Vineyards south-west of Kandahar."
+asadabad = "The first town on the road down the Kunar, close under the frontier."
+gardez = "Whoever has it can open or shut the road to Khost."
+jalalabad = "The largest town on the road from the Khyber to Kabul."
+kunduz = "The first large town south of the river, among cotton fields."
+taloqan = "The way into the north-east."
+ghazni = "Halfway on the road from Kabul to Kandahar."
+jaji = "The first bases inside the frontier, on the shortest way to Kabul."
+marmul = "A gorge in the hills just south of Mazar-i-Sharif."
+torabora = "Caves in the Safed Koh, above the road to Jalalabad."
+herat = "The great town of the west."
+kandahar = "The great town of the south."
+urgun = "A garrison alone in the hills near the frontier."
+
+[[plan.afghan]]
+key = "kabul"
+hurry = "Every man lost and every season costs patience in Moscow. Take what stops you from holding the roads, and leave the rest."
+calm = "Shells and bombs near villages turn people against you. A garrison that stays and a road that is open win them back, slowly."
+[plan.afghan.hold]
+title = "Hold the towns and the ring road"
+why = "Six of eight big towns count at the end, and trust grows where your troops stay"
+watch = "salang"
+[plan.afghan.advance]
+title = "Clear the bases beside the roads"
+why = "Convoys are shot at from there"
+towns = ["rukha", "jaji", "arghandab", "marmul", "zhawar", "panjwai", "taloqan"]
+
+[[plan.afghan]]
+key = "kabul"
+hurry = "The army goes home in 1988, or sooner if you wear out its patience. Then the towns are open."
+calm = "Keep your men in their own hills. A band that is beaten forms again there, if no enemy has stayed. Rockets into towns cost you friends."
+[plan.afghan.hold]
+title = "Keep the valleys"
+why = "People stay with whoever is there and does them no harm"
+watch = "rukha"
+[plan.afghan.advance]
+title = "Take the small garrisons, then the towns"
+why = "At the end it counts how many of eight big towns the government still has"
+towns = ["urgun", "asadabad", "khost", "taloqan", "fayzabad", "gardez", "kunduz", "ghazni", "jalalabad", "kandahar"]

@@ -38,6 +38,7 @@ fn main() {
         "pace" => pace(number(1, 48), scene),
         "quarters" => quarters(number(1, 48), scene),
         "herds" => herds(number(1, 48), scene),
+        "hearts" => hearts(number(1, 48), scene),
         "digest" => digests(number(1, 4), scene),
         _ => sweep(number(0, 16), scene),
     }
@@ -149,6 +150,13 @@ fn tell(seed: u32, scene: Scene) {
                     g.helis(1),
                     g.heli_need,
                     g.sky
+                );
+            }
+            for side in 0..2 {
+                let m = &g.plans.minds[side];
+                println!(
+                    "     side {side} {:?}: can send {:.0}, knows of {:.0}, asks for {:.0}",
+                    m.mood, m.free, m.known, m.dare
                 );
             }
             if g.air_war() {
@@ -294,6 +302,88 @@ fn herds(n: u32, scene: Scene) {
     }
 }
 
+/// For a war about whom the people are for: how many of them are for the first side, what is left of the patience at home, the men
+/// that it has lost, the harm that each side has done, the forces, the helicopters and the towns, at the start of each stage.
+fn hearts(n: u32, scene: Scene) {
+    let runs = many(n, |seed| {
+        let mut g = both(seed, scene);
+        let (mut rows, mut stage) = (vec![], u32::MAX);
+        loop {
+            if g.stage() != stage || g.over.is_some() {
+                stage = g.stage();
+                let force = |side: usize| {
+                    let there = g.units.iter().filter(move |u| !u.gone && u.side == side);
+                    there.map(|u| u.points()).sum::<f32>()
+                };
+                let held = g.owner.iter().filter(|&&o| o == 0).count() as f32;
+                let h = &g.hearts;
+                rows.push([
+                    h.mood(0),
+                    h.patience,
+                    h.lost,
+                    h.harm[0],
+                    h.harm[1],
+                    force(0),
+                    force(1),
+                    g.helis(0),
+                    held,
+                ]);
+            }
+            if g.over.is_some() {
+                return (rows, g.owner.clone(), g.hearts.support.clone());
+            }
+            g.step();
+        }
+    });
+    // The names are those of this war, and not of the first in the list.
+    let _ = Game::of(1, scene.0, scene.1);
+    println!("stage  people  patience  lost  harm  force  helis  towns");
+    let rows = |i: usize| runs.iter().filter_map(move |r| r.0.get(i));
+    for i in 0..runs.iter().map(|r| r.0.len()).max().unwrap_or(0) {
+        let mean = |k: usize| rows(i).map(|v| v[k]).sum::<f32>() / rows(i).count() as f32;
+        println!(
+            "{i:4}   {:.2}  {:.2}  {:6.1}  {:6.0}/{:<6.0} {:4.0}/{:<4.0} {:3.0} {:4.1}",
+            mean(0),
+            mean(1),
+            mean(2),
+            mean(3),
+            mean(4),
+            mean(5),
+            mean(6),
+            mean(7),
+            mean(8)
+        );
+    }
+    let spread = |k: usize| {
+        let mut all: Vec<f32> = runs
+            .iter()
+            .filter_map(|r| r.0.last().map(|v| v[k]))
+            .collect();
+        all.sort_by(f32::total_cmp);
+        [0.1, 0.25, 0.5, 0.75, 0.9].map(|p| all[((all.len() - 1) as f32 * p) as usize])
+    };
+    println!(
+        "at the end, from the 10th to the 90th in a hundred: people {:.2?}, patience {:.2?}",
+        spread(0),
+        spread(1)
+    );
+    let share = |t: usize| {
+        let held = runs.iter().filter(|r| r.1[t] == 0).count();
+        held as f32 / runs.len() as f32
+    };
+    let towns =
+        (0..rules().towns.len()).map(|t| format!("{} {:.0}", rules().towns[t].0, share(t) * 100.0));
+    println!(
+        "held at the end, in percent: {}",
+        towns.collect::<Vec<_>>().join(", ")
+    );
+    let own = rules().districts.iter().enumerate().map(|(i, d)| {
+        let mean = runs.iter().filter_map(|r| r.2.get(i)).sum::<f32>() / runs.len() as f32;
+        format!("{} {mean:.2}", d.key)
+    });
+    println!("people at the end: {}", own.collect::<Vec<_>>().join(", "));
+}
+
 /// When the first side first takes each town of worth, in days from the start, and how alive the war is on the way: to
 /// hold against what really happened. A town that falls in fewer than a tenth of the wars is left out. With `SIDE=1` it is
 /// the second side that takes them.
@@ -308,7 +398,7 @@ fn pace(n: u32, scene: Scene) {
         while g.over.is_none() {
             g.step();
             let now = (g.stage() as f32 + g.stage_part()) * day;
-            let week = (now / 7.0) as usize;
+            let week = (now / day.max(7.0)) as usize;
             if weeks.len() <= week {
                 weeks.resize(week + 1, [0.0; 4]);
                 for u in g.units.iter().filter(|u| !u.gone) {

@@ -15,7 +15,7 @@ macro_rules! files {
 const COMMON: &str = files!("rules", "text", "rulesets");
 /// The theatres by name, each with its map, its units and its campaigns. A save knows a campaign by its place in
 /// this order, so new ones go last.
-const THEATRES: [(&str, &str); 23] = [
+const THEATRES: [(&str, &str); 24] = [
     (
         "africa",
         files!(
@@ -215,6 +215,15 @@ const THEATRES: [(&str, &str); 23] = [
             "rhine/campaign"
         ),
     ),
+    (
+        "afghan",
+        files!(
+            "afghan/theatre",
+            "afghan/map",
+            "afghan/units",
+            "afghan/campaign"
+        ),
+    ),
 ];
 /// Comes before the name of a theatre in text that has all the files in it.
 const MARK: &str = "#### ";
@@ -278,6 +287,28 @@ row!(Heights {
 });
 row!(Shape { points: Vec<[f32; 2]> });
 row!(Ground { kind: String, points: Vec<[f32; 2]> });
+// Country that a side does not go into. See `Game::barred`.
+row!(ClosedRow { side: usize, points: Vec<[f32; 2]> });
+row!(Loyalty {
+    drift: f32,
+    town: f32,
+    here: f32,
+    near: i32,
+    calm: f32,
+    strangers: f32,
+    harm: f32,
+    wing: f32,
+    raid: f32,
+    reach: f32,
+    wild: f32,
+});
+row!(Patience {
+    side: usize,
+    people: String,
+    loss: f32,
+    stage: f32,
+    harm: f32,
+});
 row!(TownRow {
     name: String,
     at: [f32; 2],
@@ -393,7 +424,8 @@ row!(CommandRow {
     think_secs: f32,
     garrison: f32,
     nerve: [f32; 2],
-    guard: [f32; 2]
+    guard: [f32; 2],
+    roam: [i32; 2]
 });
 row!(Fight {
     round_secs: f32,
@@ -547,6 +579,7 @@ row!(Guerrillas {
     cut: f32,
     harm: f32,
     worth: f32,
+    bite: f32,
 });
 row!(WildRow {
     bite: f32,
@@ -735,6 +768,7 @@ row!(SceneRow {
     computer: bool,
     rebuild: [u32; 2],
     rebuilt: f32,
+    home_again: [bool; 2],
     beaten: [Vec<String>; 2],
     gives_up: f32,
     takes_rest: bool,
@@ -889,6 +923,37 @@ impl SquadronRow {
     }
 }
 
+/// A part of the country whose people are for one side or the other. See `loyalty.rs`.
+#[derive(Clone, Debug)]
+pub struct DistrictRow {
+    pub key: String,
+    /// A row of the theatre's own campaigns.
+    pub scenario: usize,
+    pub name: String,
+    /// Its middle, or its main town.
+    pub at: String,
+    /// The share that is for the first side at the start, and the share that it goes back to.
+    pub start: f32,
+    pub lean: f32,
+    /// How many live there, against the others.
+    pub people: f32,
+}
+impl DistrictRow {
+    fn read(t: &Table, scenario: usize, key: String) -> Result<Self, String> {
+        let row = Self {
+            key,
+            scenario,
+            name: t.get("name")?,
+            at: t.get("at")?,
+            start: t.get("start")?,
+            lean: t.get("lean")?,
+            people: t.get("people")?,
+        };
+        t.done()?;
+        Ok(row)
+    }
+}
+
 /// Guerrillas in one part of the country. See `guerrilla.rs`.
 #[derive(Clone, Debug)]
 pub struct BandRow {
@@ -972,6 +1037,10 @@ pub struct Rules {
     pub wild: WildRow,
     pub heli: Heli,
     pub bands: Vec<BandRow>,
+    pub loyalty: Loyalty,
+    pub patience: Patience,
+    pub districts: Vec<DistrictRow>,
+    pub closed: Vec<ClosedRow>,
     /// See `event.rs`.
     pub happenings: Vec<EventRow>,
     pub raiders: Raiders,
@@ -1134,6 +1203,7 @@ impl Rules {
         // What squadrons have in common. Most theatres have none that read it.
         one("squadron")?;
         one("band")?;
+        one("district")?;
         one("event")?;
         let names = |scenario: usize| {
             let (towns, units, event_row, own) = (&towns, &units, &event_row, &own);
@@ -1154,6 +1224,9 @@ impl Rules {
         let happenings = happenings.collect::<Result<Vec<_>, String>>()?;
         let bands = own("band")
             .map(|(i, key, table)| BandRow::read(&doc.table(&["band", &table])?, i, key))
+            .collect::<Result<Vec<_>, String>>()?;
+        let districts = own("district")
+            .map(|(i, key, table)| DistrictRow::read(&doc.table(&["district", &table])?, i, key))
             .collect::<Result<Vec<_>, String>>()?;
         let squadrons = own("squadron")
             .map(|(i, key, table)| SquadronRow::read(&doc.table(&["squadron", &table])?, i, key))
@@ -1308,6 +1381,13 @@ impl Rules {
             wild: WildRow::read(&one("wild")?)?,
             heli: Heli::read(&one("heli")?)?,
             bands,
+            loyalty: Loyalty::read(&one("loyalty")?)?,
+            patience: Patience::read(&one("patience")?)?,
+            districts,
+            closed: all("closed")
+                .iter()
+                .map(|(_, t)| ClosedRow::read(&one(t)?))
+                .collect::<Result<_, _>>()?,
             happenings,
             raiders: Raiders::read(&one("raiders")?)?,
             units,

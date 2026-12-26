@@ -21,7 +21,10 @@ pub fn camp(nation: &str) -> &str {
         // The Indian National Army fought beside the Japanese. The South Koreans and the Turks had American arms.
         "ina" => "japanese",
         "german" | "italian" | "japanese" | "american" | "chinese" | "soviet" | "northkorean"
-        | "northvietnamese" | "finnish" | "argentine" | "iraqi" | "emu" | "grenadian" => nation,
+        | "northvietnamese" | "finnish" | "argentine" | "iraqi" | "emu" | "grenadian"
+        | "mujahideen" => nation,
+        // The army of the government in Kabul had Soviet arms.
+        "afghan" => "soviet",
         // So had South Vietnam and the Philippine Army, and the National Liberation Front had those of the North.
         "southkorean" | "turkish" | "southvietnamese" | "filipino" => "american",
         // The Arab armies of 1991 fought beside the Americans, each with arms of its own: see the forces of that country.
@@ -272,6 +275,14 @@ pub fn catalog(g: &Game) -> String {
         )
     });
     put("bands", list(bands));
+    let districts = r.districts.iter().map(|d| {
+        let (key, name, people, scenario) = (&d.key, &d.name, d.people, first + d.scenario);
+        format!(r#"{{"key":"{key}","name":"{name}","people":{people},"scenario":{scenario}}}"#)
+    });
+    put("districts", list(districts));
+    let home = &r.patience;
+    let home = if home.side < 2 { home.side as i32 } else { -1 };
+    put("patience", format!("{home}"));
     let happenings = r.happenings.iter().map(|e| {
         let (tell, head, scenario, good) = (&e.tell, &e.head, first + e.scenario, e.good);
         format!(

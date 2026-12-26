@@ -1,0 +1,54 @@
+# The 3D models that stand for each army here: names from `web/src/render/models`. A list goes round, so in
+# ["cmp", "carrier"] every second lorry is a carrier. A later row beats an earlier one where all of its conditions hold: `arm`,
+# `unit` and `named` (patterns for its key and its name), `people`, and `from`, a day.
+
+[tank]
+"BMP-1 and T-62" = ["bmp1", "bmp1", "t62", "btr70"]
+"BMP-2 and T-62M" = ["bmp2", "bmp2", "t62", "btr70"]
+"BMD-1" = ["bmd1", "bmd1", "ural"]
+"T-54, T-55 and T-62" = ["t54", "t54", "t62"]
+
+[[force]]
+nation = "soviet"
+truck = ["ural", "btr70"]
+gun = ["m46", "grad"]
+at = "bmp1"
+car = "btr70"
+man = "soviet"
+rifles = "automatic"
+supply = "ural"
+fighter = "mig21"
+bomber = "frogfoot"
+helis = ["hip8", "hind", "hip8", "hind"]
+
+# The brigades that came later had more on wheels, and the paratroops left their BMDs behind for BMP-2s and lorries.
+[[force]]
+nation = "soviet"
+named = "Special Forces"
+truck = "btr70"
+at = "zu23"
+car = "btr70"
+
+# The army of the government in Kabul had arms of the 1950s and lorries with them.
+[[force]]
+nation = "soviet"
+people = "afghan"
+truck = "zil157"
+gun = "m46"
+at = "zu23"
+car = "btr70"
+supply = "zil157"
+
+# On foot. What was heavy went by mule, and in the plains some had pickup trucks.
+[[force]]
+nation = "mujahideen"
+truck = "mules"
+gun = "recoilless"
+at = "dshk"
+car = "mules"
+man = "mujahid"
+rifles = "automatic"
+supply = "mules"
+# They had no aircraft. These two are never seen: `NO_WINGS` in render/flights.ts.
+fighter = "mig21"
+bomber = "frogfoot"

@@ -210,6 +210,8 @@ days = 0
 # that it has then. 0 stages is never.
 rebuild = [0, 0]
 rebuilt = 0.5
+# Whether it is formed again in its own place if no enemy is within two hexes, or else at the end of the roads that is closest to it. new
+home_again = [false, false]
 # Towns that each side cannot do without. One that holds none of them for a week has lost at once.
 beaten = [[], []]
 # Stages that a broken unit without food or water lasts before it gives up, with no enemy near. 0 is for ever.
@@ -256,6 +258,8 @@ rommel_secs = 10
 groups = 3
 # Seconds between a side's decisions, when the computer runs it. new
 think_secs = 3
+# Hexes from the place in `at` that the units of each side go for a town, when the computer runs them. 0 is as far as they like. new
+roam = [0, 0]
 # Defence points it always keeps in a town that decides the war. new
 garrison = 60
 # It goes on attacking while what it can send is at least this share of the enemy it knows of, for each side. new
@@ -710,6 +714,7 @@ battery = 0.15
 #   more are lost, broken, shut in by the enemy or below half of their strength, "wheat 0.6" at least that share of all wheat is left.
 #   "after EVENT 4" at least four stages ago, "chance NAME 0.6" in that share of all wars: it is settled when a war begins, and
 #   the same name has the same luck everywhere in it.
+#   "loyal 0 0.5" half of the people or more are for that side, "patience 0.3" at least that much of it is left. See [loyalty].
 #   "away 1 60" ships have taken at least 60 points of that side's men away.
 #   " or " joins two of these, and "not " before one turns it round.
 #   A line of `results` can ask for the same things, beside towns, as they are at the end.
@@ -720,7 +725,9 @@ battery = 0.15
 #   a port works at level 0 from now on, and can be mended up to 3, "ease 0 delta 1" attacks of that side over that kind of
 #   ground lose one column less, "going river 8" vehicles of both sides cross that kind of ground off the roads for eight effort from
 #   now on, for mud or for boats, "aim UNIT TOWN..." a computer sends that unit for the first of these towns that its side does not hold, then for the next, "dry TOWN..." the wells and taps of these towns give nothing any more, and dumps there get no
-#   new water, "take 1 TOWN 12" ships take up to 12 points of that side's men away from there in a stage, and 0 ends it, "ruin 0.9 TOWN..." at least nine tenths of the houses there lie in ruins.
+#   new water, "take 1 TOWN 12" ships take up to 12 points of that side's men away from there in a stage, and 0 ends it, "ruin 0.9 TOWN..." at least nine tenths of the houses there lie in ruins,
+#   "sway -0.05" a twentieth of the people in every district turns from the first side to the second, "patience -0.1", "flak 1 40" so many
+#   points of air defence more.
 # `tell` is the news, `head` its headline in a paper in English, `at` the place it comes from, and `good` the side that likes to
 # hear it, or 2.
 [event]
@@ -797,10 +804,46 @@ cost = 0.15
 cut = 1
 harm = 0.1
 worth = 100
+# Points of men that a strike costs the closest unit of the enemy. 0 is only the road or the dump. new
+bite = 0
 # What a band is when its own table does not say.
 [band]
 stage = 0
 keen = 1
+
+# Whom the people are for, in a campaign that lists districts as `[district.CAMPAIGN.KEY]`. Each has an `at`, the share of it that is for
+# the first side at the start, the share that it goes back to by itself (`lean`), and how many live there (`people`). See
+# `loyalty.rs`. Fights and bombs near houses only ever cost the side that fires. new
+[loyalty]
+# In a stage: the share of the way back to `lean`, what the side gains that holds the main town there, and what it gains with
+# enough troops near it.
+drift = 0.15
+town = 0.03
+here = 0.05
+# Hexes round the middle, points of troops that are enough, and what troops from abroad count for against those of the country.
+near = 3
+calm = 6
+strangers = 0.4
+# What a point of guns that fires in one round costs, and how many points of guns a wing over a fight is. A wing that bombs a unit
+# all through a stage is as bad as `raid` points.
+harm = 0.0006
+wing = 4
+raid = 12
+# Hexes from the nearest town within which people live close together, and the share of the harm that is done further away.
+reach = 4
+wild = 0.25
+[district]
+start = 0.5
+lean = 0.5
+people = 1
+# How long the country that sent an army to a war abroad goes on with it: 1 at the start and 0 at the end. `side` 2 is nobody.
+# What it costs: a point of men lost, a stage, and what [loyalty] calls harm. An event or a result asks for it with "patience 0.3". new
+[patience]
+side = 2
+people = ""
+loss = 0
+stage = 0
+harm = 0
 
 # An air war with targets, in a campaign that gives a side air defences: `flak` under [scenario]. Wings on strikes bomb one
 # unit of the enemy, which the player or the staff picks. Our own rule. new

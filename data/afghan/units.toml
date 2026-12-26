@@ -1,0 +1,47 @@
+# Who fought in Afghanistan. The units themselves are in campaign.toml. A point is about 400 men, ten tanks or fighting vehicles, or a
+# battery and a half of guns. Ratings are our estimates, set beside those of the Fulda Gap.
+[unit]
+tank = "none"
+size = 2
+stage = 0
+[tank.none]
+name = "None"
+gun = 0
+armour = 1
+attack = 0
+defence = 0
+fuel = 1
+wear = 1
+[tank.bmp1]
+name = "BMP-1 and T-62"
+gun = 7
+armour = 4
+attack = 4.6
+defence = 4
+fuel = 2
+wear = 1
+# Its 30 mm gun could be aimed high enough for a ridge.
+[tank.bmp2]
+name = "BMP-2 and T-62M"
+gun = 8
+armour = 5
+attack = 5.4
+defence = 4.8
+fuel = 2
+wear = 0.9
+[tank.bmd1]
+name = "BMD-1"
+gun = 6
+armour = 2
+attack = 4
+defence = 3
+fuel = 1.6
+wear = 1
+[tank.t55]
+name = "T-54, T-55 and T-62"
+gun = 10
+armour = 9
+attack = 5
+defence = 4.8
+fuel = 3
+wear = 1.2

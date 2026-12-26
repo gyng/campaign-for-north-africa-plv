@@ -122,6 +122,8 @@ pub struct Game {
     /// What fights have done to each town. Only towns with streets change.
     pub quarters: Vec<crate::streets::Quarter>,
     /// Whether each side has animals in this campaign, and the share of its wheat that each town has left.
+    /// Whom the people are for. See `loyalty.rs`.
+    pub hearts: crate::loyalty::Hearts,
     pub(crate) wild: [bool; 2],
     pub crops: Vec<f32>,
     /// Units whose gun has jammed, and the seconds until it works again.
@@ -256,6 +258,7 @@ impl Game {
             fields: vec![],
             forts: vec![0.0; n],
             quarters: vec![Default::default(); towns],
+            hearts: crate::loyalty::Hearts::new(scenario, &map),
             wild: [0, 1].map(|side| {
                 let mut mine = r.units.iter().filter(|u| u.scenario == scenario);
                 mine.any(|u| u.wild && u.side == side)
@@ -354,6 +357,7 @@ impl Game {
         }
         self.look_who();
         self.fight();
+        self.grieve();
         self.drive();
         if self.tick.is_multiple_of(5) {
             self.look();
@@ -371,6 +375,7 @@ impl Game {
             self.sail_on(1.0);
             self.sneak(1.0);
             self.resist(1.0);
+            self.sway(1.0);
             self.happen(1.0);
             self.take_away(1.0);
             self.hover(1.0);

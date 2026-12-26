@@ -126,6 +126,9 @@ impl Game {
         let mined = self.mine_map(side);
         path::find(&self.map.grid, from, to, 0.5, |a, b, way| {
             let cost = self.price(gait, a, way)?;
+            if self.barred(b, side) {
+                return None;
+            }
             if b != to && self.known[side][b] {
                 return None;
             }
