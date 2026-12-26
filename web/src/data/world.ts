@@ -11,10 +11,12 @@ export type World = {
     | "burma"
     | "cassino"
     | "china"
+    | "crete"
     | "emu"
     | "falklands"
     | "finland"
     | "fulda"
+    | "grenada"
     | "gulf"
     | "holland"
     | "korea"
@@ -2101,6 +2103,7 @@ export const WORLD: World[] = [
     head: "Germans land on Crete from the air",
     text: "German parachutists and gliders have come down on Crete in great numbers, near Maleme, Canea, Retimo and Heraklion. Nobody has ever tried to take so large an island from the air. British, Anzac and Greek troops are fighting them.",
     page: "Battle of Crete",
+    theatre: "crete",
   },
   {
     date: "1941-05-24",
@@ -6686,6 +6689,210 @@ export const WORLD: World[] = [
     head: "A son for the Prince of Wales",
     text: "The Princess of Wales has had a boy in St Mary's Hospital in London.",
     page: "William, Prince of Wales",
+  },
+  {
+    date: "1983-10-02",
+    head: "Neil Kinnock leads Labour",
+    text: "The British Labour Party has chosen Neil Kinnock as its leader. He is a Member of Parliament from Wales and takes over after the defeat in June.",
+    page: "Neil Kinnock",
+  },
+  {
+    date: "1983-10-04",
+    head: "A car at 633 miles an hour",
+    text: "Richard Noble has set a new record on land in the Black Rock Desert of Nevada. His jet car Thrust2 averaged 633 miles an hour over two runs.",
+    page: "Thrust2",
+  },
+  {
+    date: "1983-10-05",
+    head: "Peace prize for Walesa",
+    text: "The Nobel Peace Prize goes to Lech Walesa, who led the Polish trade union Solidarity. His wife will fetch it, as he fears that he would not be let back in.",
+    page: "Lech Wałęsa",
+  },
+  {
+    date: "1983-10-06",
+    head: "William Golding wins Nobel Prize",
+    text: "The Nobel Prize in Literature goes to William Golding, the British author of Lord of the Flies.",
+    page: "William Golding",
+  },
+  {
+    date: "1983-10-09",
+    head: "Bomb kills ministers in Rangoon",
+    text: "A bomb has killed 21 people at a memorial in Rangoon, the Foreign Minister of South Korea and other ministers among them. President Chun, on a visit to Burma, was not yet there.",
+    page: "Rangoon bombing",
+  },
+  {
+    date: "1983-10-10",
+    head: "Shamir is Prime Minister of Israel",
+    text: "Yitzhak Shamir has taken office as Prime Minister of Israel. He follows Menachem Begin, who has resigned.",
+    page: "Yitzhak Shamir",
+  },
+  {
+    date: "1983-10-10",
+    head: "Nobel Prize for work on maize",
+    text: "Barbara McClintock wins the Nobel Prize in Medicine by herself. By watching the colours of maize she found that genes can move from place to place.",
+    page: "Barbara McClintock",
+  },
+  {
+    date: "1983-10-12",
+    head: "Tanaka found guilty",
+    text: "A court in Tokyo has sentenced the former Prime Minister Kakuei Tanaka to four years in prison. He had taken two million dollars from the aircraft maker Lockheed.",
+    page: "Kakuei Tanaka",
+  },
+  {
+    date: "1983-10-13",
+    head: "A telephone without a wire",
+    text: "The first public service for telephones that can be carried about has opened in Chicago. The first call went to a grandson of Alexander Graham Bell in Germany.",
+    page: "DynaTAC",
+  },
+  {
+    date: "1983-10-14",
+    head: "British minister resigns",
+    text: "Cecil Parkinson, the Secretary for Trade and Industry, has resigned from the British government after news about his private life.",
+    page: "Cecil Parkinson",
+  },
+  {
+    date: "1983-10-15",
+    head: "Piquet is champion again",
+    text: "Nelson Piquet of Brazil is world champion of motor racing for the second time. Third place at Kyalami in South Africa was enough to pass Alain Prost by two points.",
+    page: "1983 South African Grand Prix",
+  },
+  {
+    date: "1983-10-16",
+    head: "Orioles win World Series",
+    text: "The Baltimore Orioles have beaten the Philadelphia Phillies by four games to one and win the World Series for the third time.",
+    page: "1983 World Series",
+  },
+  {
+    date: "1983-10-17",
+    head: "Economics prize for Debreu",
+    text: "Gérard Debreu of the University of California wins the Nobel prize in economics. He showed by mathematics how all prices in a market can come to rest together.",
+    page: "Gérard Debreu",
+  },
+  {
+    date: "1983-10-19",
+    head: "Two share prize for the life of stars",
+    text: "Subrahmanyan Chandrasekhar and William Fowler share the Nobel Prize in Physics for their work on how stars live, and on how the elements are made in them.",
+    page: "Subrahmanyan Chandrasekhar",
+  },
+  {
+    date: "1983-10-21",
+    head: "The metre has a new measure",
+    text: "A conference in Paris has agreed that a metre is how far light goes in a vacuum in one part of 299,792,458 of a second.",
+    page: "Metre",
+  },
+  {
+    date: "1983-10-22",
+    head: "Hundreds of thousands march against missiles",
+    text: "In London and in other cities of Western Europe great crowds have marched against the new American missiles that are to come this year. The organisers count 300,000 in London.",
+    page: "Campaign for Nuclear Disarmament",
+  },
+  {
+    date: "1983-10-23",
+    head: "Bombs in Beirut kill 299 soldiers",
+    text: "Two lorries full of explosives have destroyed the barracks of American marines and French paratroopers in Beirut. 241 Americans and 58 Frenchmen are dead. They were there to keep the peace.",
+    page: "1983 Beirut barracks bombings",
+  },
+  {
+    date: "1983-10-23",
+    head: "New Zealander wins in New York",
+    text: "Rod Dixon of New Zealand has won the New York City Marathon, his first great win over this distance.",
+    page: "Rod Dixon",
+  },
+  {
+    date: "1983-10-24",
+    head: "Trial of Dennis Nilsen opens",
+    text: "The trial of the civil servant Dennis Nilsen has begun at the Old Bailey in London. He is accused of six murders.",
+    page: "Dennis Nilsen",
+  },
+  {
+    date: "1983-10-25",
+    head: "A new way to write on a computer",
+    text: "The American firm Microsoft has brought out Multi-Tool Word, a program for writing letters and reports.",
+    page: "Microsoft Word",
+  },
+  {
+    date: "1983-10-28",
+    head: "Strong earthquake in Idaho",
+    text: "An earthquake at eight in the morning has damaged the towns of Challis and Mackay in Idaho. Two hundred houses were hurt and dozens badly. Two children were killed in Challis.",
+    page: "1983 Borah Peak earthquake",
+  },
+  {
+    date: "1983-10-30",
+    head: "Earthquake in eastern Turkey",
+    text: "An earthquake has destroyed about fifty villages round Erzurum and Kars. Some 1,340 people are reported dead.",
+    page: "1983 Erzurum earthquake",
+  },
+  {
+    date: "1983-10-30",
+    head: "Argentina votes",
+    text: "Argentina has held its first free election after seven years of military rule. Raúl Alfonsín of the Radical party has won.",
+    page: "1983 Argentine general election",
+  },
+  {
+    date: "1983-10-31",
+    head: "George Halas is dead",
+    text: "George Halas, who founded the Chicago Bears and coached them for forty seasons, has died in Chicago. He was 88.",
+    page: "George Halas",
+  },
+  {
+    date: "1983-11-01",
+    head: "Last horse wins Melbourne Cup",
+    text: "Kiwi, from New Zealand, has won the Melbourne Cup. With four hundred metres to go he had seemed to have no chance.",
+    page: "1983 Melbourne Cup",
+  },
+  {
+    date: "1983-11-02",
+    head: "Holiday for Martin Luther King",
+    text: "President Reagan has signed a law that makes a public holiday in January in honour of Martin Luther King, who was murdered in 1968.",
+    page: "Martin Luther King Jr. Day",
+  },
+  {
+    date: "1983-11-02",
+    head: "White South Africa votes for new constitution",
+    text: "Two thirds of the white voters of South Africa have said yes to a new constitution. It gives some seats to Coloured and Indian people and none to the black majority.",
+    page: "1983 South African constitutional referendum",
+  },
+  {
+    date: "1983-11-04",
+    head: "Nilsen sentenced to life",
+    text: "Dennis Nilsen has been sentenced in London to life in prison for six murders.",
+    page: "Dennis Nilsen",
+  },
+  {
+    date: "1983-11-05",
+    head: "Five die on rig in the North Sea",
+    text: "Four divers and a helper have died on the rig Byford Dolphin off Norway when a pressure chamber opened too soon.",
+    page: "Byford Dolphin",
+  },
+  {
+    date: "1983-11-06",
+    head: "Özal wins in Turkey",
+    text: "The Motherland Party of Turgut Özal has won the first election in Turkey since the army took over in 1980. The party of the generals came last.",
+    page: "1983 Turkish general election",
+  },
+  {
+    date: "1983-11-07",
+    head: "NATO staffs rehearse",
+    text: "Staffs of NATO have begun their yearly exercise, Able Archer, in Western Europe. They practise how orders would go out in a great war.",
+    page: "Able Archer 83",
+  },
+  {
+    date: "1983-11-07",
+    head: "Bomb in the Senate",
+    text: "A bomb has gone off late in the evening outside the chamber of the United States Senate. The senators had gone home and nobody was hurt.",
+    page: "1983 United States Senate bombing",
+  },
+  {
+    date: "1983-11-13",
+    head: "First cruise missiles in England",
+    text: "Cruise missiles from the United States have arrived at Greenham Common. Women have camped outside its fence in protest for two years.",
+    page: "Greenham Common Women's Peace Camp",
+  },
+  {
+    date: "1983-11-15",
+    head: "Turkish Cypriots declare a state",
+    text: "The Turkish part of Cyprus has declared itself independent. Only Turkey recognises it.",
+    page: "Northern Cyprus",
   },
   {
     date: "1985-06-15",

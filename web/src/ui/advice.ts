@@ -115,7 +115,11 @@ export function advice(desk: Desk): Advice {
   if (staff && chance !== undefined) {
     const party = staff.notes.filter((n) => n.why === "strikes" && n.post === chance);
     const foe = [...session.units.values()].find((u) => u.side !== session.side && u.hex === chance);
-    const who = party.map((n) => mention(n.id)).join(party.length > 2 ? ", " : " and ");
+    // There is room for three names. The button picks them all.
+    const names = party.slice(0, party.length > 3 ? 2 : 3).map((n) => mention(n.id));
+    if (party.length > 3) names.push(`${party.length - 2} others`);
+    const last = names.pop();
+    const who = names.length ? `${names.join(", ")} and ${last}` : last;
     if (foe)
       return {
         id: `chance${chance}`,

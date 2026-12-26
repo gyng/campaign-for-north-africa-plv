@@ -16,14 +16,14 @@ export const GUNS = table<Cue[]>([
   // Men with bolt-action rifles, and with automatic ones.
   [
     [cue("rifles", -9, 3), mg],
-    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum",
+    "axis allied japanese tommy slouch chinese para marine winter finn soviet korean volunteer settler digger goum jaeger",
   ],
   [[cue("autos", -10, 3), mg], "automatic soldado kevlar pith bush arvn"],
-  [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63"],
+  [[mg], "marmon scoutCar jeep lanchester tankette carden m113 k63 mk6 beiwagen carrier lvtp7"],
   [[at(0.8, mg)], "btr70"],
   [[at(0.9, mg)], "lewis lewisLorry"],
   // From 20 mm to 30 mm.
-  [[cannon], "sdkfz222 ab41 bradley warrior marder bmp2"],
+  [[cannon], "sdkfz222 ab41 bradley warrior marder bmp2 panzer2 bofors zu23"],
   [[pak], "pak38 gun47 pounder2 gun57 type94Gun gun37 pak36 gun45"],
   [[at(0.82, pak)], "pak40 flak88 recoilless"],
   [[cue("missile", -7, 2)], "milan humveeTow"],
@@ -58,11 +58,14 @@ export const ENGINES = table<Cue>([
   // Two engines or more.
   [
     at(0.78, plane),
-    "ki21 ki67 b25 blenheim blenheimBare sb2 vildebeest keystone superfortress b17 dakota dakotaEast",
+    "ki21 ki67 b25 blenheim blenheimBare sb2 vildebeest keystone superfortress b17 dakota dakotaEast ju52 hercules",
   ],
   [at(1.12, plane), "pucara"],
   [cue("dive", -9, 2), "stuka stukaEast vengeance"],
-  [jet, "shooting harrier skyhawk dagger mig21 phantom phantomF dragonfly strikeEagle warthog frogfoot"],
+  [
+    jet,
+    "shooting harrier skyhawk dagger mig21 phantom phantomF dragonfly strikeEagle warthog frogfoot corsair2",
+  ],
   [at(0.72, jet), "stratofortress greyFortress"],
 ]);
 
@@ -72,7 +75,7 @@ export const DRIVES = table<Bed>([
   ["turbine", "abrams t80"],
   [
     "modern",
-    "m48 m60 m41 leopard1 leopard2 challenger t54 t62 t64 t72 pt76 amx10 bradley warrior marder bmp1 bmp2 m113 k63",
+    "m48 m60 m41 leopard1 leopard2 challenger t54 t62 t64 t72 pt76 amx10 bradley warrior marder bmp1 bmp2 m113 k63 lvtp7",
   ],
   // Its petrol engine came from a car.
   ["tanks", "scorpion"],

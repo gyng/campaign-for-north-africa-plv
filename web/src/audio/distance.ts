@@ -24,10 +24,14 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   wheatbelt: [2.7, 0.42, 0.28],
   // Snow takes the ring out of it.
   taiga: [1.7, 0.35, 0.16],
+  // Steep wet hills close round the harbour.
+  volcano: [2.2, 0.55, 0.28],
   // Bare hills, and soft ground between them.
   peat: [2.5, 0.5, 0.24],
   // Bare mountains on both sides of a valley.
   stony: [2.3, 0.55, 0.28],
+  // Bare mountains, and olives by the sea.
+  aegean: [2.2, 0.5, 0.26],
   // Every bank and hedge takes some of it.
   bocage: [1.3, 0.38, 0.2],
   // Leaves swallow it.

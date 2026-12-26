@@ -76,6 +76,11 @@ export const KIT: Record<Nation, Tools> = {
     at: ["105 mm recoilless guns", "Czekalski recoilless gun"],
     cars: ["Panhard AML-90", "Panhard AML"],
   },
+  grenadian: {
+    guns: ["ZU-23 guns and 82 mm mortars", "ZU-23-2"],
+    at: ["Rocket launchers", "RPG-7"],
+    cars: ["BTR-60PB and BRDM-2", "BTR-60"],
+  },
   // Nothing.
   emu: {
     guns: ["Beaks", "Emu"],

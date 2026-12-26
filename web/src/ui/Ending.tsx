@@ -33,6 +33,8 @@ function Table() {
     rows.splice(0, 9, ["Farms saved, farms eaten", towns.filter((t) => t.wheat > 0).length - eaten, eaten]);
     rows.push(["Wheat, in a hundred", left, 100 - left]);
   } else rows.splice(2, 0, ["Strength points lost with them", points[0], points[1]]);
+  const { men } = session.catalog.scenarios[session.scenario];
+  if (hud.away0 || hud.away1) rows.push(["Men taken off by ships", hud.away0 * men, hud.away1 * men]);
   return (
     <table className="tally">
       <thead>
@@ -67,6 +69,9 @@ function fought(session: Session, { fight, x, z }: Entry) {
   const [a, d] = fight.hurt.map((v) => Math.round(v));
   return `The longest fight was near ${nearest(session, { x, z }).name}: ${units(Math.max(fight.from.length, 1))} against ${Math.max(fight.to.length, 1)}, for ${fight.rounds} rounds. The attackers lost ${a}%, the defenders ${d}%.`;
 }
+
+/** Campaigns where the result also asks how many were lost. */
+const LOSSES_COUNT = ["grenada"];
 
 export function Ending({ start, leave }: { start: Start; leave: () => void }) {
   const { session, log, apm, duel } = useDesk();
@@ -125,7 +130,11 @@ export function Ending({ start, leave }: { start: Start; leave: () => void }) {
       <div className="menu">
         <h1>{end.title}</h1>
         <p className={won ? "good" : "bad"}>{end.about}</p>
-        {!watching && scene.endings.length > 0 && <p>Your goal: {scene.goal[side]}. Losses do not count.</p>}
+        {!watching && scene.endings.length > 0 && (
+          <p>
+            Your goal: {scene.goal[side]}.{!LOSSES_COUNT.includes(scene.key) && " Losses do not count."}
+          </p>
+        )}
         <p>
           {days} days.{" "}
           {mine.length

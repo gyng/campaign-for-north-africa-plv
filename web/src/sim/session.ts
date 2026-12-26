@@ -315,6 +315,9 @@ export type Hud = Row<
   | "mending"
   | "flak"
   | "foeFlak"
+  | "away0"
+  | "away1"
+  | "embarking"
 >;
 /** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
 export type Rolled = Row<

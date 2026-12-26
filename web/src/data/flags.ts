@@ -35,6 +35,11 @@ const OWN: Record<string, string> = {
   saudi: "saudi",
   kuwaiti: "kuwaiti",
   australian: "australian",
+  // The kingdom of 1935 to 1973: the cross with a crown.
+  greek: "greek",
+  jamaican: "jamaican",
+  barbadian: "barbadian",
+  cuban: "cuban",
 };
 /** Armies whose units say who they are, where the key does not. Moroccans, Algerians and Tunisians served in the army of
  * France, and Gurkhas in that of British India. */
@@ -60,6 +65,7 @@ const plainFlag = ({ key, nation, people }: Fighter) =>
             "northvietnamese",
             "finnish",
             "argentine",
+            "grenadian",
             "iraqi",
             "emu",
           ].includes(nation)
@@ -75,9 +81,11 @@ const NAMES: Record<string, string> = {
   australian: "Australia",
   axis: "Germany",
   azad: "Indian National Army",
+  barbadian: "Barbados",
   canadian: "Canada",
   chinese: "China",
   commonwealth: "Britain",
+  cuban: "Cuba",
   dutch: "Netherlands",
   eastgerman: "East Germany",
   egyptian: "Egypt",
@@ -87,9 +95,12 @@ const NAMES: Record<string, string> = {
   filipino: "Philippines",
   finnish: "Finland",
   french: "Free France",
+  greek: "Greece",
+  grenadian: "Grenada",
   indian: "India",
   iraqi: "Iraq",
   italian: "Italy",
+  jamaican: "Jamaica",
   japanese: "Japan",
   kuwaiti: "Kuwait",
   nlf: "National Liberation Front",

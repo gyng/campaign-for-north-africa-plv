@@ -11,10 +11,17 @@ import type { Ground } from "./ground.ts";
 import { magnify } from "./magnify.ts";
 import { ROTORS as FALKLANDS_ROTORS } from "./models/falklands.ts";
 import { FULDA_ROTORS } from "./models/fulda.ts";
+import { GRENADA_ROTORS } from "./models/grenada.ts";
 import { GULF_ROTORS } from "./models/gulf.ts";
 import { ROTORCRAFT_ROTORS } from "./models/rotorcraft.ts";
 
-const ROTORS = { ...FALKLANDS_ROTORS, ...GULF_ROTORS, ...ROTORCRAFT_ROTORS, ...FULDA_ROTORS };
+const ROTORS = {
+  ...FALKLANDS_ROTORS,
+  ...GULF_ROTORS,
+  ...ROTORCRAFT_ROTORS,
+  ...FULDA_ROTORS,
+  ...GRENADA_ROTORS,
+};
 type Name = keyof typeof ROTORS;
 /** The most that are drawn, in all and for one dump. */
 const [MOST, EACH] = [36, 4];
@@ -40,6 +47,8 @@ export class Helis {
     "cobra",
     "huey",
     "sioux",
+    "seaknight",
+    "rotor3sea",
     "rotor2",
     "rotor2small",
     "rotor5",

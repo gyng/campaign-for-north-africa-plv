@@ -13,6 +13,7 @@ export const NATION = {
   northvietnamese: "#b06a3f",
   finnish: "#5b86b5",
   argentine: "#6fa3cf",
+  grenadian: "#c98a3c",
   iraqi: "#a8874e",
   emu: "#8b7355",
 } as const;
@@ -31,6 +32,7 @@ export const COUNTER = {
   northvietnamese: { base: "#c9a070", box: "#f1e4cb", wood: "#6b3f22" },
   finnish: { base: "#a9c3dc", box: "#f1f5f8", wood: "#34567a" },
   argentine: { base: "#93bfe0", box: "#eef5fa", wood: "#33608a" },
+  grenadian: { base: "#dfa65a", box: "#f7e8cb", wood: "#7a4a1a" },
   iraqi: { base: "#c8a86c", box: "#f3e8cc", wood: "#5f4a22" },
   emu: { base: "#b39a78", box: "#ece2d0", wood: "#4a3a28" },
 } as const;
@@ -68,6 +70,7 @@ export const PAINT: Record<Nation, string> = {
   northvietnamese: "#56633f",
   finnish: "#6d7565",
   argentine: "#5b6244",
+  grenadian: "#5f6b45",
   iraqi: "#b9a06b",
   emu: "#5b4a3a",
 };
@@ -83,6 +86,7 @@ export const UNIFORM: Record<Nation, string> = {
   northvietnamese: "#7c8452",
   finnish: "#e4e7e2",
   argentine: "#6e7650",
+  grenadian: "#747a50",
   iraqi: "#85805a",
   emu: "#5b4a3a",
 };
@@ -163,11 +167,13 @@ export type Look =
   | "monsoon"
   | "taiga"
   | "peat"
+  | "volcano"
   | "bocage"
   | "gravel"
   | "upland"
   | "wheatbelt"
-  | "stony";
+  | "stony"
+  | "aegean";
 
 /** Soils and plants on the ground. The first of a pair is the paler. */
 type Soils = Record<
@@ -270,6 +276,10 @@ export type Green = {
   farms: number;
   /** Snow lies only above this height, in hexes, until spring: a warm country with high mountains. */
   snowline?: number;
+  /** The days of the year in which that snow begins to go and is gone, if not in April. */
+  thaw?: [from: number, to: number];
+  /** The share of the usual palms by the sea and in the towns. */
+  palms?: number;
   /** Whether leaves turn and snow falls when the date says so. */
   seasons: boolean;
 };

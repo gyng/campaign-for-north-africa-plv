@@ -8,7 +8,7 @@ import { horse } from "./soviet.ts";
  * from the South who fought beside it, and `m1` the American helmet in its cloth cover.
  * `hood` is that of a white snow smock, and `point` the cloth cap of the Red Army with its
  * spike, which most of its men still wore in the winter of 1939. `beret` is the green one of the Royal Marines, and `turban` that of the
- * Moroccan Goums. */
+ * Moroccan Goums. `berg` is the cap of the German mountain troops. */
 type Helmet =
   | "steel"
   | "bowl"
@@ -24,7 +24,8 @@ type Helmet =
   | "hood"
   | "point"
   | "beret"
-  | "turban";
+  | "turban"
+  | "berg";
 const SKIN = "#b98563";
 const BOOT = "#3a2f26";
 const WEB = "#a89a74";
@@ -112,6 +113,19 @@ function head(k: Kit, x: number, y: number, z: number, helmet: Helmet) {
       [x, z],
     );
     k.box(0.04, 0.2, 0.08, x - 0.13, y + 0.02, z, "#6f5a40");
+  } else if (helmet === "berg") {
+    // Low and soft, with a short peak.
+    k.loft(
+      circle(0.125, 8),
+      [
+        [y + 0.15, 1.02],
+        [y + 0.23, 1.04, -0.01],
+        [y + 0.27, 0.7, -0.02],
+      ],
+      0.7,
+      [x, z],
+    );
+    k.box(0.09, 0.02, 0.17, x + 0.15, y + 0.16, z, 0.55);
   } else if (helmet === "cap") {
     // Soft and high, with a short peak and two buttons over it.
     k.loft(

@@ -127,7 +127,7 @@ export const eastern = (r: number, x: number, z: number): Badge => [
 ];
 export const sun = (r: number, x: number, z: number): Badge => [[disc(r, 12, x, z), "#b5321f"]];
 /** The German cross: black, with white along its arms and not at their ends. */
-const cross = (big: number, x: number, z: number): Badge => [
+export const cross = (big: number, x: number, z: number): Badge => [
   [oblong(big, big * 0.46, x, z), PALE],
   [oblong(big * 0.46, big, x, z), PALE],
   [oblong(big, big * 0.25, x, z), BLACK],

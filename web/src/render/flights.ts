@@ -84,6 +84,8 @@ export const TIP: Partial<Record<ModelName, number>> = {
   phantomF: 5.8,
   frogfoot: 7.2,
   b17: 15.8,
+  corsair2: 5.9,
+  hercules: 20.2,
 };
 type Flight = Spot & {
   way: number;
@@ -127,7 +129,13 @@ const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, [...(Object.keys(TIP) as ModelName[]), "dakota", "dakotaEast", "chute"]);
+  private crowd = new Crowd(40, [
+    ...(Object.keys(TIP) as ModelName[]),
+    "dakota",
+    "dakotaEast",
+    "ju52",
+    "chute",
+  ]);
   private chutes: { x: number; y: number; z: number }[] = [];
   private flights: Flight[] = [];
   private at = new THREE.Object3D();

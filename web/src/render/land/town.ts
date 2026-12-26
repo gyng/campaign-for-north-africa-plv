@@ -18,10 +18,12 @@ import { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { RAILWAY } from "./railway.ts";
 import { TAIGA_HOUSES, TAIGA_MONUMENTS } from "./taiga.ts";
 import { BOCAGE_HOUSES, BOCAGE_MONUMENTS } from "./bocage.ts";
+import { GRENADA_HOUSES, GRENADA_MONUMENTS } from "./grenada.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { ISLAND_MONUMENTS } from "./singapore.ts";
 import { UPLAND_HOUSES, UPLAND_MONUMENTS } from "./upland.ts";
 import { STONY_HOUSES, STONY_MONUMENTS } from "./cassino.ts";
+import { AEGEAN_HOUSES, AEGEAN_MONUMENTS } from "./aegean.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
 import type { Copy } from "./stand.ts";
 import type { WayKind } from "./ways.ts";
@@ -47,6 +49,10 @@ export const SHAPES = {
   ...UPLAND_MONUMENTS,
   ...STONY_HOUSES,
   ...STONY_MONUMENTS,
+  ...AEGEAN_HOUSES,
+  ...AEGEAN_MONUMENTS,
+  ...GRENADA_HOUSES,
+  ...GRENADA_MONUMENTS,
 };
 export type Building = keyof typeof SHAPES;
 
@@ -422,6 +428,45 @@ const STYLES: Record<Look, Style> = {
       ["casa", 1],
     ],
   },
+  // Crete: white cubes with flat roofs, and houses with tiles and shutters in the towns by the sea.
+  aegean: {
+    plans: ["lanes", "lanes", "ribbon"],
+    core: [["archontiko", 1]],
+    inner: [
+      ["archontiko", 0.5],
+      ["spiti", 1],
+    ],
+    outer: [
+      ["spiti", 0.75],
+      ["metochi", 1],
+    ],
+    holy: "ekklisia",
+    from: 1,
+    farms: [
+      ["metochi", 0.65],
+      ["spiti", 1],
+    ],
+  },
+  // Grenada: painted boards on posts, and shops under red tiles by the harbour.
+  volcano: {
+    plans: ["ribbon", "ribbon", "lanes"],
+    core: [["carenage", 1]],
+    inner: [
+      ["carenage", 0.45],
+      ["gallery", 0.75],
+      ["chattel", 1],
+    ],
+    outer: [
+      ["chattel", 0.66],
+      ["gallery", 1],
+    ],
+    holy: "anglican",
+    from: 2,
+    farms: [
+      ["chattel", 0.8],
+      ["gallery", 1],
+    ],
+  },
   // The wheat belt: boards under iron, along one street, with a hall that was church and dance floor in turn.
   wheatbelt: {
     plans: ["ribbon", "ribbon", "grid"],
@@ -553,6 +598,17 @@ export const BEACHES = /^(utah|omaha|arromanches|courseulles|ouistreham)$/;
 /** Places on the Falklands where nobody lived. The hills among them have only rocks on top. */
 const HILLS = /^(sapper|wireless|tumbledown|william|longdon|twosisters|harriet|kent|challenger|fanning)$/;
 const EMPTY = /^(airport|camilla|swan)$/;
+/** What stands at places on Grenada that were not towns: how big, which way it faces, and whether it stands alone. */
+const SITES: Record<string, [what: Building, size: number, turn: number, alone: boolean]> = {
+  salines: ["salines", 0.3, 0.12, true],
+  rupert: ["fortrupert", 0.2, 0.4, true],
+  frederick: ["fortfrederick", 0.2, 1.2, true],
+  govhouse: ["governor", 0.17, -0.5, true],
+  trueblue: ["campus", 0.19, 0.2, true],
+  grandanse: ["campus", 0.19, -0.6, true],
+  calivigny: ["wards", 0.2, 0.3, false],
+  richmond: ["wards", 0.17, 1.4, true],
+};
 /** Places in the desert of 1991 where nobody lived: airfields, oil fields, and names that soldiers gave to empty ground. */
 const AIRFIELDS = /^(jaber|salem|airport|jalibah|tallil)$/;
 const OILFIELDS = /^(burgan|gudair|manaqish|rawdatayn|rumaila|wafra)$/;
@@ -614,9 +670,12 @@ const STATIONS: Record<Look, Building> = {
   taiga: "stopTaiga",
   // There were no railways.
   peat: "stopTaiga",
+  volcano: "stopTaiga",
   bocage: "stopPolder",
   upland: "stopPolder",
   stony: "stopDesert",
+  // There were no railways.
+  aegean: "stopDesert",
   wheatbelt: "stopTaiga",
 };
 /** Half the width of a dredge with its pond, in hexes. */
@@ -749,6 +808,11 @@ export class Planner {
     if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
+    const site = this.theatre === "grenada" ? SITES[t.key] : undefined;
+    if (site) {
+      this.site(site[0], x, z, site[1], site[2]);
+      if (site[3]) return null;
+    }
     // On a bare hill there are rocks, if nothing else was built on it.
     if (t.bare)
       return this.kept.some((o) => Math.hypot(o.x - x, o.z - z) < 0.5) ? null : this.summit(x, z, roll);
@@ -883,6 +947,27 @@ export class Planner {
       return key !== "wafra";
     }
     return BARREN.test(key);
+  }
+  /** One building with nothing on its plot, as near to its place as the roads and the sea let it. */
+  private site(what: Building, x: number, z: number, size: number, turn: number) {
+    const { w, d } = this.size(what);
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const plot = [-0.5, -0.25, 0, 0.25, 0.5].flatMap((u) =>
+      [-0.5, 0, 0.5].map((v): Point => [
+        cos * u * w * size + sin * v * d * size,
+        cos * v * d * size - sin * u * w * size,
+      ]),
+    );
+    for (let k = 0; k < 500; k++) {
+      const [a, off] = [k * 2.4, 0.035 * Math.sqrt(k)];
+      const [px, pz] = [x + Math.cos(a) * off, z + Math.sin(a) * off];
+      if (!plot.every(([u, v]) => this.dry(px + u, pz + v) && this.ground.land.wayOff(px + u, pz + v) > 0.04))
+        continue;
+      const top = Math.max(...plot.map(([u, v]) => this.ground.height(px + u, pz + v)));
+      this.kept.push({ x: px, z: pz, r: (Math.min(Math.max(w, d), 2.5) / 2) * size });
+      this.put(what, px, pz, turn, size, undefined, top);
+      return;
+    }
   }
   /** The top of a hill: a few crags in a line. */
   private summit(x: number, z: number, roll: () => number) {

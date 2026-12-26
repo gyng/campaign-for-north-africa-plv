@@ -29,6 +29,8 @@ const PAPERS = {
   island: ["ja"],
   emu: [],
   cassino: ["de"],
+  crete: ["de"],
+  grenada: [],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];

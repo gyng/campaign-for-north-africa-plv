@@ -35,11 +35,13 @@ export type Place =
   | "monsoon"
   | "taiga"
   | "peat"
+  | "volcano"
   | "bocage"
   | "gravel"
   | "upland"
   | "wheatbelt"
-  | "stony";
+  | "stony"
+  | "aegean";
 /** The words, what they mean in English where they are not, and where they may be said. Without a place, anywhere.
  * "wet" is every place but the two deserts. */
 export type Line = [text: string, english?: string, where?: Place | "wet"];
@@ -89,8 +91,12 @@ const VOICES = {
   finnish: ["none"],
   // Nor a Spanish one.
   argentine: ["none"],
+  // Nor a voice from Grenada or from Cuba.
+  grenadian: ["none"],
   // Nor a French one.
   french: ["none"],
+  // Nor a Greek one.
+  greek: ["none"],
   // Nor an Arabic one, of any country.
   iraqi: ["none"],
   egyptian: ["none"],

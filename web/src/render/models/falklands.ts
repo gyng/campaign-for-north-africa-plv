@@ -635,7 +635,7 @@ function chinook() {
   return k;
 }
 /** Blades by themselves, because they turn. The hub is at the middle and the height is 0. */
-function rotor(count: number, r: number, wide: number) {
+export function rotor(count: number, r: number, wide: number) {
   const k = new Kit(PLAIN);
   k.rod([0, -0.08, 0], [0, 0.12, 0], 0.34, 0.26, 8, STEEL, true);
   for (let i = 0; i < count; i++) {

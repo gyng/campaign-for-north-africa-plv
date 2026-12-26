@@ -3,6 +3,124 @@
 import type { Abroad } from "../press/press.ts";
 
 const ABROAD: Abroad = {
+  "1941-04-30 Old Boston newspaper closes": [
+    "Alte Bostoner Zeitung stellt ihr Erscheinen ein",
+    "Der „Boston Evening Transcript“ hat nach 111 Jahren seine letzte Nummer gedruckt. Er war das Blatt der alten Familien der Stadt und bekannt für seine Seiten über Stammbäume. Seit Jahren verlor er Leser und Geld.",
+  ],
+  "1941-05-01 Young man's film stirs New York": [
+    "Film eines jungen Mannes bewegt New York",
+    "„Citizen Kane“, ein Film von Orson Welles, der 25 Jahre alt ist, läuft in New York. Er erzählt das Leben eines reichen Zeitungsbesitzers. Die Blätter von Hearst erwähnen ihn nicht. Kritiker sprechen von einer neuen Art zu erzählen.",
+  ],
+  "1941-05-02 Fighting at Habbaniya in Iraq": [
+    "Kämpfe bei Habbanija im Irak",
+    "Am britischen Fliegerhorst Habbanija westlich von Bagdad wird gekämpft. Irakische Truppen mit Geschützen hatten die Hochfläche darüber besetzt. Alte Schulflugzeuge werfen Bomben auf sie. In Basra sind indische Truppen gelandet.",
+  ],
+  "1941-05-03 Whirlaway wins the Derby in record": [
+    "Whirlaway gewinnt das Derby in Rekordzeit",
+    "Whirlaway hat das Kentucky Derby mit acht Längen in 2 Minuten und 1,4 Sekunden gewonnen, so schnell wie kein Pferd zuvor. Im Sattel saß Eddie Arcaro. Der Hengst lief in den Kurven gern nach außen, bis sein Trainer ein Loch in eine Scheuklappe schnitt.",
+  ],
+  "1941-05-05 Emperor returns to his capital": [
+    "Der Kaiser kehrt in seine Hauptstadt zurück",
+    "Kaiser Haile Selassie ist in Addis Abeba eingezogen, auf den Tag fünf Jahre nach den Italienern. Er bat sein Volk, Böses nicht mit Bösem zu vergelten. Italienische Truppen halten noch den Amba Alagi, Gondar und den Südwesten.",
+  ],
+  "1941-05-08 Two nights of raids on Hull": [
+    "Zwei Nächte lang Bomben auf Hull",
+    "Hull ist in zwei Nächten bombardiert worden, Hunderte von Menschen kamen um. Große Teile der Innenstadt und der Docks sind verbrannt. In den Meldungen heißt es nur, es sei eine Stadt an der Nordostküste. Seit Kriegsbeginn wurde die Hälfte ihrer Häuser getroffen.",
+  ],
+  "1941-05-10 House of Commons destroyed by bombs": [
+    "Bomben zerstören das Unterhaus",
+    "Der Saal des Unterhauses ist beim bisher schwersten Angriff auf London ausgebrannt. Auch Westminster Hall, die Abtei und das Britische Museum wurden getroffen. Mehr als tausend Menschen kamen um. Die Abgeordneten tagen anderswo.",
+  ],
+  "1941-05-10 Hess lands in Scotland": [
+    "Heß in Schottland gelandet",
+    "Rudolf Heß, der Stellvertreter Hitlers, ist allein aus Deutschland geflogen und bei Glasgow mit dem Fallschirm abgesprungen. Er brach sich den Knöchel, ein Landarbeiter fand ihn. Berlin erklärt ihn für geistig verwirrt. London sagt nicht, was er will.",
+  ],
+  "1941-05-13 Commons meet in another building": [
+    "Das Unterhaus tagt in einem anderen Gebäude",
+    "Bomben haben den Saal des Unterhauses ausgebrannt, und die Abgeordneten sind in einem Gebäude in der Nähe zusammengekommen. Churchill hält den alten Saal für nicht mehr zu retten. Auch die Lords sind umgezogen. Wo das Parlament nun tagt, bleibt geheim.",
+  ],
+  "1941-05-13 Air Force bombs Heligoland": [
+    "Bomben auf Helgoland",
+    "Die britische Luftwaffe hat Helgoland bombardiert, die kleine Felseninsel vor der Elbmündung. Dort liegen ein deutscher Hafen und schwere Geschütze. Bis 1890 war die Insel britisch, dann kam sie durch einen Vertrag über Afrika an Deutschland.",
+  ],
+  "1941-05-14 Bulgaria takes northern Aegean coast": [
+    "Bulgarien nimmt die nördliche Ägäisküste",
+    "Bulgarien hat sich den griechischen Teil Thrakiens und einen Teil Makedoniens angegliedert. Deutsche Truppen hatten sie im letzten Monat erobert. Sofia hatte seinen Zugang zur Ägäis im letzten Krieg verloren und wollte ihn seither zurück.",
+  ],
+  "1941-05-18 Italian duke named King of Croatia": [
+    "Italienischer Herzog wird König von Kroatien",
+    "Der König von Italien hat den Herzog von Spoleto zum König des neuen Staates Kroatien bestimmt. Er ist Marineoffizier und hat dort nie gelebt. Am selben Tag mußte Kroatien einen großen Teil seiner Küste an Italien abtreten. Ein Tag für die Krönung steht nicht fest.",
+  ],
+  "1941-05-18 Great strike in occupied Belgium": [
+    "Großer Streik im besetzten Belgien",
+    "Aus Belgien wird von einem Streik berichtet, der am 10. Mai in den Stahlwerken von Seraing begann und auf die Gruben um Lüttich übergriff. Zehntausende legten die Arbeit nieder. Die deutsche Verwaltung hat acht Prozent mehr Lohn zugestanden.",
+  ],
+  "1941-05-19 Duke of Aosta gives up": [
+    "Herzog von Aosta ergibt sich",
+    "Der Herzog von Aosta, Vizekönig von Italienisch-Ostafrika, hat sich auf dem Amba Alagi ergeben. Seine Männer zogen mit militärischen Ehren an einer Wache vorbei ab. Die Briten haben nun die Straße von Asmara zur Hauptstadt.",
+  ],
+  "1941-05-24 Battle cruiser Hood is lost": [
+    "Schlachtkreuzer „Hood“ gesunken",
+    "Der Schlachtkreuzer „Hood“ ist im Gefecht mit dem deutschen Schlachtschiff „Bismarck“ zwischen Island und Grönland explodiert. Die Admiralität fürchtet, daß es nur wenige Überlebende gibt. Er war das größte und bekannteste Kriegsschiff der britischen Flotte.",
+  ],
+  "1941-05-24 Smuts made a field marshal": [
+    "Smuts wird Feldmarschall",
+    "General Smuts, der Ministerpräsident Südafrikas, ist an seinem 71. Geburtstag zum Feldmarschall des britischen Heeres ernannt worden. Vor ihm hatte kein Südafrikaner diesen Rang. Vor vierzig Jahren führte er burische Reiter gegen dasselbe Heer.",
+  ],
+  "1941-05-25 Bordeaux win a cup in wartime": [
+    "Bordeaux gewinnt den Pokal im Krieg",
+    "Bordeaux hat in St. Ouen bei Paris Fives aus Lille mit zwei zu null geschlagen und den französischen Fußballpokal gewonnen. Beide Tore schoß Santiago Urtizberea. Das Land ist in Zonen geteilt, und jede Reise ist für die Mannschaften schwer.",
+  ],
+  "1941-05-27 The Bismarck is sunk": [
+    "Die „Bismarck“ ist gesunken",
+    "Das deutsche Schlachtschiff „Bismarck“ ist nach einer Jagd über den Atlantik weit westlich von Brest versenkt worden. Flugzeuge der „Ark Royal“ hatten mit einem Torpedo sein Ruder beschädigt. Churchill gab es im Unterhaus bekannt, und die Abgeordneten jubelten.",
+  ],
+  "1941-05-30 Two drivers win at Indianapolis": [
+    "Zwei Fahrer siegen in Indianapolis",
+    "Mauri Rose hat das 500-Meilen-Rennen von Indianapolis in einem Wagen gewonnen, den er nach der Hälfte von Floyd Davis übernahm. Beide gelten als Sieger. Roses eigener Wagen war ausgefallen. Am Morgen hatte ein Feuer in den Boxen andere Wagen zerstört.",
+  ],
+  "1941-05-20 German parachutists and gliders come down at Maleme and Chania in the morning, and at Rethymno and Heraklion in the afternoon. By night they hold no airfield, and some of their battalions have lost most of their men.":
+    [
+      "Deutsche Fallschirmjäger und Lastensegler landen am Morgen bei Maleme und Chania und am Nachmittag bei Rethymnon und Heraklion. Am Abend halten sie keinen Flugplatz, und einige ihrer Bataillone haben die meisten Männer verloren.",
+    ],
+  "1941-05-21 In the night the New Zealanders have left Hill 107, and Maleme airfield falls. In the evening the first transport aircraft land there with mountain troops, under fire. North of the island British cruisers sink much of a convoy of fishing boats.":
+    [
+      "In der Nacht haben die Neuseeländer die Höhe 107 verlassen, und der Flugplatz Maleme fällt. Am Abend landen dort die ersten Transportflugzeuge mit Gebirgsjägern, unter Beschuß. Nördlich der Insel versenken britische Kreuzer einen großen Teil eines Geleits aus Fischerbooten.",
+    ],
+  "1941-05-22 Two New Zealand battalions attack Maleme before dawn, late, and are stopped at the edge of the airfield. At sea the cruisers Gloucester and Fiji and the destroyer Greyhound are sunk.":
+    [
+      "Zwei neuseeländische Bataillone greifen Maleme vor Tagesanbruch verspätet an und bleiben am Rand des Flugplatzes liegen. Auf See werden die Kreuzer „Gloucester“ und „Fiji“ und der Zerstörer „Greyhound“ versenkt.",
+    ],
+  "1941-05-23 The New Zealanders draw back from Maleme towards Galatas. The destroyers Kelly and Kashmir are sunk south of the island. In these days German troops shoot over 80 civilians at Missiria by Rethymno.":
+    [
+      "Die Neuseeländer gehen von Maleme auf Galatas zurück. Südlich der Insel werden die Zerstörer „Kelly“ und „Kashmir“ versenkt. In diesen Tagen erschießen deutsche Soldaten in Missiria bei Rethymnon über 80 Zivilisten.",
+    ],
+  "1941-05-24 German bombers lay much of Chania in ruins.": [
+    "Deutsche Bomber legen einen großen Teil von Chania in Trümmer.",
+  ],
+  "1941-05-25 Galatas falls, is taken back in the evening with the bayonet, and is given up in the night.": [
+    "Galatas fällt, wird am Abend mit dem Bajonett zurückgenommen und in der Nacht aufgegeben.",
+  ],
+  "1941-05-27 Wavell orders Crete to be given up. At 42nd Street near Suda, New Zealanders and Australians charge with the bayonet and throw a German battalion back. Chania falls.":
+    [
+      "Wavell befiehlt, Kreta aufzugeben. An der „42. Straße“ bei Suda greifen Neuseeländer und Australier mit dem Bajonett an und werfen ein deutsches Bataillon zurück. Chania fällt.",
+    ],
+  "1941-05-28 In the night cruisers and destroyers take the garrison of Heraklion on board. On the way to Egypt aircraft hit three of the ships, and hundreds of men die. At Sitia in the east Italian troops land.":
+    [
+      "In der Nacht nehmen Kreuzer und Zerstörer die Besatzung von Heraklion an Bord. Auf dem Weg nach Ägypten treffen Flugzeuge drei der Schiffe, Hunderte von Männern kommen um. Bei Sitia im Osten landen italienische Truppen.",
+    ],
+  "1941-05-29 German troops reach Rethymno from the west. The Australians there never got the order to leave.":
+    [
+      "Deutsche Truppen erreichen Rethymnon von Westen. Die Australier dort haben den Befehl zum Abzug nie erhalten.",
+    ],
+  "1941-05-31 The last ships leave Sfakia in the night. The next morning some 5,000 men who were left behind surrender there.":
+    [
+      "In der Nacht verlassen die letzten Schiffe Sfakia. Am nächsten Morgen ergeben sich dort etwa 5000 Männer, die zurückgeblieben sind.",
+    ],
+  "1941-06-02 German paratroopers shoot men of the village of Kondomari, because people there had fought them; German records say 23, other counts about 60. The next day the village of Kandanos is razed, and about 180 of its people are killed.":
+    [
+      "Deutsche Fallschirmjäger erschießen Männer des Dorfes Kondomari, weil Leute dort gegen sie gekämpft hatten; deutsche Akten nennen 23, andere Zählungen etwa 60. Am nächsten Tag wird das Dorf Kandanos zerstört, etwa 180 seiner Bewohner werden getötet.",
+    ],
   "1941-06-01 Baghdad gives in": [
     "Bagdad gibt auf",
     "In Bagdad ist ein Waffenstillstand unterzeichnet worden, und der Regent des Irak ist wieder in der Stadt. Raschid Ali ist nach Persien geflohen. Eine kleine britische Kolonne war von Palästina her durch die Wüste gezogen. Schwere Ausschreitungen gegen die Juden Bagdads folgten.",

@@ -164,11 +164,18 @@ export function steps(desk: Desk): Todo {
   const over = hud.over && hud.over > 0 === axis;
   const goal: Step = {
     ...step("goal", !!over, 1, plan && { where: town(plan.key) }),
-    title: catalog.scenarios[session.scenario].goal[axis ? 0 : 1],
+    title: `${catalog.scenarios[session.scenario].goal[axis ? 0 : 1]}${away(session)}`,
   };
   // Whoever has nothing to take is there to keep the town that decides it.
   const lost = plan && !plan.advance && !held(plan.key) ? plan.key : null;
   return { trouble: trouble(desk, mine, lost), first, more: [...plans, ...others], goal };
+}
+
+/** How many men ships have taken away, where that decides something. */
+function away({ hud, catalog, scenario }: Session) {
+  if (!hud.embarking && !hud.away0 && !hud.away1) return "";
+  const men = Math.round((hud.away0 + hud.away1) * catalog.scenarios[scenario].men);
+  return `. Ships have taken off ${men.toLocaleString("en-GB")} men so far`;
 }
 
 /** At most one tired unit and one dry one, and the town that decides the campaign if it was lost. */

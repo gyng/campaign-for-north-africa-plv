@@ -159,9 +159,15 @@ export const LAND: Record<
   ridges: { day: { river: 0.4, wind: 0.5 }, night: { night: 0.7, river: 0.4 }, rain: "monsoon" },
   maple: { day: { polder: 0.8, river: 0.4 }, night: { night: 0.8, river: 0.4 }, rain: "rain" },
   taiga: { day: { wind: 0.6 }, night: { wind: 0.6 }, rain: "rain" },
+  volcano: {
+    day: { river: 0.5, wind: 0.3, jungleDay: 0.25 },
+    night: { night: 0.5, river: 0.5, jungleNight: 0.3 },
+    rain: "monsoon",
+  },
   peat: { day: { wind: 0.9 }, night: { wind: 0.8 }, rain: "rain" },
   bocage: { day: { polder: 0.9, river: 0.2 }, night: { night: 0.7, river: 0.2 }, rain: "rain", bell: true },
   stony: { day: { river: 0.25, wind: 0.4 }, night: { night: 0.4, river: 0.25 }, rain: "rain", bell: true },
+  aegean: { day: { river: 0.3, wind: 0.5 }, night: { night: 0.7, river: 0.3 }, rain: "rain", bell: true },
   wheatbelt: { day: { wind: 0.7 }, night: { wind: 0.3, night: 0.9 }, rain: "rain" },
   steppe: { day: { wind: 0.7 }, night: { wind: 0.4, night: 0.8 }, rain: "rain" },
 };

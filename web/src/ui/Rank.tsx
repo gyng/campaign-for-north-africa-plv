@@ -124,6 +124,8 @@ const MARKS: Record<Army, Record<string, Mark[]>> = {
   finnish: {},
   // Suns of gold on the shoulders, which we have not drawn.
   argentine: {},
+  // Nor the badges of the People's Revolutionary Army.
+  grenadian: {},
   // Eagles, stars and crossed swords, which we have not drawn.
   iraqi: {},
   // The leader of a mob has black plumes. It needs no other mark.

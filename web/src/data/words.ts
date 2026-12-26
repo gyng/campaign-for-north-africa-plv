@@ -9,7 +9,9 @@ import { WILD_HAPPENED, isWild, leadsWild, wildNews } from "./wild.ts";
 export const SIDES: [string, string] = ["", ""];
 /** A side inside a sentence: a country goes without "the". */
 export const sideName = (side: number) =>
-  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|Australia|NATO|North |South )/.test(SIDES[side])
+  /^(Japan|China|Germany|Finland|Britain|Argentina|Iraq|Australia|Grenada|NATO|Creforce|North |South )/.test(
+    SIDES[side],
+  )
     ? SIDES[side]
     : `the ${SIDES[side]}`;
 /** A side and what it does: "Japan takes", "the Allies take". `bare` leaves the side out. */
@@ -128,6 +130,7 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
       "Mud. Roads and tracks are slow, and two in five aircraft stay down.",
     ],
   },
+  aegean: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   polder: { names: DRY.names, about: [...DRY.about.slice(0, 3), `${WET} Transports wait.`] },
   ridges: {
     names: ["Clear", "Hot", "Hard frost", "Rain"],
@@ -189,6 +192,7 @@ const ADJECTIVES: Record<string, string> = {
   "United States": "American",
   Britain: "British",
   Argentina: "Argentine",
+  Grenada: "Grenadian",
   Iraq: "Iraqi",
   Australia: "Australian",
   Emus: "Emu",
@@ -382,7 +386,10 @@ export function news(s: Session, e: GameEvent): News | null {
       return say(`A dump is blown up near ${near()}.`);
     case "columnLost":
       return e.b === side
-        ? say(`Truck column hit near ${near()}. ${Math.round(e.a)} truck points lost.`, "bad")
+        ? say(
+            `Truck column hit near ${near()}. ${Math.round(e.a)} truck point${Math.round(e.a) === 1 ? "" : "s"} lost.`,
+            "bad",
+          )
         : say(`Enemy truck column hit near ${near()}.`, "good");
     case "ships":
       return say(`Ships land ${tons(e.a)}. ${tons(e.b)} sunk.`, e.b > e.a * 0.3 ? "bad" : "good", false);

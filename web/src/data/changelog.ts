@@ -14,6 +14,28 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.69",
+    date: "2026-12-26",
+    title: "Crete 1941 and Grenada 1983",
+    summary:
+      "Two islands taken from the air: parachutists who need an airfield before help can land, and a landing in 1983 that is judged by its speed and its losses.",
+    kinds: {
+      New: [
+        "Crete, May 1941. German parachutists come down at Maleme, Chania, Rethymno and Heraklion, and need an airfield before their mountain troops can land. Creforce can hold the island, or cross the White Mountains and leave by sea. The men who get away count.",
+        "Grenada, October 1983. American and Caribbean troops land at both ends of the island. They have to reach the students and the Governor-General in time, and lose few on the way. The other side has to delay them and hold the forts.",
+      ],
+      Art: [
+        "Ju 52s and parachutes, Bofors guns, motorcycles with sidecars, white villages and olive groves for Crete.",
+        "Sea Knights, A-7s, C-130s, red roofs and the forts of St George's for Grenada.",
+      ],
+      Fixed: [
+        "On Luzon the computer kept too much of the Japanese army on guard, and a garrison that did nothing always won.",
+        "The suggestion at the top left names no more than three units, and no longer runs into the lists below it.",
+      ],
+      Balance: ["The Japanese win somewhat more often on Luzon."],
+    },
+  },
+  {
     version: "0.68",
     date: "2026-12-26",
     title: "A calmer new game page, and a handicap",

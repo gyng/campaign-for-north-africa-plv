@@ -193,6 +193,7 @@ const woods = (make: (fine: boolean) => THREE.BufferGeometry, fine = 12, to: num
 /** What grows in a wet country. Woods stand where the ground is painted with them. */
 function wet({ flora, green }: Country): Sort[] {
   if (!green) return [];
+  const { palms } = green;
   const { jungleA, jungleB, woodA, woodB } = green.colours;
   const jungly = green.groves.rows;
   const isJungle = (s: Soil) => (jungly ? s.jungle + s.rough + s.mountain > s.wood : s.jungle > s.wood);
@@ -388,7 +389,8 @@ function wet({ flora, green }: Country): Sort[] {
             chance: (s) =>
               s.garden > 0.5
                 ? 0
-                : Math.max(s.shore < 1.3 ? 0.5 : 0, s.town * 0.35, s.delta * 0.25, s.marsh * 0.3, 0.03),
+                : (palms ?? 1) *
+                  Math.max(s.shore < 1.3 ? 0.5 : 0, s.town * 0.35, s.delta * 0.25, s.marsh * 0.3, 0.03),
             suits: (p) => (under(p) ? (p.clump > 0.42 ? 1 : 0.15) : 0),
           },
         ],

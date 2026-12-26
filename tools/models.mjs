@@ -52,7 +52,7 @@ async function sheet() {
       /^(abrams|challenger|bradley|warrior|m270|m109|m198|amx10|humvee|hemtt|warthog|strikeEagle|greyFortress|apache|blackHawk|kevlar)/;
     const iraqi = /^(t72|t62|bmp1|ural)/;
     const pact85 = /^(t80|t64|bmp2|btr70|akatsiya|grad|hind|hip8|frogfoot)/;
-    const american85 = /^(m60|cobra)/;
+    const american85 = /^(m60|cobra|seaknight|corsair2|hercules|lvtp7)/;
     const british82 =
       /^(harrier|seaking|wessex|chinook|rotor[345]|sling|scorpion|bv202|lightgun|milan|marine)/;
     const northvietnamese = /^(t54|pt76|k63|m46|zil157|mig21|pith|bush)/;
@@ -95,7 +95,7 @@ async function sheet() {
       const colour = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name) ? UNIFORM[nation] : PAINT[nation];
       const big = /Walker|Kneeler|Team|Rider|trooper|dragoon/.test(name)
         ? 3
-        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|hind|hip8|cobra|rotor|seaking|wessex|huey|sioux/.test(
+        : /superfortress|stratofortress|greyFortress|chinook|apache|blackHawk|hind|hip8|cobra|rotor|seaking|wessex|huey|sioux|seaknight|hercules/.test(
               name,
             )
           ? 0.16

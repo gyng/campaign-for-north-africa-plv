@@ -6,10 +6,12 @@ import { Kit } from "./kit.ts";
 import type { NORTH_HOUSES, NORTH_MONUMENTS } from "./north.ts";
 import { VIETNAM } from "./vietnam.ts";
 import type { BOCAGE_MONUMENTS } from "./bocage.ts";
+import type { GRENADA_MONUMENTS } from "./grenada.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { ISLAND_MONUMENTS } from "./singapore.ts";
 import type { UPLAND_MONUMENTS } from "./upland.ts";
 import type { STONY_MONUMENTS } from "./cassino.ts";
+import type { AEGEAN_MONUMENTS } from "./aegean.ts";
 import type { PEAT_MONUMENTS } from "./peat.ts";
 import type { TAIGA_MONUMENTS } from "./taiga.ts";
 
@@ -1032,9 +1034,11 @@ type Landmark = {
     | keyof typeof PEAT_MONUMENTS
     | keyof typeof BOCAGE_MONUMENTS
     | keyof typeof GULF_MONUMENTS
+    | keyof typeof GRENADA_MONUMENTS
     | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
     | keyof typeof STONY_MONUMENTS
+    | keyof typeof AEGEAN_MONUMENTS
     | "pagoda"
     | "domes";
   size: number;
@@ -1048,6 +1052,7 @@ type Landmark = {
   off?: [east: number, south: number];
 };
 export const LANDMARKS: Record<string, Landmark> = {
+  "Mental hospital": { shape: "wards", size: 0.15, turn: 0.5 },
   "Point Alpha": { shape: "alpha", size: 0.13, turn: 0.2 },
   Wartburg: { shape: "wartburg", size: 0.17, turn: -0.4 },
   "Fulda Cathedral": { shape: "fuldadom", size: 0.17, town: "Fulda", off: [-0.12, -0.12] },
@@ -1178,4 +1183,12 @@ export const LANDMARKS: Record<string, Landmark> = {
   Badia: { shape: "abbazia", ruin: "macerie", size: 0.3, town: "Abbey of Monte Cassino", off: [0, 0] },
   "Rocca Janula": { shape: "rocca", ruin: "roccarotta", size: 0.17, town: "Castle Hill", off: [0, 0] },
   "Pegasus Bridge": { shape: "pegasus", size: 0.2, bridge: true },
+  "Harbour lighthouse": { shape: "faros", size: 0.17, town: "Chania", off: [0.02, -0.3], turn: 0.2 },
+  Koules: { shape: "koules", size: 0.15, town: "Heraklion", off: [0.1, -0.34], turn: 0.1 },
+  Fortezza: { shape: "fortezza", size: 0.2, town: "Rethymno", off: [-0.22, -0.2], turn: 0.15 },
+  "Arkadi Monastery": { shape: "arkadi", size: 0.18, town: "Arkadi", off: [0.2, 0.1] },
+  "Agia Prison": { shape: "fylaki", size: 0.17, town: "Agia prison", off: [0.1, 0.05], turn: 0.4 },
+  "Palace of Knossos": { shape: "knossos", size: 0.2, town: "Knossos", off: [0.16, 0.1], turn: 0.1 },
+  "Olive oil factory": { shape: "factory", size: 0.16, town: "Stavromenos", off: [0.1, 0.05] },
+  "Glider landing": { shape: "gliders", size: 0.3, apart: 0.04, turn: 0.5 },
 };

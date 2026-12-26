@@ -150,7 +150,7 @@ export class Ground {
       const { smoothstep } = THREE.MathUtils;
       // It melts from below.
       const line = green.snowline + 0.75 * smoothstep(day, 30, 90);
-      this.uniforms.caps.value.set(line, 1 - smoothstep(day, 95, 120));
+      this.uniforms.caps.value.set(line, 1 - smoothstep(day, ...(green.thaw ?? [95, 120])));
     }
     if (!green?.seasons) return;
     // The ice grows out from the shore, and bears an army when it has come as far as the rules let one go.
