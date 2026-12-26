@@ -14,6 +14,27 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.74",
+    date: "2026-12-26",
+    title: "Airfields",
+    summary:
+      "Fighters and bombers fly from real airfields, are lost and replaced, and go for the targets you pick.",
+    kinds: {
+      New: [
+        "In the desert battles, on Crete and in Normandy, aircraft are based on real airfields and only fly so far. Take a field and you take its reach.",
+        "Fighters and bombers are lost and replaced. The air panel counts yours, and roughly the enemy's.",
+        "Pick a target: send your bombers for a unit, a road, a port, an airfield or a town, up to three at once. The staff do all of it if you leave it to them.",
+        "Map layer: who has the sky.",
+      ],
+      Balance: [
+        "The Race for Tobruk, Compass, Crusader and Alamein now recommend our standard rules, which have the airfields. By the book plays as before, and you can still pick it.",
+      ],
+      Art: [
+        "Aircraft take off from their own field and stand parked beside it, and one that is hit in a dogfight comes down.",
+      ],
+    },
+  },
+  {
     version: "0.73",
     date: "2026-12-26",
     title: "Afghanistan, 1979 to 1989",

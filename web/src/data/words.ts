@@ -461,6 +461,18 @@ export function news(s: Session, e: GameEvent): News | null {
         ? say(`Enemy aircraft hit ${who()} near ${near()}. ${share} lost to bombs so far.`, "bad")
         : say(`Our aircraft hit ${who()} near ${near()}. Bombs have cost it ${share} so far.`, "good");
     }
+    case "fieldHit": {
+      const field = s.airfields[e.a];
+      if (!field) return null;
+      const { name } = catalog.airfields[field.row];
+      return say(`Bombs crater the airfield at ${name}.`, e.b === side ? "bad" : "good");
+    }
+    case "fieldLost": {
+      const many = `${Math.round(e.a)} aircraft`;
+      return e.b === side
+        ? say(`We lose ${many} on the airfield near ${near()}.`, "bad")
+        : say(`The enemy leaves ${many} on the airfield near ${near()}.`, "good");
+    }
     case "seaFight":
       return say(`Ships fight near ${near()}.`);
     case "shipsLost": {

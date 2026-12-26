@@ -1,5 +1,7 @@
 // Aircraft on the jobs you gave your wings: they take off behind the front, circle over the place, and go home.
-// The sim only counts wings, so these are for the eye. Aircraft over a battle seen close up are in raid.ts.
+// In most campaigns the sim only counts wings, so these are for the eye. In one with airfields they fly from those that the sim has
+// them on, go for the targets that the bombers have, and stand beside the town of their field. Aircraft over a battle seen
+// close up are in raid.ts.
 import { isWild } from "../data/wild.ts";
 import * as THREE from "three";
 import type { Heard } from "../audio/sound.ts";
@@ -127,12 +129,18 @@ const [MEET, SHY] = [3, 30];
 const LIMP = 7;
 /** Seconds between two times that a flight is heard: about once round the place. */
 const HUM = 9;
+/** Aircraft that stand for all on a field, and how many of those each of them is. Nobody sees them from further off than this. */
+const [PARKED, EACH, PARKS] = [6, 25, 34];
+/** Beside houses they are smaller than in the air. */
+const SMALLER = 0.36;
+/** Hexes beyond the edge of the map where aircraft from a field out there come into sight. */
+const BEYOND = 2;
 const pick = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 const off = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Flights {
   readonly group: THREE.Group;
-  private crowd = new Crowd(40, [
+  private crowd = new Crowd(90, [
     ...(Object.keys(TIP) as ModelName[]),
     "dakota",
     "dakotaEast",
@@ -160,7 +168,15 @@ export class Flights {
       return bed ? [{ bed, x: f.x, z: f.z }] : [];
     });
   }
-  private limping: { plane: Wing; side: number; home: Spot; left: number; puff: number }[] = [];
+  /** `falls` is one that does not get home. */
+  private limping: {
+    plane: Wing;
+    side: number;
+    home: Spot;
+    left: number;
+    puff: number;
+    falls: boolean;
+  }[] = [];
 
   /** Where aircraft are fighting now. */
   get dogfight(): Spot | null {
@@ -224,6 +240,8 @@ export class Flights {
     }
     if (job === "strike" && side === this.own && session.hud.target >= 0 && Math.random() < 0.7)
       return session.units.get(session.hud.target) ?? pick(session.battles);
+    if (job === "strike" && side === this.own && session.targets.length && Math.random() < 0.7)
+      return pick(session.targets);
     if (job === "strike")
       return pick(session.battles) ?? pick(units.filter((u) => u.side !== side && u.seen));
     if (job === "sea") {
@@ -233,8 +251,24 @@ export class Flights {
     if (job === "ports") return pick(session.towns.filter((t, i) => t.side !== side && convoys.lanes.has(i)));
     return pick(theirs);
   }
+  /** Where aircraft of a kind are based nearest to a place. One beyond the map shows from its edge on. */
+  private base(side: number, goal: Spot, kind: "fighters" | "bombers"): Spot | null {
+    const { airfields } = this.session;
+    const used = airfields.filter((f) => f.side === side && f[kind] >= 5 && off(f, goal) > 2);
+    const [from] = used.sort((a, b) => off(a, goal) - off(b, goal));
+    if (!from) return null;
+    const { width, depth } = this.ground;
+    const out = (p: Spot) => p.x < -BEYOND || p.z < -BEYOND || p.x > width + BEYOND || p.z > depth + BEYOND;
+    if (!out(from)) return { x: from.x, z: from.z };
+    let at = { x: from.x, z: from.z };
+    for (let t = 0; t < 1 && out(at); t += 0.02)
+      at = { x: from.x + (goal.x - from.x) * t, z: from.z + (goal.z - from.z) * t };
+    return at;
+  }
   /** The nearest own town that lies well back, or else the edge of the map. */
-  private field(side: number, goal: Spot): Spot {
+  private field(side: number, goal: Spot, job: Job): Spot {
+    const based = this.base(side, goal, job === "cover" || job === "recon" ? "fighters" : "bombers");
+    if (based) return based;
     const back = this.session.towns.filter((t) => t.side === side && off(t, goal) > 9);
     back.sort((a, b) => off(a, goal) - off(b, goal));
     return back[0] ?? { x: side ? this.ground.width : 0, z: goal.z };
@@ -259,7 +293,7 @@ export class Flights {
     for (const f of this.flights) {
       const own = f.side === this.own;
       // Theirs are always two: how many there really are is hidden.
-      const wings = f.job === "drop" ? 3 : own ? hud[f.job] : 2;
+      const wings = f.job === "drop" ? 3 : own ? this.sent(f.job) : 2;
       if (!f.goal) {
         // Storms and rain keep them down.
         if ((f.rest -= dt) > 0 || wings < 1 || hud.sky > 1) continue;
@@ -281,6 +315,7 @@ export class Flights {
       this.brawl(dt, far, scale);
       this.limp(dt);
     }
+    if (far < PARKS) this.park(METRE * SMALLER);
     for (const f of this.flights)
       if (f.goal) for (const p of f.planes) this.draw(p, f.side, scale, mark, f.job);
     for (const l of this.limping) this.draw(l.plane, l.side, scale, mark);
@@ -288,13 +323,43 @@ export class Flights {
     for (const c of this.chutes) crowd.add("chute", c.x, c.y, c.z, c.x * 9, scale * 0.45, "#ffffff");
     crowd.done();
   }
+  /** How many wings of ours are on a job. */
+  private sent(job: (typeof JOBS)[number]) {
+    const { hud } = this.session;
+    if (!hud.airfields) return hud[job];
+    const wings = hud[`fly${JOBS.indexOf(job)}` as "fly0"];
+    return wings < 0.15 ? 0 : Math.ceil(wings);
+  }
+  /** Some of those on each field, in two rows beside its town. */
+  private park(scale: number) {
+    const { session, ground, at, crowd } = this;
+    const { theatre } = session;
+    for (const f of session.airfields) {
+      if (f.hex < 0) continue;
+      const kinds = airOf(theatre.nations[f.side], theatre, today(session));
+      const row = [
+        ...Array<ModelName>(Math.min(Math.ceil(f.fighters / EACH), PARKED / 2)).fill(kinds.fighter),
+        ...Array<ModelName>(Math.min(Math.ceil(f.bombers / EACH), PARKED / 2)).fill(kinds.bomber),
+      ];
+      row.forEach((model, i) => {
+        const [x, z] = [f.x + 0.42 + (i % 3) * scale * 16, f.z + 0.52 + (i > 2 ? scale * 15 : 0)];
+        const y = ground.height(x, z);
+        if (y <= 0.001) return;
+        at.position.set(x, y + scale * 1.2, z);
+        at.rotation.set(0, 1.2, 0);
+        at.scale.setScalar(scale);
+        at.updateMatrix();
+        crowd.put(model, at.matrix, PAINT[theatre.nations[f.side]]);
+      });
+    }
+  }
   private launch(f: Flight) {
     f.rest = 4;
     const goal = this.place(f);
     if (!goal) return;
     // Transports come from far behind, and pass over once.
     const far = { x: goal.x + (f.side ? -20 : 20), z: goal.z + 9 };
-    const home = f.job === "drop" ? far : this.field(f.side, goal);
+    const home = f.job === "drop" ? far : this.field(f.side, goal, f.job);
     const way = Math.atan2(home.z - goal.z, goal.x - home.x);
     Object.assign(f, {
       goal: { x: goal.x, z: goal.z },
@@ -405,13 +470,21 @@ export class Flights {
         if (a.side !== 0 || b.side !== 1 || off(a, b) > near) continue;
         if (!a.planes.length || !b.planes.length || !this.session.sight[this.hex(a)]) continue;
         // The side that has more wings on cover comes off better. Of the enemy's we know nothing.
-        const luck = Math.min(0.35 + this.session.hud.cover * 0.08, 0.8);
+        const { hud, airfields } = this.session;
+        const luck = airfields.length ? hud.skyShare : Math.min(0.35 + hud.cover * 0.08, 0.8);
         const odds = this.own === 0 ? 1 - luck : luck;
         const air = new Dogfight([a.planes, b.planes], HIGH, odds, this.fx, (p, side) => {
           const f = side ? b : a;
           f.lost++;
           f.planes = f.planes.filter((o) => o !== p);
-          this.limping.push({ plane: p as Wing, side, home: f.home, left: LIMP, puff: 0 });
+          this.limping.push({
+            plane: p as Wing,
+            side,
+            home: f.home,
+            left: LIMP,
+            puff: 0,
+            falls: airfields.length > 0,
+          });
         });
         air.heard = this.heard;
         this.fight = { a, b, air };
@@ -450,8 +523,17 @@ export class Flights {
     for (const l of this.limping) {
       const { plane: p } = l;
       l.left -= dt;
-      p.size = THREE.MathUtils.clamp(l.left / 1.5, 0, 1);
-      glide(p, Math.atan2(p.z - l.home.z, l.home.x - p.x), HIGH * 0.45, 0.8, SPEED * 0.9, dt);
+      p.size = l.falls ? 1 : THREE.MathUtils.clamp(l.left / 1.5, 0, 1);
+      const low = l.falls ? -1 : HIGH * 0.45;
+      glide(p, Math.atan2(p.z - l.home.z, l.home.x - p.x), low, 0.8, SPEED * 0.9, dt);
+      const ground = this.ground.height(p.x, p.z);
+      if (l.falls && p.y < ground + 0.06) {
+        l.left = 0;
+        this.fx.add("flash", p.x, ground + 0.08, p.z, 1.2);
+        this.fx.add(ground > 0.001 ? "earth" : "splash", p.x, ground + 0.05, p.z, 1.3);
+        for (let i = 0; i < 4; i++) this.fx.add("smoke", p.x, ground + 0.1, p.z, 1.5);
+        continue;
+      }
       if ((l.puff -= dt) > 0) continue;
       l.puff = 0.06;
       this.fx.add("soot", p.x, p.y, p.z, 0.8 * p.size);

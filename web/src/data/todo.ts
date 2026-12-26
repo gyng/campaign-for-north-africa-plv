@@ -46,6 +46,7 @@ export const TODO = {
 
   air: ["Look at your aircraft", "Press B. Hover over a job to see what it does."],
   wing: ["Move a wing to Roads", "Take one from another job. It hunts enemy trucks."],
+  raid: ["Send bombers for a target", "Press B and Pick a target, then click the map."],
 
   goal: ["", ""],
 } as const satisfies Record<string, Say>;

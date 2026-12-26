@@ -91,6 +91,15 @@ check(
   !("structuredContent" in full) && !tools.some((t) => t.outputSchema),
 );
 check("answers have facts for programs", facts.playing && facts.scenario === "race", JSON.stringify(facts));
+await call("new_war", { scenario: "gazala", side: "axis", rules: "standard" });
+await call("order", { orders: [{ do: "bomb", to: "airfield at Gazala" }] });
+await call("advance", { days: 1 });
+const air = await call("look", { focus: "air" });
+check(
+  "bombers go for an airfield",
+  /AIR: you have \d+ fighters/.test(air.text) && /go for the field .*Gazala.*your choice/.test(air.text),
+  air.text,
+);
 check("there is a prompt", (await ask("prompts/get", { name: "play" })).result?.messages.length === 1);
 if (process.argv.includes("show")) console.log([map, plan, list].map((m) => m.text).join("\n\n"));
 check("an unknown method is an error", (await ask("nope")).error?.code === -32601);

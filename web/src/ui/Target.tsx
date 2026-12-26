@@ -1,6 +1,7 @@
 // What the aircraft bomb, in a campaign with an air war. See bombing.rs.
 import { Bomb, Info } from "lucide-react";
 import { days, mention, percent } from "../data/words.ts";
+import { Raid } from "./AirWar.tsx";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
 import { Rich } from "./Rich.tsx";
@@ -53,6 +54,7 @@ export function Strike({ id }: { id: number }) {
   const desk = useDesk();
   const { session } = desk;
   const { hud } = session;
+  if (hud.airfields) return <Raid aim="unit" at={id} name="Bomb it" />;
   if (session.watching || !hud.airWar || !hud.wings) return null;
   if (hud.target === id && hud.chosen)
     return (

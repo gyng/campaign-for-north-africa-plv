@@ -100,6 +100,8 @@ const PLANE = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2l.6 5L
 const WHITE = `<svg viewBox="0 0 30 34" aria-hidden="true"><path class="pole" d="M5 2v31"/><path class="cloth" d="M6 3c5-3 9 3 14 1 3-1 5-1 7 0l-1 13c-3-1-5 1-8 1-4 0-7-3-12-1z"/></svg>`;
 /** A town with forts. */
 const WALLS = `<svg class="walls" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11V2h3v2.5h2.5V2h3v2.5H12V2h3v9z"/></svg>`;
+/** A town with an airfield that is in use. */
+const FIELD = `<svg class="walls" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2l.6 5L15 8v2l-5.6-.8L9 13l2 1.2V15H5v-.8L7 13l-.4-3.8L1 10V8l5.4-2z"/></svg>`;
 /** A broken bridge, or a road that is cut, where there is no room for words. */
 const GAP = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h4l1 2-1 2M15 6h-4l-1 2 1 2M3 6v6M13 6v6M7 3l2 3"/></svg>`;
 const CROSS = `<svg viewBox="0 0 30 34" aria-hidden="true"><path class="pole" d="M15 6v27M7 14h16"/></svg>`;
@@ -200,6 +202,7 @@ export class Labels {
     const { towns } = session.catalog;
     const taken = this.pieces(far);
     const names: Box[] = [];
+    const fields = new Set(session.airfields.filter((f) => f.open > 0).map((f) => f.hex));
     const order = towns.map((_, i) => i).sort((a, b) => towns[b].size - towns[a].size);
     for (const i of order) {
       const [t, kind] = [session.towns[i], towns[i]];
@@ -216,7 +219,7 @@ export class Labels {
       const tag = this.tag(
         `town:${i}`,
         look,
-        `<span>${kind.name}${kind.fort > 0 && far < 60 ? WALLS : ""}</span>${port}${due}${kind.wheat > 0 ? `<i class="wheat">${percent(Math.max(t.wheat, 0))}</i>` : ""}`,
+        `<span>${kind.name}${kind.fort > 0 && far < 60 ? WALLS : ""}${fields.has(t.hex) && far < 60 ? FIELD : ""}</span>${port}${due}${kind.wheat > 0 ? `<i class="wheat">${percent(Math.max(t.wheat, 0))}</i>` : ""}`,
       );
       // Read once for each new text, or the page would lay itself out again in every frame.
       if (!tag.wide) [tag.wide, tag.high] = [tag.el.offsetWidth, tag.el.offsetHeight];

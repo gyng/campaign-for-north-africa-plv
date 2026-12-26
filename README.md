@@ -20,6 +20,7 @@ Command either side on a table with NATO counters and miniature armies. Fuel, wa
 - Two that never happened: Operation Olympic, the landing on Kyushu that was planned for November 1945, and a war in the Fulda Gap in July 1985.
 - Three skirmishes and a four-minute tutorial.
 - Your staff run the dumps, ships and aircraft until you want to. Units can be handed to their commanders too.
+- In the desert battles, on Crete and in Normandy, aircraft fly from real airfields, and you can pick their targets.
 - Every fight shows its sums, and "Under the hood" has every number in the war.
 - Any campaign set-up can be sent to a friend as a link.
 - Two players with a link, no account needed. Both computers know the whole war, so play with people you trust.

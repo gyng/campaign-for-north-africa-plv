@@ -6,7 +6,8 @@ export const JOBS = ["cover", "strike", "roads", "ports", "sea", "recon"] as con
 export type Job = (typeof JOBS)[number];
 const share = (v: number) => `${Math.round(v * 100)}%`;
 
-export function effect(c: Catalog, job: Job, wings: number, targets = false): string {
+export function effect(c: Catalog, job: Job, wings: number, targets = false, fields = false): string {
+  if (fields && job === "cover") return "Keep enemy bombers off, while the others escort yours";
   // An air war with targets: see bombing.rs.
   if (targets && job === "cover")
     return `${share(wings * c.bombSeek)} of the enemy's air defences in ${days(1)}`;

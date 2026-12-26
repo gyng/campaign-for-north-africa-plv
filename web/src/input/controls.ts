@@ -1,5 +1,5 @@
 // Mouse, touch and keys. Orders go through the desk.
-import { ORDER } from "../data/layers.ts";
+import { layersOf } from "../data/layers.ts";
 import { chance } from "../ui/odds.ts";
 import { MAPS } from "../ui/settings.ts";
 import type { World } from "../render/world.ts";
@@ -178,6 +178,13 @@ export class Controls {
       if (drag.button !== LEFT || hex < 0) return desk.lift(false);
       this.pointer.splash(e.clientX, e.clientY);
       return desk.fly(hex);
+    }
+    if (desk.bombing) {
+      const town = (e.target as HTMLElement).closest?.<HTMLElement>("[data-town]");
+      const hex = town ? desk.session.towns[Number(town.dataset.town)].hex : this.hex(e.clientX, e.clientY);
+      if (drag.button !== LEFT || hex < 0) return desk.bomber(false);
+      this.pointer.splash(e.clientX, e.clientY);
+      return desk.bombard(hex, there && there.side !== desk.session.side ? there : undefined);
     }
     if (desk.aiming) {
       const hex = there && there.side !== desk.session.side ? there.hex : this.hex(e.clientX, e.clientY);
@@ -412,7 +419,10 @@ export class Controls {
       F8: () => desk.set({ photo: !desk.photo }),
       F9: () => desk.set({ bare: !desk.bare }),
       KeyP: () => desk.choose({ map: MAPS[(MAPS.indexOf(desk.settings.map) + 1) % MAPS.length] }),
-      KeyZ: () => desk.set({ layer: ORDER[desk.layer ? ORDER.indexOf(desk.layer) + 1 : 0] ?? null }),
+      KeyZ: () => {
+        const all = layersOf(session.hud.airfields > 0);
+        desk.set({ layer: all[desk.layer ? all.indexOf(desk.layer) + 1 : 0] ?? null });
+      },
       KeyV: () => session.ships && desk.open("ships"),
       KeyB: () => (session.watching ? desk.choose({ film: !desk.settings.film }) : desk.open("air")),
       KeyG: () => desk.headline && desk.goTo(desk.headline.x, desk.headline.z, 24),
@@ -456,6 +466,7 @@ export class Controls {
         else if (desk.dropping) desk.set({ dropping: false });
         else if (desk.aiming) desk.aim(false);
         else if (desk.flying) desk.lift(false);
+        else if (desk.bombing) desk.bomber(false);
         else if (desk.panel) desk.set({ panel: null });
         else if (desk.picked.length || desk.dump !== null || desk.look) desk.drop();
         else desk.openMenu();
@@ -483,6 +494,7 @@ export class Controls {
     if (food) return food === "pasta" ? "fork" : "stir";
     const [unit] = desk.units;
     if (desk.flying) return "move";
+    if (desk.bombing) return "attack";
     if (foe || desk.aiming) {
       const tone = desk.hover?.odds && chance(desk.hover.odds.total)[1];
       return tone === "good" ? "strong" : tone === "bad" ? "risky" : "attack";

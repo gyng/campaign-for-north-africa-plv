@@ -1,7 +1,7 @@
 import { type Look, isDesert } from "./look.ts";
 
 // What can be painted over the map, and its key. `sim/paint.ts` works out the colours of the hexes.
-export type Layer = "plan" | "held" | "ground" | "going" | "fed";
+export type Layer = "plan" | "held" | "ground" | "going" | "fed" | "sky";
 export const HELD = ["#2377c4", "#c8361c"] as const;
 /** Ground that a side took in the last week. */
 export const TAKEN = ["#5cc9f5", "#ffc04d"] as const;
@@ -94,5 +94,15 @@ export const LAYERS: Record<
       [FED[0], "At the edge"],
     ],
   },
+  sky: {
+    name: "Who has the sky",
+    about: "Whose fighters are stronger over each place. Paler where both are.",
+    key: [
+      [HELD[0], "Axis"],
+      [HELD[1], "Commonwealth"],
+    ],
+  },
 };
-export const ORDER = Object.keys(LAYERS) as Layer[];
+const ORDER = Object.keys(LAYERS) as Layer[];
+/** The layers of a campaign. Only one with airfields has a map of the sky. */
+export const layersOf = (airfields: boolean) => ORDER.filter((l) => l !== "sky" || airfields);

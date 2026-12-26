@@ -414,6 +414,21 @@ export function toolsFor(host: Host): Tool[] {
       if (hud.parties > 0) own.push(`- ${hud.ready} of ${hud.parties} raiding parties are ready`);
       return ["MINES, FORTS AND RAIDERS", ...(own.length ? own : ["- none"])];
     },
+    air: () => {
+      const { hud, catalog, airfields, targets, side } = session;
+      if (!hud.airfields) return ["AIR: this war only counts wings. The staff run them."];
+      const n = Math.round;
+      const field = (f: (typeof airfields)[number]) =>
+        `- ${f.side === side ? "your" : "enemy"} airfield ${catalog.airfields[f.row].name}: ${n(f.fighters)} fighters, ${n(f.bombers)} bombers${f.fit < 0.95 ? `, ${percent(1 - f.fit)} cratered` : ""}${f.open ? "" : ", not in use yet"}`;
+      return [
+        `AIR: you have ${n(hud.fighters)} fighters and ${n(hud.bombers)} bombers, the enemy about ${n(hud.foeFighters)} and ${n(hud.foeBombers)}. ${percent(hud.skyShare)} of the sky over the front is yours. Lost so far: ${n(hud.lostFights + hud.lostGuns + hud.lostGround + hud.lostWear)}, enemy about ${n(hud.foeLost)}.`,
+        ...airfields.filter((f) => f.fighters + f.bombers >= 1).map(field),
+        ...targets.map(
+          (t) =>
+            `- bombers go for ${catalog.aims[t.aim] === "unit" ? fullName(session, t.at) : `the ${catalog.aims[t.aim]} ${where(t.hex)}`}, ${t.chosen ? "your choice" : "picked by the staff"}`,
+        ),
+      ];
+    },
     fights: () =>
       session.battles.length
         ? [
@@ -458,6 +473,20 @@ export function toolsFor(host: Host): Tool[] {
   const FAR: Record<string, (to: unknown) => [Op, number, number]> = {
     shell: (to) => ["fleet", place(to), 0],
     bomb: (to) => {
+      if (session.hud.airfields) {
+        const { aims, towns } = session.catalog;
+        const foe = foes().find((f) => plain(fullName(session, f.id)) === plain(String(to)));
+        if (foe) return ["target", aims.indexOf("unit"), foe.id];
+        const [, what, name] = /^(airfield|port)\s+(?:at|of)\s+(.+)$/i.exec(String(to).trim()) ?? [];
+        const hex = place(name ?? to);
+        const field = session.airfields.findIndex((f) => f.hex === hex);
+        const i = session.towns.findIndex((t) => t.hex === hex);
+        if (i < 0) return ["target", aims.indexOf("road"), hex];
+        if (what?.toLowerCase() === "port" || (!what && field < 0 && towns[i].port > 0))
+          return ["target", aims.indexOf("port"), i];
+        if (field >= 0) return ["target", aims.indexOf("field"), field];
+        return ["target", aims.indexOf("town"), i];
+      }
       if (!session.hud.airWar) throw new Wrong("This war has no targets for aircraft. They help in fights.");
       const u = unit(
         to,
@@ -546,7 +575,7 @@ export function toolsFor(host: Host): Tool[] {
     {
       name: "order",
       description:
-        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. fly takes a unit by helicopter. hold, delay and fall_back say what to do when attacked. Engineers of a division at rest can lay mines, build a fort and more; patrol counts the enemy close by. shell (warships), raid (on an enemy dump) and bomb (on an enemy unit) need only to. Refused orders say why.",
+        "Give orders to your units, in order. push is a faster move that costs cohesion; moving onto an enemy attacks it. move_next adds a second stop. fly takes a unit by helicopter. hold, delay and fall_back say what to do when attacked. Engineers of a division at rest can lay mines, build a fort and more; patrol counts the enemy close by. shell (warships), raid (on an enemy dump) and bomb (see to) need only to. Refused orders say why.",
       inputSchema: object(
         {
           orders: {
@@ -558,7 +587,7 @@ export function toolsFor(host: Host): Tool[] {
                 unit: text("One of your units, by name"),
                 do: { type: "string", enum: [...Object.keys(DOES), ...Object.keys(FAR)] },
                 to: text(
-                  'For move, push, move_next, fly, shell, raid and bomb: a town, an enemy unit, or "40 km south of Tobruk"',
+                  'For move, push, move_next, fly, shell, raid and bomb: a town, an enemy unit, or "40 km south of Tobruk". bomb wants an enemy unit or, where look with focus air lists airfields, also a town, a road, "airfield at Gambut" or "port of Tobruk"',
                 ),
               },
               ["do"],

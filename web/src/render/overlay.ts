@@ -92,6 +92,7 @@ export class Overlay {
           if (at) strokes.ring(at.x, at.z, 0.55 * w, 0.06 * w, FLOW, 0.95);
         }
       if (desk.panel === "air") this.sorties(time, w);
+      if (desk.panel === "air" || desk.bombing || desk.layer === "sky") this.airfields(w);
       if (desk.panel === "ships") this.lanes(time, w);
       this.counters.leaders(strokes, army.units);
       this.courses(w);
@@ -379,6 +380,17 @@ export class Overlay {
       this.strokes.chevrons(bow(from, at, 0), 0.13 * w, 0.6 * w, time * w * 1.6, PICK, 0.8);
       this.strokes.ring(from.x, from.z, 0.34 * w, 0.06 * w, PENCIL.move[u.side], 0.6);
     }
+  }
+  /** The airfields in use, how full they are, and what our bombers go for. */
+  private airfields(w: number) {
+    const { session } = this.desk;
+    for (const f of session.airfields) {
+      const many = f.fighters + f.bombers;
+      if (f.hex < 0 || many < 5) continue;
+      const r = (0.3 + Math.min(many / 200, 1) * 0.35) * w;
+      this.strokes.ring(f.x, f.z, r, 0.09 * w, PENCIL.move[f.side], 0.9);
+    }
+    for (const t of session.targets) this.strokes.target(t.x, t.z, 0.45 * w, ATTACK, t.chosen ? 0.95 : 0.5);
   }
   /** Where the wings go, while their panel is open. */
   private sorties(time: number, w: number) {

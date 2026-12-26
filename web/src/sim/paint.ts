@@ -36,6 +36,7 @@ export class Paint {
     this.pixels.fill(0);
     if (layer === "held") this.held();
     else if (layer === "fed") this.fed();
+    else if (layer === "sky") this.sky();
     else if (layer !== "plan") this.still(layer);
     return this.pixels;
   }
@@ -64,6 +65,17 @@ export class Paint {
       const t = (near[h] - 55) / 200;
       const mix = edge.map((v, i) => v + (close[i] - v) * t) as unknown as Rgb;
       this.dab(h, mix, 0.45 + 0.25 * t);
+    }
+  }
+  /** The sky, over land and sea: the more one side has of it, the stronger its colour. */
+  private sky() {
+    const { side, core } = this.session;
+    const share = core.layer("sky");
+    for (let h = 0; h < share.length; h++) {
+      if (!share[h]) continue;
+      const ours = (share[h] - 1) / 254;
+      const whose = ours > 0.5 ? side % 2 : 1 - (side % 2);
+      this.dab(h, sided(HOLDS, whose), 0.12 + Math.abs(ours - 0.5) * 1.1);
     }
   }
   /** Each side's ground, and brighter what it took in the last week. */

@@ -147,6 +147,12 @@ export type Catalog = {
   thing: string[];
   things: string[];
   missions: string[];
+  /** Airfields of campaigns that have them. `town` is -1 for one beyond the map. */
+  airfields: { key: string; name: string; town: number; room: number; stage: number; scenario: number }[];
+  /** What bombers can be sent for. */
+  aims: ("unit" | "road" | "port" | "field" | "town")[];
+  /** How far the fighters and the bombers of each side fly, in hexes. Empty without airfields. */
+  airReach: [fighters: number, bombers: number][];
   goods: string[];
   refusals: string[];
   events: string[];
@@ -160,6 +166,8 @@ export type Catalog = {
   round: string[];
   town: string[];
   ship: string[];
+  airfield: string[];
+  target: string[];
   tasks: ("home" | "cover" | "hunt" | "shell")[];
   hud: string[];
   mark: string[];
@@ -283,6 +291,8 @@ const VIEWS = [
   "things",
   "rounds",
   "ships",
+  "airfields",
+  "targets",
 ] as const;
 /** See `Why` in the sim. */
 export type Why =
@@ -299,7 +309,7 @@ export type Why =
   | "trains"
   | "surrounds";
 export type ViewName = (typeof VIEWS)[number];
-const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea", "stream"] as const;
+const LAYERS = ["terrain", "road", "track", "rail", "sight", "fed", "fromSea", "stream", "sky"] as const;
 export type LayerName = (typeof LAYERS)[number];
 
 /** What tips an attack, in steps. Above zero helps the attacker. */

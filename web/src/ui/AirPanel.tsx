@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { bothNames } from "../data/native.ts";
 import { MISSIONS, shortName } from "../data/words.ts";
 import { JOBS, effect } from "./air.ts";
+import { AirWar } from "./AirWar.tsx";
 import { Delegate } from "./Delegate.tsx";
 import { useDesk } from "./desk.ts";
 import { Tip } from "./kit.tsx";
@@ -45,6 +46,14 @@ function Helicopters() {
 export function AirPanel() {
   const desk = useDesk();
   const { hud, catalog } = desk.session;
+  if (hud.airfields)
+    return (
+      <section className="card airwar">
+        <Delegate />
+        <AirWar />
+        <Raiders />
+      </section>
+    );
   const free = hud.wings - JOBS.reduce((sum, k) => sum + hud[k], 0);
   return (
     <section className="card">

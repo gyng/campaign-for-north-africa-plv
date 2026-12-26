@@ -1,5 +1,5 @@
 // Two flights that met: everybody turns after somebody, fires short bursts, and flies on after a while.
-// The sim has no losses in the air, so nobody is shot down here. At most one is hit and limps home on a smoking engine.
+// At most one is hit. It limps home on a smoking engine, or comes down where the sim counts aircraft that are lost: see flights.ts.
 import * as THREE from "three";
 import type { Heard } from "../audio/sound.ts";
 import { SHOT } from "../data/look.ts";

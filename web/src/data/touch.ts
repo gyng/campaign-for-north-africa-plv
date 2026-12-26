@@ -16,6 +16,8 @@ const SAID: Record<string, string> = {
   "Press V. The staff choose the cargo until you do.":
     "Tap the ship at the top. The staff choose the cargo until you do.",
   "Press B. Hover over a job to see what it does.": "Tap the aeroplane at the top.",
+  "Press B and Pick a target, then click the map.":
+    "Tap the aeroplane at the top, Pick a target, then the map.",
   "Pick one and press T. Its commander gives the orders until you do.":
     "Pick one and turn on Delegate. Its commander gives the orders until you do.",
   "Pick a unit and press T. Its commander now gives the orders, until you do.":

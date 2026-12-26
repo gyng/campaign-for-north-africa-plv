@@ -43,14 +43,14 @@ test("every campaign and side comes back from its link", () => {
 });
 
 test("a link says the rules only where they are not the recommended ones", () => {
-  const scenario = row("compass");
+  const scenario = row("full");
   const { rules } = catalog.scenarios[scenario];
   assert.equal(RULES[rules], "book");
   const link = (ruleset) => linkTo({ scenario, side: 0, terms: { ...usual, ruleset } }, catalog, PAGE);
-  assert.equal(link(rules), `${PAGE}?campaign=compass`);
-  assert.equal(link(0), `${PAGE}?campaign=compass&rules=standard`);
-  assert.equal(read("?campaign=compass").terms.ruleset, rules);
-  assert.equal(read("?campaign=compass&rules=standard").terms.ruleset, 0);
+  assert.equal(link(rules), `${PAGE}?campaign=full`);
+  assert.equal(link(0), `${PAGE}?campaign=full&rules=standard`);
+  assert.equal(read("?campaign=full").terms.ruleset, rules);
+  assert.equal(read("?campaign=full&rules=standard").terms.ruleset, 0);
 });
 
 test("what a link gets wrong counts as left out", () => {

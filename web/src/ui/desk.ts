@@ -59,6 +59,8 @@ const LEARNT = "africa.learnt";
 
 /** Milliseconds between two updates of the panels while the war runs. */
 const REFRESH = 240;
+/** Hexes from a click to the town that it is meant for. */
+const NEAR = 1.2;
 /** Hexes from an event to somebody who can stand for it in a picture. */
 const SUBJECT = 2.5;
 /** What the other player is told of a cheat. Not where a unit is, for that may be hidden. */
@@ -86,6 +88,8 @@ export class Desk {
   aiming = false;
   /** The next click says where helicopters put down the units that are picked. */
   flying = false;
+  /** The next click names a target for the bombers. */
+  bombing = false;
   /** Puts the cursor in the chat. */
   talk: () => void = () => {};
   /** Units picked, the first one first. */
@@ -480,7 +484,7 @@ export class Desk {
     this.read = 0;
     this.groups = [];
     this.apm = new Apm();
-    this.aiming = this.flying = false;
+    this.aiming = this.flying = this.bombing = false;
     this.chores = newChores();
     this.lesson = 0;
     this.wars++;
@@ -638,7 +642,9 @@ export class Desk {
     if (panel === "air")
       return {
         name: "Delegate to air staff",
-        tip: "They share the wings out by what is going on. Any change you make takes it back.",
+        tip: hud.airfields
+          ? "They choose the airfields, the jobs and the targets. Targets that you pick stay. Any change to the jobs takes it back."
+          : "They share the wings out by what is going on. Any change you make takes it back.",
         on: hud.autoAir > 0,
         set: (on) => this.send("autoAir", on ? 1 : 0),
       };
@@ -720,12 +726,41 @@ export class Desk {
   }
   aim(on = this.units.length > 0) {
     this.aiming = on;
-    this.flying = false;
+    this.flying = this.bombing = false;
     this.touch();
   }
   lift(on = this.units.length > 0) {
     this.flying = on;
-    this.aiming = false;
+    this.aiming = this.bombing = false;
+    this.touch();
+  }
+  bomber(on = !this.bombing) {
+    this.bombing = on;
+    this.aiming = this.flying = false;
+    this.touch();
+  }
+  /** Sends bombers for what is there: a unit, an airfield, a port, a town, or else the road. */
+  bombard(hex: number, unit?: Unit) {
+    this.bombing = false;
+    const { session } = this;
+    const { catalog, side, airfields, towns } = session;
+    const [x, z] = session.grid.centre(unit?.hex ?? hex);
+    const near = (t: { x: number; z: number; side: number }) =>
+      t.side !== side && Math.hypot(t.x - x, t.z - z) < NEAR;
+    const field = airfields.findIndex((f) => f.hex >= 0 && f.open >= 0 && near(f));
+    const town = towns.findIndex(near);
+    const port = town >= 0 && catalog.towns[town].port > 0 && catalog.towns[town].size < 4;
+    const [aim, at] = unit
+      ? (["unit", unit.id] as const)
+      : field >= 0
+        ? (["field", field] as const)
+        : town >= 0
+          ? ([port ? "port" : "town", town] as const)
+          : (["road", hex] as const);
+    if (this.send("target", catalog.aims.indexOf(aim), at)) {
+      this.learn("wing");
+      this.ping(x, z, { foe: true });
+    }
     this.touch();
   }
   /** Helicopters take everyone picked there, one after the other. */

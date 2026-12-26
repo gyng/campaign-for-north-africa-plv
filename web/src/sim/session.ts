@@ -42,6 +42,9 @@ export const OPS = {
   fly: 22,
   /** Aircraft bomb unit `a` of the enemy, or the staff pick one when it is -1. */
   bomb: 23,
+  /** Bombers go for a target: `a` is a row of `catalog.aims`, and `b` which one. After the last row it is a place in `targets`
+   * that is called off. */
+  target: 24,
   // From here on they are cheats of the dev menu. See `cheat.rs`.
   refit: 40,
   drop: 41,
@@ -208,6 +211,10 @@ export type Squadron = Row<
   | "own"
   | "fights"
 >;
+/** An airfield. See `AIRFIELD` in the sim: `open` is 1 when it can be used, 0 while it is cleared, and -1 before it is built. */
+export type Airfield = Row<"row" | "hex" | "x" | "z" | "side" | "fighters" | "bombers" | "fit" | "open">;
+/** What bombers of this side go for. `does` is what they do to it in a stage. */
+export type Target = Row<"aim" | "at" | "hex" | "x" | "z" | "chosen" | "does">;
 export type Dump = Row<
   | "id"
   | "hex"
@@ -323,6 +330,23 @@ export type Hud = Row<
   | "mood"
   | "patience"
   | "menLost"
+  | "airfields"
+  | "fighters"
+  | "bombers"
+  | "fightersFull"
+  | "bombersFull"
+  | "stranded"
+  | "lostFights"
+  | "lostGuns"
+  | "lostGround"
+  | "lostWear"
+  | "foeFighters"
+  | "foeBombers"
+  | "foeLost"
+  | "skyShare"
+  | "frontX"
+  | "frontZ"
+  | `fly${0 | 1 | 2 | 3 | 4 | 5}`
 >;
 /** A round that was just fought. The attacker only learns from `needStay` how it came out: see `ROUND` in the sim. */
 export type Rolled = Row<
@@ -401,6 +425,8 @@ export class Session {
   battles: Battle[] = [];
   towns: Town[] = [];
   things: Thing[] = [];
+  airfields: Airfield[] = [];
+  targets: Target[] = [];
   squadrons = new Map<number, Squadron>();
   sight: Uint8Array = new Uint8Array(0);
   /** Which squadron each was, also after it is gone. */
@@ -914,6 +940,8 @@ export class Session {
     this.listed("battles", catalog.battle, this.battles);
     this.listed("towns", catalog.town, this.towns);
     this.listed("things", catalog.thing, this.things);
+    this.listed("airfields", catalog.airfield, this.airfields);
+    this.listed("targets", catalog.target, this.targets);
     for (const u of this.units.values())
       if (!this.names.has(u.id)) this.names.set(u.id, { row: u.row, group: u.group, arm: u.arm });
     for (const q of this.squadrons.values()) this.sailed.set(q.id, q.row);

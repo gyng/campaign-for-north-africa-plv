@@ -62,6 +62,7 @@ export const MAP: Record<string, Cue> = {
   cut: at(0.9, cue("mine", -9, 2)),
   robbed: at(0.95, cue("dump", -8, 2)),
   jammed: cue("jam", -4),
+  fieldLost: cue("wreck", -8, 2),
   // Nobody sees where it came down, so it is far away, wherever the camera is. See `WRECKED`.
   helisLost: at(0.8, cue("wreck", -10, 2)),
 };
@@ -78,6 +79,7 @@ export const BANG: Record<string, Cue[]> = {
   shells: [at(0.72, cue("bombs", -4, 4))],
   // Aircraft have hit a unit.
   bombed: [cue("bombs", -5, 4)],
+  fieldHit: [cue("siren", -14), cue("bombs", -4, 4)],
   // A squadron goes down.
   shipsLost: [at(0.7, cue("blow", -6)), at(0.7, cue("wreck", -7, 2))],
 };

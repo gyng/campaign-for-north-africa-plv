@@ -135,7 +135,8 @@ export function steps(desk: Desk): Todo {
     ]),
     chain("air", [
       step("air", seen.has("air"), 1, { lights: "air" }),
-      step("wing", seen.has("wing"), 1, { lights: "air" }),
+      // With airfields there are no wings to move, but targets to name.
+      step(hud.airfields ? "raid" : "wing", seen.has("wing"), 1, { lights: "air" }),
     ]),
   ];
   const plans: Chain[] = [];

@@ -391,3 +391,68 @@ h3.aim {
   display: flex;
   align-items: center;
 }
+/* The air war of a campaign with airfields. */
+.airwar .fleet {
+  width: 100%;
+  margin-block: 4px 6px;
+  border-collapse: collapse;
+}
+.airwar .fleet th {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+}
+.airwar .fleet th[scope="row"] {
+  text-align: left;
+}
+.airwar .fleet td {
+  padding-block: 2px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.airwar small {
+  color: var(--dim);
+  font-weight: 400;
+}
+.airwar h3.aim {
+  gap: 5px;
+}
+.airwar h3 {
+  margin-block: 8px 2px;
+}
+.airwar .job {
+  grid-template-columns: 1fr 26px 44px 26px;
+  height: 27px;
+}
+.airwar .job .icon {
+  width: 26px;
+  height: 26px;
+}
+.raids {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.raids li {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(34px, auto);
+  gap: 8px;
+  align-items: center;
+  min-height: 26px;
+}
+.raids li > :first-child {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.raids li > b:last-child {
+  grid-column: 2 / 4;
+  text-align: right;
+}
+.tip .line {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}

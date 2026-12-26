@@ -4,6 +4,7 @@ import type { Unit } from "../sim/session.ts";
 import { townPage } from "../data/wiki.ts";
 import { Errata } from "./Errata.tsx";
 import { Wiki } from "./Wiki.tsx";
+import { TownField } from "./AirWar.tsx";
 import { Shell } from "./Coast.tsx";
 import { SquadronCard } from "./Squadrons.tsx";
 import { useDesk } from "./desk.ts";
@@ -94,6 +95,7 @@ function Town({ id }: { id: number }) {
           title="Units here drink from it. It fills up again with time, and at once in the rain."
         />
       )}
+      {session.hud.airfields > 0 && <TownField id={id} />}
       {t.side !== session.side && <Shell hex={t.hex} />}
       <h3>Units here</h3>
       {here.length ? <Units list={here} /> : <p className="dim">{seen ? "None" : "Out of sight"}</p>}
