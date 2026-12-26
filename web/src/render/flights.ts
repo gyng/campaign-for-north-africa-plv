@@ -61,6 +61,7 @@ export const TIP: Partial<Record<ModelName, number>> = {
   shooting: 5.9,
   thunderbolt: 6.2,
   mustang: 5.6,
+  me262: 6.3,
   yak9: 4.9,
   il10: 6.7,
   superfortress: 21.5,

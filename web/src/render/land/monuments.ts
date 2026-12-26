@@ -10,6 +10,7 @@ import type { GRENADA_MONUMENTS } from "./grenada.ts";
 import type { IWO_MONUMENTS } from "./iwo.ts";
 import type { GULF_MONUMENTS } from "./gulf.ts";
 import type { ISLAND_MONUMENTS } from "./singapore.ts";
+import type { RHINELAND_MONUMENTS } from "./rhineland.ts";
 import type { UPLAND_MONUMENTS } from "./upland.ts";
 import type { STONY_MONUMENTS } from "./cassino.ts";
 import type { AEGEAN_MONUMENTS } from "./aegean.ts";
@@ -1039,6 +1040,7 @@ type Landmark = {
     | keyof typeof IWO_MONUMENTS
     | keyof typeof ISLAND_MONUMENTS
     | keyof typeof UPLAND_MONUMENTS
+    | keyof typeof RHINELAND_MONUMENTS
     | keyof typeof STONY_MONUMENTS
     | keyof typeof AEGEAN_MONUMENTS
     | "pagoda"
@@ -1054,6 +1056,11 @@ type Landmark = {
   off?: [east: number, south: number];
 };
 export const LANDMARKS: Record<string, Landmark> = {
+  "Cologne Cathedral": { shape: "koelnerdom", size: 0.24, town: "Cologne", off: [-0.75, 0.05] },
+  "Ludendorff Bridge": { shape: "ludendorff", size: 1, bridge: true },
+  "Krupp works": { shape: "kruppwerk", size: 0.19, town: "Essen", off: [-0.42, 0.04] },
+  Zollverein: { shape: "zollverein", size: 0.19, town: "Essen", off: [0.34, -0.4], turn: 0.3 },
+  "Monument to the Battle of the Nations": { shape: "voelki", size: 0.2, town: "Leipzig", off: [0.42, 0.45] },
   "Mental hospital": { shape: "wards", size: 0.15, turn: 0.5 },
   "Point Alpha": { shape: "alpha", size: 0.13, turn: 0.2 },
   Wartburg: { shape: "wartburg", size: 0.17, turn: -0.4 },

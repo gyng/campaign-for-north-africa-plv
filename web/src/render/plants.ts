@@ -457,7 +457,7 @@ export class Plants {
             trodden: { value: this.trodden },
             fine: TRODDEN,
             edge: EDGE,
-            turned: green.seasons ? turned : null,
+            turned: green.leaves ? turned && SEASON.bare : green.seasons ? turned : null,
             snow: SEASON.snow,
           }
         : undefined;

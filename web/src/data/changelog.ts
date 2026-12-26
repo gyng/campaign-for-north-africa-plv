@@ -14,6 +14,29 @@ export type Change = {
 
 export const CHANGES: Change[] = [
   {
+    version: "0.71",
+    date: "2026-12-26",
+    title: "Across the Rhine, 1945",
+    summary:
+      "The last campaign in the west, from the Reichswald to the Elbe. The map is easier to read, and units that have dug in show it.",
+    kinds: {
+      New: [
+        "Across the Rhine, February to May 1945. Clear the west bank, find a way over the river, shut in the Ruhr and reach the Elbe, or hold them for as long as you can. The bridge at Remagen may stand or fall.",
+        "A unit that has dug in has sandbags round its counter: one row after a stage of standing still, two after three. You see it on the enemy too, while you can see them.",
+        "Towns with forts have a small sign beside their name.",
+        "Commanders give advice in their own manner, with their name above it: Wavell in few words, Slim drily, Zhukov bluntly. The words are ours, and an (i) names the source. Where no source says how somebody spoke, the words stay plain.",
+      ],
+      Art: [
+        "The Comet, the Jagdpanther and the Me 262, Cologne Cathedral, the Ludendorff Bridge, and a spring that comes while you fight.",
+      ],
+      Fixed: [
+        "Names on the map no longer run over its border, and no town's name covers another's.",
+        "Names of regions and hills are fainter, so that the towns stand out.",
+        "From far off, or in a crowd, a blown bridge is a small sign and not a box of text.",
+      ],
+    },
+  },
+  {
     version: "0.70",
     date: "2026-12-26",
     title: "Iwo Jima 1945",

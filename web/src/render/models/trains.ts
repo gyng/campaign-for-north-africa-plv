@@ -441,6 +441,7 @@ type Set_ = [engine: EngineName, tender: number, stock: Stock, text: string];
  * - finland: the Tk3 was the usual goods engine of the Finnish State Railways, and both countries have the same gauge.
  * - fulda: most lines in the west of the map were electric by 1985, and the goods trains of the army would have run without the wire.
  *   Both engines were common there. A tank on a wagon is the one of the 1940s.
+ * - rhine: the Americans ran their engines with eight driving wheels as far as the railheads. The British austerity stands for them.
  * - korea: both sides ran the engines that the railway had before the country was divided.
  */
 export const TRAINS: Record<string, [Set_, Set_]> = {
@@ -504,6 +505,10 @@ export const TRAINS: Record<string, [Set_, Set_]> = {
   finland: [
     ["e", 7, SOVIET, "НКПС|615-204"],
     ["tk3", 6, { ...SOVIET, body: "#7d4030" }, "V. R.|G 41 208"],
+  ],
+  rhine: [
+    ["austerity", 6.4, EUROPE, "U.S.A. T.C.|217 604"],
+    ["br50", 7.4, EUROPE, "Deutsche Reichsbahn|Kassel 23 817"],
   ],
   normandy: [
     ["austerity", 6.4, EUROPE, "S.N.C.F.|217 604"],

@@ -50,6 +50,9 @@ void main() {
   gl_FragColor = vec4(mix(rim.rgb, body.rgb, full), a);
 }`;
 
+/** Between a name and the edge of the map, in hexes. */
+const MARGIN = 0.8;
+
 type Style = {
   face: Face;
   ink: number;
@@ -68,9 +71,16 @@ export class Letters {
   private uvs: number[] = [];
   private fits: number[] = [];
   private inks: number[] = [];
+  /** The width and the depth of the map, which no name may leave. */
+  private edge?: [number, number];
 
-  constructor(glyphs: Glyphs, height: (x: number, z: number) => number, inks: Ink[]) {
-    [this.glyphs, this.height] = [glyphs, height];
+  constructor(
+    glyphs: Glyphs,
+    height: (x: number, z: number) => number,
+    inks: Ink[],
+    edge?: [number, number],
+  ) {
+    [this.glyphs, this.height, this.edge] = [glyphs, height, edge];
     const material = new THREE.ShaderMaterial({
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
@@ -121,6 +131,14 @@ export class Letters {
     }
     return { all, long: long - gap };
   }
+  /** How far a name has to move to lie within the edge of the map, if there is one. */
+  private inside(xs: number[], zs: number[]) {
+    return [xs, zs].map((all, i) => {
+      if (!this.edge || !all.length) return 0;
+      const [least, most] = [Math.min(...all) - MARGIN, Math.max(...all) + MARGIN];
+      return most - least > this.edge[i] ? 0 : Math.max(-least, 0) + Math.min(this.edge[i] - most, 0);
+    });
+  }
   /** A straight line of text. `size` is the height of a capital, and `lean` 0 starts at x, 1 ends there. */
   line(text: string, x: number, z: number, size: number, style: Style, lean = 0) {
     const long = this.measure(text, style) * size;
@@ -142,7 +160,7 @@ export class Letters {
     const set = this.pens(text, face, gap);
     const start = (all - set.long * em) / 2;
     const middle = path[gone.findIndex((g) => g >= all / 2)] ?? path[0];
-    for (const { glyph, at } of set.all) {
+    const placed = set.all.map(({ glyph, at }) => {
       const s = start + (at + glyph.step / 2) * em;
       let i = 1;
       while (i < path.length - 1 && gone[i] < s) i++;
@@ -150,15 +168,22 @@ export class Letters {
       const span = gone[i] - gone[i - 1] || 1;
       const [dx, dz] = [(bx - ax) / span, (bz - az) / span];
       const more = s - gone[i - 1];
-      const [x, z] = [ax + dx * more, az + dz * more];
+      return { glyph, x: ax + dx * more, z: az + dz * more, dx, dz };
+    });
+    const wide = (g: Glyph) => (g.step / 2) * em;
+    const [right, down] = this.inside(
+      placed.flatMap((p) => [p.x - wide(p.glyph), p.x + wide(p.glyph)]),
+      placed.flatMap((p) => [p.z - size / 2, p.z + size / 2]),
+    );
+    for (const { glyph, x, z, dx, dz } of placed) {
       const [l, t] = [(glyph.left - glyph.step / 2) * em, glyph.top * em + size / 2];
       this.quad(
         glyph,
-        x,
-        z,
+        x + right,
+        z + down,
         [dx, dz],
         [l, t, l + glyph.wide * em, t + glyph.tall * em],
-        [size, -huge, ...middle],
+        [size, -huge, middle[0] + right, middle[1] + down],
         ink,
       );
     }

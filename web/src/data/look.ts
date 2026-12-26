@@ -172,6 +172,7 @@ export type Look =
   | "bocage"
   | "gravel"
   | "upland"
+  | "rhineland"
   | "wheatbelt"
   | "stony"
   | "aegean";
@@ -281,6 +282,8 @@ export type Green = {
   thaw?: [from: number, to: number];
   /** The share of the usual palms by the sea and in the towns. */
   palms?: number;
+  /** The days of the year in which the trees come into leaf, in a war that begins in winter. Until then twigs are bare. */
+  leaves?: [from: number, to: number];
   /** Whether leaves turn and snow falls when the date says so. */
   seasons: boolean;
 };
@@ -305,8 +308,8 @@ export const landOf = ({ key, look }: { key: string; look: Look }): Country =>
 export const isDesert = (look: Look) => look === "desert" || look === "gravel";
 /** Whether a storm there is hard frost, and not sand. */
 export const frosty = (look: Look) => !!COUNTRY[look].green?.seasons;
-/** Snow, leaves that have turned, and stubble. */
-export const SEASON = { snow: "#e8eef2", turned: "#d9a03c", stubble: "#c9b27a" } as const;
+/** Snow, leaves that have turned, stubble, and twigs in winter. */
+export const SEASON = { snow: "#e8eef2", turned: "#d9a03c", stubble: "#c9b27a", bare: "#75695a" } as const;
 export const SKY = {
   0: { sun: "#ffe9c4", power: 3.1, fill: "#bcd3dc", haze: "#d9cba4" },
   1: { sun: "#fff0c0", power: 3.7, fill: "#d8d0ae", haze: "#ecd59a" },

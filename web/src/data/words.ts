@@ -122,6 +122,14 @@ const SKY_IN: Partial<Record<Theatre["look"], Sky>> = {
     names: ["Clear", "Hot", "Thunderstorm", "Rain"],
     about: [DRY.about[0], DRY.about[1], DRY.about[2], WET],
   },
+  rhineland: {
+    names: ["Clear", "Hot", "Sleet", "Rain"],
+    about: [
+      ...DRY.about.slice(0, 2),
+      "Movement costs double. Two in five aircraft stay down.",
+      "Mud. Roads and tracks are slow, and two in five aircraft stay down.",
+    ],
+  },
   stony: {
     names: ["Clear", "Hot", "Sleet", "Rain"],
     about: [

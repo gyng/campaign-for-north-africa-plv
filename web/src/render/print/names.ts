@@ -39,8 +39,15 @@ const PRINT: Ink[] = [
   { ink: "#23657e", strong: 1, halo: "#f3ead2", soft: 0.75 },
 ];
 
-/** Printed over the land, where the ground shows through: full ink, and more paper round each letter. */
-const OVER = PRINT.map((i) => ({ ...i, strong: 1, soft: 0.85 }));
+/**
+ * Printed over the land, where the ground shows through: full ink, and more paper round each letter. Regions and hills are
+ * fainter, for the names of towns lie on them.
+ */
+const OVER = PRINT.map((i, kind) =>
+  KINDS[kind] === "region" || KINDS[kind] === "hills"
+    ? { ...i, strong: 0.68, soft: 0.3 }
+    : { ...i, strong: 1, soft: 0.85 },
+);
 
 /** The names of landmarks hang over the roofs, and are only there for who comes close. */
 const OVER_ROOFS = 0.16;
@@ -52,9 +59,9 @@ export class Names {
   private inks = LAND;
   readonly group = new THREE.Group();
 
-  constructor(glyphs: Glyphs, ground: Ground, rows: NameRow[], marks: Marks) {
+  constructor(glyphs: Glyphs, ground: Ground, rows: NameRow[], marks: Marks, edge: [number, number]) {
     const height = (x: number, z: number) => Math.max(ground.land.smooth.at(x, z), 0);
-    this.letters = new Letters(glyphs, height, LAND);
+    this.letters = new Letters(glyphs, height, LAND, edge);
     this.marks = new Letters(glyphs, (x, z) => height(x, z) + OVER_ROOFS, LAND);
     for (const { text, kind, size, points } of rows) {
       // Capitals may stand far apart. Small letters have to stay together to make a word.

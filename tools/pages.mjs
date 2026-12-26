@@ -18,6 +18,7 @@ const LISTS = [
         from: "people",
         uses: "Person",
       },
+      voice: { name: "VOICE_OF", type: "Manner", from: "voices" },
     },
   },
   { file: "photos", tables: { photo: { name: "PHOTOS", type: "Photo", from: "people" } } },
@@ -66,16 +67,18 @@ const LISTS = [
   },
 ];
 const DATA = "data";
+/** What no country has to itself. */
+const COMMON = "data/page";
 const OUT = "web/src/data/made";
 
 // Sorted, as not every system lists folders in the same order.
 const countries = () =>
   readdirSync(DATA, { withFileTypes: true })
-    .flatMap((d) => (d.isDirectory() ? [d.name] : []))
+    .flatMap((d) => (d.isDirectory() && d.name !== "page" ? [d.name] : []))
     .sort();
 
-function read(country, file) {
-  const path = `${DATA}/${country}/page/${file}.toml`;
+const read = (country, file) => load(`${DATA}/${country}/page/${file}.toml`);
+function load(path) {
   if (!existsSync(path)) return {};
   try {
     return parse(readFileSync(path, "utf8"));
@@ -121,6 +124,10 @@ export function pages() {
     made[`${file}.ts`] =
       `// Made by tools/pages.mjs from data/*/page/${file}.toml. Change that file, not this one.\n${imports.join("")}\n${parts.join("\n")}`;
   }
+  const { voice } = load(`${COMMON}/voices.toml`);
+  const voices = Object.entries(voice).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`);
+  made["voices.ts"] =
+    `// Made by tools/pages.mjs from data/page/voices.toml. Change that file, not this one.\nimport type { Voice } from "../voices.ts";\n\nexport const VOICES: Record<string, Voice> = {\n${voices.join("")}};\n`;
   return made;
 }
 

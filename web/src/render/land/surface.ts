@@ -661,7 +661,11 @@ export function surface(land: Land, small: ReturnType<typeof grain>, uniforms: R
   const colours = dyes({ ...country.land, ...country.water });
   const wetter = country.green && {
     ...dyes(country.green.colours),
-    ...dyes({ snowA: SEASON.snow, turnedA: SEASON.turned, stubbleA: SEASON.stubble }),
+    ...dyes({
+      snowA: SEASON.snow,
+      turnedA: country.green.leaves ? SEASON.bare : SEASON.turned,
+      stubbleA: SEASON.stubble,
+    }),
     growth: { value: small.growth },
   };
   const inks = Object.fromEntries(

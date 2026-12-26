@@ -37,7 +37,7 @@ export const GUNS = table<Cue[]>([
     "panzer3 panzer4 panzer4Long panzer4Late stug grant sherman lee easy8 flamer lvt4 cromwell churchill chaffee m41 chiha chinu t28 t34 " +
       "t3485 kv1 su76 pt76 scorpion aml",
   ],
-  [[at(0.85, tank)], "firefly panther tiger tigerOne pershing centurion amx10"],
+  [[at(0.85, tank)], "firefly comet panther jagdpanther tiger tigerOne pershing centurion amx10"],
   [[at(0.72, tank)], "m48 m60 abrams leopard1 leopard2 challenger t54 t62 t64 t72 t80"],
   [[at(1.15, gun)], "mountain75 howitzer37 pack75 mod56 lightgun"],
   [[gun], "lefh18 gun75Italian pounder25 pounder18 type38 french75 f22 howitzer"],
@@ -64,7 +64,7 @@ export const ENGINES = table<Cue>([
   [cue("dive", -9, 2), "stuka stukaEast vengeance"],
   [
     jet,
-    "shooting harrier skyhawk dagger mig21 phantom phantomF dragonfly strikeEagle warthog frogfoot corsair2",
+    "shooting me262 harrier skyhawk dagger mig21 phantom phantomF dragonfly strikeEagle warthog frogfoot corsair2",
   ],
   [at(0.72, jet), "stratofortress greyFortress"],
 ]);

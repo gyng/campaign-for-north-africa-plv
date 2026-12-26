@@ -32,11 +32,12 @@ const PAPERS = {
   crete: ["de"],
   grenada: [],
   iwo: ["ja"],
+  rhine: ["de"],
 };
 /** The Latin alphabet of these has the same name for most places. */
 const LATIN = ["it", "de"];
 /** Names that are the same in that language. */
-const KEPT = /^(King's Dragoon Guards|Kampfgruppe .+|Division (von )?[A-Z]\w+)$/;
+const KEPT = /^(King's Dragoon Guards|Kampfgruppe .+|Wehrkreis .+|Division (von )?[A-Z]\w+)$/;
 let bad = 0;
 const fail = (text) => {
   bad++;

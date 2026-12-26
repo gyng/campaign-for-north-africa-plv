@@ -98,6 +98,13 @@
 .town.vacant::before {
   display: none;
 }
+.town .walls {
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  margin-left: 4px;
+  fill: currentColor;
+}
 .town i {
   display: block;
   font: 400 9px/1 var(--sans);
@@ -315,4 +322,16 @@ kbd {
 }
 .cut b {
   color: #ff8a6e;
+}
+.cut.sign {
+  padding: 1px;
+  border-radius: 50%;
+}
+.cut.sign svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #ff8a6e;
+  stroke-width: 1.6;
 }

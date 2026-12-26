@@ -40,6 +40,7 @@ export type Place =
   | "bocage"
   | "gravel"
   | "upland"
+  | "rhineland"
   | "wheatbelt"
   | "stony"
   | "aegean";

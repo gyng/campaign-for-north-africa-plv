@@ -1420,5 +1420,335 @@ const ABROAD: Abroad = {
     "„Casablanca“ ist bester Film",
     "„Casablanca“ wurde beim Preisabend in Hollywood zum besten Film des Jahres erklärt. Er fand zum ersten Mal in einem großen Theater statt. Paul Lukas und Jennifer Jones erhielten die Preise für ihr Spiel. Zweihundert Soldaten und Matrosen saßen auf der Bühne.",
   ],
+  "1945-01-20 Fourth oath for Mr Roosevelt": [
+    "Vierter Amtseid Roosevelts",
+    "Franklin Roosevelt hat zum vierten Mal den Eid als Präsident abgelegt. Die Feier fand auf einer Veranda des Weißen Hauses statt und nicht am Kapitol, wegen des Krieges ohne viel Aufwand. Seine Rede war eine der kürzesten, die je ein Präsident gehalten hat.",
+  ],
+  "1945-01-27 Red Army reaches Auschwitz": [
+    "Rote Armee erreicht Auschwitz",
+    "Sowjetische Truppen haben die Lager bei Auschwitz in Polen erreicht. Etwa 7000 Häftlinge waren dort zurückgeblieben, die meisten schwer krank. Fast 60 000 andere hatten die Wachen zu Fuß nach Westen getrieben. Dort wurden so viele Menschen ermordet, daß noch niemand sie zählen kann.",
+  ],
+  "1945-01-30 Refugee ship sunk in the Baltic": [
+    "Flüchtlingsschiff in der Ostsee versenkt",
+    "Ein U-Boot hat die „Wilhelm Gustloff“ versenkt, die Flüchtlinge und Marineleute aus Gotenhafen nach Westen brachte. Tausende waren an Bord, weit mehr als vorgesehen. Das Wasser war eisig, und nur etwa 1200 Menschen wurden gerettet.",
+  ],
+  "1945-01-30 Italian women will vote": [
+    "Italiens Frauen dürfen wählen",
+    "Die italienische Regierung Bonomi hat beschlossen, daß Frauen wählen dürfen. Bisher war es ihnen höchstens in den Gemeinden erlaubt, und auch das nur auf dem Papier. Wann gewählt werden kann, weiß niemand, denn im Norden ist noch Krieg.",
+  ],
+  "1945-02-03 Heaviest raid yet on Berlin": [
+    "Bisher schwerster Angriff auf Berlin",
+    "Etwa tausend amerikanische Bomber haben am Tag die Mitte Berlins angegriffen. Ganze Straßenzüge brennen. Unter den Toten ist Roland Freisler, der Präsident des Volksgerichtshofs, der Tausende in den Tod geschickt hatte.",
+  ],
+  "1945-02-12 Fighting ends in Greece": [
+    "Ende der Kämpfe in Griechenland",
+    "Die griechische Regierung und der Widerstand haben in Varkiza bei Athen ein Abkommen unterzeichnet. Die Kämpfer geben ihre Waffen ab. Versprochen sind freie Wahlen, und die Kommunisten dürfen wieder offen auftreten.",
+  ],
+  "1945-02-12 Tornadoes in the American South": [
+    "Wirbelstürme im Süden Amerikas",
+    "Mehrere Wirbelstürme sind über Mississippi und Alabama gezogen. Mindestens 45 Menschen sind tot und mehr als 400 verletzt. Ganze Häuserreihen sind verschwunden. Gewarnt wurde kaum.",
+  ],
+  "1945-02-14 President meets King Ibn Saud": [
+    "Präsident trifft König Ibn Saud",
+    "Präsident Roosevelt hat den König von Saudi-Arabien an Bord des Kreuzers „Quincy“ im Suezkanal empfangen. Er war auf der Heimreise von Jalta. Sie sprachen auch über Palästina und wurden sich darüber nicht einig.",
+  ],
+  "1945-02-21 Runner Eric Liddell dies in China": [
+    "Läufer Eric Liddell in China gestorben",
+    "Eric Liddell, der schottische Olympiasieger über 400 Meter von 1924, ist in einem japanischen Lager für Zivilisten in China gestorben. Er wurde 43 Jahre alt. Auf die 100 Meter hatte er damals verzichtet, weil ein Vorlauf auf einen Sonntag fiel. Er wurde Missionar.",
+  ],
+  "1945-03-04 Bombs fall on Basel and Zürich": [
+    "Bomben auf Basel und Zürich",
+    "Amerikanische Flugzeuge haben Bomben auf Basel und Zürich in der neutralen Schweiz geworfen. Es gab mehrere Tote. Die Besatzungen hatten sich bei schlechtem Wetter verirrt und hielten die Städte für deutsche. Washington hat sein Bedauern ausgesprochen.",
+  ],
+  "1945-03-15 Going My Way is the best film": [
+    "Film mit Bing Crosby ist der beste",
+    "„Going My Way“ ist in Hollywood zum besten Film des Jahres gewählt worden. Bing Crosby, der darin einen jungen Priester spielt, ist bester Darsteller, Ingrid Bergman beste Darstellerin für „Gaslight“. Das Radio übertrug die Feier im ganzen Land.",
+  ],
+  "1945-03-21 School hit in raid on Copenhagen": [
+    "Schule in Kopenhagen getroffen",
+    "Britische Flugzeuge haben im Tiefflug das Haus der Gestapo in Kopenhagen zerstört, und einige Gefangene konnten fliehen. Ein Flugzeug stürzte bei einer Schule ab, und andere hielten den Brand für ihr Ziel. 87 Kinder sind tot.",
+  ],
+  "1945-03-31 New play moves New York": [
+    "Neues Stück bewegt New York",
+    "„Die Glasmenagerie“ des jungen Tennessee Williams wird nun am Broadway gespielt. Sie handelt von einer Mutter, einer lahmen Tochter mit kleinen Tieren aus Glas und einem Sohn, der fortwill. In Chicago hatte sie im Winter Erfolg.",
+  ],
+  "1945-04-07 Largest battleship is sunk": [
+    "Größtes Schlachtschiff versenkt",
+    "Amerikanische Marineflugzeuge haben südlich von Kyushu die „Yamato“ versenkt, das größte Schlachtschiff der Welt. Sie war fast ohne Schutz aus der Luft auf dem Weg nach Okinawa. Mehr als 2000 Mann der Besatzung sind tot.",
+  ],
+  "1945-04-09 Königsberg surrenders": [
+    "Königsberg ergibt sich",
+    "Die deutsche Besatzung von Königsberg in Ostpreußen hat sich nach vier Tagen Sturm der Roten Armee ergeben. Schloß und Dom sind Ruinen. Viele Zehntausend Zivilisten waren noch in der Stadt.",
+  ],
+  "1945-04-12 President Roosevelt is dead": [
+    "Präsident Roosevelt ist tot",
+    "Franklin Roosevelt ist am Nachmittag in Warm Springs in Georgia plötzlich gestorben, während eine Malerin an seinem Bildnis arbeitete. Er war 63 und seit zwölf Jahren Präsident. Harry Truman legte am Abend den Eid ab.",
+  ],
+  "1945-04-13 Red Army takes Vienna": [
+    "Rote Armee nimmt Wien",
+    "Sowjetische Truppen haben Wien nach einer Woche Straßenkampf genommen. Das Dach des Stephansdoms ist verbrannt und eingestürzt. Bis auf eine sind alle Donaubrücken gesprengt.",
+  ],
+  "1945-04-17 One-armed man plays in St Louis": [
+    "Einarmiger spielt in St. Louis",
+    "Pete Gray, der als Junge den rechten Arm verlor, hat zum ersten Mal für die Baseballmannschaft St. Louis Browns gespielt. Einer von vier Schlägen gelang ihm. Im Feld fängt er den Ball, läßt den Handschuh fallen und wirft mit derselben Hand.",
+  ],
+  "1945-04-22 Toronto wins the Stanley Cup": [
+    "Toronto gewinnt den Stanley Cup",
+    "Die Toronto Maple Leafs haben die Detroit Red Wings im siebten und letzten Spiel mit zwei zu eins geschlagen. Die ersten drei hatte Toronto gewonnen, die nächsten drei Detroit. Babe Pratt schoß das entscheidende Tor.",
+  ],
+  "1945-04-25 Nations meet in San Francisco": [
+    "Völker tagen in San Francisco",
+    "Abgesandte aus fünfzig Ländern sind in San Francisco zusammengekommen, um die Satzung eines neuen Bundes der Völker zu schreiben. Präsident Truman sprach über das Telefon zu ihnen. Der Bund soll es besser machen als der in Genf.",
+  ],
+  "1945-04-28 Mussolini shot by partisans": [
+    "Mussolini von Partisanen erschossen",
+    "Benito Mussolini ist am Comer See von Partisanen erschossen worden. Sie hatten ihn tags zuvor in einer deutschen Lastwagenkolonne gefunden, die nach Norden unterwegs war. Mailand, Turin und Genua haben sich erhoben und sind frei.",
+  ],
+  "1945-04-29 Dachau camp is freed": [
+    "Lager Dachau befreit",
+    "Amerikanische Truppen haben das Lager Dachau bei München erreicht, das erste von allen, eingerichtet 1933. Mehr als 30 000 Häftlinge waren dort, Tausende von ihnen krank. Auf einem Gleis daneben stand ein Zug voller Toter.",
+  ],
+  "1945-05-01 Hamburg radio: Hitler is dead": [
+    "Hamburger Sender: Hitler ist tot",
+    "Der Sender Hamburg meldete am späten Abend, Hitler sei in Berlin gefallen. In Wahrheit hatte er sich am Tag zuvor erschossen. Admiral Dönitz nennt sich sein Nachfolger. Die Rote Armee steht mitten in Berlin.",
+  ],
+  "1945-05-02 Berlin surrenders": [
+    "Berlin kapituliert",
+    "General Weidling hat der Roten Armee übergeben, was von Berlin geblieben ist. Am Nachmittag schwiegen die Geschütze. Die Menschen kommen aus den Kellern und stehen nach Wasser und Brot an. Auch in Italien haben die Deutschen die Waffen gestreckt.",
+  ],
+  "1945-05-03 Prisoners die in Lübeck Bay": [
+    "Häftlinge sterben in der Lübecker Bucht",
+    "Britische Flugzeuge haben in der Lübecker Bucht den Dampfer „Cap Arcona“ und andere Schiffe versenkt. Die Flieger hielten sie für Truppentransporter. Sie waren voller Häftlinge aus dem Lager Neuengamme, die die SS an Bord gebracht hatte. Etwa 7000 sind tot.",
+  ],
+  "1945-05-03 Rangoon is free": [
+    "Rangun ist frei",
+    "Indische Truppen sind kampflos von See her in Rangun eingezogen. Die Japaner hatten die Stadt vor einigen Tagen verlassen. Gefangene hatten das auf das Dach des Gefängnisses gemalt. Die Regenzeit hat begonnen.",
+  ],
+  "1945-05-08 The war in Europe is over": [
+    "Der Krieg in Europa ist zu Ende",
+    "Deutschland hat bedingungslos kapituliert. In London, Paris und New York sind die Straßen voller Menschen, die singen und tanzen. Der König und Churchill winkten vom Palast. Der Krieg gegen Japan geht weiter.",
+  ],
+  "1945-05-08 Shots at a march in Sétif": [
+    "Schüsse auf einen Umzug in Sétif",
+    "In Sétif in Algerien schoß die Polizei am Tag des Sieges auf Muslime, die mit einer algerischen Fahne zogen. In den Unruhen danach wurden etwa hundert Siedler getötet. Darauf töteten französische Truppen Tausende Algerier. Die Zahlen gehen weit auseinander.",
+  ],
+  "1945-05-09 Channel Islands free again": [
+    "Kanalinseln wieder frei",
+    "Jersey und Guernsey sind nach fast fünf Jahren frei. Die Deutschen ergaben sich an Bord eines britischen Zerstörers. Im letzten Winter gab es wenig zu essen, und man lebte von Paketen, die ein Schiff des Roten Kreuzes brachte.",
+  ],
+  "1945-05-12 A vicar writes of three engines": [
+    "Pfarrer schreibt über drei Lokomotiven",
+    "„The Three Railway Engines“, ein kleines Kinderbuch, ist in England erschienen. Ein Pfarrer namens Awdry hatte die Geschichten seinem Sohn erzählt, als der Junge die Masern hatte. Die Lokomotiven heißen Edward, Gordon und Henry.",
+  ],
+  "1945-02-03 Internees freed at Manila": [
+    "Internierte in Manila befreit",
+    "Amerikanische Truppen fuhren nachts nach Manila hinein und befreiten mehr als dreitausend Zivilisten aus dem Lager in der Universität Santo Tomas, die meisten Amerikaner und Briten. Den Rest der Stadt halten die Japaner noch.",
+  ],
+  "1945-02-11 Three leaders end their talks at Yalta": [
+    "Drei Staatsmänner in Jalta",
+    "Roosevelt, Churchill und Stalin haben acht Tage lang in Jalta am Schwarzen Meer beraten. Deutschland soll in Zonen besetzt werden. Im April sollen die Staaten in San Francisco einen neuen Völkerbund gründen.",
+  ],
+  "1945-02-13 Budapest falls after seven weeks": [
+    "Budapest nach sieben Wochen gefallen",
+    "Die letzten deutschen und ungarischen Truppen in Budapest haben sich nach sieben Wochen Belagerung ergeben. Alle Donaubrücken sind zerstört, und die Einwohner lebten seit Weihnachten in den Kellern.",
+  ],
+  "1945-02-17 Song about rum is first in America": [
+    "Lied vom Rum an der Spitze",
+    "„Rum and Coca-Cola“ von den Andrews Sisters ist die meistverkaufte Platte in den Vereinigten Staaten. Manche Sender spielen das Lied nicht, weil es vom Trinken handelt. Die Melodie stammt aus Trinidad.",
+  ],
+  "1945-02-23 Turkey declares war": [
+    "Türkei erklärt den Krieg",
+    "Die Türkei hat Deutschland und Japan den Krieg erklärt. Nach San Francisco wird nur eingeladen, wer bis zum ersten März im Krieg steht. Türkische Truppen erwartet niemand an der Front.",
+  ],
+  "1945-02-24 Egyptian premier shot in Parliament": [
+    "Ägyptens Ministerpräsident erschossen",
+    "Ahmed Mahir Pascha, der Ministerpräsident von Ägypten, ist im Parlament in Kairo erschossen worden. Er hatte eben die Kriegserklärung an Deutschland und Japan verlesen. Ein junger Anwalt ist verhaftet.",
+  ],
+  "1945-02-26 Lights out at midnight in America": [
+    "Um Mitternacht Licht aus in Amerika",
+    "Alle Theater, Bars und Nachtlokale in den Vereinigten Staaten müssen nun um Mitternacht schließen, um Kohle zu sparen. Am lautesten klagt New York.",
+  ],
+  "1945-02-28 Brooklyn story on the screen": [
+    "Geschichte aus Brooklyn im Film",
+    "„A Tree Grows in Brooklyn“ nach dem Roman von Betty Smith läuft in New York an. Es ist der erste Film des Theaterregisseurs Elia Kazan. Das Mädchen spielt die dreizehnjährige Peggy Ann Garner.",
+  ],
+  "1945-03-01 Roosevelt speaks to Congress from a chair": [
+    "Roosevelt spricht im Sitzen",
+    "Präsident Roosevelt hat dem Kongreß über Jalta berichtet. Er blieb sitzen und bat dafür um Nachsicht: Er trage zehn Pfund Stahl an den Beinen. Davon hatte er dort noch nie gesprochen.",
+  ],
+  "1945-03-03 Fighting in Manila is over": [
+    "Kämpfe in Manila zu Ende",
+    "Die letzten Japaner in Manila sind nach einem Monat Häuserkampf überwunden. Die ummauerte Altstadt liegt in Trümmern. Viele Tausend Einwohner sind tot, ein großer Teil von japanischen Truppen getötet, andere durch Granaten.",
+  ],
+  "1945-03-10 Great fire in Tokyo after night raid": [
+    "Großer Brand in Tokio",
+    "Fast dreihundert amerikanische Bomber haben nachts Brandbomben auf Tokio geworfen. Etwa vierzig Quadratkilometer der Stadt sind verbrannt, meist Wohnhäuser aus Holz. Sehr viele Menschen sind tot, und etwa eine Million hat kein Dach mehr.",
+  ],
+  "1945-03-20 Mandalay is taken": [
+    "Mandalay genommen",
+    "Indische Truppen haben Mandalay genommen, die alte Königsstadt von Birma. Die Japaner verließen Fort Dufferin nachts durch die Abflußkanäle. Vom Palast darin ist viel verbrannt.",
+  ],
+  "1945-03-22 Arab states found a league": [
+    "Arabische Staaten gründen Bund",
+    "Ägypten, der Irak, der Libanon, Saudi-Arabien, Syrien und Transjordanien haben in Kairo einen Bund gegründet. Sie wollen zusammenarbeiten und keine Gewalt gegeneinander gebrauchen.",
+  ],
+  "1945-03-26 Lloyd George is dead": [
+    "Lloyd George gestorben",
+    "David Lloyd George, der Britannien durch die zweite Hälfte des letzten Krieges führte, ist mit 82 Jahren in Wales gestorben. 1908 führte er die Altersrente ein.",
+  ],
+  "1945-02-08 British and Canadian divisions attack from Nijmegen into the Reichswald, after hours of fire from more than a thousand guns. The Germans have flooded the low ground, and columns drive through water up to their doors.":
+    [
+      "Britische und kanadische Divisionen greifen aus dem Raum Nimwegen den Reichswald an, nach stundenlangem Feuer aus mehr als tausend Geschützen. Die Niederung ist geflutet, und Kolonnen fahren bis an die Türen im Wasser.",
+    ],
+  "1945-02-10 German engineers have opened the largest dam on the Roer. The river rises over its banks, and the American attack across it has to wait for two weeks.":
+    [
+      "Deutsche Pioniere haben die größte Talsperre der Rur geöffnet. Der Fluß tritt über die Ufer, und der amerikanische Angriff muß zwei Wochen warten.",
+    ],
+  "1945-02-13 In four raids until 15 February, British and American bombers burn out the middle of Dresden, which is full of refugees. Up to 25,000 people die.":
+    [
+      "In vier Angriffen bis zum 15. Februar brennen britische und amerikanische Bomber die Mitte Dresdens nieder. Die Stadt ist voller Flüchtlinge. Bis zu 25 000 Menschen sterben.",
+    ],
+  "1945-02-21 Scottish troops clear Goch, after days of fighting from cellar to cellar.": [
+    "Schottische Truppen nehmen Goch, nach tagelangem Kampf von Keller zu Keller.",
+  ],
+  "1945-02-23 The Ninth and First US Armies cross the Roer in boats before dawn. Jülich and Düren are heaps of brick.":
+    [
+      "Die 9. und die 1. amerikanische Armee gehen vor Tagesanbruch in Booten über die Rur. Jülich und Düren sind Haufen von Ziegeln.",
+    ],
+  "1945-02-23 British bombers destroy Pforzheim in 22 minutes. More than 17,000 people die.": [
+    "Britische Bomber zerstören Pforzheim in 22 Minuten. Mehr als 17 000 Menschen sterben.",
+  ],
+  "1945-03-01 München Gladbach falls. It is the largest German town taken so far.": [
+    "München Gladbach fällt. Es ist die größte deutsche Stadt, die bisher genommen wurde.",
+  ],
+  "1945-03-02 Trier is American. A bridge over the Moselle was taken whole.": [
+    "Trier ist in amerikanischer Hand. Eine Brücke über die Mosel blieb unversehrt.",
+  ],
+  "1945-03-07 American troops reach the Rhine in Cologne, whose last bridge was blown up the day before. The cathedral stands among the ruins.":
+    [
+      "Amerikanische Truppen erreichen in Köln den Rhein. Die letzte Brücke der Stadt wurde am Tag zuvor gesprengt. Der Dom steht zwischen Ruinen.",
+    ],
+  "1945-03-07 At Remagen the charges under the railway bridge go off, and it still stands. American infantry is over the Rhine by evening.":
+    [
+      "Bei Remagen gehen die Ladungen unter der Eisenbahnbrücke hoch, und sie steht noch. Am Abend ist amerikanische Infanterie über dem Rhein.",
+    ],
+  "1945-03-10 The last Germans cross the river at Wesel and blow up its bridges. The west bank of the lower Rhine is Allied.":
+    [
+      "Die letzten Deutschen gehen bei Wesel über den Strom und sprengen die Brücken. Das linke Ufer des Niederrheins ist in alliierter Hand.",
+    ],
+  "1945-03-11 Field Marshal Kesselring takes command in the west from Rundstedt, whom Hitler has dismissed.":
+    [
+      "Generalfeldmarschall Kesselring übernimmt den Befehl im Westen von Rundstedt, den Hitler entlassen hat.",
+    ],
+  "1945-03-16 British bombers burn out Würzburg in less than twenty minutes. About 5,000 people die.": [
+    "Britische Bomber brennen Würzburg in weniger als zwanzig Minuten nieder. Etwa 5000 Menschen sterben.",
+  ],
+  "1945-03-17 The bridge at Remagen falls into the river and kills 28 American engineers. Two military bridges beside it already carry the traffic.":
+    [
+      "Die Brücke von Remagen stürzt in den Strom und tötet 28 amerikanische Pioniere. Zwei Militärbrücken daneben tragen schon den Verkehr.",
+    ],
+  "1945-03-19 Hitler orders everything destroyed that an enemy could use. Many officials do not obey.": [
+    "Hitler befiehlt, alles zu zerstören, was dem Feind nützen könnte. Viele Beamte gehorchen nicht.",
+  ],
+  "1945-03-20 Men of an SS division begin to murder forced labourers from the Soviet Union and Poland in the woods near Warstein. 208 people are dead after three days, and many of them are women.":
+    [
+      "Männer einer SS-Division beginnen, in den Wäldern bei Warstein Zwangsarbeiter aus der Sowjetunion und Polen zu ermorden. Nach drei Tagen sind 208 Menschen tot, viele von ihnen Frauen.",
+    ],
+  "1945-03-22 Infantry of the Third US Army paddles over the Rhine at Oppenheim late in the evening, without a shot from its guns.":
+    [
+      "Infanterie der 3. amerikanischen Armee paddelt spät am Abend bei Oppenheim über den Rhein, ohne einen Schuß ihrer Artillerie.",
+    ],
+  "1945-03-23 British and American troops cross the Rhine at Rees and Wesel in the night, under the fire of thousands of guns.":
+    [
+      "Britische und amerikanische Truppen gehen in der Nacht bei Rees und Wesel über den Rhein, unter dem Feuer von Tausenden Geschützen.",
+    ],
+  "1945-03-24 Two airborne divisions, more than 16,000 men, come down near Wesel in one morning.": [
+    "Zwei Luftlandedivisionen, mehr als 16 000 Mann, gehen an einem Vormittag bei Wesel nieder.",
+  ],
+  "1945-03-25 Franz Oppenhoff, whom the Americans had made mayor of Aachen, is shot dead at his door by men sent from Berlin.":
+    [
+      "Franz Oppenhoff, den die Amerikaner als Oberbürgermeister von Aachen eingesetzt hatten, wird vor seinem Haus von Männern erschossen, die aus Berlin geschickt wurden.",
+    ],
+  "1945-03-26 American troops reach Hadamar near Limburg. In its asylum some 14,500 sick and disabled people had been murdered since 1941.":
+    [
+      "Amerikanische Truppen erreichen Hadamar bei Limburg. In der Anstalt dort waren seit 1941 etwa 14 500 kranke und behinderte Menschen ermordet worden.",
+    ],
+  "1945-03-26 About 300 men drive far behind the front to a prison camp at Hammelburg, on Patton's orders. Nearly all are lost.":
+    [
+      "Etwa 300 Mann fahren auf Pattons Befehl weit hinter die Front zu einem Gefangenenlager bei Hammelburg. Fast alle gehen verloren.",
+    ],
+  "1945-03-29 Frankfurt is American.": ["Frankfurt ist in amerikanischer Hand."],
+  "1945-04-01 The Ninth and First US Armies meet at Lippstadt. The Ruhr is shut in, with more than 300,000 soldiers and millions of people.":
+    [
+      "Die 9. und die 1. amerikanische Armee treffen sich in Lippstadt. Das Ruhrgebiet ist eingeschlossen, mit mehr als 300 000 Soldaten und Millionen von Menschen.",
+    ],
+  "1945-04-04 American soldiers find the camp of Ohrdruf, the first concentration camp that they free. About 3,000 people had died in it, and others on the marches out of it.":
+    [
+      "Amerikanische Soldaten finden das Lager Ohrdruf, das erste Konzentrationslager, das sie befreien. Etwa 3000 Menschen waren dort gestorben, und weitere auf den Märschen, die von dort ausgingen.",
+    ],
+  "1945-04-04 Kassel surrenders.": ["Kassel ergibt sich."],
+  "1945-04-07 Most of the gold of the Reichsbank lies in a salt mine at Merkers, with paintings from the museums of Berlin.":
+    [
+      "Der größte Teil des Goldes der Reichsbank liegt in einem Salzbergwerk bei Merkers, mit Gemälden aus den Museen Berlins.",
+    ],
+  "1945-04-08 Bombs hit a train of prisoners in Celle. Guards, soldiers and townspeople hunt down those who escape and kill 200 to 300 of them.":
+    [
+      "In Celle treffen Bomben einen Zug mit Häftlingen. Wachen, Soldaten und Einwohner jagen die Entkommenen und töten 200 bis 300 von ihnen.",
+    ],
+  "1945-04-08 American bombers destroy most of the old town of Halberstadt. The dead are counted at about 2,500.":
+    [
+      "Amerikanische Bomber zerstören den größten Teil der Altstadt von Halberstadt. Man zählt etwa 2500 Tote.",
+    ],
+  "1945-04-10 Hannover falls.": ["Hannover fällt."],
+  "1945-04-11 The 2nd Armored Division stands on the Elbe near Magdeburg in the evening. It has come 80 kilometres since the morning.":
+    [
+      "Die 2. amerikanische Panzerdivision steht am Abend bei Magdeburg an der Elbe. Seit dem Morgen hat sie 80 Kilometer zurückgelegt.",
+    ],
+  "1945-04-11 The camps of Buchenwald and Mittelbau-Dora are free. More than 56,000 people had died in the first, and about 20,000 in the second.":
+    [
+      "Die Lager Buchenwald und Mittelbau-Dora sind frei. Im ersten waren mehr als 56 000 Menschen gestorben, im zweiten etwa 20 000.",
+    ],
+  "1945-04-12 Eisenhower walks through the camp at Ohrdruf with Bradley and Patton, and asks for witnesses from London and Washington.":
+    [
+      "Eisenhower geht mit Bradley und Patton durch das Lager Ohrdruf und bittet um Zeugen aus London und Washington.",
+    ],
+  "1945-04-13 At Gardelegen guards and men of the town drive more than a thousand prisoners into a barn and set fire to it. 1,016 are dead.":
+    [
+      "In Gardelegen treiben Wachen und Männer aus der Stadt mehr als tausend Häftlinge in eine Scheune und zünden sie an. 1016 sind tot.",
+    ],
+  "1945-04-14 Two American armies meet at Hagen and cut the Ruhr pocket in two. Boys and old men of the Volkssturm go home, or into camps.":
+    [
+      "Zwei amerikanische Armeen treffen sich in Hagen und teilen den Ruhrkessel. Jungen und alte Männer des Volkssturms gehen nach Hause oder in Lager.",
+    ],
+  "1945-04-14 Canadian troops clear Arnhem. Nobody lives there any more: the Germans had driven all its people out in September.":
+    [
+      "Kanadische Truppen nehmen Arnheim. Niemand wohnt mehr dort: Die Deutschen hatten im September alle Einwohner vertrieben.",
+    ],
+  "1945-04-15 British troops enter the camp of Bergen-Belsen. They find about 60,000 people, most of them ill and starving, and 13,000 dead whom nobody had buried.":
+    [
+      "Britische Truppen kommen in das Lager Bergen-Belsen. Sie finden etwa 60 000 Menschen, die meisten krank und am Verhungern, und 13 000 Tote, die niemand begraben hatte.",
+    ],
+  "1945-04-18 The last of the Ruhr pocket surrenders. 317,000 prisoners are more than anybody had counted. Magdeburg falls on the same day.":
+    [
+      "Der Rest des Ruhrkessels ergibt sich. 317 000 Gefangene sind mehr, als irgend jemand gezählt hatte. Am selben Tag fällt Magdeburg.",
+    ],
+  "1945-04-19 Leipzig falls. The last of its garrison sat in the Monument to the Battle of the Nations until the early hours of the 20th.":
+    ["Leipzig fällt. Der Rest der Besatzung saß bis in die frühen Stunden des 20. im Völkerschlachtdenkmal."],
+  "1945-04-20 Nuremberg falls after four days of fighting in its old town.": [
+    "Nürnberg fällt nach vier Tagen Kampf in der Altstadt.",
+  ],
+  "1945-04-21 Walter Model, who had let his army group go home rather than surrender it, shoots himself in a wood near Duisburg.":
+    [
+      "Walter Model, der seine Heeresgruppe lieber auflöste, als sie zu übergeben, erschießt sich in einem Wald bei Duisburg.",
+    ],
+  "1945-04-25 American and Soviet soldiers meet on the Elbe, at Strehla and at Torgau.": [
+    "Amerikanische und sowjetische Soldaten treffen sich an der Elbe, bei Strehla und bei Torgau.",
+  ],
+  "1945-04-27 The last fighting in Bremen ends.": ["Die letzten Kämpfe in Bremen enden."],
+  "1945-04-30 Hitler kills himself in Berlin.": ["Hitler tötet sich in Berlin."],
+  "1945-05-04 On Lüneburg Heath a German delegation surrenders all forces in the north-west, in Denmark and in the Netherlands to Montgomery, from the next morning.":
+    [
+      "In der Lüneburger Heide übergibt eine deutsche Abordnung Montgomery alle Streitkräfte im Nordwesten, in Dänemark und in den Niederlanden, vom nächsten Morgen an.",
+    ],
 };
 export default ABROAD;

@@ -24,6 +24,7 @@ export type World = {
     | "luzon"
     | "malaya"
     | "normandy"
+    | "rhine"
     | "russia"
     | "vietnam";
 };
@@ -5371,16 +5372,58 @@ export const WORLD: World[] = [
     page: "Al Smith",
   },
   {
+    date: "1945-01-20",
+    head: "Fourth oath for Mr Roosevelt",
+    text: "Franklin Roosevelt has been sworn in as President for the fourth time. The ceremony was held on a porch of the White House and not at the Capitol, with little show because of the war. His speech was one of the shortest that a President has ever made.",
+    page: "Fourth inauguration of Franklin D. Roosevelt",
+  },
+  {
+    date: "1945-01-27",
+    head: "Red Army reaches Auschwitz",
+    text: "Soviet troops have entered the camps at Auschwitz in Poland. About 7,000 prisoners were left there, most of them gravely ill. The guards had driven nearly 60,000 others away to the west on foot. People were murdered there in such numbers that nobody can count them yet.",
+    page: "Liberation of Auschwitz concentration camp",
+  },
+  {
+    date: "1945-01-30",
+    head: "Refugee ship sunk in the Baltic",
+    text: "A submarine has sunk the Wilhelm Gustloff, which was bringing refugees and naval men from Gdynia to the west. Thousands of people were on board, far more than the ship was built for. The water was icy, and only some 1,200 were saved.",
+    page: "MV Wilhelm Gustloff",
+  },
+  {
+    date: "1945-01-30",
+    head: "Italian women will vote",
+    text: "The Italian government under Ivanoe Bonomi has decided that women may vote. Until now they could at most vote in local elections, and even that was only on paper. When an election can be held, nobody knows, for the war still goes on in the north.",
+    page: "January 1945",
+  },
+  {
     date: "1945-02-03",
     head: "Internees freed at Manila",
     text: "American cavalry drove into Manila by night and freed more than three thousand civilians, most of them Americans and Britons, from the camp at the University of Santo Tomas. The Japanese hold on to the rest of the city.",
     page: "Santo Tomas Internment Camp",
   },
   {
+    date: "1945-02-03",
+    head: "Heaviest raid yet on Berlin",
+    text: "About a thousand American bombers have attacked the middle of Berlin by day. Whole streets are burning. Among the dead is Roland Freisler, the president of the People's Court, who had sent thousands to their deaths.",
+    page: "February 1945",
+  },
+  {
     date: "1945-02-11",
     head: "Three leaders end their talks at Yalta",
     text: "President Roosevelt, Mr Churchill and Marshal Stalin have ended eight days of talks at Yalta on the Black Sea. Germany is to be occupied in zones. The nations are to meet at San Francisco in April to found a new league.",
     page: "Yalta Conference",
+  },
+  {
+    date: "1945-02-12",
+    head: "Fighting ends in Greece",
+    text: "The Greek government and the resistance have signed an agreement at Varkiza, near Athens. The fighters will give up their arms. They are promised free elections, and the Communist party may work openly again.",
+    page: "Treaty of Varkiza",
+  },
+  {
+    date: "1945-02-12",
+    head: "Tornadoes in the American South",
+    text: "A row of tornadoes has crossed Mississippi and Alabama. At least 45 people are dead and more than 400 are hurt. Whole rows of houses are gone. Little warning was given.",
+    page: "February 1945",
   },
   {
     date: "1945-02-13",
@@ -5393,12 +5436,25 @@ export const WORLD: World[] = [
     head: "Dresden bombed by night and by day",
     text: "British bombers attacked Dresden in the night and American ones on the next day. Fire has destroyed the middle of the city, which was full of refugees from the east. How many are dead is not known.",
     page: "Bombing of Dresden",
+    theatre: "rhine",
+  },
+  {
+    date: "1945-02-14",
+    head: "President meets King Ibn Saud",
+    text: "President Roosevelt has received the King of Saudi Arabia on board the cruiser Quincy in the Suez Canal. It was on his way home from Yalta. They spoke of Palestine, among other things, and could not agree on it.",
+    page: "February 1945",
   },
   {
     date: "1945-02-17",
     head: "Song about rum is first in America",
     text: "Rum and Coca-Cola by the Andrews Sisters is the best-selling record in the United States. Some stations will not play it, because the words speak of drink. The tune comes from Trinidad.",
     page: "Rum and Coca-Cola",
+  },
+  {
+    date: "1945-02-21",
+    head: "Runner Eric Liddell dies in China",
+    text: "Eric Liddell, the Scottish runner who won the 400 metres in Paris in 1924, has died in a Japanese camp for civilians in China. He was 43. He had not run the 100 metres there, for a heat fell on a Sunday. He became a missionary.",
+    page: "Eric Liddell",
   },
   {
     date: "1945-02-23",
@@ -5437,10 +5493,17 @@ export const WORLD: World[] = [
     page: "Battle of Manila (1945)",
   },
   {
+    date: "1945-03-04",
+    head: "Bombs fall on Basel and Zürich",
+    text: "American aircraft have dropped bombs on Basel and Zürich, in neutral Switzerland. Several people are dead. The crews had lost their way in bad weather and took the towns for German ones. Washington has said that it is sorry.",
+    page: "Aerial incidents in Switzerland in World War II",
+  },
+  {
     date: "1945-03-07",
     head: "Americans find a bridge over the Rhine",
     text: "Troops of the American First Army came to Remagen and found the railway bridge over the Rhine still standing. The charges had gone off, but it did not fall. They were across in minutes.",
     page: "Battle of Remagen",
+    theatre: "rhine",
   },
   {
     date: "1945-03-10",
@@ -5449,16 +5512,29 @@ export const WORLD: World[] = [
     page: "Bombing of Tokyo (10 March 1945)",
   },
   {
+    date: "1945-03-15",
+    head: "Going My Way is the best film",
+    text: "Going My Way was named best film of the year in Hollywood. Bing Crosby, who plays a young priest in it, is the best actor, and Ingrid Bergman the best actress for Gaslight. The ceremony was heard on the radio all over the country.",
+    page: "17th Academy Awards",
+  },
+  {
     date: "1945-03-17",
     head: "Bridge at Remagen falls into the Rhine",
     text: "The railway bridge at Remagen has fallen into the Rhine, ten days after the Americans took it. More than twenty engineers who worked on it died. Other bridges now stand beside it.",
     page: "Ludendorff Bridge",
+    theatre: "rhine",
   },
   {
     date: "1945-03-20",
     head: "Mandalay is taken",
     text: "Indian troops have taken Mandalay, the old royal city of Burma. The Japanese left Fort Dufferin by its drains in the night. Much of the palace inside its walls has burned.",
     page: "Battle of Meiktila and Mandalay",
+  },
+  {
+    date: "1945-03-21",
+    head: "School hit in raid on Copenhagen",
+    text: "British aircraft have destroyed the house of the Gestapo in Copenhagen from a very low height, and some prisoners could escape. One aircraft crashed near a school, and others took the fire for their target. 87 children are dead.",
+    page: "Operation Carthage",
   },
   {
     date: "1945-03-22",
@@ -5471,12 +5547,125 @@ export const WORLD: World[] = [
     head: "Allies cross the Rhine on a wide front",
     text: "British, Canadian and American troops have crossed the Rhine by boat at Wesel, and two airborne divisions came down beyond it. Mr Churchill watched from a hill.",
     page: "Operation Plunder",
+    theatre: "rhine",
   },
   {
     date: "1945-03-26",
     head: "Lloyd George is dead",
     text: "David Lloyd George, who led Britain through the second half of the last war, has died in Wales at the age of 82. He brought in the old age pension in 1908.",
     page: "David Lloyd George",
+  },
+  {
+    date: "1945-03-31",
+    head: "New play moves New York",
+    text: "The Glass Menagerie by the young Tennessee Williams has opened on Broadway. It is about a mother, a lame daughter with her little glass animals, and a son who wants to leave. It had done well in Chicago in the winter.",
+    page: "The Glass Menagerie",
+  },
+  {
+    date: "1945-04-07",
+    head: "Largest battleship is sunk",
+    text: "American naval aircraft have sunk the Yamato, the largest battleship in the world, south of Kyushu. She was on her way to Okinawa with hardly any aircraft to cover her. More than 2,000 of her men are dead.",
+    page: "Japanese battleship Yamato",
+  },
+  {
+    date: "1945-04-09",
+    head: "Königsberg surrenders",
+    text: "The German garrison of Königsberg in East Prussia has surrendered to the Red Army after four days of storm. The castle and the cathedral are ruins. Many tens of thousands of civilians were still in the town.",
+    page: "Battle of Königsberg",
+    theatre: "russia",
+  },
+  {
+    date: "1945-04-12",
+    head: "President Roosevelt is dead",
+    text: "Franklin Roosevelt died suddenly in the afternoon at Warm Springs in Georgia, while a painter was at work on his portrait. He was 63 and had been President for twelve years. Harry Truman took the oath in the evening.",
+    page: "Franklin D. Roosevelt",
+  },
+  {
+    date: "1945-04-13",
+    head: "Red Army takes Vienna",
+    text: "Soviet troops have taken Vienna after a week of fighting in the streets. The roof of St Stephen's cathedral has burned and fallen in. All bridges over the Danube are blown up but one.",
+    page: "Vienna offensive",
+    theatre: "russia",
+  },
+  {
+    date: "1945-04-17",
+    head: "One-armed man plays in St Louis",
+    text: "Pete Gray, who lost his right arm as a boy, has played his first match for the St Louis Browns. He hit safely once in four turns. In the field he catches the ball, drops the glove and throws with the same hand.",
+    page: "Pete Gray",
+  },
+  {
+    date: "1945-04-22",
+    head: "Toronto wins the Stanley Cup",
+    text: "The Toronto Maple Leafs have beaten the Detroit Red Wings by two goals to one in the seventh and last match. They had won the first three, and then Detroit won three. Babe Pratt scored the goal that decided it.",
+    page: "1945 Stanley Cup Final",
+  },
+  {
+    date: "1945-04-25",
+    head: "Nations meet in San Francisco",
+    text: "Delegates of fifty countries have come to San Francisco to write the charter of a new union of nations. President Truman spoke to them by telephone from Washington. It shall do better than the League that failed in Geneva.",
+    page: "United Nations Conference on International Organization",
+  },
+  {
+    date: "1945-04-28",
+    head: "Mussolini shot by partisans",
+    text: "Benito Mussolini has been shot by partisans near Lake Como. They had found him the day before in a column of German lorries that was on its way to the north. Milan, Turin and Genoa have risen and are free.",
+    page: "Death of Benito Mussolini",
+  },
+  {
+    date: "1945-04-29",
+    head: "Dachau camp is freed",
+    text: "American troops have entered the camp at Dachau near Munich, the first that was set up, in 1933. More than 30,000 prisoners were there, and thousands of them are ill. On a railway line beside it stood a train full of dead people.",
+    page: "Dachau concentration camp",
+  },
+  {
+    date: "1945-05-01",
+    head: "Hamburg radio: Hitler is dead",
+    text: "The radio in Hamburg said late in the evening that Hitler had fallen in Berlin. In truth he had shot himself the day before. Admiral Dönitz calls himself his successor. The Red Army is in the middle of Berlin.",
+    page: "Death of Adolf Hitler",
+  },
+  {
+    date: "1945-05-02",
+    head: "Berlin surrenders",
+    text: "General Weidling has surrendered what is left of Berlin to the Red Army. The guns fell silent in the afternoon. The people come out of the cellars and queue for water and bread. In Italy too the Germans have laid down their arms.",
+    page: "Battle of Berlin",
+    theatre: "russia",
+  },
+  {
+    date: "1945-05-03",
+    head: "Prisoners die in Lübeck Bay",
+    text: "British aircraft have sunk the liner Cap Arcona and other ships in the Bay of Lübeck. The pilots took them for troopships. They were full of prisoners from the camp of Neuengamme, whom the SS had put on board. Some 7,000 are dead.",
+    page: "SS Cap Arcona",
+  },
+  {
+    date: "1945-05-03",
+    head: "Rangoon is free",
+    text: "Indian troops have entered Rangoon from the sea without a fight. The Japanese had left the city some days ago. Prisoners had painted on the roof of the gaol that they were gone. The rains have begun.",
+    page: "Operation Dracula",
+    theatre: "burma",
+  },
+  {
+    date: "1945-05-08",
+    head: "The war in Europe is over",
+    text: "Germany has surrendered without conditions. In London, Paris and New York the streets are full of people who sing and dance. The King and Mr Churchill waved from the palace. The war against Japan goes on.",
+    page: "Victory in Europe Day",
+  },
+  {
+    date: "1945-05-08",
+    head: "Shots at a march in Sétif",
+    text: "At Sétif in Algeria the police fired at Muslims who marched with an Algerian flag on the day of victory. In the riots that followed about a hundred settlers were killed. French troops then killed thousands of Algerians. The counts differ widely.",
+    page: "Sétif and Guelma massacre",
+  },
+  {
+    date: "1945-05-09",
+    head: "Channel Islands free again",
+    text: "Jersey and Guernsey are free after almost five years. The Germans surrendered on board a British destroyer. The people had little to eat in the last winter, and lived on parcels that a Red Cross ship brought.",
+    page: "German occupation of the Channel Islands",
+  },
+  {
+    date: "1945-05-12",
+    head: "A vicar writes of three engines",
+    text: "The Three Railway Engines, a small book for children, has come out in England. A vicar named Awdry had told the stories to his son when the boy had measles. The engines are called Edward, Gordon and Henry.",
+    page: "May 1945",
   },
   {
     date: "1945-11-01",
@@ -5988,7 +6177,6 @@ export const WORLD: World[] = [
     text: "A storm with snow and strong wind has struck the east of the United States. Hundreds of people have died, and many places are cut off.",
     page: "November 1950",
   },
-  // 1972
   {
     date: "1972-03-11",
     head: "Cruise ship runs aground",

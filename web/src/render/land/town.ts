@@ -23,6 +23,7 @@ import { GRENADA_HOUSES, GRENADA_MONUMENTS } from "./grenada.ts";
 import { GULF_HOUSES, GULF_MONUMENTS } from "./gulf.ts";
 import { ISLAND_MONUMENTS } from "./singapore.ts";
 import { UPLAND_HOUSES, UPLAND_MONUMENTS } from "./upland.ts";
+import { RHINELAND_HOUSES, RHINELAND_MONUMENTS } from "./rhineland.ts";
 import { STONY_HOUSES, STONY_MONUMENTS } from "./cassino.ts";
 import { AEGEAN_HOUSES, AEGEAN_MONUMENTS } from "./aegean.ts";
 import { PEAT_HOUSES, PEAT_MONUMENTS } from "./peat.ts";
@@ -48,6 +49,8 @@ export const SHAPES = {
   ...ISLAND_MONUMENTS,
   ...UPLAND_HOUSES,
   ...UPLAND_MONUMENTS,
+  ...RHINELAND_HOUSES,
+  ...RHINELAND_MONUMENTS,
   ...STONY_HOUSES,
   ...STONY_MONUMENTS,
   ...AEGEAN_HOUSES,
@@ -411,6 +414,32 @@ const STYLES: Record<Look, Style> = {
       ["fachwerk", 1],
     ],
   },
+  // From the Meuse to the Elbe: tenements in the cities, and timber frames in the villages of the hills.
+  rhineland: {
+    plans: ["ribbon", "ribbon", "rings"],
+    core: [
+      ["mietshaus", 0.85],
+      ["offices", 0.93],
+      ["fachwerk3", 1],
+    ],
+    inner: [
+      ["mietshaus", 0.45],
+      ["putz", 0.7],
+      ["fachwerk3", 1],
+    ],
+    outer: [
+      ["putz", 0.45],
+      ["fachwerk", 0.85],
+      ["hof", 1],
+    ],
+    holy: "dorfkirche",
+    from: 1,
+    also: [["works", 3]],
+    farms: [
+      ["hof", 0.55],
+      ["fachwerk", 1],
+    ],
+  },
   // Southern Lazio: limestone under low roofs of round tiles, in tight villages on the hills.
   stony: {
     plans: ["ribbon", "lanes", "lanes"],
@@ -604,6 +633,32 @@ const AUGE: Style = {
     ["longere", 1],
   ],
 };
+/** The plain of the lower Rhine and Westphalia, and the north: red brick, and great farms. */
+const PLAIN: Style = {
+  ...STYLES.rhineland,
+  core: [
+    ["mietshaus", 0.8],
+    ["gables", 0.92],
+    ["offices", 1],
+  ],
+  inner: [
+    ["mietshaus", 0.4],
+    ["brick", 0.85],
+    ["gables", 1],
+  ],
+  outer: [
+    ["brick", 0.75],
+    ["farm", 1],
+  ],
+  holy: "kirk",
+  farms: [
+    ["farm", 0.6],
+    ["brick", 1],
+  ],
+};
+/** Whether a place on the map of the Rhine lies there: north of the Sieg and west of the Harz. */
+const bricks = (x: number, z: number) => z < 38 && x < 45;
+const PITS = /^(essen|dortmund|duisburg|dorsten|hamm)$/;
 const TIMBER = /^(lisieux|vimoutiers|pontleveque|bernay|troarn|laigle|mortagne)$/;
 /** The beaches of 6 June 1944, where nobody had a harbour. The two that got one were towed over: see render/mulberry.ts. */
 export const BEACHES = /^(utah|omaha|arromanches|courseulles|ouistreham)$/;
@@ -652,6 +707,67 @@ const BURNT: Record<string, number> = {
   Nagasaki: 0.5,
   Kurume: 0.4,
 };
+/**
+ * How much of the middle of a German town lay in ruins by February 1945, about: nine tenths of the old town of Cologne, nearly all
+ * of Jülich and Düren. After the articles of the towns, and an estimate for many. What was bombed later is not in it, and neither are
+ * the towns that came through: see the calendar.
+ */
+const RUINED: Record<string, number> = {
+  juelich: 0.95,
+  dueren: 0.95,
+  kleve_r: 0.85,
+  emmerich: 0.9,
+  goch_r: 0.7,
+  geldern: 0.5,
+  xanten: 0.3,
+  wesel: 0.6,
+  aachen: 0.6,
+  geilenkirchen: 0.4,
+  heinsberg: 0.5,
+  eschweiler: 0.4,
+  cologne: 0.85,
+  bonn_r: 0.35,
+  koblenz_r: 0.75,
+  mainz_r: 0.65,
+  bitburg: 0.7,
+  pruem: 0.7,
+  trier: 0.4,
+  saarbruecken: 0.6,
+  saarlautern: 0.7,
+  euskirchen: 0.4,
+  krefeld: 0.5,
+  gladbach: 0.55,
+  neuss: 0.35,
+  duesseldorf: 0.55,
+  duisburg: 0.7,
+  essen: 0.75,
+  dortmund: 0.75,
+  wuppertal: 0.55,
+  hamm: 0.6,
+  muenster: 0.7,
+  osnabrueck: 0.6,
+  siegen_r: 0.7,
+  giessen_r: 0.7,
+  frankfurt_r: 0.65,
+  darmstadt_r: 0.8,
+  mannheim: 0.6,
+  ludwigshafen: 0.65,
+  karlsruhe: 0.4,
+  heilbronn: 0.8,
+  aschaffenburg_r: 0.4,
+  nuremberg: 0.7,
+  schweinfurt_r: 0.5,
+  kassel_r: 0.85,
+  hannover: 0.75,
+  braunschweig: 0.75,
+  bremen: 0.6,
+  bielefeld: 0.4,
+  magdeburg: 0.7,
+  leipzig: 0.35,
+  arnhem_r: 0.35,
+  nijmegen_r: 0.3,
+  venlo_r: 0.3,
+};
 /** Houses with walls in colours of their own, which are only a little lighter or darker. */
 const OWN: Building[] = ["machiya", "yashiki", "minka", "kura", "ashes"];
 /** Beside a house. */
@@ -670,6 +786,7 @@ const SIZES: Partial<Record<Building, number>> = {
   narrow: 0.92,
   villa: 1.05,
   hof: 0.85,
+  mietshaus: 1.02,
   wohnblock: 0.95,
 };
 const SPANS: Record<WayKind, Building> = { road: "bridge", track: "planks", rail: "girders" };
@@ -693,6 +810,7 @@ const STATIONS: Record<Look, Building> = {
   ash: "stopTaiga",
   bocage: "stopPolder",
   upland: "stopPolder",
+  rhineland: "stopPolder",
   stony: "stopDesert",
   // There were no railways.
   aegean: "stopDesert",
@@ -826,6 +944,10 @@ export class Planner {
       this.holy = t.size > 2 && EASTERN.test(t.key) ? "domes" : this.style.holy;
     }
     if (this.theatre === "normandy") this.style = TIMBER.test(t.key) ? AUGE : STYLES.bocage;
+    if (this.theatre === "rhine") {
+      this.style = bricks(x, z) ? PLAIN : STYLES.rhineland;
+      this.holy = this.style.holy;
+    }
     const roll = dice(seed * 977 + 5);
     const { land } = this.ground;
     if (this.theatre === "iwo") {
@@ -889,6 +1011,8 @@ export class Planner {
     if (this.theatre === "finland" && t.fort > 0)
       for (let k = 0; k < Math.min(t.fort, 3) + 1; k++) middle("bunker", 0.24 + 0.1 * k, 0.13);
     for (const [what, least] of this.style.also ?? []) if (t.size >= least) middle(what, 0.13, 0.095);
+    if (this.theatre === "rhine" && PITS.test(t.key))
+      for (let k = 0; k < Math.min(t.size, 3); k++) middle("zeche", 0.3 + 0.12 * k, 0.12);
 
     const free = (px: number, pz: number) => this.dry(px, pz) && land.wayOff(px, pz) > 0.045;
     const walled = WALLED.includes(t.name);
@@ -924,7 +1048,7 @@ export class Planner {
       size,
       reach,
       roll,
-      land.look === "island" ? (BURNT[t.name] ?? 0) : 0,
+      land.look === "island" ? (BURNT[t.name] ?? 0) : this.theatre === "rhine" ? (RUINED[t.key] ?? 0) : 0,
       sketch?.dense,
     );
     // A street ends at its last house.
@@ -1098,7 +1222,8 @@ export class Planner {
       // Fire took the middle first, and jumped over some streets.
       const lost = burnt > 0 && edge < 0.35 + burnt * 0.6 && roll() < burnt;
       // Storehouses were left standing, because they had been built for that.
-      const what = lost ? (roll() < 0.1 ? "kura" : "ashes") : pick(shares, roll());
+      const stump = () => (land.look !== "island" ? "truemmer" : roll() < 0.1 ? "kura" : "ashes");
+      const what = lost ? stump() : pick(shares, roll());
       const scale = HOUSE * (0.86 + roll() * 0.24) * (SIZES[what] ?? 1);
       const { w, d } = this.size(what);
       const back = f.half + (d * scale) / 2 + (edge > 0.7 ? roll() * 0.03 : 0);
@@ -1228,6 +1353,7 @@ export class Planner {
   farms() {
     if (this.theatre === "finland") this.style = STYLES.taiga;
     if (this.theatre === "normandy") this.style = STYLES.bocage;
+    if (this.theatre === "rhine") this.style = STYLES.rhineland;
     const { land } = this.ground;
     const { green } = land.country;
     if (!green) return;
@@ -1248,7 +1374,8 @@ export class Planner {
         const [px, pz] = [x + Math.cos(turn + k * 2.2) * 0.12 * k, z + Math.sin(turn + k * 2.2) * 0.12 * k];
         if (!this.dry(px, pz) || !this.dry(px, pz + 0.05) || land.wayOff(px, pz) < 0.1) continue;
         const timber = this.theatre === "normandy" && x > 36 && z < 32;
-        const what = pick((timber ? AUGE : this.style).farms, roll());
+        const flat = this.theatre === "rhine" && bricks(x, z);
+        const what = pick((timber ? AUGE : flat ? PLAIN : this.style).farms, roll());
         const size = HOUSE * (0.85 + roll() * 0.25) * (SIZES[what] ?? 1);
         this.put(what, px, pz, turn + Math.floor(roll() * 2) * 1.57, size, this.wall(roll(), what));
       }

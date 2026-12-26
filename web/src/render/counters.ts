@@ -1,5 +1,6 @@
 // Wooden counters on the map, one for each unit. They make room for each other and slide back when they can.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Unit } from "../sim/session.ts";
 import type { Desk } from "../ui/desk.ts";
 import { faceOf, shipFace } from "../ui/faces.ts";
@@ -19,6 +20,8 @@ export const shipsAt = (id: number) => id - SHIPS_FROM;
 /** How thick a block is, by the marks for its size: a division is a bigger piece than a battalion. */
 const THICK: Record<string, number> = { XXXX: 0.24, XXX: 0.24, XX: 0.24, X: 0.17, III: 0.17 };
 const THIN = 0.12;
+/** How high a row of sandbags is. */
+const WALL = 0.16;
 
 /** A block with round corners and a chamfer, one unit wide and high, standing on its base. */
 function block() {
@@ -45,6 +48,21 @@ function block() {
   for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / (2 * e) + 0.5, 0.5 - at.getZ(i) / (2 * e));
   return g;
 }
+/** Rows of sandbags round a block, for a unit that has dug in. They stand a little off the block. */
+function bags(rows: number) {
+  const [n, off, tall] = [5, 0.575, 0.62];
+  const all: THREE.BufferGeometry[] = [];
+  for (let row = 0; row < rows; row++)
+    for (let k = 0; k < 4 * n; k++) {
+      const [side, i] = [Math.floor(k / n), k % n];
+      // Each row lies over the joints of the one below, as bricks do.
+      const along = ((i + (row ? 0.95 : 0.45)) / n - 0.5) * 2 * off;
+      const bag = new THREE.SphereGeometry(0.5, 7, 5).scale((2.2 * off) / n, tall * 1.25, 0.15);
+      bag.translate(along, tall * (0.42 + row * 0.8), off - row * 0.02).rotateY((side * Math.PI) / 2);
+      all.push(bag);
+    }
+  return mergeGeometries(all);
+}
 /** Of the camera's distance, so a counter is about as big on screen at any zoom. */
 const SIZE = 0.031;
 const [LEAST, MOST] = [0.5, 2.6];
@@ -55,7 +73,7 @@ const NEAR = 34;
 const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -60000 };
 
 /** What a counter stands for: a unit or a squadron. */
-type Piece = Pick<Unit, "id" | "strength">;
+type Piece = Pick<Unit, "id" | "strength" | "dug">;
 export type Placed = {
   x: number;
   z: number;
@@ -77,6 +95,8 @@ export type Placed = {
   flash: number;
   /** It belongs on the water. */
   afloat: boolean;
+  /** The sandbags round it, and how far they are up. */
+  wall: { mesh: THREE.Mesh; up: number } | null;
   mesh: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial[]>;
   pen: CanvasRenderingContext2D;
   paper: THREE.CanvasTexture;
@@ -89,6 +109,14 @@ export class Counters {
   private desk: Desk;
   private ground: Ground;
   private block = block();
+  private bags = [1, 2].map(bags);
+  private cloth = new THREE.MeshStandardMaterial({
+    color: "#b39a68",
+    roughness: 1,
+    flatShading: true,
+    transparent: true,
+    ...FRONT,
+  });
   private woods = new Map<string, THREE.MeshStandardMaterial>();
   private fonts = 0;
   private fx: Fx;
@@ -137,7 +165,18 @@ export class Counters {
     const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
     const bounces = { pop: new Spring(), tilt: new Spring(150, 9), high: 0, fall: 0, wait: 0, flash: 0 };
     const place = { x: 0, z: 0, dx: 0, dz: 0, lift: 0, thick: THIN };
-    return { ...place, ...bounces, on: false, strength: -1, afloat: false, key: "", mesh, pen, paper };
+    return {
+      ...place,
+      ...bounces,
+      on: false,
+      strength: -1,
+      wall: null,
+      afloat: false,
+      key: "",
+      mesh,
+      pen,
+      paper,
+    };
   }
   private print(p: Placed, face: Face) {
     const key = `${Object.values(face).join()}${this.fonts}`;
@@ -166,7 +205,7 @@ export class Counters {
     }
     for (const s of session.squadrons.values())
       pieces.push([
-        { id: shipsId(s.id), strength: s.hull },
+        { id: shipsId(s.id), strength: s.hull, dug: 0 },
         { x: s.x, z: s.z, pace: s.next >= 0 ? 1 : 0 },
         () => shipFace(this.desk, s),
       ]);
@@ -208,6 +247,7 @@ export class Counters {
       const wide = size * (1 + p.pop.at);
       p.mesh.scale.set(wide, size * p.thick * (1 - p.pop.at * 0.8), wide);
       p.mesh.rotation.z = p.tilt.at;
+      this.dig(p, u.dug, dt);
       // Nobody lays a counter down quite straight.
       p.mesh.rotation.y = (((u.id * 37) % 11) - 5) * 0.012;
     }
@@ -230,6 +270,22 @@ export class Counters {
     }
     this.gone = this.gone.filter((g) => g.age <= 1.3);
     this.war = this.desk.wars;
+  }
+  /** Puts sandbags round a unit that has dug in, in two rows if it had time, and takes them away when it leaves. */
+  private dig(p: Placed, dug: number, dt: number) {
+    if (!dug && !p.wall) return;
+    if (!p.wall) {
+      const mesh = new THREE.Mesh(this.bags[0], this.cloth);
+      mesh.renderOrder = 9;
+      p.wall = { mesh, up: calm.matches ? 1 : 0 };
+      p.mesh.add(mesh);
+    }
+    const { wall } = p;
+    if (dug) wall.mesh.geometry = this.bags[dug > 1 ? 1 : 0];
+    wall.up += ((dug ? 1 : 0) - wall.up) * (1 - Math.exp(-dt * 6));
+    wall.mesh.visible = wall.up > 0.03;
+    // As high on a thin block as on a thick one.
+    wall.mesh.scale.set(1, (Math.max(wall.up, 0.01) * WALL) / p.thick, 1);
   }
   private drop(p: Placed) {
     this.group.remove(p.mesh);

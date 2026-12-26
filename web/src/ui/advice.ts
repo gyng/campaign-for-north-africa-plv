@@ -1,6 +1,9 @@
-// What your staff would tell you now: one thing, the most useful first, with a button that helps.
+// What your staff would tell you now: one thing, the most useful first, with a button that helps. The words are those of the
+// side's commander, in data/page/voices.toml.
+import { personIn } from "../data/people.ts";
+import { line, type Kind } from "../data/voices.ts";
 import { isWild } from "../data/wild.ts";
-import { days, mention, nearest } from "../data/words.ts";
+import { days, mention, nearest, today } from "../data/words.ts";
 import type { Unit } from "../sim/session.ts";
 import { GOODS } from "./chain.ts";
 import type { Desk } from "./desk.ts";
@@ -21,21 +24,17 @@ const STORM = 2;
 const CLOSE = 9;
 /** Size of a garrison that is enough: two brigades, or a division. */
 const GARRISON = 5;
-const CALM = "All is quiet. Units that stand still near a dump rest and fill up.";
 /** Below this many turns' worth at the front, something is short. */
 const THIN = 1.4;
-const SHORT = {
-  fuel: "Every truck you lose now costs you distance later, so do not outrun them.",
-  ammo: "Attack only where it matters, and let the guns fill up first.",
-  stores:
-    "Hungry units lose cohesion, and then men. Stop where the trucks can reach you, or take a town with stocks.",
-} as const;
+const SHORT = ["fuel", "ammo", "stores"] as const;
 
 export function advice(desk: Desk): Advice {
   const { session } = desk;
   if (isWild(session)) return wildAdvice(desk);
   const { catalog, hud, towns, mine } = session;
   const axis = session.side === 0;
+  const speaker = personIn(session.scene.key, axis ? "axis" : "commonwealth", today(session));
+  const say = (kind: Kind, words?: Record<string, string>) => line(speaker?.name, kind, words);
   const show = (u: Unit) => ({
     label: "Show me",
     run: () => {
@@ -63,7 +62,7 @@ export function advice(desk: Desk): Advice {
     return {
       id: `broken${broken.id}`,
       urgent: true,
-      text: `${name(broken)} has broken. Move it away from the enemy and leave it alone for some days.`,
+      text: say("broken", { unit: name(broken) }),
       act: show(broken),
     };
   const stuck = led.find((u) => state(u) === "noFuel" || (u.fuel < 0.1 && u.dump < 0));
@@ -71,7 +70,7 @@ export function advice(desk: Desk): Advice {
     return {
       id: `stuck${stuck.id}`,
       urgent: true,
-      text: `${name(stuck)} has no fuel, and ${stuck.dump < 0 ? "no dump is in reach" : "its dump has none"}. Put the dump nearest to it first in line for trucks.`,
+      text: say(stuck.dump < 0 ? "stuckFar" : "stuckDry", { unit: name(stuck) }),
       act: open("Show supply", () => {
         desk.set({ supply: true });
         desk.goTo(stuck.x, stuck.z, 34);
@@ -82,7 +81,7 @@ export function advice(desk: Desk): Advice {
     return {
       id: `alone${alone.id}`,
       urgent: true,
-      text: `${name(alone)} cannot take much more. Send help, or pull it out while it still holds together.`,
+      text: say("alone", { unit: name(alone) }),
       act: show(alone),
     };
   if (key) {
@@ -92,20 +91,20 @@ export function advice(desk: Desk): Advice {
       if (place.fort && plan?.advance && !early && near.length && near.length < ENOUGH)
         return {
           id: "key",
-          text: `The forts of ${place.name} will wear one unit down. Wait until three stand outside, rested and full, and go in together.`,
+          text: say("key", { town: place.name }),
           act,
         };
     } else if (near.reduce((sum, u) => sum + u.size, 0) < GARRISON)
       return {
         id: "garrison",
-        text: `${place.name} is nearly empty. Two brigades there can hold off a much larger force.`,
+        text: say("garrison", { town: place.name }),
         act,
       };
   }
   if (hud.sky >= STORM)
     return {
       id: `sky${hud.sky}`,
-      text: "Two in five aircraft stay down in this weather, and moving costs more. It is a good time to rest and fill the dumps.",
+      text: say("sky"),
     };
   const staff = catalog.scenarios[session.scenario].kind === "lesson" ? null : session.advised();
   // An attack that the computer would make here, by units that are not on it yet.
@@ -120,10 +119,10 @@ export function advice(desk: Desk): Advice {
     if (party.length > 3) names.push(`${party.length - 2} others`);
     const last = names.pop();
     const who = names.length ? `${names.join(", ")} and ${last}` : last;
-    if (foe)
+    if (foe && who)
       return {
         id: `chance${chance}`,
-        text: `${who} can beat ${name(foe)} ${party.length > 1 ? "if they go in together" : "now"}. The odds are on our side.`,
+        text: say(party.length > 1 ? "chanceMany" : "chanceOne", { who, foe: name(foe) }),
         act: open(party.length > 1 ? "Pick them" : "Pick it", () => {
           desk.pickAll(party.map((n) => n.id));
           desk.goTo(foe.x, foe.z, 24);
@@ -141,7 +140,7 @@ export function advice(desk: Desk): Advice {
   if (thin)
     return {
       id: `thin${thin.town}`,
-      text: `${catalog.towns[thin.town].name} is in danger, and too few of us are near it. Send somebody who can hold.`,
+      text: say("thin", { town: catalog.towns[thin.town].name }),
       act: open(`Show ${catalog.towns[thin.town].name}`, () =>
         desk.goTo(towns[thin.town].x, towns[thin.town].z, 24),
       ),
@@ -154,37 +153,37 @@ export function advice(desk: Desk): Advice {
   if (digger)
     return {
       id: `dig${digger.id}`,
-      text: `${name(digger)} has the time and the stores to build a fort at ${nearest(session, digger).name}. The enemy will want this town.`,
+      text: say("dig", { unit: name(digger), town: nearest(session, digger).name }),
       act: open("Build it", () => desk.send("work", digger.id, catalog.works.indexOf("fort"))),
     };
   const lazy = led.find((u) => state(u) === "resting" && u.goal < 0 && u.cohesion >= 0 && u.fuel > 0.7);
   const front = [...session.dumps.values()].filter(
     (d) => d.side === session.side && d.base === 0 && led.some((u) => u.dump === d.id),
   );
-  const last = (good: keyof typeof SHORT) => {
+  const last = (good: (typeof SHORT)[number]) => {
     const need = front.reduce((sum, d) => sum + d[GOODS[good].need], 0);
     return need > 1 ? front.reduce((sum, d) => sum + d[good], 0) / need : 99;
   };
-  const [short] = (Object.keys(SHORT) as (keyof typeof SHORT)[]).sort((a, b) => last(a) - last(b));
+  const [short] = SHORT.toSorted((a, b) => last(a) - last(b));
   if (hud.stage > 2 && last(short) < THIN) {
-    const { name: what } = GOODS[short];
+    const words = { goods: GOODS[short].name, days: days(last(short)) };
     return {
       id: `short-${short}`,
-      text: `${last(short) < 0.1 ? `There is no ${what} left at the front` : `The ${what} at the front lasts about ${days(last(short))}`}. ${SHORT[short]}`,
+      text: `${say(last(short) < 0.1 ? "none" : "low", words)} ${say(short)}`,
       act: open("Show supply", () => desk.set({ supply: true })),
     };
   }
   if (lazy && plan?.hurry && hud.stage < 8)
     return {
       id: `idle${lazy.id}`,
-      text: `${name(lazy)} is rested and full near ${nearest(session, lazy).name}. ${plan.hurry}`,
+      text: `${say("idle", { unit: name(lazy), town: nearest(session, lazy).name })} ${plan.hurry}`,
       act: show(lazy),
     };
   if (axis && session.theatre.fleet && towns.some((t) => t.ships > 0) && hud.stage > 4 && hud.stage % 3 === 0)
     return {
       id: "ships",
-      text: `The next ships arrive in ${days(hud.toShips)}. A port nearer the front saves a week on the road, but more of them sink.`,
+      text: say("ships", { days: days(hud.toShips) }),
       act: open("Open ships", () => desk.open("ships")),
     };
-  return { id: "calm", text: plan?.calm ?? CALM };
+  return { id: "calm", text: plan?.calm ?? say("calm") };
 }

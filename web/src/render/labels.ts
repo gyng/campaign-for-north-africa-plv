@@ -48,6 +48,9 @@ const ENDED = 4500;
 const READABLE = 8;
 /** On the screen: left, top, right, bottom. */
 type Box = [number, number, number, number];
+/** Whether a box, with some room round it, lies over one of these. */
+const hits = (all: Box[], [l, top, r, b]: Box, room: number) =>
+  all.some((o) => l - room < o[2] && r + room > o[0] && top - room < o[3] && b + room > o[1]);
 const HUD = "#left, #when, #news .news, #tools, .card, #strip, #mini, .menu";
 
 /** Further off than this small towns have no name. */
@@ -59,6 +62,8 @@ const BESIDE = [13, 0.34];
 const ROOM = 14;
 /** Further off than this only trouble is written on the map. */
 const FAR = 62;
+/** The room that the words at a blown bridge take, in pixels. */
+const CUT = [128, 40];
 /** The room that the bar of a fight takes, in pixels. */
 const WIDE = 218;
 const HIGH = 84;
@@ -91,6 +96,10 @@ const DOES: Record<string, string> = {
 };
 const PLANE = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2l.6 5L15 8v2l-5.6-.8L9 13l2 1.2V15H5v-.8L7 13l-.4-3.8L1 10V8l5.4-2z"/></svg>`;
 const WHITE = `<svg viewBox="0 0 30 34" aria-hidden="true"><path class="pole" d="M5 2v31"/><path class="cloth" d="M6 3c5-3 9 3 14 1 3-1 5-1 7 0l-1 13c-3-1-5 1-8 1-4 0-7-3-12-1z"/></svg>`;
+/** A town with forts. */
+const WALLS = `<svg class="walls" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11V2h3v2.5h2.5V2h3v2.5H12V2h3v9z"/></svg>`;
+/** A broken bridge, or a road that is cut, where there is no room for words. */
+const GAP = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h4l1 2-1 2M15 6h-4l-1 2 1 2M3 6v6M13 6v6M7 3l2 3"/></svg>`;
 const CROSS = `<svg viewBox="0 0 30 34" aria-hidden="true"><path class="pole" d="M15 6v27M7 14h16"/></svg>`;
 const STOCK = [
   ["fuel", "needFuel"],
@@ -110,6 +119,8 @@ export class Labels {
   private over = false;
   /** Where each town's name went the last time: below, right, left, above, or further down. */
   private spots: number[] = [];
+  /** Where the names of towns are now. */
+  private names: Box[] = [];
   private fights = new Map<string, Known>();
   private war = -1;
   private desk: Desk;
@@ -186,6 +197,7 @@ export class Labels {
     const { session, menu } = this.desk;
     const { towns } = session.catalog;
     const taken = this.pieces(far);
+    const names: Box[] = [];
     const order = towns.map((_, i) => i).sort((a, b) => towns[b].size - towns[a].size);
     for (const i of order) {
       const [t, kind] = [session.towns[i], towns[i]];
@@ -202,7 +214,7 @@ export class Labels {
       const tag = this.tag(
         `town:${i}`,
         look,
-        `<span>${kind.name}</span>${port}${due}${kind.wheat > 0 ? `<i class="wheat">${percent(Math.max(t.wheat, 0))}</i>` : ""}`,
+        `<span>${kind.name}${kind.fort > 0 && far < 60 ? WALLS : ""}</span>${port}${due}${kind.wheat > 0 ? `<i class="wheat">${percent(Math.max(t.wheat, 0))}</i>` : ""}`,
       );
       // Read once for each new text, or the page would lay itself out again in every frame.
       if (!tag.wide) [tag.wide, tag.high] = [tag.el.offsetWidth, tag.el.offsetHeight];
@@ -218,9 +230,12 @@ export class Labels {
         [x, low + high],
       ];
       const box = ([px, py]: number[]): Box => [px - wide / 2, py - high, px + wide / 2, py];
+      // A name stays on the map, and off its border.
+      const [west] = this.camera.screen(0, 0, t.z);
+      const [east] = this.camera.screen(this.camera.edge[0], 0, t.z);
       const free = (at: number[], room = 0) => {
-        const [l, top, r, b] = box(at);
-        return !taken.some((o) => l - room < o[2] && r + room > o[0] && top - room < o[3] && b + room > o[1]);
+        const [l, , r] = box(at);
+        return l > west && r < east && !hits(taken, box(at), room);
       };
       // It stays where it was for as long as it can, so that names do not hop about.
       const was = this.spots[i] ?? 0;
@@ -230,10 +245,15 @@ export class Labels {
       if (lost) spot = spots.length - 1;
       this.spots[i] = spot;
       const [px, py] = spots[spot];
-      const hide = lost && kind.size < 3;
+      // A great city may lie over counters, but no name lies over another.
+      const hide = lost && (kind.size < 3 || hits(names, box(spots[spot]), 0));
       this.show(tag, px, py, front, hide);
-      if (!hide) taken.push(box(spots[spot]));
+      if (!hide) {
+        taken.push(box(spots[spot]));
+        names.push(box(spots[spot]));
+      }
     }
+    this.names = names;
   }
   /** Why each unit does what it does, under its counter. Those that nobody sees are named as well. */
   private plans() {
@@ -315,23 +335,35 @@ export class Labels {
     this.plans();
     this.dumps(far);
     this.graves();
-    this.cuts();
+    this.cuts(far);
     this.sweep();
   }
-  /** Where guerrillas or engineers have cut a road or a railway, and for how long. */
-  private cuts() {
+  /** Where guerrillas or engineers have cut a road or a railway, and for how long. A sign from far off, or in a crowd. */
+  private cuts(far: number) {
     const { catalog, things } = this.desk.session;
+    const signs: Box[] = [];
+    const taken = far > FAR ? this.names : [...this.names, ...this.pieces(far)];
     for (const t of things) {
       const kind = catalog.things[t.kind];
       if (kind !== "cut" && kind !== "broken") continue;
       const left = days(t.a / catalog.stageSecs);
-      const html =
+      const [head, more] =
         kind === "cut"
-          ? `<b>Cut by guerrillas</b><span>${catalog.bands[t.b].name}, ${left}</span>`
+          ? ["Cut by guerrillas", `${catalog.bands[t.b].name}, ${left}`]
           : catalog.theatres[catalog.theatre].key === "island" && t.a > 60 * catalog.stageSecs
-            ? "<b>No way over yet</b><span>For tanks, guns and lorries</span>"
-            : `<b>Bridge blown up</b><span>Mended in ${left}</span>`;
-      this.put(`cut:${t.hex}`, "cut", html, t.x, t.z, 0, 44);
+            ? ["No way over yet", "For tanks, guns and lorries"]
+            : ["Bridge blown up", `Mended in ${left}`];
+      const [x, y, front] = this.camera.screen(t.x, this.ground.height(t.x, t.z), t.z);
+      if (!front) continue;
+      const full: Box = [x - CUT[0] / 2, y + 44 - CUT[1], x + CUT[0] / 2, y + 44];
+      const small: Box = [x - 9, y - 9, x + 9, y + 9];
+      const words = far <= FAR && !hits([...taken, ...signs], full, 2);
+      if (!words && hits([...this.names, ...signs], small, 0)) continue;
+      signs.push(words ? full : small);
+      const html = words
+        ? `<b>${head}</b><span>${more}</span>`
+        : `<span title="${head}. ${more}.">${GAP}</span>`;
+      this.put(`cut:${t.hex}`, words ? "cut" : "cut sign", html, t.x, t.z, 0, words ? 44 : 9);
     }
   }
   /** What lies in each dump. Small, unless supply is what you are looking at. From far off only the empty ones show. */

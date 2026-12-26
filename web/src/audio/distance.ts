@@ -14,6 +14,7 @@ const LANDS: Record<Place, [length: number, much: number, bright: number]> = {
   gravel: [2.7, 0.45, 0.28],
   steppe: [2.8, 0.45, 0.25],
   upland: [1.5, 0.42, 0.2],
+  rhineland: [1.6, 0.42, 0.22],
   polder: [1.8, 0.4, 0.3],
   river: [2.2, 0.5, 0.25],
   island: [2.4, 0.6, 0.3],

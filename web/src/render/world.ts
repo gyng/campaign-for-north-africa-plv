@@ -221,7 +221,10 @@ export class World {
     const { catalog } = this.desk.session;
     const names = catalog.names.map((n) => [HAND[n.kind], n.text] as [(typeof HAND)[typeof n.kind], string]);
     const glyphs = await Glyphs.of([...names, ...wording(catalog)]);
-    this.names = new Names(glyphs, this.ground, catalog.names, this.places.marks);
+    this.names = new Names(glyphs, this.ground, catalog.names, this.places.marks, [
+      catalog.cols,
+      catalog.rows * catalog.row,
+    ]);
     this.sheet = new Sheet(glyphs, this.ground, this.grid, catalog);
     this.scene.add(this.names.group, this.sheet.group);
   }

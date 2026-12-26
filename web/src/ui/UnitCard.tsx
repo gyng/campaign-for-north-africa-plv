@@ -242,7 +242,7 @@ function Status({ u }: { u: Unit }) {
     );
   }
   const tone = ["noFuel", "noWater", "broken"].includes(state) ? "bad" : "";
-  const more = `${u.wait > 0 ? `, ${Math.ceil(u.wait)} s` : ""}${u.dug > 0 ? ", dug in" : ""}`;
+  const more = `${u.wait > 0 ? `, ${Math.ceil(u.wait)} s` : ""}${u.dug > 1 ? ", well dug in" : u.dug > 0 ? ", dug in" : ""}`;
   if (effort === undefined)
     return (
       <p className={`status ${tone}`}>

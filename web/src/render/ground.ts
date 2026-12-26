@@ -152,6 +152,10 @@ export class Ground {
       const line = green.snowline + 0.75 * smoothstep(day, 30, 90);
       this.uniforms.caps.value.set(line, 1 - smoothstep(day, ...(green.thaw ?? [95, 120])));
     }
+    if (green?.leaves) {
+      const day = (today.getTime() - Date.UTC(today.getUTCFullYear(), 0, 1)) / 86400000;
+      this.uniforms.season.value.set(1 - THREE.MathUtils.smoothstep(day, ...green.leaves), 0);
+    }
     if (!green?.seasons) return;
     // The ice grows out from the shore, and bears an army when it has come as far as the rules let one go.
     const [bears, reach] = this.bears;

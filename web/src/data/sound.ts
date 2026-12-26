@@ -152,6 +152,12 @@ export const LAND: Record<
   gravel: { day: { wind: 1 }, night: { wind: 0.8 }, rain: "rain" },
   jungle: { day: { jungleDay: 1 }, night: { jungleNight: 1 }, rain: "monsoon" },
   upland: { day: { polder: 0.8, river: 0.2 }, night: { night: 0.8, river: 0.2 }, rain: "rain", bell: true },
+  rhineland: {
+    day: { polder: 0.7, river: 0.3 },
+    night: { night: 0.6, river: 0.3 },
+    rain: "rain",
+    bell: true,
+  },
   polder: { day: { polder: 1, river: 0.3 }, night: { polder: 0.4, night: 0.6, river: 0.3 }, rain: "rain" },
   river: { day: { river: 1, jungleDay: 0.35 }, night: { river: 1, jungleNight: 0.35 }, rain: "monsoon" },
   island: { day: { river: 0.5, wind: 0.4 }, night: { night: 0.7, river: 0.5 }, rain: "monsoon" },

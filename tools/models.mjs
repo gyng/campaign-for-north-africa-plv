@@ -40,7 +40,7 @@ async function sheet() {
     const finnish = /^(fokker|blenheimBare|sledge|finn)/;
     const soviet = /^(t28|sb2|winter|t34|kv1|bt7|ba10|gazAa|f22|gun45|i16|il2|soviet)/;
     const british =
-      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn|huey|sioux/;
+      /cmp|marmon|blenheim|vildebeest|b25|carden|medium|siskin|atlas|fordAA|dragoon|carrier|lanchester|a13|a10|crusader|matilda|pounder|allied|hurricane|valentine|stuart|grant|sherman|buffalo|firefly|tommy|para|typhoon|dakota|gun57|jeep|pack75|slouch|howitzer37|lee|vengeance|mules|pershing|dukw|howitzer|corsair|chaffee|easy8|centurion|gmc|mustang|shooting|superfortress|^m41|^m48|m113|m35|skyraider|dragonfly|phantom|stratofortress|arvn|huey|sioux|comet/;
     const japanese =
       /hago|chiha|tankette|type89|type94|type38|mountain75|japanese|ki43|ki21|ki67|a5m|chinu|ki84|spigot/;
     const italian = /m13|lancia|gun47|Italian|ab41|cr42/;
